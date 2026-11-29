@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>#1 1 · Sign in</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2A47B8}a:hover{color:#1E3690}
+</style><style>html,body{margin:0;background:#FFFFFF}</style></head><body><div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F6FA; font-family: Inter, 'Noto Sans Bengali', sans-serif; color: #1B1F2A; display: flex; flex-direction: column; padding: 20px 24px 28px">
+  <div style="display: flex; justify-content: flex-end">
+    <div role="group" aria-label="Language" style="display: flex; background: #FFFFFF; border: 1px solid #E3E7EF; border-radius: 999px; padding: 3px">
+      <button style="border: 0; background: #2A47B8; color: #FFFFFF; font: 600 13px Inter, sans-serif; padding: 8px 14px; border-radius: 999px; min-height: 36px">EN</button>
+      <button style="border: 0; background: transparent; color: #1B1F2A; font: 600 13px 'Noto Sans Bengali', sans-serif; padding: 8px 14px; border-radius: 999px; min-height: 36px">বাংলা</button>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 56px">
+    <div style="width: 72px; height: 72px; border-radius: 20px; background: #2A47B8; display: flex; align-items: center; justify-content: center">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"></path><path d="M22 9v6"></path></svg>
+    </div>
+    <h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.3px">Admission Tracker</h1>
+    <p style="margin: 0; font-size: 15px; color: #5B6474; text-align: center; line-height: 1.45">From first call to admission confirmed.</p>
+  </div>
+
+  <form style="margin-top: 44px; background: #FFFFFF; border: 1px solid #E3E7EF; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <label for="phone" style="font-size: 14px; font-weight: 600">Mobile number</label>
+      <div style="display: flex; align-items: center; border: 1.5px solid #2A47B8; border-radius: 12px; height: 52px; padding: 0 14px; gap: 10px">
+        <span style="font-size: 16px; color: #5B6474; font-weight: 500">+88</span>
+        <span style="width: 1px; height: 24px; background: #E3E7EF"></span>
+        <input id="phone" value="01300004521" inputmode="tel" style="border: 0; outline: 0; font: 500 17px Inter, sans-serif; color: #1B1F2A; flex: 1; min-width: 0; letter-spacing: 0.5px">
+      </div>
+      <span style="font-size: 13px; color: #5B6474">We'll send a 6-digit code by SMS.</span>
+    </div>
+    <button type="button" style="height: 52px; border: 0; border-radius: 12px; background: #2A47B8; color: #FFFFFF; font: 600 16px Inter, sans-serif">Send code</button>
+    <div style="display: flex; align-items: center; gap: 10px; color: #5B6474; font-size: 13px">
+      <span style="flex: 1; height: 1px; background: #E3E7EF"></span>or<span style="flex: 1; height: 1px; background: #E3E7EF"></span>
+    </div>
+    <button type="button" style="height: 48px; border: 1px solid #C9D0DC; border-radius: 12px; background: #FFFFFF; color: #1B1F2A; font: 600 15px Inter, sans-serif">Sign in with email and password</button>
+  </form>
+
+  <div style="margin-top: 18px; background: #EAF0FF; border-radius: 14px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A47B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M15 3h6v6"></path><path d="M10 14L21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+    <span style="font-size: 14px; line-height: 1.45; color: #1B1F2A">Got an invite link? Open it on this phone and you'll join your institution after signing in.</span>
+  </div>
+
+  <div style="flex: 1"></div>
+  <div style="display: flex; justify-content: center; gap: 20px; font-size: 14px">
+    <a href="#">Privacy policy</a>
+    <a href="#">Delete account</a>
+  </div>
+</div><script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('[data-goto]');
+  if (a) { e.preventDefault(); parent.postMessage({ type: 'goto', n: Number(a.getAttribute('data-goto')) }, '*'); return; }
+  var b = e.target.closest && e.target.closest('a,button');
+  if (b) e.preventDefault();
+});
+</script></body></html>

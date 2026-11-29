@@ -1,0 +1,178 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>#51 Call log sync setup</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+<style>
+body{margin:0}
+.k-cap{font-size:12px;font-weight:700;letter-spacing:.6px;color:#5B6474;padding:0 2px 6px}
+.k-card{background:#FFFFFF;border:1px solid #E3E7EF;border-radius:18px;overflow:hidden}
+.k-row{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid #EEF1F6;min-height:44px;box-sizing:border-box}
+.k-row:first-child{border-top:0}
+.k-t{font-size:14.5px;font-weight:600;display:block}
+.k-s{font-size:12.5px;color:#5B6474;display:block;line-height:1.4}
+.k-pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.k-sw{width:44px;height:26px;border-radius:13px;position:relative;flex:none;border:0}
+.k-knob{position:absolute;top:3px;width:20px;height:20px;border-radius:50%;background:#FFFFFF}
+.k-btn{height:34px;padding:0 12px;border-radius:999px;border:1px solid #C9D0DC;background:#FFFFFF;font:600 13px Inter,'Noto Sans Bengali',sans-serif;color:#1B1F2A;white-space:nowrap}
+.k-chip{height:36px;padding:0 13px;border-radius:999px;border:1px solid #C9D0DC;background:#FFFFFF;font:600 13px Inter,'Noto Sans Bengali',sans-serif;color:#1B1F2A;white-space:nowrap}
+.k-f{display:flex;flex-direction:column;gap:6px}
+.k-l{font-size:13.5px;font-weight:600}
+.k-i{min-height:46px;border:1px solid #C9D0DC;border-radius:12px;padding:12px 14px;font:15px Inter,'Noto Sans Bengali',sans-serif;color:#1B1F2A;background:#FFFFFF;box-sizing:border-box;width:100%;line-height:1.4}
+.k-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.k-stat{background:#FFFFFF;border:1px solid #E3E7EF;border-radius:14px;padding:10px 12px}
+.k-dot{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;box-sizing:border-box}
+</style><style>html,body{margin:0;background:#FFFFFF}</style></head><body><div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F6FA; font-family: Inter, 'Noto Sans Bengali', sans-serif; color: #1B1F2A; position: relative; overflow: hidden">
+  
+  
+  <div style="background: transparent; border-radius: 0; min-height: 100%; box-sizing: border-box">
+    
+    
+      <div style="display: flex; align-items: center; gap: 4px; padding: 8px 8px 4px">
+        
+          <span aria-hidden="true" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></span>
+        
+        <div style="flex: 1; min-width: 0; padding-left: 0"><h1 style="margin: 0; font-size: 20px; font-weight: 700">Call log sync</h1></div>
+        
+      </div>
+    
+    <div style="display: flex; flex-direction: column; gap: 14px; padding: 8px 16px 110px">
+      
+        <div>
+          
+
+          
+            <div style="background: #EAF0FF; color: #1B1F2A; border-radius: 14px; padding: 12px 14px; font-size: 13.5px; line-height: 1.5"><b style="color: #2A47B8">Calls to leads are saved by themselves.</b> Other calls stay on your phone. You can turn this off any time.</div>
+          
+
+          
+
+          
+
+          
+
+          
+
+          
+
+          
+
+          
+
+          
+
+          
+
+          
+        </div>
+      
+        <div>
+          
+
+          
+
+          
+
+          
+
+          
+
+          
+
+          
+
+          
+
+          
+
+          
+            <div class="k-card" style="padding: 14px; display: flex; flex-direction: column; gap: 12px">
+              
+                <div style="display: flex; gap: 12px; align-items: flex-start"><span class="k-dot" style="background: #15803D; color: #FFFFFF; border: 0">✓</span><span style="flex: 1"><span class="k-t">Allow call log</span><span class="k-s" style="color: #5B6474">Done</span></span></div>
+              
+                <div style="display: flex; gap: 12px; align-items: flex-start"><span class="k-dot" style="background: #FFFFFF; color: #9A4B00; border: 3px solid #D97706">2</span><span style="flex: 1"><span class="k-t">Allow notifications for WhatsApp</span><span class="k-s" style="color: #9A4B00">Optional · to log WhatsApp calls</span></span></div>
+              
+                <div style="display: flex; gap: 12px; align-items: flex-start"><span class="k-dot" style="background: #FFFFFF; color: #5B6474; border: 2px solid #C9D0DC">3</span><span style="flex: 1"><span class="k-t">Turn off battery saver for the app</span><span class="k-s" style="color: #5B6474">So sync keeps running</span></span></div>
+              
+            </div>
+          
+
+          
+
+          
+        </div>
+      
+        <div>
+          
+
+          
+
+          
+
+          
+
+          
+            <div class="k-card">
+              
+                <div class="k-row">
+                  
+                  <span style="flex: 1; min-width: 0"><span class="k-t">Sync calls with leads</span></span>
+                  
+                  
+                  
+                  <span class="k-sw" role="switch" aria-checked="true" style="background: #2A47B8"><span class="k-knob" style="left: 21px"></span></span>
+                  
+                </div>
+              
+                <div class="k-row">
+                  
+                  <span style="flex: 1; min-width: 0"><span class="k-t">Ask for a note after each call</span></span>
+                  
+                  
+                  
+                  <span class="k-sw" role="switch" aria-checked="true" style="background: #2A47B8"><span class="k-knob" style="left: 21px"></span></span>
+                  
+                </div>
+              
+                <div class="k-row">
+                  
+                  <span style="flex: 1; min-width: 0"><span class="k-t">Which SIM</span></span>
+                  
+                  <b style="font-size: 14px; white-space: nowrap">Both ▾</b>
+                  
+                  
+                  
+                </div>
+              
+            </div>
+          
+
+          
+
+          
+
+          
+
+          
+
+          
+
+          
+
+          
+        </div>
+      
+    </div>
+  </div>
+  
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 18px; border-top: 1px solid #E3E7EF; background: #FFFFFF; display: flex; gap: 10px; align-items: center">
+      
+      
+      <span style="flex: 1; height: 50px; padding: 0 20px; border-radius: 14px; background: #2A47B8; color: #FFFFFF; font: 600 15.5px Inter, 'Noto Sans Bengali', sans-serif; display: flex; align-items: center; justify-content: center">Continue</span>
+    </div>
+  
+</div><script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('[data-goto]');
+  if (a) { e.preventDefault(); parent.postMessage({ type: 'goto', n: Number(a.getAttribute('data-goto')) }, '*'); return; }
+  var b = e.target.closest && e.target.closest('a,button');
+  if (b) e.preventDefault();
+});
+</script></body></html>

@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>#14 14 · Security: 2-step, app lock, devices</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2A47B8}a:hover{color:#1E3690}
+.cap{font-size:12px;font-weight:700;letter-spacing:.6px;color:#5B6474;padding:0 2px 6px}
+.list{background:#FFFFFF;border:1px solid #E3E7EF;border-radius:18px;overflow:hidden}
+.r{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid #EEF1F6;min-height:44px}
+.t{font-size:14.5px;font-weight:600;display:block}
+.s{font-size:12.5px;color:#5B6474}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.sw{width:44px;height:26px;border-radius:13px;position:relative;flex:none;border:0}
+.knob{position:absolute;top:3px;width:20px;height:20px;border-radius:50%;background:#FFFFFF}
+.pc{height:34px;padding:0 12px;border-radius:999px;border:1px solid #C9D0DC;background:#FFFFFF;font:600 13px Inter,sans-serif;color:#1B1F2A;white-space:nowrap}
+.sm{height:34px;padding:0 12px;border-radius:999px;border:1px solid #C9D0DC;background:#FFFFFF;font:600 13px Inter,sans-serif;color:#1B1F2A}
+</style><style>html,body{margin:0;background:#FFFFFF}</style></head><body><div style="width: 390px; height: 1180px; box-sizing: border-box; background: #F4F6FA; font-family: Inter, 'Noto Sans Bengali', sans-serif; color: #1B1F2A; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 4px; padding: 8px 8px 4px">
+    <a href="#" data-goto="8" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+    <h1 style="margin: 0; font-size: 20px; font-weight: 700; flex: 1">Security</h1>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 4px 16px">
+    <div style="background: #FFF4E5; border-radius: 14px; padding: 12px 14px; font-size: 13.5px; line-height: 1.45"><b>Greenfield College requires two-step sign-in</b> for Admins and Accounts. You have 5 days to turn it on.</div>
+
+    <div>
+      <div class="cap">TWO-STEP SIGN-IN</div>
+      <div class="list">
+        <div class="r" style="border-top: 0"><span style="flex: 1"><span class="t">Authenticator app</span><span class="s">Google Authenticator, Microsoft Authenticator…</span></span><span class="pill" style="background: #E7F6EC; color: #15803D">On</span></div>
+        <div class="r"><span style="flex: 1"><span class="t">Code by email</span><span class="s">n•••a@greenfield.example</span></span><button class="sm">Add</button></div>
+        <div class="r"><span style="flex: 1"><span class="t">Recovery codes</span><span class="s">8 of 10 left · for when you lose your phone</span></span><button class="sm">Make new</button></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="cap">APP LOCK ON THIS PHONE</div>
+      <div class="list">
+        <div class="r" style="border-top: 0"><span style="flex: 1"><span class="t">Lock the app</span><span class="s">Fingerprint or PIN when you open it</span></span><button class="sw" role="switch" aria-checked="true" aria-label="App lock" style="background: #2A47B8"><span class="knob" style="left: 21px"></span></button></div>
+        <div class="r" style="flex-direction: column; align-items: stretch; gap: 8px">
+          <span class="t">Lock after</span>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap"><button class="pc">Immediately</button><button class="pc" style="background: #2A47B8; border-color: #2A47B8; color: #FFFFFF">1 min</button><button class="pc">5 min</button><button class="pc">15 min</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="cap">SIGNED-IN DEVICES</div>
+      <div class="list">
+        <div class="r" style="border-top: 0"><span style="flex: 1"><span class="t">Samsung A15 · Android 14</span><span class="s">This phone · Dhaka (approx.) · v1.0.0</span></span><span class="pill" style="background: #EAF0FF; color: #2A47B8">This phone</span></div>
+        <div class="r"><span style="flex: 1"><span class="t">Xiaomi Redmi 12 · Android 13</span><span class="s">Last active 3 days ago · Gazipur (approx.)</span></span><button class="sm" style="color: #B91C1C">Sign out</button></div>
+        <div class="r"><span style="flex: 1"><button style="border: 0; background: transparent; padding: 0; font: 600 14px Inter, sans-serif; color: #B91C1C; min-height: 32px">Sign out of all other devices</button></span></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="cap">RECENT SIGN-INS</div>
+      <div class="list">
+        <div class="r" style="border-top: 0"><span style="flex: 1"><span class="t">New device signed in</span><span class="s">Xiaomi Redmi 12 · 26 Nov 8:14 PM</span></span><button class="sm">Not me</button></div>
+        <div class="r"><span style="flex: 1"><span class="t">Password changed</span><span class="s">12 Nov 11:02 AM</span></span></div>
+      </div>
+    </div>
+  </div>
+</div><script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('[data-goto]');
+  if (a) { e.preventDefault(); parent.postMessage({ type: 'goto', n: Number(a.getAttribute('data-goto')) }, '*'); return; }
+  var b = e.target.closest && e.target.closest('a,button');
+  if (b) e.preventDefault();
+});
+</script></body></html>

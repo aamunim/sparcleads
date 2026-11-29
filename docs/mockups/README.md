@@ -3,6 +3,8 @@
 Mockups of every screen in the spec, for review before any app code is written.
 
 - **Printable book:** [`Admission-Tracker-Mockups-A4.pdf`](Admission-Tracker-Mockups-A4.pdf): 169 screens, 91 A4 pages, with a numbered contents list. Give corrections by screen number (for example `#42`).
+- **Browsable site with a corrections box on every screen:** https://claude.ai/artifact/MYevmHYeA5YCLv2fv7NHwP (private until shared). Corrections written there are shared with everyone who opens the page and Claude reads them.
+- **Same site, offline copy:** [`site/`](site/). Serve the folder (for example `python3 -m http.server`) and open `index.html`; corrections there stay in that browser only.
 - **Live canvas (private until shared):** https://claude.ai/artifact/JxYB8YMowV4Kdb47V389nf
 - **Spec these follow:** [`../spec/Admission-Tracker-SPEC.md`](../spec/Admission-Tracker-SPEC.md)
 
@@ -22,6 +24,7 @@ Sample data only: names, institutions and phone numbers are made up. Phone numbe
   - `support.js`: a small offline renderer for the `.dc.html` format (holes, `sc-for`, `sc-if`, `dc-import`).
   - `capture.js`: opens every artboard in Chromium (Playwright) and saves one image per screen plus `manifest.json`.
   - `pdf.js`: prints the assembled `book.html` to `Admission-Tracker-Mockups-A4.pdf`.
+  - `prerender.js`: renders every screen to a standalone HTML file for `site/screens/` and writes `site/screens.json` (same numbering as the PDF).
 
 ## Rebuilding the PDF
 

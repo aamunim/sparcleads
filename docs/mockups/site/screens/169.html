@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>#169 P16 · System health</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mi{display:flex;align-items:center;padding:0 12px;height:38px;border-radius:10px;font-size:14px;font-weight:500}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.th{font-size:12px;font-weight:700;letter-spacing:.4px;color:#5B6474;padding:10px 12px;border-bottom:1px solid #E3E7EF;background:#FAFBFD;white-space:nowrap}
+.td{font-size:14px;padding:11px 12px;border-bottom:1px solid #EEF1F6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style><style>html,body{margin:0;background:#FFFFFF}</style></head><body><div style="width: 1280px; height: 720px; display: flex; background: #F4F6FA; overflow: hidden">
+        <div style="width: 230px; flex: none; background: #0E1424; padding: 18px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+          <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px 16px; color: #FFFFFF; font-weight: 700; font-size: 15px"><span style="width: 30px; height: 30px; border-radius: 9px; background: #2A47B8; display: flex; align-items: center; justify-content: center; font-size: 13px">AT</span>Platform</div>
+          <div class="mi" style="background: #1E2A4A; color: #FFFFFF">Dashboard</div><div class="mi" style="background: transparent; color: #C9D2E3">Institutions</div><div class="mi" style="background: transparent; color: #C9D2E3">Billing</div><div class="mi" style="background: transparent; color: #C9D2E3">Support access</div><div class="mi" style="background: transparent; color: #C9D2E3">Announcements</div><div class="mi" style="background: transparent; color: #C9D2E3">Inbox</div><div class="mi" style="background: transparent; color: #C9D2E3">Packs &amp; flags</div><div class="mi" style="background: transparent; color: #C9D2E3">Audit log</div><div class="mi" style="background: transparent; color: #C9D2E3">Platform admins</div><div class="mi" style="background: transparent; color: #C9D2E3">Settings</div>
+        </div>
+        <div style="flex: 1; min-width: 0; padding: 22px 28px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <div style="flex: 1"><h1 style="margin: 0; font-size: 24px; font-weight: 700">System health</h1><div style="font-size: 13.5px; color: #5B6474; margin-top: 2px">Scheduled jobs, queues and errors · last 24 hours</div></div>
+            <span style="height: 40px; border-radius: 10px; padding: 0 16px; display: flex; align-items: center; font: 600 14px Inter, sans-serif; background: #FFFFFF; color: #1B1F2A; border: 1px solid #C9D0DC">Refresh</span>
+          </div>
+          
+            <div>
+              <div style="font-size: 12px; font-weight: 700; letter-spacing: .6px; color: #5B6474; padding: 0 2px 8px">SCHEDULED JOBS</div>
+              <div style="background: #FFFFFF; border: 1px solid #E3E7EF; border-radius: 14px; overflow: hidden">
+                <div style="display: grid; grid-template-columns: 2fr 1fr 1.2fr 1.2fr 1fr">
+                  <div class="th">JOB</div><div class="th">EVERY</div><div class="th">LAST RUN</div><div class="th">INSTITUTIONS</div><div class="th">STATUS</div>
+                  <div class="td" style="font-weight: 600">notify-dispatch</div><div class="td" style="font-weight: 400">1 min</div><div class="td" style="font-weight: 400">10:42</div><div class="td" style="font-weight: 400">184</div><div class="td" style="font-weight: 400"><span class="pill" style="background: #E7F6EC; color: #15803D">OK</span></div><div class="td" style="font-weight: 600">sla-tick</div><div class="td" style="font-weight: 400">5 min</div><div class="td" style="font-weight: 400">10:40</div><div class="td" style="font-weight: 400">183 / 184</div><div class="td" style="font-weight: 400"><span class="pill" style="background: #FDE2E2; color: #B91C1C">1 failed</span></div><div class="td" style="font-weight: 600">usage-rollup</div><div class="td" style="font-weight: 400">1 hour</div><div class="td" style="font-weight: 400">10:50</div><div class="td" style="font-weight: 400">184</div><div class="td" style="font-weight: 400"><span class="pill" style="background: #E7F6EC; color: #15803D">OK</span></div><div class="td" style="font-weight: 600">session-expiry</div><div class="td" style="font-weight: 400">1 hour</div><div class="td" style="font-weight: 400">10:17</div><div class="td" style="font-weight: 400">184</div><div class="td" style="font-weight: 400"><span class="pill" style="background: #E7F6EC; color: #15803D">OK</span></div><div class="td" style="font-weight: 600">housekeeping</div><div class="td" style="font-weight: 400">1 hour</div><div class="td" style="font-weight: 400">10:05</div><div class="td" style="font-weight: 400">—</div><div class="td" style="font-weight: 400"><span class="pill" style="background: #E7F6EC; color: #15803D">OK</span></div>
+                </div>
+              </div>
+            </div>
+          
+            <div>
+              <div style="font-size: 12px; font-weight: 700; letter-spacing: .6px; color: #5B6474; padding: 0 2px 8px">QUEUES</div>
+              <div style="background: #FFFFFF; border: 1px solid #E3E7EF; border-radius: 14px; overflow: hidden">
+                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr">
+                  <div class="th">QUEUE</div><div class="th">WAITING</div><div class="th">OLDEST</div><div class="th">STATUS</div>
+                  <div class="td" style="font-weight: 600">Push</div><div class="td" style="font-weight: 400">12</div><div class="td" style="font-weight: 400">4 s</div><div class="td" style="font-weight: 400"><span class="pill" style="background: #E7F6EC; color: #15803D">OK</span></div><div class="td" style="font-weight: 600">SMS</div><div class="td" style="font-weight: 400">2,310</div><div class="td" style="font-weight: 400">3 min</div><div class="td" style="font-weight: 400"><span class="pill" style="background: #FFF4E5; color: #9A4B00">Busy</span></div>
+                </div>
+              </div>
+            </div>
+          
+          
+        </div>
+      </div><script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('[data-goto]');
+  if (a) { e.preventDefault(); parent.postMessage({ type: 'goto', n: Number(a.getAttribute('data-goto')) }, '*'); return; }
+  var b = e.target.closest && e.target.closest('a,button');
+  if (b) e.preventDefault();
+});
+</script></body></html>

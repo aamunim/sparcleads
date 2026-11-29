@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>#87 S3 · Role and permissions</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2A47B8}a:hover{color:#1E3690}
+.cap{font-size:12px;font-weight:700;letter-spacing:.6px;color:#5B6474}
+.card{background:#FFFFFF;border:1px solid #E3E7EF;border-radius:18px;padding:6px 14px}
+.pr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #EEF1F6;min-height:44px;box-sizing:border-box}
+.sw{width:44px;height:26px;border-radius:13px;position:relative;flex:none;border:0}
+.knob{position:absolute;top:3px;width:20px;height:20px;border-radius:50%;background:#FFFFFF}
+.seg{height:36px;border:0;border-radius:9px;font:600 13px Inter,sans-serif;padding:0 10px}
+</style><style>html,body{margin:0;background:#FFFFFF}</style></head><body><div style="width: 390px; height: 1200px; box-sizing: border-box; background: #F4F6FA; font-family: Inter, 'Noto Sans Bengali', sans-serif; color: #1B1F2A; position: relative; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 6px; padding: 8px 8px 4px; background: #FFFFFF; border-bottom: 1px solid #E3E7EF">
+    <a href="#" data-goto="85" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+    <div style="flex: 1"><h1 style="margin: 0; font-size: 18px; font-weight: 700">Counsellor</h1><div style="font-size: 12.5px; color: #5B6474">System role · 4 members</div></div>
+  </div>
+
+  <div style="padding: 12px 16px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span class="cap">WHICH LEADS THEY SEE</span>
+      <div role="radiogroup" aria-label="Data scope" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: #E9EDF4; border-radius: 12px; padding: 4px">
+        <button class="seg" role="radio" aria-checked="true" style="background: #FFFFFF; color: #1B1F2A; box-shadow: 0 1px 3px rgba(0,0,0,.12)">Own</button>
+        <button class="seg" role="radio" aria-checked="false" style="background: transparent; color: #3A4252">Team</button>
+        <button class="seg" role="radio" aria-checked="false" style="background: transparent; color: #3A4252">Branch</button>
+        <button class="seg" role="radio" aria-checked="false" style="background: transparent; color: #3A4252">All</button>
+      </div>
+      <span style="font-size: 12.5px; color: #5B6474">Plus unassigned leads in their programs. Program access can be narrowed per person.</span>
+    </div>
+
+    <div>
+      <div class="cap" style="padding: 0 2px 6px">LEADS</div>
+      <div class="card">
+        <div class="pr" style="border-top: 0"><span style="flex: 1; font-size: 14.5px">Add and edit leads</span><button class="sw" role="switch" aria-checked="true" aria-label="Add and edit leads" style="background: #2A47B8"><span class="knob" style="left: 21px"></span></button></div>
+        <div class="pr"><span style="flex: 1; font-size: 14.5px">Hand over leads</span><button class="sw" role="switch" aria-checked="true" aria-label="Hand over leads" style="background: #2A47B8"><span class="knob" style="left: 21px"></span></button></div>
+        <div class="pr"><span style="flex: 1; font-size: 14.5px">Merge duplicates</span><button class="sw" role="switch" aria-checked="false" aria-label="Merge duplicates" style="background: #C9D0DC"><span class="knob" style="left: 3px"></span></button></div>
+        <div class="pr"><span style="flex: 1; font-size: 14.5px">Delete leads</span><button class="sw" role="switch" aria-checked="false" aria-label="Delete leads" style="background: #C9D0DC"><span class="knob" style="left: 3px"></span></button></div>
+        <div class="pr"><span style="flex: 1; font-size: 14.5px">Export to Excel</span><button class="sw" role="switch" aria-checked="false" aria-label="Export to Excel" style="background: #C9D0DC"><span class="knob" style="left: 3px"></span></button></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="cap" style="padding: 0 2px 6px">ADMISSION &amp; MONEY</div>
+      <div class="card">
+        <div class="pr" style="border-top: 0"><span style="flex: 1; font-size: 14.5px">Mark admitted</span><button class="sw" role="switch" aria-checked="true" aria-label="Mark admitted" style="background: #2A47B8"><span class="knob" style="left: 21px"></span></button></div>
+        <div class="pr"><span style="flex: 1; font-size: 14.5px">Take form and admission fees</span><button class="sw" role="switch" aria-checked="true" aria-label="Take fees" style="background: #2A47B8"><span class="knob" style="left: 21px"></span></button></div>
+        <div class="pr"><span style="flex: 1"><span style="display: block; font-size: 14.5px">Give concessions</span><span style="font-size: 12.5px; color: #5B6474">Up to ৳2,000 without approval</span></span><button class="sw" role="switch" aria-checked="true" aria-label="Give concessions" style="background: #2A47B8"><span class="knob" style="left: 21px"></span></button></div>
+        <div class="pr"><span style="flex: 1; font-size: 14.5px">Confirm admissions</span><button class="sw" role="switch" aria-checked="false" aria-label="Confirm admissions" style="background: #C9D0DC"><span class="knob" style="left: 3px"></span></button></div>
+        <div class="pr"><span style="flex: 1; font-size: 14.5px">Refunds</span><button class="sw" role="switch" aria-checked="false" aria-label="Refunds" style="background: #C9D0DC"><span class="knob" style="left: 3px"></span></button></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="cap" style="padding: 0 2px 6px">PRIVACY &amp; MESSAGING</div>
+      <div class="card">
+        <div class="pr" style="border-top: 0"><span style="flex: 1; font-size: 14.5px">See full phone numbers</span><button class="sw" role="switch" aria-checked="true" aria-label="See full phone numbers" style="background: #2A47B8"><span class="knob" style="left: 21px"></span></button></div>
+        <div class="pr"><span style="flex: 1; font-size: 14.5px">Bulk SMS from SMS Center</span><button class="sw" role="switch" aria-checked="false" aria-label="Bulk SMS" style="background: #C9D0DC"><span class="knob" style="left: 3px"></span></button></div>
+        <div class="pr"><span style="flex: 1; font-size: 14.5px">See reports of the whole team</span><button class="sw" role="switch" aria-checked="false" aria-label="Team reports" style="background: #C9D0DC"><span class="knob" style="left: 3px"></span></button></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 18px; border-top: 1px solid #E3E7EF; background: #FFFFFF">
+    <button style="width: 100%; height: 50px; border: 0; border-radius: 14px; background: #2A47B8; color: #FFFFFF; font: 600 15.5px Inter, sans-serif">Save · applies to 4 members</button>
+  </div>
+</div><script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('[data-goto]');
+  if (a) { e.preventDefault(); parent.postMessage({ type: 'goto', n: Number(a.getAttribute('data-goto')) }, '*'); return; }
+  var b = e.target.closest && e.target.closest('a,button');
+  if (b) e.preventDefault();
+});
+</script></body></html>

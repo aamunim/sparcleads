@@ -1,0 +1,133 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>#163 P10 · Platform audit log</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6FA}
+a{color:#2A47B8}a:hover{color:#1E3690}
+.mi{display:flex;align-items:center;gap:10px;padding:0 12px;height:40px;border-radius:10px;font-size:14px;font-weight:500;text-decoration:none}
+.pc{height:36px;padding:0 12px;border-radius:999px;border:1px solid #C9D0DC;background:#FFFFFF;font:600 13px Inter,sans-serif;color:#1B1F2A;white-space:nowrap}
+th{font-size:12px;font-weight:700;letter-spacing:.4px;color:#5B6474;text-align:left;padding:10px 12px;border-bottom:1px solid #E3E7EF;white-space:nowrap;background:#FAFBFD}
+td{font-size:14px;padding:11px 12px;border-bottom:1px solid #EEF1F6;white-space:nowrap;vertical-align:top}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+</style><style>html,body{margin:0;background:#FFFFFF}</style></head><body><div style="min-height: 860px; display: flex; flex-wrap: wrap; font-family: Inter, sans-serif; color: #1B1F2A; background: #F4F6FA">
+  <nav aria-label="Console" style="flex: 1 1 220px; max-width: 240px; background: #0E1424; padding: 18px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; color: #FFFFFF; font-weight: 700; font-size: 15px"><span style="width: 30px; height: 30px; border-radius: 9px; background: #2A47B8; display: flex; align-items: center; justify-content: center; font-size: 13px">AT</span>Platform</div>
+    
+      <a href="#" data-goto="155" class="mi" style="background: transparent; color: #C9D2E3">Dashboard<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700"></span></a>
+    
+      <a href="#" data-goto="156" class="mi" style="background: transparent; color: #C9D2E3">Institutions<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700"></span></a>
+    
+      <a href="#" data-goto="160" class="mi" style="background: transparent; color: #C9D2E3">Billing<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700"></span></a>
+    
+      <a href="#" data-goto="164" class="mi" style="background: transparent; color: #C9D2E3">Support access<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700"></span></a>
+    
+      <a href="#" data-goto="161" class="mi" style="background: transparent; color: #C9D2E3">Announcements<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700"></span></a>
+    
+      <a href="#" data-goto="162" class="mi" style="background: transparent; color: #C9D2E3">Inbox<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700">14</span></a>
+    
+      <a href="#" class="mi" style="background: transparent; color: #C9D2E3">Packs &amp; flags<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700"></span></a>
+    
+      <a href="#" data-goto="163" class="mi" style="background: #1E2A4A; color: #FFFFFF">Audit log<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700"></span></a>
+    
+      <a href="#" data-goto="165" class="mi" style="background: transparent; color: #C9D2E3">Platform admins<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700"></span></a>
+    
+      <a href="#" data-goto="159" class="mi" style="background: transparent; color: #C9D2E3">Settings<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700"></span></a>
+    
+  </nav>
+
+  <main style="flex: 999 1 640px; min-width: 0; padding: 20px 28px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+      <h1 style="margin: 0; font-size: 24px; font-weight: 700; flex: 1">Audit log</h1>
+      <span style="font-size: 13px; color: #5B6474">Append-only · kept 7 years</span>
+      <button class="pc">Export CSV</button>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap"><button class="pc">Admin ▾</button><button class="pc">Action ▾</button><button class="pc">Institution ▾</button><button class="pc" style="background: #EAF0FF; border-color: #2A47B8; color: #2A47B8">Last 7 days ▾</button></div>
+
+    <div style="background: #FFFFFF; border: 1px solid #E3E7EF; border-radius: 16px; overflow-x: auto">
+      <table style="border-collapse: collapse; width: 100%; min-width: 900px">
+        <thead><tr><th>WHEN</th><th>ADMIN</th><th>ACTION</th><th>INSTITUTION</th><th>DETAILS</th><th>IP</th></tr></thead>
+        <tbody>
+          
+            <tr>
+              <td style="color: #3A4252">Today 10:41</td>
+              <td><b>Tania</b></td>
+              <td><span class="pill" style="background: #FFF4E5; color: #9A4B00">Support view</span></td>
+              <td>Greenfield College</td>
+              <td style="white-space: normal; min-width: 260px; color: #3A4252">Viewed Settings → SMS company (grant #212, view only)</td>
+              <td style="color: #5B6474; font-variant-numeric: tabular-nums">103.91.x</td>
+            </tr>
+          
+            <tr>
+              <td style="color: #3A4252">Today 10:15</td>
+              <td><b>Tania</b></td>
+              <td><span class="pill" style="background: #FFF4E5; color: #9A4B00">Support grant</span></td>
+              <td>Greenfield College</td>
+              <td style="white-space: normal; min-width: 260px; color: #3A4252">Allowed by Abdul Karim · 4 h · “SMS setup problem”</td>
+              <td style="color: #5B6474; font-variant-numeric: tabular-nums">103.91.x</td>
+            </tr>
+          
+            <tr>
+              <td style="color: #3A4252">29 Nov 18:02</td>
+              <td><b>Tania</b></td>
+              <td><span class="pill" style="background: #EAF0FF; color: #2A47B8">Trial extended</span></td>
+              <td>Greenfield College</td>
+              <td style="white-space: normal; min-width: 260px; color: #3A4252">+7 days · “Owner asked, setting up SMS”</td>
+              <td style="color: #5B6474; font-variant-numeric: tabular-nums">103.91.x</td>
+            </tr>
+          
+            <tr>
+              <td style="color: #3A4252">29 Nov 12:30</td>
+              <td><b>Arif</b></td>
+              <td><span class="pill" style="background: #EAF0FF; color: #2A47B8">Flag changed</span></td>
+              <td>—</td>
+              <td style="white-space: normal; min-width: 260px; color: #3A4252">ai_chat_v2: 10% → 25% of institutions</td>
+              <td style="color: #5B6474; font-variant-numeric: tabular-nums">27.147.x</td>
+            </tr>
+          
+            <tr>
+              <td style="color: #3A4252">28 Nov 16:44</td>
+              <td><b>Nasrin</b></td>
+              <td><span class="pill" style="background: #E7F6EC; color: #15803D">Payment marked</span></td>
+              <td>Sunrise Model School</td>
+              <td style="white-space: normal; min-width: 260px; color: #3A4252">Bank transfer INV-2026-00158 · ৳6,900</td>
+              <td style="color: #5B6474; font-variant-numeric: tabular-nums">27.147.x</td>
+            </tr>
+          
+            <tr>
+              <td style="color: #3A4252">27 Nov 09:10</td>
+              <td><b>Arif</b></td>
+              <td><span class="pill" style="background: #FDE2E2; color: #B91C1C">Suspended</span></td>
+              <td>Northern IT Training</td>
+              <td style="white-space: normal; min-width: 260px; color: #3A4252">Reason: Abuse · public forms closed</td>
+              <td style="color: #5B6474; font-variant-numeric: tabular-nums">27.147.x</td>
+            </tr>
+          
+            <tr>
+              <td style="color: #3A4252">26 Nov 22:05</td>
+              <td><b>Arif</b></td>
+              <td><span class="pill" style="background: #F4F6FA; color: #3A4252">Settings</span></td>
+              <td>—</td>
+              <td style="white-space: normal; min-width: 260px; color: #3A4252">sms_global_per_minute 2,500 → 3,000</td>
+              <td style="color: #5B6474; font-variant-numeric: tabular-nums">27.147.x</td>
+            </tr>
+          
+            <tr>
+              <td style="color: #3A4252">26 Nov 08:59</td>
+              <td><b>Nasrin</b></td>
+              <td><span class="pill" style="background: #F4F6FA; color: #3A4252">Signed in</span></td>
+              <td>—</td>
+              <td style="white-space: normal; min-width: 260px; color: #3A4252">Authenticator · new computer</td>
+              <td style="color: #5B6474; font-variant-numeric: tabular-nums">27.147.x</td>
+            </tr>
+          
+        </tbody>
+      </table>
+    </div>
+    <div style="font-size: 13px; color: #5B6474">Tap a row to see the before and after values.</div>
+  </main>
+</div><script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('[data-goto]');
+  if (a) { e.preventDefault(); parent.postMessage({ type: 'goto', n: Number(a.getAttribute('data-goto')) }, '*'); return; }
+  var b = e.target.closest && e.target.closest('a,button');
+  if (b) e.preventDefault();
+});
+</script></body></html>

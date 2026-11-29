@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>#143 A5 · Stop messages (opt-out)</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F766E}a:hover{color:#115E59}
+.opt{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #E3E7EF;border-radius:14px;background:#FFFFFF;font-size:15px}
+</style><style>html,body{margin:0;background:#FFFFFF}</style></head><body><div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F6FA; font-family: 'Noto Sans Bengali', Inter, sans-serif; color: #1B1F2A; overflow: hidden">
+  <div style="background: #0F766E; color: #FFFFFF; padding: 14px 16px; display: flex; align-items: center; gap: 10px">
+    <span style="width: 38px; height: 38px; border-radius: 10px; background: #FFFFFF; color: #0F766E; display: flex; align-items: center; justify-content: center; font: 700 14px Inter, sans-serif">GC</span>
+    <span style="flex: 1; font-size: 16px; font-weight: 700">গ্রিনফিল্ড কলেজ</span>
+    <button style="height: 32px; border: 1px solid rgba(255,255,255,.5); background: transparent; color: #FFFFFF; border-radius: 999px; padding: 0 12px; font: 600 13px Inter, sans-serif">EN</button>
+  </div>
+
+  <form style="padding: 20px 16px; display: flex; flex-direction: column; gap: 12px">
+    <h1 style="margin: 0; font-size: 22px; font-weight: 700">মেসেজ বন্ধ করুন</h1>
+    <p style="margin: 0; font-size: 14.5px; color: #3A4252; line-height: 1.6"><span style="font-family: Inter, sans-serif">0130•••4712</span> নম্বরে গ্রিনফিল্ড কলেজ থেকে কী পেতে চান না?</p>
+    <label class="opt"><input type="radio" name="o" checked="" style="width: 20px; height: 20px">অফার ও প্রচারমূলক SMS</label>
+    <label class="opt"><input type="radio" name="o" style="width: 20px; height: 20px">সব SMS ও WhatsApp মেসেজ</label>
+    <label class="opt"><input type="radio" name="o" style="width: 20px; height: 20px">সব মেসেজ ও কল</label>
+    <p style="margin: 0; font-size: 13px; color: #5B6474; line-height: 1.5">পেমেন্টের রসিদের মতো জরুরি মেসেজ প্রথম অপশনে বন্ধ হবে না।</p>
+    <button type="button" style="height: 54px; border: 0; border-radius: 14px; background: #0F766E; color: #FFFFFF; font: 700 16px 'Noto Sans Bengali', sans-serif; margin-top: 6px">বন্ধ করুন</button>
+  </form>
+
+  <div style="margin: 0 16px; background: #E6F4F1; border-radius: 14px; padding: 14px 16px; font-size: 14px; line-height: 1.6">
+    <b>পরে:</b> “বন্ধ হয়েছে। আর প্রচারমূলক SMS পাঠানো হবে না।” মত বদলালে এই পেজ থেকেই আবার চালু করতে পারবেন।
+  </div>
+</div><script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('[data-goto]');
+  if (a) { e.preventDefault(); parent.postMessage({ type: 'goto', n: Number(a.getAttribute('data-goto')) }, '*'); return; }
+  var b = e.target.closest && e.target.closest('a,button');
+  if (b) e.preventDefault();
+});
+</script></body></html>

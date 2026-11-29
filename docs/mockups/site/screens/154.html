@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>#154 P1 · Platform sign-in (2FA)</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0E1424}
+a{color:#2A47B8}a:hover{color:#1E3690}
+.l{font-size:13.5px;font-weight:600;color:#1B1F2A}
+.i{height:46px;border:1px solid #C9D0DC;border-radius:10px;padding:0 14px;font:15px Inter,sans-serif;color:#1B1F2A;box-sizing:border-box;width:100%}
+.otp{width:48px;height:56px;border:1px solid #C9D0DC;border-radius:10px;text-align:center;font:700 22px Inter,sans-serif;color:#1B1F2A;box-sizing:border-box}
+</style><style>html,body{margin:0;background:#FFFFFF}</style></head><body><div style="min-height: 820px; background: #0E1424; font-family: Inter, sans-serif; color: #1B1F2A; display: flex; flex-wrap: wrap">
+  <div style="flex: 1 1 420px; padding: 56px 6%; display: flex; flex-direction: column; gap: 22px; color: #E6EAF2; box-sizing: border-box">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 40px; height: 40px; border-radius: 12px; background: #2A47B8; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"></path></svg></div>
+      <span style="font-size: 18px; font-weight: 700">Admission Tracker · Platform</span>
+    </div>
+    <div style="flex: 1"></div>
+    <h1 style="margin: 0; font-size: 40px; line-height: 1.15; font-weight: 700; max-width: 520px; color: #FFFFFF">Console for the platform team only.</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #A9B3C7; max-width: 480px">Institutions sign in on the Android app. This console never shows applicants' names or numbers, except inside a support grant the institution's owner has allowed.</p>
+    <div style="display: flex; gap: 24px; font-size: 13.5px; color: #A9B3C7; flex-wrap: wrap">
+      <span>Two-step sign-in required</span><span>Session: 12 h, 30 min idle</span><span>Every action is audited</span>
+    </div>
+  </div>
+
+  <div style="flex: 1 1 420px; display: flex; align-items: center; justify-content: center; padding: 40px 16px; box-sizing: border-box; background: #F4F6FA">
+    <div style="width: 100%; max-width: 400px; background: #FFFFFF; border: 1px solid #E3E7EF; border-radius: 20px; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+      <div>
+        <div style="font-size: 13px; font-weight: 600; color: #5B6474">Step 2 of 2</div>
+        <h2 style="margin: 4px 0 0; font-size: 24px; font-weight: 700">Enter your 6-digit code</h2>
+        <p style="margin: 6px 0 0; font-size: 14.5px; color: #5B6474">From your authenticator app, for admin@platform.example</p>
+      </div>
+      <div role="group" aria-label="Code" style="display: flex; gap: 8px; justify-content: space-between">
+        <input class="otp" aria-label="Digit 1" value="4"><input class="otp" aria-label="Digit 2" value="8"><input class="otp" aria-label="Digit 3" value="1"><input class="otp" aria-label="Digit 4" value="0"><input class="otp" aria-label="Digit 5" style="border: 2px solid #2A47B8"><input class="otp" aria-label="Digit 6">
+      </div>
+      <label style="display: flex; align-items: center; gap: 10px; font-size: 14px"><input type="checkbox" style="width: 18px; height: 18px">Trust this computer for 12 hours</label>
+      <button style="height: 48px; border: 0; border-radius: 12px; background: #2A47B8; color: #FFFFFF; font: 600 15.5px Inter, sans-serif">Verify and sign in</button>
+      <div style="display: flex; justify-content: space-between; font-size: 13.5px"><a href="#">Use a recovery code</a><a href="#">Back</a></div>
+      <div style="border-top: 1px solid #EEF1F6; padding-top: 14px; font-size: 12.5px; color: #5B6474">Sign-in from an IP outside the allow-list is refused. Lost your device? Ask a Platform owner to reset your 2-step sign-in.</div>
+    </div>
+  </div>
+</div><script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('[data-goto]');
+  if (a) { e.preventDefault(); parent.postMessage({ type: 'goto', n: Number(a.getAttribute('data-goto')) }, '*'); return; }
+  var b = e.target.closest && e.target.closest('a,button');
+  if (b) e.preventDefault();
+});
+</script></body></html>

@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>#15 15 · Import leads (mapper)</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2A47B8}a:hover{color:#1E3690}
+.cap{font-size:12px;font-weight:700;letter-spacing:.6px;color:#5B6474}
+.map{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #EEF1F6}
+.col{flex:1;min-width:0}
+.cn{font-size:14px;font-weight:600;display:block}
+.cs{font-size:12px;color:#5B6474;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.sel{flex:1;min-width:0;height:40px;border:1px solid #C9D0DC;border-radius:10px;padding:0 10px;font:600 13.5px Inter,sans-serif;color:#1B1F2A;background:#FFFFFF;text-align:left}
+.step{font-size:12.5px;font-weight:600;color:#5B6474;display:flex;align-items:center;gap:6px}
+.dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+</style><style>html,body{margin:0;background:#FFFFFF}</style></head><body><div style="width: 390px; height: 1100px; box-sizing: border-box; background: #F4F6FA; font-family: Inter, 'Noto Sans Bengali', sans-serif; color: #1B1F2A; position: relative; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 4px; padding: 8px 8px 4px">
+    <a href="#" data-goto="85" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+    <h1 style="margin: 0; font-size: 20px; font-weight: 700; flex: 1">Import leads</h1>
+  </div>
+  <div style="display: flex; justify-content: space-between; padding: 4px 16px 12px">
+    <span class="step"><span class="dot" style="background: #15803D; color: #FFFFFF">✓</span>File</span>
+    <span class="step" style="color: #2A47B8"><span class="dot" style="background: #2A47B8; color: #FFFFFF">2</span>Columns</span>
+    <span class="step"><span class="dot" style="background: #E3E7EF; color: #3A4252">3</span>Check</span>
+    <span class="step"><span class="dot" style="background: #E3E7EF; color: #3A4252">4</span>Import</span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px; padding: 0 16px">
+    <div style="background: #FFFFFF; border: 1px solid #E3E7EF; border-radius: 14px; padding: 12px 14px; display: flex; gap: 10px; align-items: center">
+      <span style="width: 36px; height: 36px; border-radius: 9px; background: #E7F6EC; color: #15803D; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px">XLS</span>
+      <span style="flex: 1"><b style="font-size: 14.5px">fair-leads-nov.xlsx</b><br><span style="font-size: 12.5px; color: #5B6474">426 rows · sheet “Sheet1”</span></span>
+      <button style="height: 34px; border: 1px solid #C9D0DC; background: #FFFFFF; border-radius: 999px; padding: 0 12px; font: 600 13px Inter, sans-serif; color: #1B1F2A">Use saved ▾</button>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #E3E7EF; border-radius: 18px; padding: 8px 14px">
+      <div class="map" style="border-top: 0; padding-top: 6px"><span class="cap col">YOUR COLUMN</span><span class="cap" style="flex: 1">GOES TO</span></div>
+      <div class="map"><span class="col"><span class="cn">Student Name</span><span class="cs">Rakib Hasan, Afsana Mim…</span></span><button class="sel">Name ▾</button></div>
+      <div class="map"><span class="col"><span class="cn">Mobile</span><span class="cs">+8801300…, ০১৩০০…</span></span><button class="sel">Phone · fix format ▾</button></div>
+      <div class="map"><span class="col"><span class="cn">Group</span><span class="cs">Sci, Com, Arts</span></span><button class="sel" style="border-color: #D97706">Program · map values ▾</button></div>
+      <div class="map"><span class="col"><span class="cn">GPA</span><span class="cs">5.00, 4.83</span></span><button class="sel">HSC GPA (custom) ▾</button></div>
+      <div class="map"><span class="col"><span class="cn">Guardian No</span><span class="cs">01300…</span></span><button class="sel">Guardian phone ▾</button></div>
+      <div class="map"><span class="col"><span class="cn">Remarks</span><span class="cs">Wants scholarship…</span></span><button class="sel">First note ▾</button></div>
+      <div class="map"><span class="col"><span class="cn">SL</span><span class="cs">1, 2, 3</span></span><button class="sel" style="color: #5B6474">Don't import ▾</button></div>
+    </div>
+
+    <div style="background: #FFF4E5; border-radius: 14px; padding: 12px 14px; font-size: 13.5px; line-height: 1.5">
+      <b>Map values for Program</b><br>“Sci” → HSC Science · “Com” → HSC Business · “Arts” → <span style="color: #9A4B00; font-weight: 600">choose</span>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #E3E7EF; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+      <div style="display: flex; justify-content: space-between"><span>Source</span><b>Education fair ▾</b></div>
+      <div style="display: flex; justify-content: space-between"><span>Admission year</span><b>2026–27 ▾</b></div>
+      <div style="display: flex; justify-content: space-between"><span>Same number already a lead</span><b>Skip ▾</b></div>
+      <div style="display: flex; justify-content: space-between"><span>Give to</span><b>Assignment rules ▾</b></div>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 18px; border-top: 1px solid #E3E7EF; background: #FFFFFF; display: flex; gap: 10px; align-items: center">
+    <span style="flex: 1; font-size: 12.5px; color: #5B6474">Nothing is saved until step 4. Undo for 24 hours.</span>
+    <button style="height: 50px; border: 0; border-radius: 14px; background: #2A47B8; color: #FFFFFF; font: 600 15.5px Inter, sans-serif; padding: 0 22px">Check rows</button>
+  </div>
+</div><script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('[data-goto]');
+  if (a) { e.preventDefault(); parent.postMessage({ type: 'goto', n: Number(a.getAttribute('data-goto')) }, '*'); return; }
+  var b = e.target.closest && e.target.closest('a,button');
+  if (b) e.preventDefault();
+});
+</script></body></html>
