@@ -113,7 +113,9 @@ The original app was Expo / React Native. **The rebuild is a native Android app 
 | Share / Linking (WhatsApp, `tel:`, `sms:`) | Intents (ACTION_SEND, ACTION_VIEW with `wa.me` / `whatsapp://send`, ACTION_DIAL / ACTION_CALL) |
 | Print or share receipt | Android PdfDocument / PrintManager + share intent |
 | Excel import / export (xlsx) | Apache POI-lite / FastExcel, or CSV first |
-| Dark mode Light / Dark / System | Compose MaterialTheme with a DataStore-backed choice |
+| Dark mode Light / Dark / System | Compose MaterialTheme with a DataStore-backed choice; light and dark values for every token (§1.21 item 17) |
+| `KeyboardAvoidingView`, safe-area insets | edge-to-edge with `imePadding()` / `navigationBarsPadding()`; bottom action bars sit above the keyboard (§1.21 items 1, 2, 9, 10) |
+| React Navigation back handling | `BackHandler` / predictive back (`enableOnBackInvokedCallback`), "Discard changes?" on dirty forms (§1.21 item 11) |
 - **Lessons from production, to apply from day one** (Part 4 §11 and the Disk IO notes):
   - Purge `cron.job_run_details` and `net._http_response` in capped hourly batches.
   - Make every minute-job exit early with an index-only check when there is no work.
@@ -2421,6 +2423,49 @@ These were shipped as whole-app fixes and belong in the design system:
 - Item 1: native equivalent: `WindowCompat.setDecorFitsSystemWindows(false)` + `imePadding()` / `navigationBarsPadding()` on every screen and sheet; `ModalBottomSheet` with `windowInsets`. Android 15 edge-to-edge is enforced when targeting SDK 35.
 - Add item 6: **Bangla text**: line height ≥ 1.4× for Bangla, no clipping of conjuncts or vowel signs in chips and buttons (test strings in UI tests).
 
+### Additions (mockup review, 29 Nov 2026)
+Binding, like the review additions. They complete the whole-app rules above; every screen's definition of done (§0.12.9, §1.33) checks them.
+
+7. **Bottom tab bar.** Four tabs: **Home · Leads · Admissions · More** (the label "Admissions" follows terminology, §1.13). The active tab shows a filled pill behind its icon plus its label. Unread or waiting counts show as a badge (99+ cap).
+   - The bar is hidden while the keyboard is open and on every full-screen flow (lead page, add / edit lead, settings screens, wizard, sheets). It never hides on scroll.
+   - Tapping the active tab again scrolls its list to the top; a second tap at the top refreshes it.
+   - The bar sits above the system navigation bar (item 2).
+8. **Top bars (headers).** Three kinds only:
+   - **Tab header** (Home, Leads, Admissions, More): no back arrow; title or brand at the left; at most two icon actions at the right (for example 🔔 and avatar). It is transparent at the top and gets a surface tint and a hairline once the content scrolls under it.
+   - **Detail header** (lead page, settings screens, reports, every pushed screen): back arrow, title (one line, ellipsis), optional subtitle line, at most two actions plus an overflow ⋮ menu. On long pages (lead page) the title appears in the bar only after the hero scrolls past (existing: 150 px), together with the 📞 action.
+   - **Sheet header:** drag handle, title, optional subtitle; no back arrow. Closing is by swipe down, tap outside, system back or a ✕ when the sheet is full height.
+   - Headers stay fixed (they never collapse away), so the back arrow and actions are always reachable.
+9. **Bottom action bars (footers).**
+   - A screen with a main action shows it in a **fixed bottom bar**: one primary button (full width, or right-aligned with one secondary button on the left, such as "Skip" / "Discard" / "Save draft"). Destructive primary actions are red and always ask to confirm.
+   - The bar rises with the keyboard (it sits directly above it) and above the system navigation bar. Scrollable content gets bottom padding equal to the bar height so the last field is never hidden behind it.
+   - **Save** buttons are disabled until something changed ("dirty"), show a spinner while saving, and stay disabled until the server answers (see item 13).
+   - A floating action button (FAB) appears only on the Home and Leads tabs ("Add a lead"); it hides while the keyboard is open and never covers the last list row (list bottom padding).
+   - Page footers (More: sign-out, links, version) are part of the scrolled content, never fixed.
+10. **Keyboard (extends item 1).**
+    - The first field of a form is not auto-focused, except in sheets whose only job is typing (note, search, OTP); those open the keyboard after the sheet animation (existing).
+    - IME actions: "Next" moves to the next field, the last field shows "Done" or the form's action ("Save"). Number, phone and email fields open the matching keyboard. Bangla input methods are never blocked.
+    - Tapping outside a field, or scrolling the form, does not close the keyboard; system back closes the keyboard first, then the screen.
+11. **System back and leaving with changes.**
+    - System back (button or gesture) always does the same as the on-screen back arrow; a sheet closes before the screen behind it.
+    - Android 14+ predictive back is enabled (`enableOnBackInvokedCallback`), so the back gesture previews the screen behind.
+    - Leaving a form with unsaved changes asks "Discard changes?" with **Keep editing** / **Discard**, except forms that keep a local draft (add / edit lead, §2.56; support chat), which save the draft silently instead.
+12. **Keep my place.**
+    - Lists keep their scroll position, filters and search when the user opens an item and comes back (Leads, Admissions, notifications, settings lists).
+    - Screen state survives rotation (tablets), dark-mode switch and process death (`rememberSaveable` / `SavedStateHandle`); one-shot actions (`dial=1`, deep-link actions) are consumed once and never repeat.
+    - Each tab keeps its own back stack; switching tabs and back returns to where the user was.
+13. **No double actions.** Every button that writes (Save, Take payment, Mark admitted, Send, Approve) is disabled from the first tap until the result arrives; every write RPC carries a client request id so a retried request is applied once (§2.56 idempotency). Double taps on navigation open one screen only.
+14. **Pull to refresh** on every list and dashboard tab (Home, Leads, Admissions, notifications, reports, team activity, platform-sent announcements). It refreshes from the server and keeps the scroll position; offline it shows "Offline · as of <time>" instead of a spinner.
+15. **Small and large screens.**
+    - The minimum supported width is **360 dp**: nothing is cut or overlapped at 360 × 640 dp with font scale 100%, and at 200% font (§1.33.2) content scrolls instead of clipping. Chip rows wrap; bottom bars keep the primary button at least 48 dp tall.
+    - Tablets and foldables (≥ 600 dp) centre content at 640 dp max width; ≥ 840 dp uses list-detail where specified (2.4 additions).
+16. **Haptics.** A light haptic tick on: a saved call result, a stage move, long-press marking a card, and a successful payment. A stronger one on "Admitted" and "Admission confirmed". None on scroll or typing. Haptics follow the system setting (off when the phone's touch feedback is off).
+17. **Dark mode (extends item 5 and 2.8 §8.8).**
+    - Every screen, sheet, chart, chip and the bottom / top bars are specified in both themes; the design tokens define a light and a dark value for every colour (surface, surface-raised, outline, text, text-muted, primary, ok, warn, danger, info, AI purple, WhatsApp green, and the 11 stage colours).
+    - Dark surfaces are dark grey, not pure black; raised surfaces are lighter, not shadowed.
+    - Institution brand colours (§1.19 §9.4) are adjusted automatically for contrast in each theme.
+    - The splash screen, the app-lock screen and the system bars follow the chosen theme from the first frame (no white flash).
+    - Public pages and the platform console support a dark theme from the browser setting (`prefers-color-scheme`); receipts, PDFs and exports always stay white.
+
 ## 1.22 Housekeeping and performance  `[04 §11]`
 
 ### 11.1 Client caching
@@ -3468,6 +3513,7 @@ Gate results are shown in the release checklist on the platform console; an over
 - **Slow network** (> 3 s): a small "Still loading…" line; cancel is always possible.
 - **Offline:** the offline banner (§1.7 root extras) and the offline behaviour of §2.56.
 - **Error:** a plain message and "Try again"; no stack traces.
+- **Layout and interaction rules** (headers, bottom bars, keyboard, system back, scroll position, double-tap protection, pull to refresh, 360 dp screens, haptics, dark mode): 1.21 items 7–17. They are part of every screen's definition of done.
 
 ### 1.33.9 Permissions, settings, data
 - No new permission keys for users. `platform.flags` gates overrides.
@@ -4756,7 +4802,7 @@ On the web at 900 px or wider, `WebStudentLayout` arranges the same parts (heade
 
 ### 8.8 Dark mode
 
-Every colour comes from theme tokens (`colors.*`, `md.*` tones such as okC, waC, warnC, errorC, primaryC, purpleC and surface2). Stage and tag colours are drawn as an alpha tint (`color + '22'`) with the text in the solid colour, which works on both themes. The app theme follows More → Appearance (System, Light or Dark). Exports and PDFs stay white.
+Every colour comes from theme tokens (`colors.*`, `md.*` tones such as okC, waC, warnC, errorC, primaryC, purpleC and surface2). Stage and tag colours are drawn as an alpha tint (`color + '22'`) with the text in the solid colour, which works on both themes. The app theme follows More → Appearance (System, Light or Dark). Exports and PDFs stay white. The full dark-mode rules (tokens for both themes, no white flash, public pages and console) are in 1.21 item 17.
 
 ## 2.9 Timeline (`lead_activity`) action catalogue, as shown in the Changes fold  `[01 §9]`
 
