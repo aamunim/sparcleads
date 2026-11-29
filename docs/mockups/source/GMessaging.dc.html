@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Templates, WhatsApp, opt-outs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="5">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2110,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'Message templates', title: 'Message templates', action: '+ New', blocks: [
+        { type: 'chips', items: [ { t: 'Shared', on: true }, 'Mine', 'Waiting for approval · 1' ] },
+        { type: 'card', rows: [ { t: 'Welcome · বাংলা', s: 'WhatsApp, SMS · “প্রিয় {name}, গ্রিনফিল্ড কলেজে…”', r: 'Approved', rk: 'ok' }, { t: 'Fee details', s: 'WhatsApp · “The admission fee for {course}…”', r: 'Approved', rk: 'ok' }, { t: 'Visit reminder', s: 'SMS · transactional', r: 'Approved', rk: 'ok' }, { t: 'Form sale ends', s: 'SMS · promotional · by Nadia', r: 'Waiting', rk: 'warn' }, { t: 'Papers needed', s: 'WhatsApp, email', r: 'Draft', rk: 'gray' } ] }
+      ] },
+      { name: 'Template editor', title: 'Form sale ends', sub: 'Waiting for an admin to approve', h: 1000, blocks: [
+        { type: 'chips', cap: 'CHANNELS', items: [ { t: 'SMS', on: true }, 'WhatsApp', 'Email' ] },
+        { type: 'chips', cap: 'TYPE', items: [ 'Transactional', { t: 'Promotional', on: true } ] },
+        { type: 'fields', items: [ { l: 'English', v: 'Dear {name}, forms for {course} at {institute} are on sale until 5 Dec. Call {my_phone}.', tall: true }, { l: 'বাংলা', v: 'প্রিয় {name}, {institute}-এ {course} ভর্তির ফরম ৫ ডিসেম্বর পর্যন্ত। কল: {my_phone}', tall: true, h: 'Bangla: 118 characters · 2 SMS parts' } ] },
+        { type: 'chips', cap: 'INSERT', items: [ '{name}', '{course}', '{fee}', '{institute}', '{my_phone}' ] },
+        { type: 'card', rows: [ { t: 'If {course} is empty, use', r: '“our programs”', rk: 'val' }, { t: 'Who may use it', r: 'Counsellors ▾', rk: 'val' } ] }
+      ], secondary: 'Reject', primary: 'Approve' },
+      { name: 'WhatsApp template sheet', theme: 'sheet', sheetTop: 200, title: 'WhatsApp to Tanvir', blocks: [
+        { type: 'card', rows: [ { t: 'Welcome · বাংলা', s: 'প্রিয় তানভীর, গ্রিনফিল্ড কলেজে…', rk: 'chev' }, { t: 'Fee details', s: 'The admission fee for BBA is ৳15,000…', rk: 'chev' }, { t: 'Visit reminder', s: 'See you on Saturday at 11:00 AM…', rk: 'chev' } ] },
+        { type: 'buttons', items: [ { t: 'Open WhatsApp without a message', k: 'secondary' } ] }
+      ] },
+      { name: 'WhatsApp calls and messages', title: 'WhatsApp', sub: 'From this phone, matched to leads', blocks: [
+        { type: 'stats', items: [ { l: 'Opened today', n: '34' }, { l: 'Sent', n: '22' }, { l: 'Replies', n: '9' } ] },
+        { type: 'card', rows: [ { av: 'SA', t: 'Sadia Islam', s: 'Replied · 10:52 AM', r: 'Reply', rk: 'ok' }, { av: 'TH', t: 'Tanvir Hasan', s: 'WhatsApp call · 2m 10s · 10:31 AM', r: 'Call', rk: 'info' }, { av: '?', avTone: 'gray', t: '01300009921', s: 'Not a lead · message 9:40 AM', r: 'Add lead', rk: 'btn' }, { av: 'NJ', t: 'Nusrat Jahan', s: 'Sent ✓✓ · 9:15 AM', r: 'Sent', rk: 'gray' } ] }
+      ] },
+      { name: 'Opted-out numbers', title: 'Opted out', sub: '14 numbers · messages are blocked', blocks: [
+        { type: 'card', rows: [ { t: '0130•••4712', s: 'Promotional only · opt-out page · 28 Nov', r: 'SMS', rk: 'gray' }, { t: '0130•••3388', s: 'All messages and calls · told the counsellor', r: 'All', rk: 'bad' }, { t: '0130•••1202', s: 'Replied STOP to an SMS · 20 Nov', r: 'SMS', rk: 'gray' } ] },
+        { type: 'note', tone: 'info', h: 'Every send checks this list,', t: 'including bulk SMS and templates. Only the person can turn messages back on.' }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

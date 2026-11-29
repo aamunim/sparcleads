@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SMS Center</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2A47B8}a:hover{color:#1E3690}
+.card{background:#FFFFFF;border:1px solid #E3E7EF;border-radius:18px;padding:16px}
+.cap{font-size:12px;font-weight:700;letter-spacing:.6px;color:#5B6474}
+.pc{height:36px;padding:0 12px;border-radius:999px;border:1px solid #C9D0DC;background:#FFFFFF;font:600 13px Inter,sans-serif;color:#1B1F2A;white-space:nowrap}
+.on{background:#EAF0FF;border-color:#2A47B8;color:#2A47B8}
+.var{font-size:12.5px;font-weight:600;padding:4px 9px;border-radius:8px;background:#F4F6FA;color:#1B1F2A;border:0;font-family:Inter,sans-serif}
+</style>
+</helmet>
+<div style="width: 390px; height: 1100px; box-sizing: border-box; background: #F4F6FA; font-family: Inter, 'Noto Sans Bengali', sans-serif; color: #1B1F2A; position: relative; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 4px; padding: 8px 8px 4px">
+    <a href="More.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+    <h1 style="margin: 0; font-size: 20px; font-weight: 700; flex: 1">SMS Center</h1>
+    <a href="#" style="font-size: 13.5px; font-weight: 600; margin-right: 12px">History</a>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px; padding: 4px 16px">
+    <div class="card">
+      <span class="cap">WHO GETS IT</span>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px">
+        <button class="pc on">Open leads</button><button class="pc">Not Now</button><button class="pc">Admitted</button>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px">
+        <button class="pc on">BBA</button><button class="pc on">CSE</button><button class="pc">Visited</button><button class="pc">+ Filter</button>
+      </div>
+      <div style="margin-top: 12px; font-size: 13.5px; line-height: 1.5; background: #F4F6FA; border-radius: 10px; padding: 10px 12px"><b>312 people</b> · 14 opted out and 3 sample leads are left out automatically</div>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; align-items: center; justify-content: space-between"><span class="cap">MESSAGE</span><button style="border: 0; background: transparent; font: 600 13.5px Inter, sans-serif; color: #2A47B8; min-height: 32px">Use a template</button></div>
+      <div style="display: flex; gap: 6px; margin-top: 8px" role="group" aria-label="Language">
+        <button class="pc" style="height: 32px">English</button><button class="pc on" style="height: 32px; font-family: 'Noto Sans Bengali', sans-serif">বাংলা</button>
+      </div>
+      <textarea aria-label="Message" rows="5" lang="bn" style="width: 100%; box-sizing: border-box; margin-top: 10px; border: 1px solid #C9D0DC; border-radius: 12px; padding: 12px; font: 15px 'Noto Sans Bengali', Inter, sans-serif; line-height: 1.6; resize: none; color: #1B1F2A">প্রিয় {name}, {institute}-এ {course} ভর্তির ফরম বিক্রি চলছে। শেষ তারিখ ৫ ডিসেম্বর। কল করুন: {my_phone}</textarea>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px"><button class="var">{name}</button><button class="var">{course}</button><button class="var">{institute}</button><button class="var">{my_phone}</button><button class="var">{fee}</button></div>
+      <div style="display: flex; justify-content: space-between; font-size: 12.5px; color: #3A4252; margin-top: 10px"><span>Bangla (Unicode) · 2 parts per SMS</span><span>118 / 134 characters</span></div>
+      <div style="margin-top: 10px; border-top: 1px solid #EEF1F6; padding-top: 10px">
+        <div class="cap">PREVIEW FOR TANVIR HASAN</div>
+        <p lang="bn" style="margin: 6px 0 0; font-size: 14px; line-height: 1.6; font-family: 'Noto Sans Bengali', sans-serif">প্রিয় তানভীর, গ্রিনফিল্ড কলেজ-এ BBA ভর্তির ফরম বিক্রি চলছে। শেষ তারিখ ৫ ডিসেম্বর। কল করুন: 01300001187</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="cap">WHEN</span>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px"><button class="pc">Now</button><button class="pc on">Today 6:00 PM</button><button class="pc">Pick a time</button></div>
+      <div style="font-size: 12.5px; color: #5B6474; margin-top: 8px">Promotional SMS go out only 9 AM – 8 PM.</div>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 18px; border-top: 1px solid #E3E7EF; background: #FFFFFF; display: flex; align-items: center; gap: 12px">
+    <div style="flex: 1"><div style="font-size: 15px; font-weight: 700">312 people</div><div style="font-size: 12.5px; color: #5B6474">624 SMS · ≈ ৳218 · Today 6:00 PM</div></div>
+    <button style="height: 50px; border: 0; border-radius: 14px; background: #2A47B8; color: #FFFFFF; font: 600 15.5px Inter, sans-serif; padding: 0 22px">Schedule</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

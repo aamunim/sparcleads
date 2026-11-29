@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Support and crash inbox</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6FA}
+a{color:#2A47B8}a:hover{color:#1E3690}
+.mi{display:flex;align-items:center;gap:10px;padding:0 12px;height:40px;border-radius:10px;font-size:14px;font-weight:500;text-decoration:none}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.t{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-top:1px solid #EEF1F6;text-decoration:none;color:#1B1F2A}
+.pc{height:34px;padding:0 12px;border-radius:999px;border:1px solid #C9D0DC;background:#FFFFFF;font:600 13px Inter,sans-serif;color:#1B1F2A;white-space:nowrap}
+.b{max-width:78%;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.5}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-wrap: wrap; font-family: Inter, sans-serif; color: #1B1F2A; background: #F4F6FA">
+  <nav aria-label="Console" style="flex: 1 1 220px; max-width: 240px; background: #0E1424; padding: 18px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; color: #FFFFFF; font-weight: 700; font-size: 15px"><span style="width: 30px; height: 30px; border-radius: 9px; background: #2A47B8; display: flex; align-items: center; justify-content: center; font-size: 13px">AT</span>Platform</div>
+    <sc-for list="{{menu}}" as="m" hint-placeholder-count="10">
+      <a href="{{m.href}}" class="mi" style="background: {{m.bg}}; color: {{m.fg}}">{{m.t}}<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700">{{m.badge}}</span></a>
+    </sc-for>
+  </nav>
+
+  <main style="flex: 999 1 640px; min-width: 0; padding: 20px 28px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+      <h1 style="margin: 0; font-size: 24px; font-weight: 700; flex: 1">Inbox</h1>
+      <button class="pc" style="background: #EAF0FF; border-color: #2A47B8; color: #2A47B8">Chats · 14</button><button class="pc">Crashes · 7</button><button class="pc">Assigned to me</button><button class="pc">Institution ▾</button>
+    </div>
+
+    <div style="display: flex; gap: 14px; flex-wrap: wrap; align-items: stretch">
+      <div style="flex: 1 1 300px; max-width: 380px; background: #FFFFFF; border: 1px solid #E3E7EF; border-radius: 16px; overflow: hidden">
+        <a href="#" class="t" style="border-top: 0; background: #F3F6FF"><span style="display: flex; gap: 8px; align-items: center"><b style="flex: 1; font-size: 14.5px">Rumana Ahmed</b><span style="font-size: 12px; color: #5B6474">10:20 AM</span></span><span style="font-size: 12.5px; color: #3A4252">Greenfield College · Admin</span><span style="font-size: 13px; color: #3A4252">SMS test fails with “sender ID not approved”…</span><span style="display: flex; gap: 6px"><span class="pill" style="background: #FFF4E5; color: #9A4B00">Open</span><span class="pill" style="background: #F4F6FA; color: #3A4252">Tania</span></span></a>
+        <a href="#" class="t"><span style="display: flex; gap: 8px; align-items: center"><b style="flex: 1; font-size: 14.5px">Kamal Uddin</b><span style="font-size: 12px; color: #5B6474">9:02 AM</span></span><span style="font-size: 12.5px; color: #3A4252">Padma Polytechnic · Counsellor</span><span style="font-size: 13px; color: #3A4252">Voice note · 0:38</span><span style="display: flex; gap: 6px"><span class="pill" style="background: #FFF4E5; color: #9A4B00">Open</span><span class="pill" style="background: #FDE2E2; color: #B91C1C">Unassigned</span></span></a>
+        <a href="#" class="t"><span style="display: flex; gap: 8px; align-items: center"><b style="flex: 1; font-size: 14.5px">Crash · LeadDetailViewModel</b><span style="font-size: 12px; color: #5B6474">Yesterday</span></span><span style="font-size: 12.5px; color: #3A4252">v1.0.0 (1042) · 23 times · 4 institutions</span><span style="display: flex; gap: 6px"><span class="pill" style="background: #FDE2E2; color: #B91C1C">New</span></span></a>
+        <a href="#" class="t"><span style="display: flex; gap: 8px; align-items: center"><b style="flex: 1; font-size: 14.5px">Shirin Begum</b><span style="font-size: 12px; color: #5B6474">Mon</span></span><span style="font-size: 12.5px; color: #3A4252">Greenfield College · Viewer</span><span style="font-size: 13px; color: #3A4252">Thanks, it works now.</span><span style="display: flex; gap: 6px"><span class="pill" style="background: #E7F6EC; color: #15803D">Solved</span></span></a>
+      </div>
+
+      <div style="flex: 999 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E7EF; border-radius: 16px; display: flex; flex-direction: column">
+        <div style="padding: 14px 18px; border-bottom: 1px solid #EEF1F6; display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+          <span style="flex: 1"><b>Rumana Ahmed</b> · <a href="PInstitution.dc.html">Greenfield College</a> · Admin · Android 14 · v1.0.0</span>
+          <button class="pc">Request support access</button><button class="pc" style="background: #15803D; border-color: #15803D; color: #FFFFFF">Mark solved</button>
+        </div>
+        <div style="flex: 1; padding: 18px; display: flex; flex-direction: column; gap: 10px; background: #FAFBFD">
+          <div class="b" style="background: #FFFFFF; border: 1px solid #E3E7EF; align-self: flex-start">SMS test fails with “sender ID not approved”. We use the same company as before.</div>
+          <div class="b" style="background: #FFFFFF; border: 1px solid #E3E7EF; align-self: flex-start; display: flex; gap: 10px; align-items: center"><span style="width: 64px; height: 44px; border-radius: 8px; background: #E3E7EF; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #3A4252">image</span>Screenshot · blurred by sender</div>
+          <div class="b" style="background: #EAF0FF; align-self: flex-end">Your masking sender ID needs approval from the SMS company. Until then pick “non-masking” in Settings → SMS company.</div>
+          <div style="align-self: center; font-size: 12px; color: #9A4B00; background: #FFF4E5; border-radius: 999px; padding: 4px 10px">Internal note: second time this week from this provider · Tania</div>
+        </div>
+        <div style="padding: 12px 18px; border-top: 1px solid #EEF1F6; display: flex; gap: 10px">
+          <input aria-label="Reply" placeholder="Reply… (they see it in the app)" style="flex: 1; height: 42px; border: 1px solid #C9D0DC; border-radius: 10px; padding: 0 12px; font: 14px Inter, sans-serif; min-width: 0">
+          <button style="height: 42px; border: 0; border-radius: 10px; background: #2A47B8; color: #FFFFFF; font: 600 14px Inter, sans-serif; padding: 0 16px">Send</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = 'Inbox';
+    const items = [['Dashboard','PDashboard.dc.html'],['Institutions','PInstitutions.dc.html'],['Billing','PBilling.dc.html'],['Support access','PSupport.dc.html'],['Announcements','PAnnounce.dc.html'],['Inbox','PInbox.dc.html','14'],['Packs & flags','#'],['Audit log','PAudit.dc.html'],['Platform admins','PAdmins.dc.html'],['Settings','PSettings.dc.html']];
+    return { menu: items.map(([t, href, badge]) => ({ t, href, badge: badge || '', bg: t === active ? '#1E2A4A' : 'transparent', fg: t === active ? '#FFFFFF' : '#C9D2E3' })) };
+  }
+}
+</script>
+</body>
+</html>

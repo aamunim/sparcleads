@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Papers, uploads, fields, forms</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="5">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2110,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'Required papers', title: 'Required papers', action: '+ Add', blocks: [
+        { type: 'card', rows: [ { t: 'SSC certificate', s: 'All programs · required', rk: 'on' }, { t: 'HSC certificate / marksheet', s: 'University · required', rk: 'on' }, { t: 'Birth certificate or NID', s: 'All · required', rk: 'on' }, { t: 'Passport photos (4)', s: 'All · required', rk: 'on' }, { t: 'Testimonial', s: 'All · optional', rk: 'off' } ] },
+        { type: 'card', rows: [ { t: 'Show the papers card from stage', r: 'Form sold ▾', rk: 'val' } ] }
+      ] },
+      { name: 'Upload rules', title: 'Upload rules', sub: 'Sizes the portals accept', blocks: [
+        { type: 'card', rows: [ { t: 'Passport photo', s: 'JPG · 300×300 · up to 100 KB · white background', rk: 'chev' }, { t: 'Signature', s: 'JPG · 300×80 · up to 60 KB', rk: 'chev' }, { t: 'Certificates', s: 'PDF or JPG · up to 500 KB', rk: 'chev' } ] },
+        { type: 'note', tone: 'info', h: 'Applies everywhere:', t: 'staff uploads, the applicant self-service link and Photo studio.' }
+      ] },
+      { name: 'Custom fields', title: 'Custom fields', sub: 'Lead · 14 of 300', action: '+ Field', blocks: [
+        { type: 'chips', items: [ { t: 'Lead', on: true }, 'Guardian', 'Referrer' ] },
+        { type: 'card', rows: [ { t: 'HSC GPA', s: 'Number 0–5 · key hsc_gpa', r: 'Number', rk: 'gray' }, { t: 'HSC group', s: 'Choice · Science, Business, Arts', r: 'Choice', rk: 'gray' }, { t: 'Shift wanted', s: 'Choice · Morning, Day, Evening', r: 'Choice', rk: 'gray' }, { t: 'Old school', s: 'Archived (has data)', r: 'Archived', rk: 'warn' } ] },
+        { type: 'note', tone: 'gray', h: 'A field with data', t: 'can only be archived, not deleted.' }
+      ] },
+      { name: 'Form builder', title: 'Apply form', sub: 'Public form · draft', h: 1000, blocks: [
+        { type: 'card', cap: 'FIELDS · DRAG TO REORDER', rows: [ { t: 'Full name', s: 'Required', rk: 'chev' }, { t: 'Mobile', s: 'Required · SMS code', rk: 'chev' }, { t: 'Program', s: 'Required · open programs', rk: 'chev' }, { t: 'HSC GPA', s: 'Show if program is University', rk: 'chev' }, { t: 'Best time to call', rk: 'chev' }, { t: '+ Add a field', rk: 'chev' } ] },
+        { type: 'card', rows: [ { t: 'Open', r: '1 Oct – 31 Jan', rk: 'val' }, { t: 'Language', r: 'বাংলা first ▾', rk: 'val' }, { t: 'Address', r: '/i/greenfield/apply', rk: 'val' } ] }
+      ], secondary: 'Preview', primary: 'Publish' },
+      { name: 'Public form protection', title: 'Form protection', blocks: [
+        { type: 'card', rows: [ { t: 'SMS code before saving', rk: 'on' }, { t: 'Picture check when busy', rk: 'on' }, { t: 'Hold entries with a junk score over', r: '60', rk: 'val' }, { t: 'Same number at most', r: '3 a day', rk: 'val' } ] },
+        { type: 'note', tone: 'gray', h: 'Held entries', t: 'go to the Form inbox. The visitor always sees the same thank-you page.' }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

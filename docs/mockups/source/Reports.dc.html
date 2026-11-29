@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reports</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2A47B8}a:hover{color:#1E3690}
+.card{background:#FFFFFF;border:1px solid #E3E7EF;border-radius:18px;padding:16px}
+.cap{font-size:12px;font-weight:700;letter-spacing:.6px;color:#5B6474}
+.k{background:#FFFFFF;border:1px solid #E3E7EF;border-radius:16px;padding:12px 14px}
+.kn{font-size:22px;font-weight:700;margin-top:4px}
+.kd{font-size:12.5px;font-weight:700;margin-top:2px}
+.tr{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:6px;font-size:13.5px;padding:8px 0;border-top:1px solid #EEF1F6}
+.tab{height:38px;padding:0 14px;border-radius:999px;border:1px solid #C9D0DC;background:#FFFFFF;font:600 13.5px Inter,sans-serif;color:#1B1F2A;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 390px; height: 1300px; box-sizing: border-box; background: #F4F6FA; font-family: Inter, 'Noto Sans Bengali', sans-serif; color: #1B1F2A; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 4px; padding: 8px 8px 4px">
+    <a href="More.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+    <h1 style="margin: 0; font-size: 20px; font-weight: 700; flex: 1">Reports</h1>
+    <button style="height: 38px; border: 1px solid #C9D0DC; background: #FFFFFF; border-radius: 999px; padding: 0 12px; font: 600 13px Inter, sans-serif; color: #1B1F2A; margin-right: 8px">This month ▾</button>
+  </div>
+  <div style="display: flex; gap: 8px; padding: 4px 16px 12px; overflow: hidden">
+    <button class="tab" style="background: #2A47B8; border-color: #2A47B8; color: #FFFFFF">Overview</button><button class="tab">Funnel</button><button class="tab">Sources</button><button class="tab">Team</button><button class="tab">Calls</button>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px; padding: 0 16px">
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <div class="k"><div class="cap">NEW LEADS</div><div class="kn">412</div><div class="kd" style="color: #15803D">↑ 18% vs Oct</div></div>
+      <div class="k"><div class="cap">ADMITTED</div><div class="kn">63</div><div class="kd" style="color: #15803D">↑ 9%</div></div>
+      <div class="k"><div class="cap">CONFIRMED</div><div class="kn">41</div><div class="kd" style="color: #B91C1C">↓ 4%</div></div>
+      <div class="k"><div class="cap">FEES TAKEN</div><div class="kn">৳6.8L</div><div class="kd" style="color: #15803D">↑ 12%</div></div>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center"><span class="cap">DAY BY DAY · NEW LEADS</span><span style="font-size: 12.5px; color: #5B6474">Nov</span></div>
+      <svg viewBox="0 0 340 120" style="width: 100%; height: 120px; margin-top: 10px" role="img" aria-label="New leads per day in November, peaking on the 22nd">
+        <line x1="0" y1="110" x2="340" y2="110" stroke="#E3E7EF"></line>
+        <g fill="#2A47B8">
+          <rect x="2" y="80" width="8" height="30" rx="2"></rect><rect x="14" y="70" width="8" height="40" rx="2"></rect><rect x="26" y="85" width="8" height="25" rx="2"></rect><rect x="38" y="60" width="8" height="50" rx="2"></rect><rect x="50" y="75" width="8" height="35" rx="2"></rect><rect x="62" y="90" width="8" height="20" rx="2"></rect><rect x="74" y="66" width="8" height="44" rx="2"></rect><rect x="86" y="58" width="8" height="52" rx="2"></rect><rect x="98" y="72" width="8" height="38" rx="2"></rect><rect x="110" y="64" width="8" height="46" rx="2"></rect><rect x="122" y="80" width="8" height="30" rx="2"></rect><rect x="134" y="52" width="8" height="58" rx="2"></rect><rect x="146" y="60" width="8" height="50" rx="2"></rect><rect x="158" y="70" width="8" height="40" rx="2"></rect><rect x="170" y="48" width="8" height="62" rx="2"></rect><rect x="182" y="56" width="8" height="54" rx="2"></rect><rect x="194" y="76" width="8" height="34" rx="2"></rect><rect x="206" y="44" width="8" height="66" rx="2"></rect><rect x="218" y="50" width="8" height="60" rx="2"></rect><rect x="230" y="40" width="8" height="70" rx="2"></rect><rect x="242" y="30" width="8" height="80" rx="2"></rect><rect x="254" y="14" width="8" height="96" rx="2"></rect><rect x="266" y="36" width="8" height="74" rx="2"></rect><rect x="278" y="46" width="8" height="64" rx="2"></rect><rect x="290" y="54" width="8" height="56" rx="2"></rect><rect x="302" y="42" width="8" height="68" rx="2"></rect><rect x="314" y="50" width="8" height="60" rx="2"></rect><rect x="326" y="62" width="8" height="48" rx="2"></rect>
+        </g>
+      </svg>
+      <div style="font-size: 12.5px; color: #3A4252; margin-top: 6px">Peak 22 Nov · education fair (38 leads)</div>
+    </div>
+
+    <div class="card" style="padding-bottom: 8px">
+      <span class="cap">SOURCES</span>
+      <div class="tr" style="border-top: 0; margin-top: 8px; font-size: 12px; font-weight: 700; color: #5B6474"><span>SOURCE</span><span style="text-align: right">LEADS</span><span style="text-align: right">ADMIT</span><span style="text-align: right">COST/ADM</span></div>
+      <div class="tr"><span>Facebook ad</span><span style="text-align: right">168</span><span style="text-align: right">19</span><span style="text-align: right">৳1,240</span></div>
+      <div class="tr"><span>Education fair</span><span style="text-align: right">94</span><span style="text-align: right">17</span><span style="text-align: right">৳880</span></div>
+      <div class="tr"><span>Referral</span><span style="text-align: right">51</span><span style="text-align: right">14</span><span style="text-align: right">৳500</span></div>
+      <div class="tr"><span>Walk-in</span><span style="text-align: right">63</span><span style="text-align: right">10</span><span style="text-align: right">—</span></div>
+      <div class="tr"><span>Website form</span><span style="text-align: right">36</span><span style="text-align: right">3</span><span style="text-align: right">—</span></div>
+    </div>
+
+    <div class="card">
+      <span class="cap">BEST TIME TO CALL · ANSWER RATE</span>
+      <div style="display: grid; grid-template-columns: 34px repeat(6, minmax(0, 1fr)); gap: 4px; margin-top: 10px; font-size: 11.5px; color: #3A4252; align-items: center">
+        <span></span><span style="text-align: center">10a</span><span style="text-align: center">12p</span><span style="text-align: center">2p</span><span style="text-align: center">4p</span><span style="text-align: center">6p</span><span style="text-align: center">8p</span>
+        <span>Sat</span><span style="height: 22px; border-radius: 4px; background: #C7D3F5"></span><span style="height: 22px; border-radius: 4px; background: #9DB1EE"></span><span style="height: 22px; border-radius: 4px; background: #C7D3F5"></span><span style="height: 22px; border-radius: 4px; background: #6E8BE3"></span><span style="height: 22px; border-radius: 4px; background: #2A47B8"></span><span style="height: 22px; border-radius: 4px; background: #6E8BE3"></span>
+        <span>Sun</span><span style="height: 22px; border-radius: 4px; background: #E3E9FA"></span><span style="height: 22px; border-radius: 4px; background: #C7D3F5"></span><span style="height: 22px; border-radius: 4px; background: #C7D3F5"></span><span style="height: 22px; border-radius: 4px; background: #9DB1EE"></span><span style="height: 22px; border-radius: 4px; background: #2A47B8"></span><span style="height: 22px; border-radius: 4px; background: #9DB1EE"></span>
+        <span>Mon</span><span style="height: 22px; border-radius: 4px; background: #E3E9FA"></span><span style="height: 22px; border-radius: 4px; background: #9DB1EE"></span><span style="height: 22px; border-radius: 4px; background: #E3E9FA"></span><span style="height: 22px; border-radius: 4px; background: #9DB1EE"></span><span style="height: 22px; border-radius: 4px; background: #6E8BE3"></span><span style="height: 22px; border-radius: 4px; background: #C7D3F5"></span>
+      </div>
+      <div style="font-size: 12.5px; color: #3A4252; margin-top: 10px">Most answers: 6–8 PM. Fewest: 10 AM–12 PM.</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

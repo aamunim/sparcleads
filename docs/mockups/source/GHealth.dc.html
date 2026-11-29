@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sync, push, versions, checks</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="6">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2540,"height":878}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'Sync health', title: 'Sync health', sub: 'Call sync on every phone', blocks: [
+        { type: 'stats', items: [ { l: 'OK', n: '4' }, { l: 'Problem', n: '1' }, { l: 'Off', n: '1' } ] },
+        { type: 'card', rows: [ { av: 'NS', t: 'Nadia · Samsung A15', s: 'Last sync 2 min ago · 46 calls today', r: 'OK', rk: 'ok' }, { av: 'RI', t: 'Rahim · Redmi 12', s: 'Battery saver stops sync · last 3 h ago', r: 'Problem', rk: 'bad' }, { av: 'MH', avTone: 'warn', t: 'Mizan · Walton', s: 'Last sync 12 min ago', r: 'OK', rk: 'ok' }, { av: 'SB', avTone: 'gray', t: 'Shirin', s: 'Call sync not set up', r: 'Off', rk: 'gray' } ] }
+      ] },
+      { name: 'Call log sync setup', title: 'Call log sync', blocks: [
+        { type: 'note', tone: 'info', h: 'Calls to leads are saved by themselves.', t: 'Other calls stay on your phone. You can turn this off any time.' },
+        { type: 'steps', items: [ { t: 'Allow call log', s: 'Done', st: 'done' }, { t: 'Allow notifications for WhatsApp', s: 'Optional · to log WhatsApp calls', st: 'now', n: '2' }, { t: 'Turn off battery saver for the app', s: 'So sync keeps running', st: 'todo', n: '3' } ] },
+        { type: 'card', rows: [ { t: 'Sync calls with leads', rk: 'on' }, { t: 'Ask for a note after each call', rk: 'on' }, { t: 'Which SIM', r: 'Both ▾', rk: 'val' } ] }
+      ], primary: 'Continue' },
+      { name: 'Push health', title: 'Push health', sub: 'Whose phone gets no notifications', blocks: [
+        { type: 'card', rows: [ { t: 'Rahim Islam', s: 'Notifications turned off for the app', r: 'Ask to fix', rk: 'btn' }, { t: 'Shuvo Das', s: 'Not opened the app for 9 days', r: 'Ask to fix', rk: 'btn' }, { t: 'Nadia Sultana', s: 'Last delivered 4 min ago', r: 'OK', rk: 'ok' } ] },
+        { type: 'stats', cap: 'LAST 7 DAYS', items: [ { l: 'Sent', n: '1,204' }, { l: 'Delivered', n: '97%' } ] }
+      ] },
+      { name: 'App versions', title: 'App versions', sub: 'Who runs which version', blocks: [
+        { type: 'card', rows: [ { t: '1.0.0 (1042) · latest', s: 'Nadia, Mizan, Rumana, Abdul Karim', r: '4', rk: 'ok' }, { t: '0.9.8 (1031)', s: 'Rahim, Shirin', r: '2', rk: 'warn' } ] },
+        { type: 'note', tone: 'warn', h: '0.9.8 will stop working on 15 Dec.', t: 'People on it see an update card on Home.' }
+      ] },
+      { name: 'Notification check', title: 'Notification check', sub: 'Test this phone', blocks: [
+        { type: 'steps', items: [ { t: 'Notifications allowed', st: 'done' }, { t: 'Battery saver off for the app', st: 'done' }, { t: 'This phone is registered', s: 'Samsung A15 · 2 min ago', st: 'done' }, { t: 'Test notification', s: 'Tap the button and wait', st: 'now', n: '4' } ] }
+      ], primary: 'Send me a test' },
+      { name: 'Speed check', title: 'Speed check', sub: 'Is the app slow?', blocks: [
+        { type: 'card', rows: [ { t: 'Internet', s: 'Mobile data · 4G', r: '1.2 s', rk: 'ok' }, { t: 'Opening Home', r: '0.8 s', rk: 'ok' }, { t: 'Leads list (1,284)', r: '2.9 s', rk: 'warn' }, { t: 'Saving a call', r: '0.4 s', rk: 'ok' } ] },
+        { type: 'note', tone: 'gray', h: 'Send the result', t: 'to platform support. It holds no names or numbers.' }
+      ], secondary: 'Run again', primary: 'Send' }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

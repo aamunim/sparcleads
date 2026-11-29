@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Platform admins</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6FA}
+a{color:#2A47B8}a:hover{color:#1E3690}
+.mi{display:flex;align-items:center;gap:10px;padding:0 12px;height:40px;border-radius:10px;font-size:14px;font-weight:500;text-decoration:none}
+.card{background:#FFFFFF;border:1px solid #E3E7EF;border-radius:16px;padding:18px;box-sizing:border-box}
+.cap{font-size:12px;font-weight:700;letter-spacing:.6px;color:#5B6474}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+th{font-size:12px;font-weight:700;letter-spacing:.4px;color:#5B6474;text-align:left;padding:10px 12px;border-bottom:1px solid #E3E7EF;white-space:nowrap;background:#FAFBFD}
+td{font-size:14px;padding:12px;border-bottom:1px solid #EEF1F6;white-space:nowrap}
+.k{font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:#F4F6FA;color:#3A4252;font-family:ui-monospace,Menlo,monospace}
+</style>
+</helmet>
+<div style="min-height: 860px; display: flex; flex-wrap: wrap; font-family: Inter, sans-serif; color: #1B1F2A; background: #F4F6FA">
+  <nav aria-label="Console" style="flex: 1 1 220px; max-width: 240px; background: #0E1424; padding: 18px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; color: #FFFFFF; font-weight: 700; font-size: 15px"><span style="width: 30px; height: 30px; border-radius: 9px; background: #2A47B8; display: flex; align-items: center; justify-content: center; font-size: 13px">AT</span>Platform</div>
+    <sc-for list="{{menu}}" as="m" hint-placeholder-count="10">
+      <a href="{{m.href}}" class="mi" style="background: {{m.bg}}; color: {{m.fg}}">{{m.t}}<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700">{{m.badge}}</span></a>
+    </sc-for>
+  </nav>
+
+  <main style="flex: 999 1 640px; min-width: 0; padding: 20px 28px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+      <h1 style="margin: 0; font-size: 24px; font-weight: 700; flex: 1">Platform admins</h1>
+      <button style="height: 40px; border: 0; border-radius: 10px; background: #2A47B8; color: #FFFFFF; font: 600 14px Inter, sans-serif; padding: 0 16px">+ Invite admin</button>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #E3E7EF; border-radius: 16px; overflow-x: auto">
+      <table style="border-collapse: collapse; width: 100%; min-width: 760px">
+        <thead><tr><th>NAME</th><th>ROLE</th><th>2-STEP</th><th>LAST SIGN-IN</th><th>STATUS</th></tr></thead>
+        <tbody>
+          <tr><td><b>Arif</b><br><span style="font-size: 12.5px; color: #5B6474">arif@platform.example</span></td><td><span class="pill" style="background: #1E2A4A; color: #FFFFFF">Platform owner</span></td><td>Authenticator</td><td>Today 8:40 AM</td><td><span class="pill" style="background: #E7F6EC; color: #15803D">Active</span></td></tr>
+          <tr><td><b>Nasrin</b><br><span style="font-size: 12.5px; color: #5B6474">nasrin@platform.example</span></td><td><span class="pill" style="background: #EAF0FF; color: #2A47B8">Billing</span></td><td>Authenticator</td><td>Yesterday</td><td><span class="pill" style="background: #E7F6EC; color: #15803D">Active</span></td></tr>
+          <tr><td><b>Tania</b><br><span style="font-size: 12.5px; color: #5B6474">tania@platform.example</span></td><td><span class="pill" style="background: #FFF4E5; color: #9A4B00">Support</span></td><td>Authenticator</td><td>Today 10:12 AM</td><td><span class="pill" style="background: #E7F6EC; color: #15803D">Active</span></td></tr>
+          <tr><td><b>Kabir</b><br><span style="font-size: 12.5px; color: #5B6474">kabir@platform.example</span></td><td><span class="pill" style="background: #F1EAFE; color: #5B21B6">Engineer</span></td><td style="color: #9A4B00">Not set up</td><td>—</td><td><span class="pill" style="background: #FFF4E5; color: #9A4B00">Invited</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <span class="cap">ROLES AND WHAT THEY MAY DO</span>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 12px">
+        <div style="display: flex; flex-direction: column; gap: 6px"><b>Platform owner</b><div style="display: flex; gap: 4px; flex-wrap: wrap"><span class="k">platform.*</span></div></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><b>Billing</b><div style="display: flex; gap: 4px; flex-wrap: wrap"><span class="k">billing</span><span class="k">plans</span><span class="k">institutions (read)</span></div></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><b>Support</b><div style="display: flex; gap: 4px; flex-wrap: wrap"><span class="k">support</span><span class="k">inbox</span><span class="k">institutions (read)</span></div></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><b>Engineer</b><div style="display: flex; gap: 4px; flex-wrap: wrap"><span class="k">flags</span><span class="k">health</span><span class="k">inbox</span></div></div>
+      </div>
+      <p style="margin: 14px 0 0; font-size: 13px; color: #5B6474">Deleting an institution needs <span class="k">delete</span> and a second admin's approval. Nobody can change their own role, and the last Platform owner can't be removed.</p>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = 'Platform admins';
+    const items = [['Dashboard','PDashboard.dc.html'],['Institutions','PInstitutions.dc.html'],['Billing','PBilling.dc.html'],['Support access','PSupport.dc.html'],['Announcements','PAnnounce.dc.html'],['Inbox','PInbox.dc.html','14'],['Packs & flags','#'],['Audit log','PAudit.dc.html'],['Platform admins','PAdmins.dc.html'],['Settings','PSettings.dc.html']];
+    return { menu: items.map(([t, href, badge]) => ({ t, href, badge: badge || '', bg: t === active ? '#1E2A4A' : 'transparent', fg: t === active ? '#FFFFFF' : '#C9D2E3' })) };
+  }
+}
+</script>
+</body>
+</html>

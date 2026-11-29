@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI screens</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="4">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'Supervisor: today', title: 'সুপারভাইজার', sub: 'আজ শনিবার, ২৯ নভেম্বর', h: 1000, blocks: [
+        { type: 'note', tone: 'ai', h: 'সকালের সারাংশ:', t: 'গতকাল ৪২টি কল, ৩টি ভর্তি। ৫টি ওভারডিউ কল আছে, আগে সেগুলো করুন।' },
+        { type: 'card', cap: 'আগে কাকে কল করবেন', rows: [ { av: 'NJ', avTone: 'ai', t: 'নুসরাত জাহান', s: 'ভিজিট করেছে, দুবার ফি জিজ্ঞেস করেছে', r: '৮২%', rk: 'ai' }, { av: 'AH', avTone: 'ai', t: 'আরিফ হোসেন', s: 'ফরম কিনেছে, সোমবার টেস্ট', r: '৭৪%', rk: 'ai' }, { av: 'SI', avTone: 'ai', t: 'সাদিয়া ইসলাম', s: 'WhatsApp-এ উত্তর দিয়েছে', r: '৬১%', rk: 'ai' } ] },
+        { type: 'card', cap: 'নজর দরকার', rows: [ { t: '১২টি হট লিড ৫ দিন কল হয়নি', s: 'রহিমের তালিকায় ৮টি', r: 'দেখুন', rk: 'btn' }, { t: 'BBA-তে ৩৯টি সিট বাকি', s: 'গত বছরের এই সময়ে ২১টি', r: 'দেখুন', rk: 'btn' } ] },
+        { type: 'card', cap: 'টিমের অবস্থা', rows: [ { t: 'নাদিয়া', s: '৪৬ কল · লক্ষ্য ৫০', r: 'ঠিক আছে', rk: 'ok' }, { t: 'রহিম', s: '৩১ কল · ২৫ মিনিট নিষ্ক্রিয়', r: 'পিছিয়ে', rk: 'warn' } ] }
+      ], primary: 'জিজ্ঞেস করুন' },
+      { name: 'Supervisor chat', title: 'Ask the Supervisor', sub: 'Answers use your institution\'s data only', blocks: [
+        { type: 'note', tone: 'gray', h: 'You:', t: 'এই সপ্তাহে কোন সোর্স থেকে সবচেয়ে বেশি ভর্তি হয়েছে?' },
+        { type: 'note', tone: 'ai', h: 'Supervisor:', t: 'এই সপ্তাহে এডুকেশন ফেয়ার থেকে ৬টি ভর্তি (মোট ১৪টির ৪৩%)। ফেসবুক বিজ্ঞাপন থেকে ৪টি, কিন্তু প্রতি ভর্তিতে খরচ ৳১,২৪০।' },
+        { type: 'note', tone: 'gray', h: 'You:', t: 'Which hot leads did Rahim not call?' },
+        { type: 'note', tone: 'ai', h: 'Supervisor:', t: '8 leads: Lamia Rahman, Imran Hossain and 6 more. Hand them to Nadia?' },
+        { type: 'chips', items: [ 'Show the 8 leads', 'Hand over to Nadia' ] },
+        { type: 'note', tone: 'gray', h: 'AI credits:', t: '140 of 500 used this month.' }
+      ], primary: 'Send' },
+      { name: 'Admission chance', theme: 'sheet', sheetTop: 120, title: 'Admission chance · 72%', sub: 'Tanvir Hasan · updated 10:45 AM', blocks: [
+        { type: 'bars', items: [ { l: 'Talked 3 times, 12 minutes', v: '+18', pct: '72%', c: '#5B21B6' }, { l: 'Asked about the fee', v: '+15', pct: '60%', c: '#5B21B6' }, { l: 'Has not visited yet', v: '−10', pct: '40%', c: '#D97706' }, { l: 'Source: Facebook ad', v: '+4', pct: '16%', c: '#5B21B6' } ] },
+        { type: 'note', tone: 'ai', h: 'Suggested next step:', t: 'invite him and his father for a campus visit on Saturday.' }
+      ], primary: 'Plan a visit' },
+      { name: 'Admission contribution', title: 'Admission contribution', sub: 'Who did how much · November', blocks: [
+        { type: 'card', cap: 'NUSRAT JAHAN · BBA', rows: [ { av: 'NS', t: 'Nadia Sultana', s: '5 calls, visit, fee talk', r: '60%', rk: 'ai' }, { av: 'RA', avTone: 'ai', t: 'Rumana Ahmed', s: 'Concession approved, admitted', r: '25%', rk: 'ai' }, { av: 'HS', avTone: 'ok', t: 'Hasib (referrer)', s: 'Referral link', r: '15%', rk: 'ai' } ] },
+        { type: 'stats', cap: 'THIS MONTH, BY PERSON', items: [ { l: 'Nadia', n: '18.4' }, { l: 'Rahim', n: '9.1' }, { l: 'Mizan', n: '7.6' } ] },
+        { type: 'note', tone: 'gray', h: 'How it is worked out:', t: 'from calls, visits, fee talk and the admission itself. Admins can correct a share.' }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admission settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="4">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'Academic years and intakes', title: 'Admission years', action: '+ New year', blocks: [
+        { type: 'card', rows: [ { t: '2026–27', s: 'Admission open 1 Oct – 31 Jan · 1,284 open leads', r: 'Open', rk: 'ok' }, { t: '2027–28', s: 'Planning · copied from 2026–27', r: 'Planning', rk: 'info' }, { t: '2025–26', s: 'Closed · 812 admitted', r: 'Closed', rk: 'gray' } ] },
+        { type: 'card', cap: 'CLOSING 2026–27', rows: [ { t: 'Leads not admitted', s: 'Move to 2027–28 or keep in Not Now', r: 'Carry over', rk: 'btn' } ] }
+      ] },
+      { name: 'Programs, batches, seats', title: 'Programs and seats', sub: '2026–27', action: '+ Add', h: 1000, blocks: [
+        { type: 'card', cap: 'UNIVERSITY · BBA', rows: [ { t: 'Batch 2027', s: 'Starts 1 Jan · Sections A, B, C', r: '112 / 150', rk: 'val' }, { t: 'Section A', s: 'Morning', r: '48 / 50', rk: 'warn' }, { t: 'Section B', s: 'Day', r: '40 / 50', rk: 'val' }, { t: 'Section C', s: 'Evening', r: '24 / 50', rk: 'val' } ] },
+        { type: 'card', cap: 'WAITLIST', rows: [ { t: 'When a section is full', r: 'Waitlist ▾', rk: 'val' }, { t: 'Allow overbooking by admins', rk: 'off' } ] },
+        { type: 'card', cap: 'ELIGIBILITY', rows: [ { t: 'Minimum HSC GPA', r: '2.50', rk: 'val' }, { t: 'Required subjects', r: 'None', rk: 'val' } ] }
+      ] },
+      { name: 'Confirmation steps', title: 'Confirmation steps', sub: 'Before “Admission confirmed”', h: 1000, blocks: [
+        { type: 'chips', cap: 'PRESET', items: [ 'None', { t: 'University portal', on: true }, 'Board (HSC)', 'BTEB' ] },
+        { type: 'card', cap: 'STEPS, IN ORDER', rows: [ { t: '1 · Placement', s: 'Program, batch, section · any officer', rk: 'chev' }, { t: '2 · Submitted on the portal', s: 'Needs the external admission ID', rk: 'chev' }, { t: '3 · Approved by the principal', s: 'Approval flow · 1 approver', rk: 'chev' }, { t: '4 · Admission fee paid in full', s: 'Automatic', rk: 'chev' }, { t: '5 · Required papers received', s: 'Automatic', rk: 'chev' } ] },
+        { type: 'card', rows: [ { t: 'Issue the ID when all are done', rk: 'on' }, { t: 'Tell the applicant by SMS', rk: 'on' } ] }
+      ], primary: 'Publish' },
+      { name: 'Admission rules', title: 'Admission rules', blocks: [
+        { type: 'card', rows: [ { t: 'Who may mark admitted', r: 'Counsellors+ ▾', rk: 'val' }, { t: 'Who may confirm', r: 'Admins ▾', rk: 'val' }, { t: 'Who may cancel', r: 'Admins ▾', rk: 'val' } ] },
+        { type: 'card', rows: [ { t: 'Need a form fee before admitting', rk: 'on' }, { t: 'Need a visit before admitting', rk: 'off' }, { t: 'Admit straight from Not Now', rk: 'on' } ] }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

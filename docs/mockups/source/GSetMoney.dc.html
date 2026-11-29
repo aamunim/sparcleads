@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Money settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="4">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'Fee plan builder', title: 'Admission fees', sub: '2026–27 · form and admission fee only', h: 1000, blocks: [
+        { type: 'card', cap: 'UNIVERSITY', rows: [ { t: 'BBA', s: 'Form ৳500', r: '৳15,000', rk: 'val' }, { t: 'CSE', s: 'Form ৳500', r: '৳18,000', rk: 'val' }, { t: 'EEE', s: 'Form ৳500', r: '৳18,000', rk: 'val' } ] },
+        { type: 'card', cap: 'COLLEGE', rows: [ { t: 'HSC Science', s: 'Form ৳300', r: '৳8,500', rk: 'val' }, { t: 'HSC Business', s: 'Form ৳300', r: '৳7,500', rk: 'val' } ] },
+        { type: 'card', rows: [ { t: 'Fee is locked at admission', s: 'Later changes don\'t touch admitted students', rk: 'on' }, { t: 'Allow part payment of the admission fee', rk: 'on' } ] },
+        { type: 'note', tone: 'gray', h: 'Not here:', t: 'monthly, semester or installment fees. They are outside this app.' }
+      ], primary: 'Publish' },
+      { name: 'Concession rules', title: 'Concessions', blocks: [
+        { type: 'card', cap: 'TYPES', rows: [ { t: 'Merit (GPA 5.00)', s: 'Up to 50%', rk: 'on' }, { t: 'Sibling studying here', s: '৳2,000', rk: 'on' }, { t: 'Freedom fighter quota', s: '100% · needs a paper', rk: 'off' } ] },
+        { type: 'card', cap: 'WHO DECIDES', rows: [ { t: 'Counsellors may give up to', r: '৳2,000', rk: 'val' }, { t: 'Above that, ask', r: 'Admins ▾', rk: 'val' }, { t: 'Answer within', s: 'Then the asker is told', r: '24 h', rk: 'val' } ] }
+      ] },
+      { name: 'Receipts and payment methods', title: 'Receipts and methods', blocks: [
+        { type: 'card', cap: 'METHODS', rows: [ { t: 'Cash', rk: 'on' }, { t: 'bKash', s: 'Merchant 01300000100 · record only', rk: 'on' }, { t: 'Nagad', rk: 'off' }, { t: 'Bank deposit', rk: 'on' }, { t: 'Online payment (gateway)', s: 'For the applicant self-service link', r: 'Set up', rk: 'btn' } ] },
+        { type: 'card', cap: 'RECEIPT', rows: [ { t: 'Number series', r: 'R-{YYYY}-{00000}', rk: 'val' }, { t: 'Header', r: 'Greenfield College, Mirpur', rk: 'val' }, { t: 'Language', r: 'English + বাংলা', rk: 'val' } ] }
+      ] },
+      { name: 'ID patterns', title: 'ID patterns', sub: 'Issued at “Admission confirmed”', blocks: [
+        { type: 'card', rows: [ { t: 'University', s: 'GC-{YY}-{PROGRAM}-{0000}', r: 'GC-27-BBA-0142', rk: 'val' }, { t: 'College', s: 'C{YY}{GROUP}{000}', r: 'C27S041', rk: 'val' } ] },
+        { type: 'card', rows: [ { t: 'Counter restarts', r: 'Each year ▾', rk: 'val' }, { t: 'Reserve the ID at “Admitted”', rk: 'on' }, { t: 'Reuse IDs of cancelled admissions', rk: 'off' } ] },
+        { type: 'note', tone: 'info', h: 'Next IDs:', t: 'BBA 0143, CSE 0059, HSC Science 041.' }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

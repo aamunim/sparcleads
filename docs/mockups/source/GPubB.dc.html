@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>Fair QR and self-service steps</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="6">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2540,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'Fair QR registration', theme: 'public', title: 'ঢাকা শিক্ষা মেলা · স্টল ১৪', sub: 'নাম দিন, আমরা কল করব', h: 1000, blocks: [
+        { type: 'fields', items: [ { l: 'নাম *', v: 'মিম আক্তার' }, { l: 'মোবাইল *', v: '01300009033' } ] },
+        { type: 'chips', cap: 'কোন প্রোগ্রাম?', items: [ { t: 'BBA', on: true }, 'CSE', 'EEE', 'ইংরেজি' ] },
+        { type: 'note', tone: 'teal', h: 'স্টলে নেট না থাকলেও', t: 'আপনার নাম জমা থাকবে, পরে পাঠানো হবে।' }
+      ], primary: 'জমা দিন' },
+      { name: 'Self-service: complete the form', theme: 'public', title: 'আবেদন ফরম পূরণ করুন', sub: 'স্বয়ংক্রিয়ভাবে সেভ হচ্ছে', h: 1000, blocks: [
+        { type: 'fields', items: [ { l: 'পিতার নাম *', v: 'মো. জাহিদুল ইসলাম' }, { l: 'মাতার নাম *', v: 'রাশেদা বেগম' }, { l: 'HSC GPA *', v: '4.83' }, { l: 'বর্তমান ঠিকানা', v: 'মিরপুর ১০, ঢাকা', tall: true } ] },
+        { type: 'note', tone: 'gray', h: 'জমা দেওয়ার পর', t: 'পরিবর্তন করতে অফিসে বলতে হবে।' }
+      ], secondary: 'ড্রাফট', primary: 'জমা দিন' },
+      { name: 'Self-service: upload papers', theme: 'public', title: 'কাগজপত্র আপলোড', sub: '৩ / ৫ জমা হয়েছে', h: 1000, blocks: [
+        { type: 'card', rows: [ { t: 'SSC সনদ', r: 'গৃহীত', rk: 'teal' }, { t: 'HSC মার্কশিট', r: 'গৃহীত', rk: 'teal' }, { t: 'জন্ম নিবন্ধন', s: 'যাচাই চলছে', r: 'অপেক্ষায়', rk: 'warn' }, { t: 'ছবি (৪ কপি)', s: 'সাদা ব্যাকগ্রাউন্ড, ৩০০×৩০০', r: 'আপলোড', rk: 'btnp' }, { t: 'প্রশংসাপত্র', s: 'ফেরত: লেখা পড়া যাচ্ছে না', sc: '#B91C1C', r: 'আবার দিন', rk: 'btnp' } ] },
+        { type: 'note', tone: 'gray', h: 'JPG, PNG বা PDF,', t: 'সর্বোচ্চ ১০ MB। ফোনের ক্যামেরা দিয়েও তোলা যায়।' }
+      ] },
+      { name: 'Self-service: book a test', theme: 'public', title: 'ভর্তি পরীক্ষা / ভাইভা', sub: 'BBA · একটি সময় বেছে নিন', h: 1000, blocks: [
+        { type: 'card', rows: [ { t: 'শনি, ৭ ডিসেম্বর · সকাল ১০টা', s: 'ক্যাম্পাস, রুম ৩০২', r: '৩টি সিট', rk: 'teal' }, { t: 'শনি, ৭ ডিসেম্বর · দুপুর ২টা', s: 'ক্যাম্পাস, রুম ৩০২', r: 'পূর্ণ', rk: 'gray' }, { t: 'রবি, ৮ ডিসেম্বর · সকাল ১০টা', s: 'অনলাইন', r: '১২টি সিট', rk: 'teal' } ] },
+        { type: 'note', tone: 'teal', h: 'বুক করার পর', t: 'অ্যাডমিট কার্ড ডাউনলোড করতে পারবেন।' }
+      ], primary: 'বুক করুন' },
+      { name: 'Self-service: accept the offer', theme: 'public', title: 'ভর্তির অফার', sub: 'শেষ তারিখ ১০ ডিসেম্বর', h: 1000, blocks: [
+        { type: 'card', rows: [ { t: 'প্রোগ্রাম', r: 'BBA · সেকশন A', rk: 'val' }, { t: 'ভর্তি ফি', s: '৳১৫,০০০ − মেধা ছাড় ৳৩,৫০০', r: '৳১১,৫০০', rk: 'val' }, { t: 'অফার লেটার (PDF)', r: 'ডাউনলোড', rk: 'btn' } ] },
+        { type: 'fields', items: [ { l: 'আপনার পুরো নাম লিখুন', v: 'নুসরাত জাহান' } ] },
+        { type: 'card', rows: [ { t: 'আমি এই অফার গ্রহণ করছি', rk: 'on' } ] }
+      ], secondary: 'না', primary: 'অফার গ্রহণ' },
+      { name: 'Self-service: admission confirmed', theme: 'public', title: '', h: 1000, blocks: [
+        { type: 'hero', icon: '✓', tone: 'teal', h: 'আপনার ভর্তি নিশ্চিত হয়েছে', t: 'আইডি: GC-27-BBA-0142\nBBA · ব্যাচ ২০২৭ · সেকশন A' },
+        { type: 'card', rows: [ { t: 'ভর্তির রসিদ', r: 'ডাউনলোড', rk: 'btn' }, { t: 'অফার লেটার', r: 'ডাউনলোড', rk: 'btn' } ] },
+        { type: 'note', tone: 'gray', h: 'ভর্তির পরের যেকোনো বিষয়ে', t: 'সরাসরি কলেজে যোগাযোগ করুন। এই লিংক ৩০ দিন পর বন্ধ হবে।' }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

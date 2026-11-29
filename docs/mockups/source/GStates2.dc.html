@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Offline, lock, 2-step, updates</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="5">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2110,"height":878}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'No internet', title: 'Leads', back: false, blocks: [
+        { type: 'note', tone: 'warn', h: 'Offline · as of 10:42 AM.', t: 'You see the last saved list. Calls and notes you add are sent when you are back online.' },
+        { type: 'card', rows: [ { t: 'Tanvir Hasan', s: 'Counselling · call logged offline', r: 'Waiting', rk: 'warn' }, { t: 'Sumaiya Akter', s: 'Form sold', rk: 'chev' }, { t: 'Rafiq Islam', s: 'New', rk: 'chev' } ] },
+        { type: 'hero', icon: '↻', tone: 'gray', h: 'Couldn\'t load', t: 'Please check your internet connection and try again.' }
+      ], primary: 'Try again' },
+      { name: 'App lock', title: '', blocks: [
+        { type: 'hero', icon: 'GC', tone: 'teal', h: 'Nadia Sultana', t: 'Enter your PIN or use your fingerprint' },
+        { type: 'pin' },
+        { type: 'text', t: 'Forgot PIN? Sign out' }
+      ] },
+      { name: 'Two-step check', title: 'Two-step sign-in', sub: 'For Greenfield College', blocks: [
+        { type: 'fields', items: [ { l: 'Code from your authenticator app', v: '_ _ _ _ _ _' } ] },
+        { type: 'card', rows: [ { t: 'Remember this phone for 30 days', rk: 'on' } ] },
+        { type: 'card', cap: 'USE ANOTHER WAY', rows: [ { t: 'Code by email', s: 'n•••a@greenfield.example', rk: 'chev' }, { t: 'A recovery code', rk: 'chev' } ] }
+      ], primary: 'Verify' },
+      { name: 'Update required', title: '', blocks: [
+        { type: 'hero', icon: '↑', tone: 'info', h: 'Please update the app', t: 'This version (0.9.8) stops working on 15 Dec.\nThe update takes about a minute.' },
+        { type: 'buttons', items: [ { t: 'Update on Google Play' }, { t: 'Later', k: 'secondary' } ] }
+      ] },
+      { name: 'What\'s new', theme: 'sheet', sheetTop: 160, title: 'What\'s new · 1.0.0', blocks: [
+        { type: 'card', rows: [ { t: 'Two-step admission', s: '“Admitted” first, then “Admission confirmed” when every step is done' }, { t: 'Concession requests', s: 'Counsellors ask, admins approve from Home' }, { t: 'বাংলা', s: 'The whole app now works in Bangla. More → Language.' } ] }
+      ], primary: 'Got it' }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

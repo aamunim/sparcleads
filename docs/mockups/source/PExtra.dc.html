@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Packs and flags, sandboxes, approvals, health</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mi{display:flex;align-items:center;padding:0 12px;height:38px;border-radius:10px;font-size:14px;font-weight:500}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.th{font-size:12px;font-weight:700;letter-spacing:.4px;color:#5B6474;padding:10px 12px;border-bottom:1px solid #E3E7EF;background:#FAFBFD;white-space:nowrap}
+.td{font-size:14px;padding:11px 12px;border-bottom:1px solid #EEF1F6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</helmet>
+<div style="display: grid; grid-template-columns: repeat(2, 1280px); gap: 40px; font-family: Inter, sans-serif; color: #1B1F2A">
+  <sc-for list="{{frames}}" as="f" hint-placeholder-count="4">
+    <div data-screen="{{f.name}}" style="display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{f.name}}</div>
+      <div style="width: 1280px; height: 720px; display: flex; background: #F4F6FA; overflow: hidden">
+        <div style="width: 230px; flex: none; background: #0E1424; padding: 18px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+          <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px 16px; color: #FFFFFF; font-weight: 700; font-size: 15px"><span style="width: 30px; height: 30px; border-radius: 9px; background: #2A47B8; display: flex; align-items: center; justify-content: center; font-size: 13px">AT</span>Platform</div>
+          <sc-for list="{{f.menu}}" as="m" hint-placeholder-count="10"><div class="mi" style="background: {{m.bg}}; color: {{m.fg}}">{{m.t}}</div></sc-for>
+        </div>
+        <div style="flex: 1; min-width: 0; padding: 22px 28px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <div style="flex: 1"><h1 style="margin: 0; font-size: 24px; font-weight: 700">{{f.title}}</h1><div style="font-size: 13.5px; color: #5B6474; margin-top: 2px">{{f.sub}}</div></div>
+            <sc-for list="{{f.actions}}" as="a" hint-placeholder-count="1"><span style="height: 40px; border-radius: 10px; padding: 0 16px; display: flex; align-items: center; font: 600 14px Inter, sans-serif; background: {{a.bg}}; color: {{a.fg}}; border: {{a.bd}}">{{a.t}}</span></sc-for>
+          </div>
+          <sc-for list="{{f.tables}}" as="tb" hint-placeholder-count="1">
+            <div>
+              <div style="font-size: 12px; font-weight: 700; letter-spacing: .6px; color: #5B6474; padding: 0 2px 8px">{{tb.cap}}</div>
+              <div style="background: #FFFFFF; border: 1px solid #E3E7EF; border-radius: 14px; overflow: hidden">
+                <div style="display: grid; grid-template-columns: {{tb.cols}}">
+                  <sc-for list="{{tb.head}}" as="h" hint-placeholder-count="4"><div class="th">{{h}}</div></sc-for>
+                  <sc-for list="{{tb.cells}}" as="c" hint-placeholder-count="8"><div class="td" style="font-weight: {{c.fw}}"><sc-if value="{{c.isPill}}" hint-placeholder-val="{{ false }}"><span class="pill" style="background: {{c.bg}}; color: {{c.fg}}">{{c.t}}</span></sc-if><sc-if value="{{c.isText}}" hint-placeholder-val="{{ true }}">{{c.t}}</sc-if></div></sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-for>
+          <sc-if value="{{f.hasNote}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; color: #5B6474">{{f.note}}</div></sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2600,"height":1548}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const T = { ok: ['#E7F6EC', '#15803D'], warn: ['#FFF4E5', '#9A4B00'], bad: ['#FDE2E2', '#B91C1C'], info: ['#EAF0FF', '#2A47B8'], gray: ['#F4F6FA', '#3A4252'] };
+    const items = ['Dashboard', 'Institutions', 'Billing', 'Support access', 'Announcements', 'Inbox', 'Packs & flags', 'Audit log', 'Platform admins', 'Settings'];
+    const menu = (active) => items.map((t) => ({ t, bg: t === active ? '#1E2A4A' : 'transparent', fg: t === active ? '#FFFFFF' : '#C9D2E3' }));
+    const cell = (v, i) => { if (Array.isArray(v)) { const [bg, fg] = T[v[1]]; return { t: v[0], isPill: true, isText: false, bg, fg, fw: 400 }; } return { t: v, isPill: false, isText: true, fw: i === 0 ? 600 : 400 }; };
+    const table = (cap, head, cols, rows) => ({ cap, head, cols, cells: rows.flatMap((r) => r.map(cell)) });
+    const btn = (t, primary) => ({ t, bg: primary ? '#2A47B8' : '#FFFFFF', fg: primary ? '#FFFFFF' : '#1B1F2A', bd: primary ? '0' : '1px solid #C9D0DC' });
+    const frames = [
+      { name: 'P13 · Configuration packs and feature flags', active: 'Packs & flags', title: 'Packs and feature flags', sub: 'Packs never contain people, leads, files or secrets', actions: [btn('+ New pack', true)], tables: [
+        table('CONFIGURATION PACKS', ['PACK', 'TYPE', 'VERSION', 'USED BY', 'STATUS'], '2fr 1.2fr 1fr 1fr 1fr', [ ['College pack', 'College', 'v3', '58', ['Published', 'ok']], ['University pack', 'University', 'v2', '41', ['Published', 'ok']], ['Coaching pack', 'Coaching', 'v4 draft', '—', ['Draft', 'warn']] ]),
+        table('FEATURE FLAGS', ['FLAG', 'ROLLOUT', 'KILL SWITCH', 'CHANGED'], '2fr 1.5fr 1fr 1.2fr', [ ['ai_chat_v2', '25% of institutions', ['Off', 'gray'], 'Arif · 29 Nov'], ['web_console', 'List: 6 institutions', ['Off', 'gray'], 'Arif · 20 Nov'], ['sms_bulk_queue_v2', '100%', ['Off', 'gray'], 'Kabir · 12 Nov'] ]) ], note: 'A killed flag hides the feature on every running app within 15 minutes.' },
+      { name: 'P14 · Sandboxes', active: 'Packs & flags', title: 'Sandboxes', sub: 'Practice copies of an institution\'s settings · messages go to a sink, never to people', actions: [btn('+ New sandbox', true)], tables: [
+        table('SANDBOXES', ['SANDBOX', 'COPY OF', 'LAST USED', 'EXPIRES', 'STATUS'], '2fr 2fr 1.2fr 1.2fr 1fr', [ ['meghna-sbx-01', 'Meghna University', '2 h ago', '28 Dec', ['Active', 'ok']], ['padma-sbx-02', 'Padma Polytechnic', '12 days ago', '17 Dec', ['Idle', 'warn']], ['demo-coaching', 'Coaching pack v4', 'Today', 'Never', ['Demo', 'info']] ]),
+        table('MESSAGES CAUGHT (NOT SENT)', ['TIME', 'SANDBOX', 'CHANNEL', 'TO'], '1fr 2fr 1fr 2fr', [ ['10:41', 'meghna-sbx-01', 'SMS', '0130•••9921 (fake range)'], ['10:39', 'meghna-sbx-01', 'WhatsApp', '0130•••9922'] ]) ], note: 'Promote shows the difference and writes a new config version in the live institution.' },
+      { name: 'P15 · Deletion approvals (two admins)', active: 'Institutions', title: 'Approvals', sub: 'Deleting an institution needs a second platform admin', actions: [], tables: [
+        table('WAITING', ['INSTITUTION', 'ASKED BY', 'REASON', 'EXPIRES', 'ACTION'], '2fr 1.2fr 2.4fr 1fr 1.2fr', [ ['Northern IT Training', 'Arif', 'Abuse · pending deletion 7 days passed', 'in 41 h', ['Approve', 'bad']], ['Old Test Coaching', 'Kabir', 'Owner asked · export downloaded', 'in 12 h', ['Approve', 'bad']] ]),
+        table('DONE', ['INSTITUTION', 'APPROVED BY', 'DELETED', 'CERTIFICATE'], '2fr 2fr 1.2fr 1.2fr', [ ['Rainbow Kids', 'Arif + Nasrin', '2 Nov', 'PDF'] ]) ], note: 'The person who asked cannot approve their own request. Typing the institution name is required.' },
+      { name: 'P16 · System health', active: 'Dashboard', title: 'System health', sub: 'Scheduled jobs, queues and errors · last 24 hours', actions: [btn('Refresh', false)], tables: [
+        table('SCHEDULED JOBS', ['JOB', 'EVERY', 'LAST RUN', 'INSTITUTIONS', 'STATUS'], '2fr 1fr 1.2fr 1.2fr 1fr', [ ['notify-dispatch', '1 min', '10:42', '184', ['OK', 'ok']], ['sla-tick', '5 min', '10:40', '183 / 184', ['1 failed', 'bad']], ['usage-rollup', '1 hour', '10:50', '184', ['OK', 'ok']], ['session-expiry', '1 hour', '10:17', '184', ['OK', 'ok']], ['housekeeping', '1 hour', '10:05', '—', ['OK', 'ok']] ]),
+        table('QUEUES', ['QUEUE', 'WAITING', 'OLDEST', 'STATUS'], '2fr 1fr 1fr 1fr', [ ['Push', '12', '4 s', ['OK', 'ok']], ['SMS', '2,310', '3 min', ['Busy', 'warn']] ]) ] }
+    ];
+    return { frames: frames.map((f) => ({ ...f, menu: menu(f.active), hasNote: !!f.note, note: f.note || '' })) };
+  }
+}
+</script>
+</body>
+</html>

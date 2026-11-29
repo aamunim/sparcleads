@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Platform audit log</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6FA}
+a{color:#2A47B8}a:hover{color:#1E3690}
+.mi{display:flex;align-items:center;gap:10px;padding:0 12px;height:40px;border-radius:10px;font-size:14px;font-weight:500;text-decoration:none}
+.pc{height:36px;padding:0 12px;border-radius:999px;border:1px solid #C9D0DC;background:#FFFFFF;font:600 13px Inter,sans-serif;color:#1B1F2A;white-space:nowrap}
+th{font-size:12px;font-weight:700;letter-spacing:.4px;color:#5B6474;text-align:left;padding:10px 12px;border-bottom:1px solid #E3E7EF;white-space:nowrap;background:#FAFBFD}
+td{font-size:14px;padding:11px 12px;border-bottom:1px solid #EEF1F6;white-space:nowrap;vertical-align:top}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+</style>
+</helmet>
+<div style="min-height: 860px; display: flex; flex-wrap: wrap; font-family: Inter, sans-serif; color: #1B1F2A; background: #F4F6FA">
+  <nav aria-label="Console" style="flex: 1 1 220px; max-width: 240px; background: #0E1424; padding: 18px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; color: #FFFFFF; font-weight: 700; font-size: 15px"><span style="width: 30px; height: 30px; border-radius: 9px; background: #2A47B8; display: flex; align-items: center; justify-content: center; font-size: 13px">AT</span>Platform</div>
+    <sc-for list="{{menu}}" as="m" hint-placeholder-count="10">
+      <a href="{{m.href}}" class="mi" style="background: {{m.bg}}; color: {{m.fg}}">{{m.t}}<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700">{{m.badge}}</span></a>
+    </sc-for>
+  </nav>
+
+  <main style="flex: 999 1 640px; min-width: 0; padding: 20px 28px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+      <h1 style="margin: 0; font-size: 24px; font-weight: 700; flex: 1">Audit log</h1>
+      <span style="font-size: 13px; color: #5B6474">Append-only · kept 7 years</span>
+      <button class="pc">Export CSV</button>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap"><button class="pc">Admin ▾</button><button class="pc">Action ▾</button><button class="pc">Institution ▾</button><button class="pc" style="background: #EAF0FF; border-color: #2A47B8; color: #2A47B8">Last 7 days ▾</button></div>
+
+    <div style="background: #FFFFFF; border: 1px solid #E3E7EF; border-radius: 16px; overflow-x: auto">
+      <table style="border-collapse: collapse; width: 100%; min-width: 900px">
+        <thead><tr><th>WHEN</th><th>ADMIN</th><th>ACTION</th><th>INSTITUTION</th><th>DETAILS</th><th>IP</th></tr></thead>
+        <tbody>
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+            <tr>
+              <td style="color: #3A4252">{{r.when}}</td>
+              <td><b>{{r.who}}</b></td>
+              <td><span class="pill" style="background: {{r.bg}}; color: {{r.fg}}">{{r.act}}</span></td>
+              <td>{{r.inst}}</td>
+              <td style="white-space: normal; min-width: 260px; color: #3A4252">{{r.det}}</td>
+              <td style="color: #5B6474; font-variant-numeric: tabular-nums">{{r.ip}}</td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+    <div style="font-size: 13px; color: #5B6474">Tap a row to see the before and after values.</div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = 'Audit log';
+    const items = [['Dashboard','PDashboard.dc.html'],['Institutions','PInstitutions.dc.html'],['Billing','PBilling.dc.html'],['Support access','PSupport.dc.html'],['Announcements','PAnnounce.dc.html'],['Inbox','PInbox.dc.html','14'],['Packs & flags','#'],['Audit log','PAudit.dc.html'],['Platform admins','PAdmins.dc.html'],['Settings','PSettings.dc.html']];
+    const K = { blue: ['#EAF0FF', '#2A47B8'], red: ['#FDE2E2', '#B91C1C'], amber: ['#FFF4E5', '#9A4B00'], green: ['#E7F6EC', '#15803D'], gray: ['#F4F6FA', '#3A4252'] };
+    const r = (when, who, act, k, inst, det, ip) => ({ when, who, act, bg: K[k][0], fg: K[k][1], inst, det, ip });
+    return {
+      menu: items.map(([t, href, badge]) => ({ t, href, badge: badge || '', bg: t === active ? '#1E2A4A' : 'transparent', fg: t === active ? '#FFFFFF' : '#C9D2E3' })),
+      rows: [
+        r('Today 10:41', 'Tania', 'Support view', 'amber', 'Greenfield College', 'Viewed Settings → SMS company (grant #212, view only)', '103.91.x'),
+        r('Today 10:15', 'Tania', 'Support grant', 'amber', 'Greenfield College', 'Allowed by Abdul Karim · 4 h · “SMS setup problem”', '103.91.x'),
+        r('29 Nov 18:02', 'Tania', 'Trial extended', 'blue', 'Greenfield College', '+7 days · “Owner asked, setting up SMS”', '103.91.x'),
+        r('29 Nov 12:30', 'Arif', 'Flag changed', 'blue', '—', 'ai_chat_v2: 10% → 25% of institutions', '27.147.x'),
+        r('28 Nov 16:44', 'Nasrin', 'Payment marked', 'green', 'Sunrise Model School', 'Bank transfer INV-2026-00158 · ৳6,900', '27.147.x'),
+        r('27 Nov 09:10', 'Arif', 'Suspended', 'red', 'Northern IT Training', 'Reason: Abuse · public forms closed', '27.147.x'),
+        r('26 Nov 22:05', 'Arif', 'Settings', 'gray', '—', 'sms_global_per_minute 2,500 → 3,000', '27.147.x'),
+        r('26 Nov 08:59', 'Nasrin', 'Signed in', 'gray', '—', 'Authenticator · new computer', '27.147.x')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

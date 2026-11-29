@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Payments, receipts, concessions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="4">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":878}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'Take payment', theme: 'sheet', sheetTop: 70, title: 'Take payment', sub: 'Nusrat Jahan · BBA', blocks: [
+        { type: 'chips', cap: 'FOR', items: [ 'Form fee', { t: 'Admission fee', on: true } ] },
+        { type: 'card', rows: [ { t: 'Admission fee', s: 'After ৳3,500 concession', r: '৳11,500', rk: 'val' }, { t: 'Already paid', r: '৳8,000', rk: 'val' }, { t: 'Left to pay', r: '৳3,500', rk: 'warn' } ] },
+        { type: 'fields', items: [ { l: 'Amount *', v: '৳3,500' }, { l: 'Reference (bKash TrxID)', v: '9K3H7XQ2LM' } ] },
+        { type: 'chips', cap: 'METHOD', items: [ 'Cash', { t: 'bKash', on: true }, 'Nagad', 'Bank' ] }
+      ], primary: 'Save and make receipt' },
+      { name: 'Receipt', title: 'Receipt R-2026-00418', action: 'Share', blocks: [
+        { type: 'card', rows: [ { t: 'Greenfield College, Mirpur', s: 'Money receipt · 29 Nov 2026, 11:20 AM' }, { t: 'Received from', s: 'Nusrat Jahan · BBA 2027, Section A', r: '01300004521', rk: 'val' }, { t: 'Admission fee', s: 'bKash · TrxID 9K3H7XQ2LM', r: '৳3,500', rk: 'val' }, { t: 'In words', s: 'Three thousand five hundred taka only' }, { t: 'Paid so far', s: 'Admission fee ৳11,500 of ৳11,500', r: 'Paid in full', rk: 'ok' }, { t: 'Taken by', s: 'Nadia Sultana' } ] },
+        { type: 'note', tone: 'gray', h: 'Check this receipt', t: 'at platform.example/i/greenfield/verify · code 7Q4M-22KD' }
+      ], secondary: 'Print', primary: 'Share PDF' },
+      { name: 'Concession requests', title: 'Concessions', sub: '3 waiting for you', blocks: [
+        { type: 'card', cap: 'WAITING', rows: [ { av: 'TH', t: 'Tanvir Hasan · −৳3,500', s: 'Merit (GPA 5.00) · asked by Nadia, 9:05 AM', r: 'Answer', rk: 'btnp' }, { av: 'IH', t: 'Imran Hossain · −৳2,000', s: 'Sibling studying here · Rahim', r: 'Answer', rk: 'btnp' }, { av: 'LR', t: 'Lamia Rahman · −20%', s: 'Over the ৳2,000 limit · Rahim', r: 'Answer', rk: 'btnp' } ] },
+        { type: 'card', cap: 'ANSWERED THIS WEEK', rows: [ { t: 'Nusrat Jahan · −৳3,500', s: 'Approved by Rumana', r: 'Approved', rk: 'ok' }, { t: 'Rakib Hasan · −৳5,000', s: 'Refused: not eligible', r: 'Refused', rk: 'bad' } ] }
+      ] },
+      { name: 'Cancel admission', theme: 'sheet', sheetTop: 120, title: 'Cancel admission', sub: 'Arif Hossain · CSE · not confirmed yet', blocks: [
+        { type: 'chips', cap: 'WHY', items: [ { t: 'Got another college', on: true }, 'Family reason', 'Fee problem', 'Entered by mistake' ] },
+        { type: 'card', cap: 'REFUND', rows: [ { t: 'Paid', s: 'Form ৳500 + admission ৳10,000', r: '৳10,500', rk: 'val' }, { t: 'Refund rule', s: 'Full before confirmation (form fee kept)', r: '৳10,000', rk: 'val' }, { t: 'Give the refund now', rk: 'on' } ] },
+        { type: 'note', tone: 'warn', h: 'The seat and ID are freed.', t: 'After “Admission confirmed” this is not possible in the app.' }
+      ], secondary: 'Keep', primary: 'Cancel admission', primaryDanger: true }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

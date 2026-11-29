@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Events</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="3">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1250,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'Events list', title: 'Events', action: '+ New event', blocks: [
+        { type: 'chips', items: [ 'Upcoming', { t: 'Live', on: true }, 'Past' ] },
+        { type: 'card', rows: [ { t: 'Dhaka Education Fair', s: 'Today–Sun · Stall 14 · 84 captured', r: 'Live', rk: 'ok' }, { t: 'Open day', s: 'Sat 7 Dec · campus', r: 'Planned', rk: 'info' }, { t: 'Mirpur school seminar', s: '12 Nov · 112 leads · 9 admitted', r: 'Ended', rk: 'gray' } ] }
+      ] },
+      { name: 'Event editor', title: 'New event', h: 1000, blocks: [
+        { type: 'fields', items: [ { l: 'Name *', v: 'Open day' }, { l: 'Starts and ends', v: 'Sat 7 Dec · 10:00 AM – 5:00 PM' }, { l: 'Venue', v: 'Greenfield campus, Mirpur' } ] },
+        { type: 'chips', cap: 'PROGRAMS AT THE STALL', items: [ { t: 'BBA', on: true }, { t: 'CSE', on: true }, 'EEE', 'English' ] },
+        { type: 'card', rows: [ { t: 'Source', r: 'Open day ▾', rk: 'val' }, { t: 'Staff', r: 'Nadia, Rahim ▾', rk: 'val' }, { t: 'Cost', s: 'Printing ৳3,000 · snacks ৳4,500', r: '৳7,500', rk: 'val' } ] },
+        { type: 'card', cap: 'AFTER THE EVENT', rows: [ { t: 'Give the leads to', r: 'Assignment rules ▾', rk: 'val' }, { t: 'Thank-you SMS next morning', rk: 'on' } ] }
+      ], primary: 'Save event' },
+      { name: 'Event report', title: 'Mirpur school seminar', sub: '12 Nov · ended', blocks: [
+        { type: 'stats', items: [ { l: 'Leads', n: '112' }, { l: 'Visited', n: '31' }, { l: 'Admitted', n: '9' } ] },
+        { type: 'card', rows: [ { t: 'Cost', r: '৳12,000', rk: 'val' }, { t: 'Cost per admission', r: '৳1,333', rk: 'val' }, { t: 'By QR (self-registered)', r: '44', rk: 'val' }, { t: 'Still not called', r: '6', rk: 'warn' } ] },
+        { type: 'bars', cap: 'BY PERSON', items: [ { l: 'Nadia', v: '58 leads · 5 admitted', pct: '100%' }, { l: 'Rahim', v: '54 leads · 4 admitted', pct: '93%' } ] }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

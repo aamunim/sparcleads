@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lead settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="6">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2540,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'Assignment rules', title: 'Who gets new leads', action: '+ Rule', blocks: [
+        { type: 'card', cap: 'IN ORDER · FIRST MATCH WINS', rows: [ { t: '1 · Referral leads', s: 'Go to the referrer\'s last counsellor', rk: 'on' }, { t: '2 · Program is CSE', s: 'Round robin: Rahim, Shuvo', rk: 'on' }, { t: '3 · Everyone else', s: 'Round robin, fewest open leads first', rk: 'on' } ] },
+        { type: 'card', rows: [ { t: 'Skip people who are on leave', rk: 'on' }, { t: 'Who sees unassigned leads', r: 'Admins, Team Leaders', rk: 'val' } ] }
+      ] },
+      { name: 'Automation rule', title: 'Visit no-show', sub: 'Rule · on · ran 41 times this month', h: 1000, blocks: [
+        { type: 'card', cap: 'WHEN', rows: [ { t: 'A campus visit is marked “No-show”', rk: 'chev' } ] },
+        { type: 'card', cap: 'ONLY IF', rows: [ { t: 'Lead is open', rk: 'chev' }, { t: 'Rating is Hot or Warm', rk: 'chev' } ] },
+        { type: 'card', cap: 'THEN', rows: [ { t: 'Set next call', s: 'Tomorrow 10 AM, skip holidays', rk: 'chev' }, { t: 'Send SMS template', s: '“Visit reminder” · transactional', rk: 'chev' }, { t: 'Notify the counsellor', rk: 'chev' } ] },
+        { type: 'card', cap: 'LIMITS', rows: [ { t: 'At most once per lead per', r: '3 days', rk: 'val' }, { t: 'Rule on', rk: 'on' } ] }
+      ], secondary: 'Test on a lead', primary: 'Publish' },
+      { name: 'Lead score', title: 'Lead score', sub: 'Points for each sign', blocks: [
+        { type: 'card', rows: [ { t: 'Connected call', r: '+5', rk: 'val' }, { t: 'Asked about the fee', r: '+15', rk: 'val' }, { t: 'Campus visit', r: '+25', rk: 'val' }, { t: 'Form bought', r: '+20', rk: 'val' }, { t: 'No contact for 7 days', r: '−10', rk: 'val' }, { t: 'No answer 3 times', r: '−8', rk: 'val' } ] },
+        { type: 'card', rows: [ { t: 'Hot from', r: '60', rk: 'val' }, { t: 'Show score on cards', rk: 'on' } ] }
+      ] },
+      { name: 'Lead cards and list design', title: 'Lead cards', blocks: [
+        { type: 'chips', cap: 'LIST DESIGN FOR EVERYONE', items: [ { t: 'New', on: true }, 'Classic' ] },
+        { type: 'card', rows: [ { t: 'Show the last call and note', rk: 'on' }, { t: 'Show who looks after the lead', rk: 'on' }, { t: '“No contact for N days” after', r: '7 days ▾', rk: 'val' }, { t: 'Show papers and fee badges', rk: 'on' } ] }
+      ] },
+      { name: 'Lead filters', title: 'Lead filters', sub: 'Which filters people see, in order', blocks: [
+        { type: 'card', rows: [ { t: 'Calls today', rk: 'on' }, { t: 'Overdue', rk: 'on' }, { t: 'Not called', rk: 'on' }, { t: 'Hot', rk: 'on' }, { t: 'Visit this week', rk: 'off' }, { t: 'Fee asked', rk: 'off' } ] }
+      ] },
+      { name: 'Lists', title: 'Lists', blocks: [
+        { type: 'card', rows: [ { t: 'Lead sources', s: 'Where leads come from · 9', rk: 'chev' }, { t: 'Campaigns', s: 'Ads, seminars and their cost · 4', rk: 'chev' }, { t: 'Not Now reasons', s: 'Why leads do not join · 7', rk: 'chev' }, { t: 'Tags', s: 'Scholarship, VIP… · 6', rk: 'chev' }, { t: 'Lead types', s: 'Student, guardian, agent · 3', rk: 'chev' } ] }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

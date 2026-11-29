@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Leaderboard, scorecard, change log, dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="4">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":878}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'Leaderboard', title: 'Leaderboard', sub: 'Credits this week', blocks: [
+        { type: 'chips', items: [ { t: 'This week', on: true }, 'This month', 'All time' ] },
+        { type: 'card', rows: [ { av: '1', avTone: 'warn', t: 'Nadia Sultana', s: 'Level 6 · 7-day streak', r: '412', rk: 'val' }, { av: '2', avTone: 'gray', t: 'Mizanur Hossain', s: 'Level 5', r: '355', rk: 'val' }, { av: '3', avTone: 'gray', t: 'Rahim Islam', s: 'Level 4', r: '298', rk: 'val' }, { av: '4', avTone: 'gray', t: 'Shuvo Das', s: 'Level 3', r: '210', rk: 'val' } ] },
+        { type: 'card', cap: 'HOW YOU EARN', rows: [ { t: 'Connected call', r: '+2', rk: 'val' }, { t: 'Campus visit', r: '+10', rk: 'val' }, { t: 'Admission confirmed', r: '+50', rk: 'val' } ] }
+      ] },
+      { name: 'Weekly scorecard', title: 'Weekly scorecard', sub: '23–29 Nov next to 16–22 Nov', blocks: [
+        { type: 'stats', n: 2, items: [ { l: 'Calls', n: '238', d: '↑ 12%' }, { l: 'Talk time', n: '9h 40m', d: '↑ 8%' }, { l: 'New leads', n: '96', d: '↓ 5%', dc: '#B91C1C' }, { l: 'Admitted', n: '14', d: '↑ 3' } ] },
+        { type: 'card', cap: 'BY PERSON', rows: [ { t: 'Nadia', s: '102 calls · 6 admitted', r: '↑', rk: 'ok' }, { t: 'Rahim', s: '71 calls · 3 admitted', r: '↓', rk: 'bad' }, { t: 'Mizan', s: '65 calls · 5 admitted', r: '=', rk: 'gray' } ] }
+      ] },
+      { name: 'Change log', title: 'Change log', sub: 'Who changed what on which lead', blocks: [
+        { type: 'chips', items: [ { t: 'Today', on: true }, 'Stage', 'Admission', 'Fee', 'Deleted' ] },
+        { type: 'card', rows: [ { t: 'Nadia · Stage ×12', s: 'Contacted → Counselling · 10:20 AM', r: 'Open', rk: 'btn' }, { t: 'Rumana · Approved concession', s: 'Tanvir Hasan −৳3,500 · 9:58 AM', r: 'Fee', rk: 'warn' }, { t: 'Rahim · Deleted a note', s: 'Lamia Rahman · 9:31 AM', r: 'Restore', rk: 'btn' }, { t: 'Rumana · Admission confirmed', s: 'Sadia Islam · ID GC-27-ENG-0031', r: 'Admission', rk: 'ok' } ] }
+      ] },
+      { name: 'Dashboard', title: 'Dashboard', sub: 'November · whole team', blocks: [
+        { type: 'stats', n: 2, items: [ { l: 'New leads', n: '412', d: '↑ 18%' }, { l: 'Admitted', n: '63', d: '↑ 9%' }, { l: 'Confirmed', n: '41', d: '↓ 4%', dc: '#B91C1C' }, { l: 'Fees taken', n: '৳6.8L', d: '↑ 12%' } ] },
+        { type: 'bars', cap: 'CONVERSION', items: [ { l: 'Lead → visit', v: '34%', pct: '34%' }, { l: 'Visit → admitted', v: '45%', pct: '45%' }, { l: 'Admitted → confirmed', v: '65%', pct: '65%', c: '#0F766E' } ] }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

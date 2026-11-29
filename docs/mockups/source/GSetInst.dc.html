@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Institution settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="5">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2110,"height":878}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'Terminology', title: 'Terminology', sub: 'Rename words across the app', blocks: [
+        { type: 'card', rows: [ { t: 'Student', s: 'বাংলা: শিক্ষার্থী', r: 'Applicant', rk: 'val' }, { t: 'Course', s: 'বাংলা: প্রোগ্রাম', r: 'Program', rk: 'val' }, { t: 'Batch', r: 'Batch', rk: 'val' }, { t: 'Counsellor', s: 'বাংলা: কাউন্সেলর', r: 'Counsellor', rk: 'val' } ] },
+        { type: 'note', tone: 'info', h: 'Changes reach every phone', t: 'within a minute, without an app update.' }
+      ], primary: 'Publish' },
+      { name: 'Modules', title: 'Modules', sub: 'Turn parts of the app on or off', blocks: [
+        { type: 'card', rows: [ { t: 'Referrals', rk: 'on' }, { t: 'AI (chance, chat, Supervisor)', s: 'Uses AI credits', rk: 'on' }, { t: 'SMS Center', rk: 'on' }, { t: 'Call-log sync', rk: 'on' }, { t: 'Confirmation steps (Workflow rules)', rk: 'on' }, { t: 'Events and fair mode', rk: 'off' }, { t: 'Branches', s: 'Not in your plan', sc: '#9A4B00', rk: 'off' } ] }
+      ] },
+      { name: 'Language and formats', title: 'Language and formats', blocks: [
+        { type: 'card', rows: [ { t: 'Default language for new staff', r: 'বাংলা ▾', rk: 'val' }, { t: 'Public pages open in', r: 'বাংলা ▾', rk: 'val' }, { t: 'Bangla digits in money', s: '৳১২,৫০০ instead of ৳12,500', rk: 'off' }, { t: 'Date format', r: '29 Nov 2026', rk: 'val' }, { t: 'Week starts', r: 'Saturday', rk: 'val' }, { t: 'Time zone', r: 'Asia/Dhaka', rk: 'val' } ] }
+      ] },
+      { name: 'Branding', title: 'Branding', sub: 'Owner only', blocks: [
+        { type: 'hero', icon: 'GC', tone: 'teal', h: 'Greenfield College', t: 'Logo · 512×512 · Change' },
+        { type: 'card', rows: [ { t: 'Brand colour', r: '#0F766E', rk: 'val' }, { t: 'Names on Home', rk: 'on' }, { t: 'Greeting on Home', rk: 'on' }, { t: 'Short name in SMS', r: 'GC', rk: 'val' } ] }
+      ] },
+      { name: 'Working days and holidays', title: 'Working days', action: '+ Holiday', blocks: [
+        { type: 'chips', cap: 'OFF DAYS', items: [ { t: 'Fri', on: true }, 'Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu' ] },
+        { type: 'card', rows: [ { t: 'Office hours', r: '9 AM – 5 PM', rk: 'val' } ] },
+        { type: 'card', cap: 'HOLIDAYS 2026–27', rows: [ { t: 'Victory Day', s: 'Tue 16 Dec', rk: 'chev' }, { t: 'Winter break', s: '25 Dec – 31 Dec', rk: 'chev' }, { t: 'International Mother Language Day', s: 'Sat 21 Feb', rk: 'chev' } ] }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Platform billing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6FA}
+a{color:#2A47B8}a:hover{color:#1E3690}
+.mi{display:flex;align-items:center;gap:10px;padding:0 12px;height:40px;border-radius:10px;font-size:14px;font-weight:500;text-decoration:none}
+.card{background:#FFFFFF;border:1px solid #E3E7EF;border-radius:16px;padding:18px;box-sizing:border-box}
+.cap{font-size:12px;font-weight:700;letter-spacing:.6px;color:#5B6474}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.tab{height:40px;padding:0 4px;border:0;background:transparent;font:600 14px Inter,sans-serif;color:#5B6474;border-bottom:2px solid transparent;white-space:nowrap}
+th{font-size:12px;font-weight:700;letter-spacing:.4px;color:#5B6474;text-align:left;padding:10px 12px;border-bottom:1px solid #E3E7EF;white-space:nowrap;background:#FAFBFD}
+td{font-size:14px;padding:12px;border-bottom:1px solid #EEF1F6;white-space:nowrap}
+.btn{height:34px;border:1px solid #C9D0DC;background:#FFFFFF;border-radius:8px;padding:0 12px;font:600 13px Inter,sans-serif;color:#1B1F2A;white-space:nowrap}
+</style>
+</helmet>
+<div style="min-height: 940px; display: flex; flex-wrap: wrap; font-family: Inter, sans-serif; color: #1B1F2A; background: #F4F6FA">
+  <nav aria-label="Console" style="flex: 1 1 220px; max-width: 240px; background: #0E1424; padding: 18px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; color: #FFFFFF; font-weight: 700; font-size: 15px"><span style="width: 30px; height: 30px; border-radius: 9px; background: #2A47B8; display: flex; align-items: center; justify-content: center; font-size: 13px">AT</span>Platform</div>
+    <sc-for list="{{menu}}" as="m" hint-placeholder-count="10">
+      <a href="{{m.href}}" class="mi" style="background: {{m.bg}}; color: {{m.fg}}">{{m.t}}<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700">{{m.badge}}</span></a>
+    </sc-for>
+  </nav>
+
+  <main style="flex: 999 1 640px; min-width: 0; padding: 20px 28px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+    <h1 style="margin: 0; font-size: 24px; font-weight: 700">Billing</h1>
+    <div role="tablist" style="display: flex; gap: 22px; border-bottom: 1px solid #E3E7EF; overflow-x: auto">
+      <button class="tab" role="tab" aria-selected="true" style="color: #2A47B8; border-bottom-color: #2A47B8">Plans</button><button class="tab" role="tab">Invoices</button><button class="tab" role="tab">Bank transfers · 2</button><button class="tab" role="tab">Coupons</button><button class="tab" role="tab">Adjustments</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+      <sc-for list="{{plans}}" as="p" hint-placeholder-count="4">
+        <div class="card" style="display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: center; gap: 8px"><b style="font-size: 17px; flex: 1">{{p.n}}</b><span class="pill" style="background: #F4F6FA; color: #3A4252">v{{p.v}}</span></div>
+          <div style="font-size: 22px; font-weight: 700">{{p.price}}<span style="font-size: 13px; color: #5B6474; font-weight: 500"> / month</span></div>
+          <div style="font-size: 13px; color: #3A4252; line-height: 1.6; white-space: pre-line">{{p.limits}}</div>
+          <div style="font-size: 12.5px; color: #5B6474">{{p.subs}} institutions</div>
+          <button class="btn" style="align-self: flex-start">Edit (new version)</button>
+        </div>
+      </sc-for>
+    </div>
+    <div style="font-size: 12.5px; color: #5B6474">Editing a plan creates a new version. Existing subscribers keep their version until they change plan.</div>
+
+    <div class="card" style="padding: 0; overflow: hidden">
+      <div style="padding: 14px 18px; display: flex; align-items: center"><span class="cap" style="flex: 1">BANK TRANSFERS WAITING FOR CONFIRMATION</span></div>
+      <div style="overflow-x: auto">
+        <table style="border-collapse: collapse; width: 100%; min-width: 760px">
+          <thead><tr><th>INSTITUTION</th><th>INVOICE</th><th>AMOUNT</th><th>REFERENCE</th><th>SLIP</th><th>UPLOADED</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><b>Sunrise Model School</b></td><td>INV-2026-00171</td><td>৳6,900</td><td>AT-SMS-4471</td><td><a href="#">slip.jpg</a></td><td>Today 10:12 AM</td><td><button class="btn" style="background: #15803D; border-color: #15803D; color: #FFFFFF">Mark paid</button></td></tr>
+            <tr><td><b>Shapla Degree College</b></td><td>INV-2026-00166</td><td>৳3,450</td><td>AT-SDC-1190</td><td><a href="#">deposit.pdf</a></td><td>Yesterday</td><td><button class="btn" style="background: #15803D; border-color: #15803D; color: #FFFFFF">Mark paid</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":940}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = 'Billing';
+    const items = [['Dashboard','PDashboard.dc.html'],['Institutions','PInstitutions.dc.html'],['Billing','PBilling.dc.html'],['Support access','PSupport.dc.html'],['Announcements','PAnnounce.dc.html'],['Inbox','PInbox.dc.html','14'],['Packs & flags','#'],['Audit log','PAudit.dc.html'],['Platform admins','PAdmins.dc.html'],['Settings','PSettings.dc.html']];
+    return {
+      menu: items.map(([t, href, badge]) => ({ t, href, badge: badge || '', bg: t === active ? '#1E2A4A' : 'transparent', fg: t === active ? '#FFFFFF' : '#C9D2E3' })),
+      plans: [
+        { n: 'Starter', v: 2, price: '৳[PRICE]', limits: '5 members\n500 open leads\nNo AI', subs: 41 },
+        { n: 'Growth', v: 3, price: '৳[PRICE]', limits: '10 members\n1,500 open leads\n500 AI credits', subs: 58 },
+        { n: 'Pro', v: 1, price: '৳[PRICE]', limits: '50 members\n10,000 open leads\nWeb access add-on', subs: 32 },
+        { n: 'Enterprise', v: 1, price: 'Custom', limits: 'Invoiced by hand\nAll limits set per deal', subs: 4 }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
