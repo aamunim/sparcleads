@@ -3,7 +3,7 @@
 **Contents (in build order):**
 - §0 Overview: scope, exclusions, SaaS requirements, technology (native Kotlin), roles, build order (§0.7, §0.11.9), web version (§0.8), CI/CD and GitHub workflows (§0.12), complete secrets checklist (§0.12.10), features by institution type and configuration packs (§0.13)
 - Read first: product boundary (lead → Admission confirmed), decisions from the completeness review, then corrections
-- Stage 1: tenant core (accounts, roles and permissions, settings, notifications, branding and updates, housekeeping, no-code foundation, messaging consent, login security, data export / offboarding, form spam protection, members & invitations, onboarding wizard, app language, help & practice mode, accessibility & performance)
+- Stage 1: tenant core (accounts, roles and permissions, settings, notifications, branding and updates, housekeeping, no-code foundation, messaging consent, login security, data export / offboarding, form spam protection, members & invitations, onboarding wizard, app language, help & practice mode, accessibility & performance, design system & writing guide (1.34))
 - Stage 2: leads core and calls (Android), unsaved-number drafts (2.55), offline sync (2.56), calendar sync (2.57), missed calls & tracking numbers (2.58), Not-Now reasons & feedback (2.59), plus the pipeline / list / assignment / automation / scoring / SLA / import builders
 - Stage 3: institution types (§0.9), academic years (§0.10), admission, students, Workflow rules, fees, payments, and the approval / document / ID / fee-plan builders
 - Stage 4: team activity, Home, reports, contribution, credits, report builder, **Comparative Analytics & Performance Report (4.8)**
@@ -218,6 +218,13 @@ Build the no-code builders alongside each step as listed in §0.11.9. After each
 - Item 2: contradiction with 1.19 §9.5. That section's setting `web` defaults to `{enabled:true, who: roles ['team_lead']}` and says "Off. Only admins can use the website." Under this section, web is **off** unless the platform sets `institutions.web_enabled`, and then only `web.access` holders may use it. Rule: `web_allowed()` = `institutions.web_enabled AND (has_permission('web.access') OR the institution's web who-rule passes)`. The 1.19 §9.5 screen appears only when `web_enabled` is true.
 - Add `web.access` to the permission list in 1.24.
 - Item 4: say where the platform console's own sign-in lives: separate `platform_admins` accounts with mandatory TOTP 2FA (§8.4). An institution user's session never opens the platform console.
+
+### Additions (spec review, 29 Nov 2026)
+- **Browser support** for public pages, the applicant self-service link and the consoles:
+  - Public pages and the self-service link: the last 2 versions of Chrome for Android, Samsung Internet, Firefox and Safari (iOS 16+), **Android System WebView 90+**, and the **in-app browsers of Facebook, Messenger, Instagram and WhatsApp** (most applicants arrive from an ad or a shared link). No feature may depend on pop-ups, third-party cookies or `window.open`; payment hand-off uses a full-page redirect.
+  - Platform console and the optional institution console: the last 2 versions of Chrome, Edge, Firefox and Safari on desktop; a 1280 px wide window is the design target and 1024 px must still work.
+  - An unsupported browser shows a plain page "Please open this link in Chrome" with a copy-link button, never a broken form.
+  - CI runs the public-page smoke test (0.12.5) in Chromium and WebKit, plus one run with a Facebook in-app browser user agent.
 
 ## 0.11.9 Build order for no-code  `[0.11.9]`
 These slot into §0.7:
@@ -2466,6 +2473,12 @@ Binding, like the review additions. They complete the whole-app rules above; eve
     - The splash screen, the app-lock screen and the system bars follow the chosen theme from the first frame (no white flash).
     - Public pages and the platform console support a dark theme from the browser setting (`prefers-color-scheme`); receipts, PDFs and exports always stay white.
 
+18. **Time format.** Times follow the phone's 12 / 24-hour system setting (Android `DateFormat.is24HourFormat`); the default for new institutions is 12-hour with AM / PM ("5:00 PM", Bangla "বিকাল ৫:০০"). Server-made texts (SMS, receipts, notifications) use the institution's choice (Settings → Language and formats, 1.31), default 12-hour.
+19. **Launcher shortcuts.** Long-press on the app icon offers **Add a lead**, **Next calls** and **Search leads** (static shortcuts, labels in the app language). They open the screen after the normal sign-in and app-lock checks; on a locked or signed-out app they open sign-in first.
+20. **Home-screen widget (optional, after launch).** A "Next calls" widget (4 × 2) shows the count of calls due today and the next 3 names with time; tapping a row opens the lead, tapping the header opens Home → Next calls. It shows no names while app lock is required (only "3 calls due"), refreshes every 30 minutes and on sync, and is hidden when the user is signed out.
+21. **In-app review.** The Google Play in-app review prompt is asked at most once per 120 days per person, only after a success moment (a saved call result that day plus at least 7 days of use), never during a call flow, a form or a sheet, and never for platform support or demo users.
+22. **Bangla calendar date (optional).** Institutions can show the Bangla (বঙ্গাব্দ) date next to the Gregorian date on public pages and receipts (setting in Language and formats, default off), using the revised Bangladesh calendar. Stored dates are always Gregorian.
+
 ## 1.22 Housekeeping and performance  `[04 §11]`
 
 ### 11.1 Client caching
@@ -2810,6 +2823,13 @@ Users → **Security** tab (`security.view_staff`): one row per member: name, ro
 - 1.26.6: the `security` notification kind must be added to 1.18 and is sent on the `security` channel (1.15 additions).
 - 1.26.8 Security tab: 50 rows per page; search by name.
 
+### Additions (spec review, 29 Nov 2026)
+- **App integrity.** The app requests a **Play Integrity** verdict at sign-in and once a day; the Edge Function `integrity-check` verifies it on the server.
+  - A failed app-integrity verdict (a modified or side-loaded APK) blocks sign-in: "Please install Admission Tracker from Google Play."
+  - A failed device-integrity verdict (rooted or emulated phone) only warns once per day ("This phone may not be secure. Your institution has been told.") and is shown on the staff security page (1.26.8); the security policy (1.26.2) can switch it to **block**.
+  - Results are logged in `user_events(integrity_*)`; a missing verdict (Play services absent, no network) never blocks, it retries.
+- **Session-ending warning.** When a session will end because of the idle or absolute limit (1.26.5, console 30 minutes), a dialog appears 2 minutes before: "You will be signed out in 2 minutes. Stay signed in?" with **Stay signed in** (refreshes the session) / **Sign out**. A form being edited keeps its local draft (1.21 item 11), so nothing typed is lost when the session ends.
+
 ## 1.27 Institution data export and offboarding  `[new — gap fill]`
 
 ### 1.27.1 Purpose
@@ -2913,6 +2933,9 @@ States: empty "No exports yet."; loading skeleton; error "Could not start the ex
 - 1.27.4: `export_start` also requires `institution_readable()`. A cancelled job deletes its partial files.
 - 1.27.8: "Type the institution name" → compare after trimming, case-insensitive, either the English or the Bangla name.
 - Boundary: the export lists "fees, concessions, payments, receipts, refunds": only form / admission-fee data exists in the rebuild.
+
+### Additions (spec review, 29 Nov 2026)
+- The data processing agreement (8.5 additions) states the export format, the read-only and deletion periods of 1.27.5 and the deletion certificate; the closing screens link to it.
 
 ## 1.28 Public form spam protection and verification  `[new — gap fill]`
 
@@ -3514,6 +3537,13 @@ Gate results are shown in the release checklist on the platform console; an over
 - **Offline:** the offline banner (§1.7 root extras) and the offline behaviour of §2.56.
 - **Error:** a plain message and "Try again"; no stack traces.
 - **Layout and interaction rules** (headers, bottom bars, keyboard, system back, scroll position, double-tap protection, pull to refresh, 360 dp screens, haptics, dark mode): 1.21 items 7–17. They are part of every screen's definition of done.
+- **Empty states (every list and report):** an illustration-free block with one line saying what will appear here, one line on how to get the first item, and at most one button.
+  - "Nothing yet" (the list is empty): for example Leads: "No leads yet. Add one, import a list or share your apply form." [Add a lead].
+  - "Nothing matches" (a filter or search hides everything): "No leads match these filters." [Clear filters]. It always names the active filters.
+  - "Not allowed" (role limits): "Only admins can see this." with no button.
+  - Empty states are never shown while loading (skeleton) or offline with no cache (offline state).
+- **Session ending:** the warning of 1.26 additions; no silent sign-out while a form is open.
+- **Charts and screen readers:** every chart has a text equivalent: TalkBack reads a one-line summary ("New leads, November: 412, up 18% from October") and a **Show as table** action opens the same numbers as a table. Charts never rely on hover or colour alone (1.33.2 item 6).
 
 ### 1.33.9 Permissions, settings, data
 - No new permission keys for users. `platform.flags` gates overrides.
@@ -3541,6 +3571,56 @@ Performance traces carry no personal data. Crash reports already strip numbers (
 ---
 
 ---
+
+## 1.34 Design system and writing guide  `[new — spec review]`
+
+### 1.34.1 Purpose
+One visual and verbal language for the Android app, the public pages and the consoles, so every screen built from this spec looks and reads the same. Tokens live in `android/core-ui` (Compose) and `platform-web` (CSS variables), generated from one `design-tokens.json` (0.8 item 5).
+
+### 1.34.2 Tokens
+- **Type scale (sp on Android, px on the web):** Display 28/34 bold · Title 22/28 bold · Heading 17/24 semibold · Body 15/22 regular · Body-small 13/18 · Label 13/16 semibold · Caption 12/16 · Overline 12/16 bold, letter-spacing 0.6 (Latin only; none on Bangla). Fonts: Inter for Latin, Noto Sans Bengali for Bangla (bundled, 0.4 additions); Bangla line height ≥ 1.4× (1.21 item 6).
+- **Spacing:** a 4 dp grid: 4, 8, 12, 16, 20, 24, 32. Screen side padding 16; gap between cards 12; inside cards 14–16.
+- **Radius:** chips and pills 999 (full), buttons and inputs 12, cards 18, bottom sheets 24 (top corners), dialogs 20.
+- **Elevation:** light theme uses a 1 dp outline instead of shadows for cards; only the FAB, sheets and dialogs cast a shadow. Dark theme uses lighter surfaces for raised elements (1.21 item 17).
+- **Colour roles:** surface, surface-raised, outline, text, text-muted, primary, on-primary, ok, warn, danger, info, ai (purple), whatsapp, plus the 11 stage colours (2.25 A1.1). Each role has a light and a dark value and a tinted background variant for chips and notes. Institution branding (1.19 §9.4) replaces primary only.
+- **Icons:** Material Symbols Rounded, weight 400, 20–24 dp, stroke style throughout. Emoji in the parts' UI strings are design notes, not icons: each becomes a Material Symbol plus its text label (1.33.2 item 1). Icons are never the only carrier of meaning.
+- **Motion:** 150 ms for small changes, 250 ms for sheets and page transitions, standard easing; all replaced by instant changes when the system removes animations (1.33.2 item 5).
+
+### 1.34.3 Components (one implementation each)
+Top bars (1.21 item 8), bottom tab bar (item 7), bottom action bar (item 9), FAB, card, list row (avatar / title / subtitle / trailing pill, switch, value, button or chevron), chip (filter, choice, status), stage pill, rating ring, text field (label above, helper or error below), choice group, switch, bottom sheet, dialog, snackbar, toast, banner (info / warn / danger), skeleton, empty state (1.33.8), stat tile, progress bar, step list (done / current / to do), timeline row, chart wrapper with "Show as table" (1.33.8). Screens may not restyle these locally; new needs become new variants in `core-ui`.
+
+### 1.34.4 Dialogs and confirmations
+- Title is a question naming the object ("Delete this lead?"), the body says what happens and whether it can be undone ("Nadia's leads list will no longer show it. An admin can restore it."), the buttons are verbs: **Cancel** on the left, the action on the right ("Delete"). Destructive actions are red; irreversible ones also need typing a word or the name (closing an institution, 1.27.8).
+- Prefer **undo over confirm** for reversible actions (delete a note, move a stage, mark done): act at once and show a snackbar with **Undo** for 10 s (existing for deletes, 2.8 §8.2 item 11).
+- Never two dialogs in a row; never a dialog to say something succeeded (use a toast).
+
+### 1.34.5 Toasts, snackbars and banners
+- **Toast** (success, no action): 3.5 s, at the bottom, above the bottom action bar, tab bar, FAB and keyboard, never covering a primary button. A new toast replaces the old one.
+- **Snackbar** (with Undo or Retry): 10 s, same position; it stays while a TalkBack user is focused on it.
+- **Banner** (lasting conditions: offline, trial ending, institution read-only, support viewing): at the top of the content under the header, dismissible only when the condition allows it.
+- Errors that block a form field are shown next to the field, not as a toast (1.33.2 item 8).
+
+### 1.34.6 Writing guide (English and Bangla)
+- Plain words, short sentences, second person ("You can…"), present tense. Buttons are verbs ("Save", "Mark admitted", "Send invites"), never "OK" or "Submit".
+- Use the institution's terminology (1.13) everywhere; never hard-code "Student" or "Course".
+- Numbers: amounts as `৳12,345` (Indian grouping), dates as "29 Nov" / "29 Nov 2026", times per 1.21 item 18; Bangla digits per Language and formats (1.31).
+- Bangla is written as natural Bangla, not word-for-word translation; English loan words used by staff (lead, stage, follow-up) may stay in Latin script when that is what users say (decide per term in the terminology editor).
+- **Error messages** follow one pattern: what happened + what to do ("Couldn't save the payment. Check your internet and try again."). No codes, no blame, no stack traces; a support code is shown in small text only for server errors ("Code 7F3A") so support can find the log.
+- All user-facing strings, including server RPC error texts, live in a single **message catalogue** keyed by id (`err.payment.over_due`, …) with EN and BN text; RPCs return the key and parameters, the app renders the text. CI checks every key has both languages (0.12.2 i18n-check).
+
+### 1.34.7 App icon, splash and notification icon
+- Adaptive launcher icon (foreground on a solid background), plus an Android 13 **monochrome** layer for themed icons; a white notification small icon with a transparent background; Play Store icon 512 px.
+- Splash (Android 12 SplashScreen API): the app icon on the theme background, held only until the status is known (1.7 §1.1 item 5); then the institution's cached logo and colour show on the first screen. No branded splash per institution.
+
+### 1.34.8 Images
+- Loading with an image library (Coil on Android) with memory and disk cache (part of the 150 MB Room / cache limit, 1.33.4).
+- Placeholders: initials avatar in a hashed palette colour for people and leads; a neutral grey block with the file type for documents; the real image fades in (no fade with reduced motion).
+- Thumbnails (256 px) first, the full image only when opened; on Data Saver only thumbnails (1.33.5). Failed images show the placeholder with a small retry icon, never a broken-image symbol.
+
+### 1.34.9 Acceptance criteria
+1. A UI test renders every component in light and dark, at 360 dp width and 200% font, in English and Bangla, and the screenshots are compared in CI.
+2. A lint rule fails on hard-coded colours, font sizes or dp values outside `core-ui`.
+3. Every RPC error key has EN and BN text in the message catalogue.
 
 # Stage 2 — Leads core and calls (Android)
 
@@ -3978,6 +4058,12 @@ Each person chooses a design, stored in `profiles.list_design`. `new` is the def
   2. A refund reduces "Money taken" credits.
   3. A user left out of the leaderboard still earns credits but does not appear in the ranks.
   4. Credits in institution A are not visible in institution B.
+
+#### Additions (spec review, 29 Nov 2026)
+- **Bangla and English in one search.** A search in Latin letters also matches Bangla names and the reverse ("rahim" finds "রহিম", "নুসরাত" finds "Nusrat"), through a stored phonetic key per name (`name_phonetic`, built by a shared `bn_phonetic()` function in the database and the Kotlin `shared` module, with test vectors in CI). Exact matches rank above phonetic ones.
+- **Digits:** Bangla digits are converted before searching (০১৩০০ → 01300); phone search matches any 3+ consecutive digits and ignores spaces, dashes and the +880 / 880 prefix (`bd_mobile`, 2.3).
+- **Search history:** the last 10 searches per person and institution, shown when the field is focused and empty, each removable; "Clear history" clears all. Stored on the device only.
+- **No results:** the "Nothing matches" empty state (1.33.8) with **Search notes too** when notes are not included, and **Add "<text>" as a new lead** when the text is a valid phone number.
 
 ### 4.6 ➕ Added chips: who added the leads, and when
 
@@ -7440,6 +7526,13 @@ Shown only when the stage kind is open or lost.
   3. The early reminder arrives 10 min before due, and the late reminder 15 min after, each once.
   4. A next call set offline syncs and reminds correctly.
   5. Presets skip holidays, at most 30 days forward.
+
+### Additions (spec review, 29 Nov 2026)
+- **Reminders that work without the internet.** Besides the server push of 9.6, the app schedules a **local** notification for each of the user's own pending follow-ups in the next 7 days (WorkManager re-plans them after every sync, on boot and on time-zone change).
+  - Exact timing uses `AlarmManager.setExactAndAllowWhileIdle`. Android 14+ needs the `SCHEDULE_EXACT_ALARM` permission (`USE_EXACT_ALARM` is not allowed for this app type under Play policy, verify): the app asks with an explanation sheet the first time a next call is set ("Get the reminder at the exact time, even without internet"). Without it, reminders use an inexact window of up to 10 minutes and the Notification check screen (1.15 §3.7) shows a fix.
+  - The server push and the local alarm share the key `fu:<id>`, so the user gets one reminder, not two: whichever arrives first wins, the other is dropped.
+  - Rescheduling or completing the follow-up anywhere cancels the local alarm at the next sync; an alarm firing for a follow-up that is already done is discarded silently.
+  - Quiet hours (1.15) are applied on the phone too.
 
 ## 2.43 Campus visits  `[02 §10]`
 
@@ -11612,6 +11705,13 @@ Every platform action (create, suspend, flags, plan changes, adjustments, suppor
 4. An announcement targeted at "Trial · owners only" appears only for those users and disappears at its end time.
 5. Every action in this section appears in the platform audit log.
 
+### Additions (spec review, 29 Nov 2026)
+- **Product analytics (platform only).** The app and consoles send product events so the platform can see which features are used and where onboarding stalls.
+  - Events are a fixed, reviewed list: `screen_view(screen_key)`, `feature_used(feature_key)`, `onboarding_step(step, status)`, `tour_step(...)`, `error_shown(error_key)`, `app_start(cold|warm, ms)`. Each carries `institution_id` (hashed in exports), role key, app version, plan and language; **never** names, phone numbers, notes, amounts or lead ids.
+  - Stored in a platform table `product_events` (partitioned by month, kept 13 months) or a privacy-reviewed analytics SDK (decide); sampled at 100% for onboarding and 10% for screen views.
+  - Console **Dashboard → Product** tab: weekly active institutions, feature adoption per plan, onboarding funnel (wizard steps 1–10 and the checklist of 1.30.5), the screens with the most errors.
+  - The privacy page (1.7 §1.11) and the Play Data safety form list it; an institution can opt out of non-essential events in Settings → Data (errors and app-start timing stay, as they are needed to run the service).
+
 ## 8.5 Billing and subscription  `[new — gap fill]`
 
 ### 8.5.1 Purpose
@@ -11689,6 +11789,13 @@ Turn §8.2 item 4 (plans and limits) and §0.3 item 7 into a working subscriptio
 5. Every manual adjustment and coupon use appears in the platform audit log with its reason.
 
 ---
+
+### Additions (spec review, 29 Nov 2026)
+- **Terms and data processing agreement.**
+  - The platform publishes **Terms of Service**, a **Data Processing Agreement** (the platform processes applicants' data on the institution's behalf) and the platform **Privacy Policy**, each versioned (`legal_documents(kind, version, published_at, url, summary_en, summary_bn)`).
+  - Self-serve sign-up (1.30.2) and the owner invitation for a platform-created institution require ticking "I accept the Terms and the Data Processing Agreement on behalf of <institution>"; the acceptance is stored (`legal_acceptances(institution_id, user_id, kind, version, accepted_at, ip_prefix)`).
+  - A new version with material changes shows the owner a blocking card at next sign-in with the summary of changes and **Accept**; other members are not asked. Until accepted (grace 30 days), billing changes are blocked; after the grace the institution becomes read-only (1.27.5) until accepted.
+  - The console shows acceptance status per institution (8.4.4 Overview) and can export it.
 
 # Stage 9 — Optional institution web console (on request)
 
