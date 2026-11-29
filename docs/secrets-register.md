@@ -22,6 +22,7 @@ Legend for **When**: `S1` = needed to start Stage 1 · `Release` = needed for th
 | [ ] | Two Firebase projects (or one project with two Android apps): **staging** and **production** | console.firebase.google.com |
 | [ ] | A Google Cloud project for service accounts (Play, Play Integrity, OAuth) | console.cloud.google.com |
 | [ ] | A deploy-only Supabase account (owns `SUPABASE_ACCESS_TOKEN`) | supabase.com |
+| [ ] | Vercel team, a deploy-only Vercel account, and the web project(s) for **staging** and **production**; turn off automatic Git deploys for `main` (deploys run from GitHub Actions) | vercel.com |
 | [ ] | GitHub Environments: `play-internal`, `play-production`, `db-staging`, `db-production`, `web-staging`, `web-production` | GitHub → Settings → Environments |
 | [ ] | Required reviewer (the owner) on `play-production`, `db-production`, `web-production` | same |
 | [ ] | Branch protection on `main` (required checks, 1 review, no force-push) | GitHub → Settings → Branches |
@@ -30,7 +31,7 @@ Legend for **When**: `S1` = needed to start Stage 1 · `Release` = needed for th
 
 Decisions still open:
 - [ ] **Platform SMS sender** for staff OTP sign-in and phone invites (provider: ________). If no, remove the `PLATFORM_SMS_*` rows.
-- [ ] **Web hosting**: Vercel / Cloudflare / own server (SFTP). Keep only the matching rows in A.3.
+- [x] **Web hosting**: decided: **Next.js on Vercel** (spec §0.8 item 4, §0.12.5).
 - [ ] **Crash reporting**: Crashlytics (no extra secret) or Sentry (`SENTRY_AUTH_TOKEN`).
 
 ---
@@ -63,13 +64,19 @@ GitHub → repository → Settings → Secrets and variables → Actions → *En
 | [ ] | `FCM_SERVICE_ACCOUNT_JSON` (staging) | db-staging | Firebase service account for FCM HTTP v1, copied into Supabase function secrets | S1 | | yearly |
 | [ ] | `FCM_SERVICE_ACCOUNT_JSON` (production) | db-production | Same, production | before production | | yearly |
 
-### A.3 Web deploy (keep only the hosting you choose)
+### A.3 Web deploy (Next.js on Vercel)
 
 | Set | Name | Environment(s) | What it is | When | Owner | Next rotation |
 |---|---|---|---|---|---|---|
-| [ ] | `WEB_STAGING_DEPLOY_TOKEN` | web-staging | Vercel / Cloudflare deploy token | S1 (platform console) | | yearly |
-| [ ] | `WEB_PROD_DEPLOY_TOKEN` | web-production | Same, production | before production | | yearly |
-| [ ] | `SFTP_HOST`, `SFTP_USER`, `SFTP_PASSWORD` or `SFTP_KEY`, `SFTP_PATH` | web-staging, web-production | Only when self-hosting, instead of the tokens above | S1 | | yearly |
+| [ ] | `VERCEL_TOKEN` | web-staging, web-production | Vercel access token of the deploy-only account, scoped to the team | S1 (platform console) | | yearly |
+
+Vercel project settings (set in Vercel → Project → Settings → Environment Variables, per environment, not in GitHub):
+
+| Set | Name | Vercel environment | What it is |
+|---|---|---|---|
+| [ ] | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Preview/staging, Production | Public Supabase URL and anon key of that environment |
+| [ ] | `NEXT_PUBLIC_CAPTCHA_SITE_KEY` | Preview/staging, Production | Public captcha site key |
+| [ ] | server-only keys (only if a server route needs one) | same | Marked **Sensitive**; never `NEXT_PUBLIC_*`; never the Supabase service_role key unless a reviewed server route needs it |
 
 ### A.4 Optional
 
@@ -85,7 +92,8 @@ GitHub → repository → Settings → Secrets and variables → Actions → *En
 | [ ] | `ANDROID_UPLOAD_CERT_SHA256` | play-internal, play-production | Expected SHA-256 of the upload certificate (signature check) |
 | [ ] | `SUPABASE_STAGING_REF` | db-staging | Staging project ref |
 | [ ] | `SUPABASE_PROD_REF` | db-production | Production project ref |
-| [ ] | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | web-staging, web-production | Public URL and anon key per environment (never the service_role key) |
+| [ ] | `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | web-staging, web-production | Vercel team and project ids for the CLI deploy |
+| [ ] | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | web-staging, web-production | Same public values, used by the CI build and smoke tests (never the service_role key) |
 | [ ] | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | play-internal, play-production | Same values for the Android build config per flavour |
 | [ ] | `CAPTCHA_SITE_KEY` | web-staging, web-production | Public captcha site key for the public forms |
 

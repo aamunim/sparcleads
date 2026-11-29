@@ -203,8 +203,8 @@ Build the no-code builders alongside each step as listed in §0.11.9. After each
    - fees and receipts, approvals, settings, SMS Center, alumni, imports and exports.
    - It is a convenience layer: nothing may exist **only** on the web.
 4. **Technology for the web (platform console now, institution console later):**
-   - **Recommended:** a Next.js (React + TypeScript) app on the same Supabase backend, with the same RPCs and RLS. It is mature for tables, reports, printing and server-rendered public pages.
-   - **Alternative:** Compose Multiplatform for Web (Kotlin/Wasm). It shares Kotlin UI, but is still young for heavy tables, printing and accessibility, and needs a separate HTML route for public pages.
+   - **Decision (29 Nov 2026): Next.js** (React + TypeScript, App Router) on the same Supabase backend, with the same RPCs and RLS, **hosted on Vercel** (§0.12.5). It is used for the platform admin console, the public pages and, later, the optional institution web console. It is mature for tables, reports, printing and server-rendered public pages.
+   - Not chosen: Compose Multiplatform for Web (Kotlin/Wasm). It shares Kotlin UI, but is still young for heavy tables, printing and accessibility, and needs a separate HTML route for public pages.
    - Either way, **keep the business rules in the database** (permissions, Workflow rules, ID generation, fee locks, hand over, phone normalisation). The Android app and any web client then behave identically.
 5. **Shared assets:**
    - Define the design tokens (colours, type, radii) once, for Compose and the web.
@@ -350,7 +350,7 @@ Uses path filters, so only the affected jobs run. The jobs:
 ### 0.12.5 Workflow `platform-web-deploy.yml`
 - **Staging:** automatic on push to `main` (paths `platform-web/**`). Build, deploy to the staging host, then smoke test: the home page, the login page, and a public apply page with a test institution.
 - **Production:** manual or on tag, with Environment **`web-production`** approval. The workflow is the same; after it, purge the CDN cache.
-- **Hosting:** Vercel, Cloudflare Pages, or the team's own server (SFTP / rsync, as the original project did for its web build). Each environment has its own Supabase URL and anon key, from secrets.
+- **Hosting (decided 29 Nov 2026): Vercel.** Two Vercel projects or one project with two environments: **staging** (Preview / a `staging` domain) and **production**. Deploys run from GitHub Actions with the Vercel CLI (`vercel pull` → `vercel build` → `vercel deploy --prebuilt`, `--prod` only in `web-production` after approval), so the approval gate and smoke tests of this workflow stay in charge; Vercel's own automatic Git deploys are turned off for `main` (preview deploys for pull requests may stay on). Each environment has its own Supabase URL and anon key, set as Vercel environment variables. Server-only keys (if any server routes need them) are Vercel *sensitive* environment variables, never `NEXT_PUBLIC_*`. Region: the one closest to the Supabase project (for example `sin1` Singapore).
 - **Later:** the optional institution web console (§0.8) deploys with the same workflow, behind the per-tenant `web_enabled` check.
 
 ### 0.12.6 Scheduled workflows
@@ -433,8 +433,8 @@ These are the secrets the project needs and where each one lives. The rules are 
 | 12 | `SUPABASE_PROD_DB_PASSWORD` | db-production | Production database password | text | db-deploy | every 6 months, and after staff changes |
 | 13 | `STAGING_TEST_USERS` | db-staging, web-staging | Emails and passwords of synthetic test users of two test institutions, used by smoke tests. They exist only in staging. | JSON | db-deploy smoke tests, nightly e2e | every 6 months |
 | 14 | `FCM_SERVICE_ACCOUNT_JSON` | db-production (and db-staging with its own) | Firebase service account for the **FCM HTTP v1** send API. It is copied into Supabase function secrets (B below), never used directly by the app. | JSON | functions-secrets | yearly |
-| 15 | `WEB_STAGING_DEPLOY_TOKEN` / `WEB_PROD_DEPLOY_TOKEN` | web-staging / web-production | The hosting deploy token (Vercel / Cloudflare), **or** the SFTP set below | text | platform-web-deploy | yearly |
-| 16 | `SFTP_HOST`, `SFTP_USER`, `SFTP_PASSWORD` (or `SFTP_KEY`), `SFTP_PATH` | web-* | Only when self-hosting the web | text | platform-web-deploy | yearly |
+| 15 | `VERCEL_TOKEN` (+ variables `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`) | web-staging, web-production | A Vercel access token of a deploy-only account, scoped to the team; the org and project ids are not secret | text | platform-web-deploy | yearly |
+| 16 | ~~`SFTP_*`~~ | — | Not used: the web is hosted on Vercel (§0.12.5) | — | — | — |
 | 17 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | web-staging, web-production (per environment) | The public project URL and anon key. They are not secret by design, since RLS protects the data, but keep them per environment as variables. **Never** use the service_role key in a client. | text | platform-web-deploy | when the project changes |
 | 18 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` (Android build config) | play-internal, play-production | The same values for the Android app's build config, per build flavour (staging / production) | text | android-release | when the project changes |
 | 19 | `SENTRY_AUTH_TOKEN` (optional) | play-*, web-* | Only if a crash-reporting service is added, for uploading mappings and source maps | text | android-release, web deploy | yearly |
@@ -685,6 +685,7 @@ Where any detailed section conflicts with this boundary, **this boundary wins**.
 4. **Teams.** One model: `teams` + `team_members` (with valid-from / to) + a team leader. `profiles.team_lead_id` from the original is replaced by it.
 5. **Timezone and week start** are per-institution settings (default Asia/Dhaka, week starting Saturday). Every "Dhaka" in the parts means "the institution's timezone".
 6. **Public URLs** use one scheme: `https://<platform-domain>/i/<institution-slug>/<page>` (apply, refer/<code>, merit, verify, form). Add `institutions.slug`, which is unique and changeable with redirects.
+7. **Web stack:** the platform admin console, the public pages and the later institution web console are one **Next.js** app hosted on **Vercel** (§0.8 item 4, §0.12.5). Decided 29 Nov 2026.
 
 # Read first: corrections  `[05 F]`
 
