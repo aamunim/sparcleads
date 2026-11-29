@@ -11,7 +11,7 @@ a{color:#2A47B8}a:hover{color:#1E3690}
 .todo{width:28px;height:28px;border-radius:50%;border:2px solid #D97706;box-sizing:border-box;flex:none;display:flex;align-items:center;justify-content:center;color:#9A4B00;font-weight:700;font-size:13px}
 .small{height:38px;padding:0 14px;border-radius:10px;font:600 13.5px Inter,sans-serif;border:0;white-space:nowrap}
 .pay{display:flex;gap:12px;padding:12px 0;border-top:1px solid #EEF1F6;align-items:center}
-</style><style>html,body{margin:0;background:#FFFFFF}</style></head><body><div style="width: 390px; height: 1560px; box-sizing: border-box; background: #F4F6FA; font-family: Inter, 'Noto Sans Bengali', sans-serif; color: #1B1F2A; position: relative; overflow: hidden">
+</style><style>html,body{margin:0;background:#FFFFFF}</style><style id="proto">[data-goto]{cursor:pointer}[data-goto]:hover{outline:2px solid rgba(42,71,184,.55);outline-offset:2px}</style></head><body><div style="width: 390px; height: 1560px; box-sizing: border-box; background: #F4F6FA; font-family: Inter, 'Noto Sans Bengali', sans-serif; color: #1B1F2A; position: relative; overflow: hidden">
 
   <div style="display: flex; align-items: center; gap: 4px; padding: 8px 8px 0">
     <a href="#" data-goto="7" class="iconbtn" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
@@ -60,7 +60,7 @@ a{color:#2A47B8}a:hover{color:#1E3690}
         <div style="flex: 1">
           <div style="font-weight: 600; font-size: 15px">Admission fee paid in full</div>
           <div style="font-size: 13px; color: #9A4B00; font-weight: 600">Paid ৳8,000 of ৳11,500 · ৳3,500 more</div>
-          <button class="small" style="background: #2A47B8; color: #FFFFFF; margin-top: 8px">Take payment</button>
+          <button class="small" style="background: #2A47B8; color: #FFFFFF; margin-top: 8px" data-goto="24">Take payment</button>
         </div>
       </div>
       <div class="st">
@@ -95,17 +95,17 @@ a{color:#2A47B8}a:hover{color:#1E3690}
       <div style="margin-top: 6px">
         <div class="pay" style="border-top: 0">
           <div style="flex: 1"><div style="font-weight: 600; font-size: 14.5px">Admission fee · ৳8,000</div><div style="font-size: 12.5px; color: #5B6474">bKash · 27 Nov · Receipt R-2026-00412</div></div>
-          <button class="small" style="background: #F4F6FA; color: #1B1F2A">Receipt</button>
+          <button class="small" style="background: #F4F6FA; color: #1B1F2A" data-goto="25">Receipt</button>
         </div>
         <div class="pay">
           <div style="flex: 1"><div style="font-weight: 600; font-size: 14.5px">Form fee · ৳500</div><div style="font-size: 12.5px; color: #5B6474">Cash · 12 Nov (before admission) · R-2026-00311</div></div>
-          <button class="small" style="background: #F4F6FA; color: #1B1F2A">Receipt</button>
+          <button class="small" style="background: #F4F6FA; color: #1B1F2A" data-goto="25">Receipt</button>
         </div>
       </div>
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 4px; align-items: center; padding-top: 4px">
-      <button style="height: 44px; border: 0; background: transparent; color: #B91C1C; font: 600 15px Inter, sans-serif">Cancel admission</button>
+      <button style="height: 44px; border: 0; background: transparent; color: #B91C1C; font: 600 15px Inter, sans-serif" data-goto="27">Cancel admission</button>
       <span style="font-size: 12.5px; color: #5B6474; text-align: center">Possible only before confirmation. A refund can be given with it.</span>
     </div>
   </div>

@@ -2,7 +2,7 @@
 <style>
 body{margin:0}
 a{color:#2A47B8}a:hover{color:#1E3690}
-</style><style>html,body{margin:0;background:#FFFFFF}</style></head><body><div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F6FA; font-family: Inter, 'Noto Sans Bengali', sans-serif; color: #1B1F2A; display: flex; flex-direction: column; padding: 20px 24px 28px">
+</style><style>html,body{margin:0;background:#FFFFFF}</style><style id="proto">[data-goto]{cursor:pointer}[data-goto]:hover{outline:2px solid rgba(42,71,184,.55);outline-offset:2px}</style></head><body><div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F6FA; font-family: Inter, 'Noto Sans Bengali', sans-serif; color: #1B1F2A; display: flex; flex-direction: column; padding: 20px 24px 28px">
   <div style="display: flex; justify-content: flex-end">
     <div role="group" aria-label="Language" style="display: flex; background: #FFFFFF; border: 1px solid #E3E7EF; border-radius: 999px; padding: 3px">
       <button style="border: 0; background: #2A47B8; color: #FFFFFF; font: 600 13px Inter, sans-serif; padding: 8px 14px; border-radius: 999px; min-height: 36px">EN</button>
@@ -28,11 +28,11 @@ a{color:#2A47B8}a:hover{color:#1E3690}
       </div>
       <span style="font-size: 13px; color: #5B6474">We'll send a 6-digit code by SMS.</span>
     </div>
-    <button type="button" style="height: 52px; border: 0; border-radius: 12px; background: #2A47B8; color: #FFFFFF; font: 600 16px Inter, sans-serif">Send code</button>
+    <button type="button" style="height: 52px; border: 0; border-radius: 12px; background: #2A47B8; color: #FFFFFF; font: 600 16px Inter, sans-serif" data-goto="64">Send code</button>
     <div style="display: flex; align-items: center; gap: 10px; color: #5B6474; font-size: 13px">
       <span style="flex: 1; height: 1px; background: #E3E7EF"></span>or<span style="flex: 1; height: 1px; background: #E3E7EF"></span>
     </div>
-    <button type="button" style="height: 48px; border: 1px solid #C9D0DC; border-radius: 12px; background: #FFFFFF; color: #1B1F2A; font: 600 15px Inter, sans-serif">Sign in with email and password</button>
+    <button type="button" style="height: 48px; border: 1px solid #C9D0DC; border-radius: 12px; background: #FFFFFF; color: #1B1F2A; font: 600 15px Inter, sans-serif" data-goto="71">Sign in with email and password</button>
   </form>
 
   <div style="margin-top: 18px; background: #EAF0FF; border-radius: 14px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start">
@@ -42,8 +42,8 @@ a{color:#2A47B8}a:hover{color:#1E3690}
 
   <div style="flex: 1"></div>
   <div style="display: flex; justify-content: center; gap: 20px; font-size: 14px">
-    <a href="#">Privacy policy</a>
-    <a href="#">Delete account</a>
+    <a href="#" data-goto="146">Privacy policy</a>
+    <a href="#" data-goto="147">Delete account</a>
   </div>
 </div><script>
 document.addEventListener('click', function (e) {

@@ -25,6 +25,7 @@ Sample data only: names, institutions and phone numbers are made up. Phone numbe
   - `capture.js`: opens every artboard in Chromium (Playwright) and saves one image per screen plus `manifest.json`.
   - `pdf.js`: prints the assembled `book.html` to `Admission-Tracker-Mockups-A4.pdf`.
   - `prerender.js`: renders every screen to a standalone HTML file for `site/screens/` and writes `site/screens.json` (same numbering as the PDF).
+  - `link.js`: makes the site clickable: maps buttons, rows, tabs, menus and back arrows on each screen to the screen they lead to (`data-goto`).
 
 ## Rebuilding the PDF
 

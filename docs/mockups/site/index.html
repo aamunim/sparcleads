@@ -138,11 +138,12 @@ textarea { width: 100%; min-height: 110px; resize: vertical; border: 1px solid v
       <span class="tag num" id="tag">#—</span>
       <div class="titles"><h2 id="title">Loading…</h2><div class="sub" id="sub"></div></div>
       <div class="pager">
+        <button class="tbtn" id="back" aria-label="Back to the screen you came from" disabled>↩ Back</button>
         <button class="tbtn" id="prev" aria-label="Previous screen">← Prev</button>
         <button class="tbtn" id="next" aria-label="Next screen">Next →</button>
       </div>
     </div>
-    <div class="stage" id="stage"><div><div class="device" id="device"><iframe id="frame" title="Screen" loading="eager"></iframe></div><div class="hint" id="hint">Use ← and → to move between screens. Blue links inside a screen open the screen they lead to.</div></div></div>
+    <div class="stage" id="stage"><div><div class="device" id="device"><iframe id="frame" title="Screen" loading="eager"></iframe></div><div class="hint" id="hint">Click buttons, rows and tabs inside the screen to follow the flow (an outline shows what is clickable). ← and → move through the list.</div></div></div>
   </main>
   <aside class="notes" id="notes" aria-label="Corrections">
     <h3>Corrections for <span class="num" id="ntag">#—</span></h3>
@@ -158,7 +159,7 @@ textarea { width: 100%; min-height: 110px; resize: vertical; border: 1px solid v
 
 <script>
 (function () {
-  var screens = [], byN = {}, current = 1, mode = 'screen';
+  var screens = [], byN = {}, current = 1, mode = 'screen', hist = [];
   var notes = [];            // {id, n, text, by, at, status, reply}
   var db = null, user = null, me = null, local = false;
   var SECT = { app: 'App (Android)', setup: 'Onboarding & Settings', public: 'Public pages', platform: 'Platform console (web)' };
@@ -214,7 +215,7 @@ textarea { width: 100%; min-height: 110px; resize: vertical; border: 1px solid v
     frame.style.transform = scale < 1 ? 'scale(' + scale + ')' : 'none';
     dev.style.width = Math.round(s.w * scale) + 'px'; dev.style.height = Math.round(s.h * scale) + 'px';
     dev.classList.toggle('web', !!s.web);
-    $('hint').textContent = (scale < 1 ? 'Shown at ' + Math.round(scale * 100) + '% to fit. ' : 'Real size. ') + 'Use ← and → to move between screens. Blue links inside a screen open the screen they lead to.';
+    $('hint').textContent = (scale < 1 ? 'Shown at ' + Math.round(scale * 100) + '% to fit. ' : 'Real size. ') + 'Click buttons, rows and tabs inside the screen to follow the flow (an outline shows what is clickable). ← and → move through the list.';
   }
   function showScreen() {
     var s = byN[current]; if (!s) return;
@@ -228,6 +229,7 @@ textarea { width: 100%; min-height: 110px; resize: vertical; border: 1px solid v
     $('frame').title = 'Screen #' + s.n + ': ' + clean(s.name);
     $('frame').src = 'screens/' + s.id + '.html';
     $('prev').disabled = s.n <= 1; $('next').disabled = s.n >= screens.length;
+    $('back').disabled = !hist.length; $('back').textContent = hist.length ? '↩ Back to #' + hist[hist.length - 1] : '↩ Back';
     fit(); renderNav(); renderNotes();
     try { localStorage.setItem('at-mock-last', String(s.n)); } catch (e) {}
   }
@@ -351,7 +353,8 @@ textarea { width: 100%; min-height: 110px; resize: vertical; border: 1px solid v
     if (e.key === 'ArrowLeft') go(current - 1);
     if (e.key === 'ArrowRight') go(current + 1);
   });
-  window.addEventListener('message', function (e) { if (e.data && e.data.type === 'goto' && byN[e.data.n]) go(e.data.n); });
+  window.addEventListener('message', function (e) { if (e.data && e.data.type === 'goto' && byN[e.data.n] && e.data.n !== current) { hist.push(current); go(e.data.n); } });
+  $('back').addEventListener('click', function () { if (hist.length) go(hist.pop()); });
   window.addEventListener('hashchange', route);
   window.addEventListener('resize', fit);
 
