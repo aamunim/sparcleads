@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Team activity views</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="4">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: '#13a · Person detail', title: 'Rahim Islam', sub: 'Counsellor · Team Mirpur · today', h: 1000, blocks: [
+        { type: 'stats', items: [ { l: 'Calls', n: '31', d: '↓ 9 vs avg', dc: '#B91C1C' }, { l: 'Talk', n: '58m' }, { l: 'App time', n: '2h 10m' } ] },
+        { type: 'steps', cap: 'TODAY', items: [ { t: '10:40 AM · first call', s: 'Lamia Rahman · No answer', st: 'done' }, { t: '10:40–12:55 · 18 calls', s: '7 connected · 2 notes', st: 'done' }, { t: '12:55–2:10 PM · idle 75 min', s: 'Lunch and prayer window is 1–2 PM', st: 'now', n: '!' }, { t: '2:10–4:30 · 13 calls', s: '5 connected · 1 visit booked', st: 'done' }, { t: 'Since 4:30 · idle', s: '25 min', st: 'todo', n: '…' } ] },
+        { type: 'bars', cap: 'LAST 7 DAYS · CALLS', items: [ { l: 'Today', v: '31', pct: '62%' }, { l: 'Thu', v: '44', pct: '88%' }, { l: 'Wed', v: '50', pct: '100%' }, { l: 'Tue', v: '29', pct: '58%' } ] }
+      ] },
+      { name: '#13b · Week view', title: 'Team activity', sub: 'This week · calls per day', h: 1000, blocks: [
+        { type: 'chips', items: [ 'Today', { t: 'This week', on: true }, 'Team Mirpur ▾' ] },
+        { type: 'card', cap: 'SAT · SUN · MON · TUE · WED · THU', rows: [ { t: 'Nadia', s: '48 · 51 · 46 · 55 · 49 · 46', r: '295', rk: 'val' }, { t: 'Mizan', s: '30 · 34 · 22 · 28 · 31 · 22', r: '167', rk: 'val' }, { t: 'Rahim', s: '41 · 0 · 29 · 50 · 44 · 31', r: '195', rk: 'val' }, { t: 'Shuvo', s: '22 · 25 · 19 · — · — · —', r: 'On leave', rk: 'gray' } ] },
+        { type: 'note', tone: 'gray', h: 'Tap a cell', t: 'to open that person on that day.' }
+      ] },
+      { name: '#13c · Team comparison', title: 'Team activity', sub: 'This week · teams side by side', h: 1000, blocks: [
+        { type: 'card', rows: [ { t: 'Team Mirpur (4)', s: '657 calls · talk 22 h · 31 visits · 14 admitted', r: '↑ 8%', rk: 'ok' }, { t: 'Team Uttara (3)', s: '402 calls · talk 13 h · 18 visits · 7 admitted', r: '↓ 5%', rk: 'bad' } ] },
+        { type: 'card', cap: 'PER PERSON AVERAGE', rows: [ { t: 'Mirpur', s: '164 calls · 5.5 h talk', r: '3.5 adm', rk: 'val' }, { t: 'Uttara', s: '134 calls · 4.3 h talk', r: '2.3 adm', rk: 'val' } ] }
+      ] },
+      { name: '#13d · Sessions', title: 'Sessions', sub: 'Rahim Islam · today', h: 1000, blocks: [
+        { type: 'card', rows: [ { t: '10:38 AM – 12:56 PM', s: 'Redmi 12 · v1.0.0 · active 2h 02m', r: '2h 18m', rk: 'val' }, { t: '2:08 PM – 4:31 PM', s: 'Redmi 12 · v1.0.0 · active 2h 10m', r: '2h 23m', rk: 'val' }, { t: '4:31 PM – now', s: 'Idle since 4:31', r: 'Open', rk: 'warn' } ] },
+        { type: 'note', tone: 'gray', h: 'Idle after 10 minutes', t: 'without a touch stops counting active time (Settings → Team activity).' }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

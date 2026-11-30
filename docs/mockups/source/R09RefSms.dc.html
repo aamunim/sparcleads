@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Referral rewards and SMS balance</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="4">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: '#16a · Referral reward settings', title: 'Referrals', sub: 'Settings · rewards', h: 1000, blocks: [
+        { type: 'chips', cap: 'REWARD IS EARNED WHEN', items: [ { t: 'Admission fee paid in full', on: true }, 'With each payment (share)', 'Admission confirmed' ] },
+        { type: 'chips', cap: 'HOW MUCH', items: [ 'Fixed amount', { t: '% of fee paid', on: true } ] },
+        { type: 'card', rows: [ { t: 'Percent', r: '5%', rk: 'val' }, { t: 'At most', r: '৳1,000', rk: 'val' }, { t: 'Different for some programs', s: 'CSE: fixed ৳800', rk: 'on' } ] },
+        { type: 'card', rows: [ { t: 'Tell the referrer by SMS when earned', rk: 'on' }, { t: 'Refund or cancelled admission', s: 'Cancels a pending reward; a given one is flagged', r: 'Automatic', rk: 'gray' } ] }
+      ], primary: 'Save' },
+      { name: '#16b · Rewards', title: 'Rewards', sub: 'From referrals', h: 1000, blocks: [
+        { type: 'stats', items: [ { l: 'Pending', n: '৳2,350' }, { l: 'Given (Nov)', n: '৳4,500' }, { l: 'Cancelled', n: '৳500' } ] },
+        { type: 'chips', items: [ { t: 'Pending · 4', on: true }, 'Given', 'Cancelled' ] },
+        { type: 'card', rows: [ { av: 'HS', avTone: 'ok', t: 'Hasib Shahriar', s: 'Afsana Mim paid ৳11,500 in full · 5%', r: '৳575', rk: 'btnp' }, { av: 'HS', avTone: 'ok', t: 'Hasib Shahriar', s: 'Tasnim Ara paid ৳15,000 · capped', r: '৳750', rk: 'btnp' }, { av: 'SR', avTone: 'ok', t: 'Sabbir Rahman', s: 'Rakib Hasan · CSE fixed', r: '৳800', rk: 'btnp' }, { av: 'MJ', avTone: 'ok', t: 'Mitu Jahan', s: 'Waiting: ৳3,000 of ৳11,500 paid', r: 'Not yet', rk: 'gray' } ] }
+      ] },
+      { name: '#16c · Give a reward', theme: 'sheet', sheetTop: 220, title: 'Give ৳575 to Hasib', sub: 'For Afsana Mim’s admission', h: 1000, blocks: [
+        { type: 'chips', cap: 'HOW', items: [ 'Cash', { t: 'bKash', on: true }, 'Nagad', 'Bank' ] },
+        { type: 'fields', items: [ { l: 'Reference', v: 'TrxID 7HQ2K9M1' } ] },
+        { type: 'card', rows: [ { t: 'Send SMS to Hasib', s: '“Your reward of ৳575 for Afsana’s admission is sent.”', rk: 'on' } ] }
+      ], primary: 'Mark as given' },
+      { name: '#11a · SMS Center with balance', title: 'SMS Center', sub: 'Balance: 4,820 SMS · ≈ ৳1,687', action: 'History', h: 1000, blocks: [
+        { type: 'note', tone: 'warn', h: 'Low balance soon:', t: 'this send uses 624 of 4,820. Alert when below 500 (Settings → SMS company).' },
+        { type: 'chips', cap: 'WHO GETS IT', items: [ { t: 'Open leads', on: true }, { t: 'BBA', on: true }, { t: 'CSE', on: true }, '+ Filter' ] },
+        { type: 'fields', items: [ { l: 'Message (বাংলা)', v: 'প্রিয় {name}, {institute}-এ {course} ভর্তির ফরম ৫ ডিসেম্বর পর্যন্ত।', tall: true, h: 'Bangla: 2 parts per SMS' } ] },
+        { type: 'card', rows: [ { t: '312 people', s: '624 SMS · ≈ ৳218', r: 'Balance after: 4,196', rk: 'val' } ] }
+      ], primary: 'Schedule' }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

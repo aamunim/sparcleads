@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lists, terminology, modules, branches</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="4">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: '#113a · Lists (more)', title: 'Lists', sub: 'Choices people pick from', h: 1000, blocks: [
+        { type: 'card', cap: 'LEADS', rows: [ { t: 'Lead sources', s: '9', rk: 'chev' }, { t: 'Campaigns', s: '4 · with cost', rk: 'chev' }, { t: 'Tags', s: '6', rk: 'chev' }, { t: 'Lead types', s: '3', rk: 'chev' }, { t: 'Not Now reasons', s: '7', rk: 'chev' }, { t: 'Previous institutions / schools', s: '212 · grows as people type', rk: 'chev' }, { t: 'Areas and districts', s: '64 districts + 38 areas', rk: 'chev' }, { t: 'Groups / departments', s: 'Science, Business, Humanities', rk: 'chev' }, { t: 'Guardian relations', s: 'Father, Mother, Uncle…', rk: 'chev' } ] },
+        { type: 'card', cap: 'CALLS, VISITS, EVENTS', rows: [ { t: 'Call outcomes (yours)', s: 'Mapped to the 6 standard outcomes', rk: 'chev' }, { t: 'Visit results', rk: 'chev' }, { t: 'Event types', rk: 'chev' } ] },
+        { type: 'card', cap: 'ADMISSION AND MONEY', rows: [ { t: 'Cancel-admission reasons', rk: 'chev' }, { t: 'Refund reasons', rk: 'chev' }, { t: 'Payment methods', rk: 'chev' }, { t: 'Paper (document) types', rk: 'chev' } ] }
+      ] },
+      { name: '#114a · Terminology (with Branch)', title: 'Terminology', sub: 'Rename words across the app', h: 1000, blocks: [
+        { type: 'card', cap: 'PEOPLE', rows: [ { t: 'Student', s: 'বাংলা: শিক্ষার্থী', r: 'Applicant', rk: 'val' }, { t: 'Guardian', s: 'বাংলা: অভিভাবক', r: 'Guardian', rk: 'val' }, { t: 'Counsellor', s: 'বাংলা: কাউন্সেলর', r: 'Counsellor', rk: 'val' } ] },
+        { type: 'card', cap: 'STRUCTURE', rows: [ { t: 'Branch', s: 'বাংলা: শাখা', r: 'Campus', rk: 'val' }, { t: 'Course', s: 'বাংলা: প্রোগ্রাম', r: 'Program', rk: 'val' }, { t: 'Batch', r: 'Batch', rk: 'val' }, { t: 'Section', r: 'Section', rk: 'val' } ] },
+        { type: 'card', cap: 'PIPELINE AND MONEY', rows: [ { t: 'Lead', s: 'বাংলা: লিড', r: 'Lead', rk: 'val' }, { t: 'Not Now', s: 'বাংলা: এখন না', r: 'Not Now', rk: 'val' }, { t: 'Concession', s: 'বাংলা: ছাড়', r: 'Waiver', rk: 'val' } ] }
+      ], primary: 'Publish' },
+      { name: '#115a · Modules (full list)', title: 'Modules', sub: 'Turn parts of the app on or off', h: 1000, blocks: [
+        { type: 'card', cap: 'OPTIONAL', rows: [ { t: 'Branches (multi-campus)', s: 'Branch on leads, teams, seats, forms, reports', rk: 'on' }, { t: 'Referrals', rk: 'on' }, { t: 'AI (chance, chat, Supervisor)', rk: 'on' }, { t: 'Voice-note transcription', s: 'ElevenLabs · 300 min in your plan', rk: 'on' }, { t: 'SMS Center', rk: 'on' }, { t: 'WhatsApp Cloud API', rk: 'off' }, { t: 'Email', rk: 'off' }, { t: 'Call-log sync', rk: 'on' }, { t: 'Missed calls and tracking numbers', rk: 'off' }, { t: 'Events and fair mode', rk: 'on' }, { t: 'Applicant self-service link', rk: 'on' }, { t: 'Online payment', s: 'Not in your plan', sc: '#9A4B00', rk: 'off' }, { t: 'Merit list, tests and offers', rk: 'on' }, { t: 'Calendar sync', rk: 'off' }, { t: 'Lead Bank', rk: 'on' }, { t: 'Credits, leaderboard, scorecard', rk: 'on' }, { t: 'Team activity', rk: 'on' }, { t: 'Practice mode', rk: 'on' } ] }
+      ] },
+      { name: '#115b · Branches', title: 'Branches', sub: 'Shown because the Branches module is on', action: '+ Branch', h: 1000, blocks: [
+        { type: 'card', rows: [ { t: 'Mirpur (main)', s: 'Code MIR · 01300000100 · Team Mirpur', r: '1,284 leads', rk: 'val' }, { t: 'Uttara', s: 'Code UTT · 01300000200 · Team Uttara', r: '402 leads', rk: 'val' } ] },
+        { type: 'card', cap: 'PER BRANCH', rows: [ { t: 'Seats and programs', s: 'Each branch has its own seats', rk: 'on' }, { t: 'Public apply form', s: 'Applicant picks a branch', rk: 'on' }, { t: 'ID prefix', s: '{BRANCH}- before the ID pattern', rk: 'on' } ] },
+        { type: 'note', tone: 'info', h: 'Managers', t: 'see only their branch; Owner and Admins see all branches.' }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

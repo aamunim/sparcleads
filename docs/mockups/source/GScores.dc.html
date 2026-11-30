@@ -37,9 +37,8 @@ class Component extends DCLogic {
         { type: 'chips', items: [ { t: 'Today', on: true }, 'Stage', 'Admission', 'Fee', 'Deleted' ] },
         { type: 'card', rows: [ { t: 'Nadia · Stage ×12', s: 'Contacted → Counselling · 10:20 AM', r: 'Open', rk: 'btn' }, { t: 'Rumana · Approved concession', s: 'Tanvir Hasan −৳3,500 · 9:58 AM', r: 'Fee', rk: 'warn' }, { t: 'Rahim · Deleted a note', s: 'Lamia Rahman · 9:31 AM', r: 'Restore', rk: 'btn' }, { t: 'Rumana · Admission confirmed', s: 'Sadia Islam · ID GC-27-ENG-0031', r: 'Admission', rk: 'ok' } ] }
       ] },
-      { name: 'Dashboard', title: 'Dashboard', sub: 'November · whole team', blocks: [
-        { type: 'stats', n: 2, items: [ { l: 'New leads', n: '412', d: '↑ 18%' }, { l: 'Admitted', n: '63', d: '↑ 9%' }, { l: 'Confirmed', n: '41', d: '↓ 4%', dc: '#B91C1C' }, { l: 'Fees taken', n: '৳6.8L', d: '↑ 12%' } ] },
-        { type: 'bars', cap: 'CONVERSION', items: [ { l: 'Lead → visit', v: '34%', pct: '34%' }, { l: 'Visit → admitted', v: '45%', pct: '45%' }, { l: 'Admitted → confirmed', v: '65%', pct: '65%', c: '#0F766E' } ] }
+      { name: 'Dashboard (moved)', title: '', blocks: [
+        { type: 'hero', icon: '→', tone: 'gray', h: 'Moved to Reports → Overview', t: 'There is no separate Dashboard screen.\nSee Review 2, #10a.' }
       ] }
     ];
     return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };

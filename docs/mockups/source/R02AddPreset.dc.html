@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add a lead by institution type</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="5">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2110,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const giveTo = { type: 'card', rows: [ { t: 'Give to', s: 'Assignment rules pick someone on save', r: 'Unassigned ▾', rk: 'val' } ] };
+    const S = [
+      { name: '#19-K · Kindergarten', title: 'Add a child', sub: 'Little Stars Kindergarten', h: 1000, blocks: [
+        { type: 'fields', items: [ { l: "Child's name *", v: 'Arisha Rahman' }, { l: 'Date of birth *', v: '14 Mar 2022', h: 'Age on 1 Jan 2027: 4 y 9 m · fits Nursery (4–5 y)' } ] },
+        { type: 'chips', cap: 'CLASS WANTED', items: [ 'Play', { t: 'Nursery', on: true }, 'KG' ] },
+        { type: 'fields', items: [ { l: "Parent's name *", v: 'Shamima Akter (mother)' }, { l: "Parent's mobile *", v: '01300006120' }, { l: 'Area', v: 'Mirpur 2' } ] },
+        giveTo
+      ], secondary: 'Save and add another', primary: 'Save' },
+      { name: '#19-S · School', title: 'Add a lead', sub: 'Sunrise Model School', h: 1000, blocks: [
+        { type: 'fields', items: [ { l: "Student's name *", v: 'Rifat Hossain' }, { l: "Guardian's mobile *", v: '01300006130' } ] },
+        { type: 'chips', cap: 'CLASS WANTED', items: [ 'Class 5', { t: 'Class 6', on: true }, 'Class 7', 'Class 9' ] },
+        { type: 'chips', cap: 'SHIFT AND VERSION', items: [ { t: 'Morning', on: true }, 'Day', { t: 'Bangla version', on: true }, 'English version' ] },
+        { type: 'fields', items: [ { l: 'Previous school', v: 'Mirpur Ideal School' } ] },
+        giveTo
+      ], secondary: 'Save and add another', primary: 'Save' },
+      { name: '#19-C · College (HSC)', title: 'Add a lead', sub: 'Greenfield College · College level', h: 1000, blocks: [
+        { type: 'fields', items: [ { l: 'Name *', v: 'Sadman Sakib' }, { l: 'Mobile *', v: '01300006140' }, { l: 'SSC GPA *', v: '4.94', h: 'Board: Dhaka · passing year 2026' } ] },
+        { type: 'chips', cap: 'GROUP', items: [ { t: 'Science', on: true }, 'Business', 'Humanities' ] },
+        { type: 'chips', cap: 'SOURCE', items: [ 'Facebook ad', { t: 'School seminar', on: true }, 'Referral', 'Walk-in' ] },
+        giveTo
+      ], secondary: 'Save and add another', primary: 'Save' },
+      { name: '#19-U · University', title: 'Add a lead', sub: 'Greenfield College · University level', h: 1000, blocks: [
+        { type: 'fields', items: [ { l: 'Name *', v: 'Tanvir Hasan' }, { l: 'Mobile *', v: '01300004521' }, { l: 'HSC GPA', v: '4.83' }, { l: 'SSC GPA', v: '5.00' } ] },
+        { type: 'chips', cap: 'PROGRAM', items: [ { t: 'BBA', on: true }, 'CSE', 'EEE', 'English' ] },
+        { type: 'chips', cap: 'INTAKE', items: [ 'Spring 2027', { t: 'Fall 2026', on: true } ] },
+        { type: 'card', rows: [ { t: 'Interested in a waiver', rk: 'on' } ] },
+        giveTo
+      ], secondary: 'Save and add another', primary: 'Save' },
+      { name: '#19-T · Coaching / training', title: 'Add a lead', sub: 'Bright Future Coaching', h: 1000, blocks: [
+        { type: 'fields', items: [ { l: 'Name *', v: 'Nabila Islam' }, { l: 'Mobile *', v: '01300006150' } ] },
+        { type: 'chips', cap: 'COURSE', items: [ { t: 'IELTS', on: true }, 'Spoken English', 'University admission' ] },
+        { type: 'chips', cap: 'PREFERRED BATCH TIME', items: [ 'Morning', { t: 'Evening', on: true }, 'Friday only' ] },
+        { type: 'fields', items: [ { l: 'Now studying / job', v: 'BBA 3rd year' } ] },
+        giveTo
+      ], secondary: 'Save and add another', primary: 'Save' }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hand over before removing a member; Speed check gate</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="4">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: '#56a · Deactivate: hand over first', title: 'Deactivate Nadia Sultana', sub: 'Step 1 of 2 · her work goes to someone first', h: 1000, blocks: [
+        { type: 'card', cap: 'NADIA STILL HAS', rows: [ { t: 'Open leads', r: '98', rk: 'warn' }, { t: 'Next calls (12 today)', r: '41', rk: 'val' }, { t: 'Planned visits', r: '3', rk: 'val' }, { t: 'Concession requests waiting', s: 'Go to her Team Leader (Mizan)', r: '2', rk: 'val' } ] },
+        { type: 'chips', cap: 'GIVE HER LEADS TO', items: [ { t: 'One person', on: true }, 'Share between several', 'Leave unassigned' ] },
+        { type: 'card', rows: [ { av: 'MH', avTone: 'warn', t: 'Mizanur Hossain', s: 'Team Leader · 42 open · BBA, CSE', rk: 'on' }, { av: 'RI', t: 'Rahim Islam', s: '112 open · BBA', rk: 'off' } ] },
+        { type: 'note', tone: 'gray', h: 'Calls and notes', t: 'stay in Nadia’s name. Next calls and visits move with the leads.' }
+      ], secondary: 'Cancel', primary: 'Next' },
+      { name: '#56b · Share between several', title: 'Deactivate Nadia Sultana', sub: 'Step 1 of 2 · share 98 leads', h: 1000, blocks: [
+        { type: 'card', cap: 'PICK PEOPLE', rows: [ { av: 'MH', avTone: 'warn', t: 'Mizanur Hossain', s: 'Gets 33 · 42 open now', rk: 'on' }, { av: 'RI', t: 'Rahim Islam', s: 'Gets 33 · 112 open now', rk: 'on' }, { av: 'SD', avTone: 'gray', t: 'Shuvo Das', s: 'Gets 32 · 60 open now', rk: 'on' } ] },
+        { type: 'chips', cap: 'HOW TO SPLIT', items: [ { t: 'Evenly, hot leads first', on: true }, 'By program access', 'Fewest open leads first' ] },
+        { type: 'note', tone: 'info', h: 'Each person gets', t: 'one notification with their list and Nadia’s notes.' }
+      ], secondary: 'Back', primary: 'Next' },
+      { name: '#56c · Confirm', title: 'Deactivate Nadia Sultana', sub: 'Step 2 of 2', h: 1000, blocks: [
+        { type: 'steps', items: [ { t: '98 leads handed over', s: 'Mizan 33 · Rahim 33 · Shuvo 32', st: 'done' }, { t: '41 next calls and 3 visits moved', st: 'done' }, { t: '2 concession requests to Mizan', st: 'done' }, { t: 'Sign Nadia out on all devices', st: 'now', n: '4' } ] },
+        { type: 'note', tone: 'warn', h: 'Nadia can no longer sign in', t: 'to Greenfield College. You can reactivate her later; her leads stay with the new owners.' }
+      ], secondary: 'Back', primary: 'Deactivate', primaryDanger: true },
+      { name: '#55a · Speed check (platform-gated)', title: 'More', back: false, h: 1000, blocks: [
+        { type: 'card', cap: 'HELP', rows: [ { t: 'Help & tips · Practice mode', rk: 'chev' }, { t: 'Contact support', rk: 'chev' }, { t: 'Speed check', s: 'Turned on for you by platform support', r: 'Enabled', rk: 'info' } ] },
+        { type: 'note', tone: 'gray', h: 'Not everyone sees this row.', t: 'Platform support turns it on for an institution, a role or a person from the console (Packs & flags → speed_check). Results go only to platform support.' }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

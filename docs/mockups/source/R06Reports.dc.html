@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reports tabs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="6">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2540,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tabs = (on) => ({ type: 'chips', items: ['Overview', 'Funnel', 'Sources', 'Team', 'Calls', 'Compare'].map((t) => ({ t, on: t === on })) });
+    const head = { action: 'Nov ▾' };
+    const S = [
+      { name: '#10a · Overview (was Dashboard #49)', title: 'Reports', sub: 'November · all branches · all programs', ...head, h: 1000, blocks: [
+        tabs('Overview'),
+        { type: 'stats', n: 2, items: [ { l: 'New leads', n: '412', d: '↑ 18% vs Oct' }, { l: 'Admitted', n: '63', d: '↑ 9%' }, { l: 'Confirmed', n: '41', d: '↓ 4%', dc: '#B91C1C' }, { l: 'Admission fee taken', n: '৳6.8L', d: '↑ 12%' } ] },
+        { type: 'bars', cap: 'DAY BY DAY · NEW LEADS (LAST 7 DAYS)', items: [ { l: 'Sun 23', v: '11', pct: '29%' }, { l: 'Mon 24', v: '14', pct: '37%' }, { l: 'Tue 25', v: '38', pct: '100%' }, { l: 'Wed 26', v: '19', pct: '50%' }, { l: 'Thu 27', v: '16', pct: '42%' } ] },
+        { type: 'bars', cap: 'CONVERSION', items: [ { l: 'Lead → visit', v: '34%', pct: '34%' }, { l: 'Visit → admitted', v: '45%', pct: '45%' }, { l: 'Admitted → confirmed', v: '65%', pct: '65%', c: '#0F766E' } ] }
+      ] },
+      { name: '#10b · Funnel', title: 'Reports', sub: 'November', ...head, h: 1000, blocks: [
+        tabs('Funnel'),
+        { type: 'bars', cap: 'STAGE BY STAGE', items: [ { l: 'New', v: '412', pct: '100%' }, { l: 'Contacted', v: '321 · −22%', pct: '78%' }, { l: 'Counselling', v: '206 · −36%', pct: '50%' }, { l: 'Campus visit', v: '140 · −32%', pct: '34%' }, { l: 'Form sold', v: '98 · −30%', pct: '24%' }, { l: 'Admitted', v: '63 · −36%', pct: '15%', c: '#15803D' }, { l: 'Admission confirmed', v: '41', pct: '10%', c: '#0F766E' } ] },
+        { type: 'card', cap: 'AVERAGE TIME IN STAGE', rows: [ { t: 'New → first contact', r: '3.4 h', rk: 'val' }, { t: 'Counselling', r: '4.1 days', rk: 'val' }, { t: 'Admitted → confirmed', r: '6.2 days', rk: 'val' } ] }
+      ] },
+      { name: '#10c · Sources', title: 'Reports', sub: 'November', ...head, h: 1000, blocks: [
+        tabs('Sources'),
+        { type: 'card', rows: [ { t: 'Facebook ad', s: '168 leads · 19 admitted · 12 confirmed', r: '৳1,240 / adm', rk: 'val' }, { t: 'Education fair', s: '94 leads · 17 admitted · 13 confirmed', r: '৳880 / adm', rk: 'val' }, { t: 'Referral', s: '51 leads · 14 admitted · 10 confirmed', r: '৳500 / adm', rk: 'val' }, { t: 'Walk-in', s: '63 leads · 10 admitted', r: '—', rk: 'val' }, { t: 'Website form', s: '36 leads · 3 admitted', r: '—', rk: 'val' } ] },
+        { type: 'note', tone: 'info', h: 'Cost per admission', t: 'uses campaign costs from Settings → Lists → Campaigns and event costs.' }
+      ] },
+      { name: '#10d · Team', title: 'Reports', sub: 'November · Team Mirpur', ...head, h: 1000, blocks: [
+        tabs('Team'),
+        { type: 'card', rows: [ { av: 'NS', t: 'Nadia Sultana', s: '412 calls · 31 visits · 18 admitted', r: '29%', rk: 'ok' }, { av: 'MH', avTone: 'warn', t: 'Mizanur Hossain', s: '290 calls · 22 visits · 14 admitted', r: '31%', rk: 'ok' }, { av: 'RI', t: 'Rahim Islam', s: '355 calls · 12 visits · 6 admitted', r: '12%', rk: 'warn' } ] },
+        { type: 'bars', cap: 'FIRST CONTACT WITHIN 1 HOUR', items: [ { l: 'Nadia', v: '82%', pct: '82%' }, { l: 'Mizan', v: '74%', pct: '74%' }, { l: 'Rahim', v: '41%', pct: '41%', c: '#D97706' } ] }
+      ] },
+      { name: '#10e · Calls', title: 'Reports', sub: 'November', ...head, h: 1000, blocks: [
+        tabs('Calls'),
+        { type: 'stats', items: [ { l: 'Calls', n: '1,057' }, { l: 'Answered', n: '58%' }, { l: 'Talk', n: '41 h' } ] },
+        { type: 'bars', cap: 'ANSWER RATE BY TIME', items: [ { l: '10 AM–12 PM', v: '41%', pct: '41%' }, { l: '12–2 PM', v: '49%', pct: '49%' }, { l: '2–4 PM', v: '55%', pct: '55%' }, { l: '4–6 PM', v: '63%', pct: '63%' }, { l: '6–8 PM', v: '74%', pct: '74%', c: '#15803D' } ] },
+        { type: 'card', cap: 'OUTCOMES', rows: [ { t: 'Connected', r: '613', rk: 'ok' }, { t: 'No answer', r: '298', rk: 'warn' }, { t: 'Switched off', r: '92', rk: 'gray' }, { t: 'Wrong number', r: '21', rk: 'bad' } ] }
+      ] },
+      { name: '#10f · Compare (4.8)', title: 'Reports', sub: 'Nov 2026 vs Nov 2025', ...head, h: 1000, blocks: [
+        tabs('Compare'),
+        { type: 'chips', cap: 'COMPARE', items: [ { t: 'Same month last year', on: true }, 'Previous month', 'Two branches', 'Two people' ] },
+        { type: 'card', rows: [ { t: 'New leads', s: '412 vs 351', r: '↑ 17%', rk: 'ok' }, { t: 'Admitted', s: '63 vs 58', r: '↑ 9%', rk: 'ok' }, { t: 'Confirmed', s: '41 vs 44', r: '↓ 7%', rk: 'bad' }, { t: 'Cost per admission', s: '৳980 vs ৳1,120', r: '↓ 13%', rk: 'ok' }, { t: 'Lead → admitted', s: '15.3% vs 16.5%', r: '↓ 1.2 pt', rk: 'bad' } ] },
+        { type: 'buttons', items: [ { t: 'Export as Excel', k: 'secondary' } ] }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

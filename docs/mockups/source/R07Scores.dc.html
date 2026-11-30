@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Leaderboard and Weekly scorecard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="2">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":820,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: '#46 · Leaderboard (the game)', title: 'Leaderboard', sub: 'This week · credits', h: 1000, blocks: [
+        { type: 'chips', items: [ { t: 'This week', on: true }, 'This month', 'All time' ] },
+        { type: 'stats', cap: 'TOP 3', items: [ { l: '2nd · Mizan', n: '355', d: 'Level 5' }, { l: '1st · Nadia', n: '412', d: 'Level 6 · 7-day streak' }, { l: '3rd · Rahim', n: '298', d: 'Level 4' } ] },
+        { type: 'card', cap: 'EVERYONE', rows: [ { av: '4', avTone: 'gray', t: 'Shuvo Das', s: 'Level 3 · 2-day streak', r: '210', rk: 'val' }, { av: '5', avTone: 'gray', t: 'Shirin Begum', s: 'Level 2', r: '96', rk: 'val' } ] },
+        { type: 'card', cap: 'BADGES THIS WEEK', rows: [ { t: 'Nadia · Speed to lead', s: 'First call within 15 min on 20 new leads', r: 'New', rk: 'ai' }, { t: 'Mizan · Closer', s: '5 admissions confirmed in a week', r: 'New', rk: 'ai' } ] },
+        { type: 'note', tone: 'info', h: 'You are 1st', t: 'with 412 credits. How credits are earned →' }
+      ] },
+      { name: '#47 · Weekly scorecard (the work review)', title: 'Weekly scorecard', sub: '23–29 Nov vs 16–22 Nov · Team Mirpur', h: 1000, blocks: [
+        { type: 'bars', cap: 'AGAINST TARGET', items: [ { l: 'Calls · 238 of 250', v: '↑ 12%', pct: '95%' }, { l: 'First contact within 1 h · 71%', v: '↑ 6 pt', pct: '71%' }, { l: 'Visits · 22 of 30', v: '↓ 8%', pct: '73%', c: '#D97706' }, { l: 'Admitted · 14 of 12', v: '↑ 3', pct: '100%', c: '#15803D' }, { l: 'Confirmed · 9 of 10', v: '= 0', pct: '90%' }, { l: 'Admission fee · ৳1.6L of ৳2L', v: '↑ 21%', pct: '80%' } ] },
+        { type: 'card', cap: 'BY PERSON (THIS WEEK · CHANGE)', rows: [ { t: 'Nadia', s: '102 calls · 9 visits · 6 admitted', r: '↑ 14%', rk: 'ok' }, { t: 'Mizan', s: '65 calls · 8 visits · 5 admitted', r: '↑ 4%', rk: 'ok' }, { t: 'Rahim', s: '71 calls · 5 visits · 3 admitted', r: '↓ 18%', rk: 'bad' } ] },
+        { type: 'note', tone: 'gray', h: 'Sent every Saturday 9 AM', t: 'to Team Leaders and admins. Targets come from Supervisor targets.' }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

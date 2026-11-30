@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sort, My list, Keep in place, hand over, transcript</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="5">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2110,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: '#3a · Sort sheet', theme: 'sheet', sheetTop: 120, title: 'Sort leads', h: 1000, blocks: [
+        { type: 'card', rows: [ { t: 'Next call', s: 'Soonest first, no next call last', rk: 'on' }, { t: 'Added: newest', rk: 'off' }, { t: 'Added: oldest', rk: 'off' }, { t: 'First contact: newest', rk: 'off' }, { t: 'Not contacted longest', rk: 'off' }, { t: 'Recently contacted', rk: 'off' }, { t: 'Most likely to join (score)', rk: 'off' }, { t: 'AI: call first', rk: 'off' }, { t: 'Campus visit date', rk: 'off' }, { t: 'Most papers missing', rk: 'off' }, { t: 'Name A–Z', rk: 'off' } ] },
+        { type: 'note', tone: 'gray', h: 'Remembered on this phone', t: 'for Leads and Admissions separately.' }
+      ] },
+      { name: '#3b · My list on', title: 'Leads', sub: 'My list · 112 leads', back: false, h: 1000, action: 'Sort: Next call', blocks: [
+        { type: 'chips', items: [ { t: '👤 My list', on: true }, 'Calls today · 9', 'Overdue · 2', 'Not called · 6', 'Hot' ] },
+        { type: 'card', rows: [ { av: 'T', avTone: 'bad', t: 'Tanvir Hasan', s: 'Counselling · BBA · Connected 3m 20s · 2h ago', r: 'Yesterday', rk: 'bad' }, { av: 'S', avTone: 'warn', t: 'Sumaiya Akter', s: 'Form sold · CSE · No answer ×2', r: '11:30 AM', rk: 'warn' }, { av: 'R', t: 'Rafiq Islam', s: 'New · EEE · Not called yet', r: '2:00 PM', rk: 'gray' }, { av: 'M', t: 'Mahmudul Karim', s: 'Contacted · No contact for 9 days', r: 'Thu', rk: 'gray' } ] },
+        { type: 'note', tone: 'info', h: 'My list', t: 'shows only leads assigned to me. On by default for Counsellors; Admins and Team Leaders see everyone.' }
+      ] },
+      { name: '#3c · Keep in place', title: 'Leads', sub: 'Calls today · 18', back: false, h: 1000, action: '📌 Keeping places', blocks: [
+        { type: 'card', rows: [ { av: 'T', avTone: 'bad', t: 'Tanvir Hasan', s: '➡️ Moved: Campus visit · next call Sat 11:00 AM', sc: '#5B6474', r: 'Moved', rk: 'gray' }, { av: 'S', avTone: 'warn', t: 'Sumaiya Akter', s: 'Form sold · No answer ×2', r: '11:30 AM', rk: 'warn' }, { av: 'R', t: 'Rafiq Islam', s: 'New · Not called yet', r: '2:00 PM', rk: 'gray' } ] },
+        { type: 'note', tone: 'gray', h: 'Keep in place', t: '(⋮ menu) keeps a card where it was after you change it, so you can work down the list without it jumping. It is dimmed and says where it moved. Pull down to refresh the order.' }
+      ] },
+      { name: '#5a · After-call: hand over', theme: 'sheet', sheetTop: 40, title: 'How did the call go?', sub: 'Tanvir Hasan · 01300004521', h: 1000, blocks: [
+        { type: 'chips', items: [ { t: 'Connected', on: true }, 'No answer', 'Busy', 'Call back later' ] },
+        { type: 'chips', cap: 'NEXT CALL', items: [ 'In 2 hours', { t: 'Tomorrow 10 AM', on: true }, 'Pick a date' ] },
+        { type: 'fields', items: [ { l: 'Note', v: 'Wants the evening shift. Mizan handles evening BBA.', tall: true } ] },
+        { type: 'card', cap: 'HAND OVER TO (OPTIONAL)', rows: [ { av: 'MH', avTone: 'warn', t: 'Mizanur Hossain', s: 'Team Leader · BBA evening · 42 open leads', rk: 'on' }, { av: 'RI', t: 'Rahim Islam', s: 'Counsellor · 112 open leads', rk: 'off' } ] },
+        { type: 'note', tone: 'info', h: 'The call note', t: 'becomes the hand-over note. Mizan gets a notification.' }
+      ], primary: 'Save and hand over' },
+      { name: '#5b · Voice note transcript', title: 'Voice note', sub: 'Tanvir Hasan · Today 10:42 AM · Nadia · 0:42', h: 1000, blocks: [
+        { type: 'bars', items: [ { l: '▶ Playing', v: '0:18 / 0:42', pct: '43%' } ] },
+        { type: 'chips', items: [ '1×', { t: '1.5×', on: true }, '2×' ] },
+        { type: 'card', cap: 'TRANSCRIPT · TAP A LINE TO PLAY FROM THERE', rows: [ { t: '0:00', s: 'বাবার সাথে কথা হয়েছে, উনি বিকেলে ফোন দিবেন।' }, { t: '0:12', s: 'সন্ধ্যার শিফট চান, কারণ সকালে কোচিং আছে।', sc: '#2A47B8' }, { t: '0:24', s: 'মেধা বৃত্তির কথা জিজ্ঞেস করেছে, GPA 5.00।' }, { t: '0:35', s: 'শনিবার ক্যাম্পাসে আসতে পারে।' } ] },
+        { type: 'note', tone: 'gray', h: 'Transcribed by ElevenLabs', t: 'in 6 s · counted in this month’s transcription minutes (31 of 300).' }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>
