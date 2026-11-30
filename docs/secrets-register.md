@@ -119,6 +119,8 @@ Supabase Dashboard → Edge Functions → Secrets, or `supabase secrets set NAME
 | [ ] | [ ] | `CAPTCHA_SECRET` | Turnstile / hCaptcha secret for public forms | Later: Stage 6 | | yearly |
 | [ ] | [ ] | `WEBHOOK_SIGNING_SECRET_PEPPER` | Random 32+ bytes; pepper for outgoing-webhook HMAC signatures | Later: Stage 8 | | yearly |
 | [ ] | [ ] | `PLATFORM_BKASH_*`, `PLATFORM_NAGAD_*`, `PLATFORM_SSLCOMMERZ_*` | Platform merchant credentials for subscription billing (8.5.4) | Later: Stage 8 | | per gateway rules |
+| [ ] | [ ] | `PLATFORM_ELEVENLABS_KEY` | ElevenLabs key for voice-note transcription with timestamps (platform-paid, metered per institution) | Later: Stage 2 (voice notes) | | every 6 months |
+| [ ] | [ ] | `PLATFORM_META_APP_ID`, `PLATFORM_META_APP_SECRET` | The platform's Meta app for Facebook Lead Ads (OAuth + leadgen webhook) | Later: Stage 2 (import) | | yearly |
 | [ ] | [ ] | `PLATFORM_AI_ANTHROPIC_KEY`, `PLATFORM_AI_GEMINI_KEY` | Only if the platform offers metered AI | Optional: Stage 7 | | every 6 months |
 | [ ] | [ ] | `IP_GEO_API_KEY` | Only if approximate login place lookup is turned on (1.26.5) | Optional | | yearly |
 
@@ -128,7 +130,7 @@ Supabase Dashboard → Edge Functions → Secrets, or `supabase secrets set NAME
 
 Each institution's admin enters these in the app (Settings → Providers). They are encrypted in the database with `TENANT_SECRETS_KEK` / Vault, write-only in the UI (`••••1234`), read only inside SECURITY DEFINER functions, and never stored in GitHub.
 
-SMS gateway · WhatsApp Business Cloud API · email (SMTP or API) · payment gateways (bKash / Nagad / SSLCommerz / card) · own AI keys · iLovePDF and remove.bg accounts · Google Drive and Calendar refresh tokens (from consent) · call-tracking / telephony provider · outgoing-webhook signing secrets (generated) · incoming API keys (hashed) · SMS inbound token (generated).
+SMS gateway · Facebook Page token (Lead Ads, from consent) · WhatsApp Business Cloud API · email (SMTP or API) · payment gateways (bKash / Nagad / SSLCommerz / card) · own AI keys · iLovePDF and remove.bg accounts · Google Drive and Calendar refresh tokens (from consent) · call-tracking / telephony provider · outgoing-webhook signing secrets (generated) · incoming API keys (hashed) · SMS inbound token (generated).
 
 ---
 

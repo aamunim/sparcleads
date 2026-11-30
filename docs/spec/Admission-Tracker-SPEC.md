@@ -98,6 +98,7 @@ The original app was Expo / React Native. **The rebuild is a native Android app 
   - Use the **supabase-kt** client (Auth, Postgrest, Realtime, Storage, Functions) with Ktor.
 - **Push:** Firebase Cloud Messaging, sent from the server with the FCM HTTP v1 API in an Edge Function or via pg_net. Keep the original's delivery bookkeeping: tickets or message ids, error handling and dead-token cleanup (Part 4 §3).
 - **AI:** provider-agnostic. Claude and Gemini are switchable per feature, with keys kept server-side, a budget and a usage ledger (Part 4 §6).
+- **Speech-to-text:** voice notes are transcribed by **ElevenLabs** (Scribe), Bangla and English, with word-level timestamps, through the platform's own key (`PLATFORM_ELEVENLABS_KEY`, §0.12.10 B). Usage is metered per institution as transcription minutes (§8.5.8) and can be switched off per institution (§1.14). Mockup review 2, 2.44 additions.
 - **Optional shared code:** put models, validation (the phone rules, ID patterns, workflow-rule evaluation) and API calls in a **Kotlin Multiplatform** `shared` module. Android uses it now, and iOS and the web can reuse it later (see §0.8).
 
 | Original mechanism (in the parts) | Native Kotlin equivalent |
@@ -450,6 +451,8 @@ Not a secret but required: the GitHub Environment **protection rules** (required
 | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | The **web** OAuth client for Google Drive connections, if Drive is connected server-side as in the original (lead Files) | drive-* functions |
 | `OAUTH_STATE_SECRET` | Random 32+ bytes for signing OAuth `state` | drive-* functions |
 | `PLATFORM_AI_ANTHROPIC_KEY`, `PLATFORM_AI_GEMINI_KEY` (optional) | Only if the **platform** offers metered AI to institutions that don't bring their own key | AI functions |
+| `PLATFORM_ELEVENLABS_KEY` | ElevenLabs API key for voice-note transcription with timestamps (platform-paid, metered per institution, 2.44 additions) | transcribe function |
+| `PLATFORM_META_APP_ID`, `PLATFORM_META_APP_SECRET` | The platform's Meta (Facebook) app for Facebook Lead Ads: OAuth to institutions' Pages and the `leadgen` webhook signature check (2.13 additions). Each Page token is a tenant secret (C). | facebook-oauth, facebook-leadgen webhook |
 | `TENANT_SECRETS_KEK` | A key-encryption key for tenant secrets stored in the database (C below). Use Supabase Vault if available, otherwise this secret with pgcrypto. | secret read/write RPCs, adapters |
 | `WEBHOOK_SIGNING_SECRET_PEPPER` | A server-side pepper combined with each tenant's webhook secret for HMAC signatures | outgoing-webhooks worker |
 | `CAPTCHA_SECRET` (optional) | Turnstile / hCaptcha secret for the public forms | public form RPC / function |
@@ -1453,6 +1456,13 @@ Lead phones use `normalize_bd_phone`; see the leads spec.
   4. An admitted lead's pipeline card shows only Cancel admission.
   5. Opening a lead of another membership asks to switch first.
 
+### Additions (mockup review 2, 30 Nov 2026)
+- **Hand over before deactivating or deleting a member** (mockup #56, #57). Deactivate, remove from the institution, or approve an account-deletion request opens a required step first when the person still has work:
+  - Summary: "Nadia has 98 open leads, 12 next calls, 3 visits and 2 pending concession requests."
+  - Choices: **Give all to one person** (people picker with each person's open-lead count), **Share between several** (pick people; leads split evenly, hot leads first, or by program access), or **Leave unassigned** (they go to the unassigned pool and the assignment rules of 2.15 pick them up).
+  - Next calls, visits and tasks move with their leads; pending concession requests move to the person's Team Leader; notes and call history stay attributed to the original person ("Former member" after deletion).
+  - The hand over uses 2.16 (one `handover` row per lead, timeline lines, a summary push to each receiver). Only when it succeeds does the deactivate or delete run. An admin cannot skip this step while open leads remain.
+
 ## 1.9 Home dashboard layout and permissions  `[0.11.6.2]`
 - **Home layout per role:** which cards, in what order, and their targets. It is built on the existing Home cards (Part 4 §5) plus pinned custom reports.
 - **Role and permission builder** (extends Part 4 §2):
@@ -1535,6 +1545,9 @@ Lead phones use `normalize_bd_phone`; see the leads spec.
 - Search: by key, English text or Bangla text; 50 results per page.
 - Acceptance: renaming "Student" to "Learner" changes the bottom bar, the lead page, notifications and the receipt label on the next config refresh, without an update.
 
+### Additions (mockup review 2, 30 Nov 2026)
+- The renameable terms include **Branch** (for example "Campus", "শাখা", "Centre") and its plural, alongside Student, Course, Batch, Section, Counsellor, Lead and Stage. The term list is shown grouped (People, Structure, Pipeline, Money) with the English and Bangla value side by side.
+
 ## 1.14 Module and feature toggles  `[0.11.7.1]`
 - Each module can be enabled per institution, and limited by plan (§0.11.8):
   - Alumni & referrals, AI, SMS Center, WhatsApp tracking, call-log sync, lottery;
@@ -1548,6 +1561,12 @@ Lead phones use `normalize_bd_phone`; see the leads spec.
 - Turning off: queued work of the module is **paused**, not deleted (SMS batches `paused`, rules disabled); turning on again asks "Resume N paused SMS batches?". Confirm on off: "Turn off SMS Center? Menus hide for everyone; data is kept."
 - Screen Settings → Modules (`config.modules`): a list with switch, a one-line description, "Not in your plan · Upgrade" for plan-locked ones. Each change writes a config version and an audit row.
 - Acceptance: a module switched off disappears from menus, Home cards and notifications on every phone within one config refresh, its crons skip the institution, and its data is back when it is switched on again.
+
+### Additions (mockup review 2, 30 Nov 2026)
+- **Module list** (each with an on/off switch, a one-line description, and "Not in your plan" when the plan does not include it, §8.5.2):
+  - Core, always on: Leads, Calls, Follow-ups, Admission and confirmation steps, Notifications.
+  - Optional: **Branches** (multi-campus: a branch on leads, teams, seats, public forms and reports, and a branch filter on every list; Settings → Branches appears when on), Referrals, AI (chance, chat, Supervisor), **Voice-note transcription** (ElevenLabs, 2.44), SMS Center, WhatsApp Cloud API, Email, Call-log sync, Missed calls and tracking numbers (2.58), Events and fair mode (6.5), Applicant self-service link (6.4), Online payment (3.18), Merit list and offers, Admission tests and interviews, Calendar sync (2.57), Lead Bank (2.14), Credits and leaderboard (4.5), Weekly scorecard (4.4), Team activity (4.1), Practice mode (1.32.7), Web console (0.8, only when the platform enabled it).
+  - Switching a module off hides its screens, tiles, Home cards and settings immediately for everyone (config version, §1.6); its data is kept and comes back when it is switched on again.
 
 ## 1.15 Notifications  `[04 §3]`
 
@@ -2412,6 +2431,9 @@ This is shared with lead files; it is not DocReady-only.
 - HELP: "Contact developer" → "Contact support" (platform support role); "Feedback inbox (developer account only)" is removed from the app; it lives in the platform console (8.4).
 - The Speed check row: keep it, and send its result to the platform `rpc_timing` / support inbox, not to a developer account.
 - States: counts load in the background; a failed count shows no pill, never an error. Offline: rows that need the network show "Needs the internet" when tapped.
+
+### Additions (mockup review 2, 30 Nov 2026)
+- **Speed check is platform-gated** (mockup #55): the row appears only for people the platform has enabled it for: a platform feature flag `speed_check` targeted at an institution, a role, or named members (§8.2 item 5, console P13). Everyone else never sees the row. Results go to the platform support inbox only.
 
 ## 1.21 Global phone UX rules from the feature history (extends 04 §10 and §11)  `[05 B6]`
 
@@ -4355,6 +4377,9 @@ Each person chooses a design, stored in `profiles.list_design`. `new` is the def
 - There are no phone calls or SMS from a computer; Call and SMS buttons are hidden on the web.
 - Keep in place is off on the web.
 
+#### Additions (mockup review 2, 30 Nov 2026)
+- The list toolbar always shows three controls next to the search (mockup #3): **Sort ▾** (opens the Sort sheet, 2.5; the active sort is named on the button, for example "Sort: Next call"), the **👤 My list** chip (2.4 §4.9: only leads assigned to me; on by default for Counsellors, off for Admins and Team Leaders; remembered per phone) and a **Keep in place** toggle in the ⋮ menu (2.4 §4.14), shown as a small "📌 Keeping places" pill while on.
+
 ## 2.5 Sort options  `[01 §5]`
 
 Sorts are remembered **per phone**, separately for Leads and Students, and are never stored in saved filters. The Sort sheet has the title "Sort leads" and a "📌 Keep in place" switch (phone only). Each option has an icon, a label and a description.
@@ -4379,6 +4404,9 @@ Sorts are remembered **per phone**, separately for Leads and Students, and are n
 Students have their own sorts (admissions area): newest or oldest admission, Name, Student ID, Paid most or least, Last paid, Most due, Next installment, Papers missing, Next call.
 
 If the database lacks the AI or WhatsApp-open columns, the query falls back to Next call. The feature switches off for 10 minutes and the request is retried without those columns.
+
+#### Additions (mockup review 2, 30 Nov 2026)
+- Add sorts **First contact: newest / oldest** (`first_contacted_at`) and **Added: newest / oldest** (already `newest` / `oldest` above; label them "Added" in the sheet). `first_contacted_at` is kept on the lead by the same trigger that keeps `last_contacted_at`.
 
 ## 2.6 Filters  `[01 §6]`
 
@@ -4598,6 +4626,14 @@ In the sheet there is also a link "⇅ সাজান: শেষ WhatsApp খ�
 - **Acceptance criteria (add):**
   1. An OTP requested at 23:30 is sent at once (not held to 07:00).
   2. A token from institution 1 cannot read institution 2's data, even with a guessed lead id (test).
+
+### Additions (mockup review 2, 30 Nov 2026)
+- **More filters in the Filter sheet** (mockup #28), each a section that admins can show or hide in Settings → Lead filters: Branch, Admission year / intake, Program, Stage, Rating, Source, Campaign / event, Tag, Lead type, Looked after by (including Unassigned), Added by, Added date, First contact date, Last contact date, Next call (today, overdue, none, date range), Visit (planned, done, no-show, none), Papers missing, Fee (negotiating, concession pending, paid, due), Admission chance band, WhatsApp (opened, replied, never), Duplicates only, Opted out, Do not contact, plus every **custom field** that is marked filterable (1.10).
+- **Custom filters built by admins** (mockup #112, Settings → Lead filters → **+ New filter**):
+  - Name (EN / BN), one or more conditions on any lead field or custom field: field, operator (`is`, `is not`, `is one of`, `is empty`, `is not empty`, `>`, `<`, `between`, `in the last N days`, `contains`) and value, joined by **All of** / **Any of**.
+  - Shown as a quick chip, a Filter-sheet section, or both; visible to everyone, some roles, or only me (personal filters by any user, admins share them).
+  - Live count while editing ("312 leads match"). Stored as a config object (`lead_filter_defs`, versioned per §1.6) with stable field keys, so renaming a field never breaks a filter.
+  - Limits: 30 shared filters per institution, 10 conditions per filter.
 
 ## 2.7 Pipeline board  `[01 §7]`
 
@@ -4891,6 +4927,12 @@ On the web at 900 px or wider, `WebStudentLayout` arranges the same parts (heade
 
 Every colour comes from theme tokens (`colors.*`, `md.*` tones such as okC, waC, warnC, errorC, primaryC, purpleC and surface2). Stage and tag colours are drawn as an alpha tint (`color + '22'`) with the text in the solid colour, which works on both themes. The app theme follows More → Appearance (System, Light or Dark). Exports and PDFs stay white. The full dark-mode rules (tokens for both themes, no white flash, public pages and console) are in 1.21 item 17.
 
+### Additions (mockup review 2, 30 Nov 2026)
+- **Lead summary line** under the hero (mockup #4), one line each, tappable to the timeline:
+  - "Added 12 Nov 2026 by Nadia · Facebook ad" (created_at, created_by, source).
+  - "First contact 12 Nov · Connected 2m 10s · Nadia" (the first call, WhatsApp or visit; "Not contacted yet" in orange when none).
+  - "Last activity 2h ago · Note: Wants the 2nd shift…" (the newest call, note, voice note, WhatsApp or stage move, with its first 60 characters).
+
 ## 2.9 Timeline (`lead_activity`) action catalogue, as shown in the Changes fold  `[01 §9]`
 
 Each line shows "date · person (inactive)". A voice-note `file_added` line is tappable and plays the note.
@@ -5086,6 +5128,17 @@ The fold is closed on a new lead and opens when anything inside is filled. Its h
   3. Two users editing the same lead: the second save gets the conflict screen, not a silent overwrite.
   4. A double-tapped Save creates one lead.
   5. A course-required institution rejects a lead without a course on both the client and the server.
+
+### Additions (mockup review 2, 30 Nov 2026)
+- **Unassigned by default** (mockup #19): the "Give to" field starts as **Unassigned**; on save, the assignment rules (2.15, 2.33) pick a person, unless the user chose someone. The setting "New leads I add are given to me" (per person, default off; on by default for Counsellors only if the institution turns it on) changes the default to **Me**.
+- **Form by institution type (preset):** the Add / Edit lead form follows the form layout of the institution's pack (1.11, §0.13.8). Defaults per preset:
+  - Kindergarten: child's name, date of birth (age shown, checked against the class's age range), class wanted, parent's name and phone, area, source.
+  - School: student's name, class wanted, shift, version (Bangla / English), previous school, guardian's phone, source.
+  - College (HSC / Degree): name, mobile, SSC (or HSC) GPA, board, group (Science / Business / Humanities), program wanted, source.
+  - Polytechnic: name, mobile, SSC GPA, technology wanted, shift, source.
+  - University: name, mobile, HSC GPA, SSC GPA, program wanted, intake, waiver interest, source.
+  - Coaching / training: name, mobile, course, preferred batch time, current class or job, source.
+- A multi-level institution shows the level first; the form changes to that level's layout.
 
 ## 2.11 Duplicates, merge, unmerge and extra phones  `[01 §11]`
 
@@ -5317,6 +5370,9 @@ The whole hub is for admins (`settings.manage`).
   3. A switched-off source is hidden from new leads but still shown on old leads.
   4. Reordering stages never moves final stages.
 
+### Additions (mockup review 2, 30 Nov 2026)
+- **More lists in Settings → Lists** (mockup #113), each editable with EN / BN names, order and on/off: Lead sources, Campaigns, Not Now reasons, Tags, Lead types, **Previous institutions / schools**, **Areas and districts**, **Groups / departments** (Science, Business, Humanities…), **Guardian relations**, **Call outcomes** (institution-defined, mapped to the fixed outcome families of 2.38 so reports still work), **Visit results**, **Event types**, **Refund reasons**, **Cancel-admission reasons**, **Payment methods** (3.18), **Document types** for papers (3.7). Lists that a custom field uses appear here too.
+
 ## 2.13 Import, export and phone contacts  `[01 §13]`
 
 ### 13.1 Import (`/import`, needs `import.run`)
@@ -5447,6 +5503,16 @@ The whole hub is for admins (`settings.manage`).
   3. Undo within 24 h removes untouched new leads and keeps worked-on ones, with the counts.
   4. An export contains no lead hidden by course access and no masked field.
   5. A number that exists only in another institution is not flagged "already a lead".
+
+### Additions (mockup review 2, 30 Nov 2026)
+- **Facebook Lead Ads** (mockup #15, extends 2.36 and the source line on Facebook Lead Ads): Settings → Import → **Connect Facebook**:
+  1. Sign in with Facebook (Meta OAuth), pick the Page; the platform's Meta app subscribes to the Page's `leadgen` webhook. The Page token is a tenant secret (§0.12.10 C).
+  2. Pick the lead forms to import (all, or chosen ones); map each form's questions to lead fields with the import mapper (2.36); "Full name" and "Phone number" are mapped automatically.
+  3. Choose the source ("Facebook") and campaign (by default the ad's campaign name), the program if a form is for one program, and who gets the leads (assignment rules by default).
+  - Phone numbers from Facebook come as `+8801…`, with spaces, or sometimes typed wrongly; they pass `bd_mobile` (2.3). An invalid number keeps the lead with "Number needs checking" and the Facebook name, so nobody is lost.
+  - New leads arrive within a minute of submission; a lead with a number already in the system adds a timeline line on the existing lead instead of a duplicate.
+  - The screen shows the connection state, the last lead received, and leads per form in the last 7 days; **Fetch missed leads** re-reads the last 90 days (the Graph API window).
+  - Secrets: the platform's Meta app id and secret (`PLATFORM_META_APP_ID`, `PLATFORM_META_APP_SECRET`, §0.12.10 B).
 
 ## 2.14 Lead Bank (`/bank`, admins only)  `[01 §14]`
 
@@ -6517,6 +6583,14 @@ The hub needs `settings.manage`. Other users see "No access — Only admins can 
   4. A dry run lists the first 20 records and the message count without sending anything.
   5. Institution A's rules never read or touch institution B's records.
 
+### Additions (mockup review 2, 30 Nov 2026)
+- **How a rule reads** (mockup #109): every rule is **WHEN** (one trigger) → **ONLY IF** (zero or more conditions, all must be true) → **THEN** (one or more actions, in order) → **LIMITS** (how often). The editor shows it as four blocks in that order, in plain sentences, and the rule list shows each rule as one sentence ("When a visit is marked No-show, if the lead is Hot or Warm, set the next call for tomorrow 10 AM and send “Visit reminder”").
+- **Triggers:** lead added (any source, or a chosen source), stage changed (to / from a stage), call saved (with an outcome), no contact for N days, next call overdue by N hours, visit planned / done / no-show, form fee or admission fee paid, admission fee fully paid, concession requested / approved, marked admitted, admission confirmed, admission cancelled, field changed (a chosen field), date reached (a date field, for example the test date), referral received, Facebook lead received.
+- **Conditions:** any lead field or custom field (same operators as custom filters, 2.6 additions), stage, rating, program, branch, source, owner / team, time of day, day of week, working day or holiday.
+- **Actions:** set or move the next call, move to a stage, assign or hand over (to a person, a team or round robin), add or remove a tag, set a field, send an SMS / WhatsApp / email template (through `can_message()`, 1.25), notify a person or role, create a task, escalate to the Team Leader, start a timer (SLA, 2.35).
+- **Safety:** **Test on a lead** runs the rule on one chosen lead without changing anything and shows what would happen; **Run history** lists the last 200 runs (lead, time, actions done or skipped and why); limits per rule (once per lead per N days, at most N messages per day); a failing rule pauses itself and tells the admin; every rule has an on/off switch and a version history (§1.6).
+- **Starter rules** shipped in each pack (off until the admin turns them on): welcome SMS for new leads, no-show follow-up, speed-to-lead escalation after 4 hours, revive Not Now leads after 30 days, papers reminder after admission.
+
 ## 2.33 Assignment Rules Builder  `[0.11.3.3]`
 - Ordered rules: conditions (course / node, source, area, language, rating, time of day), then a target:
   - a person;
@@ -7028,6 +7102,10 @@ Server helpers:
   4. Five unanswered outgoing calls in a row set `unreachable_at` and create the retry follow-up.
   5. A result saved offline syncs once, with no duplicate row.
   6. A connected call to a Not Now lead offers Reopen.
+
+### Additions (mockup review 2, 30 Nov 2026)
+- **Hand over from the after-call sheet** (mockup #5): below Note, a row **Hand over to…** opens the person picker (with open-lead counts and program access). Saving the call then also hands the lead over (2.16), with the call note as the hand-over note. Shown to people who may hand over.
+- The voice-note button records into the call (2.44) and shows its transcript once ready (2.44 additions).
 
 ## 2.39 Double-call warning (`/settings/double-call`)  `[02 §3]`
 Purpose: before a call from the app, warn when someone else talked to this lead, or wrote a note on it, within the last N minutes.
@@ -7702,6 +7780,14 @@ Triggers:
   2. Playback works at 1×, 1.5× and 2×.
   3. The recorder stops by itself at 1 hour.
   4. Deleting moves the file to Drive Trash (or Storage soft delete) and hides it everywhere.
+
+### Additions (mockup review 2, 30 Nov 2026)
+- **Transcripts with timestamps (ElevenLabs):** when the module "Voice-note transcription" is on (1.14), every voice note is sent after upload to the Edge Function `transcribe`, which calls ElevenLabs speech-to-text (Bangla and English, language detected) with the platform key.
+  - The result is stored as `voice_notes.transcript` (text) and `voice_notes.segments` (`[{start_ms, end_ms, text}]`), plus `transcript_status` (`pending` / `done` / `failed` / `off`).
+  - The voice-note card shows the transcript under the player, one line per segment with its time ("0:12 বাবার সাথে কথা বলে জানাবে"); tapping a line plays from that moment; the current line is highlighted while playing.
+  - Transcripts are searchable with "Notes too" (2.4 §4.5) and are available to AI features (7.1) under the same rules as notes.
+  - Usage is counted per institution in minutes (§8.5.8 meter "Transcription minutes"); at the plan's limit new notes are kept without a transcript ("Transcript limit reached this month").
+  - Failed transcription retries twice; the audio is never lost. Deleting a voice note deletes its transcript. ElevenLabs is set not to keep the audio (zero-retention mode where the account allows, verify).
 
 ## 2.45 Lead Files card and Google Drive (Drive files feature, DocReady excluded)  `[02 §12]`
 
@@ -8804,6 +8890,16 @@ Intro: "Rules for marking leads Admitted or Not Now, papers, and student IDs."
 
 Stored in `app_settings['admission']`: `{mark, cancel, batch_required:false, allow_overbooking:false, student_id:{mode:'auto', pattern:'{YY}{000}', year_from:'admission'|'batch'}, closed_in_list:'hide', papers_on_admit:'warn'}`.
 
+### Additions (mockup review 2, 30 Nov 2026)
+- **The admit sheet follows the institution type** (mockup #20), using the structure tree (3.1) and the pack's admission rules:
+  - Kindergarten: class, shift, lottery result (selected / waitlist number) when admission is by lottery, age check result.
+  - School: class, shift, version, section, roll number (when issued at admission), admission-test result.
+  - College: group, section, board / portal steps preview (applied, nominated, migrated), SSC GPA check.
+  - Polytechnic: technology, shift, merit position, BTEB steps preview.
+  - University: program, intake, section, waiver or scholarship, credit-transfer note, viva result.
+  - Coaching / training: course, batch (with start date and seats left), payment plan limited to the admission-time fee.
+- Every variant shows seats left, the admission fee after concessions and the ID that will be reserved.
+
 ## 3.4 The Students tab  `[03 §2]`
 
 ### 2.1 What it is
@@ -9462,6 +9558,18 @@ A lead with an empty list is visible only to admins and to its creator.
   3. A "reset on year change" pattern restarts at the start number for the new academic year.
   4. Editing a pattern never changes existing numbers.
 
+### Additions (mockup review 2, 30 Nov 2026)
+- **Pattern parts** (mockup #102): fixed text; year (`{YYYY}`, `{YY}`), session (`{SESSION}` like 2026-27); level / class / program / technology / group code (`{PROGRAM}`, `{CLASS}`…, from the structure node's short code); branch code (`{BRANCH}`); shift (`{SHIFT}`: M / D / E); version (`{VERSION}`: B / E); section (`{SECTION}`); intake (`{INTAKE}`: SP / SU / FA); a counter with fixed width (`{0000}`); an optional check digit (`{CHECK}`, Luhn mod 10).
+- **Counter scope:** per year, per program, per year + program, per branch, or never resetting; the editor shows the next three IDs live.
+- **Typical patterns by institution type** (offered as starting points):
+  - School: `{YYYY}{CLASS}{SECTION}{000}` → `202706B012`; or roll per section `{000}`.
+  - College: `C{YY}{GROUP}{000}` → `C27S041`; Degree: `{YY}-{PROGRAM}-{0000}`.
+  - Polytechnic: `{YY}-{TECH}-{SHIFT}-{000}` → `27-CST-1-034`.
+  - University: `{YY}{INTAKE}-{PROGRAM}-{0000}` → `27FA-BBA-0142`, or the common `{YY}{TERM}-{DEPT}-{0000}` → `221-15-4521`.
+  - Coaching: `{BATCH}-{000}` → `B12-034`.
+  - Multi-branch: prefix `{BRANCH}-` on any of the above.
+- A pattern change applies only to IDs issued after it (config version, §1.6); issued IDs never change.
+
 ## 3.16 Document Designer  `[0.11.4.2]`
 - **Printable or PDF documents:**
   - money receipt (replaces the existing printable receipt);
@@ -9522,6 +9630,10 @@ A lead with an empty list is visible only to admins and to its creator.
   2. Sibling 50% plus merit ৳1,000 with "additive, cap 60%" gives the expected amount in the preview.
   3. Copying to 2028 with +5% rounds as chosen.
   4. No monthly, semester or late-fee head can be created.
+
+### Additions (mockup review 2, 30 Nov 2026)
+- **Concession types are defined by the institution** (mockup #100), not fixed: Settings → Concession rules → **+ New type** with name (EN / BN), kind (fixed ৳ or % of the admission fee), amount or percent, maximum ৳, which programs / levels / years, eligibility note (for example "GPA 5.00"), required paper (optional, from Required papers), who may give it without approval and up to what amount, who approves above that, whether it can combine with other types (and a cap on the combined concession), valid from / to, and on / off.
+- Packs ship common types (merit, sibling, freedom-fighter quota, staff child, early bird, special) switched off; the admin edits or turns them on.
 
 ## 3.18 Payment methods and gateways  `[0.11.5.2]`
 - Enable cash / bKash / Nagad / Rocket / bank / card. Per method: required fields (transaction ID, bank, cheque no.), whether the receipt is automatic, and who may record it.
@@ -9697,6 +9809,9 @@ Hint: "The change log (lead history) is kept forever and can't be changed or del
   3. Delete rules (`delete_call_log`, `delete_call_note`, `delete_lead_note`): admins (`leads.edit_all`) may delete any entry; the writer may delete within 24 h. Only app-written entries can be deleted, not synced phone or WhatsApp calls. Calls are hidden with `deleted_at`, not erased. Every delete is logged with what was deleted.
 - `lead_activity` itself is never edited or deleted.
 - **Web version:** a table with the same filters, Excel export and restore.
+
+### Additions (mockup review 2, 30 Nov 2026)
+- **More views** (mockup #13): **Person detail** (a day timeline of sessions, calls, notes and idle gaps; the day's totals; last 7 days next to it), **Week view** (people × days grid of calls and talk time), **Team comparison** (teams side by side with totals and per-person averages) and **Sessions** (device, app version, start, end, active minutes).
 
 ## 4.2 Home and reporting  `[04 §5]`
 
@@ -9883,6 +9998,9 @@ On the web, `/` redirects to the Dashboard, or to the URL that was open before a
   1. Institution 1 cannot read institution 2's `email_messages`, suppressions or domains (RLS test).
   2. A double tap on bulk Send creates one batch.
 
+### Additions (mockup review 2, 30 Nov 2026)
+- **Dashboard merged into Reports** (mockup #49, #10): there is no separate Dashboard screen on Android. Reports opens on an **Overview** tab with the dashboard content (4 KPI tiles with Δ% against the previous period, the day-by-day chart, the conversion funnel down to Admission confirmed). The other tabs: **Funnel** (stage by stage with drop-off and time in stage), **Sources** (leads, admitted, confirmed, cost and cost per admission per source and campaign), **Team** (per person and per team), **Calls** (volume, answer rate, best time to call heatmap) and **Compare** (4.8). The period picker and the branch / program filters apply to every tab.
+
 ## 4.3 Admission Contribution (More → Admission Contribution)  `[03 §9]`
 
 Purpose: who did how much in each admission. Shares come from the **AI admission credit** (the AI reads calls, minutes, notes, visits, fee talks and splits 1 admission among people with a reason) or are set by an admin by hand. (AI settings and the credit queue/cron `ai-admission-credit` every 10 min are in the AI spec.) Visible only to people Settings → AI allows (`ai_credit_can_view`); others: "Only the people Settings → AI allows can see admission contribution."
@@ -9914,6 +10032,11 @@ Home: StreakChip in the top bar (streak + level icon), RankCard ("#3 of 12 this 
 
 ### 11.3 Performance: credit cache
 `credit_cache(key, made_at, data)` (server-only, no client access): per-person totals kept 2 min for today and 30 min for past days; any change of rules, manual credits or credit settings clears it (`credit_cache_clear`). Client caches leaderboard/me for 5 minutes (pull to refresh). Cron `credit-tick` every 15 min (winner, rank, nudge notices; ranks computed once).
+
+### Additions (mockup review 2, 30 Nov 2026)
+- **Leaderboard and Weekly scorecard look and work differently** (mockups #46, #47):
+  - **Leaderboard** is the game: a podium for the top 3, everyone's credits, level and streak, badges earned, "your place" pinned at the bottom, and the credit rules one tap away. Periods: this week, this month, all time. Encouragement, not judgement.
+  - **Weekly scorecard** is the work review: one card per measure (calls, talk time, new leads, first contact within 1 hour, visits, admitted, confirmed, admission fee taken), each with this week, last week, the change (↑ / ↓ with %), the target where set (7.3 targets) and a 8-week sparkline; then a per-person table. Sent every Saturday morning to Team Leaders and admins.
 
 ## 4.6 Credits and leaderboard notices: what the crons do (settles the 04 §11.4 "(verify)" on `credit-tick` and `credit-level-tick`; extends 03 §11)  `[05 C1]`
 
@@ -10437,6 +10560,9 @@ Auth: a signed-in user who may send (`sms_can_send`). Otherwise 401/403 "You can
 
 Status labels: Waiting, Sending, Sent, Failed, Stopped.
 
+### Additions (mockup review 2, 30 Nov 2026)
+- **SMS balance in the header** (mockup #11): "Balance: 4,820 SMS · ≈ ৳1,687", read from the institution's SMS company through the provider adapter's `balance()` call (5.5) when the provider offers a balance API, refreshed when the screen opens and after each send (cached 5 minutes). When the provider has no balance API: "Balance: not available from <provider>". Below a threshold set in Settings → SMS company (default 500 SMS) the line turns orange and admins get one notification per day. A send larger than the balance is refused before queuing: "Not enough SMS balance (needs 624, have 410)".
+
 ## 5.3 Call-log sync from the phone (optional Android capability)  `[02 §5]`
 
 ### 5.1 What it is
@@ -10908,6 +11034,13 @@ One light Bangla page (AdmissionPage): college band on top; card: who invited yo
 
 
 
+### Additions (mockup review 2, 30 Nov 2026)
+- **Referral rewards are set in Settings → Referrals** (mockup #16):
+  - **When the reward is earned:** when the referred student's admission fee is paid in full (default), with each payment (proportional to the amount paid), or when the admission is confirmed.
+  - **How much:** a fixed amount (৳), or a percent of the admission fee actually paid (after concessions), with an optional cap; can differ per program.
+  - **States:** Pending (earned, not yet given) → Given (who, when, method: cash / bKash / Nagad / bank / fee credit, reference) or Cancelled. A cancelled admission or a refund cancels or reduces a pending reward; a reward already given after a refund is flagged for the admin.
+  - The referrer sees nothing in the app (referrers are not users); the institution may send them an SMS template "Your reward of ৳500 for Afsana's admission is ready" (through `can_message()`).
+
 ## 6.4 Applicant self-service link  `[new — gap fill]`
 
 ### 6.4.1 Purpose
@@ -11317,6 +11450,10 @@ AI providers, keys, budget and ledger, AI admission credit, AI lead chance, AI c
 - `youtube` `ai_names`: optional website module.
 
 All use the same provider plan as Chance.
+
+### Additions (mockup review 2, 30 Nov 2026)
+- **Admission chance sheet actions** (mockup #44): the sheet shows **Call** and **WhatsApp** buttons at the top, the reasons, the suggested next step with its button (Plan a visit, Send fee details…), and a **Who should take it** card: the AI suggests one person to hand the lead to, with the reason ("Mizan: 31% conversion on BBA this month, 42 open leads"), considering program access, workload, conversion on that program and language; **Hand over** applies it through 2.16. The suggestion is advice only and never moves a lead by itself.
+- "Call these first" opens a full list screen (ordered by chance and urgency) with Call / WhatsApp on each row.
 
 ## 7.2 Per-provider AI answers (extends 04 §6.3 and §6.4: "per-provider answers")  `[05 B3]`
 
