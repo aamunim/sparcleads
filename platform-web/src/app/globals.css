@@ -1,0 +1,24 @@
+:root {
+  --bg: #f7f8fa;
+  --fg: #1f2633;
+  --muted: #5b6475;
+  --accent: #0f766e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12161d;
+    --fg: #e7eaf0;
+    --muted: #9aa3b2;
+    --accent: #5eead4;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: Inter, 'Noto Sans Bengali', system-ui, sans-serif;
+}
+main { max-width: 640px; margin: 0 auto; padding: 48px 16px; }
+h1 { font-size: 24px; margin: 0 0 8px; }
+p { color: var(--muted); line-height: 1.5; }
