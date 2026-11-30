@@ -22,9 +22,6 @@ sql_paths = ["./seed/*.sql"]
 [studio]
 enabled = false
 
-[inbucket]
-enabled = false
-
 [storage]
 enabled = true
 
