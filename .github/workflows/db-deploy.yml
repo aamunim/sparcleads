@@ -55,7 +55,7 @@ jobs:
           echo "::error::Tick 'A backup / PITR point exists from today' before applying migrations to production."; exit 1
       - uses: actions/checkout@v7
         if: steps.gate.outputs.ready == 'true'
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         if: steps.gate.outputs.ready == 'true'
         with:
           version: latest
