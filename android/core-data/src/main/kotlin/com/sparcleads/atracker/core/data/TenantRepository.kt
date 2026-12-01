@@ -10,8 +10,6 @@ import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.exceptions.RestException
 import io.github.jan.supabase.postgrest.postgrest
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -19,8 +17,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /** Sign-in and the tenancy RPCs of supabase/migrations (boot_info, switch_institution, invitations). */
-@Singleton
-class TenantRepository @Inject constructor(private val supabase: SupabaseClient, private val devicePrefs: DevicePrefs) {
+class TenantRepository(private val supabase: SupabaseClient, private val devicePrefs: DevicePrefs) {
     private val json = Json { ignoreUnknownKeys = true }
 
     val sessionStatus: Flow<SessionStatus> get() = supabase.auth.sessionStatus

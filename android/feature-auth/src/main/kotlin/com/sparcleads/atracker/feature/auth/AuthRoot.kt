@@ -5,7 +5,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BlockReason
@@ -16,10 +15,7 @@ import com.sparcleads.atracker.core.model.BootStatus
  * signed-in app once an institution is open.
  */
 @Composable
-fun AuthRoot(
-    vm: BootViewModel = hiltViewModel(),
-    active: @Composable (status: BootStatus.Active, onSwitch: () -> Unit, onSignOut: () -> Unit) -> Unit
-) {
+fun AuthRoot(vm: BootViewModel, active: @Composable (status: BootStatus.Active, onSwitch: () -> Unit, onSignOut: () -> Unit) -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
     if (state.notConfigured) {
         MessageScreen(stringResource(S.string.boot_error_title), stringResource(S.string.boot_not_configured)) {}

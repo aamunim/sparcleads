@@ -10,16 +10,12 @@ import com.sparcleads.atracker.core.ui.AppTheme
 import com.sparcleads.atracker.feature.auth.AuthRoot
 import com.sparcleads.atracker.feature.auth.BootViewModel
 import com.sparcleads.atracker.feature.auth.InviteLinks
-import dagger.hilt.android.AndroidEntryPoint
-import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.handleDeeplinks
-import javax.inject.Inject
 
-@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-    @Inject lateinit var supabase: SupabaseClient
+    private val container get() = (application as AdmissionTrackerApp).container
 
-    private val boot: BootViewModel by viewModels()
+    private val boot: BootViewModel by viewModels { BootViewModel.factory(container.tenantRepository) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,7 +38,7 @@ class MainActivity : ComponentActivity() {
     private fun handleLink(intent: Intent?) {
         val data = intent?.data ?: return
         if (data.scheme == "admissiontracker" && data.host == "auth") {
-            supabase.handleDeeplinks(intent)
+            container.supabase.handleDeeplinks(intent)
             return
         }
         InviteLinks.tokenFrom(data.toString())?.let(boot::setPendingInvite)

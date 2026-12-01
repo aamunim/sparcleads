@@ -1,7 +1,8 @@
 package com.sparcleads.atracker
 
 import android.app.Application
-import dagger.hilt.android.HiltAndroidApp
+import com.sparcleads.atracker.core.data.AppContainer
 
-@HiltAndroidApp
-class AdmissionTrackerApp : Application()
+class AdmissionTrackerApp : Application() {
+    val container: AppContainer by lazy { AppContainer(this) }
+}

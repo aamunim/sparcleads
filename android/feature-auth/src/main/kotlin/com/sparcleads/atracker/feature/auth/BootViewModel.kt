@@ -2,6 +2,8 @@ package com.sparcleads.atracker.feature.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sparcleads.atracker.core.data.NotConfiguredException
 import com.sparcleads.atracker.core.data.SupabaseConfig
 import com.sparcleads.atracker.core.data.TenantRepository
@@ -13,9 +15,7 @@ import com.sparcleads.atracker.core.model.BootStatus
 import com.sparcleads.atracker.core.model.Bootstrap
 import com.sparcleads.atracker.core.model.InvitePreview
 import com.sparcleads.atracker.core.model.Membership
-import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.jan.supabase.auth.status.SessionStatus
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -38,8 +38,7 @@ data class BootUiState(
  * Runs the status machine (spec §1.7 §1.1): watches the session, reads boot_info, enters the
  * institution the rules pick, and re-resolves after every change.
  */
-@HiltViewModel
-class BootViewModel @Inject constructor(private val repo: TenantRepository) : ViewModel() {
+class BootViewModel(private val repo: TenantRepository) : ViewModel() {
     private val _state = MutableStateFlow(BootUiState())
     val state: StateFlow<BootUiState> = _state.asStateFlow()
 
@@ -151,5 +150,9 @@ class BootViewModel @Inject constructor(private val repo: TenantRepository) : Vi
     private fun Throwable.messageForBoot(): String = when (this) {
         is NotConfiguredException -> message.orEmpty()
         else -> message.orEmpty()
+    }
+
+    companion object {
+        fun factory(repo: TenantRepository) = viewModelFactory { initializer { BootViewModel(repo) } }
     }
 }
