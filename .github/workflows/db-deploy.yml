@@ -53,7 +53,7 @@ jobs:
         if: steps.gate.outputs.ready == 'true' && github.event_name == 'workflow_dispatch' && inputs.mode != 'functions-only' && !inputs.backup_confirmed
         run: |
           echo "::error::Tick 'A backup / PITR point exists from today' before applying migrations to production."; exit 1
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.gate.outputs.ready == 'true'
       - uses: supabase/setup-cli@v1
         if: steps.gate.outputs.ready == 'true'
