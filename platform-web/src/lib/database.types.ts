@@ -171,6 +171,66 @@ isOneToOne: false
       referencedColumns: ["institution_id","key"]
     }
                   ]
+                },"notification_kinds": {
+                  Row: {
+                    "group_key": string,"key": string,"sort": number,"switchable": boolean,"title_bn": string,"title_en": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "group_key": string,"key": string,"sort": number,"switchable"?: boolean,"title_bn": string,"title_en": string
+                  }
+                  Update: {
+                    "group_key"?: string,"key"?: string,"sort"?: number,"switchable"?: boolean,"title_bn"?: string,"title_en"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"notification_prefs": {
+                  Row: {
+                    "institution_id": string,"muted": (string)[],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "institution_id": string,"muted"?: (string)[],"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "institution_id"?: string,"muted"?: (string)[],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notification_prefs_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notifications": {
+                  Row: {
+                    "body": string,"claimed_at": string | null,"created_at": string,"data": NonNullable<Json>,"dedupe": string | null,"deliver_after": string,"delivered_at": string | null,"fcm_message_id": string | null,"id": string,"institution_id": string,"kind": string,"push_attempts": number,"push_status": string,"read_at": string | null,"sent_at": string | null,"title": string,"urgent": boolean,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string,"claimed_at"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"dedupe"?: string | null,"deliver_after"?: string,"delivered_at"?: string | null,"fcm_message_id"?: string | null,"id"?: string,"institution_id": string,"kind": string,"push_attempts"?: number,"push_status"?: string,"read_at"?: string | null,"sent_at"?: string | null,"title": string,"urgent"?: boolean,"user_id": string
+                  }
+                  Update: {
+                    "body"?: string,"claimed_at"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"dedupe"?: string | null,"deliver_after"?: string,"delivered_at"?: string | null,"fcm_message_id"?: string | null,"id"?: string,"institution_id"?: string,"kind"?: string,"push_attempts"?: number,"push_status"?: string,"read_at"?: string | null,"sent_at"?: string | null,"title"?: string,"urgent"?: boolean,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_kind_fkey"
+      columns: ["kind"]
+isOneToOne: false
+      referencedRelation: "notification_kinds"
+      referencedColumns: ["key"]
+    }
+                  ]
                 },"permissions": {
                   Row: {
                     "group_key": string,"key": string,"label_bn": string,"label_en": string,"owner_only": boolean,"platform_only": boolean
@@ -238,6 +298,40 @@ isOneToOne: false
       referencedRelation: "institutions"
       referencedColumns: ["id"]
     }
+                  ]
+                },"push_devices": {
+                  Row: {
+                    "app_version": string | null,"channel_on": boolean,"checked_at": string,"device_id": string,"device_label": string | null,"has_token": boolean,"last_institution_id": string | null,"permission": string,"platform": string,"token_error": string | null,"user_id": string,"version_code": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "app_version"?: string | null,"channel_on"?: boolean,"checked_at"?: string,"device_id": string,"device_label"?: string | null,"has_token"?: boolean,"last_institution_id"?: string | null,"permission"?: string,"platform"?: string,"token_error"?: string | null,"user_id": string,"version_code"?: number | null
+                  }
+                  Update: {
+                    "app_version"?: string | null,"channel_on"?: boolean,"checked_at"?: string,"device_id"?: string,"device_label"?: string | null,"has_token"?: boolean,"last_institution_id"?: string | null,"permission"?: string,"platform"?: string,"token_error"?: string | null,"user_id"?: string,"version_code"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_devices_last_institution_id_fkey"
+      columns: ["last_institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"push_tokens": {
+                  Row: {
+                    "device_id": string,"errors": number,"last_error": string | null,"last_error_at": string | null,"last_ok_at": string | null,"platform": string,"token": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "device_id": string,"errors"?: number,"last_error"?: string | null,"last_error_at"?: string | null,"last_ok_at"?: string | null,"platform"?: string,"token": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "device_id"?: string,"errors"?: number,"last_error"?: string | null,"last_error_at"?: string | null,"last_ok_at"?: string | null,"platform"?: string,"token"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"roles": {
                   Row: {
@@ -332,6 +426,9 @@ isOneToOne: false
 "current_role_key":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"forget_my_device":
+{ Args: { "p_device_id": string }; Returns: undefined
+                           },
 "get_settings":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -365,6 +462,9 @@ isOneToOne: false
 "mark_invitation_sent":
 { Args: { "p_id": string }; Returns: Json
                            },
+"mark_notifications_read":
+{ Args: { "p_ids"?: (string)[] }; Returns: number
+                           },
 "mfa_satisfied":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -372,6 +472,36 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "institution_id": string,"is_current": boolean,"name": string,"name_bn": string,"role_key": string,"slug": string,"status": string
             }[]
+                           },
+"my_notifications":
+{ Args: { "p_before"?: string,"p_limit"?: number }; Returns: {
+              "body": string,
+"claimed_at": string | null,
+"created_at": string,
+"data": NonNullable<Json>,
+"dedupe": string | null,
+"deliver_after": string,
+"delivered_at": string | null,
+"fcm_message_id": string | null,
+"id": string,
+"institution_id": string,
+"kind": string,
+"push_attempts": number,
+"push_status": string,
+"read_at": string | null,
+"sent_at": string | null,
+"title": string,
+"urgent": boolean,
+"user_id": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "notifications"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"my_unread_counts":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "platform_create_institution":
 { Args: { "p_name": string,"p_name_bn"?: string,"p_owner_email": string,"p_owner_name"?: string,"p_slug": string }; Returns: Json
@@ -390,8 +520,26 @@ isOneToOne: false
 "platform_whoami":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"push_ack":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"push_check_in":
+{ Args: { "p_app_version"?: string,"p_channel_on": boolean,"p_device_id": string,"p_device_label"?: string,"p_permission": string,"p_token"?: string,"p_token_error"?: string,"p_version_code"?: number }; Returns: undefined
+                           },
+"push_claim_batch":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
+"push_report":
+{ Args: { "p_results": Json }; Returns: number
+                           },
 "revoke_invitation":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"send_test_push":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"set_my_muted_notifications":
+{ Args: { "p_kinds": (string)[] }; Returns: undefined
                            },
 "set_setting":
 { Args: { "p_expected_version": number,"p_key": string,"p_value": Json }; Returns: Json
