@@ -18,6 +18,8 @@ android {
         // android-release.yml passes -PversionCode=<1000 + run number> and -PversionName=<tag> (§0.12.1).
         versionCode = (findProperty("versionCode") as String?)?.toInt() ?: 1
         versionName = (findProperty("versionName") as String?) ?: "0.1.0-dev"
+        // The web domain of invite links (https://<host>/join/<token>), per environment.
+        manifestPlaceholders["appLinkHost"] = providers.gradleProperty("appLinkHost").getOrElse("join.invalid")
     }
 
     // The keystore exists only inside the release job ($RUNNER_TEMP), never in the repository.
@@ -68,6 +70,8 @@ dependencies {
     implementation(project(":core-model"))
     implementation(project(":core-ui"))
     implementation(project(":core-i18n"))
+    implementation(project(":core-data"))
+    implementation(project(":feature-auth"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)

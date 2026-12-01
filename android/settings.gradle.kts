@@ -24,6 +24,8 @@ include(":app")
 include(":core-model")
 include(":core-ui")
 include(":core-i18n")
-// Added with the step that needs them: core-data, feature-auth (1-C), feature-leads,
+include(":core-data")
+include(":feature-auth")
+// Added with the step that needs them: feature-leads,
 // feature-calls (Stage 2), feature-admission (Stage 3), feature-reports (Stage 4),
 // feature-messaging (Stage 5), feature-settings.
