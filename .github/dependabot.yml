@@ -1,20 +1,47 @@
+# Weekly version updates (§0.12.6), kept to a few grouped pull requests:
+# - minor and patch updates arrive as one PR per folder;
+# - major updates of libraries and build tools are not opened automatically. They change
+#   APIs or build setup (for example AGP 9, Gradle 9, TypeScript 7) and are planned as their
+#   own step instead (docs/decisions.md D20);
+# - security updates still arrive at once, majors included (Dependabot security updates).
 version: 2
 updates:
   - package-ecosystem: gradle
     directory: /android
-    schedule: { interval: weekly }
+    schedule: { interval: weekly, day: sunday, time: "21:00", timezone: Asia/Dhaka }
+    open-pull-requests-limit: 3
     groups:
       minor-and-patch: { update-types: [minor, patch] }
+    ignore:
+      - dependency-name: "*"
+        update-types: [version-update:semver-major]
+      # The Compose BOM is versioned by date, so every release looks "major"; it moves with AGP.
+      - dependency-name: androidx.compose:compose-bom
   - package-ecosystem: gradle
     directory: /shared
-    schedule: { interval: weekly }
+    schedule: { interval: weekly, day: sunday, time: "21:00", timezone: Asia/Dhaka }
+    open-pull-requests-limit: 3
     groups:
       minor-and-patch: { update-types: [minor, patch] }
+    ignore:
+      - dependency-name: "*"
+        update-types: [version-update:semver-major]
   - package-ecosystem: npm
     directory: /platform-web
-    schedule: { interval: weekly }
+    schedule: { interval: weekly, day: sunday, time: "21:00", timezone: Asia/Dhaka }
+    open-pull-requests-limit: 3
     groups:
       minor-and-patch: { update-types: [minor, patch] }
+    ignore:
+      - dependency-name: "*"
+        update-types: [version-update:semver-major]
+      # Types follow the Node.js version the app runs on (22), not the newest Node.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: weekly }
+    schedule: { interval: weekly, day: sunday, time: "21:00", timezone: Asia/Dhaka }
+    open-pull-requests-limit: 2
+    groups:
+      # Workflow actions change little between majors; one PR for all of them.
+      actions: { patterns: ["*"] }
