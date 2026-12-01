@@ -96,7 +96,7 @@ jobs:
           fi
       - name: Upload artifacts
         if: steps.gate.outputs.ready == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-${{ steps.ver.outputs.name }}
           path: |
