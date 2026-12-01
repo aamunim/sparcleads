@@ -105,6 +105,46 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"invitations": {
+                  Row: {
+                    "accepted_at": string | null,"accepted_by": string | null,"code_hash": string,"created_at": string,"created_by": string,"expires_at": string,"id": string,"institution_id": string,"language": string,"last_sent_at": string | null,"max_uses": number,"method": string,"name_hint": string | null,"role_key": string,"scope": Json | null,"send_count": number,"status": string,"target": string | null,"team_lead_id": string | null,"token_hash": string,"updated_at": string,"uses": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"code_hash": string,"created_at"?: string,"created_by": string,"expires_at": string,"id"?: string,"institution_id": string,"language"?: string,"last_sent_at"?: string | null,"max_uses"?: number,"method": string,"name_hint"?: string | null,"role_key": string,"scope"?: Json | null,"send_count"?: number,"status"?: string,"target"?: string | null,"team_lead_id"?: string | null,"token_hash": string,"updated_at"?: string,"uses"?: number
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"code_hash"?: string,"created_at"?: string,"created_by"?: string,"expires_at"?: string,"id"?: string,"institution_id"?: string,"language"?: string,"last_sent_at"?: string | null,"max_uses"?: number,"method"?: string,"name_hint"?: string | null,"role_key"?: string,"scope"?: Json | null,"send_count"?: number,"status"?: string,"target"?: string | null,"team_lead_id"?: string | null,"token_hash"?: string,"updated_at"?: string,"uses"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invitations_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invitations_institution_id_role_key_fkey"
+      columns: ["institution_id","role_key"]
+isOneToOne: false
+      referencedRelation: "roles"
+      referencedColumns: ["institution_id","key"]
+    }
+                  ]
+                },"invite_code_attempts": {
+                  Row: {
+                    "at": string,"id": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at"?: string,"id"?: never,"user_id": string
+                  }
+                  Update: {
+                    "at"?: string,"id"?: never,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"memberships": {
                   Row: {
                     "call_sync_required": boolean,"created_at": string,"deactivated_at": string | null,"deactivated_by": string | null,"id": string,"institution_id": string,"invited_by": string | null,"joined_at": string | null,"leaderboard_hidden": boolean,"request_note": string | null,"requested_at": string | null,"role_key": string,"scope": Json | null,"status": string,"team_lead_id": string | null,"updated_at": string,"user_id": string
@@ -245,14 +285,26 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "bd_mobile":
+            "accept_invitation":
+{ Args: { "p_code"?: string,"p_token"?: string }; Returns: Json
+                           },
+"bd_mobile":
 { Args: { "p_text": string }; Returns: string
                            },
 "bd_mobiles":
 { Args: { "p_text": string }; Returns: (string)[]
                            },
+"boot_info":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "can_write":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"change_invitation_role":
+{ Args: { "p_id": string,"p_role_key": string }; Returns: undefined
+                           },
+"create_invitation":
+{ Args: { "p_expires_in_days"?: number,"p_language"?: string,"p_max_uses"?: number,"p_method": string,"p_name_hint"?: string,"p_role_key": string,"p_scope"?: Json,"p_target": string,"p_team_lead_id"?: string }; Returns: Json
                            },
 "current_institution_id":
 { Args: Record<PropertyKey, never>; Returns: string
@@ -275,6 +327,9 @@ isOneToOne: false
 "institution_writable":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"invitation_preview":
+{ Args: { "p_code"?: string,"p_token"?: string }; Returns: Json
+                           },
 "is_active_member":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -284,6 +339,9 @@ isOneToOne: false
 "is_platform_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"mark_invitation_sent":
+{ Args: { "p_id": string }; Returns: Json
+                           },
 "mfa_satisfied":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -291,6 +349,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "institution_id": string,"is_current": boolean,"name": string,"name_bn": string,"role_key": string,"slug": string,"status": string
             }[]
+                           },
+"revoke_invitation":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "set_setting":
 { Args: { "p_expected_version": number,"p_key": string,"p_value": Json }; Returns: Json
