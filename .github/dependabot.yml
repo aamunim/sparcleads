@@ -17,6 +17,11 @@ updates:
         update-types: [version-update:semver-major]
       # The Compose BOM is versioned by date, so every release looks "major"; it moves with AGP.
       - dependency-name: androidx.compose:compose-bom
+      # supabase-kt 3.7+ and lifecycle 2.11+ need AGP 9 and compileSdk 37; they move with AGP (D24).
+      - dependency-name: io.github.jan-tennert.supabase:bom
+        versions: [">=3.7.0"]
+      - dependency-name: "androidx.lifecycle:*"
+        versions: [">=2.11.0"]
   - package-ecosystem: gradle
     directory: /shared
     schedule: { interval: weekly, day: sunday, time: "21:00", timezone: Asia/Dhaka }
