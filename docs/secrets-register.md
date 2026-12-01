@@ -108,6 +108,7 @@ Supabase Dashboard → Edge Functions → Secrets, or `supabase secrets set NAME
 | Staging | Production | Name | What it is | When | Owner | Next rotation |
 |---|---|---|---|---|---|---|
 | [ ] | [ ] | `FCM_SERVICE_ACCOUNT_JSON` | Sending push via FCM HTTP v1 | S1 | | yearly |
+| [ ] | [ ] | `PUSH_SEND_SECRET` | Random 32+ bytes. The database sends it when it wakes the `push-send` function; the same value goes into Vault as `push_send_secret` (below) | S1 | | yearly (set both places together) |
 | [ ] | [ ] | `OTP_CODE_PEPPER` | Random 32+ bytes; pepper for hashing OTP, 2FA and form-verification codes | S1 | | yearly (old codes expire within minutes) |
 | [ ] | [ ] | `TENANT_SECRETS_KEK` | Key-encryption key for institution secrets in the database (skip if Supabase Vault is used) | S1 | | yearly, with re-encryption job |
 | [ ] | [ ] | `PLATFORM_EMAIL_API_KEY` (or `PLATFORM_SMTP_HOST`, `PLATFORM_SMTP_PORT`, `PLATFORM_SMTP_USER`, `PLATFORM_SMTP_PASSWORD`) | Platform email sender: invites, email 2FA codes, security alerts, export ready, deletion certificates | S1 | | yearly |
@@ -123,6 +124,15 @@ Supabase Dashboard → Edge Functions → Secrets, or `supabase secrets set NAME
 | [ ] | [ ] | `PLATFORM_META_APP_ID`, `PLATFORM_META_APP_SECRET` | The platform's Meta app for Facebook Lead Ads (OAuth + leadgen webhook) | Later: Stage 2 (import) | | yearly |
 | [ ] | [ ] | `PLATFORM_AI_ANTHROPIC_KEY`, `PLATFORM_AI_GEMINI_KEY` | Only if the platform offers metered AI | Optional: Stage 7 | | every 6 months |
 | [ ] | [ ] | `IP_GEO_API_KEY` | Only if approximate login place lookup is turned on (1.26.5) | Optional | | yearly |
+
+### B.1 Supabase Vault (database secrets)
+
+Supabase Dashboard → Database → Vault → *Add new secret*, in each project. The minute cron reads them to wake `push-send`; without them notices still reach the inbox but no push is sent.
+
+| Staging | Production | Name | What it is | When | Owner | Next rotation |
+|---|---|---|---|---|---|---|
+| [ ] | [ ] | `project_url` | The project URL, e.g. `https://<ref>.supabase.co` (not secret, kept with the other) | S1 | | — |
+| [ ] | [ ] | `push_send_secret` | The same value as the function secret `PUSH_SEND_SECRET` | S1 | | with `PUSH_SEND_SECRET` |
 
 ---
 
