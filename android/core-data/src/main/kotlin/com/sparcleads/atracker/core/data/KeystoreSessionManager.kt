@@ -25,11 +25,12 @@ class KeystoreSessionManager(context: Context) : SessionManager {
         prefs.edit().putString(KEY, encrypt(json.encodeToString(UserSession.serializer(), session))).apply()
     }
 
-    override suspend fun loadSession(): UserSession? {
-        val stored = prefs.getString(KEY, null) ?: return null
+    /** supabase-kt treats an exception here as "no saved session". */
+    override suspend fun loadSession(): UserSession {
+        val stored = prefs.getString(KEY, null) ?: error("No saved session")
         return runCatching { json.decodeFromString(UserSession.serializer(), decrypt(stored)) }
             .onFailure { prefs.edit().remove(KEY).apply() }
-            .getOrNull()
+            .getOrThrow()
     }
 
     override suspend fun deleteSession() {
