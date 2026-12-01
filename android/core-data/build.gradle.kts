@@ -35,7 +35,7 @@ kotlin {
 
 dependencies {
     api(project(":core-model"))
-    implementation(platform(libs.supabase.bom))
+    api(platform(libs.supabase.bom))
     api(libs.supabase.auth)
     implementation(libs.supabase.postgrest)
     implementation(libs.ktor.client.okhttp)
