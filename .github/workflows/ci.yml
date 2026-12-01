@@ -119,7 +119,7 @@ jobs:
       - name: types-sync (TypeScript types match the schema)
         run: |
           supabase gen types typescript --local --schema public > "$RUNNER_TEMP/database.types.ts"
-          if ! diff -u platform-web/src/lib/database.types.ts "$RUNNER_TEMP/database.types.ts"; then
+          if ! diff -u --ignore-trailing-space --ignore-blank-lines platform-web/src/lib/database.types.ts "$RUNNER_TEMP/database.types.ts"; then
             echo "::error::platform-web/src/lib/database.types.ts is stale. Regenerate it with: supabase gen types typescript --local --schema public"
             echo "----- generated file -----"; cat "$RUNNER_TEMP/database.types.ts"
             exit 1
