@@ -1,0 +1,155 @@
+package com.sparcleads.atracker.feature.auth
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.sparcleads.atracker.core.data.NotConfiguredException
+import com.sparcleads.atracker.core.data.SupabaseConfig
+import com.sparcleads.atracker.core.data.TenantRepository
+import com.sparcleads.atracker.core.model.AcceptResult
+import com.sparcleads.atracker.core.model.BootDecision
+import com.sparcleads.atracker.core.model.BootInput
+import com.sparcleads.atracker.core.model.BootResolver
+import com.sparcleads.atracker.core.model.BootStatus
+import com.sparcleads.atracker.core.model.Bootstrap
+import com.sparcleads.atracker.core.model.InvitePreview
+import com.sparcleads.atracker.core.model.Membership
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.jan.supabase.auth.status.SessionStatus
+import javax.inject.Inject
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+/** What the root of the app shows. */
+data class BootUiState(
+    val status: BootStatus = BootStatus.Loading,
+    /** All active memberships, for the switcher. */
+    val memberships: List<Membership> = emptyList(),
+    /** The switcher is open on top of the current institution. */
+    val switcherOpen: Boolean = false,
+    /** An invite link opened the app; shown once the person is signed in. */
+    val pendingInviteToken: String? = null,
+    val notConfigured: Boolean = !SupabaseConfig.isConfigured
+)
+
+/**
+ * Runs the status machine (spec §1.7 §1.1): watches the session, reads boot_info, enters the
+ * institution the rules pick, and re-resolves after every change.
+ */
+@HiltViewModel
+class BootViewModel @Inject constructor(private val repo: TenantRepository) : ViewModel() {
+    private val _state = MutableStateFlow(BootUiState())
+    val state: StateFlow<BootUiState> = _state.asStateFlow()
+
+    private var input = BootInput(sessionKnown = false, signedIn = false)
+    private var resolveJob: Job? = null
+
+    init {
+        viewModelScope.launch {
+            repo.sessionStatus.collect { session ->
+                when (session) {
+                    is SessionStatus.Initializing -> update(BootInput(sessionKnown = false, signedIn = false))
+                    is SessionStatus.NotAuthenticated -> update(BootInput(sessionKnown = true, signedIn = false))
+                    is SessionStatus.RefreshFailure -> if (input.bootInfo == null) {
+                        update(input.copy(sessionKnown = true, signedIn = true, bootInfoError = ""))
+                    }
+                    is SessionStatus.Authenticated -> if (!input.signedIn || input.bootInfo == null) refresh()
+                }
+            }
+        }
+    }
+
+    /** Re-reads boot_info and enters an institution when the rules say so. */
+    fun refresh() {
+        resolveJob?.cancel()
+        resolveJob = viewModelScope.launch {
+            val device = repo.lastInstitutionOnDevice()
+            repo.bootInfo()
+                .onSuccess { info ->
+                    val keep = input.bootstrap?.takeIf { b -> info.memberships.any { it.institutionId == b.institution.id } }
+                    update(BootInput(true, true, info, null, keep, device))
+                }
+                .onFailure { e ->
+                    update(BootInput(true, true, null, e.messageForBoot(), null, device))
+                }
+        }
+    }
+
+    fun openSwitcher() = _state.value.let { _state.value = it.copy(switcherOpen = true) }
+
+    fun closeSwitcher() = _state.value.let { _state.value = it.copy(switcherOpen = false) }
+
+    /** From a blocked institution or the 2FA notice: pick another institution. */
+    fun openSwitcherFromBlocked() {
+        _state.value = _state.value.copy(status = BootStatus.ChooseInstitution(_state.value.memberships))
+    }
+
+    /** Enter another institution (switcher or "Open it"). */
+    fun choose(institutionId: String) {
+        _state.value = _state.value.copy(switcherOpen = false, status = BootStatus.Loading)
+        enter(institutionId)
+    }
+
+    fun setPendingInvite(token: String?) {
+        _state.value = _state.value.copy(pendingInviteToken = token)
+    }
+
+    fun dismissInvite() = setPendingInvite(null)
+
+    suspend fun signIn(email: String, password: String) = repo.signIn(email, password)
+
+    suspend fun signUp(name: String, email: String, password: String) = repo.signUp(name, email, password)
+
+    suspend fun sendPasswordReset(email: String) = repo.sendPasswordReset(email)
+
+    suspend fun changePassword(password: String): Result<Unit> = repo.changePassword(password).onSuccess { refresh() }
+
+    fun signOut() {
+        viewModelScope.launch {
+            repo.signOut()
+            input = BootInput(sessionKnown = true, signedIn = false)
+            _state.value = BootUiState(status = BootStatus.SignedOut, pendingInviteToken = _state.value.pendingInviteToken)
+        }
+    }
+
+    suspend fun previewInvite(token: String?, code: String?): Result<InvitePreview> = repo.invitePreview(token, code)
+
+    /** Accepts, then enters the institution it belongs to. */
+    suspend fun acceptInvite(token: String?, code: String?): Result<AcceptResult> = repo.acceptInvite(token, code).onSuccess { r ->
+        if (r.joined || r.alreadyMember) {
+            setPendingInvite(null)
+            r.institutionId?.let { id ->
+                repo.bootInfo().onSuccess { info -> input = input.copy(bootInfo = info, bootstrap = null) }
+                choose(id)
+            }
+        }
+    }
+
+    private fun enter(institutionId: String) {
+        resolveJob?.cancel()
+        resolveJob = viewModelScope.launch {
+            repo.switchInstitution(institutionId)
+                .onSuccess { b: Bootstrap -> update(input.copy(bootstrap = b)) }
+                .onFailure { e -> update(input.copy(bootstrap = null, bootInfoError = e.messageForBoot(), bootInfo = null)) }
+        }
+    }
+
+    private fun update(next: BootInput) {
+        input = next
+        val memberships = next.bootInfo?.memberships.orEmpty().filter { it.membershipStatus == "active" }
+        when (val decision = BootResolver.decide(next)) {
+            is BootDecision.Show -> _state.value = _state.value.copy(status = decision.status, memberships = memberships)
+            is BootDecision.Enter -> {
+                _state.value = _state.value.copy(status = BootStatus.Loading, memberships = memberships)
+                enter(decision.institutionId)
+            }
+        }
+    }
+
+    private fun Throwable.messageForBoot(): String = when (this) {
+        is NotConfiguredException -> message.orEmpty()
+        else -> message.orEmpty()
+    }
+}
