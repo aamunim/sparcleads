@@ -1,0 +1,33 @@
+{
+  "about": "One fixture row per tenant table, used by scripts/ci/gen_db_tests.py to generate <table>.test.sql. Placeholders: {inst} institution id, {user} a member of that institution who is not the tester, {tag} a short unique word, {uuid} a fresh uuid. readable_by_member: an Owner of the same institution can read the row (positive control).",
+  "tables": {
+    "roles": {
+      "insert": "insert into public.roles (institution_id, key, name_en, name_bn) values ('{inst}', 'fixture_{tag}', 'Fixture {tag}', 'ফিক্সচার {tag}')",
+      "readable_by_member": true
+    },
+    "branches": {
+      "insert": "insert into public.branches (institution_id, name) values ('{inst}', 'Fixture branch {tag}')",
+      "readable_by_member": true
+    },
+    "memberships": {
+      "insert": "insert into public.memberships (institution_id, user_id, role_key) values ('{inst}', '{user}', 'viewer')",
+      "readable_by_member": true
+    },
+    "session_context": {
+      "insert": "insert into public.session_context (session_id, user_id, institution_id) values ('{uuid}', '{user}', '{inst}')",
+      "readable_by_member": false
+    },
+    "app_settings": {
+      "insert": "insert into public.app_settings (institution_id, key, value) values ('{inst}', 'allow_join_requests', 'true')",
+      "readable_by_member": true
+    },
+    "config_versions": {
+      "insert": "insert into public.config_versions (institution_id, config_kind, object_key, version, after) values ('{inst}', 'settings:fixture', 'fixture_{tag}', 1, '{}')",
+      "readable_by_member": true
+    },
+    "audit_log": {
+      "insert": "insert into public.audit_log (institution_id, action, object_kind) values ('{inst}', 'fixture.created', 'fixture_{tag}')",
+      "readable_by_member": true
+    }
+  }
+}
