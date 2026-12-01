@@ -35,7 +35,7 @@ select is(private.notify('11111111-1111-4111-8111-111111111111', 'a0000000-0000-
     'assigned', 'Again', '', '{}', 'assign:1'), null::uuid, 'the same dedupe key is sent once');
 select is(private.notify('11111111-1111-4111-8111-111111111111', '3a000000-0000-4000-8000-00000000000c',
     'assigned', 'Hi', ''), null::uuid, 'people outside the institution get nothing');
-select like((select title from public.notifications where dedupe = 'assign:1'), 'Test One: %',
+select alike((select title from public.notifications where dedupe = 'assign:1'), 'Test One: %',
     'a person in two institutions sees which one it is from');
 select is((select push_status from public.notifications where dedupe = 'assign:1'), 'no_push_service',
     'without the push service the notice is still kept for the inbox');
