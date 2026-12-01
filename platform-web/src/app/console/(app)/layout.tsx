@@ -1,0 +1,35 @@
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import type { ReactNode } from 'react';
+import { serverSupabase } from '@/lib/supabase/server';
+
+export const dynamic = 'force-dynamic';
+
+// Every console page: signed in, two-step sign-in done, and platform staff (§8.4.1).
+export default async function ConsoleLayout({ children }: { children: ReactNode }) {
+  const supabase = await serverSupabase();
+  if (!supabase) return <main><p>This deployment has no Supabase settings yet.</p></main>;
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/console/login');
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.currentLevel !== 'aal2') redirect('/console/mfa');
+  const { data: me } = await supabase.rpc('platform_whoami');
+  if (!me?.is_staff) {
+    return (
+      <main>
+        <h1>No platform access</h1>
+        <p>This account is not platform staff.</p>
+      </main>
+    );
+  }
+  return (
+    <div className="console">
+      <nav>
+        <Link href="/console">Institutions</Link>
+        <Link href="/console/new">Create institution</Link>
+        <span className="muted">{user.email} · {me.role}</span>
+      </nav>
+      {children}
+    </div>
+  );
+}
