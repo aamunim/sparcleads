@@ -51,7 +51,7 @@ jobs:
       KTLINT_VERSION: 1.7.1
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
