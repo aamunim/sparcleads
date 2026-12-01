@@ -26,6 +26,19 @@ After editing `i18n/*.json`, regenerate the Android strings:
 python3 scripts/i18n/gen_android_strings.py
 ```
 
+## Platform console (`/console`)
+
+Platform staff sign in with email and password, then two-step sign-in with an authenticator app
+(required, §8.4.1). The first staff member is added once, in the Supabase SQL editor of each
+environment, after they have created an account:
+
+```sql
+insert into public.platform_admins (user_id, role, full_name)
+select id, 'owner', 'Your name' from auth.users where email = 'you@example.com';
+```
+
+Roles: `owner` (everything), `billing`, `support`, `engineer`, `read_only` (§8.4.10).
+
 ## Workflows (§0.12)
 
 - `ci.yml`: every pull request and push to `main`; jobs run by path. `ci-ok` is the required check.

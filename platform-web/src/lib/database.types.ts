@@ -187,17 +187,37 @@ isOneToOne: false
                   ]
                 },"platform_admins": {
                   Row: {
-                    "created_at": string,"user_id": string
+                    "created_at": string,"full_name": string | null,"role": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"user_id": string
+                    "created_at"?: string,"full_name"?: string | null,"role"?: string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"user_id"?: string
+                    "created_at"?: string,"full_name"?: string | null,"role"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
+                  ]
+                },"platform_audit": {
+                  Row: {
+                    "action": string,"actor_id": string | null,"after": Json | null,"at": string,"before": Json | null,"id": number,"reason": string | null,"target_institution_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_id"?: string | null,"after"?: Json | null,"at"?: string,"before"?: Json | null,"id"?: never,"reason"?: string | null,"target_institution_id"?: string | null
+                  }
+                  Update: {
+                    "action"?: string,"actor_id"?: string | null,"after"?: Json | null,"at"?: string,"before"?: Json | null,"id"?: never,"reason"?: string | null,"target_institution_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "platform_audit_target_institution_id_fkey"
+      columns: ["target_institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"profiles": {
                   Row: {
@@ -318,6 +338,9 @@ isOneToOne: false
 "has_permission":
 { Args: { "p_perm": string }; Returns: boolean
                            },
+"has_platform_permission":
+{ Args: { "p_perm": string }; Returns: boolean
+                           },
 "institution_readable":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -349,6 +372,23 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "institution_id": string,"is_current": boolean,"name": string,"name_bn": string,"role_key": string,"slug": string,"status": string
             }[]
+                           },
+"platform_create_institution":
+{ Args: { "p_name": string,"p_name_bn"?: string,"p_owner_email": string,"p_owner_name"?: string,"p_slug": string }; Returns: Json
+                           },
+"platform_institution_detail":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"platform_list_institutions":
+{ Args: { "p_search"?: string,"p_status"?: string }; Returns: {
+              "account_owner_email": string,"active_members": number,"created_at": string,"id": string,"name": string,"pending_invites": number,"slug": string,"status": string
+            }[]
+                           },
+"platform_set_suspended":
+{ Args: { "p_id": string,"p_reason": string,"p_suspended": boolean }; Returns: string
+                           },
+"platform_whoami":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "revoke_invitation":
 { Args: { "p_id": string }; Returns: undefined
