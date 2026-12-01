@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>More filters and custom filters</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="4">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: '#28a · Filter sheet (top)', theme: 'sheet', sheetTop: 30, title: 'Filter leads', action: 'Saved ▾', h: 1000, blocks: [
+        { type: 'chips', cap: 'BRANCH', items: [ { t: 'Mirpur', on: true }, 'Uttara' ] },
+        { type: 'chips', cap: 'ADMISSION YEAR', items: [ { t: '2026–27', on: true }, '2027–28' ] },
+        { type: 'chips', cap: 'LOOKED AFTER BY', items: [ 'Me', 'My team', { t: 'Unassigned', on: true }, 'Pick people' ] },
+        { type: 'chips', cap: 'NEXT CALL', items: [ 'Today', 'Overdue', 'None set', 'Date range' ] },
+        { type: 'chips', cap: 'VISIT', items: [ 'Planned', 'Done', 'No-show', 'None' ] },
+        { type: 'chips', cap: 'FEE', items: [ 'Negotiating', 'Concession pending', 'Form fee paid', 'Due' ] },
+        { type: 'chips', cap: 'ADMISSION CHANCE', items: [ '70%+', '40–70%', 'Below 40%' ] }
+      ], secondary: 'Clear', primary: 'Show 214 leads' },
+      { name: '#28b · Filter sheet (more)', theme: 'sheet', sheetTop: 30, title: 'Filter leads', h: 1000, blocks: [
+        { type: 'chips', cap: 'ADDED · FIRST CONTACT · LAST CONTACT', items: [ 'Added: this week', 'First contact: none', 'Last contact: 7+ days' ] },
+        { type: 'chips', cap: 'CAMPAIGN / EVENT', items: [ 'Dhaka Education Fair', 'Nov FB campaign', 'Open day' ] },
+        { type: 'chips', cap: 'TAG · LEAD TYPE', items: [ 'Scholarship', 'VIP', 'Student', 'Guardian', 'Agent' ] },
+        { type: 'chips', cap: 'WHATSAPP', items: [ 'Opened', 'Replied', 'Never' ] },
+        { type: 'chips', cap: 'PAPERS', items: [ 'Missing any', 'All received' ] },
+        { type: 'chips', cap: 'CUSTOM FIELDS', items: [ 'HSC GPA ≥ 4.5', 'Group: Science', 'Shift: Evening' ] },
+        { type: 'chips', cap: 'OTHER', items: [ 'Duplicates only', 'Opted out', 'Do not contact', 'Added by me' ] }
+      ], secondary: 'Save as…', primary: 'Show 214 leads' },
+      { name: '#112a · Custom filters list', title: 'Lead filters', sub: 'Which filters people see, and your own', action: '+ New filter', h: 1000, blocks: [
+        { type: 'card', cap: 'BUILT-IN (DRAG TO REORDER)', rows: [ { t: 'Calls today', rk: 'on' }, { t: 'Overdue', rk: 'on' }, { t: 'Not called', rk: 'on' }, { t: 'Hot', rk: 'on' }, { t: 'Visit this week', rk: 'off' } ] },
+        { type: 'card', cap: 'MADE BY YOUR INSTITUTION', rows: [ { t: 'GPA 5 + Science', s: 'HSC GPA = 5.00 and Group is Science · everyone · chip', r: '38', rk: 'val' }, { t: 'Evening BBA', s: 'Program BBA and Shift Evening · Team Mirpur', r: '64', rk: 'val' }, { t: 'Fair leads not visited', s: 'Source Education fair and Visit none · admins', r: '112', rk: 'val' } ] },
+        { type: 'note', tone: 'gray', h: 'Up to 30', t: 'shared filters. Anyone can also make personal filters from the Filter sheet (Save as…).' }
+      ] },
+      { name: '#112b · New custom filter', title: 'New filter', h: 1000, blocks: [
+        { type: 'fields', items: [ { l: 'Name (English)', v: 'GPA 5 + Science' }, { l: 'Name (বাংলা)', v: 'জিপিএ ৫ + বিজ্ঞান' } ] },
+        { type: 'chips', cap: 'MATCH', items: [ { t: 'All of these', on: true }, 'Any of these' ] },
+        { type: 'card', cap: 'CONDITIONS', rows: [ { t: 'HSC GPA', s: 'is equal to · 5.00', r: '✕', rk: 'btn' }, { t: 'Group', s: 'is one of · Science', r: '✕', rk: 'btn' }, { t: '+ Add condition', s: 'Any lead field or custom field', rk: 'chev' } ] },
+        { type: 'chips', cap: 'SHOW AS', items: [ { t: 'Quick chip', on: true }, { t: 'In the Filter sheet', on: true } ] },
+        { type: 'chips', cap: 'WHO SEES IT', items: [ { t: 'Everyone', on: true }, 'Some roles', 'Only me' ] },
+        { type: 'note', tone: 'info', h: '38 leads match', t: 'right now.' }
+      ], primary: 'Save filter' }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>History, security, export, close</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="5">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2110,"height":878}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'Change history', title: 'Change history', sub: 'Every settings change · roll back any', blocks: [
+        { type: 'card', rows: [ { t: 'Pipeline stages · v5', s: 'Rumana · today 10:42 · 2 changes', r: 'Current', rk: 'ok' }, { t: 'Pipeline stages · v4', s: 'Setup wizard · 18 Nov', r: 'Go back', rk: 'btn' }, { t: 'Admission fees · v2', s: 'Abdul Karim · 20 Nov', r: 'Current', rk: 'ok' }, { t: 'Terminology · v3', s: 'Platform support (allowed) · 22 Nov', r: 'Current', rk: 'ok' } ] },
+        { type: 'note', tone: 'info', h: 'Going back', t: 'only restores settings, never leads or payments. It makes a new version.' }
+      ] },
+      { name: 'Security policy', title: 'Security policy', blocks: [
+        { type: 'card', cap: 'TWO-STEP SIGN-IN', rows: [ { t: 'Required for', r: 'Owner, Admins, Accounts', rk: 'val' }, { t: 'Allowed methods', r: 'App, email', rk: 'val' }, { t: 'Ask again every', r: '30 days', rk: 'val' } ] },
+        { type: 'card', cap: 'APP AND SESSIONS', rows: [ { t: 'App lock required', rk: 'on' }, { t: 'Lock after at most', r: '5 min', rk: 'val' }, { t: 'Sign out after idle', r: '7 days', rk: 'val' } ] },
+        { type: 'card', rows: [ { t: 'Staff security status', s: '2 of 6 have two-step on', r: 'View', rk: 'btn' } ] }
+      ] },
+      { name: 'Export all data', title: 'Export all data', blocks: [
+        { type: 'text', t: 'One ZIP with leads, calls, notes, payments, receipts and settings, as Excel and JSON. Files from Drive stay in Drive.' },
+        { type: 'card', rows: [ { t: 'Last export', s: '1 Nov · by Abdul Karim', r: 'Expired', rk: 'gray' } ] },
+        { type: 'note', tone: 'warn', h: 'Needs your two-step code.', t: 'The link works for 24 hours and only for you.' }
+      ], primary: 'Prepare export' },
+      { name: 'Close institution', title: 'Close institution', sub: 'Owner only', blocks: [
+        { type: 'steps', items: [ { t: 'Export your data', s: 'Recommended first', st: 'now', n: '1' }, { t: 'Read-only for 30 days', s: 'Everyone can still look, nobody can change', n: '2' }, { t: 'Deleted for good', s: 'You get a deletion certificate', n: '3' } ] },
+        { type: 'fields', items: [ { l: 'Type the institution name to confirm', v: 'Greenfield College' } ] }
+      ], primary: 'Close institution', primaryDanger: true },
+      { name: 'Transfer ownership', title: 'Transfer ownership', blocks: [
+        { type: 'text', t: 'The new owner controls billing and can close the institution. You stay as an Admin.' },
+        { type: 'card', cap: 'NEW OWNER (MUST BE AN ADMIN)', rows: [ { av: 'RA', avTone: 'ai', t: 'Rumana Ahmed', s: 'Admin · two-step on', rk: 'on' } ] },
+        { type: 'note', tone: 'warn', h: 'Rumana must accept', t: 'within 7 days. Until then nothing changes.' }
+      ], primary: 'Send the request' }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

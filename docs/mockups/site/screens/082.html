@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>#82 W5 · Admission fees</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2A47B8}a:hover{color:#1E3690}
+.cap{font-size:12px;font-weight:700;letter-spacing:.6px;color:#5B6474}
+.num{height:42px;width:100%;box-sizing:border-box;border:1px solid #C9D0DC;border-radius:10px;padding:0 10px;font:600 14.5px Inter,sans-serif;color:#1B1F2A;text-align:right}
+.tr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.sw{width:44px;height:26px;border-radius:13px;position:relative;flex:none;border:0}
+.knob{position:absolute;top:3px;width:20px;height:20px;border-radius:50%;background:#FFFFFF}
+.pc{height:36px;padding:0 13px;border-radius:999px;border:1px solid #C9D0DC;background:#FFFFFF;font:600 13px Inter,sans-serif;color:#1B1F2A;white-space:nowrap}
+</style><style>html,body{margin:0;background:#FFFFFF}</style><style id="proto">[data-goto]{cursor:pointer}[data-goto]:hover{outline:2px solid rgba(42,71,184,.55);outline-offset:2px}</style></head><body><div style="width: 390px; height: 1040px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, 'Noto Sans Bengali', sans-serif; color: #1B1F2A; position: relative; overflow: hidden">
+  <div style="padding: 10px 16px 14px; border-bottom: 1px solid #EEF1F6">
+    <div style="display: flex; align-items: center; gap: 8px">
+      <a href="#" data-goto="90" aria-label="Back" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-left: -8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+      <span style="font-size: 13px; color: #5B6474; font-weight: 600; flex: 1">Step 5 of 10</span>
+    </div>
+    <div style="height: 4px; background: #EEF1F6; border-radius: 2px; margin-top: 8px"><div style="width: 50%; height: 4px; background: #2A47B8; border-radius: 2px"></div></div>
+    <h1 style="margin: 14px 0 0; font-size: 22px; font-weight: 700">Admission fees</h1>
+    <p style="margin: 4px 0 0; font-size: 14px; color: #5B6474">Only the form fee and the admission fee. Monthly fees are not managed here.</p>
+  </div>
+
+  <div style="padding: 16px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span style="flex: 1; font-size: 14.5px; font-weight: 600">Same fee for every program</span>
+      <button class="sw" role="switch" aria-checked="false" aria-label="Same fee for every program" style="background: #C9D0DC"><span class="knob" style="left: 3px"></span></button>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div class="tr"><span class="cap">PROGRAM</span><span class="cap" style="text-align: right">FORM ৳</span><span class="cap" style="text-align: right">ADMISSION ৳</span></div>
+      <div class="tr"><span style="font-size: 14.5px; font-weight: 600">HSC Science</span><input class="num" aria-label="HSC Science form fee" value="300"><input class="num" aria-label="HSC Science admission fee" value="8,500"></div>
+      <div class="tr"><span style="font-size: 14.5px; font-weight: 600">HSC Business</span><input class="num" aria-label="HSC Business form fee" value="300"><input class="num" aria-label="HSC Business admission fee" value="7,500"></div>
+      <div class="tr"><span style="font-size: 14.5px; font-weight: 600">BBA</span><input class="num" aria-label="BBA form fee" value="500"><input class="num" aria-label="BBA admission fee" value="15,000"></div>
+      <div class="tr"><span style="font-size: 14.5px; font-weight: 600">CSE</span><input class="num" aria-label="CSE form fee" value="500"><input class="num" aria-label="CSE admission fee" value="18,000"></div>
+      <span style="font-size: 12.5px; color: #5B6474">Blank = not charged.</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span class="cap">CONCESSIONS FROM THE PACK</span>
+      <div style="display: flex; align-items: center; gap: 12px"><span style="flex: 1; font-size: 14.5px">Merit (GPA 5.00) · up to 50%</span><button class="sw" role="switch" aria-checked="true" aria-label="Merit concession" style="background: #2A47B8"><span class="knob" style="left: 21px"></span></button></div>
+      <div style="display: flex; align-items: center; gap: 12px"><span style="flex: 1; font-size: 14.5px">Sibling studying here · ৳2,000</span><button class="sw" role="switch" aria-checked="true" aria-label="Sibling concession" style="background: #2A47B8"><span class="knob" style="left: 21px"></span></button></div>
+      <div style="display: flex; align-items: center; gap: 12px"><span style="flex: 1; font-size: 14.5px">Freedom fighter quota · 100%</span><button class="sw" role="switch" aria-checked="false" aria-label="Freedom fighter quota" style="background: #C9D0DC"><span class="knob" style="left: 3px"></span></button></div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span class="cap">REFUND RULE</span>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button class="pc">None</button>
+        <button class="pc" style="background: #2A47B8; border-color: #2A47B8; color: #FFFFFF">Full before confirmation</button>
+        <button class="pc">Custom later</button>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span class="cap">PAYMENT METHODS</span>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button class="pc" style="background: #EAF0FF; border-color: #2A47B8; color: #2A47B8">✓ Cash</button>
+        <button class="pc" style="background: #EAF0FF; border-color: #2A47B8; color: #2A47B8">✓ bKash</button>
+        <button class="pc">Nagad</button>
+        <button class="pc" style="background: #EAF0FF; border-color: #2A47B8; color: #2A47B8">✓ Bank</button>
+        <button class="pc">Card</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 18px; border-top: 1px solid #EEF1F6; background: #FFFFFF; display: flex; gap: 10px; align-items: center">
+    <button style="height: 50px; padding: 0 16px; border: 0; background: transparent; font: 600 15px Inter, sans-serif; color: #5B6474" data-goto="91">Skip</button>
+    <span style="flex: 1"></span>
+    <a href="#" data-goto="91" style="height: 50px; padding: 0 32px; border-radius: 14px; background: #2A47B8; color: #FFFFFF; font: 600 16px Inter, sans-serif; display: flex; align-items: center; text-decoration: none">Next</a>
+  </div>
+</div><script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('[data-goto]');
+  if (a) { e.preventDefault(); parent.postMessage({ type: 'goto', n: Number(a.getAttribute('data-goto')) }, '*'); return; }
+  var b = e.target.closest && e.target.closest('a,button');
+  if (b) e.preventDefault();
+});
+</script></body></html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pipeline board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2A47B8}a:hover{color:#1E3690}
+.col{width:260px;flex:none;background:#E9EDF4;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
+.bc{background:#FFFFFF;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;text-decoration:none;color:#1B1F2A;border:1px solid #E3E7EF}
+.chip{font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.fchip{font-size:13px;font-weight:600;padding:0 12px;height:34px;border-radius:999px;border:1px solid #C9D0DC;background:#FFFFFF;color:#1B1F2A;white-space:nowrap;font-family:Inter,sans-serif}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F6FA; font-family: Inter, 'Noto Sans Bengali', sans-serif; color: #1B1F2A; overflow: hidden">
+  <div style="background: #FFFFFF; padding: 8px 8px 12px; border-bottom: 1px solid #E3E7EF; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; gap: 4px">
+      <a href="Leads.dc.html" aria-label="Back to list" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+      <h1 style="margin: 0; font-size: 20px; font-weight: 700; flex: 1">Board</h1>
+      <span style="font-size: 13px; color: #5B6474; margin-right: 8px">Hold a card to move it</span>
+    </div>
+    <div style="display: flex; gap: 8px; padding: 0 8px; overflow: hidden"><button class="fchip" style="background: #2A47B8; border-color: #2A47B8; color: #FFFFFF">BBA</button><button class="fchip">CSE</button><button class="fchip">My leads</button><button class="fchip">This month</button></div>
+  </div>
+  <div style="display: flex; gap: 10px; padding: 12px 0 12px 16px; overflow: hidden">
+    <sc-for list="{{cols}}" as="c" hint-placeholder-count="2">
+      <div class="col">
+        <div style="display: flex; align-items: center; gap: 8px; padding: 2px 4px"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{c.color}}"></span><b style="font-size: 14.5px; flex: 1">{{c.name}}</b><span style="font-size: 13px; color: #3A4252; font-weight: 600">{{c.count}}</span></div>
+        <sc-for list="{{c.cards}}" as="k" hint-placeholder-count="4">
+          <a href="Lead.dc.html" class="bc">
+            <div style="display: flex; align-items: center; gap: 6px"><b style="font-size: 14.5px; flex: 1">{{k.name}}</b><span class="chip" style="background: {{k.tbg}}; color: {{k.tfg}}">{{k.time}}</span></div>
+            <span style="font-size: 12.5px; color: #5B6474">{{k.line}}</span>
+          </a>
+        </sc-for>
+        <span style="font-size: 13px; color: #3A4252; text-align: center; padding: 4px; font-weight: 600">+ {{c.more}} more</span>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const t = (time, late) => ({ time, tbg: late ? '#FDE2E2' : '#F4F6FA', tfg: late ? '#B91C1C' : '#1B1F2A' });
+    return { cols: [
+      { name: 'Counselling', color: '#14B8A6', count: 48, more: 42, cards: [
+        { name: 'Tanvir Hasan', line: 'Hot · Nadia · scholarship', ...t('Overdue', true) },
+        { name: 'Sumaiya Akter', line: 'Warm · Nadia', ...t('11:30 AM') },
+        { name: 'Imran Hossain', line: 'Warm · Rahim', ...t('Tomorrow') },
+        { name: 'Lamia Rahman', line: 'Cold · Rahim', ...t('Thu') },
+        { name: 'Sajid Ahmed', line: 'Hot · Nadia · visit asked', ...t('2:00 PM') },
+        { name: 'Tasnim Ara', line: 'Warm · Mizan', ...t('Sat') }
+      ] },
+      { name: 'Campus visit', color: '#84CC16', count: 21, more: 17, cards: [
+        { name: 'Mehedi Rahman', line: 'Visit today 11:00 AM', ...t('Today') },
+        { name: 'Nusrat Jahan', line: 'Visited · fee asked', ...t('Tomorrow') },
+        { name: 'Rakib Hasan', line: 'Visit missed', ...t('2 days', true) },
+        { name: 'Afsana Mim', line: 'Visit Sat 10:00 AM', ...t('Sat') }
+      ] }
+    ] };
+  }
+}
+</script>
+</body>
+</html>

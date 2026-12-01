@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Team settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="6">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2540,"height":878}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'Teams and branches', title: 'Teams and branches', action: '+ Team', blocks: [
+        { type: 'card', cap: 'TEAMS', rows: [ { t: 'Team Mirpur', s: 'Leader Mizanur · Nadia, Rahim, Shuvo', rk: 'chev' }, { t: 'Team Uttara', s: 'Leader Rumana · 2 members', rk: 'chev' } ] },
+        { type: 'card', cap: 'BRANCHES', rows: [ { t: 'Main campus, Mirpur', s: 'Code MIR', rk: 'chev' }, { t: 'Add a branch', s: 'Needs the Growth plan or higher', sc: '#9A4B00', rk: 'chev' } ] }
+      ] },
+      { name: 'Calls', title: 'Calls', blocks: [
+        { type: 'card', cap: 'DOUBLE-CALL WARNING', rows: [ { t: 'Warn if someone called within', r: '30 min', rk: 'val' }, { t: 'On', rk: 'on' } ] },
+        { type: 'card', cap: 'CALL LOCK', rows: [ { t: 'One person at a time per lead', rk: 'on' }, { t: 'Lock ends after', r: '10 min', rk: 'val' } ] },
+        { type: 'card', cap: 'HELD CALLS', rows: [ { t: 'Keep unmatched calls for', r: '15 days', rk: 'val' } ] }
+      ] },
+      { name: 'Team activity settings', title: 'Team activity', blocks: [
+        { type: 'card', rows: [ { t: 'Count app time', rk: 'on' }, { t: 'Idle after', r: '10 min', rk: 'val' }, { t: 'Who sees activity', r: 'Admins, Team Leaders', rk: 'val' }, { t: 'Who sees the change log', r: 'Admins', rk: 'val' }, { t: 'Keep sessions for', r: '90 days', rk: 'val' } ] },
+        { type: 'note', tone: 'gray', h: 'New members are told', t: 'that their app time is counted.' }
+      ] },
+      { name: 'Credits and leaderboard', title: 'Credits', blocks: [
+        { type: 'card', rows: [ { t: 'Connected call', r: '+2', rk: 'val' }, { t: 'Campus visit', r: '+10', rk: 'val' }, { t: 'Form sold', r: '+15', rk: 'val' }, { t: 'Admission confirmed', r: '+50', rk: 'val' }, { t: 'Most credits a day', r: '120', rk: 'val' } ] },
+        { type: 'card', rows: [ { t: 'Show the leaderboard to everyone', rk: 'on' } ] }
+      ] },
+      { name: 'Pipeline board settings', title: 'Pipeline board', blocks: [
+        { type: 'card', rows: [ { t: 'Board view', rk: 'on' }, { t: 'Show the Admitted column', rk: 'on' }, { t: 'Show the Not Now column', rk: 'off' }, { t: 'Who can use it', r: 'Everyone', rk: 'val' }, { t: 'Move by dragging', rk: 'on' } ] }
+      ] },
+      { name: 'Campus visit settings', title: 'Campus visits', blocks: [
+        { type: 'card', rows: [ { t: 'Campus visits', rk: 'on' }, { t: 'After “Visited”', r: 'Move to Campus visit stage', rk: 'val' }, { t: 'After a no-show', r: 'Call next day', rk: 'val' }, { t: 'Remind the applicant', s: 'SMS the evening before', rk: 'on' } ] }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mark admitted by institution type</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="5">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2110,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const two = { type: 'note', tone: 'info', h: 'Two steps.', t: 'Admitted now; confirmed when every confirmation step is done.' };
+    const S = [
+      { name: '#20-K · Kindergarten', theme: 'sheet', sheetTop: 40, title: 'Mark admitted', sub: 'Arisha Rahman · Nursery', h: 1000, blocks: [
+        { type: 'card', rows: [ { t: 'Lottery result', s: 'Draw of 20 Nov · 40 seats, 112 applied', r: 'Selected', rk: 'ok' }, { t: 'Age check', s: '4 y 9 m on 1 Jan 2027 · Nursery needs 4–5 y', r: 'OK', rk: 'ok' } ] },
+        { type: 'chips', cap: 'SHIFT', items: [ { t: 'Morning', on: true }, 'Day' ] },
+        { type: 'card', rows: [ { t: 'Seats', s: 'Nursery morning · 36 of 40 taken', r: '4 left', rk: 'warn' }, { t: 'Admission fee', s: '৳12,000 − sibling ৳2,000', r: '৳10,000', rk: 'val' }, { t: 'ID reserved', r: 'LS-27-N-037', rk: 'val' } ] },
+        two
+      ], primary: 'Mark admitted' },
+      { name: '#20-S · School', theme: 'sheet', sheetTop: 40, title: 'Mark admitted', sub: 'Rifat Hossain · Class 6', h: 1000, blocks: [
+        { type: 'card', rows: [ { t: 'Admission test', s: '22 Nov · 78 / 100 · merit 14', r: 'Passed', rk: 'ok' } ] },
+        { type: 'chips', cap: 'SHIFT · VERSION · SECTION', items: [ { t: 'Morning', on: true }, { t: 'Bangla', on: true }, { t: 'Section B', on: true }, 'Section C' ] },
+        { type: 'card', rows: [ { t: 'Roll number', s: 'Given at admission, by merit', r: '14', rk: 'val' }, { t: 'Seats', s: 'Class 6 morning Bangla · 58 of 60', r: '2 left', rk: 'warn' }, { t: 'Admission fee', r: '৳6,500', rk: 'val' }, { t: 'ID reserved', r: '202706B014', rk: 'val' } ] },
+        two
+      ], primary: 'Mark admitted' },
+      { name: '#20-C · College (HSC)', theme: 'sheet', sheetTop: 40, title: 'Mark admitted', sub: 'Sadman Sakib · HSC Science', h: 1000, blocks: [
+        { type: 'card', rows: [ { t: 'SSC GPA check', s: '4.94 · Science needs 4.00+', r: 'OK', rk: 'ok' } ] },
+        { type: 'chips', cap: 'SECTION', items: [ { t: 'Section A', on: true }, 'Section B' ] },
+        { type: 'steps', cap: 'BOARD PORTAL STEPS (CONFIRMATION)', items: [ { t: 'Applied on the board portal', s: 'Done 10 Nov', st: 'done' }, { t: 'Nominated (merit list)', s: 'Done 18 Nov', st: 'done' }, { t: 'Admission confirmed on portal', s: 'After the fee is paid', st: 'now', n: '3' }, { t: 'Migration window', s: 'Opens 5 Dec', n: '4' } ] },
+        { type: 'card', rows: [ { t: 'Admission fee', r: '৳8,500', rk: 'val' }, { t: 'ID reserved', r: 'C27S041', rk: 'val' } ] }
+      ], primary: 'Mark admitted' },
+      { name: '#20-U · University', theme: 'sheet', sheetTop: 40, title: 'Mark admitted', sub: 'Tanvir Hasan · BBA', h: 1000, blocks: [
+        { type: 'chips', cap: 'INTAKE · SECTION', items: [ { t: 'Fall 2026', on: true }, { t: 'Section A', on: true }, 'Section B', 'Evening' ] },
+        { type: 'card', rows: [ { t: 'Viva', s: '24 Nov · Dr. Kamal', r: 'Passed', rk: 'ok' }, { t: 'Waiver', s: 'Merit (HSC 4.83 + SSC 5.00)', r: '25%', rk: 'info' }, { t: 'Credit transfer', s: 'None', rk: 'off' } ] },
+        { type: 'card', rows: [ { t: 'Admission fee', s: '৳15,000 − waiver ৳3,750', r: '৳11,250', rk: 'val' }, { t: 'Seats', s: 'BBA Fall · 112 of 150', r: '38 left', rk: 'ok' }, { t: 'ID reserved', r: '26FA-BBA-0142', rk: 'val' } ] },
+        two
+      ], primary: 'Mark admitted' },
+      { name: '#20-T · Coaching / training', theme: 'sheet', sheetTop: 40, title: 'Mark admitted', sub: 'Nabila Islam · IELTS', h: 1000, blocks: [
+        { type: 'card', cap: 'BATCH', rows: [ { t: 'Batch 12 · Evening', s: 'Starts 7 Dec · Sat, Mon, Wed 7–9 PM', r: '6 left', rk: 'warn' }, { t: 'Batch 13 · Friday', s: 'Starts 13 Dec · Fri 10 AM–1 PM', r: '14 left', rk: 'ok' } ] },
+        { type: 'card', rows: [ { t: 'Course fee taken now', s: 'Admission fee only (monthly fees are outside the app)', r: '৳5,000', rk: 'val' }, { t: 'ID reserved', r: 'B12-034', rk: 'val' } ] },
+        { type: 'note', tone: 'gray', h: 'Coaching', t: 'usually needs only payment and batch, so confirmation can be instant when the fee is paid.' }
+      ], primary: 'Mark admitted' }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

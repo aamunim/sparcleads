@@ -1,0 +1,223 @@
+# Every pull request and every push to main (§0.12.2). Path filters decide which jobs run;
+# the final "ci-ok" job is the one required check for branch protection.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      android: ${{ steps.f.outputs.android }}
+      db: ${{ steps.f.outputs.db }}
+      functions: ${{ steps.f.outputs.functions }}
+      web: ${{ steps.f.outputs.web }}
+      packs: ${{ steps.f.outputs.packs }}
+      i18n: ${{ steps.f.outputs.i18n }}
+      scripts: ${{ steps.f.outputs.scripts }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: f
+        with:
+          filters: |
+            android: ['android/**', 'shared/**', 'i18n/**', '.github/workflows/ci.yml']
+            db: ['supabase/migrations/**', 'supabase/rollback/**', 'supabase/tests/**', 'supabase/seed/**', 'supabase/config.toml', 'scripts/ci/**', '.github/workflows/ci.yml']
+            functions: ['supabase/functions/**', '.github/workflows/ci.yml']
+            web: ['platform-web/**', '.github/workflows/ci.yml']
+            packs: ['config-packs/**', 'scripts/ci/**', '.github/workflows/ci.yml']
+            i18n: ['android/**', 'platform-web/**', 'i18n/**', 'scripts/i18n/**', '.github/workflows/ci.yml']
+            scripts: ['scripts/**', '.github/workflows/ci.yml']
+
+  android-check:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      KTLINT_VERSION: 1.7.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: ktlint
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/ktlint.jar" \
+            "https://repo1.maven.org/maven2/com/pinterest/ktlint/ktlint-cli/${KTLINT_VERSION}/ktlint-cli-${KTLINT_VERSION}-all.jar"
+          java -jar "$RUNNER_TEMP/ktlint.jar" --relative "android/**/*.kt" "android/**/*.kts" "shared/**/*.kt" "shared/**/*.kts" "!**/build/**"
+      - name: Shared rules tests (JVM)
+        working-directory: shared
+        run: ./gradlew --no-daemon jvmTest
+      - name: Lint, unit tests, debug APK
+        working-directory: android
+        run: ./gradlew --no-daemon lintDebug testDebugUnitTest assembleDebug
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-${{ github.sha }}
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-reports-${{ github.sha }}
+          path: |
+            android/**/build/reports/**
+            shared/build/reports/**
+          retention-days: 7
+
+  db-check:
+    needs: changes
+    if: needs.changes.outputs.db == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Migrations already on main are never edited or deleted
+        if: github.event_name == 'pull_request'
+        run: |
+          changed=$(git diff --name-status "origin/${{ github.base_ref }}...HEAD" -- supabase/migrations | grep -E '^(M|D|R)' || true)
+          if [ -n "$changed" ]; then
+            echo "::error::A migration that is already on ${{ github.base_ref }} was changed. Put the change in a new migration."
+            echo "$changed"
+            exit 1
+          fi
+      - name: Migration names, rollback files, applied checksums
+        run: python3 scripts/ci/migrations_check.py
+      - name: SQL lint
+        run: python3 scripts/ci/sql_lint.py
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start Postgres, apply all migrations from zero and the seed
+        run: supabase db start
+      - name: pgTAP tests
+        run: supabase test db
+      - name: Supabase lint
+        run: supabase db lint --level error
+
+  functions-check:
+    needs: changes
+    if: needs.changes.outputs.functions == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: supabase/functions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno fmt --check
+      - run: deno lint
+      - run: deno check */index.ts
+      - name: Tests (no network)
+        run: deno test --deny-net
+
+  web-check:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: platform-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: platform-web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  config-packs-check:
+    needs: changes
+    if: needs.changes.outputs.packs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install jsonschema==4.26.0
+      - run: python scripts/ci/config_packs_check.py
+      # Dry-run apply on the test database arrives with apply_pack (onboarding).
+
+  i18n-check:
+    needs: changes
+    if: needs.changes.outputs.i18n == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bangla for every key, same placeholders
+        run: python3 scripts/ci/i18n_check.py
+      - name: Generated Android strings are up to date
+        run: python3 scripts/i18n/gen_android_strings.py --check
+
+  scripts-check:
+    needs: changes
+    if: needs.changes.outputs.scripts == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install jsonschema==4.26.0
+      - run: python -m unittest discover scripts/ci/tests -v
+
+  secrets-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: No keystores, .env files or google-services.json in the tree
+        run: |
+          bad=$(git ls-files | grep -E '\.(jks|keystore|p12|pem)$|(^|/)\.env(\..+)?$|google-services\.json$' | grep -v '\.env\.example$' || true)
+          if [ -n "$bad" ]; then echo "::error::Files that must not be committed:"; echo "$bad"; exit 1; fi
+
+  # types-sync (§0.12.2 job 5) is added with the first RPCs in step 1-B.
+
+  ci-ok:
+    if: always()
+    needs: [android-check, db-check, functions-check, web-check, config-packs-check, i18n-check, scripts-check, secrets-scan]
+    runs-on: ubuntu-latest
+    steps:
+      - name: All jobs that ran passed
+        run: |
+          if echo '${{ toJSON(needs.*.result) }}' | grep -qE '"(failure|cancelled)"'; then
+            echo "::error::At least one required job failed."; exit 1
+          fi

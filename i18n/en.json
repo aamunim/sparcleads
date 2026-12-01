@@ -1,0 +1,9 @@
+{
+  "app_name": "Admission Tracker",
+  "placeholder_coming_soon": "Sign-in and your institution's leads arrive in the next steps.",
+  "common_retry": "Try again",
+  "common_cancel": "Cancel",
+  "common_save": "Save",
+  "error_offline": "You're offline. Changes are saved on this phone and sent when you're back online.",
+  "leads_count": "%1$d leads"
+}

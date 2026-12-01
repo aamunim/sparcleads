@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Screen template</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.k-cap{font-size:12px;font-weight:700;letter-spacing:.6px;color:#5B6474;padding:0 2px 6px}
+.k-card{background:#FFFFFF;border:1px solid #E3E7EF;border-radius:18px;overflow:hidden}
+.k-row{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid #EEF1F6;min-height:44px;box-sizing:border-box}
+.k-row:first-child{border-top:0}
+.k-t{font-size:14.5px;font-weight:600;display:block}
+.k-s{font-size:12.5px;color:#5B6474;display:block;line-height:1.4}
+.k-pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.k-sw{width:44px;height:26px;border-radius:13px;position:relative;flex:none;border:0}
+.k-knob{position:absolute;top:3px;width:20px;height:20px;border-radius:50%;background:#FFFFFF}
+.k-btn{height:34px;padding:0 12px;border-radius:999px;border:1px solid #C9D0DC;background:#FFFFFF;font:600 13px Inter,'Noto Sans Bengali',sans-serif;color:#1B1F2A;white-space:nowrap}
+.k-chip{height:36px;padding:0 13px;border-radius:999px;border:1px solid #C9D0DC;background:#FFFFFF;font:600 13px Inter,'Noto Sans Bengali',sans-serif;color:#1B1F2A;white-space:nowrap}
+.k-f{display:flex;flex-direction:column;gap:6px}
+.k-l{font-size:13.5px;font-weight:600}
+.k-i{min-height:46px;border:1px solid #C9D0DC;border-radius:12px;padding:12px 14px;font:15px Inter,'Noto Sans Bengali',sans-serif;color:#1B1F2A;background:#FFFFFF;box-sizing:border-box;width:100%;line-height:1.4}
+.k-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.k-stat{background:#FFFFFF;border:1px solid #E3E7EF;border-radius:14px;padding:10px 12px}
+.k-dot{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;box-sizing:border-box}
+</style>
+</helmet>
+<div style="width: 390px; height: {{h}}; box-sizing: border-box; background: {{bg}}; font-family: Inter, 'Noto Sans Bengali', sans-serif; color: #1B1F2A; position: relative; overflow: hidden">
+  <sc-if value="{{isPublic}}" hint-placeholder-val="{{ false }}">
+    <div style="background: #0F766E; color: #FFFFFF; padding: 14px 16px; display: flex; align-items: center; gap: 10px">
+      <span style="width: 38px; height: 38px; border-radius: 10px; background: #FFFFFF; color: #0F766E; display: flex; align-items: center; justify-content: center; font: 700 14px Inter, sans-serif">GC</span>
+      <span style="flex: 1; font-size: 16px; font-weight: 700">গ্রিনফিল্ড কলেজ</span>
+      <span style="height: 30px; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; padding: 0 12px; font: 600 13px Inter, sans-serif; display: flex; align-items: center">EN</span>
+    </div>
+  </sc-if>
+  <sc-if value="{{isSheet}}" hint-placeholder-val="{{ false }}">
+    <div style="height: {{sheetTop}}"></div>
+  </sc-if>
+  <div style="background: {{panelBg}}; border-radius: {{panelRadius}}; min-height: 100%; box-sizing: border-box">
+    <sc-if value="{{isSheet}}" hint-placeholder-val="{{ false }}">
+      <div style="width: 40px; height: 5px; border-radius: 3px; background: #C9D0DC; margin: 10px auto 0"></div>
+    </sc-if>
+    <sc-if value="{{hasTop}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; align-items: center; gap: 4px; padding: 8px 8px 4px">
+        <sc-if value="{{hasBack}}" hint-placeholder-val="{{ true }}">
+          <span aria-hidden="true" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></span>
+        </sc-if>
+        <div style="flex: 1; min-width: 0; padding-left: {{titlePad}}"><h1 style="margin: 0; font-size: 20px; font-weight: 700">{{title}}</h1><sc-if value="{{hasSub}}" hint-placeholder-val="{{ false }}"><div style="font-size: 12.5px; color: #5B6474">{{sub}}</div></sc-if></div>
+        <sc-if value="{{hasAction}}" hint-placeholder-val="{{ false }}"><span style="height: 36px; border-radius: 999px; padding: 0 14px; background: #2A47B8; color: #FFFFFF; font: 600 13.5px Inter, 'Noto Sans Bengali', sans-serif; margin-right: 8px; display: flex; align-items: center">{{action}}</span></sc-if>
+      </div>
+    </sc-if>
+    <div style="display: flex; flex-direction: column; gap: 14px; padding: 8px 16px 110px">
+      <sc-for list="{{blocks}}" as="b" hint-placeholder-count="3">
+        <div>
+          <sc-if value="{{b.hasCap}}" hint-placeholder-val="{{ false }}"><div class="k-cap">{{b.cap}}</div></sc-if>
+
+          <sc-if value="{{b.isNote}}" hint-placeholder-val="{{ false }}">
+            <div style="background: {{b.tbg}}; color: #1B1F2A; border-radius: 14px; padding: 12px 14px; font-size: 13.5px; line-height: 1.5"><b style="color: {{b.tfg}}">{{b.h}}</b> {{b.t}}</div>
+          </sc-if>
+
+          <sc-if value="{{b.isText}}" hint-placeholder-val="{{ false }}">
+            <p style="margin: 0; font-size: 14.5px; line-height: 1.6; color: #3A4252; white-space: pre-line">{{b.t}}</p>
+          </sc-if>
+
+          <sc-if value="{{b.isHero}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 28px 8px 8px">
+              <div style="width: 72px; height: 72px; border-radius: 50%; background: {{b.tbg}}; color: {{b.tfg}}; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 700">{{b.icon}}</div>
+              <h2 style="margin: 6px 0 0; font-size: 22px; font-weight: 700">{{b.h}}</h2>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: #3A4252; white-space: pre-line">{{b.t}}</p>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{b.isCard}}" hint-placeholder-val="{{ true }}">
+            <div class="k-card">
+              <sc-for list="{{b.rows}}" as="r" hint-placeholder-count="3">
+                <div class="k-row">
+                  <sc-if value="{{r.isAv}}" hint-placeholder-val="{{ false }}"><span class="k-av" style="background: {{r.avBg}}; color: {{r.avFg}}">{{r.av}}</span></sc-if>
+                  <span style="flex: 1; min-width: 0"><span class="k-t">{{r.t}}</span><sc-if value="{{r.hasS}}" hint-placeholder-val="{{ true }}"><span class="k-s" style="color: {{r.sc}}">{{r.s}}</span></sc-if></span>
+                  <sc-if value="{{r.isPill}}" hint-placeholder-val="{{ false }}"><span class="k-pill" style="background: {{r.pbg}}; color: {{r.pfg}}">{{r.r}}</span></sc-if>
+                  <sc-if value="{{r.isVal}}" hint-placeholder-val="{{ false }}"><b style="font-size: 14px; white-space: nowrap">{{r.r}}</b></sc-if>
+                  <sc-if value="{{r.isBtn}}" hint-placeholder-val="{{ false }}"><span class="k-btn" style="display: flex; align-items: center; background: {{r.bbg}}; color: {{r.bfg}}; border-color: {{r.bbd}}">{{r.r}}</span></sc-if>
+                  <sc-if value="{{r.isSw}}" hint-placeholder-val="{{ false }}"><span class="k-sw" role="switch" aria-checked="{{r.swOn}}" style="background: {{r.swBg}}"><span class="k-knob" style="left: {{r.knob}}"></span></span></sc-if>
+                  <sc-if value="{{r.isChev}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{b.isChips}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              <sc-for list="{{b.items}}" as="c" hint-placeholder-count="3"><span class="k-chip" style="display: flex; align-items: center; background: {{c.bg}}; color: {{c.fg}}; border-color: {{c.bd}}">{{c.t}}</span></sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{b.isFields}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 14px">
+              <sc-for list="{{b.items}}" as="f" hint-placeholder-count="3">
+                <div class="k-f"><span class="k-l">{{f.l}}</span><div class="k-i" style="color: {{f.vc}}; min-height: {{f.mh}}">{{f.v}}</div><sc-if value="{{f.hasH}}" hint-placeholder-val="{{ false }}"><span class="k-s" style="color: {{f.hc}}">{{f.h}}</span></sc-if></div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{b.isStats}}" hint-placeholder-val="{{ false }}">
+            <div style="display: grid; grid-template-columns: {{b.cols}}; gap: 8px">
+              <sc-for list="{{b.items}}" as="s" hint-placeholder-count="3"><div class="k-stat"><div style="font-size: 12px; color: #5B6474; font-weight: 600">{{s.l}}</div><div style="font-size: 19px; font-weight: 700">{{s.n}}</div><sc-if value="{{s.hasD}}" hint-placeholder-val="{{ false }}"><div style="font-size: 12px; font-weight: 700; color: {{s.dc}}">{{s.d}}</div></sc-if></div></sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{b.isBars}}" hint-placeholder-val="{{ false }}">
+            <div class="k-card" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+              <sc-for list="{{b.items}}" as="x" hint-placeholder-count="3">
+                <div style="font-size: 13.5px"><div style="display: flex; justify-content: space-between"><span>{{x.l}}</span><b>{{x.v}}</b></div><div style="height: 8px; background: #EEF1F6; border-radius: 4px; margin-top: 5px"><div style="height: 8px; border-radius: 4px; width: {{x.pct}}; background: {{x.c}}"></div></div></div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{b.isSteps}}" hint-placeholder-val="{{ false }}">
+            <div class="k-card" style="padding: 14px; display: flex; flex-direction: column; gap: 12px">
+              <sc-for list="{{b.items}}" as="p" hint-placeholder-count="3">
+                <div style="display: flex; gap: 12px; align-items: flex-start"><span class="k-dot" style="background: {{p.dbg}}; color: {{p.dfg}}; border: {{p.dbd}}">{{p.mark}}</span><span style="flex: 1"><span class="k-t">{{p.t}}</span><span class="k-s" style="color: {{p.sc}}">{{p.s}}</span></span></div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{b.isButtons}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <sc-for list="{{b.items}}" as="u" hint-placeholder-count="2"><span style="height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, 'Noto Sans Bengali', sans-serif; background: {{u.bg}}; color: {{u.fg}}; border: {{u.bd}}">{{u.t}}</span></sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{b.isPin}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 18px; padding-top: 8px">
+              <div style="display: flex; gap: 14px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #2A47B8"></span><span style="width: 14px; height: 14px; border-radius: 50%; background: #2A47B8"></span><span style="width: 14px; height: 14px; border-radius: 50%; border: 2px solid #94A3B8; box-sizing: border-box"></span><span style="width: 14px; height: 14px; border-radius: 50%; border: 2px solid #94A3B8; box-sizing: border-box"></span></div>
+              <div style="display: grid; grid-template-columns: repeat(3, 72px); gap: 14px">
+                <sc-for list="{{b.keys}}" as="kk" hint-placeholder-count="12"><span style="height: 72px; border-radius: 50%; background: {{kk.bg}}; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 600">{{kk.t}}</span></sc-for>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  <sc-if value="{{hasBottom}}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 18px; border-top: 1px solid #E3E7EF; background: #FFFFFF; display: flex; gap: 10px; align-items: center">
+      <sc-if value="{{hasNote}}" hint-placeholder-val="{{ false }}"><span style="flex: 1; font-size: 12.5px; color: #3A4252; line-height: 1.4">{{bottomNote}}</span></sc-if>
+      <sc-if value="{{hasSecondary}}" hint-placeholder-val="{{ false }}"><span style="height: 50px; padding: 0 16px; border: 1px solid #C9D0DC; border-radius: 14px; background: #FFFFFF; font: 600 15px Inter, 'Noto Sans Bengali', sans-serif; display: flex; align-items: center">{{secondary}}</span></sc-if>
+      <span style="flex: {{primaryFlex}}; height: 50px; padding: 0 20px; border-radius: 14px; background: {{primaryBg}}; color: #FFFFFF; font: 600 15.5px Inter, 'Noto Sans Bengali', sans-serif; display: flex; align-items: center; justify-content: center">{{primary}}</span>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"spec":{"editor":null},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const T = { info: ['#EAF0FF', '#2A47B8'], warn: ['#FFF4E5', '#9A4B00'], ok: ['#E7F6EC', '#15803D'], bad: ['#FDE2E2', '#B91C1C'], gray: ['#F4F6FA', '#3A4252'], teal: ['#E6F4F1', '#0F766E'], ai: ['#F1EAFE', '#5B21B6'] };
+    const tone = (k) => T[k] || T.gray;
+    const s = this.props.spec || { title: 'Screen template', sub: 'Each remaining screen is drawn from a short description', blocks: [{ type: 'note', tone: 'info', h: 'Template.', t: 'Used by the grouped artboards.' }, { type: 'card', rows: [{ t: 'A row', s: 'With a subtitle', r: 'Pill', rk: 'ok' }, { t: 'A switch', rk: 'on' }] }], primary: 'Save' };
+    const accent = s.theme === 'public' ? '#0F766E' : '#2A47B8';
+    const blocks = (s.blocks || []).map((b) => {
+      const [tbg, tfg] = tone(b.tone);
+      const out = { ...b, tbg, tfg, hasCap: !!b.cap, isNote: b.type === 'note', isText: b.type === 'text', isHero: b.type === 'hero', isCard: b.type === 'card', isChips: b.type === 'chips', isFields: b.type === 'fields', isStats: b.type === 'stats', isBars: b.type === 'bars', isSteps: b.type === 'steps', isButtons: b.type === 'buttons', isPin: b.type === 'pin', h: b.h || '', t: b.t || '' };
+      if (b.type === 'card') out.rows = b.rows.map((r) => {
+        const pill = ['ok', 'warn', 'bad', 'info', 'gray', 'teal', 'ai'].includes(r.rk);
+        const [pbg, pfg] = tone(r.rk);
+        const [abg, afg] = tone(r.avTone || 'info');
+        const primaryBtn = r.rk === 'btnp';
+        return { ...r, hasS: !!r.s, sc: r.sc || '#5B6474', isAv: !!r.av, avBg: abg, avFg: afg, isPill: pill, pbg, pfg, isVal: r.rk === 'val', isBtn: r.rk === 'btn' || primaryBtn, bbg: primaryBtn ? accent : '#FFFFFF', bfg: primaryBtn ? '#FFFFFF' : (r.danger ? '#B91C1C' : '#1B1F2A'), bbd: primaryBtn ? accent : '#C9D0DC', isSw: r.rk === 'on' || r.rk === 'off', swOn: r.rk === 'on' ? 'true' : 'false', swBg: r.rk === 'on' ? accent : '#C9D0DC', knob: r.rk === 'on' ? '21px' : '3px', isChev: r.rk === 'chev' };
+      });
+      if (b.type === 'chips') out.items = b.items.map((c) => { const it = typeof c === 'string' ? { t: c } : c; return { t: it.t, bg: it.on ? accent : '#FFFFFF', fg: it.on ? '#FFFFFF' : '#1B1F2A', bd: it.on ? accent : '#C9D0DC' }; });
+      if (b.type === 'fields') out.items = b.items.map((f) => ({ ...f, hasH: !!f.h, hc: f.err ? '#B91C1C' : '#5B6474', vc: f.ph ? '#5B6474' : '#1B1F2A', mh: f.tall ? '92px' : '46px' }));
+      if (b.type === 'stats') { out.items = b.items.map((x) => ({ ...x, hasD: !!x.d, dc: x.dc || '#15803D' })); out.cols = 'repeat(' + (b.n || b.items.length) + ', minmax(0, 1fr))'; }
+      if (b.type === 'bars') out.items = b.items.map((x) => ({ ...x, c: x.c || accent }));
+      if (b.type === 'steps') out.items = b.items.map((p) => {
+        const st = p.st || 'todo';
+        return { ...p, s: p.s || '', mark: st === 'done' ? '✓' : (p.n || ''), dbg: st === 'done' ? (s.theme === 'public' ? '#0F766E' : '#15803D') : '#FFFFFF', dfg: st === 'done' ? '#FFFFFF' : (st === 'now' ? '#9A4B00' : '#5B6474'), dbd: st === 'done' ? '0' : (st === 'now' ? '3px solid #D97706' : '2px solid #C9D0DC'), sc: st === 'now' ? '#9A4B00' : '#5B6474' };
+      });
+      if (b.type === 'buttons') out.items = b.items.map((u) => { const it = typeof u === 'string' ? { t: u } : u; const k = it.k || 'primary'; return { t: it.t, bg: k === 'primary' ? accent : (k === 'danger' ? '#B91C1C' : '#FFFFFF'), fg: k === 'primary' || k === 'danger' ? '#FFFFFF' : (k === 'ghostDanger' ? '#B91C1C' : '#1B1F2A'), bd: k === 'primary' || k === 'danger' ? '0' : '1px solid #C9D0DC' }; });
+      if (b.type === 'pin') out.keys = ['1','2','3','4','5','6','7','8','9','','0','⌫'].map((t) => ({ t, bg: t === '' ? 'transparent' : '#FFFFFF' }));
+      return out;
+    });
+    const isSheet = s.theme === 'sheet';
+    return {
+      h: (s.h || 844) + 'px',
+      bg: isSheet ? '#4B5060' : (s.bg || '#F4F6FA'),
+      isPublic: s.theme === 'public',
+      isSheet, sheetTop: (s.sheetTop || 90) + 'px',
+      panelBg: isSheet ? '#FFFFFF' : 'transparent',
+      panelRadius: isSheet ? '24px 24px 0 0' : '0',
+      hasTop: s.title !== undefined && s.title !== '',
+      hasBack: !isSheet && s.back !== false && s.theme !== 'public',
+      titlePad: (isSheet || s.back === false || s.theme === 'public') ? '10px' : '0',
+      title: s.title || '', hasSub: !!s.sub, sub: s.sub || '',
+      hasAction: !!s.action, action: s.action || '',
+      blocks,
+      hasBottom: !!s.primary, primary: s.primary || '', primaryBg: s.primaryDanger ? '#B91C1C' : accent,
+      hasSecondary: !!s.secondary, secondary: s.secondary || '',
+      hasNote: !!s.bottomNote, bottomNote: s.bottomNote || '',
+      primaryFlex: s.bottomNote ? '0 0 auto' : '1'
+    };
+  }
+}
+</script>
+</body>
+</html>

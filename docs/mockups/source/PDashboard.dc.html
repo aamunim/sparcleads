@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Platform dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6FA}
+a{color:#2A47B8}a:hover{color:#1E3690}
+.card{background:#FFFFFF;border:1px solid #E3E7EF;border-radius:16px;padding:18px;box-sizing:border-box}
+.cap{font-size:12px;font-weight:700;letter-spacing:.6px;color:#5B6474}
+.big{font-size:28px;font-weight:700;margin-top:6px}
+.d{font-size:13px;font-weight:600;margin-top:4px}
+.mi{display:flex;align-items:center;gap:10px;padding:0 12px;height:40px;border-radius:10px;font-size:14px;font-weight:500;color:#C9D2E3;text-decoration:none}
+.st{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;border-top:1px solid #EEF1F6}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+</style>
+</helmet>
+<div style="min-height: 980px; display: flex; flex-wrap: wrap; font-family: Inter, sans-serif; color: #1B1F2A; background: #F4F6FA">
+  <nav aria-label="Console" style="flex: 1 1 220px; max-width: 240px; background: #0E1424; padding: 18px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; color: #FFFFFF; font-weight: 700; font-size: 15px"><span style="width: 30px; height: 30px; border-radius: 9px; background: #2A47B8; display: flex; align-items: center; justify-content: center; font-size: 13px">AT</span>Platform</div>
+    <sc-for list="{{menu}}" as="m" hint-placeholder-count="10">
+      <a href="{{m.href}}" class="mi" style="background: {{m.bg}}; color: {{m.fg}}">{{m.t}}<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700">{{m.badge}}</span></a>
+    </sc-for>
+  </nav>
+
+  <main style="flex: 999 1 640px; min-width: 0; padding: 20px 28px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+      <h1 style="margin: 0; font-size: 24px; font-weight: 700; flex: 1">Dashboard</h1>
+      <input aria-label="Search institutions" placeholder="Search institution, id, owner phone or email" style="height: 40px; width: 340px; max-width: 100%; border: 1px solid #C9D0DC; border-radius: 10px; padding: 0 12px; font: 14px Inter, sans-serif; box-sizing: border-box">
+      <div role="group" aria-label="Range" style="display: flex; background: #FFFFFF; border: 1px solid #E3E7EF; border-radius: 10px; padding: 3px">
+        <button style="border: 0; background: transparent; font: 600 13px Inter, sans-serif; height: 32px; padding: 0 10px; border-radius: 8px; color: #3A4252">7 days</button>
+        <button style="border: 0; background: #2A47B8; color: #FFFFFF; font: 600 13px Inter, sans-serif; height: 32px; padding: 0 10px; border-radius: 8px">30 days</button>
+        <button style="border: 0; background: transparent; font: 600 13px Inter, sans-serif; height: 32px; padding: 0 10px; border-radius: 8px; color: #3A4252">90 days</button>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px">
+      <div class="card"><div class="cap">INSTITUTIONS</div><div class="big">184</div><div class="d" style="color: #15803D">+12 new in 30 days</div></div>
+      <div class="card"><div class="cap">MRR</div><div class="big">৳4.62L</div><div class="d" style="color: #15803D">+8.4% · churn ৳18k</div></div>
+      <div class="card"><div class="cap">ADMISSIONS CONFIRMED</div><div class="big">6,912</div><div class="d" style="color: #5B6474">leads created 48,230</div></div>
+      <div class="card"><div class="cap">ACTIVE STAFF (MAU)</div><div class="big">1,406</div><div class="d" style="color: #5B6474">DAU 902</div></div>
+    </div>
+
+    <div style="display: flex; gap: 14px; flex-wrap: wrap">
+      <div class="card" style="flex: 2 1 420px">
+        <div style="display: flex; justify-content: space-between; align-items: center"><span class="cap">NEW INSTITUTIONS AND MRR · DAILY</span><span style="font-size: 12.5px; color: #5B6474">Dhaka time</span></div>
+        <svg viewBox="0 0 600 200" style="width: 100%; height: 200px; margin-top: 12px" role="img" aria-label="MRR rising from 4.26 lakh to 4.62 lakh taka over 30 days">
+          <line x1="0" y1="170" x2="600" y2="170" stroke="#E3E7EF"></line><line x1="0" y1="110" x2="600" y2="110" stroke="#EEF1F6"></line><line x1="0" y1="50" x2="600" y2="50" stroke="#EEF1F6"></line>
+          <polyline fill="none" stroke="#2A47B8" stroke-width="3" stroke-linejoin="round" points="0,150 40,146 80,140 120,142 160,132 200,128 240,124 280,118 320,116 360,104 400,98 440,92 480,80 520,74 560,66 600,58"></polyline>
+          <g fill="#F59E0B"><rect x="36" y="160" width="10" height="10" rx="2"></rect><rect x="116" y="150" width="10" height="20" rx="2"></rect><rect x="196" y="160" width="10" height="10" rx="2"></rect><rect x="276" y="140" width="10" height="30" rx="2"></rect><rect x="356" y="160" width="10" height="10" rx="2"></rect><rect x="436" y="150" width="10" height="20" rx="2"></rect><rect x="516" y="140" width="10" height="30" rx="2"></rect></g>
+        </svg>
+        <div style="display: flex; gap: 18px; font-size: 12.5px; color: #3A4252"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 3px; background: #2A47B8"></span>MRR</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; background: #F59E0B; border-radius: 2px"></span>New institutions</span></div>
+      </div>
+      <div class="card" style="flex: 1 1 260px">
+        <div class="cap">BY STATUS</div>
+        <div style="margin-top: 8px">
+          <div class="st" style="border-top: 0"><span>Active</span><b>131</b></div>
+          <div class="st"><span>Trial</span><b>34</b></div>
+          <div class="st"><a href="PInstitutions.dc.html">Trials ending in 7 days</a><b>9</b></div>
+          <div class="st"><span>Past due / grace</span><b style="color: #9A4B00">6</b></div>
+          <div class="st"><span>Read-only</span><b>2</b></div>
+          <div class="st"><span>Suspended</span><b style="color: #B91C1C">1</b></div>
+          <div class="st"><span>Pending deletion</span><b>1</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 14px; flex-wrap: wrap">
+      <div class="card" style="flex: 1 1 300px">
+        <div class="cap">HEALTH · LAST 24 H</div>
+        <div style="margin-top: 8px">
+          <div class="st" style="border-top: 0"><span>Cron failures</span><span class="pill" style="background: #FDE2E2; color: #B91C1C">2 · sla-tick</span></div>
+          <div class="st"><span>Edge function errors</span><b>0.4%</b></div>
+          <div class="st"><span>Push delivered</span><b>97.1%</b></div>
+          <div class="st"><span>SMS failures</span><b>1.8%</b></div>
+          <div class="st"><span>Open crashes</span><b>7 (3 new)</b></div>
+        </div>
+      </div>
+      <div class="card" style="flex: 1 1 300px">
+        <div class="cap">USAGE · 30 DAYS</div>
+        <div style="margin-top: 8px">
+          <div class="st" style="border-top: 0"><span>SMS via platform</span><b>212,400</b></div>
+          <div class="st"><span>SMS via own gateways</span><b>388,150</b></div>
+          <div class="st"><span>AI credits</span><b>91,230</b></div>
+          <div class="st"><span>Storage</span><b>412 GB</b></div>
+        </div>
+      </div>
+      <div class="card" style="flex: 1 1 300px">
+        <div class="cap">NEEDS YOU</div>
+        <div style="margin-top: 8px">
+          <div class="st" style="border-top: 0"><span>Support topics open</span><b>14</b></div>
+          <div class="st"><span>Deletion waiting for 2nd approval</span><b style="color: #9A4B00">1</b></div>
+          <div class="st"><span>Failed payments</span><b>4</b></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = 'Dashboard';
+    const items = [['Dashboard','PDashboard.dc.html'],['Institutions','PInstitutions.dc.html'],['Billing','PBilling.dc.html'],['Support access','PSupport.dc.html'],['Announcements','PAnnounce.dc.html'],['Inbox','PInbox.dc.html','14'],['Packs & flags','#'],['Audit log','PAudit.dc.html'],['Platform admins','PAdmins.dc.html'],['Settings','PSettings.dc.html']];
+    return { menu: items.map(([t, href, badge]) => ({ t, href, badge: badge || '', bg: t === active ? '#1E2A4A' : 'transparent', fg: t === active ? '#FFFFFF' : '#C9D2E3' })) };
+  }
+}
+</script>
+</body>
+</html>

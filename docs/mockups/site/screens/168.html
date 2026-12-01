@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>#168 P15 · Deletion approvals (two admins)</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mi{display:flex;align-items:center;padding:0 12px;height:38px;border-radius:10px;font-size:14px;font-weight:500}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.th{font-size:12px;font-weight:700;letter-spacing:.4px;color:#5B6474;padding:10px 12px;border-bottom:1px solid #E3E7EF;background:#FAFBFD;white-space:nowrap}
+.td{font-size:14px;padding:11px 12px;border-bottom:1px solid #EEF1F6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style><style>html,body{margin:0;background:#FFFFFF}</style><style id="proto">[data-goto]{cursor:pointer}[data-goto]:hover{outline:2px solid rgba(42,71,184,.55);outline-offset:2px}</style></head><body><div style="width: 1280px; height: 720px; display: flex; background: #F4F6FA; overflow: hidden">
+        <div style="width: 230px; flex: none; background: #0E1424; padding: 18px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+          <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px 16px; color: #FFFFFF; font-weight: 700; font-size: 15px"><span style="width: 30px; height: 30px; border-radius: 9px; background: #2A47B8; display: flex; align-items: center; justify-content: center; font-size: 13px">AT</span>Platform</div>
+          <div class="mi" style="background: transparent; color: #C9D2E3" data-goto="155">Dashboard</div><div class="mi" style="background: #1E2A4A; color: #FFFFFF" data-goto="156">Institutions</div><div class="mi" style="background: transparent; color: #C9D2E3" data-goto="160">Billing</div><div class="mi" style="background: transparent; color: #C9D2E3" data-goto="164">Support access</div><div class="mi" style="background: transparent; color: #C9D2E3" data-goto="161">Announcements</div><div class="mi" style="background: transparent; color: #C9D2E3" data-goto="162">Inbox</div><div class="mi" style="background: transparent; color: #C9D2E3" data-goto="166">Packs &amp; flags</div><div class="mi" style="background: transparent; color: #C9D2E3" data-goto="163">Audit log</div><div class="mi" style="background: transparent; color: #C9D2E3" data-goto="165">Platform admins</div><div class="mi" style="background: transparent; color: #C9D2E3" data-goto="159">Settings</div>
+        </div>
+        <div style="flex: 1; min-width: 0; padding: 22px 28px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <div style="flex: 1"><h1 style="margin: 0; font-size: 24px; font-weight: 700">Approvals</h1><div style="font-size: 13.5px; color: #5B6474; margin-top: 2px">Deleting an institution needs a second platform admin</div></div>
+            
+          </div>
+          
+            <div>
+              <div style="font-size: 12px; font-weight: 700; letter-spacing: .6px; color: #5B6474; padding: 0 2px 8px">WAITING</div>
+              <div style="background: #FFFFFF; border: 1px solid #E3E7EF; border-radius: 14px; overflow: hidden">
+                <div style="display: grid; grid-template-columns: 2fr 1.2fr 2.4fr 1fr 1.2fr">
+                  <div class="th">INSTITUTION</div><div class="th">ASKED BY</div><div class="th">REASON</div><div class="th">EXPIRES</div><div class="th">ACTION</div>
+                  <div class="td" style="font-weight: 600">Northern IT Training</div><div class="td" style="font-weight: 400">Arif</div><div class="td" style="font-weight: 400">Abuse · pending deletion 7 days passed</div><div class="td" style="font-weight: 400">in 41 h</div><div class="td" style="font-weight: 400"><span class="pill" style="background: #FDE2E2; color: #B91C1C">Approve</span></div><div class="td" style="font-weight: 600">Old Test Coaching</div><div class="td" style="font-weight: 400">Kabir</div><div class="td" style="font-weight: 400">Owner asked · export downloaded</div><div class="td" style="font-weight: 400">in 12 h</div><div class="td" style="font-weight: 400"><span class="pill" style="background: #FDE2E2; color: #B91C1C">Approve</span></div>
+                </div>
+              </div>
+            </div>
+          
+            <div>
+              <div style="font-size: 12px; font-weight: 700; letter-spacing: .6px; color: #5B6474; padding: 0 2px 8px">DONE</div>
+              <div style="background: #FFFFFF; border: 1px solid #E3E7EF; border-radius: 14px; overflow: hidden">
+                <div style="display: grid; grid-template-columns: 2fr 2fr 1.2fr 1.2fr">
+                  <div class="th">INSTITUTION</div><div class="th">APPROVED BY</div><div class="th">DELETED</div><div class="th">CERTIFICATE</div>
+                  <div class="td" style="font-weight: 600">Rainbow Kids</div><div class="td" style="font-weight: 400">Arif + Nasrin</div><div class="td" style="font-weight: 400">2 Nov</div><div class="td" style="font-weight: 400">PDF</div>
+                </div>
+              </div>
+            </div>
+          
+          <div style="font-size: 13px; color: #5B6474">The person who asked cannot approve their own request. Typing the institution name is required.</div>
+        </div>
+      </div><script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('[data-goto]');
+  if (a) { e.preventDefault(); parent.postMessage({ type: 'goto', n: Number(a.getAttribute('data-goto')) }, '*'); return; }
+  var b = e.target.closest && e.target.closest('a,button');
+  if (b) e.preventDefault();
+});
+</script></body></html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Automation rules explained</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="5">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2110,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: '#109a · Rules list', title: 'Automation rules', sub: 'The app does these by itself', action: '+ New rule', h: 1000, blocks: [
+        { type: 'card', rows: [ { t: 'Visit no-show follow-up', s: 'When a visit is marked No-show, if Hot or Warm → next call tomorrow 10 AM and SMS “Visit reminder”', rk: 'on' }, { t: 'Speed to lead', s: 'When a lead is not called for 4 hours → tell the Team Leader', rk: 'on' }, { t: 'Welcome SMS', s: 'When a lead is added from Facebook → send “Welcome · বাংলা”', rk: 'on' }, { t: 'Revive Not Now', s: 'When a lead is in Not Now for 30 days → next call and tag “Revive”', rk: 'off' }, { t: 'Papers reminder', s: 'When admitted and papers missing after 3 days → SMS “Papers needed”', rk: 'off' } ] },
+        { type: 'note', tone: 'gray', h: 'Starter rules', t: 'come with your pack, switched off. Turn on the ones you want.' }
+      ] },
+      { name: '#109b · How a rule works', title: 'How a rule works', h: 1000, blocks: [
+        { type: 'steps', items: [ { t: 'WHEN · one thing happens', s: 'A lead is added, a call is saved, a stage changes, a visit is No-show, a fee is paid, a date arrives…', n: '1', st: 'now' }, { t: 'ONLY IF · conditions (optional)', s: 'Program is BBA, rating is Hot, source is Facebook, it is a working day…', n: '2' }, { t: 'THEN · one or more actions', s: 'Set next call, move stage, assign or hand over, send SMS / WhatsApp, notify someone, add a tag, create a task', n: '3' }, { t: 'LIMITS · how often', s: 'At most once per lead per 3 days; at most 200 messages a day', n: '4' } ] },
+        { type: 'note', tone: 'info', h: 'Safe by design:', t: 'test on one lead before turning on; every run is logged; a failing rule pauses itself and tells you; messages always respect opt-outs and sending hours.' }
+      ] },
+      { name: '#109c · Choose the trigger (WHEN)', theme: 'sheet', sheetTop: 60, title: 'When should it run?', h: 1000, blocks: [
+        { type: 'card', rows: [ { t: 'A lead is added', s: 'Any source, or a chosen source', rk: 'chev' }, { t: 'A call is saved', s: 'With a chosen outcome', rk: 'chev' }, { t: 'Stage changes', s: 'To or from a stage', rk: 'chev' }, { t: 'No contact for some days', rk: 'chev' }, { t: 'Next call is overdue', rk: 'chev' }, { t: 'Visit planned / done / no-show', rk: 'chev' }, { t: 'Fee paid / admission fee paid in full', rk: 'chev' }, { t: 'Marked admitted / confirmed / cancelled', rk: 'chev' }, { t: 'A date field arrives', s: 'For example the test date', rk: 'chev' }, { t: 'Facebook or referral lead received', rk: 'chev' } ] }
+      ] },
+      { name: '#109d · Test on a lead', theme: 'sheet', sheetTop: 120, title: 'Test: Visit no-show follow-up', sub: 'On Mehedi Rahman · nothing is changed', h: 1000, blocks: [
+        { type: 'steps', items: [ { t: 'WHEN visit marked No-show', s: 'Simulated', st: 'done' }, { t: 'IF rating is Hot or Warm', s: 'Warm · passes', st: 'done' }, { t: 'THEN next call Sun 1 Dec 10:00 AM', s: 'Sat 30 Nov is a holiday, skipped', st: 'done' }, { t: 'THEN SMS “Visit reminder”', s: 'Would send to 0130•••6120 · allowed (transactional)', st: 'done' }, { t: 'LIMIT once per 3 days', s: 'Not reached', st: 'done' } ] }
+      ], primary: 'Turn rule on' },
+      { name: '#109e · Run history', title: 'Run history', sub: 'Visit no-show follow-up · last 200 runs', h: 1000, blocks: [
+        { type: 'card', rows: [ { t: 'Mehedi Rahman', s: 'Today 11:31 AM · next call set, SMS sent', r: 'Done', rk: 'ok' }, { t: 'Rakib Hasan', s: 'Yesterday 4:05 PM · rating Cold', r: 'Skipped', rk: 'gray' }, { t: 'Afsana Mim', s: 'Yesterday 12:12 PM · opted out of SMS, next call set', r: 'Partly', rk: 'warn' }, { t: 'Tasnim Ara', s: '27 Nov · limit: already ran 2 days ago', r: 'Skipped', rk: 'gray' } ] }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

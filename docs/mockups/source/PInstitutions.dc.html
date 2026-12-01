@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Institutions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6FA}
+a{color:#2A47B8}a:hover{color:#1E3690}
+.mi{display:flex;align-items:center;gap:10px;padding:0 12px;height:40px;border-radius:10px;font-size:14px;font-weight:500;text-decoration:none}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.fb{height:36px;border:1px solid #C9D0DC;background:#FFFFFF;border-radius:999px;padding:0 12px;font:600 13px Inter,sans-serif;color:#1B1F2A;white-space:nowrap}
+th{font-size:12px;font-weight:700;letter-spacing:.4px;color:#5B6474;text-align:left;padding:10px 12px;border-bottom:1px solid #E3E7EF;white-space:nowrap;background:#FAFBFD}
+td{font-size:14px;padding:12px;border-bottom:1px solid #EEF1F6;white-space:nowrap}
+</style>
+</helmet>
+<div style="min-height: 860px; display: flex; flex-wrap: wrap; font-family: Inter, sans-serif; color: #1B1F2A; background: #F4F6FA">
+  <nav aria-label="Console" style="flex: 1 1 220px; max-width: 240px; background: #0E1424; padding: 18px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; color: #FFFFFF; font-weight: 700; font-size: 15px"><span style="width: 30px; height: 30px; border-radius: 9px; background: #2A47B8; display: flex; align-items: center; justify-content: center; font-size: 13px">AT</span>Platform</div>
+    <sc-for list="{{menu}}" as="m" hint-placeholder-count="10">
+      <a href="{{m.href}}" class="mi" style="background: {{m.bg}}; color: {{m.fg}}">{{m.t}}<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700">{{m.badge}}</span></a>
+    </sc-for>
+  </nav>
+
+  <main style="flex: 999 1 640px; min-width: 0; padding: 20px 28px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+      <h1 style="margin: 0; font-size: 24px; font-weight: 700; flex: 1">Institutions <span style="font-size: 16px; color: #5B6474; font-weight: 500">184</span></h1>
+      <button class="fb">Export CSV</button>
+      <a href="PCreate.dc.html" style="height: 40px; border-radius: 10px; background: #2A47B8; color: #FFFFFF; font: 600 14px Inter, sans-serif; padding: 0 16px; display: flex; align-items: center; text-decoration: none">+ Create institution</a>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+      <input aria-label="Search" placeholder="Name, id, owner phone or email" style="height: 36px; width: 280px; max-width: 100%; border: 1px solid #C9D0DC; border-radius: 999px; padding: 0 14px; font: 14px Inter, sans-serif; box-sizing: border-box">
+      <button class="fb" style="background: #EAF0FF; border-color: #2A47B8; color: #2A47B8">Status: all ▾</button>
+      <button class="fb">Plan ▾</button>
+      <button class="fb">Type ▾</button>
+      <button class="fb">Trial ending ▾</button>
+      <button class="fb">Health below 60</button>
+      <button class="fb">Web add-on</button>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #E3E7EF; border-radius: 16px; overflow-x: auto">
+      <table style="border-collapse: collapse; width: 100%; min-width: 980px">
+        <thead><tr><th><input type="checkbox" aria-label="Select all"></th><th>INSTITUTION</th><th>TYPE</th><th>PLAN</th><th>STATUS</th><th>OWNER</th><th>MEMBERS</th><th>OPEN LEADS</th><th>SMS (MONTH)</th><th>HEALTH</th><th>LAST ACTIVITY</th></tr></thead>
+        <tbody>
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+            <tr>
+              <td><input type="checkbox" aria-label="Select {{r.name}}"></td>
+              <td><a href="PInstitution.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #1B1F2A"><span style="width: 30px; height: 30px; border-radius: 8px; background: {{r.c}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">{{r.ini}}</span><span><span style="display: block; font-weight: 600">{{r.name}}</span><span style="font-size: 12px; color: #5B6474">{{r.slug}}</span></span></a></td>
+              <td>{{r.type}}</td>
+              <td>{{r.plan}}</td>
+              <td><span class="pill" style="background: {{r.sbg}}; color: {{r.sfg}}">{{r.status}}</span></td>
+              <td style="color: #3A4252">{{r.owner}}</td>
+              <td>{{r.members}}</td>
+              <td>{{r.leads}}</td>
+              <td>{{r.sms}}</td>
+              <td><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{r.hc}}"></span>{{r.health}}</span></td>
+              <td style="color: #5B6474">{{r.last}}</td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+    <div style="display: flex; justify-content: space-between; font-size: 13.5px; color: #5B6474"><span>1–8 of 184 · 50 per page</span><span>‹ Page 1 of 4 ›</span></div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = 'Institutions';
+    const items = [['Dashboard','PDashboard.dc.html'],['Institutions','PInstitutions.dc.html'],['Billing','PBilling.dc.html'],['Support access','PSupport.dc.html'],['Announcements','PAnnounce.dc.html'],['Inbox','PInbox.dc.html','14'],['Packs & flags','#'],['Audit log','PAudit.dc.html'],['Platform admins','PAdmins.dc.html'],['Settings','PSettings.dc.html']];
+    const S = { active: ['Active', '#E7F6EC', '#15803D'], trial: ['Trial · 11 d', '#EAF0FF', '#2A47B8'], past: ['Past due', '#FFF4E5', '#9A4B00'], susp: ['Suspended', '#FDE2E2', '#B91C1C'], ro: ['Read-only', '#F4F6FA', '#3A4252'] };
+    const H = (n) => ({ health: String(n), hc: n >= 80 ? '#15803D' : n >= 60 ? '#D97706' : '#C81E1E' });
+    const row = (name, slug, ini, c, type, plan, s, owner, members, leads, sms, h, last) => ({ name, slug, ini, c, type, plan, status: S[s][0], sbg: S[s][1], sfg: S[s][2], owner, members, leads, sms, ...H(h), last });
+    return {
+      menu: items.map(([t, href, badge]) => ({ t, href, badge: badge || '', bg: t === active ? '#1E2A4A' : 'transparent', fg: t === active ? '#FFFFFF' : '#C9D2E3' })),
+      rows: [
+        row('Greenfield College', 'greenfield', 'GC', '#0F766E', 'College, University', 'Trial', 'trial', '0130•••0100', '6 / 10', '1,284', '0', 72, '2 min ago'),
+        row('Sunrise Model School', 'sunrise-school', 'SM', '#C2410C', 'School', 'Standard', 'active', '0130•••0211', '14 / 20', '3,410', '8,120', 91, '5 min ago'),
+        row('Padma Polytechnic Institute', 'padma-poly', 'PP', '#1D3FA8', 'Polytechnic', 'Pro', 'active', 'o•••@padma.example', '22 / 30', '5,902', '21,400', 88, '1 min ago'),
+        row('Bright Future Coaching', 'brightfuture', 'BF', '#6D28D9', 'Coaching', 'Starter', 'past', '0130•••0344', '4 / 5', '612', '1,900', 64, 'Yesterday'),
+        row('Meghna University', 'meghna-uni', 'MU', '#9F1239', 'University', 'Pro', 'active', 'r•••@meghna.example', '41 / 50', '12,880', '44,010', 83, 'Now'),
+        row('Little Stars Kindergarten', 'little-stars', 'LS', '#15803D', 'Kindergarten', 'Starter', 'trial', '0130•••0420', '2 / 5', '96', '0', 55, '3 days ago'),
+        row('Shapla Degree College', 'shapla-degree', 'SD', '#0369A1', 'College', 'Standard', 'ro', '0130•••0501', '9 / 20', '2,140', '0', 40, '12 days ago'),
+        row('Northern IT Training', 'northern-it', 'NI', '#475569', 'Coaching', 'Starter', 'susp', '0130•••0619', '3 / 5', '330', '0', 20, '1 month ago')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

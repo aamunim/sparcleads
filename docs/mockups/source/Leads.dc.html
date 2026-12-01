@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Leads list</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2A47B8}a:hover{color:#1E3690}
+.chip{font-size:12.5px;font-weight:600;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.fchip{font-size:13.5px;font-weight:600;padding:0 14px;height:36px;border-radius:999px;border:1px solid #C9D0DC;background:#FFFFFF;color:#1B1F2A;white-space:nowrap;display:flex;align-items:center;gap:6px;font-family:Inter,sans-serif}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;flex:none}
+.nav{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#5B6474;flex:1;text-decoration:none;padding-top:10px;min-height:56px}
+</style>
+</helmet>
+<div style="width: 390px; height: 1180px; box-sizing: border-box; background: #F4F6FA; font-family: Inter, 'Noto Sans Bengali', sans-serif; color: #1B1F2A; position: relative; overflow: hidden">
+
+  <div style="background: #FFFFFF; padding: 14px 16px 12px; border-bottom: 1px solid #E3E7EF; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 8px">
+      <h1 style="margin: 0; font-size: 22px; font-weight: 700; flex: 1">Leads <span style="font-size: 15px; color: #5B6474; font-weight: 500">1,284</span></h1>
+      <button class="iconbtn" aria-label="Board view" style="background: #F4F6FA"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"></rect><rect x="10" y="4" width="5" height="11" rx="1.5"></rect><rect x="17" y="4" width="4" height="7" rx="1.5"></rect></svg></button>
+      <button class="iconbtn" aria-label="Filters, 1 on" style="background: #EAF0FF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A47B8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"></path></svg></button>
+    </div>
+    <label style="display: flex; align-items: center; gap: 10px; height: 46px; border-radius: 12px; background: #F4F6FA; padding: 0 14px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6474" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input aria-label="Search leads" placeholder="Name, phone, note or school" style="border: 0; outline: 0; background: transparent; font: 15px Inter, sans-serif; flex: 1; min-width: 0">
+    </label>
+    <div style="display: flex; gap: 8px; overflow: hidden">
+      <button class="fchip" aria-label="Sort: Next call">⇅ Next call</button>
+      <button class="fchip" style="background: #EAF0FF; border-color: #2A47B8; color: #2A47B8">👤 My list</button>
+      <button class="fchip" style="background: #2A47B8; border-color: #2A47B8; color: #FFFFFF">Calls today · 18</button>
+      <button class="fchip">Overdue · 5</button>
+      <button class="fchip">Not called · 23</button>
+      <button class="fchip">Hot</button>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px; padding: 12px 16px">
+    <sc-for list="{{leads}}" as="l" hint-placeholder-count="6">
+      <a href="Lead.dc.html" style="text-decoration: none; color: #1B1F2A; background: #FFFFFF; border: 1px solid #E3E7EF; border-radius: 18px; padding: 14px; display: flex; gap: 12px; opacity: {{l.opacity}}">
+        <div style="width: 44px; height: 44px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; background: {{l.avBg}}; color: {{l.avFg}}; box-shadow: {{l.ring}}">{{l.initial}}</div>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span style="font-weight: 600; font-size: 15.5px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{l.name}}</span>
+            <span class="chip" style="background: {{l.timeBg}}; color: {{l.timeFg}}">{{l.time}}</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+            <span class="chip" style="background: {{l.stageBg}}; color: {{l.stageFg}}">{{l.stage}}</span>
+            <span style="font-size: 13px; color: #5B6474">{{l.line2}}</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #3A4252">
+            <span style="width: 8px; height: 8px; border-radius: 50%; background: {{l.dot}}; flex: none"></span>
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{l.latest}}</span>
+          </div>
+          <sc-if value="{{l.hasBadges}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap">
+              <sc-for list="{{l.badges}}" as="b" hint-placeholder-count="2">
+                <span class="chip" style="background: {{b.bg}}; color: {{b.fg}}; font-weight: 600">{{b.t}}</span>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span class="iconbtn" aria-hidden="true" style="background: #E7F6EC"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg></span>
+          <span class="iconbtn" aria-hidden="true" style="background: #E3F2EC"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#1F7A57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.3 7.9L3 21l1.2-4.5A9 9 0 1 1 21 12z"></path></svg></span>
+        </div>
+      </a>
+    </sc-for>
+  </div>
+
+  <a href="#" aria-label="Add a lead" style="position: absolute; right: 16px; bottom: 92px; width: 56px; height: 56px; border-radius: 18px; background: #2A47B8; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(42,71,184,.3)">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+  </a>
+
+  <nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 76px; background: #FFFFFF; border-top: 1px solid #E3E7EF; display: flex">
+    <a href="Home.dc.html" class="nav"><span style="padding: 4px 18px; display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B6474" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></span>Home</a>
+    <a href="Leads.dc.html" class="nav" style="color: #2A47B8"><span style="background: #EAF0FF; border-radius: 999px; padding: 4px 18px; display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A47B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"></circle><path d="M2 21c0-4 3-6 7-6s7 2 7 6"></path><path d="M17 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.7"></path></svg></span>Leads</a>
+    <a href="Admissions.dc.html" class="nav"><span style="padding: 4px 18px; display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B6474" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"></path></svg></span>Admissions</a>
+    <a href="More.dc.html" class="nav"><span style="padding: 4px 18px; display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B6474" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect></svg></span>More</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const hot = '0 0 0 2px #DC2626', warm = '0 0 0 2px #D97706', cold = '0 0 0 2px #2563EB';
+    const green = '#15803D', red = '#C81E1E', orange = '#D97706';
+    const leads = [
+      { initial: 'T', name: 'Tanvir Hasan', avBg: '#FDE2E2', avFg: '#B91C1C', ring: hot, time: 'Yesterday', timeBg: '#FDE2E2', timeFg: '#B91C1C',
+        stage: 'Counselling', stageBg: '#E0F2FE', stageFg: '#075985', line2: 'BBA · Facebook ad',
+        dot: green, latest: 'Connected 3m 20s · 2h ago · Nadia',
+        badges: [{ t: 'Visit Sat 11:00 AM', bg: '#EAF0FF', fg: '#2A47B8' }, { t: 'Concession −৳3,500', bg: '#FFF4E5', fg: '#9A4B00' }] },
+      { initial: 'S', name: 'Sumaiya Akter', avBg: '#FEF0D7', avFg: '#9A4B00', ring: warm, time: '11:30 AM', timeBg: '#FFF4E5', timeFg: '#9A4B00',
+        stage: 'Form sold', stageBg: '#F3E8FF', stageFg: '#6B21A8', line2: 'CSE · Referral',
+        dot: orange, latest: 'No answer ×2 · last Today 9:10 AM',
+        badges: [{ t: 'Papers 3/5', bg: '#FFF4E5', fg: '#9A4B00' }] },
+      { initial: 'R', name: 'Rafiq Islam', avBg: '#E0EAFF', avFg: '#1E40AF', ring: 'none', time: '2:00 PM', timeBg: '#F4F6FA', timeFg: '#1B1F2A',
+        stage: 'New', stageBg: '#EAF0FF', stageFg: '#2A47B8', line2: 'EEE · Education fair',
+        dot: '#94A3B8', latest: 'Not called yet', badges: [] },
+      { initial: 'N', name: 'Nusrat Jahan', avBg: '#FDE2E2', avFg: '#B91C1C', ring: hot, time: 'Tomorrow', timeBg: '#F4F6FA', timeFg: '#1B1F2A',
+        stage: 'Visited', stageBg: '#CCFBF1', stageFg: '#115E59', line2: 'BBA · Walk-in',
+        dot: green, latest: '17 Nov (3d ago) · Wants the 2nd shift, will bring SSC marksheet',
+        badges: [{ t: 'Rahim is on a call · 3 min', bg: '#FDE2E2', fg: '#B91C1C' }] },
+      { initial: 'M', name: 'Mahmudul Karim', avBg: '#E0EAFF', avFg: '#1E40AF', ring: cold, time: 'Thu', timeBg: '#F4F6FA', timeFg: '#1B1F2A',
+        stage: 'Contacted', stageBg: '#E0F2FE', stageFg: '#075985', line2: 'English · Website form',
+        dot: orange, latest: 'No contact for 9 days', badges: [] },
+      { initial: 'J', name: 'Jannatul Ferdous', avBg: '#E5E7EB', avFg: '#374151', ring: 'none', time: '—', timeBg: '#F4F6FA', timeFg: '#5B6474',
+        stage: 'Not Now', stageBg: '#FDE2E2', stageFg: '#B91C1C', line2: 'CSE · Fee too high',
+        dot: red, latest: 'Try again on 10 Jan', badges: [] , opacity: 0.6 }
+    ];
+    return { leads: leads.map(l => ({ opacity: 1, ...l, hasBadges: l.badges.length > 0 })) };
+  }
+}
+</script>
+</body>
+</html>

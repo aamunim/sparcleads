@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Messaging settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="4">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":878}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'SMS company', title: 'SMS company', blocks: [
+        { type: 'card', rows: [ { t: 'Company', r: '[SMS provider] ▾', rk: 'val' }, { t: 'API key', s: 'Saved 12 Nov · never shown again', r: 'Replace', rk: 'btn' }, { t: 'Sender', s: 'Masking “GREENFIELD” waiting for approval', r: 'Non-masking', rk: 'warn' }, { t: 'Price per SMS part', s: 'For cost estimates', r: '৳0.35', rk: 'val' } ] },
+        { type: 'card', rows: [ { t: 'Who may send bulk SMS', r: 'Admins ▾', rk: 'val' }, { t: 'Last test', s: '29 Nov 10:12 AM', r: 'Delivered', rk: 'ok' } ] }
+      ], secondary: 'Send a test', primary: 'Save' },
+      { name: 'Messaging rules', title: 'Messaging rules', sub: 'Every SMS, WhatsApp and email passes these', blocks: [
+        { type: 'card', rows: [ { t: 'Promotional hours', r: '9 AM – 8 PM', rk: 'val' }, { t: 'Promotional per person, at most', r: '2 a week', rk: 'val' }, { t: 'Add an opt-out link to promotional SMS', rk: 'on' }, { t: 'Skip leads in Not Now for', r: '30 days', rk: 'val' } ] },
+        { type: 'note', tone: 'info', h: 'Transactional messages', t: '(receipts, visit reminders) are not limited by hours, but still respect a full opt-out.' }
+      ] },
+      { name: 'Notification settings', title: 'Notifications', sub: 'What sends a push', blocks: [
+        { type: 'card', rows: [ { t: 'Next call is due', rk: 'on' }, { t: 'Lead handed to me', rk: 'on' }, { t: 'Concession request', s: 'To approvers', rk: 'on' }, { t: 'Approval / confirmation step done', rk: 'on' }, { t: 'New lead from a form', rk: 'on' }, { t: 'Daily summary at 9 PM', rk: 'off' } ] },
+        { type: 'card', rows: [ { t: 'Quiet hours', s: 'Urgent ones still come', r: '10 PM – 8 AM', rk: 'val' } ] }
+      ] },
+      { name: 'Google Drive', title: 'Google Drive', sub: 'Where lead files are saved', blocks: [
+        { type: 'card', rows: [ { t: 'Connected account', s: 'admission@greenfield.example', r: 'Connected', rk: 'ok' }, { t: 'Folder', r: 'Admission Tracker ▾', rk: 'val' }, { t: 'Folder per lead', s: 'Year › Program › Name', rk: 'on' }, { t: 'Who sees files', r: 'Anyone who sees the lead', rk: 'val' } ] },
+        { type: 'buttons', items: [ { t: 'Disconnect', k: 'ghostDanger' } ] }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

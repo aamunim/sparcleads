@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Concession types and ID patterns</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="4">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: '#100a · Concession types', title: 'Concessions', sub: 'Types your institution gives', action: '+ New type', h: 1000, blocks: [
+        { type: 'card', rows: [ { t: 'Merit (GPA 5.00)', s: '% · up to 50% · all programs · admins approve above 25%', rk: 'on' }, { t: 'Sibling studying here', s: 'Fixed ৳2,000 · needs sibling’s ID', rk: 'on' }, { t: 'Early bird (till 15 Dec)', s: 'Fixed ৳1,500 · ends 15 Dec', rk: 'on' }, { t: 'Staff child', s: '100% · principal approves', rk: 'on' }, { t: 'Freedom fighter quota', s: '100% · needs certificate', rk: 'off' }, { t: 'Special (case by case)', s: 'Any amount · always needs approval', rk: 'on' } ] },
+        { type: 'card', rows: [ { t: 'Combined concessions at most', r: '60%', rk: 'val' } ] }
+      ] },
+      { name: '#100b · New concession type', title: 'New concession type', h: 1000, blocks: [
+        { type: 'fields', items: [ { l: 'Name (English)', v: 'Early bird' }, { l: 'Name (বাংলা)', v: 'আগাম ভর্তি' } ] },
+        { type: 'chips', cap: 'KIND', items: [ { t: 'Fixed ৳', on: true }, '% of admission fee' ] },
+        { type: 'fields', items: [ { l: 'Amount', v: '৳1,500' }, { l: 'Valid', v: '1 Oct – 15 Dec 2026' } ] },
+        { type: 'chips', cap: 'PROGRAMS', items: [ { t: 'All', on: true }, 'BBA', 'CSE', 'HSC' ] },
+        { type: 'card', rows: [ { t: 'Paper needed', r: 'None ▾', rk: 'val' }, { t: 'Counsellors give it without approval', rk: 'on' }, { t: 'Can combine with other types', rk: 'on' } ] }
+      ], primary: 'Save type' },
+      { name: '#102a · ID patterns: how they work', title: 'ID patterns', sub: 'Pick a starting point, then adjust', h: 1000, blocks: [
+        { type: 'card', cap: 'TYPICAL PATTERNS', rows: [ { t: 'School', s: '{YYYY}{CLASS}{SECTION}{000}', r: '202706B012', rk: 'val' }, { t: 'College (HSC)', s: 'C{YY}{GROUP}{000}', r: 'C27S041', rk: 'val' }, { t: 'Polytechnic', s: '{YY}-{TECH}-{SHIFT}-{000}', r: '27-CST-1-034', rk: 'val' }, { t: 'University', s: '{YY}{INTAKE}-{PROGRAM}-{0000}', r: '26FA-BBA-0142', rk: 'val' }, { t: 'University (dept code)', s: '{YY}{TERM}-{DEPT}-{0000}', r: '221-15-4521', rk: 'val' }, { t: 'Coaching', s: '{BATCH}-{000}', r: 'B12-034', rk: 'val' }, { t: 'Multi-branch', s: '{BRANCH}- + any of the above', r: 'UTT-C27S041', rk: 'val' } ] },
+        { type: 'note', tone: 'info', h: 'Issued IDs never change.', t: 'A new pattern applies only to IDs issued after you publish it.' }
+      ] },
+      { name: '#102b · ID pattern editor', title: 'University ID', sub: 'Applies to: BBA, CSE, EEE', h: 1000, blocks: [
+        { type: 'fields', items: [ { l: 'Pattern', v: '{YY}{INTAKE}-{PROGRAM}-{0000}' } ] },
+        { type: 'chips', cap: 'INSERT A PART', items: [ 'Year', 'Session', 'Program code', 'Class', 'Group', 'Branch', 'Shift', 'Version', 'Section', 'Intake', 'Counter', 'Check digit', 'Text' ] },
+        { type: 'chips', cap: 'COUNTER RESTARTS', items: [ 'Never', 'Each year', { t: 'Each year + program', on: true }, 'Each branch' ] },
+        { type: 'card', cap: 'NEXT THREE IDS', rows: [ { t: 'BBA', r: '26FA-BBA-0143', rk: 'val' }, { t: 'CSE', r: '26FA-CSE-0059', rk: 'val' }, { t: 'EEE', r: '26FA-EEE-0021', rk: 'val' } ] }
+      ], primary: 'Publish' }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GENERATED from /i18n/bn.json by scripts/i18n/gen_android_strings.py. Do not edit. -->
+<resources>
+    <string name="app_name">অ্যাডমিশন ট্র্যাকার</string>
+    <string name="common_cancel">বাতিল</string>
+    <string name="common_retry">আবার চেষ্টা করুন</string>
+    <string name="common_save">সেভ করুন</string>
+    <string name="error_offline">আপনি অফলাইনে আছেন। পরিবর্তনগুলো এই ফোনে সেভ আছে, অনলাইনে এলে পাঠানো হবে।</string>
+    <string name="leads_count">%1$dটি লিড</string>
+    <string name="placeholder_coming_soon">সাইন-ইন আর আপনার প্রতিষ্ঠানের লিড পরের ধাপে আসবে।</string>
+</resources>

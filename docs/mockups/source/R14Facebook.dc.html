@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Facebook Lead Ads</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="4">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: '#15a · Connect Facebook', title: 'Facebook Lead Ads', sub: 'Leads from your Facebook ad forms', h: 1000, blocks: [
+        { type: 'hero', icon: 'f', tone: 'info', h: 'Get Facebook leads here automatically', t: 'Every form filled on your Facebook ad becomes a lead within a minute, with the phone number checked.' },
+        { type: 'steps', items: [ { t: 'Sign in with Facebook', s: 'An admin of your Facebook Page', n: '1', st: 'now' }, { t: 'Pick the Page and its lead forms', n: '2' }, { t: 'Match form questions to lead fields', n: '3' } ] }
+      ], primary: 'Connect Facebook' },
+      { name: '#15b · Pick forms', title: 'Choose lead forms', sub: 'Page: Greenfield College', h: 1000, blocks: [
+        { type: 'card', rows: [ { t: 'BBA Fall 2026 – apply', s: '312 leads in 30 days', rk: 'on' }, { t: 'CSE admission enquiry', s: '96 leads in 30 days', rk: 'on' }, { t: 'HSC admission 2027', s: '54 leads in 30 days', rk: 'on' }, { t: 'Old: Spring 2026', s: 'No leads since June', rk: 'off' } ] },
+        { type: 'card', rows: [ { t: 'Source', r: 'Facebook ▾', rk: 'val' }, { t: 'Campaign', r: 'From the ad’s campaign ▾', rk: 'val' }, { t: 'Give to', r: 'Assignment rules ▾', rk: 'val' } ] }
+      ], primary: 'Next' },
+      { name: '#15c · Match the questions', title: 'BBA Fall 2026 – apply', sub: 'Facebook question → lead field', h: 1000, blocks: [
+        { type: 'card', rows: [ { t: 'Full name', r: 'Name', rk: 'val' }, { t: 'Phone number', s: '+8801300004712 → 01300004712', r: 'Mobile', rk: 'val' }, { t: 'আপনার এইচএসসি জিপিএ কত?', r: 'HSC GPA', rk: 'val' }, { t: 'Which shift do you prefer?', r: 'Shift wanted', rk: 'val' }, { t: 'Email', r: 'Email', rk: 'val' } ] },
+        { type: 'chips', cap: 'THIS FORM IS FOR PROGRAM', items: [ { t: 'BBA', on: true }, 'Ask in the form', 'None' ] },
+        { type: 'note', tone: 'warn', h: 'A wrong number', t: 'still creates the lead, marked “Number needs checking”, with the Facebook name, so nobody is lost.' }
+      ], primary: 'Save and start' },
+      { name: '#15d · Connection status', title: 'Facebook Lead Ads', sub: 'Connected · Greenfield College', h: 1000, blocks: [
+        { type: 'stats', items: [ { l: 'Today', n: '14' }, { l: '7 days', n: '96' }, { l: 'Duplicates', n: '9' } ] },
+        { type: 'card', cap: 'FORMS', rows: [ { t: 'BBA Fall 2026 – apply', s: 'Last lead 4 min ago', r: 'On', rk: 'ok' }, { t: 'CSE admission enquiry', s: 'Last lead 2 h ago', r: 'On', rk: 'ok' }, { t: 'HSC admission 2027', s: 'Last lead yesterday', r: 'On', rk: 'ok' } ] },
+        { type: 'card', rows: [ { t: 'Fetch missed leads', s: 'Reads the last 90 days again', r: 'Fetch', rk: 'btn' }, { t: 'Number needs checking', s: '3 leads', r: 'Review', rk: 'btn' } ] },
+        { type: 'buttons', items: [ { t: 'Disconnect', k: 'ghostDanger' } ] }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

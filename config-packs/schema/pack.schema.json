@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://admission-tracker/config-packs/pack.schema.json",
+  "title": "Configuration pack",
+  "description": "An official configuration pack (§0.13.8). Applied by apply_pack(level, pack_id, preview); idempotent by (institution, pack_id, version).",
+  "type": "object",
+  "required": ["pack_id", "version", "name_en", "name_bn", "modules", "pipeline"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "pack_id": { "enum": ["kg", "school", "college", "polytechnic", "university", "coaching"] },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "name_en": { "type": "string", "minLength": 1 },
+    "name_bn": { "type": "string", "minLength": 1 },
+    "modules": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+      "uniqueItems": true
+    },
+    "pipeline": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["key", "name_en", "name_bn"],
+        "additionalProperties": false,
+        "properties": {
+          "key": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "name_en": { "type": "string", "minLength": 1 },
+          "name_bn": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["open", "won", "lost"] }
+        }
+      }
+    },
+    "settings": { "type": "object" },
+    "fields": { "type": "array", "items": { "type": "object" } },
+    "rules": { "type": "array", "items": { "type": "object" } },
+    "templates": { "type": "array", "items": { "type": "object" } },
+    "documents": { "type": "array", "items": { "type": "object" } },
+    "fee_plans": { "type": "array", "items": { "type": "object" } }
+  }
+}

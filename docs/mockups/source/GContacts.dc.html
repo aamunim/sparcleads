@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hand-overs, contacts, export, photo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="4">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":878}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'Hand-overs', title: 'Hand-overs', sub: 'Leads given to you, and by you', blocks: [
+        { type: 'chips', items: [ { t: 'To me · 2', on: true }, 'By me' ] },
+        { type: 'card', rows: [ { av: 'MH', avTone: 'warn', t: 'From Mizanur · 6 leads', s: '“Call them before Saturday” · today 10:15 AM', r: '2 / 6 done', rk: 'warn' }, { av: 'RA', avTone: 'ai', t: 'From Rumana · 1 lead', s: 'Tasks: call in 24 h, send fee details', r: 'Done', rk: 'ok' } ] },
+        { type: 'card', cap: 'MIZANUR\'S 6 LEADS', rows: [ { t: 'Imran Hossain', s: 'Called · Connected', r: 'Done', rk: 'ok' }, { t: 'Lamia Rahman', s: 'Called · No answer', r: 'Done', rk: 'ok' }, { t: 'Sajid Ahmed', s: 'Not called yet', r: 'Call', rk: 'btnp' }, { t: 'Tasnim Ara', s: 'Not called yet', r: 'Call', rk: 'btnp' } ] }
+      ] },
+      { name: 'Phone contacts', title: 'Phone contacts', sub: 'Save people from your phone as leads', blocks: [
+        { type: 'note', tone: 'info', h: 'Only what you pick', t: 'is sent. The app never uploads your whole contact list.' },
+        { type: 'card', rows: [ { t: 'Rafsan (BBA enquiry)', s: '01300005110', rk: 'on' }, { t: 'Sumi apu cousin', s: '01300005122', rk: 'on' }, { t: 'Mitu Jahan', s: '01300005140 · already a lead', sc: '#9A4B00', rk: 'off' }, { t: 'Dr. Kamal', s: '01300005177', rk: 'off' } ] },
+        { type: 'chips', cap: 'ADD THEM AS', items: [ { t: 'BBA', on: true }, 'CSE', { t: 'Source: Personal contact', on: true } ] }
+      ], primary: 'Add 2 leads' },
+      { name: 'Export my work', theme: 'sheet', sheetTop: 220, title: 'Export my work', blocks: [
+        { type: 'chips', cap: 'WHAT', items: [ { t: 'Calls', on: true }, { t: 'Notes', on: true }, 'My leads' ] },
+        { type: 'chips', cap: 'WHEN', items: [ 'Today', { t: 'This week', on: true }, 'This month', 'Pick dates' ] },
+        { type: 'chips', cap: 'AS', items: [ { t: 'Excel', on: true }, 'Text for WhatsApp' ] },
+        { type: 'note', tone: 'gray', h: 'Phone numbers', t: 'are hidden in exports unless your role may see them.' }
+      ], primary: 'Export' },
+      { name: 'Passport photo', title: 'Passport photo', sub: 'Nusrat Jahan', blocks: [
+        { type: 'hero', icon: 'NJ', tone: 'info', h: 'Background removed', t: 'White background · 300×300 · 38 KB\nFits the upload rule of the university portal.' },
+        { type: 'chips', cap: 'BACKGROUND', items: [ { t: 'White', on: true }, 'Light blue', 'Original' ] },
+        { type: 'chips', cap: 'SIZE', items: [ { t: 'Portal (300×300)', on: true }, 'Print 40×50 mm' ] }
+      ], secondary: 'Retake', primary: 'Save to Papers' }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

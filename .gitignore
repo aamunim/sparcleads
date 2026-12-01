@@ -1,0 +1,40 @@
+# OS / editors
+.DS_Store
+.idea/
+*.iml
+.vscode/
+
+# Gradle / Android
+.gradle/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.jks
+*.keystore
+android/app/google-services.json
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Supabase
+supabase/.branches/
+supabase/.temp/
+
+# Secrets (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+service-account*.json
+
+# Python
+__pycache__/
+*.pyc

@@ -1,0 +1,78 @@
+# Platform web on Vercel (§0.12.5): staging on push to main, production by hand with approval.
+# Vercel's own Git deploys for main stay off; this workflow deploys with the Vercel CLI.
+name: platform-web-deploy
+
+on:
+  push:
+    branches: [main]
+    paths: ['platform-web/**']
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Where to deploy
+        type: choice
+        options: [staging, production]
+        default: staging
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-deploy-${{ inputs.target || 'staging' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ inputs.target == 'production' && 'web-production' || 'web-staging' }}
+    defaults:
+      run:
+        working-directory: platform-web
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID || secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID || secrets.VERCEL_PROJECT_ID }}
+      PROD: ${{ inputs.target == 'production' && 'true' || 'false' }}
+    steps:
+      - name: Check secrets
+        id: gate
+        working-directory: .
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Vercel secrets are not set for this environment yet: skipping." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.ready == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.ready == 'true'
+        with:
+          node-version: '22'
+      - name: Pull, build, deploy
+        id: deploy
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          env_name=$([ "$PROD" = true ] && echo production || echo preview)
+          npx --yes vercel@latest pull --yes --environment="$env_name" --token="$VERCEL_TOKEN"
+          if [ "$PROD" = true ]; then
+            npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
+            url=$(npx --yes vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          else
+            npx --yes vercel@latest build --token="$VERCEL_TOKEN"
+            url=$(npx --yes vercel@latest deploy --prebuilt --token="$VERCEL_TOKEN")
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployed: $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Smoke test
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          for path in / /i/test-institution; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$URL$path")
+            echo "$path → $code"
+            [ "$code" = "200" ] || [ "$code" = "401" ] || { echo "::error::$path returned $code"; exit 1; }
+          done

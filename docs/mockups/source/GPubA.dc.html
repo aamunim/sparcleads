@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>Merit list, verify, privacy, deletion</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="4">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'Merit list', theme: 'public', title: 'মেধা তালিকা · BBA', sub: '২০২৬–২৭ · প্রথম তালিকা · ২৫ নভেম্বর', h: 1000, blocks: [
+        { type: 'fields', items: [ { l: 'আপনার রোল বা মোবাইল নম্বর', v: '01300004521' } ] },
+        { type: 'note', tone: 'teal', h: 'অভিনন্দন!', t: 'আপনি মেধা তালিকায় ১২ নম্বরে আছেন। ৫ ডিসেম্বরের মধ্যে ভর্তি হন।' },
+        { type: 'card', cap: 'তালিকা (নাম আংশিক)', rows: [ { t: '১ · তা•••ন হা•••ন', r: 'Selected', rk: 'teal' }, { t: '২ · সা•••া ই•••ম', r: 'Selected', rk: 'teal' }, { t: '১৫১ · রা•••ব হা•••ন', r: 'Waitlist ১', rk: 'warn' } ] }
+      ] },
+      { name: 'Verify a document', theme: 'public', title: 'রসিদ বা চিঠি যাচাই', h: 1000, blocks: [
+        { type: 'fields', items: [ { l: 'যাচাই কোড', v: '7Q4M-22KD' } ] },
+        { type: 'hero', icon: '✓', tone: 'teal', h: 'আসল রসিদ', t: 'Receipt R-2026-00418 · ২৯ নভেম্বর ২০২৬\n৳৩,৫০০ · ভর্তি ফি\nনাম: নু•••ত জা•••ন' },
+        { type: 'note', tone: 'gray', h: 'শুধু ভর্তি পর্যন্ত কাগজ', t: '(রসিদ, অফার লেটার, অ্যাডমিট কার্ড) যাচাই করা যায়।' }
+      ] },
+      { name: 'Privacy policy', theme: 'public', title: 'গোপনীয়তা নীতি', h: 1000, blocks: [
+        { type: 'text', t: 'গ্রিনফিল্ড কলেজ ভর্তির কাজে আপনার নাম, মোবাইল নম্বর ও শিক্ষাগত তথ্য রাখে।\n\nআমরা যা করি না: আপনার তথ্য বিক্রি করি না, অন্য প্রতিষ্ঠানকে দিই না।\n\nআপনি চাইলে মেসেজ বন্ধ করতে বা তথ্য মুছে দিতে বলতে পারেন।' },
+        { type: 'card', rows: [ { t: 'যোগাযোগ', s: 'privacy@greenfield.example · 01300000100', rk: 'chev' }, { t: 'মেসেজ বন্ধ করুন', rk: 'chev' }, { t: 'তথ্য মুছে দিতে বলুন', rk: 'chev' } ] },
+        { type: 'text', t: 'সর্বশেষ পরিবর্তন: ১ অক্টোবর ২০২৬' }
+      ] },
+      { name: 'Account deletion request', theme: 'public', title: 'অ্যাকাউন্ট মুছে ফেলার অনুরোধ', sub: 'স্টাফ ও আবেদনকারী দুজনের জন্য', h: 1000, blocks: [
+        { type: 'fields', items: [ { l: 'মোবাইল নম্বর', v: '01300004712' } ] },
+        { type: 'chips', cap: 'আমি', items: [ { t: 'আবেদনকারী', on: true }, 'স্টাফ' ] },
+        { type: 'note', tone: 'gray', h: 'যাচাইয়ের জন্য', t: 'একটি SMS কোড যাবে। ৩০ দিনের মধ্যে মুছে ফেলা হবে; পেমেন্টের রেকর্ড আইন অনুযায়ী রাখা হতে পারে।' }
+      ], primary: 'অনুরোধ পাঠান', theme2: 'x' }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

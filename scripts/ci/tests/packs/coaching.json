@@ -1,0 +1,13 @@
+{
+  "pack_id": "coaching",
+  "version": "0.0.1",
+  "name_en": "Test pack",
+  "name_bn": "টেস্ট প্যাক",
+  "modules": ["batches"],
+  "pipeline": [
+    { "key": "new", "name_en": "New", "name_bn": "নতুন", "kind": "open" },
+    { "key": "admitted", "name_en": "Admitted", "name_bn": "ভর্তি", "kind": "won" }
+  ],
+  "fee_plans": [{ "type": "monthly" }],
+  "rules": [{ "trigger": "after_confirmation" }]
+}

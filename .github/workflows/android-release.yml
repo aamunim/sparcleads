@@ -1,0 +1,132 @@
+# Signed release builds and Play upload (§0.12.3). Does nothing until the signing secrets exist
+# in the play-internal / play-production environments (docs/secrets-register.md, A.1).
+name: android-release
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', 'shared/**', 'i18n/**']
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      track:
+        description: Play track
+        type: choice
+        options: [internal, alpha, beta, production]
+        default: internal
+      rollout:
+        description: Staged rollout fraction (production only)
+        type: choice
+        options: ['0.1', '0.2', '0.5', '1.0']
+        default: '0.1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # production only from a tag, with the owner's approval in play-production.
+    environment: ${{ (github.event_name == 'workflow_dispatch' && inputs.track == 'production' && startsWith(github.ref, 'refs/tags/v')) && 'play-production' || 'play-internal' }}
+    steps:
+      - name: Refuse production from a branch
+        if: github.event_name == 'workflow_dispatch' && inputs.track == 'production' && !startsWith(github.ref, 'refs/tags/v')
+        run: |
+          echo "::error::The production track is allowed only from a v* tag."; exit 1
+      - name: Check signing secrets
+        id: gate
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KS" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Signing secrets are not set yet: skipping the release build." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.ready == 'true'
+      - uses: actions/setup-java@v4
+        if: steps.gate.outputs.ready == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.gate.outputs.ready == 'true'
+      - name: Version
+        id: ver
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          code=$((1000 + GITHUB_RUN_NUMBER))
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then name="${GITHUB_REF#refs/tags/v}"; else name="0.1.0-${GITHUB_SHA::7}"; fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"; echo "name=$name" >> "$GITHUB_OUTPUT"
+      - name: Build signed AAB and APK
+        if: steps.gate.outputs.ready == 'true'
+        working-directory: android
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks"
+          echo "$KS_B64" | base64 -d > "$ANDROID_KEYSTORE_PATH"
+          ./gradlew --no-daemon bundleRelease assembleRelease \
+            -PversionCode=${{ steps.ver.outputs.code }} -PversionName=${{ steps.ver.outputs.name }}
+      - name: Delete keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+      - name: Verify signature
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          EXPECTED: ${{ vars.ANDROID_UPLOAD_CERT_SHA256 }}
+        run: |
+          apk=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
+          signer=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          out=$("$signer" verify --print-certs "$apk")
+          actual=$(echo "$out" | grep -m1 'SHA-256 digest' | awk '{print $NF}')
+          if [ -z "$actual" ]; then echo "::error::APK is not signed"; exit 1; fi
+          if [ -n "$EXPECTED" ] && [ "${actual,,}" != "$(echo "${EXPECTED,,}" | tr -d ':')" ]; then
+            echo "::error::Unexpected signing certificate"; exit 1
+          fi
+      - name: Upload artifacts
+        if: steps.gate.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ steps.ver.outputs.name }}
+          path: |
+            android/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+            android/app/build/outputs/mapping/release/mapping.txt
+          retention-days: 90
+      - name: Upload to Google Play
+        id: play
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_JSON" ]; then
+            echo "No Play service account yet (first upload is manual, §0.12.3): AAB kept as an artifact." >> "$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: r0adkll/upload-google-play@v1
+        if: steps.play.outputs.ready == 'true'
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.sparcleads.admissiontracker
+          releaseFiles: android/app/build/outputs/bundle/release/*.aab
+          mappingFile: android/app/build/outputs/mapping/release/mapping.txt
+          track: ${{ github.event_name == 'workflow_dispatch' && inputs.track || (startsWith(github.ref, 'refs/tags/v') && 'alpha' || 'internal') }}
+          userFraction: ${{ (github.event_name == 'workflow_dispatch' && inputs.track == 'production') && inputs.rollout || '' }}
+          status: ${{ (github.event_name == 'workflow_dispatch' && inputs.track == 'production') && 'inProgress' || 'completed' }}
+      - name: Summary
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          echo "Version ${{ steps.ver.outputs.name }} (${{ steps.ver.outputs.code }}), SHA ${GITHUB_SHA::7}" >> "$GITHUB_STEP_SUMMARY"

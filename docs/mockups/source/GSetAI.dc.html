@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI, Supervisor, reports, web settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="5">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2110,"height":878}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'AI settings', title: 'AI', blocks: [
+        { type: 'card', rows: [ { t: 'Use the platform AI', s: '500 credits a month in your plan', rk: 'on' }, { t: 'Or your own key', s: 'Claude or Gemini · key kept on the server', r: 'Add key', rk: 'btn' }, { t: 'Monthly limit', r: '500 credits', rk: 'val' } ] },
+        { type: 'card', cap: 'FEATURES', rows: [ { t: 'Admission chance', rk: 'on' }, { t: 'Supervisor and chat', rk: 'on' }, { t: 'AI admission contribution', rk: 'on' }, { t: 'Who sees contribution shares', r: 'Admins ▾', rk: 'val' } ] }
+      ] },
+      { name: 'Supervisor settings', title: 'Supervisor', blocks: [
+        { type: 'card', rows: [ { t: 'Working hours', r: '9 AM – 7 PM', rk: 'val' }, { t: 'Morning brief', r: '9:15 AM', rk: 'val' }, { t: 'Evening summary', r: '6:30 PM', rk: 'val' }, { t: 'Language', r: 'বাংলা', rk: 'val' } ] },
+        { type: 'card', cap: 'RULES', rows: [ { t: 'Hot lead not called for', r: '2 days', rk: 'val' }, { t: 'Idle in working hours for', r: '25 min', rk: 'val' }, { t: 'Overdue calls more than', r: '5', rk: 'val' } ] }
+      ] },
+      { name: 'Supervisor targets and playbook', title: 'Targets and playbook', blocks: [
+        { type: 'card', cap: 'DAILY TARGETS', rows: [ { t: 'Calls per counsellor', r: '50', rk: 'val' }, { t: 'Talk time', r: '1 h 30 m', rk: 'val' }, { t: 'Visits booked a week', r: '8', rk: 'val' } ] },
+        { type: 'card', cap: 'PLAYBOOK (WHAT THE AI SUGGESTS)', rows: [ { t: 'Fee question', s: 'Offer the merit concession table', rk: 'chev' }, { t: 'Parent decides', s: 'Invite both for a visit', rk: 'chev' }, { t: '+ Add a play', rk: 'chev' } ] }
+      ] },
+      { name: 'Reports settings', title: 'Reports', blocks: [
+        { type: 'card', rows: [ { t: 'Who sees team reports', r: 'Admins, Team Leaders', rk: 'val' }, { t: 'Counsellors see', r: 'Their own only', rk: 'val' }, { t: '“This month” card on Home', rk: 'on' }, { t: 'Show money in reports', r: 'Admins, Accounts', rk: 'val' } ] },
+        { type: 'card', cap: 'SCHEDULED', rows: [ { t: 'Weekly report to the owner', s: 'Saturday 9 AM · email', rk: 'on' } ] }
+      ] },
+      { name: 'Web access', title: 'Web access', sub: 'Shown only when the platform turned it on', blocks: [
+        { type: 'card', rows: [ { t: 'Web console', s: 'admin.platform.example', rk: 'on' }, { t: 'Who may use it', r: 'Admins, Accounts', rk: 'val' } ] },
+        { type: 'note', tone: 'info', h: 'Everything on the web', t: 'is also in the app. The web is only a bigger screen.' }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

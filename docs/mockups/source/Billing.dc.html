@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan and billing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2A47B8}a:hover{color:#1E3690}
+.cap{font-size:12px;font-weight:700;letter-spacing:.6px;color:#5B6474}
+.card{background:#FFFFFF;border:1px solid #E3E7EF;border-radius:18px;padding:16px}
+.m{display:flex;flex-direction:column;gap:5px;padding:10px 0;border-top:1px solid #EEF1F6;font-size:14px}
+.bar{height:8px;background:#EEF1F6;border-radius:4px}
+.inv{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #EEF1F6}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 390px; height: 1180px; box-sizing: border-box; background: #F4F6FA; font-family: Inter, 'Noto Sans Bengali', sans-serif; color: #1B1F2A; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 4px; padding: 8px 8px 4px">
+    <a href="SettingsHub.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+    <h1 style="margin: 0; font-size: 20px; font-weight: 700; flex: 1">Plan and billing</h1>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px; padding: 4px 16px">
+    <div style="background: #FFF4E5; border-radius: 14px; padding: 12px 14px; font-size: 13.5px; line-height: 1.45"><b>Your trial ends in 3 days.</b> Choose a plan to keep using everything. Your data stays.</div>
+
+    <div class="card" style="display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; gap: 10px"><span style="flex: 1"><span class="cap">CURRENT PLAN</span><br><b style="font-size: 20px">Trial · Growth features</b></span><span class="pill" style="background: #EAF0FF; color: #2A47B8">Ends 2 Dec</span></div>
+      <div style="display: flex; gap: 8px">
+        <button style="flex: 1; height: 48px; border: 0; border-radius: 12px; background: #2A47B8; color: #FFFFFF; font: 600 15px Inter, sans-serif">Choose a plan</button>
+        <button style="height: 48px; padding: 0 16px; border: 1px solid #C9D0DC; border-radius: 12px; background: #FFFFFF; font: 600 15px Inter, sans-serif; color: #1B1F2A">Compare</button>
+      </div>
+      <span style="font-size: 12.5px; color: #5B6474">Payment opens on the web: bKash, Nagad, card or bank transfer.</span>
+    </div>
+
+    <div class="card" style="padding-bottom: 8px">
+      <span class="cap">USAGE · RESETS 1 DEC</span>
+      <div class="m" style="border-top: 0; margin-top: 4px"><div style="display: flex; justify-content: space-between"><span>Members</span><b>6 / 10</b></div><div class="bar"><div style="width: 60%; height: 8px; background: #2A47B8; border-radius: 4px"></div></div></div>
+      <div class="m"><div style="display: flex; justify-content: space-between"><span>Open leads</span><b style="color: #9A4B00">1,284 / 1,500</b></div><div class="bar"><div style="width: 86%; height: 8px; background: #D97706; border-radius: 4px"></div></div></div>
+      <div class="m"><div style="display: flex; justify-content: space-between"><span>AI credits</span><b>140 / 500</b></div><div class="bar"><div style="width: 28%; height: 8px; background: #2A47B8; border-radius: 4px"></div></div></div>
+      <div class="m"><div style="display: flex; justify-content: space-between"><span>Storage</span><b>0.8 / 5 GB</b></div><div class="bar"><div style="width: 16%; height: 8px; background: #2A47B8; border-radius: 4px"></div></div></div>
+      <div class="m"><div style="display: flex; justify-content: space-between"><span>SMS</span><b>Your own SMS company</b></div><span style="font-size: 12.5px; color: #5B6474">Not counted against the plan</span></div>
+    </div>
+
+    <div class="card" style="padding-bottom: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: center"><span class="cap">INVOICES</span><a href="#" style="font-size: 13px; font-weight: 600">Payment history</a></div>
+      <div class="inv" style="border-top: 0; margin-top: 4px"><span style="flex: 1"><b style="font-size: 14.5px">INV-2026-00184</b><br><span style="font-size: 12.5px; color: #5B6474">Growth · 2 Dec – 1 Jan · ৳3,450 incl. VAT</span></span><span class="pill" style="background: #FFF4E5; color: #9A4B00">Open</span></div>
+      <div class="inv"><span style="flex: 1"><b style="font-size: 14.5px">No paid invoices yet</b><br><span style="font-size: 12.5px; color: #5B6474">They appear here with a PDF</span></span></div>
+    </div>
+
+    <div class="card" style="font-size: 14px; display: flex; flex-direction: column; gap: 8px">
+      <span class="cap">BILLING DETAILS</span>
+      <div style="display: flex; justify-content: space-between"><span>Legal name</span><b>Greenfield College Trust</b></div>
+      <div style="display: flex; justify-content: space-between"><span>BIN / VAT no.</span><b>—</b></div>
+      <div style="display: flex; justify-content: space-between"><span>Billing email</span><b>accounts@greenfield.example</b></div>
+      <span style="font-size: 12.5px; color: #5B6474">Only the account owner can change the plan or close the account.</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

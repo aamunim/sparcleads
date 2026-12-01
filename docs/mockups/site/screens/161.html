@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>#161 P8 · Announcement editor</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6FA}
+a{color:#2A47B8}a:hover{color:#1E3690}
+.mi{display:flex;align-items:center;gap:10px;padding:0 12px;height:40px;border-radius:10px;font-size:14px;font-weight:500;text-decoration:none}
+.card{background:#FFFFFF;border:1px solid #E3E7EF;border-radius:16px;padding:20px;box-sizing:border-box}
+.f{display:flex;flex-direction:column;gap:6px}
+.l{font-size:13px;font-weight:600}
+.i{height:42px;border:1px solid #C9D0DC;border-radius:10px;padding:0 12px;font:14px Inter,'Noto Sans Bengali',sans-serif;color:#1B1F2A;box-sizing:border-box;width:100%;background:#FFFFFF}
+.pc{height:34px;padding:0 12px;border-radius:999px;border:1px solid #C9D0DC;background:#FFFFFF;font:600 13px Inter,sans-serif;color:#1B1F2A;white-space:nowrap}
+.on{background:#EAF0FF;border-color:#2A47B8;color:#2A47B8}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+</style><style>html,body{margin:0;background:#FFFFFF}</style><style id="proto">[data-goto]{cursor:pointer}[data-goto]:hover{outline:2px solid rgba(42,71,184,.55);outline-offset:2px}</style></head><body><div style="min-height: 940px; display: flex; flex-wrap: wrap; font-family: Inter, sans-serif; color: #1B1F2A; background: #F4F6FA">
+  <nav aria-label="Console" style="flex: 1 1 220px; max-width: 240px; background: #0E1424; padding: 18px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; color: #FFFFFF; font-weight: 700; font-size: 15px"><span style="width: 30px; height: 30px; border-radius: 9px; background: #2A47B8; display: flex; align-items: center; justify-content: center; font-size: 13px">AT</span>Platform</div>
+    
+      <a href="#" data-goto="155" class="mi" style="background: transparent; color: #C9D2E3">Dashboard<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700"></span></a>
+    
+      <a href="#" data-goto="156" class="mi" style="background: transparent; color: #C9D2E3">Institutions<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700"></span></a>
+    
+      <a href="#" data-goto="160" class="mi" style="background: transparent; color: #C9D2E3">Billing<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700"></span></a>
+    
+      <a href="#" data-goto="164" class="mi" style="background: transparent; color: #C9D2E3">Support access<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700"></span></a>
+    
+      <a href="#" data-goto="161" class="mi" style="background: #1E2A4A; color: #FFFFFF">Announcements<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700"></span></a>
+    
+      <a href="#" data-goto="162" class="mi" style="background: transparent; color: #C9D2E3">Inbox<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700">14</span></a>
+    
+      <a href="#" class="mi" style="background: transparent; color: #C9D2E3" data-goto="166">Packs &amp; flags<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700"></span></a>
+    
+      <a href="#" data-goto="163" class="mi" style="background: transparent; color: #C9D2E3">Audit log<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700"></span></a>
+    
+      <a href="#" data-goto="165" class="mi" style="background: transparent; color: #C9D2E3">Platform admins<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700"></span></a>
+    
+      <a href="#" data-goto="159" class="mi" style="background: transparent; color: #C9D2E3">Settings<span style="flex: 1"></span><span style="font-size: 12px; color: #FCA5A5; font-weight: 700"></span></a>
+    
+  </nav>
+
+  <main style="flex: 999 1 640px; min-width: 0; padding: 20px 28px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+      <h1 style="margin: 0; font-size: 24px; font-weight: 700; flex: 1">New announcement</h1>
+      <button class="pc" style="height: 40px">Save draft</button>
+      <button style="height: 40px; border: 0; border-radius: 10px; background: #2A47B8; color: #FFFFFF; font: 600 14px Inter, sans-serif; padding: 0 16px">Schedule</button>
+    </div>
+
+    <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start">
+      <div style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <div class="card" style="display: flex; flex-direction: column; gap: 14px">
+          <div class="g2">
+            <div class="f"><label class="l" for="te">Title (English)</label><input id="te" class="i" value="Maintenance on Sunday night"></div>
+            <div class="f"><label class="l" for="tb">Title (Bangla)</label><input id="tb" class="i" lang="bn" value="রবিবার রাতে রক্ষণাবেক্ষণ"></div>
+          </div>
+          <div class="f"><label class="l" for="be">Text (English) · 74 / 500</label><textarea id="be" rows="2" style="border: 1px solid #C9D0DC; border-radius: 10px; padding: 10px 12px; font: 14px Inter, sans-serif; resize: none">Maintenance on Sun 1 Dec, 2–3 AM. Calls you log will sync after.</textarea></div>
+          <div class="f"><span class="l">Severity</span><div style="display: flex; gap: 8px"><button class="pc on">Info</button><button class="pc">Warning</button><button class="pc">Critical (can't dismiss)</button></div></div>
+          <div class="f"><span class="l">Channels</span><div style="display: flex; gap: 8px"><button class="pc on">✓ In-app banner</button><button class="pc">Push (once at start)</button></div></div>
+        </div>
+        <div class="card" style="display: flex; flex-direction: column; gap: 14px">
+          <div class="f"><span class="l">Who sees it</span><div style="display: flex; gap: 8px; flex-wrap: wrap"><button class="pc">All institutions</button><button class="pc on">Plan: Growth, Pro</button><button class="pc">Status</button><button class="pc">Type</button><button class="pc">Pick institutions</button></div></div>
+          <div class="f"><span class="l">Roles inside them</span><div style="display: flex; gap: 8px; flex-wrap: wrap"><button class="pc on">Everyone</button><button class="pc">Owners and Admins only</button></div></div>
+          <div class="g2">
+            <div class="f"><label class="l" for="s">Starts</label><input id="s" class="i" value="30 Nov, 6:00 PM"></div>
+            <div class="f"><label class="l" for="e">Ends</label><input id="e" class="i" value="1 Dec, 4:00 AM"></div>
+          </div>
+          <div style="background: #EAF0FF; border-radius: 10px; padding: 10px 12px; font-size: 14px"><b>90 institutions · about 1,020 people</b></div>
+        </div>
+      </div>
+
+      <div style="flex: 1 1 300px; max-width: 340px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; gap: 6px"><button class="pc on">English</button><button class="pc" style="font-family: 'Noto Sans Bengali', sans-serif">বাংলা</button></div>
+        <div style="border: 8px solid #1B1F2A; border-radius: 32px; background: #F4F6FA; padding: 16px 12px; min-height: 420px; display: flex; flex-direction: column; gap: 10px">
+          <div style="font-size: 13px; font-weight: 700; color: #3A4252">Home</div>
+          <div style="background: #EAF0FF; border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.45"><b>Maintenance on Sunday night</b><br>Maintenance on Sun 1 Dec, 2–3 AM. Calls you log will sync after.</div>
+          <div style="background: #FFFFFF; border-radius: 12px; height: 80px; border: 1px solid #E3E7EF"></div>
+          <div style="background: #FFFFFF; border-radius: 12px; height: 120px; border: 1px solid #E3E7EF"></div>
+        </div>
+        <span style="font-size: 12.5px; color: #5B6474">Preview of the Home banner</span>
+      </div>
+    </div>
+  </main>
+</div><script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('[data-goto]');
+  if (a) { e.preventDefault(); parent.postMessage({ type: 'goto', n: Number(a.getAttribute('data-goto')) }, '*'); return; }
+  var b = e.target.closest && e.target.closest('a,button');
+  if (b) e.preventDefault();
+});
+</script></body></html>

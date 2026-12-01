@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings hub</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2A47B8}a:hover{color:#1E3690}
+.grp{font-size:12px;font-weight:700;letter-spacing:.6px;color:#5B6474;padding:4px 4px 6px}
+.list{background:#FFFFFF;border:1px solid #E3E7EF;border-radius:18px;overflow:hidden}
+.r{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid #EEF1F6;text-decoration:none;color:#1B1F2A;min-height:44px}
+.ri{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;font-weight:700;font-size:13px}
+.rt{font-size:14.5px;font-weight:600;display:block}
+.rs{font-size:12.5px;color:#5B6474}
+</style>
+</helmet>
+<div style="width: 390px; height: 1560px; box-sizing: border-box; background: #F4F6FA; font-family: Inter, 'Noto Sans Bengali', sans-serif; color: #1B1F2A">
+  <div style="display: flex; align-items: center; gap: 6px; padding: 8px 8px 4px">
+    <a href="More.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+    <h1 style="margin: 0; font-size: 20px; font-weight: 700; flex: 1">Settings</h1>
+  </div>
+  <div style="padding: 0 16px 8px">
+    <label style="display: flex; align-items: center; gap: 10px; height: 44px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E7EF; padding: 0 14px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6474" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input aria-label="Search settings" placeholder="Search settings" style="border: 0; outline: 0; background: transparent; font: 15px Inter, sans-serif; flex: 1; min-width: 0">
+    </label>
+  </div>
+  <a href="OnbDone.dc.html" style="margin: 4px 16px 12px; display: flex; align-items: center; gap: 12px; background: #EAF0FF; border-radius: 14px; padding: 12px 14px; text-decoration: none; color: #1B1F2A">
+    <span style="flex: 1; font-size: 14px"><b>Setup · 8 of 11 done</b><br><span style="color: #3A4252">SMS company, import, two-step sign-in left</span></span>
+    <span style="font-size: 13.5px; font-weight: 600; color: #2A47B8">Open</span>
+  </a>
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 0 16px 24px">
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="6">
+      <div>
+        <div class="grp">{{g.title}}</div>
+        <div class="list">
+          <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3">
+            <a href="{{r.href}}" class="r" style="border-top-color: {{r.line}}">
+              <span class="ri" style="background: {{g.bg}}; color: {{g.fg}}">{{r.ic}}</span>
+              <span style="flex: 1; min-width: 0"><span class="rt">{{r.t}}</span><span class="rs">{{r.s}}</span></span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+            </a>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const G = (title, bg, fg, rows) => ({ title, bg, fg, rows: rows.map((r, i) => ({ href: '#', line: i === 0 ? 'transparent' : '#EEF1F6', ...r })) });
+    return { groups: [
+      G('INSTITUTION', '#E6F4F1', '#0F766E', [
+        { ic: 'P', t: 'Institution profile', s: 'Name, logo, phone, receipts' },
+        { ic: 'Y', t: 'Academic years & intakes', s: '2026–27 open · dates, carry-over' },
+        { ic: 'T', t: 'Terminology & language', s: 'Rename “Student”, “Course”; EN / বাংলা' },
+        { ic: 'M', t: 'Modules', s: 'Referrals, AI, SMS, call-log sync on or off' }
+      ]),
+      G('ADMISSIONS', '#E7F6EC', '#15803D', [
+        { ic: 'S', t: 'Programs, batches & seats', s: 'Structure tree, seats, waitlist' },
+        { ic: 'C', t: 'Confirmation steps', s: 'Approval, portal, papers, ID before “confirmed”' },
+        { ic: '৳', t: 'Admission fees & concessions', s: 'Form and admission fee, limits, refunds' },
+        { ic: 'R', t: 'Receipts & payment methods', s: 'Cash, bKash, bank · receipt series' },
+        { ic: 'I', t: 'ID patterns', s: 'GC-27-BBA-0001 per program and year' },
+        { ic: 'D', t: 'Required papers', s: 'Which papers, for which programs' }
+      ]),
+      G('LEADS', '#EAF0FF', '#2A47B8', [
+        { ic: 'S', t: 'Pipeline stages', s: 'Steps a lead goes through, order and rules', href: 'SetStages.dc.html' },
+        { ic: 'F', t: 'Custom fields & forms', s: 'Extra fields, public apply form' },
+        { ic: 'A', t: 'Assignment rules', s: 'Who gets new leads' },
+        { ic: 'L', t: 'Lists', s: 'Sources, campaigns, Not Now reasons, tags' },
+        { ic: 'K', t: 'Lead cards & score', s: '“No contact for N days”, score points' }
+      ]),
+      G('MESSAGING', '#E3F2EC', '#1F7A57', [
+        { ic: 'S', t: 'SMS company', s: 'Not set up', },
+        { ic: 'T', t: 'Message templates', s: 'WhatsApp, SMS, email · EN / BN' },
+        { ic: 'Q', t: 'Messaging rules', s: 'Sending hours, opt-out, limits per person' },
+        { ic: 'N', t: 'Notifications', s: 'What sends a push, quiet hours' }
+      ]),
+      G('TEAM & SECURITY', '#F1EAFE', '#5B21B6', [
+        { ic: 'M', t: 'Members & invitations', s: '6 active · 2 invites waiting', href: 'SetMembers.dc.html' },
+        { ic: 'R', t: 'Roles & permissions', s: '7 roles · data scope, phone masking', href: 'SetRoles.dc.html' },
+        { ic: 'T', t: 'Teams & branches', s: 'Team leaders, members' },
+        { ic: 'L', t: 'Security policy', s: '2-step sign-in, app lock, sessions' },
+        { ic: 'C', t: 'Calls', s: 'Call-log sync, double-call warning, call lock' }
+      ]),
+      G('DATA & ACCOUNT', '#F4F6FA', '#1B1F2A', [
+        { ic: 'I', t: 'Import & export', s: 'Excel or CSV, with undo' },
+        { ic: 'V', t: 'Change history', s: 'Every settings change, roll back' },
+        { ic: 'B', t: 'Plan & billing', s: 'Trial · 11 days left' },
+        { ic: 'X', t: 'Export all data & close', s: 'Owner only' }
+      ])
+    ] };
+  }
+}
+</script>
+</body>
+</html>

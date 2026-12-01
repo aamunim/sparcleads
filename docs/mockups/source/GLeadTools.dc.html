@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Filters, duplicates, Lead Bank, files</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="5">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2110,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'Filter leads', theme: 'sheet', sheetTop: 40, h: 1000, title: 'Filter leads', action: 'Saved ▾', blocks: [
+        { type: 'chips', cap: 'STAGE', items: [ { t: 'Counselling', on: true }, { t: 'Campus visit', on: true }, 'New', 'Form sold' ] },
+        { type: 'chips', cap: 'PROGRAM', items: [ { t: 'BBA', on: true }, 'CSE', 'EEE' ] },
+        { type: 'chips', cap: 'RATING', items: [ { t: 'Hot', on: true }, 'Warm', 'Cold' ] },
+        { type: 'chips', cap: 'NEXT CALL', items: [ 'Today', 'Overdue', 'None set' ] },
+        { type: 'chips', cap: 'SOURCE', items: [ 'Facebook ad', 'Referral', 'Education fair', 'Walk-in' ] },
+        { type: 'chips', cap: 'WHAT HAPPENED', items: [ 'No answer ×3+', 'No contact 7 days', 'Visited', 'Fee asked' ] },
+        { type: 'card', rows: [ { t: 'Looked after by', r: 'Anyone ▾', rk: 'val' }, { t: 'Added', r: 'This month ▾', rk: 'val' } ] }
+      ], secondary: 'Clear', primary: 'Show 48 leads' },
+      { name: 'Possible duplicates', title: 'Possible duplicates', sub: '7 numbers on more than one lead', blocks: [
+        { type: 'card', rows: [ { t: '01300004521 · 2 leads', s: 'Nusrat Jahan (Nadia) · Nusrat J. (Rahim)', r: 'Review', rk: 'btn' }, { t: '01300003310 · 2 leads', s: 'Kamrul Hasan · Kamrul (guardian number)', r: 'Review', rk: 'btn' }, { t: '01300007751 · 3 leads', s: 'Imported twice from the fair sheet', r: 'Review', rk: 'btn' } ] },
+        { type: 'note', tone: 'gray', h: 'Not the same person?', t: 'Mark them so they are not shown again.' }
+      ] },
+      { name: 'Merge two leads', title: 'Merge leads', blocks: [
+        { type: 'card', cap: 'KEEP', rows: [ { av: 'NJ', t: 'Nusrat Jahan', s: 'Counselling · Nadia · 6 calls', rk: 'on' } ] },
+        { type: 'card', cap: 'MERGE INTO IT', rows: [ { av: 'NJ', avTone: 'gray', t: 'Nusrat J.', s: 'New · Rahim · 1 call', rk: 'off' } ] },
+        { type: 'card', cap: 'WHEN THEY DIFFER', rows: [ { t: 'Name', s: 'Nusrat Jahan', r: 'Keep', rk: 'gray' }, { t: 'Program', s: 'BBA + CSE (both kept)', r: 'Both', rk: 'gray' }, { t: 'Looked after by', s: 'Nadia', r: 'Keep', rk: 'gray' } ] },
+        { type: 'note', tone: 'info', h: 'Nothing is lost.', t: 'Calls, notes and payments move to the kept lead.' }
+      ], primary: 'Merge' },
+      { name: 'Lead Bank', title: 'Lead Bank', sub: 'Numbers kept aside', action: '+ Numbers', blocks: [
+        { type: 'stats', items: [ { l: 'New', n: '2,140' }, { l: 'Returned', n: '318' }, { l: 'Used', n: '1,906' } ] },
+        { type: 'chips', items: [ { t: 'New', on: true }, 'Returned' ] },
+        { type: 'card', rows: [ { t: 'SSC 2025 list · Mirpur', s: '1,200 numbers · added 2 Nov', r: 'Into leads', rk: 'btn' }, { t: 'School seminar · Uttara', s: '640 numbers · added 18 Nov', r: 'Into leads', rk: 'btn' }, { t: 'Old enquiries 2025', s: '300 numbers', r: 'Into leads', rk: 'btn' } ] },
+        { type: 'note', tone: 'gray', h: 'Into leads:', t: 'pick a program and counsellors; numbers already a lead are skipped.' }
+      ] },
+      { name: 'Lead files (Drive)', title: 'Files', sub: 'Nusrat Jahan · saved in Google Drive', action: '+ Add', blocks: [
+        { type: 'card', cap: 'PAPERS', rows: [ { t: 'SSC certificate.pdf', s: '420 KB · 27 Nov · Nadia', rk: 'chev' }, { t: 'HSC marksheet.jpg', s: '310 KB · 27 Nov', rk: 'chev' }, { t: 'Passport photo.jpg', s: '300×300 · cut-out', rk: 'chev' } ] },
+        { type: 'card', cap: 'OTHER', rows: [ { t: 'Father NID (front).jpg', s: '180 KB · 28 Nov', rk: 'chev' } ] },
+        { type: 'note', tone: 'gray', h: 'Folder:', t: 'Greenfield › 2026–27 › BBA › Nusrat Jahan' }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

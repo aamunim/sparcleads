@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wizard steps 3, 4, 6</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="3">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1250,"height":1074}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'W3 · Structure and seats', title: 'Programs and seats', sub: 'Step 3 of 10', h: 1040, bg: '#FFFFFF', blocks: [
+        { type: 'bars', items: [ { l: 'Setup progress', v: '30%', pct: '30%' } ] },
+        { type: 'chips', cap: 'LEVELS (RENAME ANY)', items: [ { t: 'Program', on: true }, { t: 'Batch', on: true }, { t: 'Section', on: true } ] },
+        { type: 'card', cap: 'COLLEGE', rows: [ { t: 'HSC Science', s: 'Batch 2027 · Sections A, B', r: '240 seats', rk: 'val' }, { t: 'HSC Business', s: 'Batch 2027 · Section A', r: '120 seats', rk: 'val' } ] },
+        { type: 'card', cap: 'UNIVERSITY', rows: [ { t: 'BBA', s: 'Batch 2027 · Sections A, B, C', r: '150 seats', rk: 'val' }, { t: 'CSE', s: 'Batch 2027 · Section A', r: '60 seats', rk: 'val' }, { t: '+ Add programs', s: 'One per line', rk: 'chev' } ] },
+        { type: 'note', tone: 'gray', h: 'Blank seats', t: 'means no limit. “Copy to all in this group” fills the rest.' }
+      ], secondary: 'Back', primary: 'Next' },
+      { name: 'W4 · Admission year', title: 'Admission year', sub: 'Step 4 of 10', h: 1040, bg: '#FFFFFF', blocks: [
+        { type: 'bars', items: [ { l: 'Setup progress', v: '40%', pct: '40%' } ] },
+        { type: 'fields', items: [ { l: 'Name', v: '2026–27' }, { l: 'Year starts and ends', v: '1 Jul 2026 – 30 Jun 2027' }, { l: 'Admission open', v: '1 Oct 2026 – 31 Jan 2027', h: 'Public forms close after this date' } ] },
+        { type: 'chips', cap: 'STATUS', items: [ { t: 'Open admission now', on: true }, 'Planning' ] },
+        { type: 'card', rows: [ { t: '+ Add another intake', s: 'For universities: Spring, Summer, Fall', rk: 'chev' } ] }
+      ], secondary: 'Back', primary: 'Next' },
+      { name: 'W6 · Stages review', title: 'Stages', sub: 'Step 6 of 10 · from the College pack', h: 1040, bg: '#FFFFFF', blocks: [
+        { type: 'bars', items: [ { l: 'Setup progress', v: '60%', pct: '60%' } ] },
+        { type: 'card', cap: 'OPEN STAGES · DRAG TO REORDER', rows: [ { t: 'New', rk: 'chev' }, { t: 'Contacted', rk: 'chev' }, { t: 'Counselling', rk: 'chev' }, { t: 'Campus visit', s: 'asks for a date', rk: 'chev' }, { t: 'Form sold', rk: 'chev' }, { t: 'Board portal applied', rk: 'chev' }, { t: '+ Add stage', rk: 'chev' } ] },
+        { type: 'card', cap: 'CLOSING', rows: [ { t: 'Admitted', r: 'won', rk: 'ok' }, { t: 'Admission confirmed', s: 'When every confirmation step is done', r: 'final', rk: 'teal' }, { t: 'Not Now', r: 'lost', rk: 'bad' } ] }
+      ], secondary: 'Back', primary: 'Next' }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

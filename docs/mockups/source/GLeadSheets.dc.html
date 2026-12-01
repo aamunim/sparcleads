@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lead forms and sheets</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="5">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2110,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'Add a lead', title: 'Add a lead', h: 1000, blocks: [
+        { type: 'fields', items: [ { l: 'Mobile *', v: '01300004988', h: 'No lead has this number yet.' }, { l: 'Name', v: 'Shuvo Ahmed' }, { l: 'Guardian phone', v: '01300004990' } ] },
+        { type: 'chips', cap: 'INTERESTED IN', items: [ { t: 'BBA', on: true }, 'CSE', 'EEE', 'English' ] },
+        { type: 'chips', cap: 'SOURCE', items: [ 'Facebook ad', { t: 'Walk-in', on: true }, 'Referral', 'Education fair' ] },
+        { type: 'fields', items: [ { l: 'HSC GPA (custom field)', v: '4.83' }, { l: 'First note', v: 'Came with his father, asked about the evening shift', tall: true } ] },
+        { type: 'card', rows: [ { t: 'Give to', s: 'Assignment rules pick someone on save', r: 'Unassigned ▾', rk: 'val' } ] }
+      ], secondary: 'Save and add another', primary: 'Save' },
+      { name: 'Mark admitted', theme: 'sheet', sheetTop: 60, title: 'Mark admitted', sub: 'Nusrat Jahan · 01300004521', blocks: [
+        { type: 'chips', cap: 'PROGRAM', items: [ { t: 'BBA', on: true }, 'CSE' ] },
+        { type: 'chips', cap: 'BATCH AND SECTION', items: [ { t: 'Batch 2027', on: true }, { t: 'Section A', on: true }, 'Section B' ] },
+        { type: 'card', rows: [ { t: 'Seats', s: 'BBA 2027 · 111 of 150 taken', r: '39 left', rk: 'ok' }, { t: 'Admission fee', s: '৳15,000 − ৳3,500 merit', r: '৳11,500', rk: 'val' }, { t: 'ID reserved', s: 'Issued when the admission is confirmed', r: 'GC-27-BBA-0142', rk: 'val' } ] },
+        { type: 'fields', items: [ { l: 'Note', v: 'Father paid ৳8,000 today', tall: true } ] },
+        { type: 'note', tone: 'info', h: 'Two steps.', t: 'The lead becomes “Admitted”. It is confirmed when every confirmation step is done.' }
+      ], primary: 'Mark admitted' },
+      { name: 'Not Now', theme: 'sheet', sheetTop: 120, title: 'Move to Not Now', sub: 'Jannatul Ferdous', blocks: [
+        { type: 'chips', cap: 'WHY', items: [ { t: 'Fee too high', on: true }, 'Chose another college', 'Wants next year', 'No response', 'Not eligible' ] },
+        { type: 'fields', items: [ { l: 'Note', v: 'Will think again after the HSC result', tall: true } ] },
+        { type: 'chips', cap: 'TRY AGAIN', items: [ 'Never', 'In 1 month', { t: '10 Jan', on: true }, 'Pick a date' ] }
+      ], secondary: 'Cancel', primary: 'Move to Not Now', primaryDanger: true },
+      { name: 'Hand over', theme: 'sheet', sheetTop: 90, title: 'Hand over 6 leads', blocks: [
+        { type: 'card', cap: 'TO', rows: [ { av: 'RI', t: 'Rahim Islam', s: 'Counsellor · 112 open leads', rk: 'off' }, { av: 'NS', t: 'Nadia Sultana', s: 'Counsellor · 98 open leads', rk: 'on' }, { av: 'MH', avTone: 'warn', t: 'Mizanur Hossain', s: 'Team Leader', rk: 'off' } ] },
+        { type: 'fields', items: [ { l: 'Note for Nadia', v: 'Call them before Saturday', tall: true } ] },
+        { type: 'card', cap: 'TASKS WITH THE HAND OVER', rows: [ { t: 'Call within 24 hours', rk: 'on' }, { t: 'Send the fee details on WhatsApp', rk: 'on' } ] }
+      ], primary: 'Hand over' },
+      { name: 'Campus visit', theme: 'sheet', sheetTop: 150, title: 'Plan a campus visit', sub: 'Mehedi Rahman', blocks: [
+        { type: 'chips', cap: 'WHEN', items: [ 'Today', { t: 'Sat 30 Nov', on: true }, 'Sun 1 Dec', 'Pick a date' ] },
+        { type: 'chips', cap: 'TIME', items: [ '10:00 AM', { t: '11:00 AM', on: true }, '2:00 PM', '4:00 PM' ] },
+        { type: 'chips', cap: 'COMING WITH', items: [ 'Alone', { t: 'Mother', on: true }, 'Father', 'Friends' ] },
+        { type: 'note', tone: 'gray', h: 'After the visit', t: 'you mark it Visited or No-show. A no-show creates a call for the next day.' }
+      ], primary: 'Save visit' }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign-up and account states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="5">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2110,"height":878}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'Enter the SMS code', title: 'Enter the code', sub: 'Sent to 0130•••4521', blocks: [
+        { type: 'fields', items: [ { l: '6-digit code', v: '4 8 1 0 _ _' } ] },
+        { type: 'text', t: 'Resend in 0:24' },
+        { type: 'note', tone: 'gray', h: 'Wrong number?', t: 'Go back and change it.' }
+      ], primary: 'Verify' },
+      { name: 'Sign up / new institution', title: 'Create an account', blocks: [
+        { type: 'fields', items: [ { l: 'Your name *', v: 'Mostafa Kamal' }, { l: 'Mobile *', v: '01300000777' }, { l: 'Password', v: '••••••••••', h: 'At least 8 characters' } ] },
+        { type: 'chips', cap: 'I WANT TO', items: [ { t: 'Set up my institution', on: true }, 'Join my institution (I have an invite)' ] },
+        { type: 'note', tone: 'info', h: '14-day free trial.', t: 'No payment details needed.' }
+      ], primary: 'Continue' },
+      { name: 'Choose institution', title: 'Choose an institution', back: false, blocks: [
+        { type: 'text', t: 'You are a member of 2 institutions.' },
+        { type: 'card', rows: [ { av: 'GC', avTone: 'teal', t: 'Greenfield College', s: 'Counsellor · 12 notifications', rk: 'chev' }, { av: 'PP', t: 'Padma Polytechnic', s: 'Viewer', rk: 'chev' } ] },
+        { type: 'buttons', items: [ { t: '+ Create a new institution', k: 'secondary' } ] }
+      ] },
+      { name: 'Waiting for approval', title: '', blocks: [
+        { type: 'hero', icon: '…', tone: 'warn', h: 'Waiting for approval', t: 'Rumana Ahmed (Admin) has been told.\nYou can use the app once she approves you.' },
+        { type: 'buttons', items: [ { t: 'Check again', k: 'secondary' }, { t: 'Sign out', k: 'ghostDanger' } ] }
+      ] },
+      { name: 'Institution paused', title: '', blocks: [
+        { type: 'hero', icon: '!', tone: 'bad', h: 'Greenfield College is paused', t: 'The platform has paused this institution.\nPlease contact the institution\'s owner.\nYour data is safe.' },
+        { type: 'buttons', items: [ { t: 'Switch institution', k: 'secondary' }, { t: 'Contact support', k: 'secondary' } ] }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

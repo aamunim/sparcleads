@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wizard steps 8, 9, 10</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="3">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1250,"height":1074}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'W8 · SMS and WhatsApp', title: 'SMS and WhatsApp', sub: 'Step 8 of 10 · you can skip', h: 1040, bg: '#FFFFFF', blocks: [
+        { type: 'bars', items: [ { l: 'Setup progress', v: '80%', pct: '80%' } ] },
+        { type: 'card', cap: 'YOUR SMS COMPANY', rows: [ { t: 'Company', r: 'Pick from list ▾', rk: 'val' }, { t: 'API key', s: 'Saved securely, never shown again', r: '••••••', rk: 'val' }, { t: 'Sender', r: 'Non-masking ▾', rk: 'val' } ] },
+        { type: 'buttons', items: [ { t: 'Send me a test SMS', k: 'secondary' } ] },
+        { type: 'chips', cap: 'WHATSAPP', items: [ { t: 'WhatsApp on the phone', on: true }, 'Business Cloud API (later)' ] },
+        { type: 'card', rows: [ { t: 'Promotional SMS hours', r: '9 AM – 8 PM', rk: 'val' } ] }
+      ], secondary: 'Skip', primary: 'Next' },
+      { name: 'W9 · Import leads', title: 'Import leads', sub: 'Step 9 of 10 · you can skip', h: 1040, bg: '#FFFFFF', blocks: [
+        { type: 'bars', items: [ { l: 'Setup progress', v: '90%', pct: '90%' } ] },
+        { type: 'card', rows: [ { t: 'From Excel or CSV', s: 'Match columns, check, then import · undo for 24 h', rk: 'chev' }, { t: 'From another CRM', s: 'Generic CSV export', rk: 'chev' }, { t: 'Add leads by hand later', rk: 'chev' } ] },
+        { type: 'note', tone: 'info', h: 'Runs in the background.', t: 'You can finish the setup while it imports.' }
+      ], secondary: 'Skip', primary: 'Next' },
+      { name: 'W10 · Sample data', title: 'Try it with sample leads', sub: 'Step 10 of 10', h: 1040, bg: '#FFFFFF', blocks: [
+        { type: 'bars', items: [ { l: 'Setup progress', v: '100%', pct: '100%', c: '#15803D' } ] },
+        { type: 'card', rows: [ { t: 'Add 30 sample leads', s: '[Applicant 1]… across stages, with calls and follow-ups', rk: 'on' } ] },
+        { type: 'note', tone: 'warn', h: 'Sample leads never get SMS, WhatsApp or calls', t: 'and are left out of reports and billing. Remove them in one tap from Settings → Setup.' }
+      ], secondary: 'Back', primary: 'Finish setup' }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admission chance actions and hand-over suggestion</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="3">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1250,"height":1034}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: '#44a · Admission chance (revised)', theme: 'sheet', sheetTop: 30, title: 'Admission chance · 72%', sub: 'Tanvir Hasan · updated 10:45 AM', h: 1000, blocks: [
+        { type: 'buttons', items: [ { t: 'Call 01300004521' }, { t: 'WhatsApp', k: 'secondary' } ] },
+        { type: 'bars', cap: 'WHY', items: [ { l: 'Talked 3 times, 12 minutes', v: '+18', pct: '72%', c: '#5B21B6' }, { l: 'Asked about the fee', v: '+15', pct: '60%', c: '#5B21B6' }, { l: 'Has not visited yet', v: '−10', pct: '40%', c: '#D97706' } ] },
+        { type: 'card', cap: 'NEXT STEP', rows: [ { t: 'Invite him and his father for a visit on Saturday', r: 'Plan visit', rk: 'btnp' } ] },
+        { type: 'card', cap: 'WHO SHOULD TAKE IT (AI SUGGESTION)', rows: [ { av: 'MH', avTone: 'warn', t: 'Mizanur Hossain', s: '31% conversion on BBA this month · 42 open leads · handles evening shift', r: 'Hand over', rk: 'btnp' }, { t: 'Choose someone else', rk: 'chev' } ] },
+        { type: 'note', tone: 'gray', h: 'Advice only.', t: 'Nothing moves until you tap Hand over.' }
+      ] },
+      { name: '#44b · Choose who takes it', theme: 'sheet', sheetTop: 120, title: 'Hand over Tanvir Hasan', h: 1000, blocks: [
+        { type: 'card', rows: [ { av: 'MH', avTone: 'warn', t: 'Mizanur Hossain', s: 'Suggested · BBA 31% · 42 open', rk: 'on' }, { av: 'NS', t: 'Nadia Sultana', s: 'Now · BBA 24% · 98 open', rk: 'off' }, { av: 'RI', t: 'Rahim Islam', s: 'BBA 12% · 112 open', rk: 'off' }, { av: 'SD', avTone: 'gray', t: 'Shuvo Das', s: 'No BBA access', sc: '#9A4B00', rk: 'off' } ] },
+        { type: 'fields', items: [ { l: 'Note for Mizan', v: 'Hot lead, wants evening shift, merit scholarship question.', tall: true } ] }
+      ], primary: 'Hand over' },
+      { name: '#44c · Call these first (full list)', title: 'Call these first', sub: 'AI order · chance and urgency · 18 leads', h: 1000, blocks: [
+        { type: 'card', rows: [ { av: 'NJ', avTone: 'ai', t: 'Nusrat Jahan · 82%', s: 'Visited, fee asked twice · next call overdue', r: 'Call', rk: 'btnp' }, { av: 'AH', avTone: 'ai', t: 'Arif Hossain · 74%', s: 'Form bought, test on Mon', r: 'Call', rk: 'btnp' }, { av: 'SI', avTone: 'ai', t: 'Sadia Islam · 61%', s: 'Replied on WhatsApp 10:52', r: 'WhatsApp', rk: 'btn' }, { av: 'TH', avTone: 'ai', t: 'Tanvir Hasan · 72%', s: 'Hot · no visit yet', r: 'Call', rk: 'btnp' }, { av: 'IH', avTone: 'ai', t: 'Imran Hossain · 55%', s: 'Rising · 3 opens today', r: 'Call', rk: 'btnp' } ] },
+        { type: 'note', tone: 'ai', h: 'Updated every hour', t: 'and after every call. Tap a name for the reasons.' }
+      ] }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

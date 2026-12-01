@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Profile, password, support, help</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; gap: 40px; align-items: flex-start; font-family: Inter, sans-serif">
+  <sc-for list="{{screens}}" as="s" hint-placeholder-count="6">
+    <div data-screen="{{s.name}}" style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 24px; font-size: 15px; font-weight: 600; color: #3A4252">{{s.name}}</div>
+      <dc-import name="Screen" spec="{{s.spec}}" hint-size="390px,{{s.hh}}"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2540,"height":878}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      { name: 'My profile', title: 'My profile', blocks: [
+        { type: 'hero', icon: 'NS', tone: 'info', h: 'Nadia Sultana', t: 'Change photo' },
+        { type: 'fields', items: [ { l: 'Full name', v: 'Nadia Sultana' }, { l: 'Mobile', v: '01300001187', h: 'Changing it asks for an SMS code' }, { l: 'Email', v: 'nadia@greenfield.example' } ] }
+      ], primary: 'Save' },
+      { name: 'Change password', title: 'Change password', blocks: [
+        { type: 'fields', items: [ { l: 'Current password', v: '••••••••' }, { l: 'New password', v: '••••••••••', h: 'Strong · at least 8 characters' }, { l: 'Type it again', v: '••••••••••' } ] },
+        { type: 'card', rows: [ { t: 'Sign out of other devices', rk: 'on' } ] }
+      ], primary: 'Change password' },
+      { name: 'Contact support', title: 'Contact support', sub: 'Platform support · usually replies in 1 hour', blocks: [
+        { type: 'note', tone: 'gray', h: 'You · 10:20 AM:', t: 'SMS test fails with “sender ID not approved”.' },
+        { type: 'note', tone: 'info', h: 'Support · 10:34 AM:', t: 'Your masking sender ID needs approval from the SMS company. Until then pick “non-masking”.' },
+        { type: 'chips', items: [ '+ Picture', '+ Voice', '+ Screenshot (blur names)' ] }
+      ], primary: 'Send' },
+      { name: 'Help and tips', title: 'Help & tips', blocks: [
+        { type: 'fields', items: [ { l: 'Search help', v: 'How do I give a concession?', ph: true } ] },
+        { type: 'card', cap: 'GUIDED TOURS', rows: [ { t: 'Your first day as a counsellor', s: '5 steps · 3 minutes', r: 'Start', rk: 'btn' }, { t: 'From lead to admission confirmed', s: '7 steps', r: 'Start', rk: 'btn' }, { t: 'Taking a payment', s: '4 steps · done', r: 'Done', rk: 'ok' } ] },
+        { type: 'card', cap: 'ARTICLES', rows: [ { t: 'Why my calls are not syncing', rk: 'chev' }, { t: 'বাংলায় টেমপ্লেট লেখা', rk: 'chev' } ] }
+      ] },
+      { name: 'Practice mode', title: 'Practice mode', blocks: [
+        { type: 'note', tone: 'warn', h: 'Practice space.', t: 'Sample leads only. Nothing you do here reaches real applicants or reports.' },
+        { type: 'card', rows: [ { t: 'Practice leads', s: '30 sample leads · reset every night', r: '30', rk: 'val' }, { t: 'Tasks done', s: 'Call, note, move stage, admit', r: '3 / 6', rk: 'warn' } ] },
+        { type: 'buttons', items: [ { t: 'Enter practice mode' }, { t: 'Reset my practice data', k: 'secondary' } ] }
+      ] },
+      { name: 'Delete my account', title: 'Delete my account', blocks: [
+        { type: 'text', t: 'Your sign-in, profile and devices are deleted.\nCalls, notes and payments you recorded stay with the institution, shown as “Former member”.' },
+        { type: 'card', rows: [ { t: 'Open leads you look after', s: 'An admin will hand them over', r: '98', rk: 'warn' } ] },
+        { type: 'fields', items: [ { l: 'Type DELETE to confirm', v: '', ph: true } ] }
+      ], primary: 'Ask to delete', primaryDanger: true }
+    ];
+    return { screens: S.map((x) => ({ name: x.name, spec: x, hh: (x.h || 844) + 'px' })) };
+  }
+}
+</script>
+</body>
+</html>

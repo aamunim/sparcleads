@@ -1,0 +1,385 @@
+<meta charset="utf-8">
+<title>Admission Tracker Mockups</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: review room. Screen list on the left, the screen at real size in the middle, corrections on the right; stacks on narrow screens. */
+:root {
+  --bg: #EEF1F6;
+  --panel: #FFFFFF;
+  --panel-2: #F6F8FB;
+  --line: #DCE2EC;
+  --fg: #172033;
+  --muted: #586274;
+  --accent: #2A47B8;
+  --accent-soft: #E6ECFF;
+  --open: #9A4B00;
+  --open-soft: #FFF1DD;
+  --done: #15803D;
+  --done-soft: #E3F5EA;
+  --stage: #D9DFE9;
+  --font: Inter, 'Noto Sans Bengali', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F141D; --panel: #171E2A; --panel-2: #1D2533; --line: #2C3648; --fg: #E7ECF4; --muted: #9AA6B8;
+    --accent: #8EA6FF; --accent-soft: #1F2A4A; --open: #F5B35C; --open-soft: #3A2A12; --done: #6FD39A; --done-soft: #15301F; --stage: #0B0F16;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F141D; --panel: #171E2A; --panel-2: #1D2533; --line: #2C3648; --fg: #E7ECF4; --muted: #9AA6B8;
+  --accent: #8EA6FF; --accent-soft: #1F2A4A; --open: #F5B35C; --open-soft: #3A2A12; --done: #6FD39A; --done-soft: #15301F; --stage: #0B0F16;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font: 14px/1.45 var(--font); }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--panel); }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; min-width: 0; }
+.logo { width: 32px; height: 32px; border-radius: 9px; background: var(--accent); color: var(--panel); display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; }
+.brand h1 { margin: 0; font-size: 16px; font-weight: 700; }
+.brand p { margin: 0; font-size: 12.5px; color: var(--muted); }
+.search { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); width: min(320px, 100%); }
+.search input { border: 0; outline: 0; background: transparent; flex: 1; min-width: 0; }
+.tbtn { height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); font-weight: 600; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.tbtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+.navtoggle { display: none; }
+
+.shell { display: grid; grid-template-columns: 300px minmax(0, 1fr) 340px; min-height: calc(100% - 59px); }
+nav.list { border-right: 1px solid var(--line); background: var(--panel); overflow: auto; max-height: calc(100vh - 59px); position: sticky; top: 59px; padding: 8px 0 24px; }
+.sec { padding: 14px 16px 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); }
+.grp { padding: 10px 16px 4px 16px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.item { display: flex; align-items: baseline; gap: 10px; width: 100%; text-align: left; border: 0; background: transparent; padding: 6px 16px; color: var(--fg); }
+.item:hover { background: var(--panel-2); }
+.item[aria-current="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.item .num { font-size: 11.5px; color: var(--muted); width: 34px; flex: none; }
+.item .nm { flex: 1; min-width: 0; }
+.badge { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--open-soft); color: var(--open); flex: none; }
+.badge.done { background: var(--done-soft); color: var(--done); }
+
+main.view { min-width: 0; display: flex; flex-direction: column; }
+.head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-block: 14px; padding-inline: 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.head .tag { font-size: 13px; padding: 3px 9px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); }
+.head h2 { margin: 0; font-size: 19px; font-weight: 700; text-wrap: balance; }
+.head .sub { font-size: 12.5px; color: var(--muted); }
+.head .titles { flex: 1; min-width: 200px; }
+.pager { display: flex; gap: 8px; }
+.stage { flex: 1; background: var(--stage); padding: 24px 20px 40px; display: flex; justify-content: center; align-items: flex-start; overflow: hidden; }
+.device { background: #FFFFFF; border-radius: 22px; box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 18px 40px rgba(15,20,29,.18); overflow: hidden; position: relative; }
+.device.web { border-radius: 10px; }
+.device iframe { border: 0; display: block; transform-origin: 0 0; background: #FFFFFF; }
+.hint { font-size: 12px; color: var(--muted); text-align: center; padding: 8px 0 0; }
+
+aside.notes { border-left: 1px solid var(--line); background: var(--panel); padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow: auto; max-height: calc(100vh - 59px); position: sticky; top: 59px; }
+aside h3 { margin: 0; font-size: 15px; }
+.field label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 6px; }
+textarea { width: 100%; min-height: 110px; resize: vertical; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--panel-2); line-height: 1.5; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pbtn { height: 38px; padding: 0 16px; border-radius: 10px; border: 0; background: var(--accent); color: var(--panel); font-weight: 600; }
+.pbtn:disabled { opacity: .5; cursor: default; }
+.small { font-size: 12px; color: var(--muted); }
+.note { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; background: var(--panel); }
+.note.done { opacity: .72; }
+.note .meta { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.note .txt { white-space: pre-wrap; word-break: break-word; }
+.note .acts { display: flex; gap: 6px; }
+.lbtn { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 3px 9px; font-size: 12px; font-weight: 600; }
+.st { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--open-soft); color: var(--open); }
+.st.done { background: var(--done-soft); color: var(--done); }
+.reply { border-left: 3px solid var(--accent); padding-left: 8px; font-size: 13px; }
+.status { font-size: 12.5px; padding: 8px 10px; border-radius: 10px; background: var(--panel-2); color: var(--muted); }
+
+.all { padding: 20px; display: flex; flex-direction: column; gap: 12px; max-width: 900px; width: 100%; margin: 0 auto; }
+.all .grouphd { display: flex; align-items: baseline; gap: 10px; margin-top: 6px; }
+.all .grouphd button { border: 0; background: none; color: var(--accent); font-weight: 700; padding: 0; text-align: left; }
+.empty { padding: 28px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 14px; background: var(--panel); }
+
+@media (max-width: 1180px) {
+  .shell { grid-template-columns: 280px minmax(0, 1fr); }
+  aside.notes { grid-column: 2; position: static; max-height: none; border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 780px) {
+  .navtoggle { display: inline-flex; }
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  nav.list { position: fixed; inset: 59px 0 0 0; max-height: none; z-index: 4; display: none; }
+  nav.list.open { display: block; }
+  aside.notes { grid-column: 1; }
+  .stage { padding: 16px 0 24px; }
+  .head { padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+  aside.notes { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+}
+@media (prefers-reduced-motion: no-preference) { .item, .tbtn { transition: background .12s; } }
+</style>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">AT</div>
+    <div><h1>Admission Tracker · Mockups</h1><p id="countline">Loading screens…</p></div>
+  </div>
+  <button class="tbtn navtoggle" id="navtoggle" aria-expanded="false" aria-controls="nav">Screens</button>
+  <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Search by number or name (e.g. 42, payment)" aria-label="Search screens"></label>
+  <button class="tbtn" id="allbtn" aria-pressed="false">All corrections <span class="badge" id="allcount">0</span></button>
+</header>
+
+<div class="shell">
+  <nav class="list" id="nav" aria-label="Screens"></nav>
+  <main class="view" id="view">
+    <div class="head">
+      <span class="tag num" id="tag">#—</span>
+      <div class="titles"><h2 id="title">Loading…</h2><div class="sub" id="sub"></div></div>
+      <div class="pager">
+        <button class="tbtn" id="back" aria-label="Back to the screen you came from" disabled>↩ Back</button>
+        <button class="tbtn" id="prev" aria-label="Previous screen">← Prev</button>
+        <button class="tbtn" id="next" aria-label="Next screen">Next →</button>
+      </div>
+    </div>
+    <div class="stage" id="stage"><div><div class="device" id="device"><iframe id="frame" title="Screen" loading="eager"></iframe></div><div class="hint" id="hint">Click buttons, rows and tabs inside the screen to follow the flow (an outline shows what is clickable). ← and → move through the list.</div></div></div>
+  </main>
+  <aside class="notes" id="notes" aria-label="Corrections">
+    <h3>Corrections for <span class="num" id="ntag">#—</span></h3>
+    <div class="status" id="dbstatus">Connecting…</div>
+    <div class="field">
+      <label for="ctext">Your correction (English or বাংলা)</label>
+      <textarea id="ctext" placeholder="What should change on this screen? e.g. “Move the Call button to the top”"></textarea>
+    </div>
+    <div class="row"><button class="pbtn" id="csave" disabled>Save correction</button><span class="small" id="cmsg" role="status"></span></div>
+    <div id="clist" class="row" style="flex-direction:column;align-items:stretch;gap:10px"></div>
+  </aside>
+</div>
+
+<script>
+(function () {
+  var screens = [], byN = {}, current = 1, mode = 'screen', hist = [];
+  var notes = [];            // {id, n, text, by, at, status, reply}
+  var db = null, user = null, me = null, local = false;
+  var SECT = { app: 'App (Android)', setup: 'Onboarding & Settings', public: 'Public pages', platform: 'Platform console (web)' };
+  var $ = function (id) { return document.getElementById(id); };
+  function clean(name) { return name.replace(/^[A-Z]{0,2}\d+(?:[–-][A-Z]?\d+)?\s·\s/, ''); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  // ---------- local fallback (when the shared store is not available) ----------
+  function lsGet() { try { return JSON.parse(localStorage.getItem('at-mock-notes') || '[]'); } catch (e) { return []; } }
+  function lsSet(v) { try { localStorage.setItem('at-mock-notes', JSON.stringify(v)); } catch (e) {} }
+
+  // ---------- navigation ----------
+  function counts(n) {
+    var open = 0, done = 0;
+    notes.forEach(function (x) { if (x.n === n) { if (x.status === 'done') done++; else open++; } });
+    return { open: open, done: done };
+  }
+  function renderNav() {
+    var q = $('q').value.trim().toLowerCase();
+    var nav = $('nav'); nav.textContent = '';
+    var lastSec = null, lastGrp = '§';
+    screens.forEach(function (s) {
+      if (q) {
+        var hay = ('#' + s.n + ' ' + s.n + ' ' + s.name + ' ' + (s.group || '')).toLowerCase();
+        if (hay.indexOf(q) < 0) return;
+      }
+      if (s.section !== lastSec) { nav.appendChild(el('div', 'sec', SECT[s.section])); lastSec = s.section; lastGrp = '§'; }
+      var g = s.group ? clean(s.group) : null;
+      if (g !== lastGrp) { if (g) nav.appendChild(el('div', 'grp', g)); lastGrp = g; }
+      var b = el('button', 'item');
+      b.setAttribute('aria-current', String(mode === 'screen' && s.n === current));
+      b.appendChild(el('span', 'num', '#' + s.n));
+      b.appendChild(el('span', 'nm', clean(s.name)));
+      var c = counts(s.n);
+      if (c.open) b.appendChild(el('span', 'badge', String(c.open)));
+      else if (c.done) b.appendChild(el('span', 'badge done', '✓'));
+      b.addEventListener('click', function () { go(s.n); closeNav(); });
+      nav.appendChild(b);
+    });
+    if (!nav.children.length) nav.appendChild(el('div', 'grp', 'No screen matches “' + $('q').value + '”.'));
+    var openTotal = notes.filter(function (x) { return x.status !== 'done'; }).length;
+    $('allcount').textContent = String(openTotal);
+  }
+  function closeNav() { $('nav').classList.remove('open'); $('navtoggle').setAttribute('aria-expanded', 'false'); }
+
+  // ---------- screen view ----------
+  function fit() {
+    var s = byN[current]; if (!s) return;
+    var stage = $('stage'), frame = $('frame'), dev = $('device');
+    var avail = stage.clientWidth - (window.innerWidth <= 780 ? 16 : 40);
+    var scale = Math.min(1, avail / s.w);
+    frame.style.width = s.w + 'px'; frame.style.height = s.h + 'px';
+    frame.style.transform = scale < 1 ? 'scale(' + scale + ')' : 'none';
+    dev.style.width = Math.round(s.w * scale) + 'px'; dev.style.height = Math.round(s.h * scale) + 'px';
+    dev.classList.toggle('web', !!s.web);
+    $('hint').textContent = (scale < 1 ? 'Shown at ' + Math.round(scale * 100) + '% to fit. ' : 'Real size. ') + 'Click buttons, rows and tabs inside the screen to follow the flow (an outline shows what is clickable). ← and → move through the list.';
+  }
+  function showScreen() {
+    var s = byN[current]; if (!s) return;
+    mode = 'screen';
+    $('allbtn').setAttribute('aria-pressed', 'false');
+    $('view').style.display = ''; $('notes').style.display = '';
+    var all = document.getElementById('allview'); if (all) all.remove();
+    $('tag').textContent = '#' + s.n; $('ntag').textContent = '#' + s.n;
+    $('title').textContent = clean(s.name);
+    $('sub').textContent = SECT[s.section] + (s.group ? ' · ' + clean(s.group) : '') + ' · ' + s.w + '×' + s.h;
+    $('frame').title = 'Screen #' + s.n + ': ' + clean(s.name);
+    $('frame').src = 'screens/' + s.id + '.html';
+    $('prev').disabled = s.n <= 1; $('next').disabled = s.n >= screens.length;
+    $('back').disabled = !hist.length; $('back').textContent = hist.length ? '↩ Back to #' + hist[hist.length - 1] : '↩ Back';
+    fit(); renderNav(); renderNotes();
+    try { localStorage.setItem('at-mock-last', String(s.n)); } catch (e) {}
+  }
+  function go(n) {
+    if (!byN[n]) return;
+    current = n;
+    if (location.hash !== '#s-' + n) history.replaceState(null, '', '#s-' + n);
+    showScreen();
+  }
+
+  // ---------- corrections ----------
+  function fmt(iso) { try { return new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
+  async function names(list) {
+    if (!user) return {};
+    var ids = []; list.forEach(function (x) { if (x.by && ids.indexOf(x.by) < 0) ids.push(x.by); });
+    return ids.length ? await user.profiles(ids) : {};
+  }
+  function noteCard(x, ps, showScreenLink) {
+    var c = el('div', 'note' + (x.status === 'done' ? ' done' : ''));
+    var meta = el('div', 'meta');
+    if (showScreenLink) {
+      var a = el('button', 'lbtn num', '#' + x.n); a.addEventListener('click', function () { go(x.n); }); meta.appendChild(a);
+    }
+    meta.appendChild(el('span', 'st' + (x.status === 'done' ? ' done' : ''), x.status === 'done' ? 'Done' : 'Open'));
+    var who = x.by && ps[x.by] ? (ps[x.by].name || 'Someone') : (local ? 'This browser' : 'Someone');
+    meta.appendChild(el('span', null, who + ' · ' + fmt(x.at)));
+    c.appendChild(meta);
+    c.appendChild(el('div', 'txt', x.text));
+    if (x.reply) { var r = el('div', 'reply'); r.textContent = x.reply; c.appendChild(r); }
+    var acts = el('div', 'acts');
+    var mine = local || (me && x.by === me);
+    if (!showScreenLink) {
+      var t = el('button', 'lbtn', x.status === 'done' ? 'Reopen' : 'Mark done');
+      t.addEventListener('click', function () { setStatus(x, x.status === 'done' ? 'open' : 'done'); });
+      acts.appendChild(t);
+      if (mine) { var d = el('button', 'lbtn', 'Delete'); d.addEventListener('click', function () { removeNote(x, d); }); acts.appendChild(d); }
+      c.appendChild(acts);
+    }
+    return c;
+  }
+  async function renderNotes() {
+    var list = notes.filter(function (x) { return x.n === current; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+    var ps = await names(list);
+    var box = $('clist'); box.textContent = '';
+    if (!list.length) box.appendChild(el('div', 'small', 'No corrections on this screen yet.'));
+    list.forEach(function (x) { box.appendChild(noteCard(x, ps, false)); });
+  }
+  async function renderAll() {
+    mode = 'all';
+    $('allbtn').setAttribute('aria-pressed', 'true');
+    $('view').style.display = 'none'; $('notes').style.display = 'none';
+    var old = document.getElementById('allview'); if (old) old.remove();
+    var wrap = el('section', 'all'); wrap.id = 'allview';
+    var h = el('h2', null, 'All corrections'); h.style.margin = '0'; wrap.appendChild(h);
+    var openN = notes.filter(function (x) { return x.status !== 'done'; }).length;
+    wrap.appendChild(el('div', 'small', openN + ' open · ' + (notes.length - openN) + ' done · newest first within each screen'));
+    if (!notes.length) wrap.appendChild(el('div', 'empty', 'No corrections yet. Open a screen and write what should change in the box on the right.'));
+    var ps = await names(notes);
+    var ns = []; notes.forEach(function (x) { if (ns.indexOf(x.n) < 0) ns.push(x.n); }); ns.sort(function (a, b) { return a - b; });
+    ns.forEach(function (n) {
+      var s = byN[n]; var hd = el('div', 'grouphd');
+      var b = el('button', null, '#' + n + ' ' + (s ? clean(s.name) : '')); b.addEventListener('click', function () { go(n); });
+      hd.appendChild(b); if (s) hd.appendChild(el('span', 'small', SECT[s.section])); wrap.appendChild(hd);
+      notes.filter(function (x) { return x.n === n; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; })
+        .forEach(function (x) { wrap.appendChild(noteCard(x, ps, true)); });
+    });
+    document.querySelector('.shell').appendChild(wrap);
+    renderNav();
+    if (location.hash !== '#all') history.replaceState(null, '', '#all');
+  }
+  function refresh() { renderNav(); if (mode === 'all') renderAll(); else renderNotes(); }
+
+  async function saveNote() {
+    var text = $('ctext').value.trim(); if (!text) return;
+    var btn = $('csave'); btn.disabled = true; $('cmsg').textContent = 'Saving…';
+    var doc = { n: current, text: text.slice(0, 4000), at: new Date().toISOString(), status: 'open', reply: '' };
+    try {
+      if (local) { var v = lsGet(); doc.id = 'l' + Date.now(); v.push(doc); lsSet(v); notes = v; }
+      else { doc.by = me || null; await db.collection('corrections').add(doc); }
+      $('ctext').value = ''; $('cmsg').textContent = 'Saved.'; refresh();
+    } catch (e) {
+      $('cmsg').textContent = e && e.code === 'quota_exceeded' ? 'The store is full. Mark old corrections done and delete some.' : 'Couldn’t save. Check your connection and try again.';
+    } finally { btn.disabled = !$('ctext').value.trim(); }
+  }
+  async function setStatus(x, st) {
+    try {
+      if (local) { var v = lsGet().map(function (y) { if (y.id === x.id) y.status = st; return y; }); lsSet(v); notes = v; refresh(); }
+      else await db.doc('corrections/' + x.id).update({ status: st });
+    } catch (e) { $('cmsg').textContent = 'Couldn’t update. Try again.'; }
+  }
+  async function removeNote(x, btn) {
+    if (btn.dataset.armed !== '1') { btn.dataset.armed = '1'; btn.textContent = 'Tap again to delete'; setTimeout(function () { btn.dataset.armed = ''; btn.textContent = 'Delete'; }, 4000); return; }
+    try {
+      if (local) { var v = lsGet().filter(function (y) { return y.id !== x.id; }); lsSet(v); notes = v; refresh(); }
+      else await db.doc('corrections/' + x.id).delete();
+    } catch (e) { $('cmsg').textContent = 'Couldn’t delete. Try again.'; }
+  }
+
+  // ---------- startup ----------
+  function route() {
+    var h = location.hash;
+    if (h === '#all') { renderAll(); return; }
+    var m = /^#s-(\d+)$/.exec(h);
+    var n = m ? Number(m[1]) : null;
+    if (!n) { try { n = Number(localStorage.getItem('at-mock-last')) || 1; } catch (e) { n = 1; } }
+    current = byN[n] ? n : 1; showScreen();
+  }
+  $('q').addEventListener('input', renderNav);
+  $('q').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { var v = Number($('q').value.replace('#', '')); if (byN[v]) { go(v); $('q').value = ''; renderNav(); closeNav(); } }
+  });
+  $('prev').addEventListener('click', function () { go(current - 1); });
+  $('next').addEventListener('click', function () { go(current + 1); });
+  $('allbtn').addEventListener('click', function () { if (mode === 'all') go(current); else renderAll(); });
+  $('navtoggle').addEventListener('click', function () { var o = $('nav').classList.toggle('open'); $('navtoggle').setAttribute('aria-expanded', String(o)); });
+  $('ctext').addEventListener('input', function () { $('csave').disabled = !$('ctext').value.trim(); });
+  $('csave').addEventListener('click', saveNote);
+  document.addEventListener('keydown', function (e) {
+    var t = e.target.tagName; if (t === 'TEXTAREA' || t === 'INPUT') return;
+    if (mode !== 'screen') return;
+    if (e.key === 'ArrowLeft') go(current - 1);
+    if (e.key === 'ArrowRight') go(current + 1);
+  });
+  window.addEventListener('message', function (e) { if (e.data && e.data.type === 'goto' && byN[e.data.n] && e.data.n !== current) { hist.push(current); go(e.data.n); } });
+  $('back').addEventListener('click', function () { if (hist.length) go(hist.pop()); });
+  window.addEventListener('hashchange', route);
+  window.addEventListener('resize', fit);
+
+  fetch('screens.json').then(function (r) { return r.json(); }).then(function (list) {
+    screens = list; list.forEach(function (s) { byN[s.n] = s; });
+    $('countline').textContent = list.length + ' screens · App, Onboarding & Settings, Public pages, Platform console';
+    route();
+  }).catch(function () { $('title').textContent = 'Couldn’t load the screen list. Reload the page.'; });
+
+  // Shared corrections store; falls back to this browser only.
+  (async function () {
+    var c = window.claude && window.claude.use ? window.claude : null;
+    var got = c ? await Promise.all([c.use('db'), c.use('user')]) : [null, null];
+    db = got[0]; user = got[1];
+    if (user) { try { me = await user.id(); } catch (e) { me = null; } }
+    if (!db) {
+      local = true; notes = lsGet();
+      $('dbstatus').textContent = 'Offline copy: corrections are kept in this browser only. Use the online page to share them with the team.';
+      refresh(); return;
+    }
+    $('dbstatus').textContent = 'Corrections are saved for everyone who opens this page, and Claude reads them.';
+    db.collection('corrections').onSnapshot(function (snap) {
+      notes = snap.docs.map(function (d) { var x = d.data(); return { id: d.id, n: Number(x.n), text: String(x.text || ''), by: x.by || null, at: String(x.at || ''), status: x.status === 'done' ? 'done' : 'open', reply: String(x.reply || '') }; });
+      refresh();
+    }, function () { $('dbstatus').textContent = 'Lost the connection to the corrections store. Reload the page.'; });
+  })();
+})();
+</script>
