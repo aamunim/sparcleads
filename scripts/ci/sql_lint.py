@@ -8,6 +8,7 @@ Flags, per migration file:
   G1 statement-level trigger                       (allow: -- lint: allow statement-trigger)
   I1 now() in an index predicate
   I2 unique constraint/index on a tenant table not starting with institution_id
+                                                   (allow: -- lint: global-unique <index name>)
   P1 RLS policy that does not reference current_institution_id()  (allow: -- lint: platform-policy <name>)
 Files already listed in .applied.sha256 are skipped: they cannot change anyway.
 """
@@ -23,7 +24,7 @@ CREATE_TABLE = re.compile(r"create\s+table\s+(?:if\s+not\s+exists\s+)?([\w.\"]+)
 RLS = re.compile(r"alter\s+table\s+(?:only\s+)?([\w.\"]+)\s+enable\s+row\s+level\s+security", re.I)
 FUNC = re.compile(r"create\s+(?:or\s+replace\s+)?function\s+([\w.\"]+)", re.I)
 TRIGGER_STMT = re.compile(r"create\s+(?:or\s+replace\s+)?trigger\s+(\w+).*for\s+each\s+statement", re.I | re.S)
-INDEX = re.compile(r"create\s+(unique\s+)?index\s+(?:concurrently\s+)?(?:if\s+not\s+exists\s+)?\w*\s*on\s+(?:only\s+)?([\w.\"]+)[^(]*\(([^)]*)\)(.*)", re.I | re.S)
+INDEX = re.compile(r"create\s+(unique\s+)?index\s+(?:concurrently\s+)?(?:if\s+not\s+exists\s+)?(\w*)\s*on\s+(?:only\s+)?([\w.\"]+)[^(]*\(([^)]*)\)(.*)", re.I | re.S)
 UNIQUE_CONSTRAINT = re.compile(r"unique\s*\(([^)]*)\)", re.I)
 POLICY = re.compile(r"create\s+policy\s+\"?([\w ]+?)\"?\s+on\s+([\w.\"]+)", re.I)
 
@@ -50,6 +51,7 @@ def lint_file(path: Path) -> list:
     allows = set(re.findall(r"--\s*lint:\s*([\w-]+(?:\s+[\w.]+)?)", raw))
     platform_tables = {a.split()[1] for a in allows if a.startswith("platform-table ")}
     platform_policies = {a.split(maxsplit=1)[1] for a in allows if a.startswith("platform-policy ")}
+    global_unique = {a.split()[1] for a in allows if a.startswith("global-unique ")}
     sql = strip_comments(raw)
     statements = [s.strip() for s in STMT_SPLIT.split(sql) if s.strip()]
     rls_tables = {norm(m) for m in RLS.findall(sql)}
@@ -76,10 +78,10 @@ def lint_file(path: Path) -> list:
         if (m := TRIGGER_STMT.match(s)) and "statement-trigger" not in allows:
             errors.append(f"G1 trigger {m.group(1)} is statement-level")
         if m := INDEX.match(s):
-            unique, table, cols, rest = m.groups()
+            unique, index_name, table, cols, rest = m.groups()
             if re.search(r"where[^;]*\bnow\s*\(", rest, re.I):
                 errors.append(f"I1 index on {norm(table)} uses now() in its predicate")
-            if unique and norm(table) in tenant_tables | tenant_tables_global:
+            if unique and norm(table) in tenant_tables | tenant_tables_global and index_name not in global_unique:
                 if norm(cols.split(",")[0].strip()) != "institution_id":
                     errors.append(f"I2 unique index on tenant table {norm(table)} must start with institution_id")
         if m := POLICY.match(s):

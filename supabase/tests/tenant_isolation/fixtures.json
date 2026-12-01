@@ -28,6 +28,10 @@
     "audit_log": {
       "insert": "insert into public.audit_log (institution_id, action, object_kind) values ('{inst}', 'fixture.created', 'fixture_{tag}')",
       "readable_by_member": true
+    },
+    "invitations": {
+      "insert": "insert into public.invitations (institution_id, method, role_key, token_hash, code_hash, max_uses, expires_at, created_by) values ('{inst}', 'link', 'viewer', 'token-{tag}-{uuid}', 'code-{tag}-{uuid}', 5, now() + interval '7 days', '{user}')",
+      "readable_by_member": true
     }
   }
 }
