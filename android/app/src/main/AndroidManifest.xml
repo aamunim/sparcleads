@@ -3,6 +3,9 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Call log sync (§5.2 of the calls area): asked only after the in-app disclosure, when the
+         institution allows sync; only hashes of Bangladesh mobiles leave the phone. -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
 
     <application
         android:name=".AdmissionTrackerApp"

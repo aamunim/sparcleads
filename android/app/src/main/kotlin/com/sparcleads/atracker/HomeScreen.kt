@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.sparcleads.atracker.core.data.CallSync
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.data.LocalePrefs
 import com.sparcleads.atracker.core.data.NotificationRepository
@@ -49,6 +50,9 @@ fun HomeScreen(
     security: SecurityRepository,
     leads: LeadRepository,
     me: String?,
+    callSync: CallSync,
+    openLead: String?,
+    onLeadOpened: () -> Unit,
     setupChecklist: suspend () -> Result<Pair<Int, Int>>,
     onSwitch: () -> Unit,
     onSignOut: () -> Unit,
@@ -59,6 +63,14 @@ fun HomeScreen(
     var inboxOpen by rememberSaveable { mutableStateOf(false) }
     var leadsOpen by rememberSaveable { mutableStateOf(false) }
     var callsOpen by rememberSaveable { mutableStateOf(false) }
+    var leadStart by rememberSaveable { mutableStateOf<String?>(null) }
+    var callSyncOpen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(openLead) {
+        if (openLead != null) {
+            leadStart = "lead/$openLead"
+            onLeadOpened()
+        }
+    }
     var allowed by remember { mutableStateOf(Push.permissionGranted(context)) }
     var unread by remember { mutableIntStateOf(0) }
     var setup by remember { mutableStateOf<Pair<Int, Int>?>(null) }
@@ -87,6 +99,14 @@ fun HomeScreen(
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
         val label = "${Build.MANUFACTURER} ${Build.MODEL}".trim()
         security.reportSession(label, info.versionName ?: "").onSuccess { revoked -> if (revoked) onSignOut() }
+    }
+
+    // Call log sync runs on every app open while it is on (§5.3 automatic sync)
+    LaunchedEffect(institutionId) {
+        if (callSync.state().enabled) {
+            CallSyncWorker.schedule(context)
+            CallSyncWorker.runNow(context)
+        }
     }
 
     // The owner's "Get set up · X of N" card (§1.30.5)
@@ -130,7 +150,12 @@ fun HomeScreen(
         return
     }
 
-    if (leadsOpen || callsOpen) {
+    if (callSyncOpen) {
+        CallSyncScreen(callSync, onBack = { callSyncOpen = false })
+        return
+    }
+
+    if (leadsOpen || callsOpen || leadStart != null) {
         val permissions = status.bootstrap.permissions
         LeadsRoot(
             repo = leads,
@@ -139,10 +164,11 @@ fun HomeScreen(
             timeZone = status.bootstrap.institution.timeZone,
             canAdd = status.bootstrap.institution.writable && ("*" in permissions || "leads.create" in permissions),
             canSeeOthers = "*" in permissions || "leads.view_all" in permissions || "leads.view_team" in permissions,
-            start = if (callsOpen) "calls" else "list",
+            start = leadStart ?: if (callsOpen) "calls" else "list",
             onExit = {
                 leadsOpen = false
                 callsOpen = false
+                leadStart = null
             }
         )
         return
@@ -186,6 +212,7 @@ fun HomeScreen(
             Button(onClick = { leadsOpen = true }) { Text(stringResource(S.string.home_leads)) }
             OutlinedButton(onClick = { callsOpen = true }) { Text(stringResource(S.string.home_next_calls)) }
             OutlinedButton(onClick = { inboxOpen = true }) { Text(stringResource(S.string.home_notifications, unread)) }
+            OutlinedButton(onClick = { callSyncOpen = true }) { Text(stringResource(S.string.callsync_title)) }
             OutlinedButton(onClick = { languageOpen = true }) { Text(stringResource(S.string.home_language)) }
             Text(stringResource(S.string.home_next_steps), style = MaterialTheme.typography.bodyMedium)
             if (status.canSwitch) TextButton(onClick = onSwitch) { Text(stringResource(S.string.switcher_switch)) }

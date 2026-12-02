@@ -26,6 +26,7 @@ object Push {
     const val CHANNEL_URGENT = "urgent"
     const val CHANNEL_SECURITY = "security"
     const val CHANNEL_SYSTEM = "system"
+    const val CHANNEL_CALLS_AFTER = "lead_calls_after"
 
     val configured: Boolean
         get() = BuildConfig.FIREBASEAPIKEY.isNotBlank() && BuildConfig.FIREBASEAPPID.isNotBlank() &&
@@ -55,7 +56,8 @@ object Push {
                 channel(CHANNEL_LEADS, S.string.channel_leads, NotificationManager.IMPORTANCE_HIGH),
                 channel(CHANNEL_URGENT, S.string.channel_urgent, NotificationManager.IMPORTANCE_HIGH),
                 channel(CHANNEL_SECURITY, S.string.channel_security, NotificationManager.IMPORTANCE_HIGH),
-                channel(CHANNEL_SYSTEM, S.string.channel_system, NotificationManager.IMPORTANCE_DEFAULT)
+                channel(CHANNEL_SYSTEM, S.string.channel_system, NotificationManager.IMPORTANCE_DEFAULT),
+                channel(CHANNEL_CALLS_AFTER, S.string.channel_calls_after, NotificationManager.IMPORTANCE_DEFAULT)
             )
         )
     }
