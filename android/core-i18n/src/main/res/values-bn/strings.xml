@@ -17,6 +17,8 @@
     <string name="act_restored">ফিরিয়ে আনা হয়েছে</string>
     <string name="act_stage">ধাপ বদলেছে</string>
     <string name="act_web_form">🌐 ওয়েব ফর্ম</string>
+    <string name="ago_just_now">এইমাত্র</string>
+    <string name="ago_minutes">%1$d মিনিট আগে</string>
     <string name="app_name">অ্যাডমিশন ট্র্যাকার</string>
     <string name="auth_back">ফিরে যান</string>
     <string name="auth_change_password_note">একজন অ্যাডমিন আপনার পাসওয়ার্ড রিসেট করেছেন। চালিয়ে যেতে নতুন পাসওয়ার্ড দিন।</string>
@@ -62,6 +64,7 @@
     <string name="boot_pending_body">%1$s আপনাকে অনুমোদন করার অপেক্ষায়।</string>
     <string name="boot_pending_title">অনুমোদনের অপেক্ষায়</string>
     <string name="call_about">কলের সময় (প্রায়): %1$s</string>
+    <string name="call_anyway">তবুও কল করুন</string>
     <string name="call_badge_cancelled">↩ ভর্তি বাতিল হয়েছিল</string>
     <string name="call_badge_lost">✕ এখন না লিড · আবার আগ্রহী হলে সেভ করার পর খুলতে পারবেন</string>
     <string name="call_badge_won">🎓 ভর্তি হওয়া শিক্ষার্থী</string>
@@ -108,6 +111,7 @@
     <string name="channel_system">আপডেট ও এক্সপোর্ট</string>
     <string name="channel_urgent">জরুরি</string>
     <string name="common_cancel">বাতিল</string>
+    <string name="common_ok">ঠিক আছে</string>
     <string name="common_retry">আবার চেষ্টা করুন</string>
     <string name="common_save">সেভ করুন</string>
     <string name="conflict_reload">তাঁদের সংস্করণ দেখুন</string>
@@ -131,6 +135,10 @@
     <string name="dir_missed">↙ মিসড</string>
     <string name="dir_outgoing">↗ বাইরে</string>
     <string name="dir_rejected">↙ কেটে দেওয়া</string>
+    <string name="double_body">আবার কল করার আগে নোটগুলো পড়ুন। তবুও কল করবেন?</string>
+    <string name="double_called">⚠️ %1$s কল করেছেন %2$s</string>
+    <string name="double_note">⚠️ %1$s নোট লিখেছেন %2$s</string>
+    <string name="double_read_notes">নোট পড়ুন</string>
     <string name="dup_add_number">➕ নম্বর যোগ করুন</string>
     <string name="dup_confirm">এই নম্বর বা ইউজারনেম আরেকটি লিডের। ওপরে দেখুন, অথবা \"তবুও সেভ করুন\" চাপুন।</string>
     <string name="dup_open">খুলুন</string>
@@ -260,6 +268,10 @@
     <string name="leads_starred">⭐ তারকা দেওয়া</string>
     <string name="leads_title">লিড</string>
     <string name="leads_total">%1$dটি লিড</string>
+    <string name="lock_body">%1$d মিনিট ধরে ফোনে। কল শেষ হলে আবার চেষ্টা করুন।</string>
+    <string name="lock_body_warn">%1$d মিনিট ধরে ফোনে। একসাথে দুটো কল লিডকে বিরক্ত করে। তবুও কল করবেন?</string>
+    <string name="lock_title">🚫 %1$s এই লিডের সাথে কলে আছেন</string>
+    <string name="lock_title_warn">⚠️ %1$s এই লিডের সাথে কলে আছেন</string>
     <string name="lost_1m">১ মাস পরে</string>
     <string name="lost_3m">৩ মাস পরে</string>
     <string name="lost_6m">৬ মাস পরে</string>

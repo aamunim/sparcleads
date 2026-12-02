@@ -17,6 +17,8 @@
     <string name="act_restored">Restored</string>
     <string name="act_stage">Stage changed</string>
     <string name="act_web_form">🌐 Web form</string>
+    <string name="ago_just_now">just now</string>
+    <string name="ago_minutes">%1$d minutes ago</string>
     <string name="app_name">Admission Tracker</string>
     <string name="auth_back">Back</string>
     <string name="auth_change_password_note">An admin reset your password. Choose a new one to continue.</string>
@@ -62,6 +64,7 @@
     <string name="boot_pending_body">Waiting for %1$s to approve you.</string>
     <string name="boot_pending_title">Waiting for approval</string>
     <string name="call_about">Call time (about): %1$s</string>
+    <string name="call_anyway">Call anyway</string>
     <string name="call_badge_cancelled">↩ Admission was cancelled</string>
     <string name="call_badge_lost">✕ Not Now lead · if they\'re interested again, you can reopen it after saving</string>
     <string name="call_badge_won">🎓 Admitted student</string>
@@ -108,6 +111,7 @@
     <string name="channel_system">Updates and exports</string>
     <string name="channel_urgent">Urgent</string>
     <string name="common_cancel">Cancel</string>
+    <string name="common_ok">OK</string>
     <string name="common_retry">Try again</string>
     <string name="common_save">Save</string>
     <string name="conflict_reload">Load their version</string>
@@ -131,6 +135,10 @@
     <string name="dir_missed">↙ Missed</string>
     <string name="dir_outgoing">↗ Outgoing</string>
     <string name="dir_rejected">↙ Rejected</string>
+    <string name="double_body">Read the notes before calling again. Call anyway?</string>
+    <string name="double_called">⚠️ %1$s called %2$s</string>
+    <string name="double_note">⚠️ %1$s wrote a note %2$s</string>
+    <string name="double_read_notes">Read notes</string>
     <string name="dup_add_number">➕ Add number</string>
     <string name="dup_confirm">This number or username already belongs to another lead. Check above, or tap \"Save anyway\".</string>
     <string name="dup_open">Open</string>
@@ -260,6 +268,10 @@
     <string name="leads_starred">⭐ Starred</string>
     <string name="leads_title">Leads</string>
     <string name="leads_total">%1$d leads</string>
+    <string name="lock_body">On the phone for %1$d minutes. Try again when the call is over.</string>
+    <string name="lock_body_warn">On the phone for %1$d minutes. Two calls at once upset the lead. Call anyway?</string>
+    <string name="lock_title">🚫 %1$s is on a call with this lead</string>
+    <string name="lock_title_warn">⚠️ %1$s is on a call with this lead</string>
     <string name="lost_1m">In 1 month</string>
     <string name="lost_3m">In 3 months</string>
     <string name="lost_6m">In 6 months</string>

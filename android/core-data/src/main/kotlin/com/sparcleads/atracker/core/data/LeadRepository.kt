@@ -1,5 +1,6 @@
 package com.sparcleads.atracker.core.data
 
+import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.DuplicateLead
 import com.sparcleads.atracker.core.model.LeadCalls
@@ -10,6 +11,7 @@ import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.MoveResult
+import com.sparcleads.atracker.core.model.RecentContact
 import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.model.UpdateResult
 import io.github.jan.supabase.postgrest.postgrest
@@ -239,6 +241,33 @@ class LeadRepository(private val api: SupabaseRpc) {
         "restore_deleted",
         buildJsonObject {
             put("p_activity_id", activityId)
+        }
+    )
+
+    // --- call lock and double-call (20261202001300_call_sync_lock.sql) ---
+
+    suspend fun startCallLock(leadId: String, force: Boolean): Result<CallLock> = api.rpc(
+        "start_call_lock",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_channel", "phone")
+            put("p_force", force)
+        }
+    )
+
+    suspend fun endCallLock(leadId: String?): Result<Unit> = api.rpcUnit("end_call_lock", buildJsonObject { put("p_lead_id", leadId) })
+
+    /** Null when nobody else was in touch within the window. */
+    suspend fun recentContact(leadId: String): Result<RecentContact?> =
+        api.rpc("recent_contact", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun logDoubleCall(leadId: String, other: String, minutes: Int, kind: String): Result<Unit> = api.rpcUnit(
+        "log_double_call",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_other_name", other)
+            put("p_minutes", minutes)
+            put("p_kind", kind)
         }
     )
 

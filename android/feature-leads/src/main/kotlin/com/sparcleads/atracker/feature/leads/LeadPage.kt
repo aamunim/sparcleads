@@ -30,16 +30,19 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.LeadCalls
 import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadPipeline
 import com.sparcleads.atracker.core.model.Lookups
+import com.sparcleads.atracker.core.model.RecentContact
 import com.sparcleads.atracker.core.model.Stage
 import java.time.ZoneId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 data class LeadPageState(
     val detail: LeadDetail? = null,
@@ -56,7 +59,13 @@ data class LeadPageState(
     /** The timeline line of the last delete, for Undo (10 s). */
     val undoId: Long? = null,
     /** After a talk with a Not Now lead: offer to reopen (§2.38.3 item 4). */
-    val reopenOffer: Boolean = false
+    val reopenOffer: Boolean = false,
+    /** Someone else holds the call lock (§2.40). */
+    val lockedBy: CallLock? = null,
+    /** Someone else was just in touch (§2.39). */
+    val recent: RecentContact? = null,
+    /** The checks passed: the screen opens the dial pad once and clears this. */
+    val dialNow: Boolean = false
 )
 
 /** The lead page (§2.8): the lead, its courses and the timeline; opening it marks it "recent". */
@@ -145,6 +154,49 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
                     if (talked && call.wasLost) _state.value = _state.value.copy(reopenOffer = true)
                 }
         }
+    }
+
+    /**
+     * Before dialling (§2.38.2): the call lock (2.5 s at most), then the double-call warning (2 s at
+     * most). With no answer in time the call goes ahead, as the spec says.
+     */
+    fun startCall(force: Boolean = false) {
+        _state.value = _state.value.copy(lockedBy = null, recent = null)
+        viewModelScope.launch {
+            val lock = withTimeoutOrNull(2_500) { repo.startCallLock(id, force).getOrNull() }
+            if (lock != null && !lock.ok) {
+                _state.value = _state.value.copy(lockedBy = lock)
+                return@launch
+            }
+            val recent = withTimeoutOrNull(2_000) { repo.recentContact(id).getOrNull() }
+            if (recent != null) {
+                _state.value = _state.value.copy(recent = recent)
+            } else {
+                _state.value = _state.value.copy(dialNow = true)
+            }
+        }
+    }
+
+    /** "Call anyway" after the double-call warning; written to the timeline when the setting says so. */
+    fun callAnyway() {
+        val r = _state.value.recent ?: return
+        _state.value = _state.value.copy(recent = null, dialNow = true)
+        if (r.logAnyway) viewModelScope.launch { repo.logDoubleCall(id, r.userName.orEmpty(), r.minutesAgo, r.kind) }
+    }
+
+    /** Cancel at either warning: the lock taken for this call is released. */
+    fun cancelCall() {
+        _state.value = _state.value.copy(lockedBy = null, recent = null)
+        viewModelScope.launch { repo.endCallLock(id) }
+    }
+
+    fun dialed() {
+        _state.value = _state.value.copy(dialNow = false)
+    }
+
+    /** The result sheet opened: others may call this lead again. */
+    fun releaseLock() {
+        viewModelScope.launch { repo.endCallLock(id) }
     }
 
     fun dismissReopenOffer() {
