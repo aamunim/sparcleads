@@ -15,4 +15,11 @@ object Product {
 
     /** institutions.slug: 3–40 characters, lower-case letters, digits and dashes (spec §0.3 additions). */
     val SLUG = Regex("^[a-z0-9-]{3,40}$")
+
+    /** A web address suggested from the institution's name: "Green School, Dhaka" → "green-school-dhaka". */
+    fun slugFromName(name: String): String = name.lowercase()
+        .replace(Regex("[^a-z0-9]+"), "-")
+        .trim('-')
+        .take(40)
+        .trimEnd('-')
 }

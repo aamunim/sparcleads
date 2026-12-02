@@ -50,6 +50,16 @@
     <string name="common_cancel">Cancel</string>
     <string name="common_retry">Try again</string>
     <string name="common_save">Save</string>
+    <string name="create_button">Create and start the 14-day trial</string>
+    <string name="create_error_name">Write the institution\'s name (2–120 characters).</string>
+    <string name="create_error_terms">Accept the Terms to continue.</string>
+    <string name="create_institution">Create a new institution</string>
+    <string name="create_name">Institution name</string>
+    <string name="create_phone">Institution phone</string>
+    <string name="create_slug">Web address for your forms</string>
+    <string name="create_slug_taken">This address is taken. Try another one.</string>
+    <string name="create_terms">I accept the Terms and the data processing agreement</string>
+    <string name="create_title">Your institution</string>
     <string name="digits_bn">Bangla digits (১২৩)</string>
     <string name="digits_en">English digits (123)</string>
     <string name="digits_follow">Follow the language</string>
@@ -106,6 +116,7 @@
     <string name="push_disclosure_body">The app tells you when a lead is given to you, a call is due, or something needs your approval. Nothing on this phone is read for this.</string>
     <string name="push_disclosure_title">Allow notifications?</string>
     <string name="push_not_now">Not now</string>
+    <string name="setup_card">Get set up · %1$d of %2$d</string>
     <string name="switcher_read_only">Read-only</string>
     <string name="switcher_suspended">Suspended</string>
     <string name="switcher_switch">Switch institution</string>

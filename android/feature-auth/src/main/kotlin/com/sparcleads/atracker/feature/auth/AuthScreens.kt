@@ -282,9 +282,14 @@ fun NoInstitutionScreen(vm: BootViewModel) {
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val invalid = stringResource(S.string.invite_not_valid)
+    var creating by rememberSaveable { mutableStateOf(false) }
     val current = preview
     if (current != null) {
         JoinCard(vm, current, token = null, code = InviteLinks.normaliseCode(code), onBack = { preview = null })
+        return
+    }
+    if (creating) {
+        CreateInstitutionScreen(vm, onBack = { creating = false })
         return
     }
     AuthPage(stringResource(S.string.boot_no_institution_title), stringResource(S.string.boot_no_institution_body)) {
@@ -313,6 +318,9 @@ fun NoInstitutionScreen(vm: BootViewModel) {
             }
         }
         TextButton(onClick = vm::refresh) { Text(stringResource(S.string.boot_check_again)) }
+        OutlinedButton(onClick = { creating = true }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(S.string.create_institution))
+        }
         TextButton(onClick = vm::signOut) { Text(stringResource(S.string.auth_sign_out)) }
     }
 }

@@ -185,6 +185,15 @@ class BootViewModel(
         input.bootstrap?.institution?.id?.let { choose(it) }
     }
 
+    suspend fun slugAvailable(slug: String): Boolean? = repo.slugAvailable(slug).getOrNull()
+
+    /** Creates the institution and enters it (§1.30). */
+    suspend fun createInstitution(name: String, slug: String, phone: String, termsVersion: String): Result<String> =
+        repo.createInstitution(name, slug, phone, termsVersion).onSuccess { id ->
+            repo.bootInfo().onSuccess { info -> input = input.copy(bootInfo = info, bootstrap = null) }
+            choose(id)
+        }
+
     /** Saves the language on the profile; the phone already uses it (§1.31). */
     fun saveLanguage(language: String?, digits: String?) {
         viewModelScope.launch { repo.setMyLanguage(language, digits) }

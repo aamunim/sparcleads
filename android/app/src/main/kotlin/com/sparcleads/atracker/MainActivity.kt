@@ -40,6 +40,7 @@ class MainActivity : ComponentActivity() {
                     status = status,
                     notifications = container.notificationRepository,
                     security = container.securityRepository,
+                    setupChecklist = { container.tenantRepository.setupChecklist() },
                     onSwitch = onSwitch,
                     onSignOut = onSignOut,
                     onLanguageSaved = { language, digits ->

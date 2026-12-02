@@ -110,5 +110,16 @@
   "mfa_wrong_code": "That code didn't work. Check the time on your phone and try again.",
   "mfa_use_recovery": "Use a recovery code",
   "mfa_recovery_label": "Recovery code (xxxxx-xxxxx)",
-  "mfa_use_app": "Use the authenticator app"
+  "mfa_use_app": "Use the authenticator app",
+  "create_institution": "Create a new institution",
+  "create_title": "Your institution",
+  "create_name": "Institution name",
+  "create_phone": "Institution phone",
+  "create_slug": "Web address for your forms",
+  "create_slug_taken": "This address is taken. Try another one.",
+  "create_terms": "I accept the Terms and the data processing agreement",
+  "create_button": "Create and start the 14-day trial",
+  "create_error_name": "Write the institution's name (2–120 characters).",
+  "create_error_terms": "Accept the Terms to continue.",
+  "setup_card": "Get set up · %1$d of %2$d"
 }

@@ -13,6 +13,7 @@ import io.github.jan.supabase.auth.status.SessionStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
 /** Sign-in and the tenancy RPCs of supabase/migrations (boot_info, switch_institution, invitations). */
@@ -80,4 +81,22 @@ class TenantRepository(private val api: SupabaseRpc, private val devicePrefs: De
             put("p_digits", digits)
         }
     )
+
+    /** Self-serve creation (§1.30); the creator becomes the Owner. Returns the new institution's id. */
+    suspend fun createInstitution(name: String, slug: String, phone: String, termsVersion: String): Result<String> = api.rpc<JsonObject>(
+        "create_institution",
+        buildJsonObject {
+            put("p_name", name)
+            put("p_slug", slug)
+            put("p_phone", phone)
+            put("p_accept_terms_version", termsVersion)
+        }
+    ).map { it["institution_id"]!!.jsonPrimitive.content }
+
+    suspend fun slugAvailable(slug: String): Result<Boolean> = api.rpc("slug_available", buildJsonObject { put("p_slug", slug) })
+
+    /** "Get set up · X of N" (§1.30.5): done and total. */
+    suspend fun setupChecklist(): Result<Pair<Int, Int>> = api.rpc<JsonObject>("onboarding_checklist").map {
+        (it["done"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0) to (it["total"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0)
+    }
 }

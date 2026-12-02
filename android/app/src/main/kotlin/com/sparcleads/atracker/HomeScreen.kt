@@ -44,6 +44,7 @@ fun HomeScreen(
     status: BootStatus.Active,
     notifications: NotificationRepository,
     security: SecurityRepository,
+    setupChecklist: suspend () -> Result<Pair<Int, Int>>,
     onSwitch: () -> Unit,
     onSignOut: () -> Unit,
     onLanguageSaved: (language: String?, digits: String?) -> Unit
@@ -53,6 +54,7 @@ fun HomeScreen(
     var inboxOpen by rememberSaveable { mutableStateOf(false) }
     var allowed by remember { mutableStateOf(Push.permissionGranted(context)) }
     var unread by remember { mutableIntStateOf(0) }
+    var setup by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var askedThisSession by rememberSaveable { mutableStateOf(false) }
     var showDisclosure by remember { mutableStateOf(false) }
     val institutionId = status.bootstrap.institution.id
@@ -78,6 +80,11 @@ fun HomeScreen(
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
         val label = "${Build.MANUFACTURER} ${Build.MODEL}".trim()
         security.reportSession(label, info.versionName ?: "").onSuccess { revoked -> if (revoked) onSignOut() }
+    }
+
+    // The owner's "Get set up · X of N" card (§1.30.5)
+    LaunchedEffect(institutionId) {
+        if (status.bootstrap.roleKey == "owner") setup = setupChecklist().getOrNull()
     }
 
     LaunchedEffect(institutionId, allowed) {
@@ -146,6 +153,11 @@ fun HomeScreen(
             }
             Text(institution.name, style = MaterialTheme.typography.headlineSmall)
             Text(stringResource(S.string.home_role, status.bootstrap.roleKey), style = MaterialTheme.typography.bodyMedium)
+            setup?.let { (done, total) ->
+                if (total > 0 && done < total) {
+                    Text(stringResource(S.string.setup_card, done, total), style = MaterialTheme.typography.titleSmall)
+                }
+            }
             OutlinedButton(onClick = { inboxOpen = true }) { Text(stringResource(S.string.home_notifications, unread)) }
             OutlinedButton(onClick = { languageOpen = true }) { Text(stringResource(S.string.home_language)) }
             Text(stringResource(S.string.home_next_steps), style = MaterialTheme.typography.bodyMedium)
