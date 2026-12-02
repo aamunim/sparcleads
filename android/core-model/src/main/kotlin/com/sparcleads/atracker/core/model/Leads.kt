@@ -372,3 +372,27 @@ object CallFormat {
         else -> "${sec / 60}m ${sec % 60}s"
     }
 }
+
+/** `start_call_lock` (§2.40): ok, or who is on a call with the lead. */
+@Serializable
+data class CallLock(
+    val ok: Boolean = true,
+    val mode: String? = null,
+    @SerialName("by_name") val byName: String? = null,
+    val minutes: Int? = null,
+    val channel: String? = null,
+    @SerialName("can_override") val canOverride: Boolean = false
+)
+
+/** `recent_contact` (§2.39): someone else talked to the lead or wrote a note just now. */
+@Serializable
+data class RecentContact(
+    val kind: String,
+    @SerialName("user_name") val userName: String? = null,
+    @SerialName("minutes_ago") val minutesAgo: Int = 0,
+    @SerialName("last_note") val lastNote: String? = null,
+    @SerialName("log_anyway") val logAnyway: Boolean = true
+) {
+    /** The first word of the name, or the whole name (§2.39 additions). */
+    val firstName: String get() = userName?.trim()?.split(Regex("\\s+"))?.firstOrNull().orEmpty()
+}

@@ -137,6 +137,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"call_locks": {
+                  Row: {
+                    "channel": string,"expires_at": string,"institution_id": string,"lead_id": string,"source": string,"started_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "channel"?: string,"expires_at": string,"institution_id": string,"lead_id": string,"source"?: string,"started_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "channel"?: string,"expires_at"?: string,"institution_id"?: string,"lead_id"?: string,"source"?: string,"started_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "call_locks_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "call_locks_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"call_logs": {
                   Row: {
                     "called_at": string,"channel": string,"created_at": string,"delete_reason": string | null,"deleted_at": string | null,"deleted_by": string | null,"device_call_id": string | null,"device_id": string | null,"direction": string,"duration_sec": number | null,"id": string,"institution_id": string,"lead_id": string,"media": string | null,"notes": string | null,"outcome": string,"phone_verified": boolean,"sim_label": string | null,"source": string,"template_id": string | null,"user_id": string
@@ -160,6 +186,26 @@ isOneToOne: false
       columns: ["lead_id"]
 isOneToOne: false
       referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"call_sync_devices": {
+                  Row: {
+                    "app_version": string | null,"device_id": string,"device_label": string | null,"directory_size": number | null,"enabled": boolean,"institution_id": string,"last_error": string | null,"last_sync_at": string | null,"permission": string | null,"updated_at": string,"user_id": string,"waiting": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "app_version"?: string | null,"device_id": string,"device_label"?: string | null,"directory_size"?: number | null,"enabled"?: boolean,"institution_id": string,"last_error"?: string | null,"last_sync_at"?: string | null,"permission"?: string | null,"updated_at"?: string,"user_id": string,"waiting"?: number | null
+                  }
+                  Update: {
+                    "app_version"?: string | null,"device_id"?: string,"device_label"?: string | null,"directory_size"?: number | null,"enabled"?: boolean,"institution_id"?: string,"last_error"?: string | null,"last_sync_at"?: string | null,"permission"?: string | null,"updated_at"?: string,"user_id"?: string,"waiting"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "call_sync_devices_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
       referencedColumns: ["id"]
     }
                   ]
@@ -513,6 +559,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "form_verifications_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"held_calls": {
+                  Row: {
+                    "called_at": string,"created_at": string,"device_call_id": string,"device_id": string,"direction": string,"duration_sec": number | null,"id": number,"institution_id": string,"phone_hash": string,"sim_label": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "called_at": string,"created_at"?: string,"device_call_id": string,"device_id": string,"direction": string,"duration_sec"?: number | null,"id"?: never,"institution_id": string,"phone_hash": string,"sim_label"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "called_at"?: string,"created_at"?: string,"device_call_id"?: string,"device_id"?: string,"direction"?: string,"duration_sec"?: number | null,"id"?: never,"institution_id"?: string,"phone_hash"?: string,"sim_label"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "held_calls_institution_id_fkey"
       columns: ["institution_id"]
 isOneToOne: false
       referencedRelation: "institutions"
@@ -1706,6 +1772,9 @@ isOneToOne: false
             "accept_invitation":
 { Args: { "p_code"?: string,"p_token"?: string }; Returns: Json
                            },
+"active_call_locks":
+{ Args: { "p_lead_ids": (string)[] }; Returns: Json
+                           },
 "add_call_note":
 { Args: { "p_call_id": string,"p_note": string }; Returns: undefined
                            },
@@ -1753,6 +1822,9 @@ isOneToOne: false
                            },
 "can_message":
 { Args: { "p_at"?: string,"p_channel": string,"p_class": string,"p_kind": string,"p_value": string }; Returns: Json
+                           },
+"can_sync_calls":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "can_use_board":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -1804,6 +1876,9 @@ isOneToOne: false
                            },
 "due_follow_ups":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_scope"?: string }; Returns: Json
+                           },
+"end_call_lock":
+{ Args: { "p_lead_id"?: string }; Returns: undefined
                            },
 "export_cancel":
 { Args: { "p_job_id": string }; Returns: undefined
@@ -1916,6 +1991,9 @@ isOneToOne: false
 "log_call":
 { Args: { "p_called_at"?: string,"p_channel"?: string,"p_device_call_id"?: string,"p_device_id"?: string,"p_direction"?: string,"p_duration_sec"?: number,"p_lead_id": string,"p_media"?: string,"p_notes"?: string,"p_outcome": string,"p_sim_label"?: string }; Returns: string
                            },
+"log_double_call":
+{ Args: { "p_kind": string,"p_lead_id": string,"p_minutes": number,"p_other_name": string }; Returns: undefined
+                           },
 "lookup_delete":
 { Args: { "p_id": string,"p_table": string }; Returns: undefined
                            },
@@ -1953,6 +2031,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "institution_id": string,"is_current": boolean,"name": string,"name_bn": string,"role_key": string,"slug": string,"status": string
             }[]
+                           },
+"my_lead_directory":
+{ Args: { "p_ids"?: (string)[] }; Returns: Json
                            },
 "my_notifications":
 { Args: { "p_before"?: string,"p_limit"?: number }; Returns: {
@@ -2101,6 +2182,9 @@ isOneToOne: false
 "push_report":
 { Args: { "p_results": Json }; Returns: number
                            },
+"recent_contact":
+{ Args: { "p_lead_id": string }; Returns: Json
+                           },
 "reopen_lead":
 { Args: { "p_lead_id": string,"p_note"?: string,"p_stage_id"?: string }; Returns: undefined
                            },
@@ -2109,6 +2193,9 @@ isOneToOne: false
                            },
 "report_not_me":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"report_sync_status":
+{ Args: { "p_device_id": string,"p_status": Json }; Returns: undefined
                            },
 "request_closing":
 { Args: { "p_name_confirm": string,"p_now"?: boolean }; Returns: Json
@@ -2179,8 +2266,14 @@ isOneToOne: false
 "star_lead":
 { Args: { "p_lead_id": string,"p_on": boolean }; Returns: undefined
                            },
+"start_call_lock":
+{ Args: { "p_channel"?: string,"p_force"?: boolean,"p_lead_id": string }; Returns: Json
+                           },
 "switch_institution":
 { Args: { "p_institution_id": string }; Returns: Json
+                           },
+"sync_phone_calls":
+{ Args: { "p_calls": Json,"p_device_id": string }; Returns: Json
                            },
 "touch_lead":
 { Args: { "p_lead_id": string }; Returns: undefined

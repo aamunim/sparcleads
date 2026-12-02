@@ -208,6 +208,18 @@
     "call_logs": {
       "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lead {tag}', '01711000001', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.call_logs (institution_id, lead_id, user_id, outcome) select '{inst}', id, '{user}', 'connected' from l",
       "readable_by_member": true
+    },
+    "held_calls": {
+      "insert": "insert into public.held_calls (institution_id, user_id, device_id, device_call_id, phone_hash, direction, called_at) values ('{inst}', '{user}', 'dev', 'c-{tag}', repeat('a', 64), 'outgoing', now())",
+      "readable_by_member": false
+    },
+    "call_sync_devices": {
+      "insert": "insert into public.call_sync_devices (institution_id, user_id, device_id) values ('{inst}', '{user}', 'dev-{tag}')",
+      "readable_by_member": true
+    },
+    "call_locks": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lead {tag}', '01711000001', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.call_locks (institution_id, lead_id, user_id, expires_at) select '{inst}', id, '{user}', now() + interval '10 minutes' from l",
+      "readable_by_member": false
     }
   }
 }

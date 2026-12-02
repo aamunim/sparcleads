@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -90,6 +91,7 @@ internal fun CallsCard(vm: LeadPageViewModel, state: LeadPageState, lookups: Loo
                 startedAt = 0
                 leftApp = false
                 sheet = "phone"
+                vm.releaseLock()
             }
         }
         lifecycle.addObserver(observer)
@@ -103,13 +105,7 @@ internal fun CallsCard(vm: LeadPageViewModel, state: LeadPageState, lookups: Loo
                 if (lead.phone != null) {
                     Button(enabled = canCall, onClick = {
                         openError = null
-                        try {
-                            startedAt = System.currentTimeMillis()
-                            context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + lead.phone)))
-                        } catch (e: ActivityNotFoundException) {
-                            startedAt = 0
-                            openError = couldNotOpen
-                        }
+                        vm.startCall()
                     }) { Text(stringResource(S.string.call_button)) }
                 }
             }
@@ -175,6 +171,58 @@ internal fun CallsCard(vm: LeadPageViewModel, state: LeadPageState, lookups: Loo
                 }
             }
         }
+    }
+
+    // the checks passed: open the dial pad
+    LaunchedEffect(state.dialNow) {
+        if (!state.dialNow) return@LaunchedEffect
+        vm.dialed()
+        try {
+            startedAt = System.currentTimeMillis()
+            context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + lead.phone)))
+        } catch (e: ActivityNotFoundException) {
+            startedAt = 0
+            openError = couldNotOpen
+            vm.releaseLock()
+        }
+    }
+
+    state.lockedBy?.let { lock ->
+        val warn = lock.mode == "warn"
+        val who = lock.byName?.trim()?.split(Regex("\\s+"))?.firstOrNull().orEmpty()
+        AlertDialog(
+            onDismissRequest = vm::cancelCall,
+            title = { Text(stringResource(if (warn) S.string.lock_title_warn else S.string.lock_title, who)) },
+            text = { Text(stringResource(if (warn) S.string.lock_body_warn else S.string.lock_body, lock.minutes ?: 0)) },
+            confirmButton = {
+                if (lock.canOverride) {
+                    TextButton(onClick = { vm.startCall(force = true) }) { Text(stringResource(S.string.call_anyway)) }
+                } else {
+                    TextButton(onClick = vm::cancelCall) { Text(stringResource(S.string.common_ok)) }
+                }
+            },
+            dismissButton = if (lock.canOverride) {
+                { TextButton(onClick = vm::cancelCall) { Text(stringResource(S.string.common_cancel)) } }
+            } else {
+                null
+            }
+        )
+    }
+
+    state.recent?.let { r ->
+        val ago = if (r.minutesAgo < 1) stringResource(S.string.ago_just_now) else stringResource(S.string.ago_minutes, r.minutesAgo)
+        AlertDialog(
+            onDismissRequest = vm::cancelCall,
+            title = { Text(stringResource(if (r.kind == "call") S.string.double_called else S.string.double_note, r.firstName, ago)) },
+            text = {
+                Column {
+                    r.lastNote?.let { Text("📝 \u201c" + it + "\u201d", style = MaterialTheme.typography.bodySmall) }
+                    Text(stringResource(S.string.double_body))
+                }
+            },
+            confirmButton = { TextButton(onClick = vm::callAnyway) { Text(stringResource(S.string.call_anyway)) } },
+            dismissButton = { TextButton(onClick = vm::cancelCall) { Text(stringResource(S.string.common_cancel)) } }
+        )
     }
 
     deleting?.let { (call, noteOnly) ->

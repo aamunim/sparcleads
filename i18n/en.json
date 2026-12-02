@@ -369,5 +369,17 @@
   "act_call_logged": "📞 Call",
   "act_call_deleted": "🗑 Call / WhatsApp entry deleted",
   "act_call_note_deleted": "🗑 Note deleted",
-  "act_entry_restored": "↩ Restored"
+  "act_entry_restored": "↩ Restored",
+  "lock_title": "🚫 %1$s is on a call with this lead",
+  "lock_title_warn": "⚠️ %1$s is on a call with this lead",
+  "lock_body": "On the phone for %1$d minutes. Try again when the call is over.",
+  "lock_body_warn": "On the phone for %1$d minutes. Two calls at once upset the lead. Call anyway?",
+  "call_anyway": "Call anyway",
+  "common_ok": "OK",
+  "double_called": "⚠️ %1$s called %2$s",
+  "double_note": "⚠️ %1$s wrote a note %2$s",
+  "ago_just_now": "just now",
+  "ago_minutes": "%1$d minutes ago",
+  "double_body": "Read the notes before calling again. Call anyway?",
+  "double_read_notes": "Read notes"
 }
