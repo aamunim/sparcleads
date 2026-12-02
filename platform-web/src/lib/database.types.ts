@@ -2029,6 +2029,12 @@ isOneToOne: false
 "active_call_locks":
 { Args: { "p_lead_ids": (string)[] }; Returns: Json
                            },
+"activity_counts":
+{ Args: { "p_from": string,"p_q"?: string,"p_to": string,"p_user"?: string }; Returns: Json
+                           },
+"activity_feed":
+{ Args: { "p_before_at"?: string,"p_before_id"?: number,"p_from": string,"p_kinds"?: (string)[],"p_q"?: string,"p_to": string,"p_user"?: string }; Returns: Json
+                           },
 "add_call_note":
 { Args: { "p_call_id": string,"p_note": string }; Returns: undefined
                            },
@@ -2134,6 +2140,9 @@ isOneToOne: false
 "change_invitation_role":
 { Args: { "p_id": string,"p_role_key": string }; Returns: undefined
                            },
+"change_log_people":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "consent_get":
 { Args: { "p_kind": string,"p_value": string }; Returns: Json
                            },
@@ -2166,6 +2175,9 @@ isOneToOne: false
                            },
 "delete_leads":
 { Args: { "p_ids": (string)[],"p_restore"?: boolean }; Returns: number
+                           },
+"deleted_leads":
+{ Args: { "p_offset"?: number,"p_q"?: string }; Returns: Json
                            },
 "due_follow_ups":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_scope"?: string }; Returns: Json
@@ -2573,6 +2585,9 @@ isOneToOne: false
                            },
 "restore_deleted":
 { Args: { "p_activity_id": number }; Returns: undefined
+                           },
+"restore_leads":
+{ Args: { "p_ids": (string)[] }; Returns: Json
                            },
 "revoke_invitation":
 { Args: { "p_id": string }; Returns: undefined
