@@ -6,6 +6,7 @@ Multi-tenant SaaS that turns new leads into admissions for Bangladeshi instituti
 - Specification: [`docs/spec/Admission-Tracker-SPEC.md`](docs/spec/Admission-Tracker-SPEC.md) (read §0, Product boundary, Decisions and Corrections first)
 - Decisions taken since: [`docs/decisions.md`](docs/decisions.md)
 - Secrets (names and places only, never values): [`docs/secrets-register.md`](docs/secrets-register.md)
+- Going live for the first time (step by step, Bangla): [`docs/go-live.md`](docs/go-live.md)
 - Screen mockups: [`docs/mockups/`](docs/mockups/)
 
 ## Layout (§0.12.1)

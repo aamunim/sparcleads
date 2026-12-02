@@ -73,11 +73,26 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          # the server and push settings of this environment (not secret; docs/go-live.md step 6)
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
+          FIREBASE_APP_ID: ${{ vars.FIREBASE_APP_ID }}
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          FIREBASE_SENDER_ID: ${{ vars.FIREBASE_SENDER_ID }}
+          APP_LINK_HOST: ${{ vars.APP_LINK_HOST }}
         run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::warning::SUPABASE_URL / SUPABASE_ANON_KEY variables are not set: the app will say it has no server address."
+          fi
           export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks"
           echo "$KS_B64" | base64 -d > "$ANDROID_KEYSTORE_PATH"
           ./gradlew --no-daemon bundleRelease assembleRelease \
-            -PversionCode=${{ steps.ver.outputs.code }} -PversionName=${{ steps.ver.outputs.name }}
+            -PversionCode=${{ steps.ver.outputs.code }} -PversionName=${{ steps.ver.outputs.name }} \
+            -PsupabaseUrl="$SUPABASE_URL" -PsupabaseAnonKey="$SUPABASE_ANON_KEY" \
+            -PfirebaseApiKey="$FIREBASE_API_KEY" -PfirebaseAppId="$FIREBASE_APP_ID" \
+            -PfirebaseProjectId="$FIREBASE_PROJECT_ID" -PfirebaseSenderId="$FIREBASE_SENDER_ID" \
+            -PappLinkHost="${APP_LINK_HOST:-join.invalid}"
       - name: Delete keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/upload.jks"
