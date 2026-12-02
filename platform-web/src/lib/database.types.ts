@@ -1167,16 +1167,42 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"leads": {
+                },"lead_visits": {
                   Row: {
-                    "alt_phone": string | null,"alt_phone_hash": string | null,"area": string | null,"assigned_to": string | null,"assignment_method": string | null,"banked_at": string | null,"branch_id": string | null,"call_attempts": number,"campaign_id": string | null,"closed_at": string | null,"course_ids": (string)[],"created_at": string,"created_by": string | null,"custom": NonNullable<Json>,"deleted_at": string | null,"deleted_by": string | null,"email": string | null,"extra_phone_hashes": (string)[],"extra_phones": (string)[],"extra_phones_text": string | null,"guardian_name": string | null,"guardian_phone": string | null,"guardian_relation": string | null,"id": string,"import_batch_id": string | null,"institution_id": string,"is_demo": boolean,"last_contacted_at": string | null,"lead_type_id": string | null,"lost_at": string | null,"lost_by": string | null,"lost_note": string | null,"lost_reason_id": string | null,"merged_at": string | null,"merged_into": string | null,"name": string,"next_follow_up_at": string | null,"notes": string | null,"phone": string | null,"phone_hash": string | null,"pipeline_course_id": string | null,"preferred_language": string | null,"rating": string | null,"referred_by": string | null,"request_id": string | null,"score": number | null,"score_at": string | null,"score_reasons": Json | null,"source_id": string | null,"stage_id": string,"unreachable_at": string | null,"updated_at": string,"version": number,"whatsapp_number": string | null,"whatsapp_username": string | null,"workplace": string | null,"workplace_key": string | null
+                    "created_at": string,"created_by": string | null,"id": string,"institution_id": string,"lead_id": string,"note": string | null,"planned_at": string | null,"reminded_at": string | null,"status": string,"updated_at": string,"updated_by": string | null,"visited_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "alt_phone"?: string | null,"alt_phone_hash"?: string | null,"area"?: string | null,"assigned_to"?: string | null,"assignment_method"?: string | null,"banked_at"?: string | null,"branch_id"?: string | null,"call_attempts"?: number,"campaign_id"?: string | null,"closed_at"?: string | null,"course_ids"?: (string)[],"created_at"?: string,"created_by"?: string | null,"custom"?: NonNullable<Json>,"deleted_at"?: string | null,"deleted_by"?: string | null,"email"?: string | null,"extra_phone_hashes"?: (string)[],"extra_phones"?: (string)[],"extra_phones_text"?: string | null,"guardian_name"?: string | null,"guardian_phone"?: string | null,"guardian_relation"?: string | null,"id"?: string,"import_batch_id"?: string | null,"institution_id": string,"is_demo"?: boolean,"last_contacted_at"?: string | null,"lead_type_id"?: string | null,"lost_at"?: string | null,"lost_by"?: string | null,"lost_note"?: string | null,"lost_reason_id"?: string | null,"merged_at"?: string | null,"merged_into"?: string | null,"name": string,"next_follow_up_at"?: string | null,"notes"?: string | null,"phone"?: string | null,"phone_hash"?: string | null,"pipeline_course_id"?: string | null,"preferred_language"?: string | null,"rating"?: string | null,"referred_by"?: string | null,"request_id"?: string | null,"score"?: number | null,"score_at"?: string | null,"score_reasons"?: Json | null,"source_id"?: string | null,"stage_id": string,"unreachable_at"?: string | null,"updated_at"?: string,"version"?: number,"whatsapp_number"?: string | null,"whatsapp_username"?: string | null,"workplace"?: string | null,"workplace_key"?: never
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id": string,"lead_id": string,"note"?: string | null,"planned_at"?: string | null,"reminded_at"?: string | null,"status"?: string,"updated_at"?: string,"updated_by"?: string | null,"visited_at"?: string | null
                   }
                   Update: {
-                    "alt_phone"?: string | null,"alt_phone_hash"?: string | null,"area"?: string | null,"assigned_to"?: string | null,"assignment_method"?: string | null,"banked_at"?: string | null,"branch_id"?: string | null,"call_attempts"?: number,"campaign_id"?: string | null,"closed_at"?: string | null,"course_ids"?: (string)[],"created_at"?: string,"created_by"?: string | null,"custom"?: NonNullable<Json>,"deleted_at"?: string | null,"deleted_by"?: string | null,"email"?: string | null,"extra_phone_hashes"?: (string)[],"extra_phones"?: (string)[],"extra_phones_text"?: string | null,"guardian_name"?: string | null,"guardian_phone"?: string | null,"guardian_relation"?: string | null,"id"?: string,"import_batch_id"?: string | null,"institution_id"?: string,"is_demo"?: boolean,"last_contacted_at"?: string | null,"lead_type_id"?: string | null,"lost_at"?: string | null,"lost_by"?: string | null,"lost_note"?: string | null,"lost_reason_id"?: string | null,"merged_at"?: string | null,"merged_into"?: string | null,"name"?: string,"next_follow_up_at"?: string | null,"notes"?: string | null,"phone"?: string | null,"phone_hash"?: string | null,"pipeline_course_id"?: string | null,"preferred_language"?: string | null,"rating"?: string | null,"referred_by"?: string | null,"request_id"?: string | null,"score"?: number | null,"score_at"?: string | null,"score_reasons"?: Json | null,"source_id"?: string | null,"stage_id"?: string,"unreachable_at"?: string | null,"updated_at"?: string,"version"?: number,"whatsapp_number"?: string | null,"whatsapp_username"?: string | null,"workplace"?: string | null,"workplace_key"?: never
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id"?: string,"lead_id"?: string,"note"?: string | null,"planned_at"?: string | null,"reminded_at"?: string | null,"status"?: string,"updated_at"?: string,"updated_by"?: string | null,"visited_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_visits_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_visits_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"leads": {
+                  Row: {
+                    "alt_phone": string | null,"alt_phone_hash": string | null,"area": string | null,"assigned_to": string | null,"assignment_method": string | null,"banked_at": string | null,"branch_id": string | null,"call_attempts": number,"campaign_id": string | null,"closed_at": string | null,"course_ids": (string)[],"created_at": string,"created_by": string | null,"custom": NonNullable<Json>,"deleted_at": string | null,"deleted_by": string | null,"email": string | null,"extra_phone_hashes": (string)[],"extra_phones": (string)[],"extra_phones_text": string | null,"guardian_name": string | null,"guardian_phone": string | null,"guardian_relation": string | null,"id": string,"import_batch_id": string | null,"institution_id": string,"is_demo": boolean,"last_contacted_at": string | null,"lead_type_id": string | null,"lost_at": string | null,"lost_by": string | null,"lost_note": string | null,"lost_reason_id": string | null,"merged_at": string | null,"merged_into": string | null,"name": string,"next_follow_up_at": string | null,"notes": string | null,"phone": string | null,"phone_hash": string | null,"pipeline_course_id": string | null,"preferred_language": string | null,"rating": string | null,"referred_by": string | null,"request_id": string | null,"score": number | null,"score_at": string | null,"score_reasons": Json | null,"source_id": string | null,"stage_id": string,"unreachable_at": string | null,"updated_at": string,"version": number,"visit_at": string | null,"visit_status": string | null,"whatsapp_number": string | null,"whatsapp_username": string | null,"workplace": string | null,"workplace_key": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alt_phone"?: string | null,"alt_phone_hash"?: string | null,"area"?: string | null,"assigned_to"?: string | null,"assignment_method"?: string | null,"banked_at"?: string | null,"branch_id"?: string | null,"call_attempts"?: number,"campaign_id"?: string | null,"closed_at"?: string | null,"course_ids"?: (string)[],"created_at"?: string,"created_by"?: string | null,"custom"?: NonNullable<Json>,"deleted_at"?: string | null,"deleted_by"?: string | null,"email"?: string | null,"extra_phone_hashes"?: (string)[],"extra_phones"?: (string)[],"extra_phones_text"?: string | null,"guardian_name"?: string | null,"guardian_phone"?: string | null,"guardian_relation"?: string | null,"id"?: string,"import_batch_id"?: string | null,"institution_id": string,"is_demo"?: boolean,"last_contacted_at"?: string | null,"lead_type_id"?: string | null,"lost_at"?: string | null,"lost_by"?: string | null,"lost_note"?: string | null,"lost_reason_id"?: string | null,"merged_at"?: string | null,"merged_into"?: string | null,"name": string,"next_follow_up_at"?: string | null,"notes"?: string | null,"phone"?: string | null,"phone_hash"?: string | null,"pipeline_course_id"?: string | null,"preferred_language"?: string | null,"rating"?: string | null,"referred_by"?: string | null,"request_id"?: string | null,"score"?: number | null,"score_at"?: string | null,"score_reasons"?: Json | null,"source_id"?: string | null,"stage_id": string,"unreachable_at"?: string | null,"updated_at"?: string,"version"?: number,"visit_at"?: string | null,"visit_status"?: string | null,"whatsapp_number"?: string | null,"whatsapp_username"?: string | null,"workplace"?: string | null,"workplace_key"?: never
+                  }
+                  Update: {
+                    "alt_phone"?: string | null,"alt_phone_hash"?: string | null,"area"?: string | null,"assigned_to"?: string | null,"assignment_method"?: string | null,"banked_at"?: string | null,"branch_id"?: string | null,"call_attempts"?: number,"campaign_id"?: string | null,"closed_at"?: string | null,"course_ids"?: (string)[],"created_at"?: string,"created_by"?: string | null,"custom"?: NonNullable<Json>,"deleted_at"?: string | null,"deleted_by"?: string | null,"email"?: string | null,"extra_phone_hashes"?: (string)[],"extra_phones"?: (string)[],"extra_phones_text"?: string | null,"guardian_name"?: string | null,"guardian_phone"?: string | null,"guardian_relation"?: string | null,"id"?: string,"import_batch_id"?: string | null,"institution_id"?: string,"is_demo"?: boolean,"last_contacted_at"?: string | null,"lead_type_id"?: string | null,"lost_at"?: string | null,"lost_by"?: string | null,"lost_note"?: string | null,"lost_reason_id"?: string | null,"merged_at"?: string | null,"merged_into"?: string | null,"name"?: string,"next_follow_up_at"?: string | null,"notes"?: string | null,"phone"?: string | null,"phone_hash"?: string | null,"pipeline_course_id"?: string | null,"preferred_language"?: string | null,"rating"?: string | null,"referred_by"?: string | null,"request_id"?: string | null,"score"?: number | null,"score_at"?: string | null,"score_reasons"?: Json | null,"source_id"?: string | null,"stage_id"?: string,"unreachable_at"?: string | null,"updated_at"?: string,"version"?: number,"visit_at"?: string | null,"visit_status"?: string | null,"whatsapp_number"?: string | null,"whatsapp_username"?: string | null,"workplace"?: string | null,"workplace_key"?: never
                   }
                   Relationships: [
                     {
@@ -1948,6 +1974,9 @@ isOneToOne: false
 "cancel_follow_up":
 { Args: { "p_lead_id": string }; Returns: undefined
                            },
+"cancel_visit":
+{ Args: { "p_lead_id": string }; Returns: undefined
+                           },
 "change_invitation_role":
 { Args: { "p_id": string,"p_role_key": string }; Returns: undefined
                            },
@@ -2013,6 +2042,9 @@ isOneToOne: false
                            },
 "find_leads_by_contact":
 { Args: { "p_exclude"?: string,"p_phone"?: string,"p_username"?: string,"p_whatsapp"?: string }; Returns: Json
+                           },
+"finish_visit":
+{ Args: { "p_lead_id": string,"p_note"?: string,"p_result": string,"p_visited_at"?: string }; Returns: Json
                            },
 "forget_my_device":
 { Args: { "p_device_id": string }; Returns: undefined
@@ -2121,6 +2153,9 @@ isOneToOne: false
                            },
 "lead_visible":
 { Args: { "p_assigned_to": string,"p_banked_at": string,"p_course_ids": (string)[],"p_created_by": string,"p_deleted_at": string,"p_institution_id": string,"p_merged_into": string }; Returns: boolean
+                           },
+"lead_visits_of":
+{ Args: { "p_lead_id": string }; Returns: Json
                            },
 "leads_list":
 { Args: { "p"?: Json }; Returns: Json
@@ -2271,6 +2306,9 @@ isOneToOne: false
                            },
 "optouts_list":
 { Args: { "p_before"?: string,"p_channel"?: string,"p_limit"?: number }; Returns: Json
+                           },
+"plan_visit":
+{ Args: { "p_at": string,"p_lead_id": string,"p_note"?: string }; Returns: Json
                            },
 "platform_create_institution":
 { Args: { "p_name": string,"p_name_bn"?: string,"p_owner_email": string,"p_owner_name"?: string,"p_slug": string }; Returns: Json
@@ -2429,6 +2467,9 @@ isOneToOne: false
                            },
 "sync_phone_calls":
 { Args: { "p_calls": Json,"p_device_id": string }; Returns: Json
+                           },
+"today_visits":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "touch_lead":
 { Args: { "p_lead_id": string }; Returns: undefined
