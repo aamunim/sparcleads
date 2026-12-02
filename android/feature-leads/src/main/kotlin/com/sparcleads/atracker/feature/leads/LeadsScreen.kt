@@ -43,6 +43,7 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.LeadRow
 import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.NextCallGroup
+import com.sparcleads.atracker.core.model.ScoreBand
 import java.time.Instant
 import java.time.ZoneId
 
@@ -206,6 +207,16 @@ private fun LeadCard(row: LeadRow, state: LeadsState, zone: ZoneId, onOpen: (Str
                     modifier = Modifier.weight(1f, false)
                 )
                 row.rating?.let { Text("  " + ratingIcon(it)) }
+                // the admission chance chip on open cards (§2.17)
+                if (row.closedAt == null) {
+                    ScoreBand.of(row.score)?.let { band ->
+                        Text(
+                            "  " + stringResource(scoreBandLabel(band)),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                    }
+                }
                 if (row.closedAt != null) {
                     Text(
                         "  " + stringResource(S.string.lead_closed),

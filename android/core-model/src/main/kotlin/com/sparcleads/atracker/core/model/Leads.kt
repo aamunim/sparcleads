@@ -53,6 +53,8 @@ data class Lead(
     @SerialName("source_id") val sourceId: String? = null,
     @SerialName("referred_by") val referredBy: String? = null,
     val rating: String? = null,
+    val score: Int? = null,
+    @SerialName("score_reasons") val scoreReasons: List<ScoreReason>? = null,
     val notes: String? = null,
     @SerialName("stage_id") val stageId: String,
     @SerialName("pipeline_course_id") val pipelineCourseId: String? = null,
@@ -499,3 +501,23 @@ data class TodayVisit(
     val late: Boolean = false,
     val note: String? = null
 )
+
+/** One sign behind the admission chance (§2.17): its key and points (+ adds, − takes away). */
+@Serializable
+data class ScoreReason(val key: String, val points: Int = 0)
+
+/** Chip bands of the admission chance: 🔥 Likely 70+, 🙂 Maybe 40–69, ❄️ Unlikely below 40 (§2.17). */
+enum class ScoreBand {
+    LIKELY,
+    MAYBE,
+    UNLIKELY;
+
+    companion object {
+        fun of(score: Int?): ScoreBand? = when {
+            score == null -> null
+            score >= 70 -> LIKELY
+            score >= 40 -> MAYBE
+            else -> UNLIKELY
+        }
+    }
+}

@@ -370,6 +370,7 @@ fun LeadPageScreen(
                         }.joinToString(", ")
                     )
                     Field(S.string.lead_rating, lead.rating?.let { ratingIcon(it) + " " + stringResource(ratingText(it)) })
+                    ScoreRow(lead)
                     Field(S.string.lead_source, lookups.source(lead.sourceId)?.displayName())
                     Field(S.string.lead_owner, if (lead.assignedTo == null) stringResource(S.string.lead_unassigned) else null)
                     HorizontalDivider()

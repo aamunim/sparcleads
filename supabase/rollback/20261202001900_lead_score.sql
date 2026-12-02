@@ -1,0 +1,91 @@
+-- Rollback for 20261202001900_lead_score.sql
+do $$
+begin
+    if exists (select 1 from pg_extension where extname = 'pg_cron') then
+        perform cron.unschedule('lead-scores-nightly');
+    end if;
+end
+$$;
+drop trigger if exists leads_9_score on public.leads;
+drop trigger if exists call_logs_score_touch on public.call_logs;
+drop trigger if exists lead_visits_score_touch on public.lead_visits;
+drop trigger if exists pipeline_stages_score_flags on public.pipeline_stages;
+drop trigger if exists lead_sources_score_flags on public.lead_sources;
+drop function if exists public.recalc_lead_scores(), private.lead_scores_nightly(), private.refresh_lead_scores(uuid[]),
+    private.lead_score_touch(), private.leads_score(), private.lead_score_of(public.leads), private.score_flags_default();
+delete from public.app_settings where key = 'lead_score';
+delete from public.setting_definitions where key = 'lead_score';
+alter table public.pipeline_stages drop column if exists counts_as_interested, drop column if exists counts_as_ready;
+alter table public.lead_sources drop column if exists is_referral;
+
+create or replace function public.lookup_save(p_table text, p_id uuid, p_row jsonb)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+    inst uuid := public.current_institution_id();
+    allowed jsonb := '{
+        "lead_sources": ["name", "name_bn", "is_active", "sort_order"],
+        "campaigns": ["source_id", "name", "cost", "start_date", "end_date", "is_active", "sort_order"],
+        "courses": ["name", "name_bn", "short_code", "category", "duration", "description", "level_id", "is_active", "sort_order"],
+        "pipeline_stages": ["name", "name_bn", "kind", "color", "ask_date", "date_label", "follow_up_days", "note_required",
+                            "course_ids", "is_active", "sort_order"],
+        "lost_reasons": ["name", "name_bn", "is_active", "sort_order"],
+        "tags": ["name", "color", "is_active", "sort_order"],
+        "lead_types": ["name", "is_active", "sort_order"],
+        "course_fees": ["course_id", "name", "amount", "is_active", "sort_order"],
+        "batches": ["course_id", "name", "start_date", "class_time", "seat_capacity", "status", "is_active", "sort_order"]}';
+    cols text[];
+    k text;
+    sets text := '';
+    v_id uuid;
+begin
+    if not public.can_write() or not public.has_permission('settings.manage') then
+        raise exception 'You don''t have permission to change lists.' using errcode = '42501';
+    end if;
+    if not allowed ? p_table then
+        raise exception 'Unknown list.' using errcode = '22023';
+    end if;
+    select array_agg(x) into cols from jsonb_object_keys(p_row) x;
+    foreach k in array coalesce(cols, '{}') loop
+        if not (allowed -> p_table) ? k then
+            raise exception 'Unknown field: %', k using errcode = '22023';
+        end if;
+    end loop;
+    -- references must stay inside the institution
+    if (p_row ? 'source_id' and p_row ->> 'source_id' is not null
+            and not exists (select 1 from public.lead_sources where id = (p_row ->> 'source_id')::uuid and institution_id = inst))
+       or (p_row ? 'course_id'
+            and not exists (select 1 from public.courses where id = (p_row ->> 'course_id')::uuid and institution_id = inst)) then
+        raise exception 'Unknown reference.' using errcode = '22023';
+    end if;
+    if p_id is null then
+        -- new stages get a key from their name
+        if p_table = 'pipeline_stages' then
+            p_row := p_row || jsonb_build_object('key', 's_' || substr(md5(random()::text), 1, 10));
+            cols := array_append(cols, 'key');
+        end if;
+        execute format('insert into public.%I (institution_id, %s) select $1, %s from jsonb_populate_record(null::public.%I, $2) r returning id',
+            p_table, (select string_agg(format('%I', c), ', ') from unnest(cols) c),
+            (select string_agg(format('r.%I', c), ', ') from unnest(cols) c), p_table)
+            using inst, p_row into v_id;
+    else
+        foreach k in array coalesce(cols, '{}') loop
+            sets := sets || case when sets = '' then '' else ', ' end || format('%I = r.%I', k, k);
+        end loop;
+        if sets = '' then
+            return p_id;
+        end if;
+        execute format('update public.%I t set %s from jsonb_populate_record(null::public.%I, $2) r where t.id = $3 and t.institution_id = $1 returning t.id',
+            p_table, sets, p_table)
+            using inst, p_row, p_id into v_id;
+        if v_id is null then
+            raise exception 'This item no longer exists.' using errcode = 'P0002';
+        end if;
+    end if;
+    perform private.config_version(inst, 'lookups', p_table || ':' || v_id, null, p_row);
+    return v_id;
+end
+$$;
