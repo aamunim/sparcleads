@@ -1,6 +1,14 @@
 package com.sparcleads.atracker.core.data
 
+import com.sparcleads.atracker.core.model.BankHistory
+import com.sparcleads.atracker.core.model.BankImportResult
+import com.sparcleads.atracker.core.model.BankPullResult
+import com.sparcleads.atracker.core.model.BankReturnResult
+import com.sparcleads.atracker.core.model.BankRow
+import com.sparcleads.atracker.core.model.BankSummary
 import com.sparcleads.atracker.core.model.CallLock
+import com.sparcleads.atracker.core.model.ChangeLine
+import com.sparcleads.atracker.core.model.DeletedLead
 import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.DupGroups
 import com.sparcleads.atracker.core.model.DuplicateLead
@@ -21,11 +29,16 @@ import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.MergePreview
 import com.sparcleads.atracker.core.model.MoveResult
 import com.sparcleads.atracker.core.model.RecentContact
+import com.sparcleads.atracker.core.model.RestoreResult
 import com.sparcleads.atracker.core.model.SameNumberLead
 import com.sparcleads.atracker.core.model.SettingsList
+import com.sparcleads.atracker.core.model.ShareLead
+import com.sparcleads.atracker.core.model.SharePerson
 import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.model.TaskDraft
 import com.sparcleads.atracker.core.model.TaskToggle
+import com.sparcleads.atracker.core.model.TemplateContext
+import com.sparcleads.atracker.core.model.TemplateList
 import com.sparcleads.atracker.core.model.TodayVisit
 import com.sparcleads.atracker.core.model.UndoResult
 import com.sparcleads.atracker.core.model.UpdateResult
@@ -485,6 +498,208 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_filters", filters)
             put("p_columns", strings(columns))
             put("p_device", device)
+        }
+    )
+
+    // --- Lead Bank (20261202002100_lead_bank.sql, §2.14) ---
+
+    suspend fun bankSummary(tab: String): Result<BankSummary> = api.rpc("bank_summary", buildJsonObject { put("p_tab", tab) })
+
+    private fun bankFilters(tab: String, listId: String?, noList: Boolean, q: String?, resting: Boolean, dnc: Boolean) = buildJsonObject {
+        put("p_tab", tab)
+        put("p_list_id", listId)
+        put("p_no_list", noList)
+        put("p_q", q)
+        put("p_resting", resting)
+        put("p_dnc", dnc)
+    }
+
+    suspend fun bankList(
+        tab: String,
+        listId: String?,
+        noList: Boolean,
+        q: String?,
+        resting: Boolean,
+        dnc: Boolean,
+        offset: Int
+    ): Result<List<BankRow>> =
+        api.rpc("bank_list", JsonObject(bankFilters(tab, listId, noList, q, resting, dnc) + ("p_offset" to JsonPrimitive(offset))))
+
+    suspend fun bankIds(tab: String, listId: String?, noList: Boolean, q: String?, resting: Boolean, dnc: Boolean): Result<List<String>> =
+        api.rpc("bank_ids", bankFilters(tab, listId, noList, q, resting, dnc))
+
+    suspend fun bankListSave(id: String?, name: String): Result<String> = api.rpc(
+        "bank_list_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_name", name)
+        }
+    )
+
+    suspend fun bankListDelete(id: String): Result<Unit> = api.rpcUnit("bank_list_delete", buildJsonObject { put("p_id", id) })
+
+    suspend fun bankImport(listId: String?, rows: List<Map<String, String>>): Result<BankImportResult> = api.rpc(
+        "bank_import",
+        buildJsonObject {
+            put("p_list_id", listId)
+            put("p_rows", buildJsonArray { rows.forEach { r -> add(JsonObject(r.mapValues { JsonPrimitive(it.value) })) } })
+        }
+    )
+
+    suspend fun bankPull(ids: List<String>, courseId: String?, people: List<String>, stageId: String?): Result<BankPullResult> = api.rpc(
+        "bank_pull",
+        buildJsonObject {
+            put("p_ids", strings(ids))
+            put("p_course_id", courseId)
+            put("p_assignees", strings(people))
+            put("p_stage_id", stageId)
+        }
+    )
+
+    suspend fun bankReturn(leadIds: List<String>, reason: String, restDays: Int): Result<BankReturnResult> = api.rpc(
+        "bank_return",
+        buildJsonObject {
+            put("p_lead_ids", strings(leadIds))
+            put("p_reason", reason)
+            put("p_rest_days", restDays)
+        }
+    )
+
+    /** [action]: "list" (with [listId], null = no list), "dnc_on" or "dnc_off". */
+    suspend fun bankSet(ids: List<String>, action: String, listId: String? = null): Result<Int> = api.rpc(
+        "bank_set",
+        buildJsonObject {
+            put("p_ids", strings(ids))
+            put("p_action", action)
+            put("p_list_id", listId)
+        }
+    )
+
+    suspend fun bankDelete(ids: List<String>): Result<Int> = api.rpc("bank_delete", buildJsonObject { put("p_ids", strings(ids)) })
+
+    suspend fun bankHistory(id: String): Result<BankHistory> = api.rpc("bank_history", buildJsonObject { put("p_id", id) })
+
+    // --- Settings (get_settings / set_setting, §1.17) ---
+
+    /** Every setting of the institution: key → (value, version). */
+    suspend fun settings(): Result<Map<String, Pair<JsonObject, Int>>> = api.rpc<JsonObject>("get_settings").map { all ->
+        all.mapNotNull { (k, v) ->
+            val o = v as? JsonObject ?: return@mapNotNull null
+            val value = o["value"] as? JsonObject ?: return@mapNotNull null
+            k to (value to ((o["version"] as? JsonPrimitive)?.content?.toIntOrNull() ?: 0))
+        }.toMap()
+    }
+
+    /** Saves one setting; fails with the server's words when someone else changed it first. */
+    suspend fun setSetting(key: String, value: JsonObject, version: Int): Result<Unit> = api.rpcUnit(
+        "set_setting",
+        buildJsonObject {
+            put("p_key", key)
+            put("p_value", value)
+            put("p_expected_version", version)
+        }
+    )
+
+    // --- Deleted leads and the change log (20261202002300_trash_changes.sql, §2.21, §2.22) ---
+
+    suspend fun deletedLeads(q: String?, offset: Int): Result<List<DeletedLead>> = api.rpc(
+        "deleted_leads",
+        buildJsonObject {
+            put("p_q", q)
+            put("p_offset", offset)
+        }
+    )
+
+    suspend fun restoreLeads(ids: List<String>): Result<RestoreResult> = api.rpc(
+        "restore_leads",
+        buildJsonObject {
+            put("p_ids", strings(ids))
+        }
+    )
+
+    /** One page (50) of the change log; [before] is the last line of the page before. */
+    suspend fun changeFeed(
+        from: String,
+        to: String,
+        userId: String?,
+        kinds: List<String>?,
+        q: String?,
+        before: ChangeLine?
+    ): Result<List<ChangeLine>> = api.rpc(
+        "activity_feed",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_user", userId)
+            put("p_kinds", kinds?.let { strings(it) } ?: JsonNull)
+            put("p_q", q)
+            put("p_before_at", before?.at)
+            put("p_before_id", before?.id)
+        }
+    )
+
+    suspend fun changeCounts(from: String, to: String, userId: String?, q: String?): Result<Map<String, Int>> = api.rpc<JsonObject>(
+        "activity_counts",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_user", userId)
+            put("p_q", q)
+        }
+    ).map { o -> o.mapValues { (_, v) -> (v as? JsonPrimitive)?.content?.toIntOrNull() ?: 0 } }
+
+    suspend fun changePeople(): Result<List<HandoverPerson>> = api.rpc("change_log_people")
+
+    // --- Message templates and sharing (20261202002400_templates_share.sql, §5.1, §2.20) ---
+
+    /** The sheet ([leadId] and [channel] set) or the manage screen (both null). */
+    suspend fun templates(channel: String? = null, leadId: String? = null): Result<TemplateList> = api.rpc(
+        "templates_list",
+        buildJsonObject {
+            put("p_channel", channel)
+            put("p_lead_id", leadId)
+        }
+    )
+
+    suspend fun templateContext(leadId: String): Result<TemplateContext> = api.rpc(
+        "template_context",
+        buildJsonObject { put("p_lead_id", leadId) }
+    )
+
+    suspend fun templateSave(id: String?, row: JsonObject, version: Int?): Result<String> = api.rpc(
+        "template_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_row", row)
+            put("p_version", version)
+        }
+    )
+
+    suspend fun templateDelete(id: String): Result<Unit> = api.rpcUnit("template_delete", buildJsonObject { put("p_id", id) })
+
+    suspend fun logTemplateSent(leadId: String, templateId: String, channel: String, edited: Boolean): Result<String> = api.rpc(
+        "log_template_sent",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_template_id", templateId)
+            put("p_channel", channel)
+            put("p_edited", edited)
+        }
+    )
+
+    suspend fun shareInfo(ids: List<String>): Result<List<ShareLead>> = api.rpc(
+        "lead_share_info",
+        buildJsonObject { put("p_ids", strings(ids)) }
+    )
+
+    suspend fun sharePeople(): Result<List<SharePerson>> = api.rpc("share_people")
+
+    suspend fun logShare(ids: List<String>, toUser: String?, fields: List<String>): Result<Int> = api.rpc(
+        "log_lead_share",
+        buildJsonObject {
+            put("p_ids", strings(ids))
+            put("p_to_user", toUser)
+            put("p_fields", strings(fields))
         }
     )
 

@@ -248,6 +248,22 @@
     "export_logs": {
       "insert": "insert into public.export_logs (institution_id, user_id, row_count) values ('{inst}', '{user}', 1)",
       "readable_by_member": true
+    },
+    "lead_bank_lists": {
+      "insert": "insert into public.lead_bank_lists (institution_id, name, created_by) values ('{inst}', 'List {tag}', '{user}')",
+      "readable_by_member": true
+    },
+    "lead_bank": {
+      "insert": "insert into public.lead_bank (institution_id, name, phone, created_by) values ('{inst}', 'Bank {tag}', '01711000077', '{user}')",
+      "readable_by_member": true
+    },
+    "lead_speed_alerts": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lead {tag}', '01711000001', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_speed_alerts (institution_id, lead_id, step) select '{inst}', id, 'owner' from l",
+      "readable_by_member": true
+    },
+    "message_templates": {
+      "insert": "insert into public.message_templates (institution_id, name, body, is_shared, owner_id) values ('{inst}', 'Template {tag}', 'Hello', true, null)",
+      "readable_by_member": true
     }
   }
 }

@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -36,6 +37,7 @@ import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.DupLead
+import com.sparcleads.atracker.core.model.Lead
 import com.sparcleads.atracker.core.model.LeadCalls
 import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadPipeline
@@ -150,6 +152,20 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
         act(S.string.visit_planned_toast to label, onDone) { repo.planVisit(id, at, note?.ifBlank { null }) }
 
     fun cancelVisit() = act(S.string.visit_cancelled_toast to "") { repo.cancelVisit(id) }
+
+    /** ↩️ Back to the Lead Bank (§2.14.5); [onDone] runs when the lead was sent (it is hidden then). */
+    fun backToBank(reason: String, restDays: Int, onDone: () -> Unit) {
+        if (_state.value.busy) return
+        _state.value = _state.value.copy(busy = true, error = null, toast = null)
+        viewModelScope.launch {
+            repo.bankReturn(listOf(id), reason, restDays)
+                .onSuccess { r ->
+                    _state.value = _state.value.copy(busy = false)
+                    if (r.sent > 0) onDone() else refresh()
+                }
+                .onFailure { e -> _state.value = _state.value.copy(busy = false, error = e.message) }
+        }
+    }
 
     /** Visited or didn't come (§2.43.3): the result line says if the stage moved or a next call was set. */
     fun finishVisit(result: String, note: String?, onDone: () -> Unit) {
@@ -292,8 +308,10 @@ fun LeadPageScreen(
     onBack: () -> Unit,
     onMerge: ((List<DupLead>) -> Unit)? = null,
     onGiveTo: ((name: String) -> Unit)? = null,
+    canBank: Boolean = false,
     autoDial: Boolean = false,
-    handovers: @Composable (leadId: String) -> Unit = {}
+    handovers: @Composable (leadId: String) -> Unit = {},
+    contact: @Composable (lead: Lead) -> Unit = {}
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     BackHandler(onBack = onBack)
@@ -332,12 +350,25 @@ fun LeadPageScreen(
                         if (onGiveTo != null && lead.deletedAt == null) {
                             TextButton(onClick = { onGiveTo(lead.name) }) { Text(stringResource(S.string.ho_give_to)) }
                         }
+                        if (canBank && lead.deletedAt == null && lookups.stage(lead.stageId)?.kind != "won" && lead.phone != null) {
+                            var banking by remember { mutableStateOf(false) }
+                            if (banking) {
+                                BackToBankDialog(state.busy, onSend = { reason, days ->
+                                    vm.backToBank(reason, days) {
+                                        banking = false
+                                        onBack()
+                                    }
+                                }, onDismiss = { banking = false })
+                            }
+                            TextButton(onClick = { banking = true }) { Text(stringResource(S.string.bank_back)) }
+                        }
                         if (d.canDelete) {
                             TextButton(onClick = vm::deleteOrRestore) {
                                 Text(stringResource(if (lead.deletedAt != null) S.string.lead_restore else S.string.lead_delete))
                             }
                         }
                     }
+                    contact(lead)
                     state.toast?.let { (res, arg) -> Text(stringResource(res, arg), color = MaterialTheme.colorScheme.primary) }
                     if (state.sameNumber.isNotEmpty()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
