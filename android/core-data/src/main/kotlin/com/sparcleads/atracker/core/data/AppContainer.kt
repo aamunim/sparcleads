@@ -29,7 +29,13 @@ class AppContainer(context: Context) {
 
     val devicePrefs: DevicePrefs by lazy { DevicePrefs(appContext) }
 
-    val tenantRepository: TenantRepository by lazy { TenantRepository(supabase, devicePrefs) }
+    val rpc: SupabaseRpc by lazy { SupabaseRpc(supabase) }
+
+    val tenantRepository: TenantRepository by lazy { TenantRepository(rpc, devicePrefs) }
+
+    val notificationRepository: NotificationRepository by lazy { NotificationRepository(rpc, devicePrefs) }
+
+    val securityRepository: SecurityRepository by lazy { SecurityRepository(rpc, devicePrefs) }
 }
 
 object SupabaseConfig {

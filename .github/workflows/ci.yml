@@ -38,7 +38,7 @@ jobs:
             db: ['supabase/migrations/**', 'supabase/rollback/**', 'supabase/tests/**', 'supabase/seed/**', 'supabase/config.toml', 'shared/src/jvmTest/resources/**', 'platform-web/src/lib/database.types.ts', 'scripts/ci/**', '.github/workflows/ci.yml']
             functions: ['supabase/functions/**', '.github/workflows/ci.yml']
             web: ['platform-web/**', '.github/workflows/ci.yml']
-            packs: ['config-packs/**', 'scripts/ci/**', '.github/workflows/ci.yml']
+            packs: ['config-packs/**', 'supabase/migrations/**', 'scripts/ci/**', '.github/workflows/ci.yml']
             i18n: ['android/**', 'platform-web/**', 'i18n/**', 'scripts/i18n/**', '.github/workflows/ci.yml']
             scripts: ['scripts/**', '.github/workflows/ci.yml']
 

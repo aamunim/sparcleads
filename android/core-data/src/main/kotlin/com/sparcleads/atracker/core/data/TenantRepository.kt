@@ -3,33 +3,33 @@ package com.sparcleads.atracker.core.data
 import com.sparcleads.atracker.core.model.AcceptResult
 import com.sparcleads.atracker.core.model.BootInfo
 import com.sparcleads.atracker.core.model.Bootstrap
+import com.sparcleads.atracker.core.model.Brand
 import com.sparcleads.atracker.core.model.InvitePreview
+import com.sparcleads.atracker.core.model.VersionPolicy
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.status.SessionStatus
-import io.github.jan.supabase.exceptions.RestException
-import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.flow.Flow
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
 /** Sign-in and the tenancy RPCs of supabase/migrations (boot_info, switch_institution, invitations). */
-class TenantRepository(private val supabase: SupabaseClient, private val devicePrefs: DevicePrefs) {
-    private val json = Json { ignoreUnknownKeys = true }
+class TenantRepository(private val api: SupabaseRpc, private val devicePrefs: DevicePrefs) {
+    private val supabase: SupabaseClient get() = api.supabase
 
     val sessionStatus: Flow<SessionStatus> get() = supabase.auth.sessionStatus
 
-    suspend fun signIn(email: String, password: String) = call {
+    suspend fun signIn(email: String, password: String) = api.guard {
         supabase.auth.signInWith(Email) {
             this.email = email.trim()
             this.password = password
         }
     }
 
-    suspend fun signUp(fullName: String, email: String, password: String) = call {
+    suspend fun signUp(fullName: String, email: String, password: String) = api.guard {
         supabase.auth.signUpWith(Email) {
             this.email = email.trim()
             this.password = password
@@ -38,50 +38,65 @@ class TenantRepository(private val supabase: SupabaseClient, private val deviceP
         Unit
     }
 
-    suspend fun sendPasswordReset(email: String) = call { supabase.auth.resetPasswordForEmail(email.trim()) }
+    suspend fun sendPasswordReset(email: String) = api.guard { supabase.auth.resetPasswordForEmail(email.trim()) }
 
-    suspend fun changePassword(newPassword: String) = call {
+    suspend fun changePassword(newPassword: String) = api.guard {
         supabase.auth.updateUser { password = newPassword }
         Unit
     }
 
-    suspend fun signOut() = call {
+    suspend fun signOut() = api.guard {
         devicePrefs.setLastInstitutionId(null)
         supabase.auth.signOut()
     }
 
-    suspend fun bootInfo(): Result<BootInfo> = rpc("boot_info", JsonObject(emptyMap()))
+    suspend fun bootInfo(): Result<BootInfo> = api.rpc("boot_info", JsonObject(emptyMap()))
 
     suspend fun switchInstitution(id: String): Result<Bootstrap> =
-        rpc<Bootstrap>("switch_institution", buildJsonObject { put("p_institution_id", id) })
+        api.rpc<Bootstrap>("switch_institution", buildJsonObject { put("p_institution_id", id) })
             .onSuccess { devicePrefs.setLastInstitutionId(id) }
 
     suspend fun lastInstitutionOnDevice(): String? = devicePrefs.lastInstitutionId()
 
-    suspend fun invitePreview(token: String?, code: String?): Result<InvitePreview> = rpc("invitation_preview", inviteArgs(token, code))
+    suspend fun invitePreview(token: String?, code: String?): Result<InvitePreview> = api.rpc("invitation_preview", inviteArgs(token, code))
 
-    suspend fun acceptInvite(token: String?, code: String?): Result<AcceptResult> = rpc("accept_invitation", inviteArgs(token, code))
+    suspend fun acceptInvite(token: String?, code: String?): Result<AcceptResult> = api.rpc("accept_invitation", inviteArgs(token, code))
 
     private fun inviteArgs(token: String?, code: String?) = buildJsonObject {
         if (token != null) put("p_token", token) else put("p_code", code)
     }
 
-    private suspend inline fun <reified T> rpc(name: String, args: JsonObject): Result<T> = call {
-        val body = supabase.postgrest.rpc(name, args).data
-        json.decodeFromString<T>(body)
-    }
+    /** Readable before sign-in (§1.19). */
+    suspend fun versionPolicy(): Result<VersionPolicy> = api.rpc("app_version_policy")
 
-    private suspend inline fun <T> call(crossinline block: suspend () -> T): Result<T> = try {
-        if (!SupabaseConfig.isConfigured) throw NotConfiguredException()
-        Result.success(block())
-    } catch (e: RestException) {
-        // Database messages are written for people (e.g. "This invite has expired. Ask Asha …").
-        Result.failure(UserFacingException(e.error.ifBlank { e.message ?: "" }, e))
-    } catch (e: Exception) {
-        Result.failure(e)
+    /** The login brand of an institution (§1.19), readable before sign-in. */
+    suspend fun brand(institutionId: String): Result<Brand> =
+        api.rpc("app_brand", buildJsonObject { put("p_institution_id", institutionId) })
+
+    /** Best effort: the choice already applies on this phone (§1.31). */
+    suspend fun setMyLanguage(language: String?, digits: String?): Result<Unit> = api.rpcUnit(
+        "set_my_language",
+        buildJsonObject {
+            put("p_language", language)
+            put("p_digits", digits)
+        }
+    )
+
+    /** Self-serve creation (§1.30); the creator becomes the Owner. Returns the new institution's id. */
+    suspend fun createInstitution(name: String, slug: String, phone: String, termsVersion: String): Result<String> = api.rpc<JsonObject>(
+        "create_institution",
+        buildJsonObject {
+            put("p_name", name)
+            put("p_slug", slug)
+            put("p_phone", phone)
+            put("p_accept_terms_version", termsVersion)
+        }
+    ).map { it["institution_id"]!!.jsonPrimitive.content }
+
+    suspend fun slugAvailable(slug: String): Result<Boolean> = api.rpc("slug_available", buildJsonObject { put("p_slug", slug) })
+
+    /** "Get set up · X of N" (§1.30.5): done and total. */
+    suspend fun setupChecklist(): Result<Pair<Int, Int>> = api.rpc<JsonObject>("onboarding_checklist").map {
+        (it["done"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0) to (it["total"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0)
     }
 }
-
-class NotConfiguredException : Exception("This build has no server address yet.")
-
-class UserFacingException(message: String, cause: Throwable) : Exception(message, cause)

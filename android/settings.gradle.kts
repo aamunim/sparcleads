@@ -26,6 +26,7 @@ include(":core-ui")
 include(":core-i18n")
 include(":core-data")
 include(":feature-auth")
+include(":feature-notifications")
 // Added with the step that needs them: feature-leads,
 // feature-calls (Stage 2), feature-admission (Stage 3), feature-reports (Stage 4),
 // feature-messaging (Stage 5), feature-settings.

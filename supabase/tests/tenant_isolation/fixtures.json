@@ -40,6 +40,86 @@
     "notification_prefs": {
       "insert": "insert into public.notification_prefs (institution_id, user_id, muted) values ('{inst}', '{user}', '{}')",
       "readable_by_member": false
+    },
+    "terminology": {
+      "insert": "insert into public.terminology (institution_id, key, en) values ('{inst}', 'term.lead', 'Prospect {tag}')",
+      "readable_by_member": true
+    },
+    "institution_modules": {
+      "insert": "insert into public.institution_modules (institution_id, module_key, enabled) values ('{inst}', 'branches', true)",
+      "readable_by_member": true
+    },
+    "institution_levels": {
+      "insert": "insert into public.institution_levels (institution_id, key, name, institution_type) values ('{inst}', 'level_{tag}', 'Level {tag}', 'coaching')",
+      "readable_by_member": true
+    },
+    "onboarding_progress": {
+      "insert": "insert into public.onboarding_progress (institution_id, step_key, status) values ('{inst}', 'profile', 'done')",
+      "readable_by_member": true
+    },
+    "export_jobs": {
+      "insert": "insert into public.export_jobs (institution_id, requested_by) values ('{inst}', '{user}')",
+      "readable_by_member": true
+    },
+    "custom_field_defs": {
+      "insert": "insert into public.custom_field_defs (institution_id, entity, key, type, label_en, label_bn) values ('{inst}', 'lead', 'fixture_{tag}', 'text', 'Fixture', 'ফিক্সচার')",
+      "readable_by_member": true
+    },
+    "form_layouts": {
+      "insert": "insert into public.form_layouts (institution_id, form_key, status, layout) values ('{inst}', 'guardian', 'draft', '{}')",
+      "readable_by_member": true
+    },
+    "contact_points": {
+      "insert": "insert into public.contact_points (institution_id, kind, value_norm, value_hash) values ('{inst}', 'phone', '01711000009', 'fixture-{tag}')",
+      "readable_by_member": true
+    },
+    "contact_consent": {
+      "insert": "with p as (insert into public.contact_points (institution_id, kind, value_norm, value_hash) values ('{inst}', 'phone', '01711000009', 'h{tag}') returning id) insert into public.contact_consent (contact_point_id, channel, institution_id, status) select id, 'sms', '{inst}', 'opted_out' from p",
+      "readable_by_member": true
+    },
+    "consent_texts": {
+      "insert": "insert into public.consent_texts (institution_id, form_key, version, text_en, text_bn) values ('{inst}', 'public_apply', 1, 'I agree {tag}', 'আমি রাজি {tag}')",
+      "readable_by_member": true
+    },
+    "consent_events": {
+      "insert": "with p as (insert into public.contact_points (institution_id, kind, value_norm, value_hash) values ('{inst}', 'phone', '01711000009', 'h{tag}') returning id) insert into public.consent_events (institution_id, contact_point_id, channel, action, method) select '{inst}', id, 'sms', 'opt_out', 'system' from p",
+      "readable_by_member": true
+    },
+    "inbound_channels": {
+      "insert": "insert into public.inbound_channels (institution_id, channel, token) values ('{inst}', 'sms', 'tok-{tag}')",
+      "readable_by_member": true
+    },
+    "inbound_messages": {
+      "insert": "insert into public.inbound_messages (institution_id, channel, body, provider_msg_id) values ('{inst}', 'sms', 'hello', 'pm-{tag}')",
+      "readable_by_member": true
+    },
+    "message_ledger": {
+      "insert": "with p as (insert into public.contact_points (institution_id, kind, value_norm, value_hash) values ('{inst}', 'phone', '01711000009', 'h{tag}') returning id) insert into public.message_ledger (institution_id, contact_point_id, channel, class, source, send_at) select '{inst}', id, 'sms', 'promotional', 'sms_batch', now() from p",
+      "readable_by_member": true
+    },
+    "send_suppressions": {
+      "insert": "with p as (insert into public.contact_points (institution_id, kind, value_norm, value_hash) values ('{inst}', 'phone', '01711000009', 'h{tag}') returning id) insert into public.send_suppressions (institution_id, contact_point_id, channel, reason, source) select '{inst}', id, 'sms', 'opted_out', 'sms_batch' from p",
+      "readable_by_member": true
+    },
+    "blocked_contacts": {
+      "insert": "insert into public.blocked_contacts (institution_id, kind, value_norm) values ('{inst}', 'phone', '0171100{tag}')",
+      "readable_by_member": true
+    },
+    "blocked_words": {
+      "insert": "insert into public.blocked_words (institution_id, word) values ('{inst}', 'spam{tag}')",
+      "readable_by_member": true
+    },
+    "public_form_entries": {
+      "insert": "insert into public.public_form_entries (institution_id, form_key, fields, status) values ('{inst}', 'public_apply', '{}', 'held')",
+      "readable_by_member": true
+    },
+    "form_verifications": {
+      "insert": "with e as (insert into public.public_form_entries (institution_id, form_key, fields, status) values ('{inst}', 'public_apply', '{}', 'pending_code') returning id) insert into public.form_verifications (institution_id, entry_id, phone_norm, code_hash, expires_at) select '{inst}', id, '01711000001', 'x{tag}', now() from e",
+      "readable_by_member": false
+    },
+    "public_form_hits": {
+      "insert": "insert into public.public_form_hits (institution_id, form_key) values ('{inst}', 'public_apply')",
+      "readable_by_member": false
     }
   }
 }

@@ -1,0 +1,51 @@
+{
+  "about": "Formula vectors (spec §1.12, D42). fields: key → [type, value]; dates as YYYY-MM-DD. Each case has expect (value; null = empty) or error (start of the message). The server evaluator must pass the same file.",
+  "today": "2026-12-02",
+  "fields": {
+    "gpa": ["NUMBER", 4.5],
+    "test_marks": ["NUMBER", 62],
+    "dob": ["DATE", "2023-03-15"],
+    "enquiry_date": ["DATE", "2026-11-20"],
+    "name": ["TEXT", "Rafi"],
+    "nickname": ["TEXT", null],
+    "fee": ["NUMBER", 15000],
+    "paid": ["NUMBER", 5000],
+    "scholarship": ["BOOL", true]
+  },
+  "cases": [
+    { "expr": "gpa * 10 + test_marks", "expect": 107 },
+    { "expr": "(fee - paid) / 2", "expect": 5000 },
+    { "expr": "fee / 0", "expect": null },
+    { "expr": "-paid + 1", "expect": -4999 },
+    { "expr": "age_on(dob, '2027-01-01')", "expect": 3 },
+    { "expr": "age_on(dob, '2026-03-15')", "expect": 3 },
+    { "expr": "age_on(dob, '2026-03-14')", "expect": 2 },
+    { "expr": "days_between(enquiry_date, today())", "expect": 12 },
+    { "expr": "if(scholarship, fee * 0.5, fee)", "expect": 7500 },
+    { "expr": "if(gpa >= 5, 'A+', 'below A+')", "expect": "below A+" },
+    { "expr": "coalesce(nickname, name)", "expect": "Rafi" },
+    { "expr": "concat(upper(name), ' · ', gpa)", "expect": "RAFI · 4.5" },
+    { "expr": "concat('Fee ', fee, ' paid ', paid)", "expect": "Fee 15000 paid 5000" },
+    { "expr": "lower(nickname)", "expect": null },
+    { "expr": "round(gpa / 3, 2)", "expect": 1.5 },
+    { "expr": "round(10 / 3, 2)", "expect": 3.33 },
+    { "expr": "gpa > 4 and not scholarship", "expect": false },
+    { "expr": "gpa > 4 or not scholarship", "expect": true },
+    { "expr": "name = 'Rafi'", "expect": true },
+    { "expr": "nickname = 'x'", "expect": null },
+    { "expr": "days_between(gpa, today())", "error": "`days_between` needs two dates" },
+    { "expr": "gpa + name", "error": "'+' needs numbers" },
+    { "expr": "unknown_field + 1", "error": "Unknown field: unknown_field" },
+    { "expr": "sqrt(4)", "error": "Unknown function: sqrt" },
+    { "expr": "if(gpa, 1, 2)", "error": "`if` needs a yes/no first" },
+    { "expr": "if(scholarship, 1, 'one')", "error": "`if` needs both answers of one kind" },
+    { "expr": "name < 5", "error": "Cannot compare a text with a number" },
+    { "expr": "(gpa + 1", "error": "Expected ')'" },
+    { "expr": "'open", "error": "A text in quotes is not closed" },
+    { "expr": "", "error": "Write a formula" }
+  ],
+  "cycles": [
+    { "deps": { "a": ["b"], "b": ["c"], "c": ["a"], "d": ["a"] }, "cycle": ["a", "b", "c", "a"] },
+    { "deps": { "merit": ["gpa", "test_marks"], "rank": ["merit"] }, "cycle": null }
+  ]
+}

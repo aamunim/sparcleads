@@ -96,4 +96,16 @@ class BootResolverTest {
         BootDecision.Enter("b"),
         decide(signedIn.copy(bootInfo = info(membership("b")), bootstrap = bootstrap("a")))
     )
+
+    @Test fun anOldVersionMustUpdateEvenBeforeSignIn() {
+        val policy = VersionPolicy(minSupportedVersionCode = 1200, androidPackage = "com.sparcleads.admissiontracker")
+        assertEquals(
+            show(BootStatus.UpdateRequired("com.sparcleads.admissiontracker")),
+            decide(BootInput(sessionKnown = true, signedIn = false, versionCode = 1100, policy = policy))
+        )
+        assertEquals(
+            show(BootStatus.SignedOut),
+            decide(BootInput(sessionKnown = true, signedIn = false, versionCode = 1200, policy = policy))
+        )
+    }
 }

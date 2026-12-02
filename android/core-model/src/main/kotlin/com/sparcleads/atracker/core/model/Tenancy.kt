@@ -2,6 +2,7 @@ package com.sparcleads.atracker.core.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 
 /** Result of the `boot_info()` RPC (spec §1.7 §1.1 additions). */
 @Serializable
@@ -76,4 +77,46 @@ data class AcceptResult(
     @SerialName("institution_id") val institutionId: String? = null,
     @SerialName("institution_name") val institutionName: String? = null,
     val error: String? = null
+)
+
+/** One row of `my_notifications()` (spec §1.15 §3.4). */
+@Serializable
+data class Notice(
+    val id: String,
+    val kind: String,
+    val title: String,
+    val body: String = "",
+    val data: JsonObject = JsonObject(emptyMap()),
+    val urgent: Boolean = false,
+    @SerialName("created_at") val createdAt: String,
+    @SerialName("read_at") val readAt: String? = null
+)
+
+/** `my_unread_counts()`: here, and per other institution (§1.29.5). */
+@Serializable
+data class UnreadCounts(val current: Int = 0, val elsewhere: List<UnreadElsewhere> = emptyList())
+
+@Serializable
+data class UnreadElsewhere(@SerialName("institution_id") val institutionId: String, val name: String, val unread: Int)
+
+/** `app_version_policy()` (§1.19), readable before sign-in. */
+@Serializable
+data class VersionPolicy(
+    @SerialName("min_supported_version_code") val minSupportedVersionCode: Int = 1,
+    @SerialName("min_push_version_code") val minPushVersionCode: Int = 1,
+    @SerialName("android_package") val androidPackage: String? = null
+)
+
+/** `app_brand()` (§1.19): what the login screen and theme may use. */
+@Serializable
+data class Brand(
+    @SerialName("institution_id") val institutionId: String,
+    val name: String,
+    @SerialName("name_bn") val nameBn: String? = null,
+    @SerialName("short_name") val shortName: String? = null,
+    @SerialName("login_title") val loginTitle: String? = null,
+    @SerialName("login_note") val loginNote: String? = null,
+    @SerialName("hero_color") val heroColor: String? = null,
+    @SerialName("accent_color") val accentColor: String? = null,
+    @SerialName("logo_path") val logoPath: String? = null
 )

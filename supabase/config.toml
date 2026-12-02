@@ -47,3 +47,10 @@ enabled = false
 # Woken by the database (pg_net) with the shared secret header, not a user JWT.
 [functions.push-send]
 verify_jwt = false
+
+# Woken by the export-tick cron with the shared secret header, not a user JWT.
+[functions.export-worker]
+verify_jwt = false
+
+[functions.sms-inbound]
+verify_jwt = false
