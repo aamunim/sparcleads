@@ -3,6 +3,7 @@ package com.sparcleads.atracker.core.data
 import android.content.Context
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
+import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
 
@@ -36,6 +37,11 @@ class AppContainer(context: Context) {
     val notificationRepository: NotificationRepository by lazy { NotificationRepository(rpc, devicePrefs) }
 
     val securityRepository: SecurityRepository by lazy { SecurityRepository(rpc, devicePrefs) }
+
+    val leadRepository: LeadRepository by lazy { LeadRepository(rpc) }
+
+    /** The signed-in person, for "My list" and similar. */
+    fun currentUserId(): String? = if (SupabaseConfig.isConfigured) supabase.auth.currentUserOrNull()?.id else null
 }
 
 object SupabaseConfig {

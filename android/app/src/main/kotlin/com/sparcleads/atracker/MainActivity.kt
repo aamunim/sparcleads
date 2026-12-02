@@ -40,6 +40,8 @@ class MainActivity : ComponentActivity() {
                     status = status,
                     notifications = container.notificationRepository,
                     security = container.securityRepository,
+                    leads = container.leadRepository,
+                    me = container.currentUserId(),
                     setupChecklist = { container.tenantRepository.setupChecklist() },
                     onSwitch = onSwitch,
                     onSignOut = onSignOut,

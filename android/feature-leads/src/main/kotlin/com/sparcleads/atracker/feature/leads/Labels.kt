@@ -1,0 +1,45 @@
+package com.sparcleads.atracker.feature.leads
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
+import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.LeadForm
+import com.sparcleads.atracker.core.model.LookupItem
+import com.sparcleads.atracker.core.model.Stage
+
+/** A list item's name in the app language: the Bangla name when there is one and the app is in Bangla. */
+@Composable
+internal fun localName(name: String, nameBn: String?): String =
+    if (LocalConfiguration.current.locales[0].language == "bn" && !nameBn.isNullOrBlank()) nameBn else name
+
+@Composable
+internal fun Stage.displayName(): String = localName(name, nameBn)
+
+@Composable
+internal fun LookupItem.displayName(): String = localName(name, nameBn)
+
+internal fun problemText(p: LeadForm.Problem) = when (p) {
+    LeadForm.Problem.NAME_MISSING -> S.string.lead_err_name
+    LeadForm.Problem.NAME_TOO_LONG -> S.string.lead_err_name_long
+    LeadForm.Problem.CONTACT_MISSING -> S.string.lead_err_contact
+    LeadForm.Problem.PHONE_INVALID -> S.string.lead_err_phone
+    LeadForm.Problem.WHATSAPP_INVALID -> S.string.lead_err_whatsapp
+    LeadForm.Problem.USERNAME_INVALID -> S.string.lead_err_username
+    LeadForm.Problem.COURSE_MISSING -> S.string.lead_err_course
+    LeadForm.Problem.ALT_PHONE_INVALID -> S.string.lead_err_phone
+    LeadForm.Problem.GUARDIAN_PHONE_INVALID -> S.string.lead_err_phone
+    LeadForm.Problem.EMAIL_INVALID -> S.string.lead_err_email
+    LeadForm.Problem.NOTES_TOO_LONG -> S.string.lead_err_notes
+}
+
+internal fun activityLabel(action: String) = when (action) {
+    "created" -> S.string.act_created
+    "stage" -> S.string.act_stage
+    "rating" -> S.string.act_rating
+    "assigned" -> S.string.act_assigned
+    "fields" -> S.string.act_fields
+    "deleted" -> S.string.act_deleted
+    "restored" -> S.string.act_restored
+    "web_form" -> S.string.act_web_form
+    else -> S.string.act_other
+}

@@ -1,0 +1,139 @@
+package com.sparcleads.atracker.core.data
+
+import com.sparcleads.atracker.core.model.DuplicateLead
+import com.sparcleads.atracker.core.model.LeadDetail
+import com.sparcleads.atracker.core.model.LeadPage
+import com.sparcleads.atracker.core.model.LeadSort
+import com.sparcleads.atracker.core.model.LookupItem
+import com.sparcleads.atracker.core.model.Lookups
+import com.sparcleads.atracker.core.model.Stage
+import com.sparcleads.atracker.core.model.UpdateResult
+import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.query.Order
+import java.util.UUID
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+/** What the Leads tab asks for (§2.4–§2.6); turned into the `leads_list` argument. */
+data class LeadQuery(
+    val search: String = "",
+    val sort: LeadSort = LeadSort.NEXT_CALL,
+    val mine: Boolean = false,
+    val starred: Boolean = false,
+    val stageIds: List<String> = emptyList(),
+    val ratings: List<String> = emptyList(),
+    val nextCall: String? = null,
+    val includeClosed: Boolean = false
+)
+
+/** Leads (RPCs of 20261202000900_leads_core.sql and 20261202001000_leads_list.sql). */
+class LeadRepository(private val api: SupabaseRpc) {
+    suspend fun page(query: LeadQuery, me: String?, offset: Int, limit: Int = PAGE): Result<LeadPage> = api.rpc(
+        "leads_list",
+        buildJsonObject {
+            put(
+                "p",
+                buildJsonObject {
+                    if (query.search.isNotBlank()) put("q", query.search.trim())
+                    put("sort", query.sort.key)
+                    put("offset", offset)
+                    put("limit", limit)
+                    if (query.starred) put("starred", true)
+                    if (query.mine && me != null) put("assigned_to", strings(listOf(me)))
+                    if (query.stageIds.isNotEmpty()) put("stage_ids", strings(query.stageIds))
+                    if (query.ratings.isNotEmpty()) put("ratings", strings(query.ratings))
+                    query.nextCall?.let { put("next_call", it) }
+                    if (query.includeClosed) put("closed", "include")
+                }
+            )
+        }
+    )
+
+    suspend fun get(id: String): Result<LeadDetail> = api.rpc("lead_get", buildJsonObject { put("p_id", id) })
+
+    /** Adds a lead; the request id makes a retried save land once (§2.10 additions). */
+    suspend fun create(
+        row: Map<String, String?>,
+        courseIds: List<String>,
+        requestId: String = UUID.randomUUID().toString()
+    ): Result<String> = api.rpc(
+        "create_lead",
+        buildJsonObject {
+            put("p_row", row.toJson())
+            put("p_course_ids", strings(courseIds))
+            put("p_tag_ids", JsonArray(emptyList()))
+            put("p_request_id", requestId)
+        }
+    )
+
+    suspend fun update(id: String, changes: Map<String, String?>, version: Int, courseIds: List<String>?): Result<UpdateResult> = api.rpc(
+        "update_lead",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_changes", changes.toJson())
+            put("p_version", version)
+            put("p_course_ids", courseIds?.let { strings(it) } ?: JsonNull)
+            put("p_tag_ids", JsonNull)
+        }
+    )
+
+    suspend fun findByContact(phone: String?, whatsapp: String?, username: String?, exclude: String?): Result<List<DuplicateLead>> =
+        api.rpc(
+            "find_leads_by_contact",
+            buildJsonObject {
+                put("p_phone", phone)
+                put("p_whatsapp", whatsapp)
+                put("p_username", username)
+                put("p_exclude", exclude)
+            }
+        )
+
+    suspend fun addPhone(leadId: String, phone: String): Result<Unit> = api.rpcUnit(
+        "add_lead_phone",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_phone", phone)
+        }
+    )
+
+    suspend fun star(leadId: String, on: Boolean): Result<Unit> = api.rpcUnit(
+        "star_lead",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_on", on)
+        }
+    )
+
+    suspend fun touch(leadId: String): Result<Unit> = api.rpcUnit("touch_lead", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun delete(ids: List<String>, restore: Boolean): Result<Int> = api.rpc(
+        "delete_leads",
+        buildJsonObject {
+            put("p_ids", strings(ids))
+            put("p_restore", restore)
+        }
+    )
+
+    /** Stages, sources and courses of the current institution (row security limits them). */
+    suspend fun lookups(): Result<Lookups> = api.guard {
+        val db = api.supabase.postgrest
+        Lookups(
+            stages = db.from("pipeline_stages").select { order("sort_order", Order.ASCENDING) }.decodeList<Stage>(),
+            sources = db.from("lead_sources").select { order("sort_order", Order.ASCENDING) }.decodeList<LookupItem>(),
+            courses = db.from("courses").select { order("sort_order", Order.ASCENDING) }.decodeList<LookupItem>()
+        )
+    }
+
+    private fun strings(values: List<String>) = buildJsonArray { values.forEach { add(JsonPrimitive(it)) } }
+
+    private fun Map<String, String?>.toJson() = JsonObject(mapValues { (_, v) -> if (v == null) JsonNull else JsonPrimitive(v) })
+
+    companion object {
+        const val PAGE = 30
+    }
+}

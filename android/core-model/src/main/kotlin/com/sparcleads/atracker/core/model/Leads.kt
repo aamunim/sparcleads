@@ -1,0 +1,274 @@
+package com.sparcleads.atracker.core.model
+
+import com.sparcleads.atracker.shared.BdMobile
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
+
+/** One card of the Leads tab (`leads_list` rows, spec §2.4). */
+@Serializable
+data class LeadRow(
+    val id: String,
+    val name: String,
+    val phone: String? = null,
+    @SerialName("whatsapp_number") val whatsappNumber: String? = null,
+    @SerialName("whatsapp_username") val whatsappUsername: String? = null,
+    @SerialName("stage_id") val stageId: String,
+    val rating: String? = null,
+    val score: Int? = null,
+    @SerialName("assigned_to") val assignedTo: String? = null,
+    @SerialName("source_id") val sourceId: String? = null,
+    @SerialName("course_ids") val courseIds: List<String> = emptyList(),
+    @SerialName("next_follow_up_at") val nextFollowUpAt: String? = null,
+    @SerialName("last_contacted_at") val lastContactedAt: String? = null,
+    @SerialName("created_at") val createdAt: String,
+    @SerialName("closed_at") val closedAt: String? = null,
+    val version: Int = 1,
+    val starred: Boolean = false,
+    val match: String? = null
+) {
+    /** What the card shows under the name: phone, else WhatsApp number or @username. */
+    val contact: String? get() = phone ?: whatsappNumber ?: whatsappUsername?.let { "@$it" }
+}
+
+@Serializable
+data class LeadPage(val rows: List<LeadRow> = emptyList(), val total: Int = 0, val offset: Int = 0, val limit: Int = 30)
+
+/** The full lead row of `lead_get`. */
+@Serializable
+data class Lead(
+    val id: String,
+    val name: String,
+    val phone: String? = null,
+    @SerialName("alt_phone") val altPhone: String? = null,
+    @SerialName("extra_phones") val extraPhones: List<String> = emptyList(),
+    @SerialName("whatsapp_number") val whatsappNumber: String? = null,
+    @SerialName("whatsapp_username") val whatsappUsername: String? = null,
+    val email: String? = null,
+    val area: String? = null,
+    val workplace: String? = null,
+    @SerialName("guardian_name") val guardianName: String? = null,
+    @SerialName("guardian_phone") val guardianPhone: String? = null,
+    @SerialName("guardian_relation") val guardianRelation: String? = null,
+    @SerialName("source_id") val sourceId: String? = null,
+    @SerialName("referred_by") val referredBy: String? = null,
+    val rating: String? = null,
+    val notes: String? = null,
+    @SerialName("stage_id") val stageId: String,
+    @SerialName("assigned_to") val assignedTo: String? = null,
+    @SerialName("next_follow_up_at") val nextFollowUpAt: String? = null,
+    @SerialName("created_at") val createdAt: String,
+    @SerialName("closed_at") val closedAt: String? = null,
+    @SerialName("deleted_at") val deletedAt: String? = null,
+    val version: Int = 1
+)
+
+@Serializable
+data class LeadActivity(val action: String, val details: JsonObject = JsonObject(emptyMap()), val at: String, val by: String? = null)
+
+@Serializable
+data class LeadDetail(
+    val lead: Lead? = null,
+    val courses: List<String> = emptyList(),
+    val tags: List<String> = emptyList(),
+    val activity: List<LeadActivity> = emptyList(),
+    @SerialName("can_edit") val canEdit: Boolean = false,
+    @SerialName("can_delete") val canDelete: Boolean = false,
+    @SerialName("can_assign") val canAssign: Boolean = false,
+    /** A merged lead opens the lead it went into. */
+    val redirect: String? = null
+)
+
+/** One entry of the DuplicateCard (`find_leads_by_contact`, §2.10.2 item 3). */
+@Serializable
+data class DuplicateLead(
+    val id: String,
+    val name: String,
+    val phone: String? = null,
+    val stage: String? = null,
+    val owner: String? = null,
+    val matched: String? = null,
+    @SerialName("can_open") val canOpen: Boolean = false
+)
+
+/** Rows of the lookup lists the form and cards need (§2.1.3). */
+@Serializable
+data class Stage(
+    val id: String,
+    val key: String,
+    val name: String,
+    @SerialName("name_bn") val nameBn: String? = null,
+    val kind: String = "open",
+    val color: String? = null,
+    @SerialName("sort_order") val sortOrder: Int = 0,
+    @SerialName("is_active") val isActive: Boolean = true
+)
+
+@Serializable
+data class LookupItem(
+    val id: String,
+    val name: String,
+    @SerialName("name_bn") val nameBn: String? = null,
+    @SerialName("sort_order") val sortOrder: Int = 0,
+    @SerialName("is_active") val isActive: Boolean = true
+)
+
+data class Lookups(
+    val stages: List<Stage> = emptyList(),
+    val sources: List<LookupItem> = emptyList(),
+    val courses: List<LookupItem> = emptyList()
+) {
+    fun stage(id: String?) = stages.firstOrNull { it.id == id }
+    fun source(id: String?) = sources.firstOrNull { it.id == id }
+}
+
+/** Result of `update_lead`: saved, or someone else changed it first (§2.10 additions). */
+@Serializable
+data class UpdateResult(val ok: Boolean = false, val version: Int? = null, val conflict: Boolean = false, val by: String? = null)
+
+/** The sorts of the Leads tab (§2.5); the key is what `leads_list` reads. */
+enum class LeadSort(val key: String) {
+    NEXT_CALL("next_call"),
+    NEWEST("newest"),
+    OLDEST("oldest"),
+    NAME("name"),
+    NOT_CONTACTED_LONGEST("not_contacted_longest"),
+    RECENTLY_CONTACTED("recently_contacted"),
+    SCORE("score")
+}
+
+/** What the Add / Edit lead form holds while typing (§2.10). */
+data class LeadForm(
+    val name: String = "",
+    val phone: String = "",
+    val whatsappOnPhone: Boolean = true,
+    val whatsappNumber: String = "",
+    val whatsappUsername: String = "",
+    val courseIds: Set<String> = emptySet(),
+    val rating: String? = null,
+    val sourceId: String? = null,
+    val referredBy: String = "",
+    val altPhone: String = "",
+    val email: String = "",
+    val area: String = "",
+    val workplace: String = "",
+    val guardianName: String = "",
+    val guardianPhone: String = "",
+    val guardianRelation: String = "",
+    val notes: String = ""
+) {
+    enum class Problem {
+        NAME_MISSING,
+        NAME_TOO_LONG,
+        CONTACT_MISSING,
+        PHONE_INVALID,
+        WHATSAPP_INVALID,
+        USERNAME_INVALID,
+        COURSE_MISSING,
+        ALT_PHONE_INVALID,
+        GUARDIAN_PHONE_INVALID,
+        EMAIL_INVALID,
+        NOTES_TOO_LONG
+    }
+
+    /** The first problems in screen order (§2.10.5); empty when the form can be saved. */
+    fun problems(coursesExist: Boolean): List<Problem> = buildList {
+        val n = name.trim()
+        if (n.isEmpty()) {
+            add(Problem.NAME_MISSING)
+        } else if (n.length > 120) {
+            add(Problem.NAME_TOO_LONG)
+        }
+        val noWhatsapp = whatsappOnPhone || (whatsappNumber.isBlank() && whatsappUsername.isBlank())
+        if (phone.isBlank() && noWhatsapp) add(Problem.CONTACT_MISSING)
+        if (phone.isNotBlank() && BdMobile.normalize(phone) == null) add(Problem.PHONE_INVALID)
+        if (!whatsappOnPhone && whatsappNumber.isNotBlank() && !validWhatsapp(whatsappNumber)) add(Problem.WHATSAPP_INVALID)
+        if (!whatsappOnPhone && whatsappUsername.isNotBlank() && !USERNAME.matches(cleanUsername(whatsappUsername))) {
+            add(Problem.USERNAME_INVALID)
+        }
+        if (coursesExist && courseIds.isEmpty()) add(Problem.COURSE_MISSING)
+        if (altPhone.isNotBlank() && BdMobile.normalize(altPhone) == null) add(Problem.ALT_PHONE_INVALID)
+        if (guardianPhone.isNotBlank() && BdMobile.normalize(guardianPhone) == null) add(Problem.GUARDIAN_PHONE_INVALID)
+        if (email.isNotBlank() && !EMAIL.matches(email.trim())) add(Problem.EMAIL_INVALID)
+        if (notes.length > 5000) add(Problem.NOTES_TOO_LONG)
+    }
+
+    /** The row sent to `create_lead` / `update_lead`: only filled fields, or all when editing. */
+    fun toRow(forEdit: Boolean): Map<String, String?> = buildMap {
+        fun put2(key: String, value: String) {
+            val v = value.trim()
+            if (v.isNotEmpty() || forEdit) put(key, v.ifEmpty { null })
+        }
+        put("name", name.trim())
+        put2("phone", phone)
+        if (whatsappOnPhone) {
+            if (phone.isNotBlank() || forEdit) put("whatsapp_number", BdMobile.normalize(phone))
+            if (forEdit) put("whatsapp_username", null)
+        } else {
+            put2("whatsapp_number", whatsappNumber)
+            put2("whatsapp_username", cleanUsername(whatsappUsername))
+        }
+        if (rating != null || forEdit) put("rating", rating)
+        if (sourceId != null) put("source_id", sourceId)
+        put2("referred_by", referredBy)
+        put2("alt_phone", altPhone)
+        put2("email", email)
+        put2("area", area)
+        put2("workplace", workplace)
+        put2("guardian_name", guardianName)
+        put2("guardian_phone", guardianPhone)
+        put2("guardian_relation", guardianRelation)
+        put2("notes", notes)
+    }
+
+    /** Save & next keeps the source, courses and WhatsApp switch and clears the rest (§2.10.5). */
+    fun next(): LeadForm = LeadForm(courseIds = courseIds, sourceId = sourceId, whatsappOnPhone = whatsappOnPhone)
+
+    companion object {
+        private val USERNAME = Regex("^(?=.*[a-z])[a-z0-9._]{3,35}$")
+        private val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+        private val FOREIGN = Regex("^\\+[1-9][0-9]{7,14}$")
+
+        fun cleanUsername(text: String) = text.trim().removePrefix("@").lowercase()
+
+        fun validWhatsapp(text: String): Boolean {
+            val t = BdMobile.toAsciiDigits(text.trim())
+            return BdMobile.normalize(t) != null || FOREIGN.matches("+" + t.filter { it.isDigit() }.removePrefix("00"))
+        }
+
+        fun from(lead: Lead, courses: List<String>) = LeadForm(
+            name = lead.name,
+            phone = lead.phone.orEmpty(),
+            whatsappOnPhone = lead.whatsappUsername == null && (lead.whatsappNumber == null || lead.whatsappNumber == lead.phone),
+            whatsappNumber = if (lead.whatsappNumber != lead.phone) lead.whatsappNumber.orEmpty() else "",
+            whatsappUsername = lead.whatsappUsername.orEmpty(),
+            courseIds = courses.toSet(),
+            rating = lead.rating,
+            sourceId = lead.sourceId,
+            referredBy = lead.referredBy.orEmpty(),
+            altPhone = lead.altPhone.orEmpty(),
+            email = lead.email.orEmpty(),
+            area = lead.area.orEmpty(),
+            workplace = lead.workplace.orEmpty(),
+            guardianName = lead.guardianName.orEmpty(),
+            guardianPhone = lead.guardianPhone.orEmpty(),
+            guardianRelation = lead.guardianRelation.orEmpty(),
+            notes = lead.notes.orEmpty()
+        )
+    }
+}
+
+/** Next-call groups of the list (§2.4 item 13), from a local day and the follow-up's local day. */
+enum class NextCallGroup { OVERDUE, TODAY, TOMORROW, THIS_WEEK, LATER, NOT_SET }
+
+object NextCall {
+    /** [dueEpochDay] and [todayEpochDay] are local days; [overdue] is "before now". */
+    fun group(dueEpochDay: Long?, todayEpochDay: Long, overdue: Boolean): NextCallGroup = when {
+        dueEpochDay == null -> NextCallGroup.NOT_SET
+        overdue -> NextCallGroup.OVERDUE
+        dueEpochDay <= todayEpochDay -> NextCallGroup.TODAY
+        dueEpochDay == todayEpochDay + 1 -> NextCallGroup.TOMORROW
+        dueEpochDay <= todayEpochDay + 7 -> NextCallGroup.THIS_WEEK
+        else -> NextCallGroup.LATER
+    }
+}
