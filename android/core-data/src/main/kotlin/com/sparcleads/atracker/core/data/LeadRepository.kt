@@ -4,19 +4,32 @@ import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.DupGroups
 import com.sparcleads.atracker.core.model.DuplicateLead
+import com.sparcleads.atracker.core.model.Handover
+import com.sparcleads.atracker.core.model.HandoverPerson
+import com.sparcleads.atracker.core.model.HandoverResult
+import com.sparcleads.atracker.core.model.ImportBatch
+import com.sparcleads.atracker.core.model.ImportChunk
 import com.sparcleads.atracker.core.model.LeadCalls
 import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadPage
 import com.sparcleads.atracker.core.model.LeadPipeline
 import com.sparcleads.atracker.core.model.LeadSort
+import com.sparcleads.atracker.core.model.LeadVisits
+import com.sparcleads.atracker.core.model.ListItem
 import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.MergePreview
 import com.sparcleads.atracker.core.model.MoveResult
 import com.sparcleads.atracker.core.model.RecentContact
 import com.sparcleads.atracker.core.model.SameNumberLead
+import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.Stage
+import com.sparcleads.atracker.core.model.TaskDraft
+import com.sparcleads.atracker.core.model.TaskToggle
+import com.sparcleads.atracker.core.model.TodayVisit
+import com.sparcleads.atracker.core.model.UndoResult
 import com.sparcleads.atracker.core.model.UpdateResult
+import com.sparcleads.atracker.core.model.VisitResult
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
 import java.util.UUID
@@ -26,6 +39,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 
 /** What the Leads tab asks for (§2.4–§2.6); turned into the `leads_list` argument. */
@@ -304,6 +318,173 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_main", main)
             put("p_others", strings(others))
             put("p_fields", JsonObject(fields.mapValues { JsonPrimitive(it.value) }))
+        }
+    )
+
+    // --- Settings lists (lookup_save / lookup_delete, 20261202000900_leads_core.sql) ---
+
+    suspend fun listItems(list: SettingsList): Result<List<ListItem>> = api.guard {
+        api.supabase.postgrest.from(list.table).select { order("sort_order", Order.ASCENDING) }.decodeList<ListItem>()
+    }
+
+    /** Adds ([id] null) or changes a row; only the given fields are written. Returns the row id. */
+    suspend fun saveItem(list: SettingsList, id: String?, row: JsonObject): Result<String> = api.rpc(
+        "lookup_save",
+        buildJsonObject {
+            put("p_table", list.table)
+            put("p_id", id)
+            put("p_row", row)
+        }
+    )
+
+    /** Removes a row, or switches it off when something still uses it. */
+    suspend fun deleteItem(list: SettingsList, id: String): Result<Unit> = api.rpcUnit(
+        "lookup_delete",
+        buildJsonObject {
+            put("p_table", list.table)
+            put("p_id", id)
+        }
+    )
+
+    // --- Hand over with tasks (20261202001700_handover.sql, §2.16) ---
+
+    suspend fun handoverPeople(): Result<List<HandoverPerson>> = api.rpc("handover_people")
+
+    /** The quick task chips (`handover_tasks` setting). */
+    suspend fun handoverTemplates(): Result<List<String>> = api.rpc<JsonObject>("get_settings").map { all ->
+        ((all["handover_tasks"] as? JsonObject)?.get("value") as? JsonObject)?.get("templates")
+            ?.let { it as? JsonArray }
+            ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+            .orEmpty()
+    }
+
+    suspend fun handOver(
+        leadIds: List<String>,
+        to: String,
+        note: String?,
+        tasks: List<TaskDraft>,
+        urgent: Boolean
+    ): Result<HandoverResult> = api.rpc(
+        "hand_over_leads",
+        buildJsonObject {
+            put("p_lead_ids", strings(leadIds))
+            put("p_to", to)
+            put("p_note", note)
+            put(
+                "p_tasks",
+                buildJsonArray {
+                    tasks.forEach { t ->
+                        add(
+                            buildJsonObject {
+                                put("title", t.title)
+                                put("due_at", t.dueAt)
+                            }
+                        )
+                    }
+                }
+            )
+            put("p_urgent", urgent)
+        }
+    )
+
+    /** [role]: to_me, by_me or any; [status]: open, done or all. */
+    suspend fun handovers(role: String, status: String, leadId: String? = null): Result<List<Handover>> = api.rpc(
+        "my_handovers",
+        buildJsonObject {
+            put("p_role", role)
+            put("p_status", status)
+            put("p_lead", leadId)
+        }
+    )
+
+    suspend fun handover(id: String): Result<Handover> = api.rpc("handover_detail", buildJsonObject { put("p_id", id) })
+
+    suspend fun handoverSeen(id: String): Result<Unit> = api.rpcUnit("handover_seen", buildJsonObject { put("p_id", id) })
+
+    suspend fun handoverAck(id: String): Result<Unit> = api.rpcUnit("handover_ack", buildJsonObject { put("p_id", id) })
+
+    suspend fun handoverToggle(taskId: String, done: Boolean): Result<TaskToggle> = api.rpc(
+        "handover_task_toggle",
+        buildJsonObject {
+            put("p_task_id", taskId)
+            put("p_done", done)
+        }
+    )
+
+    suspend fun handoverCancel(id: String): Result<Unit> = api.rpcUnit("handover_cancel", buildJsonObject { put("p_id", id) })
+
+    // --- Campus visits (20261202001800_visits.sql, §2.43) ---
+
+    suspend fun visits(leadId: String): Result<LeadVisits> = api.rpc("lead_visits_of", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun planVisit(leadId: String, at: String, note: String?): Result<Unit> = api.rpcUnit(
+        "plan_visit",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_at", at)
+            put("p_note", note)
+        }
+    )
+
+    /** [result]: visited or missed. */
+    suspend fun finishVisit(leadId: String, result: String, note: String?): Result<VisitResult> = api.rpc(
+        "finish_visit",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_result", result)
+            put("p_note", note)
+        }
+    )
+
+    suspend fun cancelVisit(leadId: String): Result<Unit> = api.rpcUnit("cancel_visit", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun todayVisits(): Result<List<TodayVisit>> = api.rpc("today_visits")
+
+    // --- Import and export (20261202002000_import_export.sql, §2.13) ---
+
+    /** One chunk (≤ 200 rows); [batchId] null starts the batch with [fileName] and [options]. */
+    suspend fun importChunk(
+        batchId: String?,
+        fileName: String,
+        options: JsonObject,
+        rows: List<Map<String, String>>,
+        firstRow: Int
+    ): Result<ImportChunk> = api.rpc(
+        "import_leads",
+        buildJsonObject {
+            put("p_batch_id", batchId)
+            put("p_file_name", fileName)
+            put("p_options", options)
+            put("p_rows", buildJsonArray { rows.forEach { r -> add(JsonObject(r.mapValues { JsonPrimitive(it.value) })) } })
+            put("p_first_row", firstRow)
+        }
+    )
+
+    suspend fun importHistory(): Result<List<ImportBatch>> = api.rpc("import_history")
+
+    suspend fun undoImport(batchId: String): Result<UndoResult> = api.rpc("undo_import", buildJsonObject { put("p_batch_id", batchId) })
+
+    suspend fun exportCount(filters: JsonObject): Result<Int> = api.rpc("export_count", buildJsonObject { put("p_filters", filters) })
+
+    /** One page of text cells (≤ 1,000 rows), newest first. */
+    suspend fun exportPage(filters: JsonObject, offset: Int): Result<List<List<String?>>> = api.rpc<JsonArray>(
+        "export_leads",
+        buildJsonObject {
+            put("p_filters", filters)
+            put("p_offset", offset)
+            put("p_limit", 1000)
+        }
+    ).map { rows ->
+        rows.map { r -> (r as JsonArray).map { c -> (c as? JsonPrimitive)?.takeUnless { it is JsonNull }?.content } }
+    }
+
+    suspend fun logExport(count: Int, filters: JsonObject, columns: List<String>, device: String): Result<Unit> = api.rpcUnit(
+        "log_export",
+        buildJsonObject {
+            put("p_row_count", count)
+            put("p_filters", filters)
+            put("p_columns", strings(columns))
+            put("p_device", device)
         }
     )
 

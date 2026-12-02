@@ -53,6 +53,8 @@ data class Lead(
     @SerialName("source_id") val sourceId: String? = null,
     @SerialName("referred_by") val referredBy: String? = null,
     val rating: String? = null,
+    val score: Int? = null,
+    @SerialName("score_reasons") val scoreReasons: List<ScoreReason>? = null,
     val notes: String? = null,
     @SerialName("stage_id") val stageId: String,
     @SerialName("pipeline_course_id") val pipelineCourseId: String? = null,
@@ -429,3 +431,93 @@ data class MergePreview(
 
 @Serializable
 data class SameNumberLead(val id: String, val name: String, val phone: String? = null)
+
+/** A row of a Settings list (§2.12): courses, sources, Not Now reasons, tags, lead types or stages. */
+@Serializable
+data class ListItem(
+    val id: String,
+    val name: String,
+    @SerialName("name_bn") val nameBn: String? = null,
+    @SerialName("is_active") val isActive: Boolean = true,
+    @SerialName("sort_order") val sortOrder: Int = 0,
+    val key: String? = null,
+    val kind: String? = null,
+    val color: String? = null,
+    @SerialName("is_system") val isSystem: Boolean = false,
+    @SerialName("ask_date") val askDate: Boolean = false,
+    @SerialName("date_label") val dateLabel: String? = null,
+    @SerialName("note_required") val noteRequired: Boolean = false,
+    @SerialName("follow_up_days") val followUpDays: Int? = null
+)
+
+/** The lists an admin edits, and the fields each has (§2.12; `lookup_save` checks the same). */
+enum class SettingsList(val table: String, val hasBangla: Boolean) {
+    COURSES("courses", true),
+    SOURCES("lead_sources", true),
+    LOST_REASONS("lost_reasons", true),
+    TAGS("tags", false),
+    LEAD_TYPES("lead_types", false),
+    STAGES("pipeline_stages", true)
+}
+
+object StageColors {
+    /** The 11-swatch palette of §2.25 A1.1. */
+    val palette =
+        listOf("#3557D4", "#0EA5E9", "#14B8A6", "#10B981", "#84CC16", "#F59E0B", "#F97316", "#EF4444", "#EC4899", "#8B5CF6", "#64748B")
+}
+
+/** One campus visit (`lead_visits_of`, §2.43). */
+@Serializable
+data class Visit(
+    val id: String,
+    val status: String,
+    @SerialName("planned_at") val plannedAt: String? = null,
+    @SerialName("visited_at") val visitedAt: String? = null,
+    val note: String? = null,
+    val by: String? = null
+)
+
+@Serializable
+data class LeadVisits(val enabled: Boolean = false, val visits: List<Visit> = emptyList()) {
+    val planned: Visit? get() = visits.firstOrNull { it.status == "planned" }
+    val earlier: List<Visit> get() = visits.filter { it.status != "planned" }
+}
+
+/** `finish_visit` result. */
+@Serializable
+data class VisitResult(
+    val id: String? = null,
+    @SerialName("moved_to") val movedTo: String? = null,
+    @SerialName("follow_up_at") val followUpAt: String? = null
+)
+
+/** A row of `today_visits` (Home "Campus visits"). */
+@Serializable
+data class TodayVisit(
+    @SerialName("lead_id") val leadId: String,
+    val name: String,
+    val phone: String? = null,
+    val at: String? = null,
+    val late: Boolean = false,
+    val note: String? = null
+)
+
+/** One sign behind the admission chance (§2.17): its key and points (+ adds, − takes away). */
+@Serializable
+data class ScoreReason(val key: String, val points: Int = 0)
+
+/** Chip bands of the admission chance: 🔥 Likely 70+, 🙂 Maybe 40–69, ❄️ Unlikely below 40 (§2.17). */
+enum class ScoreBand {
+    LIKELY,
+    MAYBE,
+    UNLIKELY;
+
+    companion object {
+        fun of(score: Int?): ScoreBand? = when {
+            score == null -> null
+            score >= 70 -> LIKELY
+            score >= 40 -> MAYBE
+            else -> UNLIKELY
+        }
+    }
+}

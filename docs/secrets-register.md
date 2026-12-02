@@ -50,8 +50,7 @@ GitHub → repository → Settings → Secrets and variables → Actions → *En
 | [ ] | `ANDROID_KEY_PASSWORD` | play-internal, play-production | Key password | Release | | with the keystore |
 | [ ] | `PLAY_SERVICE_ACCOUNT_JSON` (internal) | play-internal | Service account with testing-track rights only | Release | | yearly |
 | [ ] | `PLAY_SERVICE_ACCOUNT_JSON` (production) | play-production | Service account with production release rights | Release | | yearly |
-| [ ] | `GOOGLE_SERVICES_JSON` (staging) | play-internal | Firebase `google-services.json`, staging app; API key restricted to package + SHA-1 | S1 | | when the Firebase project changes |
-| [ ] | `GOOGLE_SERVICES_JSON` (production) | play-production | Same, production app | Release | | when the Firebase project changes |
+| — | ~~`GOOGLE_SERVICES_JSON`~~ | — | Not used: the build reads the four Firebase values as variables (A.5), so no `google-services.json` is needed. Restrict the Firebase API key to the package + SHA-1 in Google Cloud. | — | | — |
 
 ### A.2 Database and functions deploy
 
@@ -90,11 +89,13 @@ Vercel project settings (set in Vercel → Project → Settings → Environment 
 | Set | Name | Environment(s) | What it is |
 |---|---|---|---|
 | [ ] | `ANDROID_UPLOAD_CERT_SHA256` | play-internal, play-production | Expected SHA-256 of the upload certificate (signature check) |
-| [ ] | `SUPABASE_STAGING_REF` | db-staging | Staging project ref |
-| [ ] | `SUPABASE_PROD_REF` | db-production | Production project ref |
+| [ ] | `SUPABASE_STAGING_REF` | db-staging | Staging project ref. **Add it as a secret**: `db-deploy.yml` reads `secrets.SUPABASE_STAGING_REF` |
+| [ ] | `SUPABASE_PROD_REF` | db-production | Production project ref. **Add it as a secret**: `db-deploy.yml` reads `secrets.SUPABASE_PROD_REF` |
 | [ ] | `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | web-staging, web-production | Vercel team and project ids for the CLI deploy |
 | [ ] | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | web-staging, web-production | Same public values, used by the CI build and smoke tests (never the service_role key) |
 | [ ] | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | play-internal, play-production | Same values for the Android build config per flavour |
+| [ ] | `FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_PROJECT_ID`, `FIREBASE_SENDER_ID` | play-internal, play-production | Firebase client values for push (from the app's `google-services.json`; not secret) |
+| [ ] | `APP_LINK_HOST` | play-internal, play-production | Web domain whose `/join/` links open the app (optional) |
 | [ ] | `CAPTCHA_SITE_KEY` | web-staging, web-production | Public captcha site key for the public forms |
 
 ---

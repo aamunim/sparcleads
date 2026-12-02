@@ -115,7 +115,7 @@ jobs:
       - name: pgTAP tests
         run: supabase test db
       - name: Supabase lint
-        run: supabase db lint --level error
+        run: supabase db lint --level error --fail-on error
       - name: types-sync (TypeScript types match the schema)
         run: |
           supabase gen types typescript --local --schema public > "$RUNNER_TEMP/database.types.ts"

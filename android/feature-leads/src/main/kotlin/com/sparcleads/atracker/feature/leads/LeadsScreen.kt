@@ -43,6 +43,7 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.LeadRow
 import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.NextCallGroup
+import com.sparcleads.atracker.core.model.ScoreBand
 import java.time.Instant
 import java.time.ZoneId
 
@@ -55,7 +56,8 @@ fun LeadsScreen(
     onAdd: () -> Unit,
     onBack: () -> Unit,
     board: (@Composable () -> Unit)? = null,
-    onDuplicates: (() -> Unit)? = null
+    onDuplicates: (() -> Unit)? = null,
+    onHandovers: (() -> Unit)? = null
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     var sortOpen by remember { mutableStateOf(false) }
@@ -94,6 +96,7 @@ fun LeadsScreen(
                 Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = onBack) { Text("←") }
                     Text(stringResource(S.string.leads_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    onHandovers?.let { TextButton(onClick = it) { Text("📋") } }
                     onDuplicates?.let { TextButton(onClick = it) { Text("🔗") } }
                     if (board != null) {
                         TextButton(onClick = { boardMode = !boardMode }) {
@@ -204,6 +207,16 @@ private fun LeadCard(row: LeadRow, state: LeadsState, zone: ZoneId, onOpen: (Str
                     modifier = Modifier.weight(1f, false)
                 )
                 row.rating?.let { Text("  " + ratingIcon(it)) }
+                // the admission chance chip on open cards (§2.17)
+                if (row.closedAt == null) {
+                    ScoreBand.of(row.score)?.let { band ->
+                        Text(
+                            "  " + stringResource(scoreBandLabel(band)),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                    }
+                }
                 if (row.closedAt != null) {
                     Text(
                         "  " + stringResource(S.string.lead_closed),

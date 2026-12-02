@@ -18,7 +18,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -35,6 +39,7 @@ import com.sparcleads.atracker.core.model.DupLead
 import com.sparcleads.atracker.core.model.LeadCalls
 import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadPipeline
+import com.sparcleads.atracker.core.model.LeadVisits
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.RecentContact
 import com.sparcleads.atracker.core.model.SameNumberLead
@@ -69,7 +74,9 @@ data class LeadPageState(
     /** The checks passed: the screen opens the dial pad once and clears this. */
     val dialNow: Boolean = false,
     /** Other leads with the same number (§2.11.1 lead-page warning). */
-    val sameNumber: List<SameNumberLead> = emptyList()
+    val sameNumber: List<SameNumberLead> = emptyList(),
+    /** Campus visits of this lead (§2.43). */
+    val visits: LeadVisits = LeadVisits()
 )
 
 /** The lead page (§2.8): the lead, its courses and the timeline; opening it marks it "recent". */
@@ -99,6 +106,7 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
             repo.pipeline(id).onSuccess { p -> _state.value = _state.value.copy(pipeline = p) }
             repo.calls(id).onSuccess { c -> _state.value = _state.value.copy(calls = c) }
             repo.sameNumber(id).onSuccess { list -> _state.value = _state.value.copy(sameNumber = list) }
+            repo.visits(id).onSuccess { v -> _state.value = _state.value.copy(visits = v) }
         }
     }
 
@@ -136,6 +144,33 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
         act(null, onDone) { repo.scheduleFollowUp(id, dueAt, note?.ifBlank { null }) }
 
     fun removeNextCall() = act(null) { repo.cancelFollowUp(id) }
+
+    /** Plan or move the campus visit; [label] is the time as shown, for the result line. */
+    fun planVisit(at: String, label: String, note: String?, onDone: () -> Unit) =
+        act(S.string.visit_planned_toast to label, onDone) { repo.planVisit(id, at, note?.ifBlank { null }) }
+
+    fun cancelVisit() = act(S.string.visit_cancelled_toast to "") { repo.cancelVisit(id) }
+
+    /** Visited or didn't come (§2.43.3): the result line says if the stage moved or a next call was set. */
+    fun finishVisit(result: String, note: String?, onDone: () -> Unit) {
+        if (_state.value.busy) return
+        _state.value = _state.value.copy(busy = true, error = null, toast = null)
+        viewModelScope.launch {
+            repo.finishVisit(id, result, note?.ifBlank { null })
+                .onSuccess { r ->
+                    val toast = when {
+                        result == "visited" && r.movedTo != null -> S.string.visit_done_moved_toast to r.movedTo!!
+                        result == "visited" -> S.string.visit_done_toast to ""
+                        r.followUpAt != null -> S.string.visit_missed_next_toast to ""
+                        else -> S.string.visit_missed_toast to ""
+                    }
+                    _state.value = _state.value.copy(busy = false, toast = toast)
+                    onDone()
+                    refresh()
+                }
+                .onFailure { e -> _state.value = _state.value.copy(busy = false, error = e.message) }
+        }
+    }
 
     /**
      * Saves the Call result sheet (§2.38.3): the call, then the next call (a time, "no more", or
@@ -255,10 +290,21 @@ fun LeadPageScreen(
     zone: ZoneId,
     onEdit: () -> Unit,
     onBack: () -> Unit,
-    onMerge: ((List<DupLead>) -> Unit)? = null
+    onMerge: ((List<DupLead>) -> Unit)? = null,
+    onGiveTo: ((name: String) -> Unit)? = null,
+    autoDial: Boolean = false,
+    handovers: @Composable (leadId: String) -> Unit = {}
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     BackHandler(onBack = onBack)
+    // "📞 Call" on the hand-over screen opens the lead and starts the call checks once
+    var dialAsked by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(autoDial) {
+        if (autoDial && !dialAsked) {
+            dialAsked = true
+            vm.startCall()
+        }
+    }
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -283,6 +329,9 @@ fun LeadPageScreen(
                     state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (d.canEdit && lead.deletedAt == null) TextButton(onClick = onEdit) { Text(stringResource(S.string.lead_edit)) }
+                        if (onGiveTo != null && lead.deletedAt == null) {
+                            TextButton(onClick = { onGiveTo(lead.name) }) { Text(stringResource(S.string.ho_give_to)) }
+                        }
                         if (d.canDelete) {
                             TextButton(onClick = vm::deleteOrRestore) {
                                 Text(stringResource(if (lead.deletedAt != null) S.string.lead_restore else S.string.lead_delete))
@@ -307,7 +356,9 @@ fun LeadPageScreen(
                             }
                         }
                     }
+                    handovers(lead.id)
                     PipelineCard(vm, state, lookups, zone)
+                    VisitCard(vm, state, lookups, zone)
                     NextCallCard(vm, state, lookups, zone)
                     CallsCard(vm, state, lookups, zone)
                     HorizontalDivider()
@@ -319,6 +370,7 @@ fun LeadPageScreen(
                         }.joinToString(", ")
                     )
                     Field(S.string.lead_rating, lead.rating?.let { ratingIcon(it) + " " + stringResource(ratingText(it)) })
+                    ScoreRow(lead)
                     Field(S.string.lead_source, lookups.source(lead.sourceId)?.displayName())
                     Field(S.string.lead_owner, if (lead.assignedTo == null) stringResource(S.string.lead_unassigned) else null)
                     HorizontalDivider()

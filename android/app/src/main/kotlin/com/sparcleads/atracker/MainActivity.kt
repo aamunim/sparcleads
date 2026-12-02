@@ -13,6 +13,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.sparcleads.atracker.core.data.LocalePrefs
+import com.sparcleads.atracker.core.model.NoticeRoute
 import com.sparcleads.atracker.feature.auth.AuthRoot
 import com.sparcleads.atracker.feature.auth.BootViewModel
 import com.sparcleads.atracker.feature.auth.InviteLinks
@@ -49,6 +50,7 @@ class MainActivity : ComponentActivity() {
                     notifications = container.notificationRepository,
                     security = container.securityRepository,
                     leads = container.leadRepository,
+                    tenant = container.tenantRepository,
                     me = container.currentUserId(),
                     callSync = container.callSync,
                     openLead = openLead,
@@ -73,7 +75,9 @@ class MainActivity : ComponentActivity() {
 
     private fun handleLink(intent: Intent?) {
         // from the after-call notification: open that lead
-        intent?.getStringExtra(EXTRA_LEAD_ID)?.let { pendingLead.value = it }
+        intent?.getStringExtra(EXTRA_LEAD_ID)?.let { pendingLead.value = "lead/$it" }
+        // from a push notice: its data says where it opens (a hand over, the list, or a lead)
+        NoticeRoute.fromPayload(intent?.getStringExtra(EXTRA_PAYLOAD))?.let { pendingLead.value = it }
         val data = intent?.data ?: return
         if (data.scheme == "admissiontracker" && data.host == "auth") {
             container.supabase.handleDeeplinks(intent)
@@ -100,5 +104,8 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_LEAD_ID = "lead_id"
+
+        /** The push message's data (`payload`, JSON), also set by Android when it shows the notice itself. */
+        const val EXTRA_PAYLOAD = "payload"
     }
 }
