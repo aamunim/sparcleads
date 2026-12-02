@@ -204,6 +204,10 @@
     "lead_stage_history": {
       "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lead {tag}', '01711000001', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_stage_history (institution_id, lead_id, note) select '{inst}', id, 'fx {tag}' from l",
       "readable_by_member": true
+    },
+    "call_logs": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lead {tag}', '01711000001', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.call_logs (institution_id, lead_id, user_id, outcome) select '{inst}', id, '{user}', 'connected' from l",
+      "readable_by_member": true
     }
   }
 }
