@@ -132,6 +132,58 @@
     "practice_progress": {
       "insert": "insert into public.practice_progress (institution_id, user_id, task) values ('{inst}', '{user}', 'set_next_call')",
       "readable_by_member": true
+    },
+    "lead_sources": {
+      "insert": "insert into public.lead_sources (institution_id, name) values ('{inst}', 'Fixture {tag}')",
+      "readable_by_member": true
+    },
+    "campaigns": {
+      "insert": "insert into public.campaigns (institution_id, name) values ('{inst}', 'Fixture {tag}')",
+      "readable_by_member": true
+    },
+    "courses": {
+      "insert": "insert into public.courses (institution_id, name) values ('{inst}', 'Fixture {tag}')",
+      "readable_by_member": true
+    },
+    "pipeline_stages": {
+      "insert": "insert into public.pipeline_stages (institution_id, key, name) values ('{inst}', 'fx_{tag}', 'Fixture {tag}')",
+      "readable_by_member": true
+    },
+    "lost_reasons": {
+      "insert": "insert into public.lost_reasons (institution_id, name) values ('{inst}', 'Fixture {tag}')",
+      "readable_by_member": true
+    },
+    "tags": {
+      "insert": "insert into public.tags (institution_id, name) values ('{inst}', 'Fixture {tag}')",
+      "readable_by_member": true
+    },
+    "lead_types": {
+      "insert": "insert into public.lead_types (institution_id, name) values ('{inst}', 'Fixture {tag}')",
+      "readable_by_member": true
+    },
+    "course_fees": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'FxC {tag}') returning id) insert into public.course_fees (institution_id, course_id, name, amount) select '{inst}', id, 'Fee', 100 from c",
+      "readable_by_member": true
+    },
+    "batches": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'FxC {tag}') returning id) insert into public.batches (institution_id, course_id, name) select '{inst}', id, 'Batch' from c",
+      "readable_by_member": true
+    },
+    "leads": {
+      "insert": "insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lead {tag}', '01711000001', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new'))",
+      "readable_by_member": true
+    },
+    "lead_courses": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lead {tag}', '01711000001', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id), c as (insert into public.courses (institution_id, name) values ('{inst}', 'FxL {tag}') returning id) insert into public.lead_courses (lead_id, course_id, institution_id) select l.id, c.id, '{inst}' from l, c",
+      "readable_by_member": true
+    },
+    "lead_tags": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lead {tag}', '01711000001', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id), t as (insert into public.tags (institution_id, name) values ('{inst}', 'FxT {tag}') returning id) insert into public.lead_tags (lead_id, tag_id, institution_id) select l.id, t.id, '{inst}' from l, t",
+      "readable_by_member": true
+    },
+    "lead_activity": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lead {tag}', '01711000001', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_activity (institution_id, lead_id, action) select '{inst}', id, 'note' from l",
+      "readable_by_member": true
     }
   }
 }
