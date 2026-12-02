@@ -9,12 +9,14 @@ import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadPage
 import com.sparcleads.atracker.core.model.LeadPipeline
 import com.sparcleads.atracker.core.model.LeadSort
+import com.sparcleads.atracker.core.model.ListItem
 import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.MergePreview
 import com.sparcleads.atracker.core.model.MoveResult
 import com.sparcleads.atracker.core.model.RecentContact
 import com.sparcleads.atracker.core.model.SameNumberLead
+import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.model.UpdateResult
 import io.github.jan.supabase.postgrest.postgrest
@@ -304,6 +306,31 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_main", main)
             put("p_others", strings(others))
             put("p_fields", JsonObject(fields.mapValues { JsonPrimitive(it.value) }))
+        }
+    )
+
+    // --- Settings lists (lookup_save / lookup_delete, 20261202000900_leads_core.sql) ---
+
+    suspend fun listItems(list: SettingsList): Result<List<ListItem>> = api.guard {
+        api.supabase.postgrest.from(list.table).select { order("sort_order", Order.ASCENDING) }.decodeList<ListItem>()
+    }
+
+    /** Adds ([id] null) or changes a row; only the given fields are written. Returns the row id. */
+    suspend fun saveItem(list: SettingsList, id: String?, row: JsonObject): Result<String> = api.rpc(
+        "lookup_save",
+        buildJsonObject {
+            put("p_table", list.table)
+            put("p_id", id)
+            put("p_row", row)
+        }
+    )
+
+    /** Removes a row, or switches it off when something still uses it. */
+    suspend fun deleteItem(list: SettingsList, id: String): Result<Unit> = api.rpcUnit(
+        "lookup_delete",
+        buildJsonObject {
+            put("p_table", list.table)
+            put("p_id", id)
         }
     )
 

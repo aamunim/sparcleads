@@ -39,6 +39,7 @@ import com.sparcleads.atracker.core.data.SecurityRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BootStatus
 import com.sparcleads.atracker.feature.leads.LeadsRoot
+import com.sparcleads.atracker.feature.leads.SettingsListsScreen
 import com.sparcleads.atracker.feature.notifications.InboxScreen
 import com.sparcleads.atracker.feature.notifications.InboxViewModel
 
@@ -65,6 +66,7 @@ fun HomeScreen(
     var callsOpen by rememberSaveable { mutableStateOf(false) }
     var leadStart by rememberSaveable { mutableStateOf<String?>(null) }
     var callSyncOpen by rememberSaveable { mutableStateOf(false) }
+    var listsOpen by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(openLead) {
         if (openLead != null) {
             leadStart = "lead/$openLead"
@@ -150,6 +152,11 @@ fun HomeScreen(
         return
     }
 
+    if (listsOpen) {
+        SettingsListsScreen(leads, onBack = { listsOpen = false })
+        return
+    }
+
     if (callSyncOpen) {
         CallSyncScreen(callSync, onBack = { callSyncOpen = false })
         return
@@ -214,6 +221,10 @@ fun HomeScreen(
             OutlinedButton(onClick = { callsOpen = true }) { Text(stringResource(S.string.home_next_calls)) }
             OutlinedButton(onClick = { inboxOpen = true }) { Text(stringResource(S.string.home_notifications, unread)) }
             OutlinedButton(onClick = { callSyncOpen = true }) { Text(stringResource(S.string.callsync_title)) }
+            val perms = status.bootstrap.permissions
+            if (institution.writable && ("*" in perms || "settings.manage" in perms)) {
+                OutlinedButton(onClick = { listsOpen = true }) { Text(stringResource(S.string.home_settings)) }
+            }
             OutlinedButton(onClick = { languageOpen = true }) { Text(stringResource(S.string.home_language)) }
             Text(stringResource(S.string.home_next_steps), style = MaterialTheme.typography.bodyMedium)
             if (status.canSwitch) TextButton(onClick = onSwitch) { Text(stringResource(S.string.switcher_switch)) }

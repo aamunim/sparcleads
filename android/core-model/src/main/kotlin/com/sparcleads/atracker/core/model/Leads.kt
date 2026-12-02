@@ -429,3 +429,37 @@ data class MergePreview(
 
 @Serializable
 data class SameNumberLead(val id: String, val name: String, val phone: String? = null)
+
+/** A row of a Settings list (§2.12): courses, sources, Not Now reasons, tags, lead types or stages. */
+@Serializable
+data class ListItem(
+    val id: String,
+    val name: String,
+    @SerialName("name_bn") val nameBn: String? = null,
+    @SerialName("is_active") val isActive: Boolean = true,
+    @SerialName("sort_order") val sortOrder: Int = 0,
+    val key: String? = null,
+    val kind: String? = null,
+    val color: String? = null,
+    @SerialName("is_system") val isSystem: Boolean = false,
+    @SerialName("ask_date") val askDate: Boolean = false,
+    @SerialName("date_label") val dateLabel: String? = null,
+    @SerialName("note_required") val noteRequired: Boolean = false,
+    @SerialName("follow_up_days") val followUpDays: Int? = null
+)
+
+/** The lists an admin edits, and the fields each has (§2.12; `lookup_save` checks the same). */
+enum class SettingsList(val table: String, val hasBangla: Boolean) {
+    COURSES("courses", true),
+    SOURCES("lead_sources", true),
+    LOST_REASONS("lost_reasons", true),
+    TAGS("tags", false),
+    LEAD_TYPES("lead_types", false),
+    STAGES("pipeline_stages", true)
+}
+
+object StageColors {
+    /** The 11-swatch palette of §2.25 A1.1. */
+    val palette =
+        listOf("#3557D4", "#0EA5E9", "#14B8A6", "#10B981", "#84CC16", "#F59E0B", "#F97316", "#EF4444", "#EC4899", "#8B5CF6", "#64748B")
+}
