@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 
 /** CSV reading and writing for import and export (§2.13). UTF-8, with or without a BOM. */
 object Csv {
-    private const val BOM = ''
+    private const val BOM = '\uFEFF'
 
     /** Rows of cells. Quotes, doubled quotes, commas / semicolons / tabs and CRLF are handled. */
     fun parse(text: String): List<List<String>> {

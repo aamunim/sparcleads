@@ -24,7 +24,7 @@ class ImportFileTest {
     @Test
     fun writesSafeCells() {
         val text = Csv.write(listOf("Name", "Phone"), listOf(listOf("=HYPERLINK(1)", "01711000001"), listOf("A, B", null)))
-        assertTrue(text.startsWith("﻿Name,Phone\r\n"))
+        assertTrue(text.startsWith("\uFEFFName,Phone\r\n"))
         assertTrue(text.contains("'=HYPERLINK(1),\"01711000001\""))
         assertTrue(text.contains("\"A, B\","))
         // and it reads back
