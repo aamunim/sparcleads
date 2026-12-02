@@ -1117,6 +1117,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"lead_speed_alerts": {
+                  Row: {
+                    "institution_id": string,"lead_id": string,"sent_at": string,"step": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "institution_id": string,"lead_id": string,"sent_at"?: string,"step": string
+                  }
+                  Update: {
+                    "institution_id"?: string,"lead_id"?: string,"sent_at"?: string,"step"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_speed_alerts_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_speed_alerts_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"lead_stage_history": {
                   Row: {
                     "changed_at": string,"changed_by": string | null,"from_stage_id": string | null,"id": number,"institution_id": string,"lead_id": string,"note": string | null,"to_stage_id": string | null
