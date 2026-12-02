@@ -1,0 +1,65 @@
+{
+  "pack_id": "university",
+  "version": "0.1.0",
+  "name_en": "Private university",
+  "name_bn": "বেসরকারি বিশ্ববিদ্যালয়",
+  "modules": [
+    "lead_bank",
+    "referrals",
+    "merit_offers",
+    "admission_tests",
+    "events",
+    "credits",
+    "scorecard"
+  ],
+  "pipeline": [
+    {
+      "key": "new",
+      "name_en": "New",
+      "name_bn": "নতুন",
+      "kind": "open"
+    },
+    {
+      "key": "contacted",
+      "name_en": "Contacted",
+      "name_bn": "যোগাযোগ হয়েছে",
+      "kind": "open"
+    },
+    {
+      "key": "counselling",
+      "name_en": "Counselling",
+      "name_bn": "কাউন্সেলিং",
+      "kind": "open"
+    },
+    {
+      "key": "applied",
+      "name_en": "Applied",
+      "name_bn": "আবেদন করেছে",
+      "kind": "open"
+    },
+    {
+      "key": "test_viva",
+      "name_en": "Test / viva",
+      "name_bn": "পরীক্ষা / ভাইভা",
+      "kind": "open"
+    },
+    {
+      "key": "offer",
+      "name_en": "Offer made",
+      "name_bn": "অফার দেওয়া হয়েছে",
+      "kind": "open"
+    },
+    {
+      "key": "admitted",
+      "name_en": "Admitted",
+      "name_bn": "ভর্তি",
+      "kind": "won"
+    },
+    {
+      "key": "not_now",
+      "name_en": "Not now",
+      "name_bn": "এখন না",
+      "kind": "lost"
+    }
+  ]
+}

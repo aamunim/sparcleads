@@ -48,6 +48,14 @@
     "institution_modules": {
       "insert": "insert into public.institution_modules (institution_id, module_key, enabled) values ('{inst}', 'branches', true)",
       "readable_by_member": true
+    },
+    "institution_levels": {
+      "insert": "insert into public.institution_levels (institution_id, key, name, institution_type) values ('{inst}', 'level_{tag}', 'Level {tag}', 'coaching')",
+      "readable_by_member": true
+    },
+    "onboarding_progress": {
+      "insert": "insert into public.onboarding_progress (institution_id, step_key, status) values ('{inst}', 'profile', 'done')",
+      "readable_by_member": true
     }
   }
 }

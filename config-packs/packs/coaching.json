@@ -1,0 +1,50 @@
+{
+  "pack_id": "coaching",
+  "version": "0.1.0",
+  "name_en": "Coaching / training",
+  "name_bn": "কোচিং / প্রশিক্ষণ",
+  "modules": [
+    "lead_bank",
+    "referrals",
+    "credits",
+    "scorecard"
+  ],
+  "pipeline": [
+    {
+      "key": "new",
+      "name_en": "New",
+      "name_bn": "নতুন",
+      "kind": "open"
+    },
+    {
+      "key": "contacted",
+      "name_en": "Contacted",
+      "name_bn": "যোগাযোগ হয়েছে",
+      "kind": "open"
+    },
+    {
+      "key": "interested",
+      "name_en": "Interested",
+      "name_bn": "আগ্রহী",
+      "kind": "open"
+    },
+    {
+      "key": "demo_class",
+      "name_en": "Demo class",
+      "name_bn": "ডেমো ক্লাস",
+      "kind": "open"
+    },
+    {
+      "key": "admitted",
+      "name_en": "Admitted",
+      "name_bn": "ভর্তি",
+      "kind": "won"
+    },
+    {
+      "key": "not_now",
+      "name_en": "Not now",
+      "name_bn": "এখন না",
+      "kind": "lost"
+    }
+  ]
+}
