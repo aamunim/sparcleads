@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
     private val container get() = (application as AdmissionTrackerApp).container
 
     private val boot: BootViewModel by viewModels {
-        BootViewModel.factory(container.tenantRepository, installedVersionCode()) {
+        BootViewModel.factory(container.tenantRepository, container.securityRepository, installedVersionCode()) {
             container.notificationRepository.forgetThisDevice()
         }
     }
@@ -39,6 +39,7 @@ class MainActivity : ComponentActivity() {
                 HomeScreen(
                     status = status,
                     notifications = container.notificationRepository,
+                    security = container.securityRepository,
                     onSwitch = onSwitch,
                     onSignOut = onSignOut,
                     onLanguageSaved = { language, digits ->

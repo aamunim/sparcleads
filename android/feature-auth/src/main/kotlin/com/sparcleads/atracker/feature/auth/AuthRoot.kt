@@ -87,17 +87,11 @@ private fun AuthContent(
             if (status.canSwitch) TextButton(onClick = vm::openSwitcherFromBlocked) { Text(stringResource(S.string.switcher_switch)) }
             TextButton(onClick = vm::signOut) { Text(stringResource(S.string.auth_sign_out)) }
         }
-        is BootStatus.NeedsMfa -> MessageScreen(
-            stringResource(S.string.boot_mfa_title),
-            stringResource(S.string.boot_mfa_body, status.institutionName)
-        ) {
-            if (state.memberships.size >
-                1
-            ) {
-                TextButton(onClick = vm::openSwitcherFromBlocked) { Text(stringResource(S.string.switcher_switch)) }
-            }
-            TextButton(onClick = vm::signOut) { Text(stringResource(S.string.auth_sign_out)) }
-        }
+        is BootStatus.NeedsMfa -> MfaScreen(
+            vm = vm,
+            institutionName = status.institutionName,
+            onSwitch = if (state.memberships.size > 1) vm::openSwitcherFromBlocked else null
+        )
         is BootStatus.Active -> active(status, vm::openSwitcher, vm::signOut)
     }
 }

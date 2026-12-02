@@ -37,7 +37,6 @@
     <string name="boot_error_default">Please check your internet connection and try again.</string>
     <string name="boot_error_title">Could not connect</string>
     <string name="boot_loading">Opening…</string>
-    <string name="boot_mfa_body">%1$s asks for two-step sign-in. It can be set up in the next app update.</string>
     <string name="boot_mfa_title">Two-step sign-in needed</string>
     <string name="boot_no_institution_body">Ask for an invite, or type the invite code you received.</string>
     <string name="boot_no_institution_title">You are not in any institution</string>
@@ -93,6 +92,16 @@
     <string name="language_save">Save</string>
     <string name="language_title">Language</string>
     <string name="leads_count">%1$d leads</string>
+    <string name="mfa_code_label">6-digit code</string>
+    <string name="mfa_enter_code">Open your authenticator app and type the code for %1$s.</string>
+    <string name="mfa_open_app">Open authenticator app</string>
+    <string name="mfa_recovery_label">Recovery code (xxxxx-xxxxx)</string>
+    <string name="mfa_setup_intro">%1$s asks for two-step sign-in. Add this account to an authenticator app (Google Authenticator, Microsoft Authenticator), then type the code it shows.</string>
+    <string name="mfa_setup_key">Or type this key: %1$s</string>
+    <string name="mfa_use_app">Use the authenticator app</string>
+    <string name="mfa_use_recovery">Use a recovery code</string>
+    <string name="mfa_verify">Verify</string>
+    <string name="mfa_wrong_code">That code didn\'t work. Check the time on your phone and try again.</string>
     <string name="push_allow">Allow</string>
     <string name="push_disclosure_body">The app tells you when a lead is given to you, a call is due, or something needs your approval. Nothing on this phone is read for this.</string>
     <string name="push_disclosure_title">Allow notifications?</string>

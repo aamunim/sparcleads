@@ -5,8 +5,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sparcleads.atracker.core.data.NotConfiguredException
+import com.sparcleads.atracker.core.data.SecurityRepository
 import com.sparcleads.atracker.core.data.SupabaseConfig
 import com.sparcleads.atracker.core.data.TenantRepository
+import com.sparcleads.atracker.core.data.TotpSetup
 import com.sparcleads.atracker.core.model.AcceptResult
 import com.sparcleads.atracker.core.model.BootDecision
 import com.sparcleads.atracker.core.model.BootInput
@@ -43,6 +45,8 @@ data class BootUiState(
  */
 class BootViewModel(
     private val repo: TenantRepository,
+    /** Two-step sign-in (§1.26); null in tests. */
+    private val security: SecurityRepository? = null,
     /** The installed versionCode, checked against the platform minimum (§1.19). */
     private val versionCode: Int = Int.MAX_VALUE,
     /** Runs before sign-out, e.g. so this phone stops getting the person's pushes (§1.15 §3.9). */
@@ -164,6 +168,23 @@ class BootViewModel(
         }
     }
 
+    suspend fun verifiedAuthenticator(): Result<String?> = security?.verifiedAuthenticator() ?: Result.success(null)
+
+    suspend fun startAuthenticator(): Result<TotpSetup> =
+        security?.startAuthenticator() ?: Result.failure(IllegalStateException("not available"))
+
+    /** After a good code the institution is entered again, now at aal2 (§1.26). */
+    suspend fun verifyCode(factorId: String, code: String): Result<Unit> =
+        (security?.verify(factorId, code) ?: Result.failure(IllegalStateException("not available")))
+            .onSuccess { reenterCurrent() }
+
+    suspend fun useRecoveryCode(code: String): Result<Int?> =
+        (security?.useRecoveryCode(code) ?: Result.success(null)).onSuccess { left -> if (left != null) reenterCurrent() }
+
+    private fun reenterCurrent() {
+        input.bootstrap?.institution?.id?.let { choose(it) }
+    }
+
     /** Saves the language on the profile; the phone already uses it (§1.31). */
     fun saveLanguage(language: String?, digits: String?) {
         viewModelScope.launch { repo.setMyLanguage(language, digits) }
@@ -203,7 +224,7 @@ class BootViewModel(
     }
 
     companion object {
-        fun factory(repo: TenantRepository, versionCode: Int, beforeSignOut: suspend () -> Unit = {}) =
-            viewModelFactory { initializer { BootViewModel(repo, versionCode, beforeSignOut) } }
+        fun factory(repo: TenantRepository, security: SecurityRepository, versionCode: Int, beforeSignOut: suspend () -> Unit = {}) =
+            viewModelFactory { initializer { BootViewModel(repo, security, versionCode, beforeSignOut) } }
     }
 }

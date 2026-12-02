@@ -46,7 +46,6 @@
   "boot_blocked_closing": "%1$s is being closed.",
   "boot_blocked_deleted": "%1$s is no longer available.",
   "boot_mfa_title": "Two-step sign-in needed",
-  "boot_mfa_body": "%1$s asks for two-step sign-in. It can be set up in the next app update.",
   "switcher_title": "Your institutions",
   "switcher_switch": "Switch institution",
   "switcher_read_only": "Read-only",
@@ -101,5 +100,15 @@
   "home_language": "Language",
   "update_required_title": "Update the app",
   "update_required_body": "This version can no longer be used. Get the new version from Google Play to continue.",
-  "update_required_button": "Open Google Play"
+  "update_required_button": "Open Google Play",
+  "mfa_code_label": "6-digit code",
+  "mfa_verify": "Verify",
+  "mfa_enter_code": "Open your authenticator app and type the code for %1$s.",
+  "mfa_setup_intro": "%1$s asks for two-step sign-in. Add this account to an authenticator app (Google Authenticator, Microsoft Authenticator), then type the code it shows.",
+  "mfa_open_app": "Open authenticator app",
+  "mfa_setup_key": "Or type this key: %1$s",
+  "mfa_wrong_code": "That code didn't work. Check the time on your phone and try again.",
+  "mfa_use_recovery": "Use a recovery code",
+  "mfa_recovery_label": "Recovery code (xxxxx-xxxxx)",
+  "mfa_use_app": "Use the authenticator app"
 }

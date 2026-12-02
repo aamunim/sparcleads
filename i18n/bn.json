@@ -46,7 +46,6 @@
   "boot_blocked_closing": "%1$s বন্ধ করা হচ্ছে।",
   "boot_blocked_deleted": "%1$s আর পাওয়া যাচ্ছে না।",
   "boot_mfa_title": "দুই ধাপের সাইন-ইন দরকার",
-  "boot_mfa_body": "%1$s দুই ধাপের সাইন-ইন চায়। পরের আপডেটে এটি চালু করা যাবে।",
   "switcher_title": "আপনার প্রতিষ্ঠানসমূহ",
   "switcher_switch": "প্রতিষ্ঠান বদলান",
   "switcher_read_only": "শুধু দেখা যাবে",
@@ -101,5 +100,15 @@
   "home_language": "ভাষা",
   "update_required_title": "অ্যাপ আপডেট করুন",
   "update_required_body": "এই ভার্সনটি আর ব্যবহার করা যাবে না। চালিয়ে যেতে Google Play থেকে নতুন ভার্সন নিন।",
-  "update_required_button": "Google Play খুলুন"
+  "update_required_button": "Google Play খুলুন",
+  "mfa_code_label": "৬ অঙ্কের কোড",
+  "mfa_verify": "যাচাই করুন",
+  "mfa_enter_code": "Authenticator অ্যাপ খুলে %1$s-এর কোডটি লিখুন।",
+  "mfa_setup_intro": "%1$s দুই ধাপের সাইন-ইন চায়। একটি authenticator অ্যাপে (Google Authenticator, Microsoft Authenticator) এই অ্যাকাউন্টটি যোগ করুন, তারপর অ্যাপে দেখানো কোডটি লিখুন।",
+  "mfa_open_app": "Authenticator অ্যাপ খুলুন",
+  "mfa_setup_key": "অথবা এই key লিখুন: %1$s",
+  "mfa_wrong_code": "কোডটি কাজ করেনি। ফোনের সময় ঠিক আছে কিনা দেখে আবার চেষ্টা করুন।",
+  "mfa_use_recovery": "রিকভারি কোড ব্যবহার করুন",
+  "mfa_recovery_label": "রিকভারি কোড (xxxxx-xxxxx)",
+  "mfa_use_app": "Authenticator অ্যাপ ব্যবহার করুন"
 }

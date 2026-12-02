@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sparcleads.atracker.core.data.LocalePrefs
 import com.sparcleads.atracker.core.data.NotificationRepository
+import com.sparcleads.atracker.core.data.SecurityRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BootStatus
 import com.sparcleads.atracker.feature.notifications.InboxScreen
@@ -42,6 +43,7 @@ import com.sparcleads.atracker.feature.notifications.InboxViewModel
 fun HomeScreen(
     status: BootStatus.Active,
     notifications: NotificationRepository,
+    security: SecurityRepository,
     onSwitch: () -> Unit,
     onSignOut: () -> Unit,
     onLanguageSaved: (language: String?, digits: String?) -> Unit
@@ -71,6 +73,13 @@ fun HomeScreen(
 
     // Each time an institution opens: report this phone, read the unread count, and explain
     // before asking for permission (Play's prominent disclosure, §1.7 §1.1 item 7).
+    // Report this session (§1.26 §5); a session ended elsewhere signs out here too.
+    LaunchedEffect(institutionId) {
+        val info = context.packageManager.getPackageInfo(context.packageName, 0)
+        val label = "${Build.MANUFACTURER} ${Build.MODEL}".trim()
+        security.reportSession(label, info.versionName ?: "").onSuccess { revoked -> if (revoked) onSignOut() }
+    }
+
     LaunchedEffect(institutionId, allowed) {
         runCatching { Push.checkIn(context, notifications) }
         unread = notifications.unreadCounts().getOrNull()?.current ?: 0
