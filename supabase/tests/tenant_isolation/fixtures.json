@@ -120,6 +120,18 @@
     "public_form_hits": {
       "insert": "insert into public.public_form_hits (institution_id, form_key) values ('{inst}', 'public_apply')",
       "readable_by_member": false
+    },
+    "help_notes": {
+      "insert": "insert into public.help_notes (institution_id, title_en, title_bn) values ('{inst}', 'Note {tag}', 'নোট {tag}')",
+      "readable_by_member": true
+    },
+    "help_feedback": {
+      "insert": "insert into public.help_feedback (institution_id, article_key, user_id, helpful) values ('{inst}', 'a-{tag}', '{user}', true)",
+      "readable_by_member": false
+    },
+    "practice_progress": {
+      "insert": "insert into public.practice_progress (institution_id, user_id, task) values ('{inst}', '{user}', 'set_next_call')",
+      "readable_by_member": true
     }
   }
 }
