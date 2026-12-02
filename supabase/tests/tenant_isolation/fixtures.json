@@ -68,6 +68,38 @@
     "form_layouts": {
       "insert": "insert into public.form_layouts (institution_id, form_key, status, layout) values ('{inst}', 'guardian', 'draft', '{}')",
       "readable_by_member": true
+    },
+    "contact_points": {
+      "insert": "insert into public.contact_points (institution_id, kind, value_norm, value_hash) values ('{inst}', 'phone', '01711000009', 'fixture-{tag}')",
+      "readable_by_member": true
+    },
+    "contact_consent": {
+      "insert": "with p as (insert into public.contact_points (institution_id, kind, value_norm, value_hash) values ('{inst}', 'phone', '01711000009', 'h{tag}') returning id) insert into public.contact_consent (contact_point_id, channel, institution_id, status) select id, 'sms', '{inst}', 'opted_out' from p",
+      "readable_by_member": true
+    },
+    "consent_texts": {
+      "insert": "insert into public.consent_texts (institution_id, form_key, version, text_en, text_bn) values ('{inst}', 'public_apply', 1, 'I agree {tag}', 'আমি রাজি {tag}')",
+      "readable_by_member": true
+    },
+    "consent_events": {
+      "insert": "with p as (insert into public.contact_points (institution_id, kind, value_norm, value_hash) values ('{inst}', 'phone', '01711000009', 'h{tag}') returning id) insert into public.consent_events (institution_id, contact_point_id, channel, action, method) select '{inst}', id, 'sms', 'opt_out', 'system' from p",
+      "readable_by_member": true
+    },
+    "inbound_channels": {
+      "insert": "insert into public.inbound_channels (institution_id, channel, token) values ('{inst}', 'sms', 'tok-{tag}')",
+      "readable_by_member": true
+    },
+    "inbound_messages": {
+      "insert": "insert into public.inbound_messages (institution_id, channel, body, provider_msg_id) values ('{inst}', 'sms', 'hello', 'pm-{tag}')",
+      "readable_by_member": true
+    },
+    "message_ledger": {
+      "insert": "with p as (insert into public.contact_points (institution_id, kind, value_norm, value_hash) values ('{inst}', 'phone', '01711000009', 'h{tag}') returning id) insert into public.message_ledger (institution_id, contact_point_id, channel, class, source, send_at) select '{inst}', id, 'sms', 'promotional', 'sms_batch', now() from p",
+      "readable_by_member": true
+    },
+    "send_suppressions": {
+      "insert": "with p as (insert into public.contact_points (institution_id, kind, value_norm, value_hash) values ('{inst}', 'phone', '01711000009', 'h{tag}') returning id) insert into public.send_suppressions (institution_id, contact_point_id, channel, reason, source) select '{inst}', id, 'sms', 'opted_out', 'sms_batch' from p",
+      "readable_by_member": true
     }
   }
 }
