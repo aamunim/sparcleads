@@ -56,6 +56,10 @@
     "onboarding_progress": {
       "insert": "insert into public.onboarding_progress (institution_id, step_key, status) values ('{inst}', 'profile', 'done')",
       "readable_by_member": true
+    },
+    "export_jobs": {
+      "insert": "insert into public.export_jobs (institution_id, requested_by) values ('{inst}', '{user}')",
+      "readable_by_member": true
     }
   }
 }
