@@ -903,6 +903,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"lead_bank": {
+                  Row: {
+                    "area": string | null,"cooldown_until": string | null,"created_at": string,"created_by": string | null,"do_not_call": boolean,"id": string,"institution_id": string,"last_pulled_at": string | null,"last_pulled_by": string | null,"lead_id": string | null,"list_id": string | null,"name": string | null,"note": string | null,"phone": string,"phone_hash": string,"return_reason": string | null,"returned_at": string | null,"returned_by": string | null,"status": string,"tags": (string)[],"times_pulled": number,"updated_at": string,"whatsapp_number": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "area"?: string | null,"cooldown_until"?: string | null,"created_at"?: string,"created_by"?: string | null,"do_not_call"?: boolean,"id"?: string,"institution_id": string,"last_pulled_at"?: string | null,"last_pulled_by"?: string | null,"lead_id"?: string | null,"list_id"?: string | null,"name"?: string | null,"note"?: string | null,"phone": string,"phone_hash": string,"return_reason"?: string | null,"returned_at"?: string | null,"returned_by"?: string | null,"status"?: string,"tags"?: (string)[],"times_pulled"?: number,"updated_at"?: string,"whatsapp_number"?: string | null
+                  }
+                  Update: {
+                    "area"?: string | null,"cooldown_until"?: string | null,"created_at"?: string,"created_by"?: string | null,"do_not_call"?: boolean,"id"?: string,"institution_id"?: string,"last_pulled_at"?: string | null,"last_pulled_by"?: string | null,"lead_id"?: string | null,"list_id"?: string | null,"name"?: string | null,"note"?: string | null,"phone"?: string,"phone_hash"?: string,"return_reason"?: string | null,"returned_at"?: string | null,"returned_by"?: string | null,"status"?: string,"tags"?: (string)[],"times_pulled"?: number,"updated_at"?: string,"whatsapp_number"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_bank_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_bank_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_bank_list_id_fkey"
+      columns: ["list_id"]
+isOneToOne: false
+      referencedRelation: "lead_bank_lists"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lead_bank_lists": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"institution_id": string,"name": string,"note": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id": string,"name": string,"note"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id"?: string,"name"?: string,"note"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_bank_lists_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"lead_courses": {
                   Row: {
                     "added_at": string,"course_id": string,"institution_id": string,"lead_id": string
@@ -1968,6 +2020,42 @@ isOneToOne: false
                            },
 "archive_field":
 { Args: { "p_archived": boolean,"p_id": string }; Returns: undefined
+                           },
+"bank_delete":
+{ Args: { "p_ids": (string)[] }; Returns: number
+                           },
+"bank_directory":
+{ Args: { "p_since"?: string }; Returns: Json
+                           },
+"bank_history":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"bank_ids":
+{ Args: { "p_dnc"?: boolean,"p_list_id"?: string,"p_no_list"?: boolean,"p_q"?: string,"p_resting"?: boolean,"p_tab"?: string }; Returns: (string)[]
+                           },
+"bank_import":
+{ Args: { "p_list_id": string,"p_rows": Json }; Returns: Json
+                           },
+"bank_list":
+{ Args: { "p_dnc"?: boolean,"p_list_id"?: string,"p_no_list"?: boolean,"p_offset"?: number,"p_q"?: string,"p_resting"?: boolean,"p_tab"?: string }; Returns: Json
+                           },
+"bank_list_delete":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"bank_list_save":
+{ Args: { "p_id": string,"p_name": string }; Returns: string
+                           },
+"bank_pull":
+{ Args: { "p_assignees"?: (string)[],"p_course_id"?: string,"p_ids": (string)[],"p_stage_id"?: string }; Returns: Json
+                           },
+"bank_return":
+{ Args: { "p_lead_ids": (string)[],"p_reason": string,"p_rest_days"?: number }; Returns: Json
+                           },
+"bank_set":
+{ Args: { "p_action": string,"p_ids": (string)[],"p_list_id"?: string }; Returns: number
+                           },
+"bank_summary":
+{ Args: { "p_tab"?: string }; Returns: Json
                            },
 "bd_mobile":
 { Args: { "p_text": string }; Returns: string
