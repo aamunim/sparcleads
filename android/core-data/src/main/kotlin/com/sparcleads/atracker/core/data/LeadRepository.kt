@@ -16,6 +16,7 @@ import com.sparcleads.atracker.core.model.DuplicateLead
 import com.sparcleads.atracker.core.model.Handover
 import com.sparcleads.atracker.core.model.HandoverPerson
 import com.sparcleads.atracker.core.model.HandoverResult
+import com.sparcleads.atracker.core.model.HolidaySaved
 import com.sparcleads.atracker.core.model.ImportBatch
 import com.sparcleads.atracker.core.model.ImportChunk
 import com.sparcleads.atracker.core.model.LeadCalls
@@ -29,6 +30,7 @@ import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.MergePreview
 import com.sparcleads.atracker.core.model.MoveResult
+import com.sparcleads.atracker.core.model.OfficeCalendar
 import com.sparcleads.atracker.core.model.RecentContact
 import com.sparcleads.atracker.core.model.RestoreResult
 import com.sparcleads.atracker.core.model.SameNumberLead
@@ -713,6 +715,25 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_user", userId)
         }
     )
+
+    /** Working days, office hours and the holidays between two dates (§2.46). */
+    suspend fun officeCalendar(from: String, to: String): Result<OfficeCalendar> = api.rpc(
+        "office_calendar",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+        }
+    )
+
+    suspend fun holidaySave(id: String?, row: JsonObject): Result<HolidaySaved> = api.rpc(
+        "holiday_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_row", row)
+        }
+    )
+
+    suspend fun holidayDelete(id: String): Result<Unit> = api.rpcUnit("holiday_delete", buildJsonObject { put("p_id", id) })
 
     // --- Message templates and sharing (20261202002400_templates_share.sql, §5.1, §2.20) ---
 

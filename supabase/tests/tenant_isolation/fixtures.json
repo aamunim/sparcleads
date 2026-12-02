@@ -264,6 +264,10 @@
     "message_templates": {
       "insert": "insert into public.message_templates (institution_id, name, body, is_shared, owner_id) values ('{inst}', 'Template {tag}', 'Hello', true, null)",
       "readable_by_member": true
+    },
+    "holidays": {
+      "insert": "insert into public.holidays (institution_id, name, start_date, end_date) values ('{inst}', 'Holiday {tag}', '2027-03-30', '2027-03-30')",
+      "readable_by_member": true
     }
   }
 }

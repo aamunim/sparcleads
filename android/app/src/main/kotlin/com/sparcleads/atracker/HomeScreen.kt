@@ -191,6 +191,7 @@ fun HomeScreen(
             canExport = "*" in permissions || "leads.export" in permissions,
             canBank = status.bootstrap.institution.writable && ("*" in permissions || "bank.manage" in permissions),
             canConfigAssignment = status.bootstrap.institution.writable && ("*" in permissions || "config.assignment" in permissions),
+            canConfigCalendar = status.bootstrap.institution.writable && ("*" in permissions || "settings.manage" in permissions),
             canRestore = "*" in permissions || "leads.delete" in permissions,
             canSeeChanges = "*" in permissions || "leads.view_all" in permissions || "settings.manage" in permissions ||
                 "leads.view_team" in permissions,
@@ -276,6 +277,7 @@ fun HomeScreen(
             }
             if (institution.writable && ("*" in perms || "settings.manage" in perms)) {
                 OutlinedButton(onClick = { listsOpen = true }) { Text(stringResource(S.string.home_settings)) }
+                OutlinedButton(onClick = { leadStart = "calendar" }) { Text(stringResource(S.string.cal_title)) }
             }
             OutlinedButton(onClick = { languageOpen = true }) { Text(stringResource(S.string.home_language)) }
             Text(stringResource(S.string.home_next_steps), style = MaterialTheme.typography.bodyMedium)

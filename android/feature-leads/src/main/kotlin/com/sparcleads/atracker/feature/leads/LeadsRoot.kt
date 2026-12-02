@@ -19,7 +19,7 @@ import java.time.ZoneId
 /**
  * The leads area: list → lead page → add / edit (§2.4, §2.8, §2.10), and hand overs (§2.16).
  * A small back stack of "list", "lead/<id>", "leaddial/<id>", "edit/<id>", "edit/new",
- * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "deleted" and "changes" entries, kept across rotation.
+ * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "deleted" and "changes" entries, kept across rotation.
  */
 @Composable
 fun LeadsRoot(
@@ -37,6 +37,7 @@ fun LeadsRoot(
     canConfigAssignment: Boolean = false,
     canRestore: Boolean = false,
     canSeeChanges: Boolean = false,
+    canConfigCalendar: Boolean = false,
     start: String = "list",
     onExit: () -> Unit
 ) {
@@ -51,6 +52,7 @@ fun LeadsRoot(
     val context = LocalContext.current
     LaunchedEffect(institutionId) { boardAllowed = repo.canUseBoard().getOrDefault(false) }
     val zone = runCatching { ZoneId.of(timeZone) }.getOrDefault(ZoneId.of("Asia/Dhaka"))
+    LaunchedEffect(institutionId) { refreshOfficeDays(repo, zone) }
     fun push(entry: String) {
         stack = stack + entry
     }
@@ -142,6 +144,7 @@ fun LeadsRoot(
         top == "changes" && canSeeChanges -> ChangeLogScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
         top == "whatsapp" -> WhatsAppScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
         top == "templates" -> TemplatesScreen(repo, listState.lookups, onBack = { pop() })
+        top == "calendar" && canConfigCalendar -> CalendarSettingsScreen(repo, zone, onBack = { pop() })
         top == "assignment" && canConfigAssignment -> AssignmentSettingsScreen(repo, onBack = { pop() })
         top == "bank" && canBank -> BankScreen(repo, listState.lookups, onOpenLead = { push("lead/$it") }, onBack = { pop() })
         top == "export" && canExport -> ExportScreen(repo, listState.lookups, zone, onBack = { pop() })
