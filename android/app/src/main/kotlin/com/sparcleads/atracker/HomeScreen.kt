@@ -240,6 +240,7 @@ fun HomeScreen(
             }
             Button(onClick = { leadsOpen = true }) { Text(stringResource(S.string.home_leads)) }
             OutlinedButton(onClick = { callsOpen = true }) { Text(stringResource(S.string.home_next_calls)) }
+            OutlinedButton(onClick = { leadStart = "visits" }) { Text(stringResource(S.string.visits_today)) }
             OutlinedButton(onClick = { inboxOpen = true }) { Text(stringResource(S.string.home_notifications, unread)) }
             OutlinedButton(onClick = { callSyncOpen = true }) { Text(stringResource(S.string.callsync_title)) }
             val perms = status.bootstrap.permissions

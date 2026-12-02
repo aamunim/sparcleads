@@ -12,6 +12,7 @@ import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadPage
 import com.sparcleads.atracker.core.model.LeadPipeline
 import com.sparcleads.atracker.core.model.LeadSort
+import com.sparcleads.atracker.core.model.LeadVisits
 import com.sparcleads.atracker.core.model.ListItem
 import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.Lookups
@@ -23,7 +24,9 @@ import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.model.TaskDraft
 import com.sparcleads.atracker.core.model.TaskToggle
+import com.sparcleads.atracker.core.model.TodayVisit
 import com.sparcleads.atracker.core.model.UpdateResult
+import com.sparcleads.atracker.core.model.VisitResult
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
 import java.util.UUID
@@ -406,6 +409,33 @@ class LeadRepository(private val api: SupabaseRpc) {
     )
 
     suspend fun handoverCancel(id: String): Result<Unit> = api.rpcUnit("handover_cancel", buildJsonObject { put("p_id", id) })
+
+    // --- Campus visits (20261202001800_visits.sql, §2.43) ---
+
+    suspend fun visits(leadId: String): Result<LeadVisits> = api.rpc("lead_visits_of", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun planVisit(leadId: String, at: String, note: String?): Result<Unit> = api.rpcUnit(
+        "plan_visit",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_at", at)
+            put("p_note", note)
+        }
+    )
+
+    /** [result]: visited or missed. */
+    suspend fun finishVisit(leadId: String, result: String, note: String?): Result<VisitResult> = api.rpc(
+        "finish_visit",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_result", result)
+            put("p_note", note)
+        }
+    )
+
+    suspend fun cancelVisit(leadId: String): Result<Unit> = api.rpcUnit("cancel_visit", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun todayVisits(): Result<List<TodayVisit>> = api.rpc("today_visits")
 
     private fun strings(values: List<String>) = buildJsonArray { values.forEach { add(JsonPrimitive(it)) } }
 

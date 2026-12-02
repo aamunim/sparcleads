@@ -463,3 +463,39 @@ object StageColors {
     val palette =
         listOf("#3557D4", "#0EA5E9", "#14B8A6", "#10B981", "#84CC16", "#F59E0B", "#F97316", "#EF4444", "#EC4899", "#8B5CF6", "#64748B")
 }
+
+/** One campus visit (`lead_visits_of`, §2.43). */
+@Serializable
+data class Visit(
+    val id: String,
+    val status: String,
+    @SerialName("planned_at") val plannedAt: String? = null,
+    @SerialName("visited_at") val visitedAt: String? = null,
+    val note: String? = null,
+    val by: String? = null
+)
+
+@Serializable
+data class LeadVisits(val enabled: Boolean = false, val visits: List<Visit> = emptyList()) {
+    val planned: Visit? get() = visits.firstOrNull { it.status == "planned" }
+    val earlier: List<Visit> get() = visits.filter { it.status != "planned" }
+}
+
+/** `finish_visit` result. */
+@Serializable
+data class VisitResult(
+    val id: String? = null,
+    @SerialName("moved_to") val movedTo: String? = null,
+    @SerialName("follow_up_at") val followUpAt: String? = null
+)
+
+/** A row of `today_visits` (Home "Campus visits"). */
+@Serializable
+data class TodayVisit(
+    @SerialName("lead_id") val leadId: String,
+    val name: String,
+    val phone: String? = null,
+    val at: String? = null,
+    val late: Boolean = false,
+    val note: String? = null
+)
