@@ -16,7 +16,7 @@ import java.time.ZoneId
 /**
  * The leads area: list → lead page → add / edit (§2.4, §2.8, §2.10), and hand overs (§2.16).
  * A small back stack of "list", "lead/<id>", "leaddial/<id>", "edit/<id>", "edit/new",
- * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export" and "bank" entries, kept across rotation.
+ * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank" and "assignment" entries, kept across rotation.
  */
 @Composable
 fun LeadsRoot(
@@ -31,6 +31,7 @@ fun LeadsRoot(
     canImport: Boolean = false,
     canExport: Boolean = false,
     canBank: Boolean = false,
+    canConfigAssignment: Boolean = false,
     start: String = "list",
     onExit: () -> Unit
 ) {
@@ -104,6 +105,7 @@ fun LeadsRoot(
             list.refresh()
             pop()
         })
+        top == "assignment" && canConfigAssignment -> AssignmentSettingsScreen(repo, onBack = { pop() })
         top == "bank" && canBank -> BankScreen(repo, listState.lookups, onOpenLead = { push("lead/$it") }, onBack = { pop() })
         top == "export" && canExport -> ExportScreen(repo, listState.lookups, zone, onBack = { pop() })
         top == "visits" -> TodayVisitsScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })

@@ -572,6 +572,27 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     suspend fun bankHistory(id: String): Result<BankHistory> = api.rpc("bank_history", buildJsonObject { put("p_id", id) })
 
+    // --- Settings (get_settings / set_setting, §1.17) ---
+
+    /** Every setting of the institution: key → (value, version). */
+    suspend fun settings(): Result<Map<String, Pair<JsonObject, Int>>> = api.rpc<JsonObject>("get_settings").map { all ->
+        all.mapNotNull { (k, v) ->
+            val o = v as? JsonObject ?: return@mapNotNull null
+            val value = o["value"] as? JsonObject ?: return@mapNotNull null
+            k to (value to ((o["version"] as? JsonPrimitive)?.content?.toIntOrNull() ?: 0))
+        }.toMap()
+    }
+
+    /** Saves one setting; fails with the server's words when someone else changed it first. */
+    suspend fun setSetting(key: String, value: JsonObject, version: Int): Result<Unit> = api.rpcUnit(
+        "set_setting",
+        buildJsonObject {
+            put("p_key", key)
+            put("p_value", value)
+            put("p_expected_version", version)
+        }
+    )
+
     private fun strings(values: List<String>) = buildJsonArray { values.forEach { add(JsonPrimitive(it)) } }
 
     private fun Map<String, String?>.toJson() = JsonObject(mapValues { (_, v) -> if (v == null) JsonNull else JsonPrimitive(v) })
