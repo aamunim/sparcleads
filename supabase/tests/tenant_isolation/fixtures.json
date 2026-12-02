@@ -32,6 +32,14 @@
     "invitations": {
       "insert": "insert into public.invitations (institution_id, method, role_key, token_hash, code_hash, max_uses, expires_at, created_by) values ('{inst}', 'link', 'viewer', 'token-{tag}-{uuid}', 'code-{tag}-{uuid}', 5, now() + interval '7 days', '{user}')",
       "readable_by_member": true
+    },
+    "notifications": {
+      "insert": "insert into public.notifications (institution_id, user_id, kind, title) values ('{inst}', '{user}', 'test', 'Fixture {tag}')",
+      "readable_by_member": false
+    },
+    "notification_prefs": {
+      "insert": "insert into public.notification_prefs (institution_id, user_id, muted) values ('{inst}', '{user}', '{}')",
+      "readable_by_member": false
     }
   }
 }
