@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sparcleads.atracker.core.data.LeadRepository
 import java.time.ZoneId
@@ -28,6 +29,7 @@ fun LeadsRoot(repo: LeadRepository, institutionId: String, me: String?, timeZone
     }
 
     val list: LeadsViewModel = viewModel(key = "leads-$institutionId", factory = LeadsViewModel.factory(repo, me))
+    val listState by list.state.collectAsStateWithLifecycle()
     val top = stack.last()
     when {
         top == "list" -> LeadsScreen(
@@ -40,11 +42,11 @@ fun LeadsRoot(repo: LeadRepository, institutionId: String, me: String?, timeZone
         )
         top.startsWith("lead/") -> {
             val id = top.removePrefix("lead/")
-            val starred = list.state.value.rows.firstOrNull { it.id == id }?.starred ?: false
+            val starred = listState.rows.firstOrNull { it.id == id }?.starred ?: false
             val page: LeadPageViewModel = viewModel(key = "lead-$id", factory = LeadPageViewModel.factory(repo, id, starred))
             LeadPageScreen(
                 vm = page,
-                lookups = list.state.value.lookups,
+                lookups = listState.lookups,
                 zone = zone,
                 onEdit = { push("edit/$id") },
                 onBack = {
