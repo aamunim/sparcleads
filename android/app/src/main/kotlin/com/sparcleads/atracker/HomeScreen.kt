@@ -191,6 +191,9 @@ fun HomeScreen(
             canExport = "*" in permissions || "leads.export" in permissions,
             canBank = status.bootstrap.institution.writable && ("*" in permissions || "bank.manage" in permissions),
             canConfigAssignment = status.bootstrap.institution.writable && ("*" in permissions || "config.assignment" in permissions),
+            canRestore = "*" in permissions || "leads.delete" in permissions,
+            canSeeChanges = "*" in permissions || "leads.view_all" in permissions || "settings.manage" in permissions ||
+                "leads.view_team" in permissions,
             start = leadStart ?: if (callsOpen) "calls" else "list",
             onExit = {
                 leadsOpen = false
@@ -253,6 +256,12 @@ fun HomeScreen(
             }
             if (institution.writable && ("*" in perms || "import.run" in perms)) {
                 OutlinedButton(onClick = { leadStart = "import" }) { Text(stringResource(S.string.imp_title)) }
+            }
+            if ("*" in perms || "leads.view_all" in perms || "settings.manage" in perms || "leads.view_team" in perms) {
+                OutlinedButton(onClick = { leadStart = "changes" }) { Text(stringResource(S.string.chg_title)) }
+            }
+            if ("*" in perms || "leads.delete" in perms) {
+                OutlinedButton(onClick = { leadStart = "deleted" }) { Text(stringResource(S.string.trash_title)) }
             }
             if (institution.writable && ("*" in perms || "config.assignment" in perms)) {
                 OutlinedButton(onClick = { leadStart = "assignment" }) { Text(stringResource(S.string.asg_title)) }

@@ -521,3 +521,66 @@ enum class ScoreBand {
         }
     }
 }
+
+/** A row of 🗑 Deleted leads (§2.21). */
+@Serializable
+data class DeletedLead(
+    val id: String,
+    val name: String,
+    val phone: String? = null,
+    @SerialName("deleted_at") val deletedAt: String? = null,
+    @SerialName("deleted_by") val deletedBy: String? = null
+)
+
+@Serializable
+data class RestoreResult(val restored: Int = 0, val unassigned: Int = 0)
+
+/** A line of the change log (§2.22). */
+@Serializable
+data class ChangeLine(
+    val id: Long,
+    val at: String,
+    @SerialName("user_id") val userId: String? = null,
+    val user: String? = null,
+    val action: String,
+    val kind: String = "other",
+    @SerialName("lead_id") val leadId: String,
+    val lead: String? = null,
+    @SerialName("can_restore") val canRestore: Boolean = false
+)
+
+/** The change-log chips in screen order, with their timeline actions (§2.22). */
+enum class ChangeKind(val key: String) {
+    STAGE("stage"),
+    TAG("tag"),
+    CALL("call"),
+    NOTE("note"),
+    NEXT_CALL("next_call"),
+    ASSIGN("assign"),
+    RATING("rating"),
+    DETAILS("details"),
+    VISIT("visit"),
+    REMOVED_ENTRY("removed_entry"),
+    ADDED("added"),
+    MERGED("merged"),
+    OTHER("other");
+
+    companion object {
+        fun of(key: String) = entries.firstOrNull { it.key == key } ?: OTHER
+    }
+}
+
+/** The change-log periods; dates are in the institution's time zone and weeks start on Saturday. */
+enum class ChangePeriod {
+    TODAY,
+    YESTERDAY,
+    THIS_WEEK,
+    THIS_MONTH;
+
+    fun range(today: java.time.LocalDate): Pair<java.time.LocalDate, java.time.LocalDate> = when (this) {
+        TODAY -> today to today
+        YESTERDAY -> today.minusDays(1) to today.minusDays(1)
+        THIS_WEEK -> today.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.SATURDAY)) to today
+        THIS_MONTH -> today.withDayOfMonth(1) to today
+    }
+}

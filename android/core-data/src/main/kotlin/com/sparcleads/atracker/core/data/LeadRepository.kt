@@ -7,6 +7,8 @@ import com.sparcleads.atracker.core.model.BankReturnResult
 import com.sparcleads.atracker.core.model.BankRow
 import com.sparcleads.atracker.core.model.BankSummary
 import com.sparcleads.atracker.core.model.CallLock
+import com.sparcleads.atracker.core.model.ChangeLine
+import com.sparcleads.atracker.core.model.DeletedLead
 import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.DupGroups
 import com.sparcleads.atracker.core.model.DuplicateLead
@@ -27,6 +29,7 @@ import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.MergePreview
 import com.sparcleads.atracker.core.model.MoveResult
 import com.sparcleads.atracker.core.model.RecentContact
+import com.sparcleads.atracker.core.model.RestoreResult
 import com.sparcleads.atracker.core.model.SameNumberLead
 import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.Stage
@@ -592,6 +595,56 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_expected_version", version)
         }
     )
+
+    // --- Deleted leads and the change log (20261202002300_trash_changes.sql, §2.21, §2.22) ---
+
+    suspend fun deletedLeads(q: String?, offset: Int): Result<List<DeletedLead>> = api.rpc(
+        "deleted_leads",
+        buildJsonObject {
+            put("p_q", q)
+            put("p_offset", offset)
+        }
+    )
+
+    suspend fun restoreLeads(ids: List<String>): Result<RestoreResult> = api.rpc(
+        "restore_leads",
+        buildJsonObject {
+            put("p_ids", strings(ids))
+        }
+    )
+
+    /** One page (50) of the change log; [before] is the last line of the page before. */
+    suspend fun changeFeed(
+        from: String,
+        to: String,
+        userId: String?,
+        kinds: List<String>?,
+        q: String?,
+        before: ChangeLine?
+    ): Result<List<ChangeLine>> = api.rpc(
+        "activity_feed",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_user", userId)
+            put("p_kinds", kinds?.let { strings(it) } ?: JsonNull)
+            put("p_q", q)
+            put("p_before_at", before?.at)
+            put("p_before_id", before?.id)
+        }
+    )
+
+    suspend fun changeCounts(from: String, to: String, userId: String?, q: String?): Result<Map<String, Int>> = api.rpc<JsonObject>(
+        "activity_counts",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_user", userId)
+            put("p_q", q)
+        }
+    ).map { o -> o.mapValues { (_, v) -> (v as? JsonPrimitive)?.content?.toIntOrNull() ?: 0 } }
+
+    suspend fun changePeople(): Result<List<HandoverPerson>> = api.rpc("change_log_people")
 
     private fun strings(values: List<String>) = buildJsonArray { values.forEach { add(JsonPrimitive(it)) } }
 
