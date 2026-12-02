@@ -927,6 +927,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"lead_handover_tasks": {
+                  Row: {
+                    "done_at": string | null,"done_by": string | null,"due_at": string | null,"handover_id": string,"id": string,"institution_id": string,"position": number,"reminded_at": string | null,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "done_at"?: string | null,"done_by"?: string | null,"due_at"?: string | null,"handover_id": string,"id"?: string,"institution_id": string,"position": number,"reminded_at"?: string | null,"title": string
+                  }
+                  Update: {
+                    "done_at"?: string | null,"done_by"?: string | null,"due_at"?: string | null,"handover_id"?: string,"id"?: string,"institution_id"?: string,"position"?: number,"reminded_at"?: string | null,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_handover_tasks_handover_id_fkey"
+      columns: ["handover_id"]
+isOneToOne: false
+      referencedRelation: "lead_handovers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_handover_tasks_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lead_handovers": {
+                  Row: {
+                    "acknowledged_at": string | null,"batch_id": string,"cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"created_at": string,"done_at": string | null,"from_user": string | null,"id": string,"institution_id": string,"lead_id": string,"note": string | null,"seen_at": string | null,"status": string,"to_user": string,"urgent": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "acknowledged_at"?: string | null,"batch_id": string,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"created_at"?: string,"done_at"?: string | null,"from_user"?: string | null,"id"?: string,"institution_id": string,"lead_id": string,"note"?: string | null,"seen_at"?: string | null,"status"?: string,"to_user": string,"urgent"?: boolean
+                  }
+                  Update: {
+                    "acknowledged_at"?: string | null,"batch_id"?: string,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"created_at"?: string,"done_at"?: string | null,"from_user"?: string | null,"id"?: string,"institution_id"?: string,"lead_id"?: string,"note"?: string | null,"seen_at"?: string | null,"status"?: string,"to_user"?: string,"urgent"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_handovers_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_handovers_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"lead_merges": {
                   Row: {
                     "id": string,"institution_id": string,"main_after": NonNullable<Json>,"main_before": NonNullable<Json>,"main_lead_id": string,"merged_at": string,"merged_by": string | null,"moved": NonNullable<Json>,"other_ids": (string)[],"undone_at": string | null,"undone_by": string | null
@@ -1983,6 +2035,27 @@ isOneToOne: false
 "get_terms":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"hand_over_leads":
+{ Args: { "p_lead_ids": (string)[],"p_note"?: string,"p_tasks"?: Json,"p_to": string,"p_urgent"?: boolean }; Returns: Json
+                           },
+"handover_ack":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"handover_cancel":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"handover_detail":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"handover_people":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"handover_seen":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"handover_task_toggle":
+{ Args: { "p_done": boolean,"p_task_id": string }; Returns: Json
+                           },
 "has_permission":
 { Args: { "p_perm": string }; Returns: boolean
                            },
@@ -2105,6 +2178,9 @@ isOneToOne: false
                            },
 "move_lead_stage":
 { Args: { "p_due_at"?: string,"p_lead_id": string,"p_note"?: string,"p_stage_id": string }; Returns: Json
+                           },
+"my_handovers":
+{ Args: { "p_lead"?: string,"p_role"?: string,"p_status"?: string }; Returns: Json
                            },
 "my_institutions":
 { Args: Record<PropertyKey, never>; Returns: {
