@@ -184,6 +184,18 @@
     "lead_activity": {
       "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lead {tag}', '01711000001', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_activity (institution_id, lead_id, action) select '{inst}', id, 'note' from l",
       "readable_by_member": true
+    },
+    "lead_stars": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lead {tag}', '01711000001', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_stars (institution_id, user_id, lead_id) select '{inst}', '{user}', id from l",
+      "readable_by_member": false
+    },
+    "lead_views": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lead {tag}', '01711000001', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_views (institution_id, user_id, lead_id) select '{inst}', '{user}', id from l",
+      "readable_by_member": false
+    },
+    "saved_filters": {
+      "insert": "insert into public.saved_filters (institution_id, owner_id, name, filters, is_shared) values ('{inst}', '{user}', 'F {tag}', '{}', true)",
+      "readable_by_member": true
     }
   }
 }
