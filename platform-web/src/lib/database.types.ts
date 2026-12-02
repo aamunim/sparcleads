@@ -187,6 +187,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "leads"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "call_logs_template_fk"
+      columns: ["template_id"]
+isOneToOne: false
+      referencedRelation: "message_templates"
+      referencedColumns: ["id"]
     }
                   ]
                 },"call_sync_devices": {
@@ -1471,6 +1477,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"message_templates": {
+                  Row: {
+                    "body": string,"category": string,"channels": (string)[],"course_ids": (string)[],"created_at": string,"id": string,"institution_id": string,"is_active": boolean,"is_shared": boolean,"lang": string,"last_used_at": string | null,"name": string,"owner_id": string | null,"sort_order": number,"updated_at": string,"use_count": number,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"category"?: string,"channels"?: (string)[],"course_ids"?: (string)[],"created_at"?: string,"id"?: string,"institution_id": string,"is_active"?: boolean,"is_shared"?: boolean,"lang"?: string,"last_used_at"?: string | null,"name": string,"owner_id"?: string | null,"sort_order"?: number,"updated_at"?: string,"use_count"?: number,"version"?: number
+                  }
+                  Update: {
+                    "body"?: string,"category"?: string,"channels"?: (string)[],"course_ids"?: (string)[],"created_at"?: string,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"is_shared"?: boolean,"lang"?: string,"last_used_at"?: string | null,"name"?: string,"owner_id"?: string | null,"sort_order"?: number,"updated_at"?: string,"use_count"?: number,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "message_templates_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"mfa_recovery_codes": {
                   Row: {
                     "code_hash": string,"created_at": string,"used_at": string | null,"user_id": string
@@ -2329,6 +2355,9 @@ isOneToOne: false
 "lead_pipeline":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
+"lead_share_info":
+{ Args: { "p_ids": (string)[] }; Returns: Json
+                           },
 "lead_visible":
 { Args: { "p_assigned_to": string,"p_banked_at": string,"p_course_ids": (string)[],"p_created_by": string,"p_deleted_at": string,"p_institution_id": string,"p_merged_into": string }; Returns: boolean
                            },
@@ -2349,6 +2378,12 @@ isOneToOne: false
                            },
 "log_export":
 { Args: { "p_columns": (string)[],"p_device"?: string,"p_filters": Json,"p_row_count": number }; Returns: undefined
+                           },
+"log_lead_share":
+{ Args: { "p_fields"?: (string)[],"p_ids": (string)[],"p_to_user"?: string }; Returns: number
+                           },
+"log_template_sent":
+{ Args: { "p_at"?: string,"p_channel": string,"p_edited"?: boolean,"p_lead_id": string,"p_template_id": string }; Returns: string
                            },
 "lookup_delete":
 { Args: { "p_id": string,"p_table": string }; Returns: undefined
@@ -2634,6 +2669,9 @@ isOneToOne: false
 "set_terms":
 { Args: { "p_items": Json }; Returns: number
                            },
+"share_people":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "sign_out_member":
 { Args: { "p_user_id": string }; Returns: number
                            },
@@ -2654,6 +2692,18 @@ isOneToOne: false
                            },
 "sync_phone_calls":
 { Args: { "p_calls": Json,"p_device_id": string }; Returns: Json
+                           },
+"template_context":
+{ Args: { "p_lead_id": string }; Returns: Json
+                           },
+"template_delete":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"template_save":
+{ Args: { "p_id": string,"p_row": Json,"p_version"?: number }; Returns: string
+                           },
+"templates_list":
+{ Args: { "p_channel"?: string,"p_lead_id"?: string }; Returns: Json
                            },
 "today_visits":
 { Args: Record<PropertyKey, never>; Returns: Json
