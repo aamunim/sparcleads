@@ -181,6 +181,13 @@ select i.id, u.id, 'owner', now() from i, auth.users u where u.email = 'you@exam
 update public.platform_config set value = 'true' where key = 'self_serve_signup';
 ```
 
+### ৮-খ. কর্মী যোগ করা
+
+- হোম → **👥 Members → ＋ Invite someone**। ভূমিকা (role) আর মেয়াদ বেছে নিন, তারপর **Create invite**।
+- একটা ৮ অক্ষরের কোড আসবে। **Share** দিয়ে কর্মীকে পাঠান।
+- কর্মী অ্যাপ ইনস্টল করে সাইন আপ করবেন, তারপর "আমন্ত্রণ কোড আছে?"-এ কোডটা দেবেন।
+- এই অংশও রাতের PR-এ এসেছে।
+
 ## ৯. ওয়েব কনসোল (Vercel), ঐচ্ছিক
 
 এগুলোর জন্য ওয়েব লাগে:
@@ -220,7 +227,7 @@ update public.platform_config set value = 'true' where key = 'self_serve_signup'
 | পাবলিক ফর্মে ক্যাপচা | `CAPTCHA_SECRET` (Stage 6) |
 | Play Store-এ প্রকাশ | Play Console অ্যাকাউন্ট, প্রথম আপলোড হাতে, কল লগের **Permissions Declaration** (CRM কাজ), গোপনীয়তা নীতির পাতা |
 | SMS / হোয়াটসঅ্যাপ মেসেজ পাঠানো | Stage 5 (প্রতিষ্ঠান নিজের প্রোভাইডার দেবে) |
-| লিড ভাগের নিয়ম, ব্যবহারকারী আমন্ত্রণ, ভূমিকা (role) সম্পাদনার স্ক্রিন | অ্যাপে এখনো নেই। আমন্ত্রণ ওয়েব কনসোল থেকে, অথবা SQL দিয়ে (সাহায্য লাগলে বলবেন) |
+| লিড ভাগের নিয়ম আর ভূমিকার (role) অনুমতি সম্পাদনার স্ক্রিন | অ্যাপে এখনো নেই; আপাতত শুরুর মান দিয়ে চলবে |
 
 ## ১২. কিছু ভুল হলে
 
