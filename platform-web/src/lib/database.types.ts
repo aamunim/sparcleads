@@ -415,6 +415,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"follow_ups": {
+                  Row: {
+                    "call_id": string | null,"completed_at": string | null,"completed_by": string | null,"created_at": string,"created_by": string | null,"due_at": string,"id": string,"institution_id": string,"late_reminded_at": string | null,"lead_id": string,"note": string | null,"purpose": string | null,"reminded_at": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "call_id"?: string | null,"completed_at"?: string | null,"completed_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"due_at": string,"id"?: string,"institution_id": string,"late_reminded_at"?: string | null,"lead_id": string,"note"?: string | null,"purpose"?: string | null,"reminded_at"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "call_id"?: string | null,"completed_at"?: string | null,"completed_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"due_at"?: string,"id"?: string,"institution_id"?: string,"late_reminded_at"?: string | null,"lead_id"?: string,"note"?: string | null,"purpose"?: string | null,"reminded_at"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "follow_ups_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "follow_ups_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"form_layouts": {
                   Row: {
                     "form_key": string,"id": string,"institution_id": string,"layout": NonNullable<Json>,"level_id": string | null,"status": string,"updated_at": string,"updated_by": string | null,"version": number
@@ -794,6 +820,44 @@ isOneToOne: false
       columns: ["institution_id"]
 isOneToOne: false
       referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lead_stage_history": {
+                  Row: {
+                    "changed_at": string,"changed_by": string | null,"from_stage_id": string | null,"id": number,"institution_id": string,"lead_id": string,"note": string | null,"to_stage_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "changed_at"?: string,"changed_by"?: string | null,"from_stage_id"?: string | null,"id"?: never,"institution_id": string,"lead_id": string,"note"?: string | null,"to_stage_id"?: string | null
+                  }
+                  Update: {
+                    "changed_at"?: string,"changed_by"?: string | null,"from_stage_id"?: string | null,"id"?: never,"institution_id"?: string,"lead_id"?: string,"note"?: string | null,"to_stage_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_stage_history_from_stage_id_fkey"
+      columns: ["from_stage_id"]
+isOneToOne: false
+      referencedRelation: "pipeline_stages"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_stage_history_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_stage_history_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_stage_history_to_stage_id_fkey"
+      columns: ["to_stage_id"]
+isOneToOne: false
+      referencedRelation: "pipeline_stages"
       referencedColumns: ["id"]
     }
                   ]
@@ -1649,17 +1713,29 @@ isOneToOne: false
 "boot_info":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"bulk_mark_lost":
+{ Args: { "p_ids": (string)[],"p_note"?: string,"p_reason_id": string }; Returns: Json
+                           },
+"bulk_move_lead_stage":
+{ Args: { "p_due_at"?: string,"p_ids": (string)[],"p_note"?: string,"p_stage_id": string }; Returns: Json
+                           },
 "can_edit_lead":
 { Args: { "p_assigned_to": string,"p_institution_id": string }; Returns: boolean
                            },
 "can_message":
 { Args: { "p_at"?: string,"p_channel": string,"p_class": string,"p_kind": string,"p_value": string }; Returns: Json
                            },
+"can_use_board":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "can_write":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "cancel_closing":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"cancel_follow_up":
+{ Args: { "p_lead_id": string }; Returns: undefined
                            },
 "change_invitation_role":
 { Args: { "p_id": string,"p_role_key": string }; Returns: undefined
@@ -1690,6 +1766,9 @@ isOneToOne: false
                            },
 "delete_leads":
 { Args: { "p_ids": (string)[],"p_restore"?: boolean }; Returns: number
+                           },
+"due_follow_ups":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_scope"?: string }; Returns: Json
                            },
 "export_cancel":
 { Args: { "p_job_id": string }; Returns: undefined
@@ -1784,6 +1863,9 @@ isOneToOne: false
 "lead_get":
 { Args: { "p_id": string }; Returns: Json
                            },
+"lead_pipeline":
+{ Args: { "p_lead_id": string }; Returns: Json
+                           },
 "lead_visible":
 { Args: { "p_assigned_to": string,"p_banked_at": string,"p_course_ids": (string)[],"p_created_by": string,"p_deleted_at": string,"p_institution_id": string,"p_merged_into": string }; Returns: boolean
                            },
@@ -1805,6 +1887,9 @@ isOneToOne: false
 "mark_invitation_sent":
 { Args: { "p_id": string }; Returns: Json
                            },
+"mark_lost":
+{ Args: { "p_lead_id": string,"p_note"?: string,"p_reason_id": string,"p_revive_at"?: string }; Returns: undefined
+                           },
 "mark_notifications_read":
 { Args: { "p_ids"?: (string)[] }; Returns: number
                            },
@@ -1819,6 +1904,9 @@ isOneToOne: false
                            },
 "module_on":
 { Args: { "p_key": string }; Returns: boolean
+                           },
+"move_lead_stage":
+{ Args: { "p_due_at"?: string,"p_lead_id": string,"p_note"?: string,"p_stage_id": string }; Returns: Json
                            },
 "my_institutions":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -1972,6 +2060,9 @@ isOneToOne: false
 "push_report":
 { Args: { "p_results": Json }; Returns: number
                            },
+"reopen_lead":
+{ Args: { "p_lead_id": string,"p_note"?: string,"p_stage_id"?: string }; Returns: undefined
+                           },
 "report_app_session":
 { Args: { "p_app_version"?: string,"p_device_key": string,"p_label": string,"p_platform"?: string }; Returns: Json
                            },
@@ -2002,6 +2093,9 @@ isOneToOne: false
 "saved_filter_save":
 { Args: { "p_filters": Json,"p_id": string,"p_name": string,"p_shared"?: boolean }; Returns: string
                            },
+"schedule_follow_up":
+{ Args: { "p_due_at": string,"p_lead_id": string,"p_note"?: string }; Returns: string
+                           },
 "search_clean":
 { Args: { "p_text": string }; Returns: string
                            },
@@ -2016,6 +2110,9 @@ isOneToOne: false
                            },
 "set_my_muted_notifications":
 { Args: { "p_kinds": (string)[] }; Returns: undefined
+                           },
+"set_pipeline_course":
+{ Args: { "p_course_id": string,"p_lead_id": string }; Returns: undefined
                            },
 "set_setting":
 { Args: { "p_expected_version": number,"p_key": string,"p_value": Json }; Returns: Json
