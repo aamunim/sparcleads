@@ -10,18 +10,25 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import com.sparcleads.atracker.core.data.LocalePrefs
 import com.sparcleads.atracker.feature.auth.AuthRoot
 import com.sparcleads.atracker.feature.auth.BootViewModel
 import com.sparcleads.atracker.feature.auth.InviteLinks
 import io.github.jan.supabase.auth.handleDeeplinks
+import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : ComponentActivity() {
     private val container get() = (application as AdmissionTrackerApp).container
+    private val pendingLead = MutableStateFlow<String?>(null)
 
     private val boot: BootViewModel by viewModels {
         BootViewModel.factory(container.tenantRepository, container.securityRepository, installedVersionCode()) {
             container.notificationRepository.forgetThisDevice()
+            // call-log data and the lead directory never outlive the sign-in (§5.5)
+            CallSyncWorker.cancel(this)
+            container.callSync.clear()
         }
     }
 
@@ -35,6 +42,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         handleLink(intent)
         setContent {
+            val openLead by pendingLead.collectAsState()
             AuthRoot(vm = boot, onOpenStore = ::openStore) { status, onSwitch, onSignOut ->
                 HomeScreen(
                     status = status,
@@ -42,6 +50,9 @@ class MainActivity : ComponentActivity() {
                     security = container.securityRepository,
                     leads = container.leadRepository,
                     me = container.currentUserId(),
+                    callSync = container.callSync,
+                    openLead = openLead,
+                    onLeadOpened = { pendingLead.value = null },
                     setupChecklist = { container.tenantRepository.setupChecklist() },
                     onSwitch = onSwitch,
                     onSignOut = onSignOut,
@@ -61,6 +72,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleLink(intent: Intent?) {
+        // from the after-call notification: open that lead
+        intent?.getStringExtra(EXTRA_LEAD_ID)?.let { pendingLead.value = it }
         val data = intent?.data ?: return
         if (data.scheme == "admissiontracker" && data.host == "auth") {
             container.supabase.handleDeeplinks(intent)
@@ -83,5 +96,9 @@ class MainActivity : ComponentActivity() {
         val info = packageManager.getPackageInfo(packageName, 0)
         @Suppress("DEPRECATION")
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode.toInt() else info.versionCode
+    }
+
+    companion object {
+        const val EXTRA_LEAD_ID = "lead_id"
     }
 }

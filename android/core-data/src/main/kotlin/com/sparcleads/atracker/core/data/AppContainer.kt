@@ -40,6 +40,8 @@ class AppContainer(context: Context) {
 
     val leadRepository: LeadRepository by lazy { LeadRepository(rpc) }
 
+    val callSync: CallSync by lazy { CallSync(appContext, rpc, devicePrefs) }
+
     /** The signed-in person, for "My list" and similar. */
     fun currentUserId(): String? = if (SupabaseConfig.isConfigured) supabase.auth.currentUserOrNull()?.id else null
 }
