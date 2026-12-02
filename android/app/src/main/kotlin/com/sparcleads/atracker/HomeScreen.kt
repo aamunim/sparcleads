@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -30,20 +31,24 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.data.LocalePrefs
 import com.sparcleads.atracker.core.data.NotificationRepository
 import com.sparcleads.atracker.core.data.SecurityRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BootStatus
+import com.sparcleads.atracker.feature.leads.LeadsRoot
 import com.sparcleads.atracker.feature.notifications.InboxScreen
 import com.sparcleads.atracker.feature.notifications.InboxViewModel
 
-/** Placeholder home until Stage 2 brings the lead screens; it already opens the inbox. */
+/** Home until the Stage 4 Home screen: opens the leads, the inbox and the language screen. */
 @Composable
 fun HomeScreen(
     status: BootStatus.Active,
     notifications: NotificationRepository,
     security: SecurityRepository,
+    leads: LeadRepository,
+    me: String?,
     setupChecklist: suspend () -> Result<Pair<Int, Int>>,
     onSwitch: () -> Unit,
     onSignOut: () -> Unit,
@@ -52,6 +57,7 @@ fun HomeScreen(
     val context = LocalContext.current
     var languageOpen by rememberSaveable { mutableStateOf(false) }
     var inboxOpen by rememberSaveable { mutableStateOf(false) }
+    var leadsOpen by rememberSaveable { mutableStateOf(false) }
     var allowed by remember { mutableStateOf(Push.permissionGranted(context)) }
     var unread by remember { mutableIntStateOf(0) }
     var setup by remember { mutableStateOf<Pair<Int, Int>?>(null) }
@@ -123,6 +129,19 @@ fun HomeScreen(
         return
     }
 
+    if (leadsOpen) {
+        val permissions = status.bootstrap.permissions
+        LeadsRoot(
+            repo = leads,
+            institutionId = institutionId,
+            me = me,
+            timeZone = status.bootstrap.institution.timeZone,
+            canAdd = status.bootstrap.institution.writable && ("*" in permissions || "leads.create" in permissions),
+            onExit = { leadsOpen = false }
+        )
+        return
+    }
+
     if (inboxOpen) {
         val inbox: InboxViewModel = viewModel(key = "inbox-$institutionId", factory = InboxViewModel.factory(notifications))
         InboxScreen(
@@ -158,6 +177,7 @@ fun HomeScreen(
                     Text(stringResource(S.string.setup_card, done, total), style = MaterialTheme.typography.titleSmall)
                 }
             }
+            Button(onClick = { leadsOpen = true }) { Text(stringResource(S.string.home_leads)) }
             OutlinedButton(onClick = { inboxOpen = true }) { Text(stringResource(S.string.home_notifications, unread)) }
             OutlinedButton(onClick = { languageOpen = true }) { Text(stringResource(S.string.home_language)) }
             Text(stringResource(S.string.home_next_steps), style = MaterialTheme.typography.bodyMedium)

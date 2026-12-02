@@ -79,6 +79,7 @@ dependencies {
     implementation(project(":core-data"))
     implementation(project(":feature-auth"))
     implementation(project(":feature-notifications"))
+    implementation(project(":feature-leads"))
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
     implementation(libs.kotlinx.coroutines.android)

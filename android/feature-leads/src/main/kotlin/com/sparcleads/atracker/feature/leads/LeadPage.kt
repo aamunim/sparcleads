@@ -1,0 +1,184 @@
+package com.sparcleads.atracker.feature.leads
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.sparcleads.atracker.core.data.LeadRepository
+import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.LeadDetail
+import com.sparcleads.atracker.core.model.Lookups
+import java.time.ZoneId
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+data class LeadPageState(
+    val detail: LeadDetail? = null,
+    val starred: Boolean = false,
+    val loading: Boolean = true,
+    val notFound: Boolean = false,
+    val error: String? = null
+)
+
+/** The lead page (§2.8): the lead, its courses and the timeline; opening it marks it "recent". */
+class LeadPageViewModel(private val repo: LeadRepository, private var id: String, starred: Boolean) : ViewModel() {
+    private val _state = MutableStateFlow(LeadPageState(starred = starred))
+    val state: StateFlow<LeadPageState> = _state.asStateFlow()
+
+    init {
+        refresh()
+        viewModelScope.launch { repo.touch(id) }
+    }
+
+    fun refresh() {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(loading = true, error = null)
+            repo.get(id)
+                .onSuccess { d ->
+                    // a merged lead opens the lead it went into
+                    if (d.redirect != null) {
+                        id = d.redirect!!
+                        refresh()
+                    } else {
+                        _state.value = _state.value.copy(detail = d, loading = false)
+                    }
+                }
+                .onFailure { _state.value = _state.value.copy(loading = false, notFound = true) }
+        }
+    }
+
+    fun toggleStar() {
+        val on = !_state.value.starred
+        _state.value = _state.value.copy(starred = on)
+        viewModelScope.launch { repo.star(id, on).onFailure { _state.value = _state.value.copy(starred = !on) } }
+    }
+
+    fun deleteOrRestore() {
+        val deleted = _state.value.detail?.lead?.deletedAt != null
+        viewModelScope.launch {
+            repo.delete(listOf(id), restore = deleted)
+                .onSuccess { refresh() }
+                .onFailure { e -> _state.value = _state.value.copy(error = e.message) }
+        }
+    }
+
+    companion object {
+        fun factory(repo: LeadRepository, id: String, starred: Boolean) =
+            viewModelFactory { initializer { LeadPageViewModel(repo, id, starred) } }
+    }
+}
+
+@Composable
+fun LeadPageScreen(vm: LeadPageViewModel, lookups: Lookups, zone: ZoneId, onEdit: () -> Unit, onBack: () -> Unit) {
+    val state by vm.state.collectAsStateWithLifecycle()
+    BackHandler(onBack = onBack)
+    Surface(Modifier.fillMaxSize()) {
+        Column(Modifier.safeDrawingPadding().fillMaxSize()) {
+            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onBack) { Text("←") }
+                Text(state.detail?.lead?.name.orEmpty(), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                if (state.detail?.lead != null) {
+                    TextButton(onClick = vm::toggleStar) {
+                        Text(stringResource(if (state.starred) S.string.lead_unstar else S.string.lead_star))
+                    }
+                }
+            }
+            val d = state.detail
+            val lead = d?.lead
+            when {
+                state.loading && d == null -> CircularProgressIndicator(Modifier.padding(24.dp))
+                state.notFound || lead == null -> Text(stringResource(S.string.lead_not_found), Modifier.padding(24.dp))
+                else -> Column(
+                    Modifier.verticalScroll(rememberScrollState()).widthIn(max = 640.dp).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (lead.deletedAt != null) Text(stringResource(S.string.lead_deleted_banner), color = MaterialTheme.colorScheme.error)
+                    state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (d.canEdit && lead.deletedAt == null) TextButton(onClick = onEdit) { Text(stringResource(S.string.lead_edit)) }
+                        if (d.canDelete) {
+                            TextButton(onClick = vm::deleteOrRestore) {
+                                Text(stringResource(if (lead.deletedAt != null) S.string.lead_restore else S.string.lead_delete))
+                            }
+                        }
+                    }
+                    Field(S.string.lead_stage, lookups.stage(lead.stageId)?.displayName())
+                    Field(
+                        S.string.lead_courses,
+                        d.courses.mapNotNull { c ->
+                            lookups.courses.firstOrNull { it.id == c }?.displayName()
+                        }.joinToString(", ")
+                    )
+                    Field(S.string.lead_rating, lead.rating?.let { ratingIcon(it) + " " + stringResource(ratingText(it)) })
+                    Field(S.string.lead_source, lookups.source(lead.sourceId)?.displayName())
+                    Field(S.string.lead_owner, if (lead.assignedTo == null) stringResource(S.string.lead_unassigned) else null)
+                    HorizontalDivider()
+                    Text(stringResource(S.string.lead_contact), style = MaterialTheme.typography.titleSmall)
+                    Field(S.string.lead_phone, lead.phone)
+                    Field(S.string.lead_alt_phone, (listOfNotNull(lead.altPhone) + lead.extraPhones).joinToString(", "))
+                    Field(S.string.lead_whatsapp_number, lead.whatsappNumber)
+                    Field(S.string.lead_whatsapp_username, lead.whatsappUsername?.let { "@$it" })
+                    Field(S.string.lead_email, lead.email)
+                    Field(S.string.lead_area, lead.area)
+                    Field(S.string.lead_workplace, lead.workplace)
+                    Field(S.string.lead_guardian_name, listOfNotNull(lead.guardianName, lead.guardianRelation).joinToString(" · "))
+                    Field(S.string.lead_guardian_phone, lead.guardianPhone)
+                    Field(S.string.lead_notes, lead.notes)
+                    HorizontalDivider()
+                    Text(stringResource(S.string.lead_timeline), style = MaterialTheme.typography.titleSmall)
+                    d.activity.forEach { a ->
+                        Column(Modifier.padding(vertical = 4.dp)) {
+                            Text(stringResource(activityLabel(a.action)))
+                            Text(
+                                stringResource(S.string.act_by, a.by ?: "—", LeadTime.dayTime(a.at, zone) ?: a.at),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Field(label: Int, value: String?) {
+    if (value.isNullOrBlank()) return
+    Column {
+        Text(stringResource(label), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+        Text(value)
+    }
+}
+
+internal fun ratingText(rating: String) = when (rating) {
+    "hot" -> S.string.rating_hot
+    "warm" -> S.string.rating_warm
+    "cold" -> S.string.rating_cold
+    else -> S.string.rating_none
+}
