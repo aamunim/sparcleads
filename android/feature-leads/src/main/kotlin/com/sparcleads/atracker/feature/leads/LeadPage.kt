@@ -37,6 +37,7 @@ import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.DupLead
+import com.sparcleads.atracker.core.model.Lead
 import com.sparcleads.atracker.core.model.LeadCalls
 import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadPipeline
@@ -309,7 +310,8 @@ fun LeadPageScreen(
     onGiveTo: ((name: String) -> Unit)? = null,
     canBank: Boolean = false,
     autoDial: Boolean = false,
-    handovers: @Composable (leadId: String) -> Unit = {}
+    handovers: @Composable (leadId: String) -> Unit = {},
+    contact: @Composable (lead: Lead) -> Unit = {}
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     BackHandler(onBack = onBack)
@@ -366,6 +368,7 @@ fun LeadPageScreen(
                             }
                         }
                     }
+                    contact(lead)
                     state.toast?.let { (res, arg) -> Text(stringResource(res, arg), color = MaterialTheme.colorScheme.primary) }
                     if (state.sameNumber.isNotEmpty()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {

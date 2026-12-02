@@ -109,6 +109,7 @@ fun LeadsRoot(
         })
         top == "deleted" && canRestore -> DeletedLeadsScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
         top == "changes" && canSeeChanges -> ChangeLogScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
+        top == "templates" -> TemplatesScreen(repo, listState.lookups, onBack = { pop() })
         top == "assignment" && canConfigAssignment -> AssignmentSettingsScreen(repo, onBack = { pop() })
         top == "bank" && canBank -> BankScreen(repo, listState.lookups, onOpenLead = { push("lead/$it") }, onBack = { pop() })
         top == "export" && canExport -> ExportScreen(repo, listState.lookups, zone, onBack = { pop() })
@@ -160,6 +161,7 @@ fun LeadsRoot(
                 canBank = canBank,
                 autoDial = top.startsWith("leaddial/"),
                 handovers = { leadId -> LeadHandoverCard(repo, leadId, zone, onOpen = { push("handover/$it") }) },
+                contact = { l -> ContactBar(repo, l, zone, "$institutionId:${me.orEmpty()}", onLogged = { page.refresh() }) },
                 onBack = {
                     list.refresh()
                     pop()

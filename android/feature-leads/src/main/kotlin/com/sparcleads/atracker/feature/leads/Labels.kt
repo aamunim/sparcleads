@@ -61,5 +61,6 @@ internal fun activityLabel(action: String) = when (action) {
     "visit_cancelled" -> S.string.act_visit_cancelled
     "bank_pulled" -> S.string.act_bank_pulled
     "bank_returned" -> S.string.act_bank_returned
+    "shared_whatsapp" -> S.string.act_shared_whatsapp
     else -> S.string.act_other
 }

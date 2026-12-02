@@ -32,9 +32,13 @@ import com.sparcleads.atracker.core.model.RecentContact
 import com.sparcleads.atracker.core.model.RestoreResult
 import com.sparcleads.atracker.core.model.SameNumberLead
 import com.sparcleads.atracker.core.model.SettingsList
+import com.sparcleads.atracker.core.model.ShareLead
+import com.sparcleads.atracker.core.model.SharePerson
 import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.model.TaskDraft
 import com.sparcleads.atracker.core.model.TaskToggle
+import com.sparcleads.atracker.core.model.TemplateContext
+import com.sparcleads.atracker.core.model.TemplateList
 import com.sparcleads.atracker.core.model.TodayVisit
 import com.sparcleads.atracker.core.model.UndoResult
 import com.sparcleads.atracker.core.model.UpdateResult
@@ -645,6 +649,59 @@ class LeadRepository(private val api: SupabaseRpc) {
     ).map { o -> o.mapValues { (_, v) -> (v as? JsonPrimitive)?.content?.toIntOrNull() ?: 0 } }
 
     suspend fun changePeople(): Result<List<HandoverPerson>> = api.rpc("change_log_people")
+
+    // --- Message templates and sharing (20261202002400_templates_share.sql, §5.1, §2.20) ---
+
+    /** The sheet ([leadId] and [channel] set) or the manage screen (both null). */
+    suspend fun templates(channel: String? = null, leadId: String? = null): Result<TemplateList> = api.rpc(
+        "templates_list",
+        buildJsonObject {
+            put("p_channel", channel)
+            put("p_lead_id", leadId)
+        }
+    )
+
+    suspend fun templateContext(leadId: String): Result<TemplateContext> = api.rpc(
+        "template_context",
+        buildJsonObject { put("p_lead_id", leadId) }
+    )
+
+    suspend fun templateSave(id: String?, row: JsonObject, version: Int?): Result<String> = api.rpc(
+        "template_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_row", row)
+            put("p_version", version)
+        }
+    )
+
+    suspend fun templateDelete(id: String): Result<Unit> = api.rpcUnit("template_delete", buildJsonObject { put("p_id", id) })
+
+    suspend fun logTemplateSent(leadId: String, templateId: String, channel: String, edited: Boolean): Result<String> = api.rpc(
+        "log_template_sent",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_template_id", templateId)
+            put("p_channel", channel)
+            put("p_edited", edited)
+        }
+    )
+
+    suspend fun shareInfo(ids: List<String>): Result<List<ShareLead>> = api.rpc(
+        "lead_share_info",
+        buildJsonObject { put("p_ids", strings(ids)) }
+    )
+
+    suspend fun sharePeople(): Result<List<SharePerson>> = api.rpc("share_people")
+
+    suspend fun logShare(ids: List<String>, toUser: String?, fields: List<String>): Result<Int> = api.rpc(
+        "log_lead_share",
+        buildJsonObject {
+            put("p_ids", strings(ids))
+            put("p_to_user", toUser)
+            put("p_fields", strings(fields))
+        }
+    )
 
     private fun strings(values: List<String>) = buildJsonArray { values.forEach { add(JsonPrimitive(it)) } }
 
