@@ -49,6 +49,7 @@ class MainActivity : ComponentActivity() {
                     notifications = container.notificationRepository,
                     security = container.securityRepository,
                     leads = container.leadRepository,
+                    tenant = container.tenantRepository,
                     me = container.currentUserId(),
                     callSync = container.callSync,
                     openLead = openLead,

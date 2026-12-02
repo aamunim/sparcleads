@@ -4,7 +4,9 @@ import com.sparcleads.atracker.core.model.AcceptResult
 import com.sparcleads.atracker.core.model.BootInfo
 import com.sparcleads.atracker.core.model.Bootstrap
 import com.sparcleads.atracker.core.model.Brand
+import com.sparcleads.atracker.core.model.CreatedInvite
 import com.sparcleads.atracker.core.model.InvitePreview
+import com.sparcleads.atracker.core.model.Members
 import com.sparcleads.atracker.core.model.VersionPolicy
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
@@ -99,4 +101,32 @@ class TenantRepository(private val api: SupabaseRpc, private val devicePrefs: De
     suspend fun setupChecklist(): Result<Pair<Int, Int>> = api.rpc<JsonObject>("onboarding_checklist").map {
         (it["done"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0) to (it["total"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0)
     }
+
+    // --- members and invitations (20261201000300_invitations.sql, 20261202001500_members.sql) ---
+
+    suspend fun members(): Result<Members> = api.rpc("members_list")
+
+    suspend fun updateMember(userId: String, roleKey: String?, active: Boolean?): Result<Unit> = api.rpcUnit(
+        "member_update",
+        buildJsonObject {
+            put("p_user_id", userId)
+            put("p_role_key", roleKey)
+            put("p_active", active)
+        }
+    )
+
+    /** A link / code invite (method "link"), or by email; the code and link are shown once. */
+    suspend fun createInvite(roleKey: String, method: String, target: String?, nameHint: String?, days: Int): Result<CreatedInvite> =
+        api.rpc(
+            "create_invitation",
+            buildJsonObject {
+                put("p_method", method)
+                put("p_target", target)
+                put("p_role_key", roleKey)
+                put("p_name_hint", nameHint)
+                put("p_expires_in_days", days)
+            }
+        )
+
+    suspend fun revokeInvite(id: String): Result<Unit> = api.rpcUnit("revoke_invitation", buildJsonObject { put("p_id", id) })
 }

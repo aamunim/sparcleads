@@ -36,6 +36,7 @@ import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.data.LocalePrefs
 import com.sparcleads.atracker.core.data.NotificationRepository
 import com.sparcleads.atracker.core.data.SecurityRepository
+import com.sparcleads.atracker.core.data.TenantRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BootStatus
 import com.sparcleads.atracker.feature.leads.LeadsRoot
@@ -50,6 +51,7 @@ fun HomeScreen(
     notifications: NotificationRepository,
     security: SecurityRepository,
     leads: LeadRepository,
+    tenant: TenantRepository,
     me: String?,
     callSync: CallSync,
     openLead: String?,
@@ -67,6 +69,7 @@ fun HomeScreen(
     var leadStart by rememberSaveable { mutableStateOf<String?>(null) }
     var callSyncOpen by rememberSaveable { mutableStateOf(false) }
     var listsOpen by rememberSaveable { mutableStateOf(false) }
+    var membersOpen by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(openLead) {
         if (openLead != null) {
             leadStart = "lead/$openLead"
@@ -152,6 +155,15 @@ fun HomeScreen(
         return
     }
 
+    if (membersOpen) {
+        val p = status.bootstrap.permissions
+        MembersScreen(tenant, canInvite = status.bootstrap.institution.writable && ("*" in p || "members.invite" in p), onBack = {
+            membersOpen =
+                false
+        })
+        return
+    }
+
     if (listsOpen) {
         SettingsListsScreen(leads, onBack = { listsOpen = false })
         return
@@ -222,6 +234,9 @@ fun HomeScreen(
             OutlinedButton(onClick = { inboxOpen = true }) { Text(stringResource(S.string.home_notifications, unread)) }
             OutlinedButton(onClick = { callSyncOpen = true }) { Text(stringResource(S.string.callsync_title)) }
             val perms = status.bootstrap.permissions
+            if ("*" in perms || "members.invite" in perms || "users.manage" in perms || "members.deactivate" in perms) {
+                OutlinedButton(onClick = { membersOpen = true }) { Text(stringResource(S.string.home_members)) }
+            }
             if (institution.writable && ("*" in perms || "settings.manage" in perms)) {
                 OutlinedButton(onClick = { listsOpen = true }) { Text(stringResource(S.string.home_settings)) }
             }

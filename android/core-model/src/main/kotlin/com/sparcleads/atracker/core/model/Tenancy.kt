@@ -120,3 +120,55 @@ data class Brand(
     @SerialName("accent_color") val accentColor: String? = null,
     @SerialName("logo_path") val logoPath: String? = null
 )
+
+/** Members screen data (`members_list`). */
+@Serializable
+data class MemberRow(
+    @SerialName("user_id") val userId: String,
+    val name: String? = null,
+    val email: String? = null,
+    val phone: String? = null,
+    @SerialName("role_key") val roleKey: String,
+    @SerialName("role_name") val roleName: String? = null,
+    @SerialName("role_name_bn") val roleNameBn: String? = null,
+    val status: String,
+    val me: Boolean = false
+)
+
+@Serializable
+data class PendingInvite(
+    val id: String,
+    val method: String,
+    val target: String? = null,
+    @SerialName("name_hint") val nameHint: String? = null,
+    @SerialName("role_key") val roleKey: String,
+    @SerialName("expires_at") val expiresAt: String,
+    val uses: Int = 0,
+    @SerialName("max_uses") val maxUses: Int = 1
+)
+
+@Serializable
+data class RoleChoice(
+    val key: String,
+    val name: String,
+    @SerialName("name_bn") val nameBn: String? = null,
+    @SerialName("can_offer") val canOffer: Boolean = false
+)
+
+@Serializable
+data class Members(
+    val members: List<MemberRow> = emptyList(),
+    val invites: List<PendingInvite> = emptyList(),
+    val roles: List<RoleChoice> = emptyList()
+)
+
+/** `create_invitation`: shown once (§1.29.2). */
+@Serializable
+data class CreatedInvite(
+    val id: String,
+    val token: String,
+    val code: String,
+    val path: String,
+    @SerialName("expires_at") val expiresAt: String,
+    @SerialName("institution_name") val institutionName: String? = null
+)
