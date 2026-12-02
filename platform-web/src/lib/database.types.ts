@@ -2085,6 +2085,12 @@ isOneToOne: false
 "mark_tour_seen":
 { Args: { "p_key": string,"p_version": number }; Returns: undefined
                            },
+"member_update":
+{ Args: { "p_active"?: boolean,"p_role_key"?: string,"p_user_id": string }; Returns: undefined
+                           },
+"members_list":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "merge_leads":
 { Args: { "p_fields"?: Json,"p_main": string,"p_others": (string)[] }; Returns: string
                            },
