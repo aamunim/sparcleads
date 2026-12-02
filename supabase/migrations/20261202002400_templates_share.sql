@@ -169,9 +169,9 @@ begin
     if mode = 'users' then
         return coalesce(cfg #> '{who,user_ids}', '[]') ? p_user::text;
     end if;
-    return exists (select 1 from public.memberships m join public.roles r on r.id = m.role_id
+    return exists (select 1 from public.memberships m
                    where m.institution_id = p_institution_id and m.user_id = p_user
-                     and coalesce(cfg #> '{who,roles}', '[]') ? r.key);
+                     and coalesce(cfg #> '{who,roles}', '[]') ? m.role_key);
 end
 $$;
 

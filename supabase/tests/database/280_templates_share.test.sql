@@ -1,7 +1,7 @@
 -- Message templates and sharing leads on WhatsApp (spec §5.1, §2.20).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(26);
 
 insert into auth.users (id, email) values
     ('a0000000-0000-4000-8000-00000000000a', 'asha@test.invalid'),
@@ -93,6 +93,19 @@ select throws_ok(format('select public.lead_share_info(%L)', (select array_agg(g
     'Share at most 50 leads at a time.', 'at most 50');
 select is(public.log_lead_share(array[pg_temp.s('l1'), pg_temp.s('l2')], 'c0000000-0000-4000-8000-00000000000c', array['name', 'phone']), 2,
     'one line per lead');
+
+-- "Who can use them": some roles
+reset role;
+insert into public.app_settings (institution_id, key, value) values ('11111111-1111-4111-8111-111111111111', 'message_templates',
+    '{"enabled": true, "who": {"mode": "roles", "roles": ["team_leader"], "user_ids": []}, "tap": "sheet"}');
+set local role authenticated;
+select pg_temp.as_user('c');
+select is((public.templates_list()) ->> 'can_use', 'false', 'a counsellor is not in the chosen roles');
+reset role;
+update public.app_settings set value = jsonb_set(value, '{who,roles}', '["counsellor"]')
+where institution_id = '11111111-1111-4111-8111-111111111111' and key = 'message_templates';
+set local role authenticated;
+select is((public.templates_list()) ->> 'can_use', 'true', 'and is once the role is chosen');
 
 select * from finish();
 rollback;
