@@ -268,6 +268,10 @@
     "holidays": {
       "insert": "insert into public.holidays (institution_id, name, start_date, end_date) values ('{inst}', 'Holiday {tag}', '2027-03-30', '2027-03-30')",
       "readable_by_member": true
+    },
+    "competitors": {
+      "insert": "insert into public.competitors (institution_id, name) values ('{inst}', 'Competitor {tag}')",
+      "readable_by_member": true
     }
   }
 }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -26,6 +27,7 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,8 +38,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.Competitor
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.Stage
+import com.sparcleads.atracker.core.model.notNowTree
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -144,7 +148,9 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
         }, onDismiss = { moveTo = null })
     }
     if (lostOpen) {
-        LostDialog(lookups, zone, state.busy, onSave = { r, n, at -> vm.markLost(r, n, at) { lostOpen = false } }, onDismiss = {
+        LostDialog(lookups, lead.courseIds, zone, state.busy, loadCompetitors = { vm.competitors() }, onSave = { c ->
+            vm.markLost(c) { lostOpen = false }
+        }, onDismiss = {
             lostOpen =
                 false
         })
@@ -244,30 +250,110 @@ private fun MoveStageDialog(
     }
 }
 
-/** LostSheet (§2.25 A1.5): reason chips, note ("Other" needs one), try again later. */
+/** What the Not Now sheet hands back. */
+data class LostChoice(
+    val reasonId: String,
+    val subReasonId: String?,
+    val competitorId: String?,
+    val competitorText: String?,
+    val note: String,
+    val reviveAt: String?
+)
+
+/**
+ * LostSheet (§2.25 A1.5, §2.59 C): reason chips, sub-reason chips, "Where did they go?" when the
+ * reason asks, the note (required per reason), and try again later (pre-filled from the reason).
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LostDialog(lookups: Lookups, zone: ZoneId, busy: Boolean, onSave: (String, String?, String?) -> Unit, onDismiss: () -> Unit) {
-    val reasons = lookups.lostReasons.filter { it.isActive }.sortedBy { it.sortOrder }
+private fun LostDialog(
+    lookups: Lookups,
+    courseIds: List<String>,
+    zone: ZoneId,
+    busy: Boolean,
+    loadCompetitors: suspend () -> List<Competitor>,
+    onSave: (LostChoice) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val tree = remember(lookups) { notNowTree(lookups.lostReasons, courseIds) }
     var reason by remember { mutableStateOf<String?>(null) }
+    var sub by remember { mutableStateOf<String?>(null) }
+    var competitors by remember { mutableStateOf<List<Competitor>>(emptyList()) }
+    var competitor by remember { mutableStateOf<String?>(null) }
+    var search by remember { mutableStateOf("") }
+    var typed by remember { mutableStateOf<String?>(null) }
     var note by remember { mutableStateOf("") }
     var revive by remember { mutableStateOf<Instant?>(null) }
     var problem by remember { mutableStateOf<String?>(null) }
     val now = remember { Instant.now() }
-    val chosen = reasons.firstOrNull { it.id == reason }
-    val needNote = chosen?.name?.lowercase()?.startsWith("other") == true
+    LaunchedEffect(Unit) { competitors = loadCompetitors() }
+    val chosen = tree.firstOrNull { it.first.id == reason }
+    val chosenSub = chosen?.second?.firstOrNull { it.id == sub }
+    val needNote = chosen?.first?.noteRequired == true || chosenSub?.noteRequired == true
+    val asks = chosen?.first?.asksCompetitor == true
     val errReason = stringResource(S.string.lost_err_reason)
-    val errNote = stringResource(S.string.lost_err_note, chosen?.displayName().orEmpty())
+    val errNote = stringResource(S.string.lost_err_note, chosen?.first?.displayName().orEmpty())
+    val errWhere = stringResource(S.string.nn_err_where)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(S.string.pipe_not_now)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(S.string.lost_why), style = MaterialTheme.typography.labelMedium)
-                if (reasons.isEmpty()) Text(stringResource(S.string.lost_no_reasons))
+                if (tree.isEmpty()) Text(stringResource(S.string.lost_no_reasons))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    reasons.forEach { r ->
-                        FilterChip(selected = reason == r.id, onClick = { reason = r.id }, label = { Text(r.displayName()) })
+                    tree.forEach { (r, _) ->
+                        FilterChip(selected = reason == r.id, onClick = {
+                            if (reason != r.id) {
+                                reason = r.id
+                                sub = null
+                                r.suggestReviveMonths?.let { m -> revive = LeadTime.tryAgain(now, zone, m.toLong()) }
+                            }
+                        }, label = { Text(r.displayName()) })
+                    }
+                }
+                chosen?.second?.takeIf { it.isNotEmpty() }?.let { subs ->
+                    Text(stringResource(S.string.nn_more_detail), style = MaterialTheme.typography.labelMedium)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        subs.forEach { r ->
+                            FilterChip(selected = sub == r.id, onClick = {
+                                sub = if (sub ==
+                                    r.id
+                                ) {
+                                    null
+                                } else {
+                                    r.id
+                                }
+                            }, label = { Text(r.displayName()) })
+                        }
+                    }
+                }
+                if (asks) {
+                    Text(stringResource(S.string.nn_where), style = MaterialTheme.typography.labelMedium)
+                    OutlinedTextField(
+                        value = search,
+                        onValueChange = {
+                            search = it.take(80)
+                            typed = null
+                        },
+                        placeholder = { Text(stringResource(S.string.nn_where_search)) },
+                        singleLine = true
+                    )
+                    val q = search.trim()
+                    val shown = competitors.filter { q.isEmpty() || it.name.contains(q, ignoreCase = true) }.take(12)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        shown.forEach { c ->
+                            FilterChip(selected = competitor == c.id, onClick = {
+                                competitor = if (competitor == c.id) null else c.id
+                                typed = null
+                            }, label = { Text(c.name) })
+                        }
+                        if (q.isNotEmpty() && competitors.none { it.name.equals(q, ignoreCase = true) }) {
+                            FilterChip(selected = typed == q, onClick = {
+                                typed = if (typed == q) null else q
+                                competitor = null
+                            }, label = { Text(stringResource(S.string.nn_where_typed, q)) })
+                        }
                     }
                 }
                 OutlinedTextField(
@@ -295,12 +381,25 @@ private fun LostDialog(lookups: Lookups, zone: ZoneId, busy: Boolean, onSave: (S
         },
         confirmButton = {
             Button(enabled = !busy, onClick = {
+                val r = reason
                 problem = when {
-                    reason == null -> errReason
+                    r == null -> errReason
+                    asks && competitor == null && typed == null -> errWhere
                     needNote && note.isBlank() -> errNote
                     else -> null
                 }
-                if (problem == null) onSave(reason!!, note, revive?.toString())
+                if (problem == null && r != null) {
+                    onSave(
+                        LostChoice(
+                            reasonId = r,
+                            subReasonId = sub,
+                            competitorId = competitor.takeIf { asks },
+                            competitorText = typed.takeIf { asks },
+                            note = note,
+                            reviveAt = revive?.toString()
+                        )
+                    )
+                }
             }) { Text(stringResource(S.string.lost_button)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }

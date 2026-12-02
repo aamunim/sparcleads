@@ -124,7 +124,14 @@ data class LookupItem(
     val name: String,
     @SerialName("name_bn") val nameBn: String? = null,
     @SerialName("sort_order") val sortOrder: Int = 0,
-    @SerialName("is_active") val isActive: Boolean = true
+    @SerialName("is_active") val isActive: Boolean = true,
+    // Not Now reasons only (§2.59)
+    @SerialName("parent_id") val parentId: String? = null,
+    @SerialName("group_key") val groupKey: String? = null,
+    @SerialName("asks_competitor") val asksCompetitor: Boolean = false,
+    @SerialName("note_required") val noteRequired: Boolean = false,
+    @SerialName("suggest_revive_months") val suggestReviveMonths: Int? = null,
+    @SerialName("course_ids") val courseIds: List<String> = emptyList()
 )
 
 data class Lookups(

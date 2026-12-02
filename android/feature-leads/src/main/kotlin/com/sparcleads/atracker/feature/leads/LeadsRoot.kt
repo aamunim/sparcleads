@@ -19,7 +19,7 @@ import java.time.ZoneId
 /**
  * The leads area: list → lead page → add / edit (§2.4, §2.8, §2.10), and hand overs (§2.16).
  * A small back stack of "list", "lead/<id>", "leaddial/<id>", "edit/<id>", "edit/new",
- * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "deleted" and "changes" entries, kept across rotation.
+ * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "notnow", "notnowsettings", "deleted" and "changes" entries, kept across rotation.
  */
 @Composable
 fun LeadsRoot(
@@ -144,6 +144,15 @@ fun LeadsRoot(
         top == "changes" && canSeeChanges -> ChangeLogScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
         top == "whatsapp" -> WhatsAppScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
         top == "templates" -> TemplatesScreen(repo, listState.lookups, onBack = { pop() })
+        top == "notnow" -> NotNowReportScreen(
+            repo,
+            zone,
+            canConfigure = canConfigCalendar,
+            onOpen = { push("lead/$it") },
+            onSettings = { push("notnowsettings") },
+            onBack = { pop() }
+        )
+        top == "notnowsettings" && canConfigCalendar -> NotNowSettingsScreen(repo, onBack = { pop() })
         top == "calendar" && canConfigCalendar -> CalendarSettingsScreen(repo, zone, onBack = { pop() })
         top == "assignment" && canConfigAssignment -> AssignmentSettingsScreen(repo, onBack = { pop() })
         top == "bank" && canBank -> BankScreen(repo, listState.lookups, onOpenLead = { push("lead/$it") }, onBack = { pop() })

@@ -9,6 +9,7 @@ import com.sparcleads.atracker.core.model.BankSummary
 import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.ChangeLine
+import com.sparcleads.atracker.core.model.Competitor
 import com.sparcleads.atracker.core.model.DeletedLead
 import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.DupGroups
@@ -30,6 +31,8 @@ import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.MergePreview
 import com.sparcleads.atracker.core.model.MoveResult
+import com.sparcleads.atracker.core.model.NotNowLead
+import com.sparcleads.atracker.core.model.NotNowReport
 import com.sparcleads.atracker.core.model.OfficeCalendar
 import com.sparcleads.atracker.core.model.RecentContact
 import com.sparcleads.atracker.core.model.RestoreResult
@@ -186,13 +189,24 @@ class LeadRepository(private val api: SupabaseRpc) {
         }
     )
 
-    suspend fun markLost(leadId: String, reasonId: String, note: String?, reviveAt: String?): Result<Unit> = api.rpcUnit(
+    suspend fun markLost(
+        leadId: String,
+        reasonId: String,
+        note: String?,
+        reviveAt: String?,
+        subReasonId: String? = null,
+        competitorId: String? = null,
+        competitorText: String? = null
+    ): Result<Unit> = api.rpcUnit(
         "mark_lost",
         buildJsonObject {
             put("p_lead_id", leadId)
             put("p_reason_id", reasonId)
             put("p_note", note)
             put("p_revive_at", reviveAt)
+            put("p_sub_reason_id", subReasonId)
+            put("p_competitor_id", competitorId)
+            put("p_competitor_text", competitorText)
         }
     )
 
@@ -734,6 +748,57 @@ class LeadRepository(private val api: SupabaseRpc) {
     )
 
     suspend fun holidayDelete(id: String): Result<Unit> = api.rpcUnit("holiday_delete", buildJsonObject { put("p_id", id) })
+
+    // --- Not Now reasons analysis (20261202002800_not_now_reasons.sql) ---
+
+    suspend fun competitors(): Result<List<Competitor>> = api.guard {
+        api.supabase.postgrest.from("competitors").select { order("name", Order.ASCENDING) }.decodeList<Competitor>()
+            .filter { it.mergedInto == null }
+    }
+
+    suspend fun competitorSave(id: String?, row: JsonObject): Result<String> = api.rpc(
+        "competitor_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_row", row)
+        }
+    )
+
+    suspend fun competitorMerge(from: String, into: String): Result<Int> = api.rpc(
+        "competitor_merge",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_into", into)
+        }
+    )
+
+    suspend fun notNowReport(from: String, to: String, by: String): Result<NotNowReport> = api.rpc(
+        "not_now_report",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_by", by)
+        }
+    )
+
+    suspend fun notNowLeads(
+        from: String,
+        to: String,
+        reasonId: String? = null,
+        competitorId: String? = null,
+        by: String? = null,
+        key: String? = null
+    ): Result<List<NotNowLead>> = api.rpc(
+        "not_now_leads",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_reason_id", reasonId)
+            put("p_competitor_id", competitorId)
+            put("p_by", by)
+            put("p_key", key)
+        }
+    )
 
     // --- Message templates and sharing (20261202002400_templates_share.sql, §5.1, §2.20) ---
 

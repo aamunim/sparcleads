@@ -272,6 +272,7 @@ fun HomeScreen(
             }
             OutlinedButton(onClick = { leadStart = "whatsapp" }) { Text(stringResource(S.string.wa_calls_title)) }
             OutlinedButton(onClick = { leadStart = "templates" }) { Text(stringResource(S.string.tpl_title)) }
+            OutlinedButton(onClick = { leadStart = "notnow" }) { Text(stringResource(S.string.nn_report_title)) }
             if ("*" in perms || "leads.export" in perms) {
                 OutlinedButton(onClick = { leadStart = "export" }) { Text(stringResource(S.string.exp_title)) }
             }
