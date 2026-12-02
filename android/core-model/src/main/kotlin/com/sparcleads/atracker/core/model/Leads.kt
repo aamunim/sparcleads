@@ -55,6 +55,8 @@ data class Lead(
     val rating: String? = null,
     val notes: String? = null,
     @SerialName("stage_id") val stageId: String,
+    @SerialName("pipeline_course_id") val pipelineCourseId: String? = null,
+    @SerialName("course_ids") val courseIds: List<String> = emptyList(),
     @SerialName("assigned_to") val assignedTo: String? = null,
     @SerialName("next_follow_up_at") val nextFollowUpAt: String? = null,
     @SerialName("created_at") val createdAt: String,
@@ -101,8 +103,18 @@ data class Stage(
     val kind: String = "open",
     val color: String? = null,
     @SerialName("sort_order") val sortOrder: Int = 0,
-    @SerialName("is_active") val isActive: Boolean = true
-)
+    @SerialName("is_active") val isActive: Boolean = true,
+    @SerialName("ask_date") val askDate: Boolean = false,
+    @SerialName("date_label") val dateLabel: String? = null,
+    @SerialName("note_required") val noteRequired: Boolean = false,
+    @SerialName("follow_up_days") val followUpDays: Int? = null,
+    @SerialName("course_ids") val courseIds: List<String>? = null
+) {
+    val isOpen: Boolean get() = kind == "open"
+
+    /** Stages a lead following [courseId] uses: those for every course or for that course (§2.25 A1.2). */
+    fun usedBy(courseId: String?): Boolean = courseIds == null || (courseId != null && courseId in courseIds)
+}
 
 @Serializable
 data class LookupItem(
@@ -116,9 +128,13 @@ data class LookupItem(
 data class Lookups(
     val stages: List<Stage> = emptyList(),
     val sources: List<LookupItem> = emptyList(),
-    val courses: List<LookupItem> = emptyList()
+    val courses: List<LookupItem> = emptyList(),
+    val lostReasons: List<LookupItem> = emptyList()
 ) {
     fun stage(id: String?) = stages.firstOrNull { it.id == id }
+
+    /** The open, active stages of a lead's pipeline course, in order (the step bar). */
+    fun openStagesFor(courseId: String?) = stages.filter { it.isOpen && it.isActive && it.usedBy(courseId) }.sortedBy { it.sortOrder }
     fun source(id: String?) = sources.firstOrNull { it.id == id }
 }
 
@@ -272,3 +288,42 @@ object NextCall {
         else -> NextCallGroup.LATER
     }
 }
+
+/** The pending next call of a lead (§2.42). */
+@Serializable
+data class FollowUp(val id: String, @SerialName("due_at") val dueAt: String, val note: String? = null, val purpose: String? = null)
+
+@Serializable
+data class StageMove(val from: String? = null, val to: String? = null, val at: String, val note: String? = null, val by: String? = null)
+
+@Serializable
+data class LostInfo(val at: String, val note: String? = null, val reason: String? = null, val by: String? = null)
+
+/** `lead_pipeline`: the lead page's pipeline and next-call cards. */
+@Serializable
+data class LeadPipeline(
+    val history: List<StageMove> = emptyList(),
+    @SerialName("follow_up") val followUp: FollowUp? = null,
+    val lost: LostInfo? = null
+)
+
+@Serializable
+data class MoveResult(@SerialName("follow_up_at") val followUpAt: String? = null)
+
+/** One row of Home → Next calls (`due_follow_ups`). */
+@Serializable
+data class DueCall(
+    val id: String,
+    @SerialName("lead_id") val leadId: String,
+    val name: String,
+    val phone: String? = null,
+    val rating: String? = null,
+    @SerialName("stage_id") val stageId: String? = null,
+    @SerialName("due_at") val dueAt: String,
+    val note: String? = null,
+    val purpose: String? = null,
+    val late: Boolean = false
+)
+
+@Serializable
+data class DueCalls(val today: Int = 0, val late: Int = 0, val rows: List<DueCall> = emptyList())

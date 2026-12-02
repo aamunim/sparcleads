@@ -58,6 +58,7 @@ fun HomeScreen(
     var languageOpen by rememberSaveable { mutableStateOf(false) }
     var inboxOpen by rememberSaveable { mutableStateOf(false) }
     var leadsOpen by rememberSaveable { mutableStateOf(false) }
+    var callsOpen by rememberSaveable { mutableStateOf(false) }
     var allowed by remember { mutableStateOf(Push.permissionGranted(context)) }
     var unread by remember { mutableIntStateOf(0) }
     var setup by remember { mutableStateOf<Pair<Int, Int>?>(null) }
@@ -129,7 +130,7 @@ fun HomeScreen(
         return
     }
 
-    if (leadsOpen) {
+    if (leadsOpen || callsOpen) {
         val permissions = status.bootstrap.permissions
         LeadsRoot(
             repo = leads,
@@ -137,7 +138,12 @@ fun HomeScreen(
             me = me,
             timeZone = status.bootstrap.institution.timeZone,
             canAdd = status.bootstrap.institution.writable && ("*" in permissions || "leads.create" in permissions),
-            onExit = { leadsOpen = false }
+            canSeeOthers = "*" in permissions || "leads.view_all" in permissions || "leads.view_team" in permissions,
+            start = if (callsOpen) "calls" else "list",
+            onExit = {
+                leadsOpen = false
+                callsOpen = false
+            }
         )
         return
     }
@@ -178,6 +184,7 @@ fun HomeScreen(
                 }
             }
             Button(onClick = { leadsOpen = true }) { Text(stringResource(S.string.home_leads)) }
+            OutlinedButton(onClick = { callsOpen = true }) { Text(stringResource(S.string.home_next_calls)) }
             OutlinedButton(onClick = { inboxOpen = true }) { Text(stringResource(S.string.home_notifications, unread)) }
             OutlinedButton(onClick = { languageOpen = true }) { Text(stringResource(S.string.home_language)) }
             Text(stringResource(S.string.home_next_steps), style = MaterialTheme.typography.bodyMedium)

@@ -1,11 +1,14 @@
 package com.sparcleads.atracker.core.data
 
+import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.DuplicateLead
 import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadPage
+import com.sparcleads.atracker.core.model.LeadPipeline
 import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.Lookups
+import com.sparcleads.atracker.core.model.MoveResult
 import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.model.UpdateResult
 import io.github.jan.supabase.postgrest.postgrest
@@ -125,9 +128,73 @@ class LeadRepository(private val api: SupabaseRpc) {
         Lookups(
             stages = db.from("pipeline_stages").select { order("sort_order", Order.ASCENDING) }.decodeList<Stage>(),
             sources = db.from("lead_sources").select { order("sort_order", Order.ASCENDING) }.decodeList<LookupItem>(),
-            courses = db.from("courses").select { order("sort_order", Order.ASCENDING) }.decodeList<LookupItem>()
+            courses = db.from("courses").select { order("sort_order", Order.ASCENDING) }.decodeList<LookupItem>(),
+            lostReasons = db.from("lost_reasons").select { order("sort_order", Order.ASCENDING) }.decodeList<LookupItem>()
         )
     }
+
+    // --- pipeline and next calls (20261202001100_pipeline_followups.sql) ---
+
+    suspend fun pipeline(leadId: String): Result<LeadPipeline> = api.rpc("lead_pipeline", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun moveStage(leadId: String, stageId: String, note: String?, dueAt: String?): Result<MoveResult> = api.rpc(
+        "move_lead_stage",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_stage_id", stageId)
+            put("p_note", note)
+            put("p_due_at", dueAt)
+        }
+    )
+
+    suspend fun markLost(leadId: String, reasonId: String, note: String?, reviveAt: String?): Result<Unit> = api.rpcUnit(
+        "mark_lost",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_reason_id", reasonId)
+            put("p_note", note)
+            put("p_revive_at", reviveAt)
+        }
+    )
+
+    suspend fun reopen(leadId: String, stageId: String?, note: String?): Result<Unit> = api.rpcUnit(
+        "reopen_lead",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_stage_id", stageId)
+            put("p_note", note)
+        }
+    )
+
+    suspend fun setPipelineCourse(leadId: String, courseId: String): Result<Unit> = api.rpcUnit(
+        "set_pipeline_course",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_course_id", courseId)
+        }
+    )
+
+    suspend fun scheduleFollowUp(leadId: String, dueAt: String, note: String?): Result<String> = api.rpc(
+        "schedule_follow_up",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_due_at", dueAt)
+            put("p_note", note)
+        }
+    )
+
+    suspend fun cancelFollowUp(leadId: String): Result<Unit> = api.rpcUnit("cancel_follow_up", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun dueCalls(all: Boolean, offset: Int = 0): Result<DueCalls> = api.rpc(
+        "due_follow_ups",
+        buildJsonObject {
+            put("p_scope", if (all) "all" else "mine")
+            put("p_offset", offset)
+            put("p_limit", 50)
+        }
+    )
+
+    suspend fun canUseBoard(): Result<Boolean> = api.rpc("can_use_board")
 
     private fun strings(values: List<String>) = buildJsonArray { values.forEach { add(JsonPrimitive(it)) } }
 

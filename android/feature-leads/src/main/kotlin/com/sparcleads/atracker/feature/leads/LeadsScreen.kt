@@ -30,6 +30,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,9 +47,18 @@ import java.time.Instant
 import java.time.ZoneId
 
 @Composable
-fun LeadsScreen(vm: LeadsViewModel, zone: ZoneId, canAdd: Boolean, onOpen: (String) -> Unit, onAdd: () -> Unit, onBack: () -> Unit) {
+fun LeadsScreen(
+    vm: LeadsViewModel,
+    zone: ZoneId,
+    canAdd: Boolean,
+    onOpen: (String) -> Unit,
+    onAdd: () -> Unit,
+    onBack: () -> Unit,
+    board: (@Composable () -> Unit)? = null
+) {
     val state by vm.state.collectAsStateWithLifecycle()
     var sortOpen by remember { mutableStateOf(false) }
+    var boardMode by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
     BackHandler { if (!vm.clearSearch()) onBack() }
 
@@ -83,6 +93,11 @@ fun LeadsScreen(vm: LeadsViewModel, zone: ZoneId, canAdd: Boolean, onOpen: (Stri
                 Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = onBack) { Text("←") }
                     Text(stringResource(S.string.leads_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    if (board != null) {
+                        TextButton(onClick = { boardMode = !boardMode }) {
+                            Text(stringResource(if (boardMode) S.string.leads_list_view else S.string.leads_board))
+                        }
+                    }
                     if (!state.loading || state.rows.isNotEmpty()) {
                         Text(stringResource(S.string.leads_total, state.total), style = MaterialTheme.typography.bodySmall)
                     }
@@ -110,6 +125,7 @@ fun LeadsScreen(vm: LeadsViewModel, zone: ZoneId, canAdd: Boolean, onOpen: (Stri
                 }
                 HorizontalDivider()
                 when {
+                    boardMode && board != null -> board()
                     state.error && state.rows.isEmpty() -> Column(Modifier.padding(16.dp)) {
                         Text(stringResource(S.string.leads_load_error))
                         TextButton(onClick = vm::refresh) { Text(stringResource(S.string.common_retry)) }
