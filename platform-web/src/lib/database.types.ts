@@ -487,6 +487,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"export_logs": {
+                  Row: {
+                    "columns": (string)[],"created_at": string,"device": string | null,"filters": NonNullable<Json>,"id": string,"institution_id": string,"row_count": number,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "columns"?: (string)[],"created_at"?: string,"device"?: string | null,"filters"?: NonNullable<Json>,"id"?: string,"institution_id": string,"row_count": number,"user_id"?: string | null
+                  }
+                  Update: {
+                    "columns"?: (string)[],"created_at"?: string,"device"?: string | null,"filters"?: NonNullable<Json>,"id"?: string,"institution_id"?: string,"row_count"?: number,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "export_logs_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"follow_ups": {
                   Row: {
                     "call_id": string | null,"completed_at": string | null,"completed_by": string | null,"created_at": string,"created_by": string | null,"due_at": string,"id": string,"institution_id": string,"late_reminded_at": string | null,"lead_id": string,"note": string | null,"purpose": string | null,"reminded_at": string | null,"status": string
@@ -678,6 +698,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"import_batches": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"created_count": number,"error_count": number,"file_name": string,"id": string,"institution_id": string,"kept_count": number | null,"options": NonNullable<Json>,"removed_count": number | null,"rows_done": number,"share_next": number,"skipped_count": number,"undone_at": string | null,"undone_by": string | null,"updated_count": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"created_count"?: number,"error_count"?: number,"file_name": string,"id"?: string,"institution_id": string,"kept_count"?: number | null,"options"?: NonNullable<Json>,"removed_count"?: number | null,"rows_done"?: number,"share_next"?: number,"skipped_count"?: number,"undone_at"?: string | null,"undone_by"?: string | null,"updated_count"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"created_count"?: number,"error_count"?: number,"file_name"?: string,"id"?: string,"institution_id"?: string,"kept_count"?: number | null,"options"?: NonNullable<Json>,"removed_count"?: number | null,"rows_done"?: number,"share_next"?: number,"skipped_count"?: number,"undone_at"?: string | null,"undone_by"?: string | null,"updated_count"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "import_batches_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"inbound_channels": {
                   Row: {
@@ -1007,14 +1047,14 @@ isOneToOne: false
                   ]
                 },"lead_sources": {
                   Row: {
-                    "id": string,"institution_id": string,"is_active": boolean,"key": string | null,"name": string,"name_bn": string | null,"sort_order": number,"updated_at": string
+                    "id": string,"institution_id": string,"is_active": boolean,"is_referral": boolean,"key": string | null,"name": string,"name_bn": string | null,"sort_order": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: string,"institution_id": string,"is_active"?: boolean,"key"?: string | null,"name": string,"name_bn"?: string | null,"sort_order"?: number,"updated_at"?: string
+                    "id"?: string,"institution_id": string,"is_active"?: boolean,"is_referral": boolean,"key"?: string | null,"name": string,"name_bn"?: string | null,"sort_order"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "id"?: string,"institution_id"?: string,"is_active"?: boolean,"key"?: string | null,"name"?: string,"name_bn"?: string | null,"sort_order"?: number,"updated_at"?: string
+                    "id"?: string,"institution_id"?: string,"is_active"?: boolean,"is_referral"?: boolean,"key"?: string | null,"name"?: string,"name_bn"?: string | null,"sort_order"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1497,14 +1537,14 @@ isOneToOne: false
                   ]
                 },"pipeline_stages": {
                   Row: {
-                    "ask_date": boolean,"color": string | null,"course_ids": (string)[] | null,"date_label": string | null,"follow_up_days": number | null,"id": string,"institution_id": string,"is_active": boolean,"is_system": boolean,"key": string,"kind": string,"name": string,"name_bn": string | null,"note_required": boolean,"sort_order": number,"updated_at": string
+                    "ask_date": boolean,"color": string | null,"counts_as_interested": boolean,"counts_as_ready": boolean,"course_ids": (string)[] | null,"date_label": string | null,"follow_up_days": number | null,"id": string,"institution_id": string,"is_active": boolean,"is_system": boolean,"key": string,"kind": string,"name": string,"name_bn": string | null,"note_required": boolean,"sort_order": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ask_date"?: boolean,"color"?: string | null,"course_ids"?: (string)[] | null,"date_label"?: string | null,"follow_up_days"?: number | null,"id"?: string,"institution_id": string,"is_active"?: boolean,"is_system"?: boolean,"key": string,"kind"?: string,"name": string,"name_bn"?: string | null,"note_required"?: boolean,"sort_order"?: number,"updated_at"?: string
+                    "ask_date"?: boolean,"color"?: string | null,"counts_as_interested": boolean,"counts_as_ready": boolean,"course_ids"?: (string)[] | null,"date_label"?: string | null,"follow_up_days"?: number | null,"id"?: string,"institution_id": string,"is_active"?: boolean,"is_system"?: boolean,"key": string,"kind"?: string,"name": string,"name_bn"?: string | null,"note_required"?: boolean,"sort_order"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "ask_date"?: boolean,"color"?: string | null,"course_ids"?: (string)[] | null,"date_label"?: string | null,"follow_up_days"?: number | null,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"is_system"?: boolean,"key"?: string,"kind"?: string,"name"?: string,"name_bn"?: string | null,"note_required"?: boolean,"sort_order"?: number,"updated_at"?: string
+                    "ask_date"?: boolean,"color"?: string | null,"counts_as_interested"?: boolean,"counts_as_ready"?: boolean,"course_ids"?: (string)[] | null,"date_label"?: string | null,"follow_up_days"?: number | null,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"is_system"?: boolean,"key"?: string,"kind"?: string,"name"?: string,"name_bn"?: string | null,"note_required"?: boolean,"sort_order"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -2025,6 +2065,12 @@ isOneToOne: false
 "export_claim":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"export_count":
+{ Args: { "p_filters"?: Json }; Returns: number
+                           },
+"export_leads":
+{ Args: { "p_filters"?: Json,"p_limit"?: number,"p_offset"?: number }; Returns: Json
+                           },
 "export_mark_downloaded":
 { Args: { "p_job_id": string }; Returns: undefined
                            },
@@ -2103,6 +2149,12 @@ isOneToOne: false
 "help_vote":
 { Args: { "p_article_key": string,"p_comment"?: string,"p_helpful": boolean }; Returns: undefined
                            },
+"import_history":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"import_leads":
+{ Args: { "p_batch_id": string,"p_file_name": string,"p_first_row"?: number,"p_options": Json,"p_rows": Json }; Returns: Json
+                           },
 "inbound_link":
 { Args: { "p_channel": string,"p_rotate"?: boolean }; Returns: Json
                            },
@@ -2168,6 +2220,9 @@ isOneToOne: false
                            },
 "log_double_call":
 { Args: { "p_kind": string,"p_lead_id": string,"p_minutes": number,"p_other_name": string }; Returns: undefined
+                           },
+"log_export":
+{ Args: { "p_columns": (string)[],"p_device"?: string,"p_filters": Json,"p_row_count": number }; Returns: undefined
                            },
 "lookup_delete":
 { Args: { "p_id": string,"p_table": string }; Returns: undefined
@@ -2375,6 +2430,9 @@ isOneToOne: false
 "push_report":
 { Args: { "p_results": Json }; Returns: number
                            },
+"recalc_lead_scores":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "recent_contact":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
@@ -2473,6 +2531,9 @@ isOneToOne: false
                            },
 "touch_lead":
 { Args: { "p_lead_id": string }; Returns: undefined
+                           },
+"undo_import":
+{ Args: { "p_batch_id": string }; Returns: Json
                            },
 "unmerge_lead":
 { Args: { "p_merge_id": string }; Returns: undefined
