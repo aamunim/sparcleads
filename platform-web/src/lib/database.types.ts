@@ -363,6 +363,100 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"help_articles": {
+                  Row: {
+                    "body_bn": string,"body_en": string,"category": string,"key": string,"min_version_code": number,"module_key": string | null,"roles": (string)[],"status": string,"tags": (string)[],"title_bn": string,"title_en": string,"updated_at": string,"version": number,"video_url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body_bn"?: string,"body_en"?: string,"category": string,"key": string,"min_version_code"?: number,"module_key"?: string | null,"roles"?: (string)[],"status"?: string,"tags"?: (string)[],"title_bn": string,"title_en": string,"updated_at"?: string,"version"?: number,"video_url"?: string | null
+                  }
+                  Update: {
+                    "body_bn"?: string,"body_en"?: string,"category"?: string,"key"?: string,"min_version_code"?: number,"module_key"?: string | null,"roles"?: (string)[],"status"?: string,"tags"?: (string)[],"title_bn"?: string,"title_en"?: string,"updated_at"?: string,"version"?: number,"video_url"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "help_articles_module_key_fkey"
+      columns: ["module_key"]
+isOneToOne: false
+      referencedRelation: "modules"
+      referencedColumns: ["key"]
+    }
+                  ]
+                },"help_feedback": {
+                  Row: {
+                    "article_key": string,"comment": string | null,"created_at": string,"helpful": boolean,"id": number,"institution_id": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "article_key": string,"comment"?: string | null,"created_at"?: string,"helpful": boolean,"id"?: never,"institution_id": string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "article_key"?: string,"comment"?: string | null,"created_at"?: string,"helpful"?: boolean,"id"?: never,"institution_id"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "help_feedback_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"help_notes": {
+                  Row: {
+                    "body_bn": string,"body_en": string,"id": string,"institution_id": string,"roles": (string)[],"status": string,"title_bn": string,"title_en": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body_bn"?: string,"body_en"?: string,"id"?: string,"institution_id": string,"roles"?: (string)[],"status"?: string,"title_bn": string,"title_en": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "body_bn"?: string,"body_en"?: string,"id"?: string,"institution_id"?: string,"roles"?: (string)[],"status"?: string,"title_bn"?: string,"title_en"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "help_notes_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"help_tips": {
+                  Row: {
+                    "article_key": string | null,"body_bn": string,"body_en": string,"status": string,"tip_key": string,"title_bn": string,"title_en": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "article_key"?: string | null,"body_bn": string,"body_en": string,"status"?: string,"tip_key": string,"title_bn": string,"title_en": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "article_key"?: string | null,"body_bn"?: string,"body_en"?: string,"status"?: string,"tip_key"?: string,"title_bn"?: string,"title_en"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "help_tips_article_key_fkey"
+      columns: ["article_key"]
+isOneToOne: false
+      referencedRelation: "help_articles"
+      referencedColumns: ["key"]
+    }
+                  ]
+                },"help_tours": {
+                  Row: {
+                    "key": string,"roles": (string)[],"screen": string | null,"status": string,"steps": NonNullable<Json>,"updated_at": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "key": string,"roles"?: (string)[],"screen"?: string | null,"status"?: string,"steps": NonNullable<Json>,"updated_at"?: string,"version"?: number
+                  }
+                  Update: {
+                    "key"?: string,"roles"?: (string)[],"screen"?: string | null,"status"?: string,"steps"?: NonNullable<Json>,"updated_at"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"inbound_channels": {
                   Row: {
                     "channel": string,"created_at": string,"institution_id": string,"last_received_at": string | null,"token": string
@@ -463,17 +557,23 @@ isOneToOne: false
                   ]
                 },"institutions": {
                   Row: {
-                    "account_owner_id": string | null,"address": string | null,"closing_at": string | null,"created_at": string,"created_by": string | null,"district": string | null,"email": string | null,"id": string,"is_practice": boolean,"name": string,"name_bn": string | null,"onboarding_finished_at": string | null,"paid_until": string | null,"phone": string | null,"receipt_name": string | null,"slug": string,"status": string,"status_before_closing": string | null,"status_changed_at": string,"time_zone": string,"trial_ends_at": string | null,"updated_at": string,"web_enabled": boolean,"website": string | null
+                    "account_owner_id": string | null,"address": string | null,"closing_at": string | null,"created_at": string,"created_by": string | null,"district": string | null,"email": string | null,"id": string,"is_practice": boolean,"last_used_at": string | null,"name": string,"name_bn": string | null,"onboarding_finished_at": string | null,"paid_until": string | null,"phone": string | null,"practice_of": string | null,"receipt_name": string | null,"slug": string,"status": string,"status_before_closing": string | null,"status_changed_at": string,"time_zone": string,"trial_ends_at": string | null,"updated_at": string,"web_enabled": boolean,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_owner_id"?: string | null,"address"?: string | null,"closing_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"district"?: string | null,"email"?: string | null,"id"?: string,"is_practice"?: boolean,"name": string,"name_bn"?: string | null,"onboarding_finished_at"?: string | null,"paid_until"?: string | null,"phone"?: string | null,"receipt_name"?: string | null,"slug": string,"status"?: string,"status_before_closing"?: string | null,"status_changed_at"?: string,"time_zone"?: string,"trial_ends_at"?: string | null,"updated_at"?: string,"web_enabled"?: boolean,"website"?: string | null
+                    "account_owner_id"?: string | null,"address"?: string | null,"closing_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"district"?: string | null,"email"?: string | null,"id"?: string,"is_practice"?: boolean,"last_used_at"?: string | null,"name": string,"name_bn"?: string | null,"onboarding_finished_at"?: string | null,"paid_until"?: string | null,"phone"?: string | null,"practice_of"?: string | null,"receipt_name"?: string | null,"slug": string,"status"?: string,"status_before_closing"?: string | null,"status_changed_at"?: string,"time_zone"?: string,"trial_ends_at"?: string | null,"updated_at"?: string,"web_enabled"?: boolean,"website"?: string | null
                   }
                   Update: {
-                    "account_owner_id"?: string | null,"address"?: string | null,"closing_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"district"?: string | null,"email"?: string | null,"id"?: string,"is_practice"?: boolean,"name"?: string,"name_bn"?: string | null,"onboarding_finished_at"?: string | null,"paid_until"?: string | null,"phone"?: string | null,"receipt_name"?: string | null,"slug"?: string,"status"?: string,"status_before_closing"?: string | null,"status_changed_at"?: string,"time_zone"?: string,"trial_ends_at"?: string | null,"updated_at"?: string,"web_enabled"?: boolean,"website"?: string | null
+                    "account_owner_id"?: string | null,"address"?: string | null,"closing_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"district"?: string | null,"email"?: string | null,"id"?: string,"is_practice"?: boolean,"last_used_at"?: string | null,"name"?: string,"name_bn"?: string | null,"onboarding_finished_at"?: string | null,"paid_until"?: string | null,"phone"?: string | null,"practice_of"?: string | null,"receipt_name"?: string | null,"slug"?: string,"status"?: string,"status_before_closing"?: string | null,"status_changed_at"?: string,"time_zone"?: string,"trial_ends_at"?: string | null,"updated_at"?: string,"web_enabled"?: boolean,"website"?: string | null
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "institutions_practice_of_fkey"
+      columns: ["practice_of"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"invitations": {
                   Row: {
@@ -776,6 +876,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"practice_progress": {
+                  Row: {
+                    "done_at": string,"institution_id": string,"task": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "done_at"?: string,"institution_id": string,"task": string,"user_id": string
+                  }
+                  Update: {
+                    "done_at"?: string,"institution_id"?: string,"task"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "practice_progress_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"profiles": {
                   Row: {
@@ -1173,6 +1293,15 @@ isOneToOne: false
 "has_platform_permission":
 { Args: { "p_perm": string }; Returns: boolean
                            },
+"help_bundle":
+{ Args: { "p_since"?: string,"p_version_code": number }; Returns: Json
+                           },
+"help_note_save":
+{ Args: { "p_id": string,"p_note": Json }; Returns: string
+                           },
+"help_vote":
+{ Args: { "p_article_key": string,"p_comment"?: string,"p_helpful": boolean }; Returns: undefined
+                           },
 "inbound_link":
 { Args: { "p_channel": string,"p_rotate"?: boolean }; Returns: Json
                            },
@@ -1211,6 +1340,9 @@ isOneToOne: false
                            },
 "mark_seen":
 { Args: { "p_key": string }; Returns: undefined
+                           },
+"mark_tour_seen":
+{ Args: { "p_key": string,"p_version": number }; Returns: undefined
                            },
 "mfa_satisfied":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -1302,6 +1434,12 @@ isOneToOne: false
 "platform_create_institution":
 { Args: { "p_name": string,"p_name_bn"?: string,"p_owner_email": string,"p_owner_name"?: string,"p_slug": string }; Returns: Json
                            },
+"platform_help_feedback":
+{ Args: { "p_article_key": string }; Returns: Json
+                           },
+"platform_help_save":
+{ Args: { "p_kind": string,"p_row": Json }; Returns: undefined
+                           },
 "platform_institution_detail":
 { Args: { "p_id": string }; Returns: Json
                            },
@@ -1321,6 +1459,15 @@ isOneToOne: false
                            },
 "platform_whoami":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"practice_enter":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"practice_progress_of":
+{ Args: { "p_user_id"?: string }; Returns: Json
+                           },
+"practice_reset":
+{ Args: { "p_scope"?: string }; Returns: undefined
                            },
 "public_form_info":
 { Args: { "p_form_key": string,"p_slug": string }; Returns: Json
