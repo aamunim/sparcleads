@@ -437,6 +437,7 @@ private fun DateTimePickerDialog(zone: ZoneId, hour: Int, onPicked: (Instant) ->
 
 internal fun presetLabel(p: LeadTime.Preset) = when (p) {
     LeadTime.Preset.IN_1_HOUR -> S.string.preset_in_1_hour
+    LeadTime.Preset.IN_2_HOURS -> S.string.preset_in_2_hours
     LeadTime.Preset.THIS_EVENING -> S.string.preset_this_evening
     LeadTime.Preset.TOMORROW -> S.string.preset_tomorrow
     LeadTime.Preset.IN_2_DAYS -> S.string.preset_in_2_days

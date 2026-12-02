@@ -42,4 +42,16 @@ class LeadTimeTest {
         assertEquals(LeadTime.Preset.TOMORROW, late[1].first)
         assertEquals(Instant.parse("2027-03-02T04:00:00Z"), LeadTime.tryAgain(now, dhaka, 3))
     }
+
+    @Test
+    fun defaultNextCallAfterACall() {
+        // noon in Dhaka: "in 2 hours" is offered
+        assertEquals(Instant.parse("2026-12-02T08:00:00Z"), LeadTime.defaultAfterCall("no_answer", now, dhaka))
+        // 19:00 in Dhaka: 21:00 is too late, so tomorrow 10:00
+        val evening = Instant.parse("2026-12-02T13:00:00Z")
+        assertEquals(Instant.parse("2026-12-03T04:00:00Z"), LeadTime.defaultAfterCall("busy", evening, dhaka))
+        assertEquals(Instant.parse("2026-12-05T04:00:00Z"), LeadTime.defaultAfterCall("connected", now, dhaka))
+        assertNull(LeadTime.defaultAfterCall("wrong_number", now, dhaka))
+        assertEquals(3, LeadTime.afterCallChips(evening, dhaka).size)
+    }
 }

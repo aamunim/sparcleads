@@ -327,3 +327,48 @@ data class DueCall(
 
 @Serializable
 data class DueCalls(val today: Int = 0, val late: Int = 0, val rows: List<DueCall> = emptyList())
+
+/** One entry of the lead page's "Calls & notes" (`lead_calls`, §2.38.5). */
+@Serializable
+data class CallEntry(
+    val id: String,
+    @SerialName("called_at") val calledAt: String,
+    val outcome: String,
+    @SerialName("duration_sec") val durationSec: Int? = null,
+    val notes: String? = null,
+    val direction: String = "outgoing",
+    val source: String = "app",
+    val channel: String = "phone",
+    val media: String? = null,
+    @SerialName("sim_label") val simLabel: String? = null,
+    @SerialName("phone_verified") val phoneVerified: Boolean = false,
+    val by: String? = null,
+    @SerialName("by_inactive") val byInactive: Boolean = false,
+    val mine: Boolean = false,
+    @SerialName("can_delete") val canDelete: Boolean = false,
+    @SerialName("can_delete_note") val canDeleteNote: Boolean = false
+)
+
+@Serializable
+data class CallStats(
+    val calls: Int = 0,
+    val answered: Int = 0,
+    @SerialName("talk_sec") val talkSec: Int = 0,
+    @SerialName("avg_sec") val avgSec: Int? = null,
+    @SerialName("every_days") val everyDays: Double? = null,
+    val limited: Boolean = false,
+    @SerialName("has_whatsapp") val hasWhatsapp: Boolean = false
+)
+
+@Serializable
+data class LeadCalls(val calls: List<CallEntry> = emptyList(), val stats: CallStats = CallStats())
+
+/** "75" → "1m 15s", "60" → "1m", under a minute "Ns" (§2.38.1). */
+object CallFormat {
+    fun duration(sec: Int?): String? = when {
+        sec == null -> null
+        sec < 60 -> "${sec}s"
+        sec % 60 == 0 -> "${sec / 60}m"
+        else -> "${sec / 60}m ${sec % 60}s"
+    }
+}
