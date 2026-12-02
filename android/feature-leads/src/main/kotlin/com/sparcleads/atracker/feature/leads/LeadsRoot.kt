@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sparcleads.atracker.core.data.LeadRepository
+import com.sparcleads.atracker.core.model.DupLead
 import java.time.ZoneId
 
 /**
@@ -24,11 +25,14 @@ fun LeadsRoot(
     timeZone: String,
     canAdd: Boolean,
     canSeeOthers: Boolean,
+    canMerge: Boolean = false,
     start: String = "list",
     onExit: () -> Unit
 ) {
     var stack by rememberSaveable { mutableStateOf(listOf(start)) }
     var boardAllowed by remember { mutableStateOf(false) }
+    // the leads of an open merge screen (kept in memory; a rotation goes back to the list)
+    var mergeLeads by remember { mutableStateOf<List<DupLead>>(emptyList()) }
     LaunchedEffect(institutionId) { boardAllowed = repo.canUseBoard().getOrDefault(false) }
     val zone = runCatching { ZoneId.of(timeZone) }.getOrDefault(ZoneId.of("Asia/Dhaka"))
     fun push(entry: String) {
@@ -52,6 +56,11 @@ fun LeadsRoot(
             onOpen = { push("lead/$it") },
             onAdd = { push("edit/new") },
             onBack = onExit,
+            onDuplicates = if (canMerge) {
+                { push("dups") }
+            } else {
+                null
+            },
             board = if (boardAllowed) {
                 {
                     val board: BoardViewModel = viewModel(key = "board-$institutionId", factory = BoardViewModel.factory(repo, me))
@@ -61,6 +70,24 @@ fun LeadsRoot(
                 null
             }
         )
+        top == "dups" -> DuplicatesScreen(
+            repo = repo,
+            onOpen = { push("lead/$it") },
+            onMerge = { group ->
+                mergeLeads = group
+                push("merge")
+            },
+            onBack = { pop() }
+        )
+        top == "merge" -> if (mergeLeads.size < 2) {
+            // nothing to merge (e.g. after a rotation): back to where we came from
+            LaunchedEffect(Unit) { pop() }
+        } else {
+            MergeScreen(repo, mergeLeads, onMerged = { main ->
+                list.refresh()
+                replaceTop("lead/$main")
+            }, onBack = { pop() })
+        }
         top == "calls" -> {
             val calls: DueCallsViewModel = viewModel(key = "calls-$institutionId", factory = DueCallsViewModel.factory(repo))
             DueCallsScreen(calls, listState.lookups, zone, canSeeOthers, onOpen = { push("lead/$it") }, onBack = { pop() })
@@ -74,6 +101,14 @@ fun LeadsRoot(
                 lookups = listState.lookups,
                 zone = zone,
                 onEdit = { push("edit/$id") },
+                onMerge = if (canMerge) {
+                    { group ->
+                        mergeLeads = group
+                        push("merge")
+                    }
+                } else {
+                    null
+                },
                 onBack = {
                     list.refresh()
                     pop()

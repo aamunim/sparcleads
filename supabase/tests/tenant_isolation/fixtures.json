@@ -220,6 +220,14 @@
     "call_locks": {
       "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lead {tag}', '01711000001', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.call_locks (institution_id, lead_id, user_id, expires_at) select '{inst}', id, '{user}', now() + interval '10 minutes' from l",
       "readable_by_member": false
+    },
+    "lead_duplicate_ignores": {
+      "insert": "with a as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lead {tag}', '01711000001', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id), b as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lead {tag}', '01711000002', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_duplicate_ignores (institution_id, lead_a, lead_b) select '{inst}', least(a.id, b.id), greatest(a.id, b.id) from a, b",
+      "readable_by_member": true
+    },
+    "lead_merges": {
+      "insert": "with a as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lead {tag}', '01711000001', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_merges (institution_id, main_lead_id, other_ids, main_before, main_after) select '{inst}', id, '{}', '{}', '{}' from a",
+      "readable_by_member": true
     }
   }
 }

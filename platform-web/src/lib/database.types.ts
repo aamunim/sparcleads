@@ -895,6 +895,64 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"lead_duplicate_ignores": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"institution_id": string,"lead_a": string,"lead_b": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"institution_id": string,"lead_a": string,"lead_b": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"institution_id"?: string,"lead_a"?: string,"lead_b"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_duplicate_ignores_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_duplicate_ignores_lead_a_fkey"
+      columns: ["lead_a"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_duplicate_ignores_lead_b_fkey"
+      columns: ["lead_b"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lead_merges": {
+                  Row: {
+                    "id": string,"institution_id": string,"main_after": NonNullable<Json>,"main_before": NonNullable<Json>,"main_lead_id": string,"merged_at": string,"merged_by": string | null,"moved": NonNullable<Json>,"other_ids": (string)[],"undone_at": string | null,"undone_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"institution_id": string,"main_after": NonNullable<Json>,"main_before": NonNullable<Json>,"main_lead_id": string,"merged_at"?: string,"merged_by"?: string | null,"moved"?: NonNullable<Json>,"other_ids": (string)[],"undone_at"?: string | null,"undone_by"?: string | null
+                  }
+                  Update: {
+                    "id"?: string,"institution_id"?: string,"main_after"?: NonNullable<Json>,"main_before"?: NonNullable<Json>,"main_lead_id"?: string,"merged_at"?: string,"merged_by"?: string | null,"moved"?: NonNullable<Json>,"other_ids"?: (string)[],"undone_at"?: string | null,"undone_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_merges_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_merges_main_lead_id_fkey"
+      columns: ["main_lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"lead_sources": {
                   Row: {
                     "id": string,"institution_id": string,"is_active": boolean,"key": string | null,"name": string,"name_bn": string | null,"sort_order": number,"updated_at": string
@@ -1973,6 +2031,15 @@ isOneToOne: false
 "lead_creators":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"lead_duplicate_groups":
+{ Args: { "p_offset"?: number }; Returns: Json
+                           },
+"lead_duplicates_ignore":
+{ Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
+"lead_duplicates_of":
+{ Args: { "p_lead_id": string }; Returns: Json
+                           },
 "lead_get":
 { Args: { "p_id": string }; Returns: Json
                            },
@@ -2017,6 +2084,12 @@ isOneToOne: false
                            },
 "mark_tour_seen":
 { Args: { "p_key": string,"p_version": number }; Returns: undefined
+                           },
+"merge_leads":
+{ Args: { "p_fields"?: Json,"p_main": string,"p_others": (string)[] }; Returns: string
+                           },
+"merge_preview":
+{ Args: { "p_main": string,"p_others": (string)[] }; Returns: Json
                            },
 "mfa_satisfied":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -2277,6 +2350,9 @@ isOneToOne: false
                            },
 "touch_lead":
 { Args: { "p_lead_id": string }; Returns: undefined
+                           },
+"unmerge_lead":
+{ Args: { "p_merge_id": string }; Returns: undefined
                            },
 "update_lead":
 { Args: { "p_changes": Json,"p_course_ids"?: (string)[],"p_id": string,"p_tag_ids"?: (string)[],"p_version": number }; Returns: Json

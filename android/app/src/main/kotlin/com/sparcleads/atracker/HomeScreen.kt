@@ -164,6 +164,7 @@ fun HomeScreen(
             timeZone = status.bootstrap.institution.timeZone,
             canAdd = status.bootstrap.institution.writable && ("*" in permissions || "leads.create" in permissions),
             canSeeOthers = "*" in permissions || "leads.view_all" in permissions || "leads.view_team" in permissions,
+            canMerge = status.bootstrap.institution.writable && ("*" in permissions || "leads.merge" in permissions),
             start = leadStart ?: if (callsOpen) "calls" else "list",
             onExit = {
                 leadsOpen = false

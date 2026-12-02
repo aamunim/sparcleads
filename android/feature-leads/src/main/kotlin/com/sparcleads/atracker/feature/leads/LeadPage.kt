@@ -31,11 +31,13 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.CallLock
+import com.sparcleads.atracker.core.model.DupLead
 import com.sparcleads.atracker.core.model.LeadCalls
 import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadPipeline
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.RecentContact
+import com.sparcleads.atracker.core.model.SameNumberLead
 import com.sparcleads.atracker.core.model.Stage
 import java.time.ZoneId
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -65,7 +67,9 @@ data class LeadPageState(
     /** Someone else was just in touch (§2.39). */
     val recent: RecentContact? = null,
     /** The checks passed: the screen opens the dial pad once and clears this. */
-    val dialNow: Boolean = false
+    val dialNow: Boolean = false,
+    /** Other leads with the same number (§2.11.1 lead-page warning). */
+    val sameNumber: List<SameNumberLead> = emptyList()
 )
 
 /** The lead page (§2.8): the lead, its courses and the timeline; opening it marks it "recent". */
@@ -94,6 +98,7 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
                 .onFailure { _state.value = _state.value.copy(loading = false, notFound = true) }
             repo.pipeline(id).onSuccess { p -> _state.value = _state.value.copy(pipeline = p) }
             repo.calls(id).onSuccess { c -> _state.value = _state.value.copy(calls = c) }
+            repo.sameNumber(id).onSuccess { list -> _state.value = _state.value.copy(sameNumber = list) }
         }
     }
 
@@ -244,7 +249,14 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
 }
 
 @Composable
-fun LeadPageScreen(vm: LeadPageViewModel, lookups: Lookups, zone: ZoneId, onEdit: () -> Unit, onBack: () -> Unit) {
+fun LeadPageScreen(
+    vm: LeadPageViewModel,
+    lookups: Lookups,
+    zone: ZoneId,
+    onEdit: () -> Unit,
+    onBack: () -> Unit,
+    onMerge: ((List<DupLead>) -> Unit)? = null
+) {
     val state by vm.state.collectAsStateWithLifecycle()
     BackHandler(onBack = onBack)
     Surface(Modifier.fillMaxSize()) {
@@ -278,6 +290,23 @@ fun LeadPageScreen(vm: LeadPageViewModel, lookups: Lookups, zone: ZoneId, onEdit
                         }
                     }
                     state.toast?.let { (res, arg) -> Text(stringResource(res, arg), color = MaterialTheme.colorScheme.primary) }
+                    if (state.sameNumber.isNotEmpty()) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                stringResource(S.string.dups_warning, state.sameNumber.joinToString(", ") { it.name }),
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (onMerge != null) {
+                                TextButton(onClick = {
+                                    onMerge(
+                                        listOf(DupLead(lead.id, lead.name, lead.phone, createdAt = lead.createdAt)) +
+                                            state.sameNumber.map { DupLead(it.id, it.name, it.phone) }
+                                    )
+                                }) { Text(stringResource(S.string.dups_merge, state.sameNumber.size + 1)) }
+                            }
+                        }
+                    }
                     PipelineCard(vm, state, lookups, zone)
                     NextCallCard(vm, state, lookups, zone)
                     CallsCard(vm, state, lookups, zone)

@@ -396,3 +396,36 @@ data class RecentContact(
     /** The first word of the name, or the whole name (§2.39 additions). */
     val firstName: String get() = userName?.trim()?.split(Regex("\\s+"))?.firstOrNull().orEmpty()
 }
+
+/** A lead in a duplicate group (`lead_duplicate_groups`, §2.11.1). */
+@Serializable
+data class DupLead(
+    val id: String,
+    val name: String,
+    val phone: String? = null,
+    @SerialName("alt_phone") val altPhone: String? = null,
+    val stage: String? = null,
+    val owner: String? = null,
+    @SerialName("created_at") val createdAt: String? = null
+)
+
+@Serializable
+data class DupGroup(val number: String? = null, val leads: List<DupLead> = emptyList())
+
+@Serializable
+data class DupGroups(val total: Int = 0, val groups: List<DupGroup> = emptyList())
+
+@Serializable
+data class MergeValue(@SerialName("lead_id") val leadId: String, val value: kotlinx.serialization.json.JsonElement? = null)
+
+/** `merge_preview`: counts that move and the fields that differ, with each lead's value. */
+@Serializable
+data class MergePreview(
+    val calls: Int = 0,
+    @SerialName("follow_ups") val followUps: Int = 0,
+    val stars: Int = 0,
+    val differs: Map<String, List<MergeValue>> = emptyMap()
+)
+
+@Serializable
+data class SameNumberLead(val id: String, val name: String, val phone: String? = null)

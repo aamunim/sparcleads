@@ -47,5 +47,8 @@ internal fun activityLabel(action: String) = when (action) {
     "call_deleted" -> S.string.act_call_deleted
     "call_note_deleted" -> S.string.act_call_note_deleted
     "entry_restored" -> S.string.act_entry_restored
+    "merged" -> S.string.act_merged
+    "merged_away" -> S.string.act_merged_away
+    "unmerged" -> S.string.act_unmerged
     else -> S.string.act_other
 }
