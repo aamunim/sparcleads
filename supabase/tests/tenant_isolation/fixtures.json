@@ -60,6 +60,14 @@
     "export_jobs": {
       "insert": "insert into public.export_jobs (institution_id, requested_by) values ('{inst}', '{user}')",
       "readable_by_member": true
+    },
+    "custom_field_defs": {
+      "insert": "insert into public.custom_field_defs (institution_id, entity, key, type, label_en, label_bn) values ('{inst}', 'lead', 'fixture_{tag}', 'text', 'Fixture', 'ফিক্সচার')",
+      "readable_by_member": true
+    },
+    "form_layouts": {
+      "insert": "insert into public.form_layouts (institution_id, form_key, status, layout) values ('{inst}', 'guardian', 'draft', '{}')",
+      "readable_by_member": true
     }
   }
 }
