@@ -30,6 +30,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.LeadCalls
 import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadPipeline
 import com.sparcleads.atracker.core.model.Lookups
@@ -50,7 +51,12 @@ data class LeadPageState(
     /** A pipeline or next-call action is running. */
     val busy: Boolean = false,
     /** A short result line ("Moved to Interested."), as a string resource and its argument. */
-    val toast: Pair<Int, String>? = null
+    val toast: Pair<Int, String>? = null,
+    val calls: LeadCalls = LeadCalls(),
+    /** The timeline line of the last delete, for Undo (10 s). */
+    val undoId: Long? = null,
+    /** After a talk with a Not Now lead: offer to reopen (§2.38.3 item 4). */
+    val reopenOffer: Boolean = false
 )
 
 /** The lead page (§2.8): the lead, its courses and the timeline; opening it marks it "recent". */
@@ -78,6 +84,7 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
                 }
                 .onFailure { _state.value = _state.value.copy(loading = false, notFound = true) }
             repo.pipeline(id).onSuccess { p -> _state.value = _state.value.copy(pipeline = p) }
+            repo.calls(id).onSuccess { c -> _state.value = _state.value.copy(calls = c) }
         }
     }
 
@@ -115,6 +122,53 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
         act(null, onDone) { repo.scheduleFollowUp(id, dueAt, note?.ifBlank { null }) }
 
     fun removeNextCall() = act(null) { repo.cancelFollowUp(id) }
+
+    /**
+     * Saves the Call result sheet (§2.38.3): the call, then the next call (a time, "no more", or
+     * unchanged), then the rating; a talk with a Not Now lead offers to reopen it.
+     */
+    fun saveCall(call: CallDraft, onDone: () -> Unit) {
+        val d = _state.value.detail ?: return
+        val lead = d.lead ?: return
+        act(S.string.call_saved to "", onDone) {
+            repo.logCall(id, call.outcome, call.note.ifBlank { null }, call.durationSec, call.direction, call.channel, call.media)
+                .mapCatching {
+                    when {
+                        call.noMoreCalls -> repo.cancelFollowUp(id).getOrThrow()
+                        call.nextAt != null -> repo.scheduleFollowUp(id, call.nextAt, call.note.ifBlank { null }).getOrThrow()
+                    }
+                    if (call.rating != lead.rating) {
+                        val fresh = repo.get(id).getOrThrow().lead ?: lead
+                        repo.update(id, mapOf("rating" to call.rating), fresh.version, null).getOrThrow()
+                    }
+                    val talked = call.outcome == "connected" || (call.channel == "whatsapp" && call.direction == "incoming")
+                    if (talked && call.wasLost) _state.value = _state.value.copy(reopenOffer = true)
+                }
+        }
+    }
+
+    fun dismissReopenOffer() {
+        _state.value = _state.value.copy(reopenOffer = false)
+    }
+
+    fun deleteCall(callId: String, noteOnly: Boolean) {
+        viewModelScope.launch {
+            repo.deleteCall(callId, noteOnly)
+                .onSuccess { activity ->
+                    _state.value = _state.value.copy(undoId = activity, toast = S.string.calls_deleted to "")
+                    refresh()
+                    kotlinx.coroutines.delay(10_000)
+                    if (_state.value.undoId == activity) _state.value = _state.value.copy(undoId = null)
+                }
+                .onFailure { e -> _state.value = _state.value.copy(error = e.message) }
+        }
+    }
+
+    fun undo() {
+        val a = _state.value.undoId ?: return
+        _state.value = _state.value.copy(undoId = null)
+        act(null) { repo.restore(a) }
+    }
 
     fun toggleStar() {
         val on = !_state.value.starred
@@ -174,6 +228,7 @@ fun LeadPageScreen(vm: LeadPageViewModel, lookups: Lookups, zone: ZoneId, onEdit
                     state.toast?.let { (res, arg) -> Text(stringResource(res, arg), color = MaterialTheme.colorScheme.primary) }
                     PipelineCard(vm, state, lookups, zone)
                     NextCallCard(vm, state, lookups, zone)
+                    CallsCard(vm, state, lookups, zone)
                     HorizontalDivider()
                     Field(S.string.lead_stage, lookups.stage(lead.stageId)?.displayName())
                     Field(

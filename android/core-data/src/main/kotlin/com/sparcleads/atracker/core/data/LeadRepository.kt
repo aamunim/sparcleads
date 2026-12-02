@@ -2,6 +2,7 @@ package com.sparcleads.atracker.core.data
 
 import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.DuplicateLead
+import com.sparcleads.atracker.core.model.LeadCalls
 import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadPage
 import com.sparcleads.atracker.core.model.LeadPipeline
@@ -195,6 +196,51 @@ class LeadRepository(private val api: SupabaseRpc) {
     )
 
     suspend fun canUseBoard(): Result<Boolean> = api.rpc("can_use_board")
+
+    // --- calls (20261202001200_calls.sql) ---
+
+    suspend fun calls(leadId: String): Result<LeadCalls> = api.rpc("lead_calls", buildJsonObject { put("p_lead_id", leadId) })
+
+    /** A call written by hand from the Call result sheet; returns the call id. */
+    suspend fun logCall(
+        leadId: String,
+        outcome: String,
+        notes: String?,
+        durationSec: Int?,
+        direction: String = "outgoing",
+        channel: String = "phone",
+        media: String? = null
+    ): Result<String> = api.rpc(
+        "log_call",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_outcome", outcome)
+            put("p_notes", notes)
+            put("p_duration_sec", durationSec)
+            put("p_direction", direction)
+            put("p_channel", channel)
+            put("p_media", media)
+        }
+    )
+
+    suspend fun addCallNote(callId: String, note: String): Result<Unit> = api.rpcUnit(
+        "add_call_note",
+        buildJsonObject {
+            put("p_call_id", callId)
+            put("p_note", note)
+        }
+    )
+
+    /** Returns the timeline line id, for Undo. */
+    suspend fun deleteCall(callId: String, noteOnly: Boolean): Result<Long> =
+        api.rpc(if (noteOnly) "delete_call_note" else "delete_call_log", buildJsonObject { put("p_call_id", callId) })
+
+    suspend fun restore(activityId: Long): Result<Unit> = api.rpcUnit(
+        "restore_deleted",
+        buildJsonObject {
+            put("p_activity_id", activityId)
+        }
+    )
 
     private fun strings(values: List<String>) = buildJsonArray { values.forEach { add(JsonPrimitive(it)) } }
 

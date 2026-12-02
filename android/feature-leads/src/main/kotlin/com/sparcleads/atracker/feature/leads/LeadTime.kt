@@ -59,5 +59,28 @@ object LeadTime {
     fun tryAgain(now: Instant, zone: ZoneId, months: Long): Instant =
         now.atZone(zone).toLocalDate().plusMonths(months).atTime(10, 0).atZone(zone).toInstant()
 
-    enum class Preset { IN_1_HOUR, THIS_EVENING, TOMORROW, IN_2_DAYS, IN_3_DAYS, NEXT_WEEK }
+    enum class Preset { IN_1_HOUR, IN_2_HOURS, THIS_EVENING, TOMORROW, IN_2_DAYS, IN_3_DAYS, NEXT_WEEK }
+
+    /** "In 2 hours" is offered only when it is still today and before 20:00 (§2.38.3). */
+    fun inTwoHours(now: Instant, zone: ZoneId): Instant? {
+        val at = now.plusSeconds(7200)
+        val local = at.atZone(zone)
+        return at.takeIf { local.toLocalDate() == now.atZone(zone).toLocalDate() && local.hour < 20 }
+    }
+
+    /** The Call result sheet's next-call chips: in 2 hours (when offered), tomorrow, in 3 days, next week at 10:00. */
+    fun afterCallChips(now: Instant, zone: ZoneId): List<Pair<Preset, Instant>> = buildList {
+        inTwoHours(now, zone)?.let { add(Preset.IN_2_HOURS to it) }
+        add(Preset.TOMORROW to at(now, zone, 1, 10))
+        add(Preset.IN_3_DAYS to at(now, zone, 3, 10))
+        add(Preset.NEXT_WEEK to at(now, zone, 7, 10))
+    }
+
+    /** The default next call for an outcome (§2.38.3 table); null = no next call. */
+    fun defaultAfterCall(outcome: String, now: Instant, zone: ZoneId): Instant? = when (outcome) {
+        "wrong_number" -> null
+        "call_back", "busy", "no_answer" -> inTwoHours(now, zone) ?: at(now, zone, 1, 10)
+        "switched_off" -> at(now, zone, 1, 10)
+        else -> at(now, zone, 3, 10)
+    }
 }

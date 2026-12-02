@@ -137,6 +137,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"call_logs": {
+                  Row: {
+                    "called_at": string,"channel": string,"created_at": string,"delete_reason": string | null,"deleted_at": string | null,"deleted_by": string | null,"device_call_id": string | null,"device_id": string | null,"direction": string,"duration_sec": number | null,"id": string,"institution_id": string,"lead_id": string,"media": string | null,"notes": string | null,"outcome": string,"phone_verified": boolean,"sim_label": string | null,"source": string,"template_id": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "called_at"?: string,"channel"?: string,"created_at"?: string,"delete_reason"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"device_call_id"?: string | null,"device_id"?: string | null,"direction"?: string,"duration_sec"?: number | null,"id"?: string,"institution_id": string,"lead_id": string,"media"?: string | null,"notes"?: string | null,"outcome": string,"phone_verified"?: boolean,"sim_label"?: string | null,"source"?: string,"template_id"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "called_at"?: string,"channel"?: string,"created_at"?: string,"delete_reason"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"device_call_id"?: string | null,"device_id"?: string | null,"direction"?: string,"duration_sec"?: number | null,"id"?: string,"institution_id"?: string,"lead_id"?: string,"media"?: string | null,"notes"?: string | null,"outcome"?: string,"phone_verified"?: boolean,"sim_label"?: string | null,"source"?: string,"template_id"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "call_logs_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "call_logs_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"campaigns": {
                   Row: {
                     "cost": number | null,"end_date": string | null,"id": string,"institution_id": string,"is_active": boolean,"name": string,"sort_order": number,"source_id": string | null,"start_date": string | null,"updated_at": string
@@ -1680,6 +1706,9 @@ isOneToOne: false
             "accept_invitation":
 { Args: { "p_code"?: string,"p_token"?: string }; Returns: Json
                            },
+"add_call_note":
+{ Args: { "p_call_id": string,"p_note": string }; Returns: undefined
+                           },
 "add_lead_phone":
 { Args: { "p_lead_id": string,"p_phone": string }; Returns: undefined
                            },
@@ -1760,6 +1789,12 @@ isOneToOne: false
                            },
 "current_role_key":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"delete_call_log":
+{ Args: { "p_call_id": string,"p_reason"?: string }; Returns: number
+                           },
+"delete_call_note":
+{ Args: { "p_call_id": string,"p_reason"?: string }; Returns: number
                            },
 "delete_field":
 { Args: { "p_id": string }; Returns: undefined
@@ -1857,6 +1892,9 @@ isOneToOne: false
 "is_platform_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"lead_calls":
+{ Args: { "p_lead_id": string }; Returns: Json
+                           },
 "lead_creators":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -1874,6 +1912,9 @@ isOneToOne: false
                            },
 "leads_next_call_counts":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"log_call":
+{ Args: { "p_called_at"?: string,"p_channel"?: string,"p_device_call_id"?: string,"p_device_id"?: string,"p_direction"?: string,"p_duration_sec"?: number,"p_lead_id": string,"p_media"?: string,"p_notes"?: string,"p_outcome": string,"p_sim_label"?: string }; Returns: string
                            },
 "lookup_delete":
 { Args: { "p_id": string,"p_table": string }; Returns: undefined
@@ -2078,6 +2119,9 @@ isOneToOne: false
 "reset_terms":
 { Args: { "p_keys"?: (string)[] }; Returns: number
                            },
+"restore_deleted":
+{ Args: { "p_activity_id": number }; Returns: undefined
+                           },
 "revoke_invitation":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -2086,6 +2130,9 @@ isOneToOne: false
                            },
 "save_field":
 { Args: { "p_config"?: Json,"p_entity": string,"p_flags"?: Json,"p_id"?: string,"p_key": string,"p_label_bn": string,"p_label_en": string,"p_type": string }; Returns: string
+                           },
+"save_phone_call":
+{ Args: { "p_called_at": string,"p_device_call_id": string,"p_device_id": string,"p_direction": string,"p_duration_sec": number,"p_lead_id": string,"p_notes": string,"p_outcome": string,"p_sim_label"?: string }; Returns: string
                            },
 "saved_filter_delete":
 { Args: { "p_id": string }; Returns: undefined
