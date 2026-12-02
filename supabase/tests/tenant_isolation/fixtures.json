@@ -240,6 +240,14 @@
     "lead_visits": {
       "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lead {tag}', '01711000001', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_visits (institution_id, lead_id, status, planned_at, created_by) select '{inst}', id, 'planned', now() + interval '1 day', '{user}' from l",
       "readable_by_member": true
+    },
+    "import_batches": {
+      "insert": "insert into public.import_batches (institution_id, file_name, created_by) values ('{inst}', 'file-{tag}.csv', '{user}')",
+      "readable_by_member": true
+    },
+    "export_logs": {
+      "insert": "insert into public.export_logs (institution_id, user_id, row_count) values ('{inst}', '{user}', 1)",
+      "readable_by_member": true
     }
   }
 }
