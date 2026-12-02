@@ -407,7 +407,7 @@ internal fun NextCallCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
 /** A day, then a time, in the institution's time zone. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DateTimePickerDialog(zone: ZoneId, hour: Int, onPicked: (Instant) -> Unit, onDismiss: () -> Unit) {
+internal fun DateTimePickerDialog(zone: ZoneId, hour: Int, onPicked: (Instant) -> Unit, onDismiss: () -> Unit) {
     val dateState = rememberDatePickerState()
     var day by remember { mutableStateOf<LocalDate?>(null) }
     if (day == null) {

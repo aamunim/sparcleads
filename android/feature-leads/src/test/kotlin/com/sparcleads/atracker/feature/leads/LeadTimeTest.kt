@@ -54,4 +54,15 @@ class LeadTimeTest {
         assertNull(LeadTime.defaultAfterCall("wrong_number", now, dhaka))
         assertEquals(3, LeadTime.afterCallChips(evening, dhaka).size)
     }
+
+    @Test
+    fun handoverDueChips() {
+        // 12:00 in Dhaka: today is 6 PM, tomorrow 11 AM
+        assertEquals(Instant.parse("2026-12-02T12:00:00Z"), LeadTime.handoverToday(now, dhaka))
+        assertEquals(Instant.parse("2026-12-03T05:00:00Z"), LeadTime.handoverTomorrow(now, dhaka))
+        // 17:10 in Dhaka: 6 PM is under an hour away, so 18:10 rounded up to 18:30
+        assertEquals(Instant.parse("2026-12-02T12:30:00Z"), LeadTime.handoverToday(Instant.parse("2026-12-02T11:10:00Z"), dhaka))
+        // 17:40: 18:40 rounds up to 19:00
+        assertEquals(Instant.parse("2026-12-02T13:00:00Z"), LeadTime.handoverToday(Instant.parse("2026-12-02T11:40:00Z"), dhaka))
+    }
 }

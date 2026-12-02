@@ -18,7 +18,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -255,10 +259,21 @@ fun LeadPageScreen(
     zone: ZoneId,
     onEdit: () -> Unit,
     onBack: () -> Unit,
-    onMerge: ((List<DupLead>) -> Unit)? = null
+    onMerge: ((List<DupLead>) -> Unit)? = null,
+    onGiveTo: ((name: String) -> Unit)? = null,
+    autoDial: Boolean = false,
+    handovers: @Composable (leadId: String) -> Unit = {}
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     BackHandler(onBack = onBack)
+    // "📞 Call" on the hand-over screen opens the lead and starts the call checks once
+    var dialAsked by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(autoDial) {
+        if (autoDial && !dialAsked) {
+            dialAsked = true
+            vm.startCall()
+        }
+    }
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -283,6 +298,9 @@ fun LeadPageScreen(
                     state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (d.canEdit && lead.deletedAt == null) TextButton(onClick = onEdit) { Text(stringResource(S.string.lead_edit)) }
+                        if (onGiveTo != null && lead.deletedAt == null) {
+                            TextButton(onClick = { onGiveTo(lead.name) }) { Text(stringResource(S.string.ho_give_to)) }
+                        }
                         if (d.canDelete) {
                             TextButton(onClick = vm::deleteOrRestore) {
                                 Text(stringResource(if (lead.deletedAt != null) S.string.lead_restore else S.string.lead_delete))
@@ -307,6 +325,7 @@ fun LeadPageScreen(
                             }
                         }
                     }
+                    handovers(lead.id)
                     PipelineCard(vm, state, lookups, zone)
                     NextCallCard(vm, state, lookups, zone)
                     CallsCard(vm, state, lookups, zone)

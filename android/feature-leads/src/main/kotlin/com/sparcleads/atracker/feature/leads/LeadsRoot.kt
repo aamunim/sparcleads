@@ -14,8 +14,9 @@ import com.sparcleads.atracker.core.model.DupLead
 import java.time.ZoneId
 
 /**
- * The leads area: list → lead page → add / edit (§2.4, §2.8, §2.10). A small back stack of
- * "list", "lead/<id>", "edit/<id>" and "edit/new" entries, kept across rotation.
+ * The leads area: list → lead page → add / edit (§2.4, §2.8, §2.10), and hand overs (§2.16).
+ * A small back stack of "list", "lead/<id>", "leaddial/<id>", "edit/<id>", "edit/new",
+ * "give/<id>", "handover/<id>" and "handovers" entries, kept across rotation.
  */
 @Composable
 fun LeadsRoot(
@@ -26,6 +27,7 @@ fun LeadsRoot(
     canAdd: Boolean,
     canSeeOthers: Boolean,
     canMerge: Boolean = false,
+    canHandOver: Boolean = false,
     start: String = "list",
     onExit: () -> Unit
 ) {
@@ -33,6 +35,8 @@ fun LeadsRoot(
     var boardAllowed by remember { mutableStateOf(false) }
     // the leads of an open merge screen (kept in memory; a rotation goes back to the list)
     var mergeLeads by remember { mutableStateOf<List<DupLead>>(emptyList()) }
+    // the name shown on the Give-to screen
+    var giveName by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(institutionId) { boardAllowed = repo.canUseBoard().getOrDefault(false) }
     val zone = runCatching { ZoneId.of(timeZone) }.getOrDefault(ZoneId.of("Asia/Dhaka"))
     fun push(entry: String) {
@@ -61,6 +65,7 @@ fun LeadsRoot(
             } else {
                 null
             },
+            onHandovers = { push("handovers") },
             board = if (boardAllowed) {
                 {
                     val board: BoardViewModel = viewModel(key = "board-$institutionId", factory = BoardViewModel.factory(repo, me))
@@ -92,8 +97,27 @@ fun LeadsRoot(
             val calls: DueCallsViewModel = viewModel(key = "calls-$institutionId", factory = DueCallsViewModel.factory(repo))
             DueCallsScreen(calls, listState.lookups, zone, canSeeOthers, onOpen = { push("lead/$it") }, onBack = { pop() })
         }
-        top.startsWith("lead/") -> {
-            val id = top.removePrefix("lead/")
+        top == "handovers" -> HandoversScreen(repo, zone, onOpen = { push("handover/$it") }, onBack = { pop() })
+        top.startsWith("handover/") -> HandoverScreen(
+            repo = repo,
+            id = top.removePrefix("handover/"),
+            zone = zone,
+            onOpenLead = { leadId, dial -> push(if (dial) "leaddial/$leadId" else "lead/$leadId") },
+            onBack = { pop() }
+        )
+        top.startsWith("give/") -> GiveToScreen(
+            repo = repo,
+            leadIds = listOf(top.removePrefix("give/")),
+            leadName = giveName,
+            zone = zone,
+            onDone = {
+                list.refresh()
+                pop()
+            },
+            onBack = { pop() }
+        )
+        top.startsWith("lead/") || top.startsWith("leaddial/") -> {
+            val id = top.substringAfter("/")
             val starred = listState.rows.firstOrNull { it.id == id }?.starred ?: false
             val page: LeadPageViewModel = viewModel(key = "lead-$id", factory = LeadPageViewModel.factory(repo, id, starred))
             LeadPageScreen(
@@ -109,6 +133,16 @@ fun LeadsRoot(
                 } else {
                     null
                 },
+                onGiveTo = if (canHandOver) {
+                    { name ->
+                        giveName = name
+                        push("give/$id")
+                    }
+                } else {
+                    null
+                },
+                autoDial = top.startsWith("leaddial/"),
+                handovers = { leadId -> LeadHandoverCard(repo, leadId, zone, onOpen = { push("handover/$it") }) },
                 onBack = {
                     list.refresh()
                     pop()

@@ -55,7 +55,8 @@ fun LeadsScreen(
     onAdd: () -> Unit,
     onBack: () -> Unit,
     board: (@Composable () -> Unit)? = null,
-    onDuplicates: (() -> Unit)? = null
+    onDuplicates: (() -> Unit)? = null,
+    onHandovers: (() -> Unit)? = null
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     var sortOpen by remember { mutableStateOf(false) }
@@ -94,6 +95,7 @@ fun LeadsScreen(
                 Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = onBack) { Text("←") }
                     Text(stringResource(S.string.leads_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    onHandovers?.let { TextButton(onClick = it) { Text("📋") } }
                     onDuplicates?.let { TextButton(onClick = it) { Text("🔗") } }
                     if (board != null) {
                         TextButton(onClick = { boardMode = !boardMode }) {

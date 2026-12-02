@@ -39,6 +39,7 @@ import com.sparcleads.atracker.core.data.SecurityRepository
 import com.sparcleads.atracker.core.data.TenantRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BootStatus
+import com.sparcleads.atracker.core.model.NoticeRoute
 import com.sparcleads.atracker.feature.leads.LeadsRoot
 import com.sparcleads.atracker.feature.leads.SettingsListsScreen
 import com.sparcleads.atracker.feature.notifications.InboxScreen
@@ -72,7 +73,8 @@ fun HomeScreen(
     var membersOpen by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(openLead) {
         if (openLead != null) {
-            leadStart = "lead/$openLead"
+            // a destination from a notice: "lead/<id>", "handover/<id>" or "handovers"
+            leadStart = openLead
             onLeadOpened()
         }
     }
@@ -184,6 +186,7 @@ fun HomeScreen(
             canAdd = status.bootstrap.institution.writable && ("*" in permissions || "leads.create" in permissions),
             canSeeOthers = "*" in permissions || "leads.view_all" in permissions || "leads.view_team" in permissions,
             canMerge = status.bootstrap.institution.writable && ("*" in permissions || "leads.merge" in permissions),
+            canHandOver = status.bootstrap.institution.writable,
             start = leadStart ?: if (callsOpen) "calls" else "list",
             onExit = {
                 leadsOpen = false
@@ -200,7 +203,13 @@ fun HomeScreen(
             vm = inbox,
             notificationsAllowed = allowed,
             onTurnOn = ::turnOn,
-            onOpen = { },
+            onOpen = { n ->
+                NoticeRoute.destination(n.data)?.let { dest ->
+                    unread = inbox.state.value.counts.current
+                    inboxOpen = false
+                    leadStart = dest
+                }
+            },
             onBack = {
                 inboxOpen = false
                 unread = inbox.state.value.counts.current

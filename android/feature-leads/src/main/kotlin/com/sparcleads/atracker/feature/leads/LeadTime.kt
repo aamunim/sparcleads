@@ -83,4 +83,23 @@ object LeadTime {
         "switched_off" -> at(now, zone, 1, 10)
         else -> at(now, zone, 3, 10)
     }
+
+    /**
+     * Hand-over task "Today" (§2.16.3): 6 PM, or when that is less than an hour away, at least an
+     * hour from now rounded up to :00 or :30.
+     */
+    fun handoverToday(now: Instant, zone: ZoneId): Instant {
+        val six = at(now, zone, 0, 18)
+        if (!six.isBefore(now.plusSeconds(3600))) return six
+        val soon = now.plusSeconds(3600).atZone(zone).withSecond(0).withNano(0)
+        val up = when {
+            soon.minute == 0 || soon.minute == 30 -> soon
+            soon.minute < 30 -> soon.withMinute(30)
+            else -> soon.withMinute(0).plusHours(1)
+        }
+        return up.toInstant()
+    }
+
+    /** Hand-over task "Tomorrow": 11 AM. */
+    fun handoverTomorrow(now: Instant, zone: ZoneId): Instant = at(now, zone, 1, 11)
 }

@@ -4,6 +4,9 @@ import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.DupGroups
 import com.sparcleads.atracker.core.model.DuplicateLead
+import com.sparcleads.atracker.core.model.Handover
+import com.sparcleads.atracker.core.model.HandoverPerson
+import com.sparcleads.atracker.core.model.HandoverResult
 import com.sparcleads.atracker.core.model.LeadCalls
 import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadPage
@@ -18,6 +21,8 @@ import com.sparcleads.atracker.core.model.RecentContact
 import com.sparcleads.atracker.core.model.SameNumberLead
 import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.Stage
+import com.sparcleads.atracker.core.model.TaskDraft
+import com.sparcleads.atracker.core.model.TaskToggle
 import com.sparcleads.atracker.core.model.UpdateResult
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
@@ -28,6 +33,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 
 /** What the Leads tab asks for (§2.4–§2.6); turned into the `leads_list` argument. */
@@ -333,6 +339,73 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_id", id)
         }
     )
+
+    // --- Hand over with tasks (20261202001700_handover.sql, §2.16) ---
+
+    suspend fun handoverPeople(): Result<List<HandoverPerson>> = api.rpc("handover_people")
+
+    /** The quick task chips (`handover_tasks` setting). */
+    suspend fun handoverTemplates(): Result<List<String>> = api.rpc<JsonObject>("get_settings").map { all ->
+        ((all["handover_tasks"] as? JsonObject)?.get("value") as? JsonObject)?.get("templates")
+            ?.let { it as? JsonArray }
+            ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+            .orEmpty()
+    }
+
+    suspend fun handOver(
+        leadIds: List<String>,
+        to: String,
+        note: String?,
+        tasks: List<TaskDraft>,
+        urgent: Boolean
+    ): Result<HandoverResult> = api.rpc(
+        "hand_over_leads",
+        buildJsonObject {
+            put("p_lead_ids", strings(leadIds))
+            put("p_to", to)
+            put("p_note", note)
+            put(
+                "p_tasks",
+                buildJsonArray {
+                    tasks.forEach { t ->
+                        add(
+                            buildJsonObject {
+                                put("title", t.title)
+                                put("due_at", t.dueAt)
+                            }
+                        )
+                    }
+                }
+            )
+            put("p_urgent", urgent)
+        }
+    )
+
+    /** [role]: to_me, by_me or any; [status]: open, done or all. */
+    suspend fun handovers(role: String, status: String, leadId: String? = null): Result<List<Handover>> = api.rpc(
+        "my_handovers",
+        buildJsonObject {
+            put("p_role", role)
+            put("p_status", status)
+            put("p_lead", leadId)
+        }
+    )
+
+    suspend fun handover(id: String): Result<Handover> = api.rpc("handover_detail", buildJsonObject { put("p_id", id) })
+
+    suspend fun handoverSeen(id: String): Result<Unit> = api.rpcUnit("handover_seen", buildJsonObject { put("p_id", id) })
+
+    suspend fun handoverAck(id: String): Result<Unit> = api.rpcUnit("handover_ack", buildJsonObject { put("p_id", id) })
+
+    suspend fun handoverToggle(taskId: String, done: Boolean): Result<TaskToggle> = api.rpc(
+        "handover_task_toggle",
+        buildJsonObject {
+            put("p_task_id", taskId)
+            put("p_done", done)
+        }
+    )
+
+    suspend fun handoverCancel(id: String): Result<Unit> = api.rpcUnit("handover_cancel", buildJsonObject { put("p_id", id) })
 
     private fun strings(values: List<String>) = buildJsonArray { values.forEach { add(JsonPrimitive(it)) } }
 

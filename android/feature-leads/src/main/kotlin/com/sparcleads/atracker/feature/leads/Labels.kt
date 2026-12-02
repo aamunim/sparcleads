@@ -50,5 +50,9 @@ internal fun activityLabel(action: String) = when (action) {
     "merged" -> S.string.act_merged
     "merged_away" -> S.string.act_merged_away
     "unmerged" -> S.string.act_unmerged
+    "handover_created" -> S.string.act_handover_created
+    "handover_ack" -> S.string.act_handover_ack
+    "handover_task_done" -> S.string.act_handover_task_done
+    "handover_cancelled" -> S.string.act_handover_cancelled
     else -> S.string.act_other
 }

@@ -31,7 +31,8 @@ class AppMessagingService : FirebaseMessagingService() {
             this,
             id.hashCode(),
             Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                .putExtra(EXTRA_NOTIFICATION_ID, id),
+                .putExtra(EXTRA_NOTIFICATION_ID, id)
+                .putExtra(MainActivity.EXTRA_PAYLOAD, message.data["payload"]),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val shown = NotificationCompat.Builder(this, n.channelId ?: Push.CHANNEL_LEADS)
