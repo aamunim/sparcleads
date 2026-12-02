@@ -1,5 +1,6 @@
 package com.sparcleads.atracker.feature.auth
 
+import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -9,14 +10,31 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BlockReason
 import com.sparcleads.atracker.core.model.BootStatus
+import com.sparcleads.atracker.core.ui.AppTheme
 
 /**
  * The root of the app: shows only what the current status allows (§1.7 §1.1). [active] draws the
  * signed-in app once an institution is open.
  */
 @Composable
-fun AuthRoot(vm: BootViewModel, active: @Composable (status: BootStatus.Active, onSwitch: () -> Unit, onSignOut: () -> Unit) -> Unit) {
+fun AuthRoot(
+    vm: BootViewModel,
+    onOpenStore: (androidPackage: String?) -> Unit,
+    active: @Composable (status: BootStatus.Active, onSwitch: () -> Unit, onSignOut: () -> Unit) -> Unit
+) {
     val state by vm.state.collectAsStateWithLifecycle()
+    AppTheme(accent = state.brand?.accentColor) {
+        AuthContent(vm, state, onOpenStore, active)
+    }
+}
+
+@Composable
+private fun AuthContent(
+    vm: BootViewModel,
+    state: BootUiState,
+    onOpenStore: (androidPackage: String?) -> Unit,
+    active: @Composable (status: BootStatus.Active, onSwitch: () -> Unit, onSignOut: () -> Unit) -> Unit
+) {
     if (state.notConfigured) {
         MessageScreen(stringResource(S.string.boot_error_title), stringResource(S.string.boot_not_configured)) {}
         return
@@ -34,6 +52,12 @@ fun AuthRoot(vm: BootViewModel, active: @Composable (status: BootStatus.Active, 
     }
     when (status) {
         BootStatus.Loading -> LoadingScreen()
+        is BootStatus.UpdateRequired -> MessageScreen(
+            stringResource(S.string.update_required_title),
+            stringResource(S.string.update_required_body)
+        ) {
+            Button(onClick = { onOpenStore(status.androidPackage) }) { Text(stringResource(S.string.update_required_button)) }
+        }
         BootStatus.SignedOut -> SignInScreen(vm)
         is BootStatus.Error -> MessageScreen(
             stringResource(S.string.boot_error_title),

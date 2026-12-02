@@ -6,6 +6,7 @@ package com.sparcleads.atracker.core.model
  */
 sealed interface BootStatus {
     data object Loading : BootStatus
+    data class UpdateRequired(val androidPackage: String?) : BootStatus
     data object SignedOut : BootStatus
     data class Error(val message: String?) : BootStatus
     data object MustChangePassword : BootStatus
@@ -34,13 +35,18 @@ data class BootInput(
     /** The institution this session entered, if any. */
     val bootstrap: Bootstrap? = null,
     /** Last institution remembered on this device (DataStore), used when the server has none. */
-    val deviceLastInstitutionId: String? = null
+    val deviceLastInstitutionId: String? = null,
+    /** The installed versionCode, and the platform's minimum (§1.19). */
+    val versionCode: Int = Int.MAX_VALUE,
+    val policy: VersionPolicy? = null
 )
 
 object BootResolver {
     private val usable = setOf("trial", "active", "past_due", "grace", "read_only", "closing")
 
     fun decide(input: BootInput): BootDecision {
+        // a phone below the minimum version cannot get past the update screen (§1.19 acceptance)
+        input.policy?.let { if (input.versionCode < it.minSupportedVersionCode) return show(BootStatus.UpdateRequired(it.androidPackage)) }
         if (!input.sessionKnown) return show(BootStatus.Loading)
         if (!input.signedIn) return show(BootStatus.SignedOut)
         val info = input.bootInfo

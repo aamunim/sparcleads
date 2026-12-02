@@ -88,5 +88,18 @@
   "channel_urgent": "Urgent",
   "channel_security": "Security",
   "channel_system": "Updates and exports",
-  "home_notifications": "Notifications (%1$d)"
+  "home_notifications": "Notifications (%1$d)",
+  "language_title": "Language",
+  "language_follow_phone": "Same as the phone",
+  "language_bn": "বাংলা",
+  "language_en": "English",
+  "digits_title": "Numbers",
+  "digits_follow": "Follow the language",
+  "digits_bn": "Bangla digits (১২৩)",
+  "digits_en": "English digits (123)",
+  "language_save": "Save",
+  "home_language": "Language",
+  "update_required_title": "Update the app",
+  "update_required_body": "This version can no longer be used. Get the new version from Google Play to continue.",
+  "update_required_button": "Open Google Play"
 }

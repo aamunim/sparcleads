@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.sparcleads.atracker.core.data.LocalePrefs
 import com.sparcleads.atracker.core.data.NotificationRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BootStatus
@@ -38,8 +39,15 @@ import com.sparcleads.atracker.feature.notifications.InboxViewModel
 
 /** Placeholder home until Stage 2 brings the lead screens; it already opens the inbox. */
 @Composable
-fun HomeScreen(status: BootStatus.Active, notifications: NotificationRepository, onSwitch: () -> Unit, onSignOut: () -> Unit) {
+fun HomeScreen(
+    status: BootStatus.Active,
+    notifications: NotificationRepository,
+    onSwitch: () -> Unit,
+    onSignOut: () -> Unit,
+    onLanguageSaved: (language: String?, digits: String?) -> Unit
+) {
     val context = LocalContext.current
+    var languageOpen by rememberSaveable { mutableStateOf(false) }
     var inboxOpen by rememberSaveable { mutableStateOf(false) }
     var allowed by remember { mutableStateOf(Push.permissionGranted(context)) }
     var unread by remember { mutableIntStateOf(0) }
@@ -89,6 +97,16 @@ fun HomeScreen(status: BootStatus.Active, notifications: NotificationRepository,
         )
     }
 
+    if (languageOpen) {
+        LanguageScreen(
+            language = LocalePrefs.language(context),
+            digits = LocalePrefs.digits(context),
+            onSave = onLanguageSaved,
+            onBack = { languageOpen = false }
+        )
+        return
+    }
+
     if (inboxOpen) {
         val inbox: InboxViewModel = viewModel(key = "inbox-$institutionId", factory = InboxViewModel.factory(notifications))
         InboxScreen(
@@ -120,6 +138,7 @@ fun HomeScreen(status: BootStatus.Active, notifications: NotificationRepository,
             Text(institution.name, style = MaterialTheme.typography.headlineSmall)
             Text(stringResource(S.string.home_role, status.bootstrap.roleKey), style = MaterialTheme.typography.bodyMedium)
             OutlinedButton(onClick = { inboxOpen = true }) { Text(stringResource(S.string.home_notifications, unread)) }
+            OutlinedButton(onClick = { languageOpen = true }) { Text(stringResource(S.string.home_language)) }
             Text(stringResource(S.string.home_next_steps), style = MaterialTheme.typography.bodyMedium)
             if (status.canSwitch) TextButton(onClick = onSwitch) { Text(stringResource(S.string.switcher_switch)) }
             TextButton(onClick = onSignOut) { Text(stringResource(S.string.auth_sign_out)) }

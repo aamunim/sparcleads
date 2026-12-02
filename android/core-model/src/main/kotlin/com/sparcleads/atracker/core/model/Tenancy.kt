@@ -98,3 +98,25 @@ data class UnreadCounts(val current: Int = 0, val elsewhere: List<UnreadElsewher
 
 @Serializable
 data class UnreadElsewhere(@SerialName("institution_id") val institutionId: String, val name: String, val unread: Int)
+
+/** `app_version_policy()` (§1.19), readable before sign-in. */
+@Serializable
+data class VersionPolicy(
+    @SerialName("min_supported_version_code") val minSupportedVersionCode: Int = 1,
+    @SerialName("min_push_version_code") val minPushVersionCode: Int = 1,
+    @SerialName("android_package") val androidPackage: String? = null
+)
+
+/** `app_brand()` (§1.19): what the login screen and theme may use. */
+@Serializable
+data class Brand(
+    @SerialName("institution_id") val institutionId: String,
+    val name: String,
+    @SerialName("name_bn") val nameBn: String? = null,
+    @SerialName("short_name") val shortName: String? = null,
+    @SerialName("login_title") val loginTitle: String? = null,
+    @SerialName("login_note") val loginNote: String? = null,
+    @SerialName("hero_color") val heroColor: String? = null,
+    @SerialName("accent_color") val accentColor: String? = null,
+    @SerialName("logo_path") val logoPath: String? = null
+)

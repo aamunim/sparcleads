@@ -51,7 +51,12 @@
     <string name="common_cancel">Cancel</string>
     <string name="common_retry">Try again</string>
     <string name="common_save">Save</string>
+    <string name="digits_bn">Bangla digits (১২৩)</string>
+    <string name="digits_en">English digits (123)</string>
+    <string name="digits_follow">Follow the language</string>
+    <string name="digits_title">Numbers</string>
     <string name="error_offline">You\'re offline. Changes are saved on this phone and sent when you\'re back online.</string>
+    <string name="home_language">Language</string>
     <string name="home_next_steps">Leads arrive in the next stage.</string>
     <string name="home_notifications">Notifications (%1$d)</string>
     <string name="home_read_only_banner">%1$s is read-only because the plan ended. The owner can renew.</string>
@@ -82,6 +87,11 @@
     <string name="invite_title">Join %1$s</string>
     <string name="invite_unavailable">This institution can\'t take new members right now.</string>
     <string name="invite_used">This invite was already used. Ask %1$s for a new invite.</string>
+    <string name="language_bn">বাংলা</string>
+    <string name="language_en">English</string>
+    <string name="language_follow_phone">Same as the phone</string>
+    <string name="language_save">Save</string>
+    <string name="language_title">Language</string>
     <string name="leads_count">%1$d leads</string>
     <string name="push_allow">Allow</string>
     <string name="push_disclosure_body">The app tells you when a lead is given to you, a call is due, or something needs your approval. Nothing on this phone is read for this.</string>
@@ -91,4 +101,7 @@
     <string name="switcher_suspended">Suspended</string>
     <string name="switcher_switch">Switch institution</string>
     <string name="switcher_title">Your institutions</string>
+    <string name="update_required_body">This version can no longer be used. Get the new version from Google Play to continue.</string>
+    <string name="update_required_button">Open Google Play</string>
+    <string name="update_required_title">Update the app</string>
 </resources>

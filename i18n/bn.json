@@ -88,5 +88,18 @@
   "channel_urgent": "জরুরি",
   "channel_security": "নিরাপত্তা",
   "channel_system": "আপডেট ও এক্সপোর্ট",
-  "home_notifications": "নোটিফিকেশন (%1$d)"
+  "home_notifications": "নোটিফিকেশন (%1$d)",
+  "language_title": "ভাষা",
+  "language_follow_phone": "ফোনের মতো",
+  "language_bn": "বাংলা",
+  "language_en": "English",
+  "digits_title": "সংখ্যা",
+  "digits_follow": "ভাষা অনুযায়ী",
+  "digits_bn": "বাংলা সংখ্যা (১২৩)",
+  "digits_en": "ইংরেজি সংখ্যা (123)",
+  "language_save": "সেভ করুন",
+  "home_language": "ভাষা",
+  "update_required_title": "অ্যাপ আপডেট করুন",
+  "update_required_body": "এই ভার্সনটি আর ব্যবহার করা যাবে না। চালিয়ে যেতে Google Play থেকে নতুন ভার্সন নিন।",
+  "update_required_button": "Google Play খুলুন"
 }

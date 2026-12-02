@@ -13,6 +13,7 @@ import com.sparcleads.atracker.core.model.BootInput
 import com.sparcleads.atracker.core.model.BootResolver
 import com.sparcleads.atracker.core.model.BootStatus
 import com.sparcleads.atracker.core.model.Bootstrap
+import com.sparcleads.atracker.core.model.Brand
 import com.sparcleads.atracker.core.model.InvitePreview
 import com.sparcleads.atracker.core.model.Membership
 import io.github.jan.supabase.auth.status.SessionStatus
@@ -31,7 +32,9 @@ data class BootUiState(
     val switcherOpen: Boolean = false,
     /** An invite link opened the app; shown once the person is signed in. */
     val pendingInviteToken: String? = null,
-    val notConfigured: Boolean = !SupabaseConfig.isConfigured
+    val notConfigured: Boolean = !SupabaseConfig.isConfigured,
+    /** The brand of the institution in use, or of the last one on this phone before sign-in (§1.19). */
+    val brand: Brand? = null
 )
 
 /**
@@ -40,21 +43,29 @@ data class BootUiState(
  */
 class BootViewModel(
     private val repo: TenantRepository,
+    /** The installed versionCode, checked against the platform minimum (§1.19). */
+    private val versionCode: Int = Int.MAX_VALUE,
     /** Runs before sign-out, e.g. so this phone stops getting the person's pushes (§1.15 §3.9). */
     private val beforeSignOut: suspend () -> Unit = {}
 ) : ViewModel() {
     private val _state = MutableStateFlow(BootUiState())
     val state: StateFlow<BootUiState> = _state.asStateFlow()
 
-    private var input = BootInput(sessionKnown = false, signedIn = false)
+    private var input = BootInput(sessionKnown = false, signedIn = false, versionCode = versionCode)
     private var resolveJob: Job? = null
 
     init {
         viewModelScope.launch {
+            repo.versionPolicy().onSuccess { policy -> update(input.copy(policy = policy)) }
+            repo.lastInstitutionOnDevice()?.let { loadBrand(it) }
+        }
+        viewModelScope.launch {
             repo.sessionStatus.collect { session ->
                 when (session) {
-                    is SessionStatus.Initializing -> update(BootInput(sessionKnown = false, signedIn = false))
-                    is SessionStatus.NotAuthenticated -> update(BootInput(sessionKnown = true, signedIn = false))
+                    is SessionStatus.Initializing -> update(input.copy(sessionKnown = false, signedIn = false))
+                    is SessionStatus.NotAuthenticated -> update(
+                        BootInput(sessionKnown = true, signedIn = false, versionCode = versionCode, policy = input.policy)
+                    )
                     is SessionStatus.RefreshFailure -> if (input.bootInfo == null) {
                         update(input.copy(sessionKnown = true, signedIn = true, bootInfoError = ""))
                     }
@@ -72,10 +83,28 @@ class BootViewModel(
             repo.bootInfo()
                 .onSuccess { info ->
                     val keep = input.bootstrap?.takeIf { b -> info.memberships.any { it.institutionId == b.institution.id } }
-                    update(BootInput(true, true, info, null, keep, device))
+                    update(
+                        input.copy(
+                            sessionKnown = true,
+                            signedIn = true,
+                            bootInfo = info,
+                            bootInfoError = null,
+                            bootstrap = keep,
+                            deviceLastInstitutionId = device
+                        )
+                    )
                 }
                 .onFailure { e ->
-                    update(BootInput(true, true, null, e.messageForBoot(), null, device))
+                    update(
+                        input.copy(
+                            sessionKnown = true,
+                            signedIn = true,
+                            bootInfo = null,
+                            bootInfoError = e.messageForBoot(),
+                            bootstrap = null,
+                            deviceLastInstitutionId = device
+                        )
+                    )
                 }
         }
     }
@@ -113,8 +142,12 @@ class BootViewModel(
         viewModelScope.launch {
             runCatching { beforeSignOut() }
             repo.signOut()
-            input = BootInput(sessionKnown = true, signedIn = false)
-            _state.value = BootUiState(status = BootStatus.SignedOut, pendingInviteToken = _state.value.pendingInviteToken)
+            input = BootInput(sessionKnown = true, signedIn = false, versionCode = versionCode, policy = input.policy)
+            _state.value = BootUiState(
+                status = BootStatus.SignedOut,
+                pendingInviteToken = _state.value.pendingInviteToken,
+                brand = _state.value.brand
+            )
         }
     }
 
@@ -131,11 +164,23 @@ class BootViewModel(
         }
     }
 
+    /** Saves the language on the profile; the phone already uses it (§1.31). */
+    fun saveLanguage(language: String?, digits: String?) {
+        viewModelScope.launch { repo.setMyLanguage(language, digits) }
+    }
+
+    private suspend fun loadBrand(institutionId: String) {
+        repo.brand(institutionId).onSuccess { b -> _state.value = _state.value.copy(brand = b) }
+    }
+
     private fun enter(institutionId: String) {
         resolveJob?.cancel()
         resolveJob = viewModelScope.launch {
             repo.switchInstitution(institutionId)
-                .onSuccess { b: Bootstrap -> update(input.copy(bootstrap = b)) }
+                .onSuccess { b: Bootstrap ->
+                    update(input.copy(bootstrap = b))
+                    loadBrand(b.institution.id)
+                }
                 .onFailure { e -> update(input.copy(bootstrap = null, bootInfoError = e.messageForBoot(), bootInfo = null)) }
         }
     }
@@ -158,7 +203,7 @@ class BootViewModel(
     }
 
     companion object {
-        fun factory(repo: TenantRepository, beforeSignOut: suspend () -> Unit = {}) =
-            viewModelFactory { initializer { BootViewModel(repo, beforeSignOut) } }
+        fun factory(repo: TenantRepository, versionCode: Int, beforeSignOut: suspend () -> Unit = {}) =
+            viewModelFactory { initializer { BootViewModel(repo, versionCode, beforeSignOut) } }
     }
 }

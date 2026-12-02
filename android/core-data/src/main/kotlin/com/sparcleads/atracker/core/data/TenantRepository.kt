@@ -3,7 +3,9 @@ package com.sparcleads.atracker.core.data
 import com.sparcleads.atracker.core.model.AcceptResult
 import com.sparcleads.atracker.core.model.BootInfo
 import com.sparcleads.atracker.core.model.Bootstrap
+import com.sparcleads.atracker.core.model.Brand
 import com.sparcleads.atracker.core.model.InvitePreview
+import com.sparcleads.atracker.core.model.VersionPolicy
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
@@ -62,4 +64,20 @@ class TenantRepository(private val api: SupabaseRpc, private val devicePrefs: De
     private fun inviteArgs(token: String?, code: String?) = buildJsonObject {
         if (token != null) put("p_token", token) else put("p_code", code)
     }
+
+    /** Readable before sign-in (§1.19). */
+    suspend fun versionPolicy(): Result<VersionPolicy> = api.rpc("app_version_policy")
+
+    /** The login brand of an institution (§1.19), readable before sign-in. */
+    suspend fun brand(institutionId: String): Result<Brand> =
+        api.rpc("app_brand", buildJsonObject { put("p_institution_id", institutionId) })
+
+    /** Best effort: the choice already applies on this phone (§1.31). */
+    suspend fun setMyLanguage(language: String?, digits: String?): Result<Unit> = api.rpcUnit(
+        "set_my_language",
+        buildJsonObject {
+            put("p_language", language)
+            put("p_digits", digits)
+        }
+    )
 }
