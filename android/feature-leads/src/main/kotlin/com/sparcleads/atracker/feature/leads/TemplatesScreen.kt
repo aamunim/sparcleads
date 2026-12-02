@@ -339,7 +339,7 @@ private fun TemplateEditor(
                             val sel = body.selection
                             val txt = body.text.replaceRange(sel.min, sel.max, token)
                             body = TextFieldValue(txt, TextRange(sel.min + token.length))
-                        }, label = { Text(token) })
+                        }, label = { Text("{$k}") })
                     }
                 }
                 TemplateFill.openBrace(body.text)?.let {
