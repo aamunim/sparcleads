@@ -40,6 +40,14 @@
     "notification_prefs": {
       "insert": "insert into public.notification_prefs (institution_id, user_id, muted) values ('{inst}', '{user}', '{}')",
       "readable_by_member": false
+    },
+    "terminology": {
+      "insert": "insert into public.terminology (institution_id, key, en) values ('{inst}', 'term.lead', 'Prospect {tag}')",
+      "readable_by_member": true
+    },
+    "institution_modules": {
+      "insert": "insert into public.institution_modules (institution_id, module_key, enabled) values ('{inst}', 'branches', true)",
+      "readable_by_member": true
     }
   }
 }
