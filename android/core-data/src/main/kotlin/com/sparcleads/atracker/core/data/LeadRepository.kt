@@ -1,5 +1,11 @@
 package com.sparcleads.atracker.core.data
 
+import com.sparcleads.atracker.core.model.BankHistory
+import com.sparcleads.atracker.core.model.BankImportResult
+import com.sparcleads.atracker.core.model.BankPullResult
+import com.sparcleads.atracker.core.model.BankReturnResult
+import com.sparcleads.atracker.core.model.BankRow
+import com.sparcleads.atracker.core.model.BankSummary
 import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.DupGroups
@@ -487,6 +493,84 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_device", device)
         }
     )
+
+    // --- Lead Bank (20261202002100_lead_bank.sql, §2.14) ---
+
+    suspend fun bankSummary(tab: String): Result<BankSummary> = api.rpc("bank_summary", buildJsonObject { put("p_tab", tab) })
+
+    private fun bankFilters(tab: String, listId: String?, noList: Boolean, q: String?, resting: Boolean, dnc: Boolean) = buildJsonObject {
+        put("p_tab", tab)
+        put("p_list_id", listId)
+        put("p_no_list", noList)
+        put("p_q", q)
+        put("p_resting", resting)
+        put("p_dnc", dnc)
+    }
+
+    suspend fun bankList(
+        tab: String,
+        listId: String?,
+        noList: Boolean,
+        q: String?,
+        resting: Boolean,
+        dnc: Boolean,
+        offset: Int
+    ): Result<List<BankRow>> =
+        api.rpc("bank_list", JsonObject(bankFilters(tab, listId, noList, q, resting, dnc) + ("p_offset" to JsonPrimitive(offset))))
+
+    suspend fun bankIds(tab: String, listId: String?, noList: Boolean, q: String?, resting: Boolean, dnc: Boolean): Result<List<String>> =
+        api.rpc("bank_ids", bankFilters(tab, listId, noList, q, resting, dnc))
+
+    suspend fun bankListSave(id: String?, name: String): Result<String> = api.rpc(
+        "bank_list_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_name", name)
+        }
+    )
+
+    suspend fun bankListDelete(id: String): Result<Unit> = api.rpcUnit("bank_list_delete", buildJsonObject { put("p_id", id) })
+
+    suspend fun bankImport(listId: String?, rows: List<Map<String, String>>): Result<BankImportResult> = api.rpc(
+        "bank_import",
+        buildJsonObject {
+            put("p_list_id", listId)
+            put("p_rows", buildJsonArray { rows.forEach { r -> add(JsonObject(r.mapValues { JsonPrimitive(it.value) })) } })
+        }
+    )
+
+    suspend fun bankPull(ids: List<String>, courseId: String?, people: List<String>, stageId: String?): Result<BankPullResult> = api.rpc(
+        "bank_pull",
+        buildJsonObject {
+            put("p_ids", strings(ids))
+            put("p_course_id", courseId)
+            put("p_assignees", strings(people))
+            put("p_stage_id", stageId)
+        }
+    )
+
+    suspend fun bankReturn(leadIds: List<String>, reason: String, restDays: Int): Result<BankReturnResult> = api.rpc(
+        "bank_return",
+        buildJsonObject {
+            put("p_lead_ids", strings(leadIds))
+            put("p_reason", reason)
+            put("p_rest_days", restDays)
+        }
+    )
+
+    /** [action]: "list" (with [listId], null = no list), "dnc_on" or "dnc_off". */
+    suspend fun bankSet(ids: List<String>, action: String, listId: String? = null): Result<Int> = api.rpc(
+        "bank_set",
+        buildJsonObject {
+            put("p_ids", strings(ids))
+            put("p_action", action)
+            put("p_list_id", listId)
+        }
+    )
+
+    suspend fun bankDelete(ids: List<String>): Result<Int> = api.rpc("bank_delete", buildJsonObject { put("p_ids", strings(ids)) })
+
+    suspend fun bankHistory(id: String): Result<BankHistory> = api.rpc("bank_history", buildJsonObject { put("p_id", id) })
 
     private fun strings(values: List<String>) = buildJsonArray { values.forEach { add(JsonPrimitive(it)) } }
 

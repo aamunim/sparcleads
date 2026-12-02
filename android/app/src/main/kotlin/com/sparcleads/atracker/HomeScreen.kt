@@ -189,6 +189,7 @@ fun HomeScreen(
             canHandOver = status.bootstrap.institution.writable,
             canImport = status.bootstrap.institution.writable && ("*" in permissions || "import.run" in permissions),
             canExport = "*" in permissions || "leads.export" in permissions,
+            canBank = status.bootstrap.institution.writable && ("*" in permissions || "bank.manage" in permissions),
             start = leadStart ?: if (callsOpen) "calls" else "list",
             onExit = {
                 leadsOpen = false
@@ -251,6 +252,9 @@ fun HomeScreen(
             }
             if (institution.writable && ("*" in perms || "import.run" in perms)) {
                 OutlinedButton(onClick = { leadStart = "import" }) { Text(stringResource(S.string.imp_title)) }
+            }
+            if (institution.writable && ("*" in perms || "bank.manage" in perms)) {
+                OutlinedButton(onClick = { leadStart = "bank" }) { Text(stringResource(S.string.bank_title_home)) }
             }
             if ("*" in perms || "leads.export" in perms) {
                 OutlinedButton(onClick = { leadStart = "export" }) { Text(stringResource(S.string.exp_title)) }
