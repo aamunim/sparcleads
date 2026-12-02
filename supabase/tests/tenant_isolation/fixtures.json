@@ -100,6 +100,26 @@
     "send_suppressions": {
       "insert": "with p as (insert into public.contact_points (institution_id, kind, value_norm, value_hash) values ('{inst}', 'phone', '01711000009', 'h{tag}') returning id) insert into public.send_suppressions (institution_id, contact_point_id, channel, reason, source) select '{inst}', id, 'sms', 'opted_out', 'sms_batch' from p",
       "readable_by_member": true
+    },
+    "blocked_contacts": {
+      "insert": "insert into public.blocked_contacts (institution_id, kind, value_norm) values ('{inst}', 'phone', '0171100{tag}')",
+      "readable_by_member": true
+    },
+    "blocked_words": {
+      "insert": "insert into public.blocked_words (institution_id, word) values ('{inst}', 'spam{tag}')",
+      "readable_by_member": true
+    },
+    "public_form_entries": {
+      "insert": "insert into public.public_form_entries (institution_id, form_key, fields, status) values ('{inst}', 'public_apply', '{}', 'held')",
+      "readable_by_member": true
+    },
+    "form_verifications": {
+      "insert": "with e as (insert into public.public_form_entries (institution_id, form_key, fields, status) values ('{inst}', 'public_apply', '{}', 'pending_code') returning id) insert into public.form_verifications (institution_id, entry_id, phone_norm, code_hash, expires_at) select '{inst}', id, '01711000001', 'x{tag}', now() from e",
+      "readable_by_member": false
+    },
+    "public_form_hits": {
+      "insert": "insert into public.public_form_hits (institution_id, form_key) values ('{inst}', 'public_apply')",
+      "readable_by_member": false
     }
   }
 }

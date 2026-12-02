@@ -625,7 +625,7 @@ begin
     -- 1. blocked: practice institutions, the fake demo range (D17), the blocked list (§1.28)
     if (select is_practice from public.institutions where id = p_institution_id)
        or (pt.kind in ('phone', 'wa') and public.is_fake_mobile(pt.value_norm))
-       or (to_regclass('public.blocked_numbers') is not null and private.is_blocked(p_institution_id, pt.kind, pt.value_norm)) then
+       or private.is_blocked(p_institution_id, pt.kind, pt.value_norm) then
         return jsonb_build_object('allow', false, 'reason', 'blocked');
     end if;
     -- 2. opted out
