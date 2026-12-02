@@ -187,6 +187,8 @@ fun HomeScreen(
             canSeeOthers = "*" in permissions || "leads.view_all" in permissions || "leads.view_team" in permissions,
             canMerge = status.bootstrap.institution.writable && ("*" in permissions || "leads.merge" in permissions),
             canHandOver = status.bootstrap.institution.writable,
+            canImport = status.bootstrap.institution.writable && ("*" in permissions || "import.run" in permissions),
+            canExport = "*" in permissions || "leads.export" in permissions,
             start = leadStart ?: if (callsOpen) "calls" else "list",
             onExit = {
                 leadsOpen = false
@@ -246,6 +248,12 @@ fun HomeScreen(
             val perms = status.bootstrap.permissions
             if ("*" in perms || "members.invite" in perms || "users.manage" in perms || "members.deactivate" in perms) {
                 OutlinedButton(onClick = { membersOpen = true }) { Text(stringResource(S.string.home_members)) }
+            }
+            if (institution.writable && ("*" in perms || "import.run" in perms)) {
+                OutlinedButton(onClick = { leadStart = "import" }) { Text(stringResource(S.string.imp_title)) }
+            }
+            if ("*" in perms || "leads.export" in perms) {
+                OutlinedButton(onClick = { leadStart = "export" }) { Text(stringResource(S.string.exp_title)) }
             }
             if (institution.writable && ("*" in perms || "settings.manage" in perms)) {
                 OutlinedButton(onClick = { listsOpen = true }) { Text(stringResource(S.string.home_settings)) }

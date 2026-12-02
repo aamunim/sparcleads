@@ -16,7 +16,7 @@ import java.time.ZoneId
 /**
  * The leads area: list → lead page → add / edit (§2.4, §2.8, §2.10), and hand overs (§2.16).
  * A small back stack of "list", "lead/<id>", "leaddial/<id>", "edit/<id>", "edit/new",
- * "give/<id>", "handover/<id>", "handovers" and "visits" entries, kept across rotation.
+ * "give/<id>", "handover/<id>", "handovers", "visits", "import" and "export" entries, kept across rotation.
  */
 @Composable
 fun LeadsRoot(
@@ -28,6 +28,8 @@ fun LeadsRoot(
     canSeeOthers: Boolean,
     canMerge: Boolean = false,
     canHandOver: Boolean = false,
+    canImport: Boolean = false,
+    canExport: Boolean = false,
     start: String = "list",
     onExit: () -> Unit
 ) {
@@ -97,6 +99,11 @@ fun LeadsRoot(
             val calls: DueCallsViewModel = viewModel(key = "calls-$institutionId", factory = DueCallsViewModel.factory(repo))
             DueCallsScreen(calls, listState.lookups, zone, canSeeOthers, onOpen = { push("lead/$it") }, onBack = { pop() })
         }
+        top == "import" && canImport -> ImportScreen(repo, listState.lookups, onBack = {
+            list.refresh()
+            pop()
+        })
+        top == "export" && canExport -> ExportScreen(repo, listState.lookups, zone, onBack = { pop() })
         top == "visits" -> TodayVisitsScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
         top == "handovers" -> HandoversScreen(repo, zone, onOpen = { push("handover/$it") }, onBack = { pop() })
         top.startsWith("handover/") -> HandoverScreen(

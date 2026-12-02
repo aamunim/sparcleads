@@ -7,6 +7,8 @@ import com.sparcleads.atracker.core.model.DuplicateLead
 import com.sparcleads.atracker.core.model.Handover
 import com.sparcleads.atracker.core.model.HandoverPerson
 import com.sparcleads.atracker.core.model.HandoverResult
+import com.sparcleads.atracker.core.model.ImportBatch
+import com.sparcleads.atracker.core.model.ImportChunk
 import com.sparcleads.atracker.core.model.LeadCalls
 import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadPage
@@ -25,6 +27,7 @@ import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.model.TaskDraft
 import com.sparcleads.atracker.core.model.TaskToggle
 import com.sparcleads.atracker.core.model.TodayVisit
+import com.sparcleads.atracker.core.model.UndoResult
 import com.sparcleads.atracker.core.model.UpdateResult
 import com.sparcleads.atracker.core.model.VisitResult
 import io.github.jan.supabase.postgrest.postgrest
@@ -436,6 +439,54 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun cancelVisit(leadId: String): Result<Unit> = api.rpcUnit("cancel_visit", buildJsonObject { put("p_lead_id", leadId) })
 
     suspend fun todayVisits(): Result<List<TodayVisit>> = api.rpc("today_visits")
+
+    // --- Import and export (20261202002000_import_export.sql, §2.13) ---
+
+    /** One chunk (≤ 200 rows); [batchId] null starts the batch with [fileName] and [options]. */
+    suspend fun importChunk(
+        batchId: String?,
+        fileName: String,
+        options: JsonObject,
+        rows: List<Map<String, String>>,
+        firstRow: Int
+    ): Result<ImportChunk> = api.rpc(
+        "import_leads",
+        buildJsonObject {
+            put("p_batch_id", batchId)
+            put("p_file_name", fileName)
+            put("p_options", options)
+            put("p_rows", buildJsonArray { rows.forEach { r -> add(JsonObject(r.mapValues { JsonPrimitive(it.value) })) } })
+            put("p_first_row", firstRow)
+        }
+    )
+
+    suspend fun importHistory(): Result<List<ImportBatch>> = api.rpc("import_history")
+
+    suspend fun undoImport(batchId: String): Result<UndoResult> = api.rpc("undo_import", buildJsonObject { put("p_batch_id", batchId) })
+
+    suspend fun exportCount(filters: JsonObject): Result<Int> = api.rpc("export_count", buildJsonObject { put("p_filters", filters) })
+
+    /** One page of text cells (≤ 1,000 rows), newest first. */
+    suspend fun exportPage(filters: JsonObject, offset: Int): Result<List<List<String?>>> = api.rpc<JsonArray>(
+        "export_leads",
+        buildJsonObject {
+            put("p_filters", filters)
+            put("p_offset", offset)
+            put("p_limit", 1000)
+        }
+    ).map { rows ->
+        rows.map { r -> (r as JsonArray).map { c -> (c as? JsonPrimitive)?.takeUnless { it is JsonNull }?.content } }
+    }
+
+    suspend fun logExport(count: Int, filters: JsonObject, columns: List<String>, device: String): Result<Unit> = api.rpcUnit(
+        "log_export",
+        buildJsonObject {
+            put("p_row_count", count)
+            put("p_filters", filters)
+            put("p_columns", strings(columns))
+            put("p_device", device)
+        }
+    )
 
     private fun strings(values: List<String>) = buildJsonArray { values.forEach { add(JsonPrimitive(it)) } }
 
