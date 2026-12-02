@@ -269,6 +269,7 @@ fun HomeScreen(
             if (institution.writable && ("*" in perms || "bank.manage" in perms)) {
                 OutlinedButton(onClick = { leadStart = "bank" }) { Text(stringResource(S.string.bank_title_home)) }
             }
+            OutlinedButton(onClick = { leadStart = "whatsapp" }) { Text(stringResource(S.string.wa_calls_title)) }
             OutlinedButton(onClick = { leadStart = "templates" }) { Text(stringResource(S.string.tpl_title)) }
             if ("*" in perms || "leads.export" in perms) {
                 OutlinedButton(onClick = { leadStart = "export" }) { Text(stringResource(S.string.exp_title)) }

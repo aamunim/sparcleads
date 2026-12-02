@@ -140,6 +140,7 @@ fun LeadsRoot(
         })
         top == "deleted" && canRestore -> DeletedLeadsScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
         top == "changes" && canSeeChanges -> ChangeLogScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
+        top == "whatsapp" -> WhatsAppScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
         top == "templates" -> TemplatesScreen(repo, listState.lookups, onBack = { pop() })
         top == "assignment" && canConfigAssignment -> AssignmentSettingsScreen(repo, onBack = { pop() })
         top == "bank" && canBank -> BankScreen(repo, listState.lookups, onOpenLead = { push("lead/$it") }, onBack = { pop() })

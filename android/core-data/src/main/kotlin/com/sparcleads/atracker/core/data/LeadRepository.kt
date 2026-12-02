@@ -45,6 +45,8 @@ import com.sparcleads.atracker.core.model.TodayVisit
 import com.sparcleads.atracker.core.model.UndoResult
 import com.sparcleads.atracker.core.model.UpdateResult
 import com.sparcleads.atracker.core.model.VisitResult
+import com.sparcleads.atracker.core.model.WaLog
+import com.sparcleads.atracker.core.model.WaReport
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
 import java.util.UUID
@@ -690,6 +692,27 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun tags(): Result<List<TagItem>> = api.guard {
         api.supabase.postgrest.from("tags").select { order("sort_order", Order.ASCENDING) }.decodeList<TagItem>()
     }
+
+    // --- WhatsApp calls and report (20261202002600_whatsapp_log.sql, §2.41 6.3, 6.7) ---
+
+    suspend fun whatsappLog(from: String, to: String, kind: String, before: String?): Result<WaLog> = api.rpc(
+        "whatsapp_log",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_kind", kind)
+            put("p_before", before)
+        }
+    )
+
+    suspend fun whatsappReport(from: String, to: String, userId: String? = null): Result<WaReport> = api.rpc(
+        "whatsapp_report",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_user", userId)
+        }
+    )
 
     // --- Message templates and sharing (20261202002400_templates_share.sql, §5.1, §2.20) ---
 
