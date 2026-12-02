@@ -6,6 +6,7 @@ import com.sparcleads.atracker.core.model.BankPullResult
 import com.sparcleads.atracker.core.model.BankReturnResult
 import com.sparcleads.atracker.core.model.BankRow
 import com.sparcleads.atracker.core.model.BankSummary
+import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.ChangeLine
 import com.sparcleads.atracker.core.model.DeletedLead
@@ -35,6 +36,7 @@ import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.ShareLead
 import com.sparcleads.atracker.core.model.SharePerson
 import com.sparcleads.atracker.core.model.Stage
+import com.sparcleads.atracker.core.model.TagItem
 import com.sparcleads.atracker.core.model.TaskDraft
 import com.sparcleads.atracker.core.model.TaskToggle
 import com.sparcleads.atracker.core.model.TemplateContext
@@ -649,6 +651,45 @@ class LeadRepository(private val api: SupabaseRpc) {
     ).map { o -> o.mapValues { (_, v) -> (v as? JsonPrimitive)?.content?.toIntOrNull() ?: 0 } }
 
     suspend fun changePeople(): Result<List<HandoverPerson>> = api.rpc("change_log_people")
+
+    // --- Bulk actions on marked leads (20261202002500_bulk_actions.sql, §2.4.11) ---
+
+    suspend fun bulkRating(ids: List<String>, rating: String?): Result<BulkResult> = api.rpc(
+        "bulk_set_rating",
+        buildJsonObject {
+            put("p_ids", strings(ids))
+            put("p_rating", rating)
+        }
+    )
+
+    suspend fun bulkNote(ids: List<String>, text: String): Result<BulkResult> = api.rpc(
+        "add_lead_note",
+        buildJsonObject {
+            put("p_ids", strings(ids))
+            put("p_text", text)
+        }
+    )
+
+    suspend fun bulkTags(ids: List<String>, add: List<String>, remove: List<String>): Result<BulkResult> = api.rpc(
+        "bulk_tags",
+        buildJsonObject {
+            put("p_ids", strings(ids))
+            put("p_add", strings(add))
+            put("p_remove", strings(remove))
+        }
+    )
+
+    suspend fun bulkStage(ids: List<String>, stageId: String): Result<BulkResult> = api.rpc(
+        "bulk_move_lead_stage",
+        buildJsonObject {
+            put("p_ids", strings(ids))
+            put("p_stage_id", stageId)
+        }
+    )
+
+    suspend fun tags(): Result<List<TagItem>> = api.guard {
+        api.supabase.postgrest.from("tags").select { order("sort_order", Order.ASCENDING) }.decodeList<TagItem>()
+    }
 
     // --- Message templates and sharing (20261202002400_templates_share.sql, §5.1, §2.20) ---
 

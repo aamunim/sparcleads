@@ -584,3 +584,10 @@ enum class ChangePeriod {
         THIS_MONTH -> today.withDayOfMonth(1) to today
     }
 }
+
+/** The answer of a bulk action (§2.4.11): how many were saved and how many skipped. */
+@Serializable
+data class BulkResult(val done: Int = 0, val skipped: Int = 0, val error: String? = null)
+
+@Serializable
+data class TagItem(val id: String, val name: String, val color: String? = null, @SerialName("is_active") val isActive: Boolean = true)

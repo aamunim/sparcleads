@@ -1,5 +1,6 @@
 package com.sparcleads.atracker.feature.leads
 
+import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -7,9 +8,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sparcleads.atracker.core.data.LeadRepository
+import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.DupLead
 import java.time.ZoneId
 
@@ -43,6 +46,9 @@ fun LeadsRoot(
     var mergeLeads by remember { mutableStateOf<List<DupLead>>(emptyList()) }
     // the name shown on the Give-to screen
     var giveName by rememberSaveable { mutableStateOf("") }
+    // the marked leads given to someone from the list (kept in memory)
+    var giveIds by remember { mutableStateOf<List<String>>(emptyList()) }
+    val context = LocalContext.current
     LaunchedEffect(institutionId) { boardAllowed = repo.canUseBoard().getOrDefault(false) }
     val zone = runCatching { ZoneId.of(timeZone) }.getOrDefault(ZoneId.of("Asia/Dhaka"))
     fun push(entry: String) {
@@ -72,6 +78,31 @@ fun LeadsRoot(
                 null
             },
             onHandovers = { push("handovers") },
+            bulk = { ids, clear ->
+                BulkBar(
+                    repo = repo,
+                    ids = ids,
+                    lookups = listState.lookups,
+                    zone = zone,
+                    prefsKey = "$institutionId:${me.orEmpty()}",
+                    canDelete = canRestore,
+                    onGive = if (canHandOver) {
+                        {
+                            giveIds = ids
+                            giveName = context.getString(S.string.share_n_leads, ids.size)
+                            clear()
+                            push("givemany")
+                        }
+                    } else {
+                        null
+                    },
+                    onDone = { msg ->
+                        Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                        clear()
+                        list.refresh()
+                    }
+                )
+            },
             board = if (boardAllowed) {
                 {
                     val board: BoardViewModel = viewModel(key = "board-$institutionId", factory = BoardViewModel.factory(repo, me))
@@ -122,6 +153,21 @@ fun LeadsRoot(
             onOpenLead = { leadId, dial -> push(if (dial) "leaddial/$leadId" else "lead/$leadId") },
             onBack = { pop() }
         )
+        top == "givemany" -> if (giveIds.isEmpty()) {
+            LaunchedEffect(Unit) { pop() }
+        } else {
+            GiveToScreen(
+                repo = repo,
+                leadIds = giveIds,
+                leadName = giveName,
+                zone = zone,
+                onDone = {
+                    list.refresh()
+                    pop()
+                },
+                onBack = { pop() }
+            )
+        }
         top.startsWith("give/") -> GiveToScreen(
             repo = repo,
             leadIds = listOf(top.removePrefix("give/")),
