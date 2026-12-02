@@ -1,24 +1,109 @@
 package com.sparcleads.atracker
 
+import android.Manifest
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.sparcleads.atracker.core.data.NotificationRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BootStatus
+import com.sparcleads.atracker.feature.notifications.InboxScreen
+import com.sparcleads.atracker.feature.notifications.InboxViewModel
 
-/** Placeholder for the signed-in app until Stage 2 brings the lead screens. */
+/** Placeholder home until Stage 2 brings the lead screens; it already opens the inbox. */
 @Composable
-fun HomeScreen(status: BootStatus.Active, onSwitch: () -> Unit, onSignOut: () -> Unit) {
+fun HomeScreen(status: BootStatus.Active, notifications: NotificationRepository, onSwitch: () -> Unit, onSignOut: () -> Unit) {
+    val context = LocalContext.current
+    var inboxOpen by rememberSaveable { mutableStateOf(false) }
+    var allowed by remember { mutableStateOf(Push.permissionGranted(context)) }
+    var unread by remember { mutableIntStateOf(0) }
+    var askedThisSession by rememberSaveable { mutableStateOf(false) }
+    var showDisclosure by remember { mutableStateOf(false) }
+    val institutionId = status.bootstrap.institution.id
+
+    val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        allowed = granted && Push.permissionGranted(context)
+    }
+    fun turnOn() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !allowed && !askedThisSession) {
+            askedThisSession = true
+            askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            context.startActivity(
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            )
+        }
+    }
+
+    // Each time an institution opens: report this phone, read the unread count, and explain
+    // before asking for permission (Play's prominent disclosure, §1.7 §1.1 item 7).
+    LaunchedEffect(institutionId, allowed) {
+        runCatching { Push.checkIn(context, notifications) }
+        unread = notifications.unreadCounts().getOrNull()?.current ?: 0
+        if (!allowed && !askedThisSession && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) showDisclosure = true
+    }
+
+    if (showDisclosure) {
+        AlertDialog(
+            onDismissRequest = { showDisclosure = false },
+            title = { Text(stringResource(S.string.push_disclosure_title)) },
+            text = { Text(stringResource(S.string.push_disclosure_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDisclosure = false
+                    turnOn()
+                }) { Text(stringResource(S.string.push_allow)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showDisclosure = false
+                    askedThisSession = true
+                }) { Text(stringResource(S.string.push_not_now)) }
+            }
+        )
+    }
+
+    if (inboxOpen) {
+        val inbox: InboxViewModel = viewModel(key = "inbox-$institutionId", factory = InboxViewModel.factory(notifications))
+        InboxScreen(
+            vm = inbox,
+            notificationsAllowed = allowed,
+            onTurnOn = ::turnOn,
+            onOpen = { },
+            onBack = {
+                inboxOpen = false
+                unread = inbox.state.value.counts.current
+            }
+        )
+        return
+    }
+
     val institution = status.bootstrap.institution
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -34,6 +119,7 @@ fun HomeScreen(status: BootStatus.Active, onSwitch: () -> Unit, onSignOut: () ->
             }
             Text(institution.name, style = MaterialTheme.typography.headlineSmall)
             Text(stringResource(S.string.home_role, status.bootstrap.roleKey), style = MaterialTheme.typography.bodyMedium)
+            OutlinedButton(onClick = { inboxOpen = true }) { Text(stringResource(S.string.home_notifications, unread)) }
             Text(stringResource(S.string.home_next_steps), style = MaterialTheme.typography.bodyMedium)
             if (status.canSwitch) TextButton(onClick = onSwitch) { Text(stringResource(S.string.switcher_switch)) }
             TextButton(onClick = onSignOut) { Text(stringResource(S.string.auth_sign_out)) }

@@ -38,7 +38,11 @@ data class BootUiState(
  * Runs the status machine (spec §1.7 §1.1): watches the session, reads boot_info, enters the
  * institution the rules pick, and re-resolves after every change.
  */
-class BootViewModel(private val repo: TenantRepository) : ViewModel() {
+class BootViewModel(
+    private val repo: TenantRepository,
+    /** Runs before sign-out, e.g. so this phone stops getting the person's pushes (§1.15 §3.9). */
+    private val beforeSignOut: suspend () -> Unit = {}
+) : ViewModel() {
     private val _state = MutableStateFlow(BootUiState())
     val state: StateFlow<BootUiState> = _state.asStateFlow()
 
@@ -107,6 +111,7 @@ class BootViewModel(private val repo: TenantRepository) : ViewModel() {
 
     fun signOut() {
         viewModelScope.launch {
+            runCatching { beforeSignOut() }
             repo.signOut()
             input = BootInput(sessionKnown = true, signedIn = false)
             _state.value = BootUiState(status = BootStatus.SignedOut, pendingInviteToken = _state.value.pendingInviteToken)
@@ -153,6 +158,7 @@ class BootViewModel(private val repo: TenantRepository) : ViewModel() {
     }
 
     companion object {
-        fun factory(repo: TenantRepository) = viewModelFactory { initializer { BootViewModel(repo) } }
+        fun factory(repo: TenantRepository, beforeSignOut: suspend () -> Unit = {}) =
+            viewModelFactory { initializer { BootViewModel(repo, beforeSignOut) } }
     }
 }

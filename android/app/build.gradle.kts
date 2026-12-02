@@ -20,6 +20,11 @@ android {
         versionName = (findProperty("versionName") as String?) ?: "0.1.0-dev"
         // The web domain of invite links (https://<host>/join/<token>), per environment.
         manifestPlaceholders["appLinkHost"] = providers.gradleProperty("appLinkHost").getOrElse("join.invalid")
+        // Firebase project of this environment (not secret; restrict the API key to the app in Google Cloud).
+        // Empty values: push is off and notices still reach the inbox (D26).
+        listOf("firebaseApiKey", "firebaseAppId", "firebaseProjectId", "firebaseSenderId").forEach { key ->
+            buildConfigField("String", key.uppercase(), "\"${providers.gradleProperty(key).getOrElse("")}\"")
+        }
     }
 
     // The keystore exists only inside the release job ($RUNNER_TEMP), never in the repository.
@@ -50,6 +55,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     lint {
@@ -72,8 +78,13 @@ dependencies {
     implementation(project(":core-i18n"))
     implementation(project(":core-data"))
     implementation(project(":feature-auth"))
+    implementation(project(":feature-notifications"))
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
+    implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
     testImplementation(libs.junit)
 }

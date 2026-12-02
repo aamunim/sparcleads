@@ -15,7 +15,9 @@ import io.github.jan.supabase.auth.handleDeeplinks
 class MainActivity : ComponentActivity() {
     private val container get() = (application as AdmissionTrackerApp).container
 
-    private val boot: BootViewModel by viewModels { BootViewModel.factory(container.tenantRepository) }
+    private val boot: BootViewModel by viewModels {
+        BootViewModel.factory(container.tenantRepository) { container.notificationRepository.forgetThisDevice() }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,7 +26,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             AppTheme {
                 AuthRoot(vm = boot) { status, onSwitch, onSignOut ->
-                    HomeScreen(status, onSwitch, onSignOut)
+                    HomeScreen(status, container.notificationRepository, onSwitch, onSignOut)
                 }
             }
         }

@@ -2,6 +2,7 @@ package com.sparcleads.atracker.core.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 
 /** Result of the `boot_info()` RPC (spec §1.7 §1.1 additions). */
 @Serializable
@@ -77,3 +78,23 @@ data class AcceptResult(
     @SerialName("institution_name") val institutionName: String? = null,
     val error: String? = null
 )
+
+/** One row of `my_notifications()` (spec §1.15 §3.4). */
+@Serializable
+data class Notice(
+    val id: String,
+    val kind: String,
+    val title: String,
+    val body: String = "",
+    val data: JsonObject = JsonObject(emptyMap()),
+    val urgent: Boolean = false,
+    @SerialName("created_at") val createdAt: String,
+    @SerialName("read_at") val readAt: String? = null
+)
+
+/** `my_unread_counts()`: here, and per other institution (§1.29.5). */
+@Serializable
+data class UnreadCounts(val current: Int = 0, val elsewhere: List<UnreadElsewhere> = emptyList())
+
+@Serializable
+data class UnreadElsewhere(@SerialName("institution_id") val institutionId: String, val name: String, val unread: Int)
