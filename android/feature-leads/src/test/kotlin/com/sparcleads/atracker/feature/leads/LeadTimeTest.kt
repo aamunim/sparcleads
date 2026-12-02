@@ -30,4 +30,16 @@ class LeadTimeTest {
     fun daysAreShownInTheInstitutionZone() {
         assertEquals("3 Dec", LeadTime.day("2026-12-02T18:30:00Z", dhaka))
     }
+
+    @Test
+    fun presetsAreLocalTimes() {
+        val chips = LeadTime.stageDateChips(now, dhaka)
+        assertEquals(Instant.parse("2026-12-03T05:00:00Z"), chips.first().second) // tomorrow 11:00 Dhaka
+        val next = LeadTime.nextCallChips(now, dhaka)
+        assertEquals(LeadTime.Preset.THIS_EVENING, next[1].first) // it is noon, so "this evening" is offered
+        assertEquals(Instant.parse("2026-12-02T12:00:00Z"), next[1].second)
+        val late = LeadTime.nextCallChips(Instant.parse("2026-12-02T12:00:00Z"), dhaka) // 18:00 Dhaka
+        assertEquals(LeadTime.Preset.TOMORROW, late[1].first)
+        assertEquals(Instant.parse("2027-03-02T04:00:00Z"), LeadTime.tryAgain(now, dhaka, 3))
+    }
 }

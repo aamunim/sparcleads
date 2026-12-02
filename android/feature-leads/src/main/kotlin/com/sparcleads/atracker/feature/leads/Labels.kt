@@ -41,5 +41,7 @@ internal fun activityLabel(action: String) = when (action) {
     "deleted" -> S.string.act_deleted
     "restored" -> S.string.act_restored
     "web_form" -> S.string.act_web_form
+    "follow_up_set" -> S.string.act_follow_up_set
+    "follow_up_cancelled" -> S.string.act_follow_up_cancelled
     else -> S.string.act_other
 }

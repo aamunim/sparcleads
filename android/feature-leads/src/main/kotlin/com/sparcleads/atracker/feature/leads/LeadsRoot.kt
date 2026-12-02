@@ -1,8 +1,10 @@
 package com.sparcleads.atracker.feature.leads
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -15,8 +17,19 @@ import java.time.ZoneId
  * "list", "lead/<id>", "edit/<id>" and "edit/new" entries, kept across rotation.
  */
 @Composable
-fun LeadsRoot(repo: LeadRepository, institutionId: String, me: String?, timeZone: String, canAdd: Boolean, onExit: () -> Unit) {
-    var stack by rememberSaveable { mutableStateOf(listOf("list")) }
+fun LeadsRoot(
+    repo: LeadRepository,
+    institutionId: String,
+    me: String?,
+    timeZone: String,
+    canAdd: Boolean,
+    canSeeOthers: Boolean,
+    start: String = "list",
+    onExit: () -> Unit
+) {
+    var stack by rememberSaveable { mutableStateOf(listOf(start)) }
+    var boardAllowed by remember { mutableStateOf(false) }
+    LaunchedEffect(institutionId) { boardAllowed = repo.canUseBoard().getOrDefault(false) }
     val zone = runCatching { ZoneId.of(timeZone) }.getOrDefault(ZoneId.of("Asia/Dhaka"))
     fun push(entry: String) {
         stack = stack + entry
@@ -38,8 +51,20 @@ fun LeadsRoot(repo: LeadRepository, institutionId: String, me: String?, timeZone
             canAdd = canAdd,
             onOpen = { push("lead/$it") },
             onAdd = { push("edit/new") },
-            onBack = onExit
+            onBack = onExit,
+            board = if (boardAllowed) {
+                {
+                    val board: BoardViewModel = viewModel(key = "board-$institutionId", factory = BoardViewModel.factory(repo, me))
+                    BoardView(board, listState.lookups, listState.query, zone, onOpen = { push("lead/$it") })
+                }
+            } else {
+                null
+            }
         )
+        top == "calls" -> {
+            val calls: DueCallsViewModel = viewModel(key = "calls-$institutionId", factory = DueCallsViewModel.factory(repo))
+            DueCallsScreen(calls, listState.lookups, zone, canSeeOthers, onOpen = { push("lead/$it") }, onBack = { pop() })
+        }
         top.startsWith("lead/") -> {
             val id = top.removePrefix("lead/")
             val starred = listState.rows.firstOrNull { it.id == id }?.starred ?: false

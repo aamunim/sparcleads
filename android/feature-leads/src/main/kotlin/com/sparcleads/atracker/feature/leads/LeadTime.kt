@@ -34,4 +34,30 @@ object LeadTime {
     fun day(text: String?, zone: ZoneId): String? = parse(text)?.atZone(zone)?.format(dayFormat)
 
     fun dayTime(text: String?, zone: ZoneId): String? = parse(text)?.atZone(zone)?.format(dayTimeFormat)
+
+    /** A local day [days] from today at [hour]:00, as an instant (institution time zone). */
+    fun at(now: Instant, zone: ZoneId, days: Long, hour: Int): Instant =
+        now.atZone(zone).toLocalDate().plusDays(days).atTime(hour, 0).atZone(zone).toInstant()
+
+    /** MoveStageSheet date chips (§2.25 A1.3): tomorrow, in 2 days, next week, each 11 am. */
+    fun stageDateChips(now: Instant, zone: ZoneId): List<Pair<Preset, Instant>> = listOf(
+        Preset.TOMORROW to at(now, zone, 1, 11),
+        Preset.IN_2_DAYS to at(now, zone, 2, 11),
+        Preset.NEXT_WEEK to at(now, zone, 7, 11)
+    )
+
+    /** Next-call chips: in an hour, this evening (before 5 pm only), tomorrow, in 3 days, next week at 10 am. */
+    fun nextCallChips(now: Instant, zone: ZoneId): List<Pair<Preset, Instant>> = buildList {
+        add(Preset.IN_1_HOUR to now.plusSeconds(3600))
+        if (now.atZone(zone).hour < 17) add(Preset.THIS_EVENING to at(now, zone, 0, 18))
+        add(Preset.TOMORROW to at(now, zone, 1, 10))
+        add(Preset.IN_3_DAYS to at(now, zone, 3, 10))
+        add(Preset.NEXT_WEEK to at(now, zone, 7, 10))
+    }
+
+    /** Not Now "try again" chips (§2.25 A1.5): 1, 3 or 6 months later at 10:00 local. */
+    fun tryAgain(now: Instant, zone: ZoneId, months: Long): Instant =
+        now.atZone(zone).toLocalDate().plusMonths(months).atTime(10, 0).atZone(zone).toInstant()
+
+    enum class Preset { IN_1_HOUR, THIS_EVENING, TOMORROW, IN_2_DAYS, IN_3_DAYS, NEXT_WEEK }
 }

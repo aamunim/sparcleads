@@ -31,7 +31,9 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.LeadDetail
+import com.sparcleads.atracker.core.model.LeadPipeline
 import com.sparcleads.atracker.core.model.Lookups
+import com.sparcleads.atracker.core.model.Stage
 import java.time.ZoneId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -43,7 +45,12 @@ data class LeadPageState(
     val starred: Boolean = false,
     val loading: Boolean = true,
     val notFound: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val pipeline: LeadPipeline = LeadPipeline(),
+    /** A pipeline or next-call action is running. */
+    val busy: Boolean = false,
+    /** A short result line ("Moved to Interested."), as a string resource and its argument. */
+    val toast: Pair<Int, String>? = null
 )
 
 /** The lead page (§2.8): the lead, its courses and the timeline; opening it marks it "recent". */
@@ -70,8 +77,44 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
                     }
                 }
                 .onFailure { _state.value = _state.value.copy(loading = false, notFound = true) }
+            repo.pipeline(id).onSuccess { p -> _state.value = _state.value.copy(pipeline = p) }
         }
     }
+
+    /** Runs a pipeline or next-call action, then reloads the lead; errors show the server's words. */
+    private fun act(toast: Pair<Int, String>?, onDone: () -> Unit = {}, block: suspend () -> Result<*>) {
+        if (_state.value.busy) return
+        _state.value = _state.value.copy(busy = true, error = null, toast = null)
+        viewModelScope.launch {
+            block()
+                .onSuccess {
+                    _state.value = _state.value.copy(busy = false, toast = toast)
+                    onDone()
+                    refresh()
+                }
+                .onFailure { e -> _state.value = _state.value.copy(busy = false, error = e.message) }
+        }
+    }
+
+    fun move(stage: Stage, note: String?, dueAt: String?, onDone: () -> Unit) {
+        val current = stage.id == _state.value.detail?.lead?.stageId
+        act((if (current) S.string.pipe_updated else S.string.pipe_moved) to stage.name, onDone) {
+            repo.moveStage(id, stage.id, note?.ifBlank { null }, dueAt)
+        }
+    }
+
+    fun markLost(reasonId: String, note: String?, reviveAt: String?, onDone: () -> Unit) =
+        act(S.string.lost_done to "", onDone) { repo.markLost(id, reasonId, note?.ifBlank { null }, reviveAt) }
+
+    fun reopen(stageId: String?, note: String?, onDone: () -> Unit) =
+        act(S.string.reopen_done to "", onDone) { repo.reopen(id, stageId, note?.ifBlank { null }) }
+
+    fun setCourse(courseId: String) = act(S.string.pipe_course_changed to "") { repo.setPipelineCourse(id, courseId) }
+
+    fun scheduleNextCall(dueAt: String, note: String?, onDone: () -> Unit) =
+        act(null, onDone) { repo.scheduleFollowUp(id, dueAt, note?.ifBlank { null }) }
+
+    fun removeNextCall() = act(null) { repo.cancelFollowUp(id) }
 
     fun toggleStar() {
         val on = !_state.value.starred
@@ -128,6 +171,10 @@ fun LeadPageScreen(vm: LeadPageViewModel, lookups: Lookups, zone: ZoneId, onEdit
                             }
                         }
                     }
+                    state.toast?.let { (res, arg) -> Text(stringResource(res, arg), color = MaterialTheme.colorScheme.primary) }
+                    PipelineCard(vm, state, lookups, zone)
+                    NextCallCard(vm, state, lookups, zone)
+                    HorizontalDivider()
                     Field(S.string.lead_stage, lookups.stage(lead.stageId)?.displayName())
                     Field(
                         S.string.lead_courses,
