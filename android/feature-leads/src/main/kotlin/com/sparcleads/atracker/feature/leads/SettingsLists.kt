@@ -23,7 +23,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -333,7 +332,7 @@ private fun ItemDialog(
                 StageColors.palette.forEach { c ->
                     Box(
                         Modifier.size(if (c == color) 32.dp else 26.dp).clip(CircleShape)
-                            .background(stageColor(c) ?: MaterialTheme.colorScheme.outline).clickable { color = c }
+                            .background(stageColor(c) ?: At.colors.textMuted).clickable { color = c }
                     )
                 }
             }
@@ -380,7 +379,7 @@ private fun ItemDialog(
         }
         if (onDelete != null) {
             TextButton(onClick = { confirmDelete = true }) {
-                Text(stringResource(S.string.lead_delete), color = MaterialTheme.colorScheme.error)
+                Text(stringResource(S.string.lead_delete), color = At.colors.danger.fg)
             }
         }
     }

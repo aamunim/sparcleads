@@ -30,6 +30,7 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.TagItem
+import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtSheet
 import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.FilterChip
@@ -114,7 +115,7 @@ fun BulkBar(
                     TextButton(enabled = !busy, onClick = { go { repo.bulkRating(it, null) } }) {
                         Text(stringResource(S.string.bulk_rating_none))
                     }
-                    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    error?.let { Text(it, color = At.colors.danger.fg) }
                 }
             },
             confirmButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(S.string.common_cancel)) } }
@@ -134,7 +135,7 @@ fun BulkBar(
                 Column {
                     OutlinedTextField(text, { text = it.take(2000) }, modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp))
                     Text(stringResource(S.string.bulk_note_hint), style = MaterialTheme.typography.bodySmall)
-                    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    error?.let { Text(it, color = At.colors.danger.fg) }
                 }
             }
         }
@@ -172,7 +173,7 @@ fun BulkBar(
                         })
                     }
                 }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                error?.let { Text(it, color = At.colors.danger.fg) }
             }
         }
         BulkDialog.STAGE -> AlertDialog(
@@ -184,7 +185,7 @@ fun BulkBar(
                         TextButton(enabled = !busy, onClick = { go { repo.bulkStage(it, s.id) } }) { Text(s.displayName()) }
                     }
                     Text(stringResource(S.string.bulk_stage_hint), style = MaterialTheme.typography.bodySmall)
-                    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    error?.let { Text(it, color = At.colors.danger.fg) }
                 }
             },
             confirmButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(S.string.common_cancel)) } }
@@ -218,7 +219,7 @@ fun BulkBar(
         })
     }
 
-    Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(color = At.colors.info.bg, modifier = Modifier.fillMaxWidth()) {
         FlowRow(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             OutlinedButton(onClick = { dialog = BulkDialog.RATING }) { Text(stringResource(S.string.bulk_rating)) }
             OutlinedButton(onClick = { dialog = BulkDialog.NOTE }) { Text(stringResource(S.string.bulk_note)) }

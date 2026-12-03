@@ -262,7 +262,7 @@ private fun MoveStageDialog(
             minLines = 2,
             modifier = Modifier.fillMaxWidth()
         )
-        problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        problem?.let { Text(it, color = At.colors.danger.fg) }
     }
     if (picking) {
         DateTimePickerDialog(zone, hour = 11, onPicked = {
@@ -423,7 +423,7 @@ private fun LostDialog(
                 ?: stringResource(S.string.lost_leaves),
             style = MaterialTheme.typography.bodySmall
         )
-        problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        problem?.let { Text(it, color = At.colors.danger.fg) }
     }
 }
 

@@ -349,7 +349,7 @@ fun HandoverScreen(
                     if (d.urgent && d.status == "open") {
                         Text(
                             stringResource(S.string.ho_urgent_banner),
-                            color = MaterialTheme.colorScheme.error,
+                            color = At.colors.danger.fg,
                             style = MaterialTheme.typography.titleMedium
                         )
                     }
@@ -426,7 +426,7 @@ fun HandoverScreen(
                         }
                     }
                     d.note?.let { Text(it) }
-                    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    error?.let { Text(it, color = At.colors.danger.fg) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (d.leadPhone != null) Button(onClick = { onOpenLead(d.leadId, true) }) { Text(stringResource(S.string.ho_call)) }
                         d.leadWhatsapp?.let { number ->
@@ -447,7 +447,7 @@ fun HandoverScreen(
                     }
                     if (d.canCancel) {
                         TextButton(onClick = { confirmCancel = true }) {
-                            Text(stringResource(S.string.ho_cancel), color = MaterialTheme.colorScheme.error)
+                            Text(stringResource(S.string.ho_cancel), color = At.colors.danger.fg)
                         }
                     }
                 }
@@ -499,7 +499,7 @@ fun HandoversScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit
             }
             val list = rows
             when {
-                error != null -> Text(error!!, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
+                error != null -> Text(error!!, color = At.colors.danger.fg, modifier = Modifier.padding(16.dp))
                 list == null -> CircularProgressIndicator(Modifier.padding(24.dp))
                 list.isEmpty() -> Text(stringResource(S.string.ho_empty), Modifier.padding(24.dp))
                 else -> {
@@ -522,7 +522,7 @@ fun HandoversScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit
 @Composable
 private fun HandoverRow(h: Handover, role: String, zone: ZoneId, onClick: () -> Unit) {
     val colors = if (h.urgent && h.status == "open") {
-        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+        CardDefaults.cardColors(containerColor = At.colors.danger.bg)
     } else {
         CardDefaults.cardColors()
     }
@@ -557,7 +557,7 @@ private fun HandoverRow(h: Handover, role: String, zone: ZoneId, onClick: () -> 
 }
 
 @Composable
-private fun dueColor(late: Boolean) = if (late) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+private fun dueColor(late: Boolean) = if (late) At.colors.danger.fg else At.colors.textMuted
 
 /** "5m", "3h" or "2d" since [at]. */
 internal fun age(at: String?): String? {
@@ -591,7 +591,7 @@ internal fun LeadHandoverCard(repo: LeadRepository, leadId: String, zone: ZoneId
     rows.forEach { h ->
         val colors = if (h.urgent) {
             CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer
+                containerColor = At.colors.danger.bg
             )
         } else {
             CardDefaults.cardColors()

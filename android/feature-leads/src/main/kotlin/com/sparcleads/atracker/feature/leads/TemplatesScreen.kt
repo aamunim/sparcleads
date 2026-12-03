@@ -99,7 +99,7 @@ fun TemplatesScreen(repo: LeadRepository, lookups: Lookups, onBack: () -> Unit) 
             AtTopBar(stringResource(S.string.tpl_title), onBack = onBack)
             val d = data
             if (d == null) {
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) }
+                error?.let { Text(it, color = At.colors.danger.fg, modifier = Modifier.padding(16.dp)) }
                     ?: CircularProgressIndicator(Modifier.padding(24.dp))
                 return@Column
             }
@@ -263,7 +263,7 @@ private fun TemplateSettingsCard(repo: LeadRepository, onSaved: () -> Unit) {
         OutlinedTextField(phone, {
             phone = it.take(30)
         }, label = { Text("{office_phone}") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        msg?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+        msg?.let { Text(it, color = At.colors.primary) }
         Button(enabled = !busy, onClick = {
             busy = true
             val value = JsonObject(
@@ -368,13 +368,13 @@ private fun TemplateEditor(
                     }
                 }
                 TemplateFill.openBrace(body.text)?.let {
-                    Text(stringResource(S.string.tpl_err_brace, it), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(S.string.tpl_err_brace, it), color = At.colors.danger.fg)
                 }
                 TemplateFill.unknown(body.text).forEach {
-                    Text(stringResource(S.string.tpl_warn_unknown, "{$it}"), color = MaterialTheme.colorScheme.tertiary)
+                    Text(stringResource(S.string.tpl_warn_unknown, "{$it}"), color = At.colors.ok.fg)
                 }
                 Text(stringResource(S.string.tpl_preview), style = MaterialTheme.typography.titleSmall)
-                Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.small) {
+                Surface(color = At.colors.surfaceMuted, shape = MaterialTheme.shapes.small) {
                     Text(
                         TemplateFill.fill(body.text, SAMPLE).text,
                         Modifier.padding(10.dp).fillMaxWidth(),
@@ -426,7 +426,7 @@ private fun TemplateEditor(
                     }
                     Switch(checked = active, onCheckedChange = { active = it })
                 }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                error?.let { Text(it, color = At.colors.danger.fg) }
                 Button(enabled = !busy, onClick = {
                     error = when {
                         name.isBlank() -> errName
@@ -454,7 +454,7 @@ private fun TemplateEditor(
                 if (!isNew && (t.mine || canShare)) {
                     TextButton(onClick = {
                         confirmDelete = true
-                    }) { Text(stringResource(S.string.tpl_delete), color = MaterialTheme.colorScheme.error) }
+                    }) { Text(stringResource(S.string.tpl_delete), color = At.colors.danger.fg) }
                 }
             }
         }

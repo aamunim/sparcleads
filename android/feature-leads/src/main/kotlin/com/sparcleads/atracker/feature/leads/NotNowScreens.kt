@@ -18,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -557,7 +556,7 @@ private fun ReasonEditor(
         if (onDelete != null) {
             TextButton(enabled = !busy, onClick = { go(onDelete) }) { Text(stringResource(S.string.cal_delete)) }
         }
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        error?.let { Text(it, color = At.colors.danger.fg) }
     }
 }
 
@@ -633,6 +632,6 @@ private fun CompetitorEditor(
                 }
             }
         }
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        error?.let { Text(it, color = At.colors.danger.fg) }
     }
 }

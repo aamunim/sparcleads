@@ -340,7 +340,7 @@ fun BankScreen(repo: LeadRepository, lookups: Lookups, onOpenLead: (String) -> U
                                 }
                             })
                             DropdownMenuItem(text = {
-                                Text(stringResource(S.string.bank_delete), color = MaterialTheme.colorScheme.error)
+                                Text(stringResource(S.string.bank_delete), color = At.colors.danger.fg)
                             }, onClick = {
                                 menu = false
                                 deleting = true
@@ -425,7 +425,7 @@ private fun BankPeekDialog(repo: LeadRepository, id: String, onOpenLead: (String
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             when {
-                error != null -> Text(error!!, color = MaterialTheme.colorScheme.error)
+                error != null -> Text(error!!, color = At.colors.danger.fg)
                 x == null -> CircularProgressIndicator()
                 else -> {
                     Text(x.name ?: stringResource(S.string.bank_no_name), style = MaterialTheme.typography.titleMedium)
@@ -583,7 +583,7 @@ private fun AddNumbersDialog(repo: LeadRepository, summary: BankSummary?, onDone
             picker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel"))
         }) { Text(stringResource(S.string.bank_choose_file)) }
         if (rows.isNotEmpty()) Text(stringResource(S.string.bank_preview, rows.size), style = MaterialTheme.typography.bodySmall)
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        error?.let { Text(it, color = At.colors.danger.fg) }
         busy?.let {
             Text(it)
             LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -674,7 +674,7 @@ private fun PullDialog(
             selected = stageId,
             none = stringResource(S.string.bank_stage_default)
         ) { stageId = it }
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        error?.let { Text(it, color = At.colors.danger.fg) }
         busy?.let {
             Text(it)
             LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -708,7 +708,7 @@ private fun DeleteNumbersDialog(count: Int, onConfirm: () -> Unit, onDismiss: ()
         buttons = {
             OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
             Button(enabled = count <= 50 || typed.trim() == count.toString(), onClick = onConfirm) {
-                Text(stringResource(S.string.bank_delete_button), color = MaterialTheme.colorScheme.error)
+                Text(stringResource(S.string.bank_delete_button), color = At.colors.danger.fg)
             }
         }
     ) {

@@ -297,7 +297,7 @@ private fun TemplateSheet(
                 )
                 val rows = list
                 when {
-                    error != null -> Text(error!!, color = MaterialTheme.colorScheme.error)
+                    error != null -> Text(error!!, color = At.colors.danger.fg)
                     rows == null || ctx == null -> CircularProgressIndicator(Modifier.padding(16.dp))
                     else -> {
                         val cats = rows.map { it.category }.distinct()
@@ -350,13 +350,13 @@ private fun TemplateSheet(
                 if (missing.isNotEmpty()) {
                     Text(
                         stringResource(S.string.tpl_missing, missing.map { stringResource(keyLabel(it)) }.distinct().joinToString(", ")),
-                        color = MaterialTheme.colorScheme.error
+                        color = At.colors.danger.fg
                     )
                 }
                 val gate = ctx?.consent?.get(channel)
                 val blocked = gate != null && !gate.allow
                 if (blocked) {
-                    Text(stringResource(S.string.tpl_opted_out), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(S.string.tpl_opted_out), color = At.colors.danger.fg)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = anyway, onCheckedChange = { anyway = it })
                         Text(stringResource(S.string.tpl_send_anyway))
@@ -463,7 +463,7 @@ fun ShareLeadsSheet(
                 stringResource(S.string.share_title, if (ids.size == 1) title else stringResource(S.string.share_n_leads, ids.size)),
                 style = MaterialTheme.typography.titleMedium
             )
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            error?.let { Text(it, color = At.colors.danger.fg) }
             if (leads == null && error == null) CircularProgressIndicator(Modifier.padding(16.dp))
             if (leads != null) {
                 Text(stringResource(S.string.share_what), style = MaterialTheme.typography.titleSmall)
@@ -499,7 +499,7 @@ fun ShareLeadsSheet(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(stringResource(S.string.share_preview), style = MaterialTheme.typography.titleSmall)
-                Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.small) {
+                Surface(color = At.colors.surfaceMuted, shape = MaterialTheme.shapes.small) {
                     Text(text, Modifier.padding(10.dp).fillMaxWidth(), style = MaterialTheme.typography.bodySmall)
                 }
                 Button(onClick = {
