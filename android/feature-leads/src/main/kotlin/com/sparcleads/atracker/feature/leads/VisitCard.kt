@@ -168,7 +168,7 @@ internal fun VisitCard(vm: LeadPageViewModel, state: LeadPageState, lookups: Loo
             val earlier = v.earlier
             (if (showAll) earlier else earlier.take(2)).forEach { e -> EarlierVisit(e, zone) }
             if (!showAll && earlier.size > 2) {
-                LinkText(stringResource(S.string.visit_show_more, earlier.size - 2)) { showAll = true }
+                LinkText(stringResource(S.string.visit_show_more, earlier.size - 2), onClick = { showAll = true })
             }
         }
     }
