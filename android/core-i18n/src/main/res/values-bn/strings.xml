@@ -598,6 +598,7 @@
     <string name="imp_too_big">ফাইলে %1$dটির বেশি সারি আছে। ছোট ছোট ফাইলে ভাগ করুন।</string>
     <string name="imp_undo">এই ইমপোর্ট ফিরিয়ে নিন</string>
     <string name="imp_undone">ফিরিয়ে নেওয়া হয়েছে: %1$dটি সরানো, %2$dটি রাখা (আগেই কাজ হয়েছে)</string>
+    <string name="inbox_earlier">আগের</string>
     <string name="inbox_elsewhere">%2$s-এ %1$dটি নতুন</string>
     <string name="inbox_empty">এখনো কোনো নোটিফিকেশন নেই।</string>
     <string name="inbox_load_error">নোটিফিকেশন আনা যায়নি। আবার চেষ্টা করুন।</string>
@@ -611,6 +612,8 @@
     <string name="inbox_time_minutes">%1$d মিনিট আগে</string>
     <string name="inbox_time_now">এইমাত্র</string>
     <string name="inbox_title">নোটিফিকেশন</string>
+    <string name="inbox_today">আজ</string>
+    <string name="inbox_yesterday">গতকাল</string>
     <string name="invite_already_member">আপনি আগেই %1$s-এ আছেন।</string>
     <string name="invite_body">%1$s আপনাকে %2$s হিসেবে আমন্ত্রণ জানিয়েছেন।</string>
     <string name="invite_check">কোড যাচাই করুন</string>

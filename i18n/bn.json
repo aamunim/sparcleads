@@ -1220,5 +1220,8 @@
   "lp_no_next_call": "পরের কল ঠিক করা নেই",
   "lp_view_more": "আরো দেখুন",
   "lp_view_less": "কম দেখুন",
-  "pipe_date_mark": "তারিখ"
+  "pipe_date_mark": "তারিখ",
+  "inbox_today": "আজ",
+  "inbox_yesterday": "গতকাল",
+  "inbox_earlier": "আগের"
 }

@@ -598,6 +598,7 @@
     <string name="imp_too_big">The file has more than %1$d rows. Split it into smaller files.</string>
     <string name="imp_undo">Undo this import</string>
     <string name="imp_undone">Undone: %1$d removed, %2$d kept (already worked on)</string>
+    <string name="inbox_earlier">Earlier</string>
     <string name="inbox_elsewhere">%1$d new in %2$s</string>
     <string name="inbox_empty">No notifications yet.</string>
     <string name="inbox_load_error">Could not load notifications. Try again.</string>
@@ -611,6 +612,8 @@
     <string name="inbox_time_minutes">%1$d min ago</string>
     <string name="inbox_time_now">now</string>
     <string name="inbox_title">Notifications</string>
+    <string name="inbox_today">Today</string>
+    <string name="inbox_yesterday">Yesterday</string>
     <string name="invite_already_member">You are already in %1$s.</string>
     <string name="invite_body">%1$s invited you as %2$s.</string>
     <string name="invite_check">Check the code</string>

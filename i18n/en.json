@@ -1220,5 +1220,8 @@
   "lp_no_next_call": "No next call set",
   "lp_view_more": "View more",
   "lp_view_less": "View less",
-  "pipe_date_mark": "date"
+  "pipe_date_mark": "date",
+  "inbox_today": "Today",
+  "inbox_yesterday": "Yesterday",
+  "inbox_earlier": "Earlier"
 }
