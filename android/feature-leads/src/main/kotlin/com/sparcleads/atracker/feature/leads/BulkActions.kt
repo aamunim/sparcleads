@@ -30,6 +30,8 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.TagItem
+import com.sparcleads.atracker.core.ui.AtSheet
+import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.FilterChip
 import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.OutlinedTextField
@@ -119,63 +121,59 @@ fun BulkBar(
         )
         BulkDialog.NOTE -> {
             var text by remember { mutableStateOf("") }
-            AlertDialog(
-                onDismissRequest = { dialog = null },
-                title = { Text(stringResource(S.string.bulk_note)) },
-                text = {
-                    Column {
-                        OutlinedTextField(text, { text = it.take(2000) }, modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp))
-                        Text(stringResource(S.string.bulk_note_hint), style = MaterialTheme.typography.bodySmall)
-                        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                    }
-                },
-                confirmButton = {
-                    TextButton(enabled = !busy && text.isNotBlank(), onClick = { go { repo.bulkNote(it, text.trim()) } }) {
+            AtSheet(
+                title = stringResource(S.string.bulk_note),
+                onDismiss = { dialog = null },
+                buttons = {
+                    OutlinedButton(onClick = { dialog = null }) { Text(stringResource(S.string.common_cancel)) }
+                    Button(enabled = !busy && text.isNotBlank(), onClick = { go { repo.bulkNote(it, text.trim()) } }) {
                         Text(stringResource(S.string.bulk_note_save))
                     }
-                },
-                dismissButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(S.string.common_cancel)) } }
-            )
+                }
+            ) {
+                Column {
+                    OutlinedTextField(text, { text = it.take(2000) }, modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp))
+                    Text(stringResource(S.string.bulk_note_hint), style = MaterialTheme.typography.bodySmall)
+                    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                }
+            }
         }
         BulkDialog.TAGS -> {
             var tags by remember { mutableStateOf<List<TagItem>?>(null) }
             // each tap: nothing → + (add) → − (remove) → nothing
             var marks by remember { mutableStateOf(mapOf<String, Int>()) }
             LaunchedEffect(Unit) { repo.tags().onSuccess { list -> tags = list.filter { it.isActive } }.onFailure { error = it.message } }
-            AlertDialog(
-                onDismissRequest = { dialog = null },
-                title = { Text(stringResource(S.string.bulk_tags)) },
-                text = {
-                    Column(Modifier.verticalScroll(rememberScrollState())) {
-                        Text(stringResource(S.string.bulk_tags_hint), style = MaterialTheme.typography.bodySmall)
-                        val list = tags
-                        if (list != null && list.isEmpty()) Text(stringResource(S.string.bulk_tags_none))
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            list.orEmpty().forEach { t ->
-                                val m = marks[t.id] ?: 0
-                                FilterChip(selected = m != 0, onClick = { marks = marks + (t.id to (m + 1) % 3) }, label = {
-                                    Text(
-                                        when (m) {
-                                            1 -> "+ "
-                                            2 -> "− "
-                                            else -> ""
-                                        } + t.name
-                                    )
-                                })
-                            }
-                        }
-                        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                    }
-                },
-                confirmButton = {
-                    TextButton(enabled = !busy && marks.values.any { it != 0 }, onClick = {
+            AtSheet(
+                title = stringResource(S.string.bulk_tags),
+                onDismiss = { dialog = null },
+                buttons = {
+                    OutlinedButton(onClick = { dialog = null }) { Text(stringResource(S.string.common_cancel)) }
+                    Button(enabled = !busy && marks.values.any { it != 0 }, onClick = {
                         val add = marks.filterValues { it == 1 }.keys.toList()
                         val remove = marks.filterValues { it == 2 }.keys.toList()
                         go { repo.bulkTags(it, add, remove) }
                     }) { Text(stringResource(S.string.bulk_tags_save)) }
-                },
-                dismissButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(S.string.common_cancel)) } }
-            )
+                }
+            ) {
+                Text(stringResource(S.string.bulk_tags_hint), style = MaterialTheme.typography.bodySmall)
+                val list = tags
+                if (list != null && list.isEmpty()) Text(stringResource(S.string.bulk_tags_none))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    list.orEmpty().forEach { t ->
+                        val m = marks[t.id] ?: 0
+                        FilterChip(selected = m != 0, onClick = { marks = marks + (t.id to (m + 1) % 3) }, label = {
+                            Text(
+                                when (m) {
+                                    1 -> "+ "
+                                    2 -> "− "
+                                    else -> ""
+                                } + t.name
+                            )
+                        })
+                    }
+                }
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            }
         }
         BulkDialog.STAGE -> AlertDialog(
             onDismissRequest = { dialog = null },

@@ -48,6 +48,7 @@ import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtShape
+import com.sparcleads.atracker.core.ui.AtSheet
 import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.ButtonKind
 import com.sparcleads.atracker.core.ui.CapText
@@ -87,7 +88,7 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
                 "open" -> {
                     // "🎓 Stages of" chips when the lead has two or more courses
                     if (lead.courseIds.size >= 2) {
-                        Text(stringResource(S.string.pipe_stages_of), style = MaterialTheme.typography.labelMedium)
+                        CapText(stringResource(S.string.pipe_stages_of))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             lead.courseIds.forEach { c ->
                                 val course = lookups.courses.firstOrNull { it.id == c } ?: return@forEach
@@ -209,50 +210,11 @@ private fun MoveStageDialog(
     val errDate = stringResource(S.string.move_err_date, dateLabel.lowercase())
     val errFuture = stringResource(S.string.move_err_future)
     val errNote = stringResource(S.string.move_err_note)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (isCurrent) S.string.move_change_title else S.string.move_title, stage.displayName())) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (stage.askDate) {
-                    Text("📅 $dateLabel *", style = MaterialTheme.typography.labelMedium)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        LeadTime.stageDateChips(now, zone).forEach { (p, at) ->
-                            FilterChip(selected = due == at, onClick = {
-                                due = at
-                            }, label = { Text(stringResource(presetLabel(p)) + " 11:00") })
-                        }
-                    }
-                    TextButton(onClick = { picking = true }) { Text(stringResource(S.string.move_pick_date)) }
-                    due?.let {
-                        Text(
-                            stringResource(S.string.move_reminder, LeadTime.dayTime(it.toString(), zone).orEmpty()),
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                } else if (stage.followUpDays != null) {
-                    Text(
-                        if (stage.followUpDays ==
-                            0
-                        ) {
-                            stringResource(S.string.move_hint_followup_today)
-                        } else {
-                            stringResource(S.string.move_hint_followup_days, stage.followUpDays!!)
-                        },
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-                OutlinedTextField(
-                    value = note,
-                    onValueChange = { note = it.take(1000) },
-                    label = { Text(stringResource(if (needNote) S.string.move_note_required else S.string.move_note_optional)) },
-                    placeholder = { Text(stringResource(if (stage.askDate) S.string.move_note_hint_date else S.string.move_note_hint)) },
-                    minLines = 2
-                )
-                problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            }
-        },
-        confirmButton = {
+    AtSheet(
+        title = stringResource(if (isCurrent) S.string.move_change_title else S.string.move_title, stage.displayName()),
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
             Button(enabled = !busy, onClick = {
                 problem = when {
                     stage.askDate && due == null -> errDate
@@ -262,9 +224,46 @@ private fun MoveStageDialog(
                 }
                 if (problem == null) onMove(note, due?.toString())
             }) { Text(stringResource(if (isCurrent) S.string.common_save else S.string.move_button)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
-    )
+        }
+    ) {
+        if (stage.askDate) {
+            CapText("$dateLabel *")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                LeadTime.stageDateChips(now, zone).forEach { (p, at) ->
+                    FilterChip(selected = due == at, onClick = {
+                        due = at
+                    }, label = { Text(stringResource(presetLabel(p)) + " 11:00") })
+                }
+            }
+            TextButton(onClick = { picking = true }) { Text(stringResource(S.string.move_pick_date)) }
+            due?.let {
+                Text(
+                    stringResource(S.string.move_reminder, LeadTime.dayTime(it.toString(), zone).orEmpty()),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        } else if (stage.followUpDays != null) {
+            Text(
+                if (stage.followUpDays ==
+                    0
+                ) {
+                    stringResource(S.string.move_hint_followup_today)
+                } else {
+                    stringResource(S.string.move_hint_followup_days, stage.followUpDays!!)
+                },
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+        OutlinedTextField(
+            value = note,
+            onValueChange = { note = it.take(1000) },
+            label = { Text(stringResource(if (needNote) S.string.move_note_required else S.string.move_note_optional)) },
+            placeholder = { Text(stringResource(if (stage.askDate) S.string.move_note_hint_date else S.string.move_note_hint)) },
+            minLines = 2,
+            modifier = Modifier.fillMaxWidth()
+        )
+        problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    }
     if (picking) {
         DateTimePickerDialog(zone, hour = 11, onPicked = {
             due = it
@@ -317,93 +316,12 @@ private fun LostDialog(
     val errReason = stringResource(S.string.lost_err_reason)
     val errNote = stringResource(S.string.lost_err_note, chosen?.first?.displayName().orEmpty())
     val errWhere = stringResource(S.string.nn_err_where)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(S.string.pipe_not_now)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(S.string.lost_why), style = MaterialTheme.typography.labelMedium)
-                if (tree.isEmpty()) Text(stringResource(S.string.lost_no_reasons))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    tree.forEach { (r, _) ->
-                        FilterChip(selected = reason == r.id, onClick = {
-                            if (reason != r.id) {
-                                reason = r.id
-                                sub = null
-                                r.suggestReviveMonths?.let { m -> revive = LeadTime.tryAgain(now, zone, m.toLong()) }
-                            }
-                        }, label = { Text(r.displayName()) })
-                    }
-                }
-                chosen?.second?.takeIf { it.isNotEmpty() }?.let { subs ->
-                    Text(stringResource(S.string.nn_more_detail), style = MaterialTheme.typography.labelMedium)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        subs.forEach { r ->
-                            FilterChip(selected = sub == r.id, onClick = {
-                                sub = if (sub ==
-                                    r.id
-                                ) {
-                                    null
-                                } else {
-                                    r.id
-                                }
-                            }, label = { Text(r.displayName()) })
-                        }
-                    }
-                }
-                if (asks) {
-                    Text(stringResource(S.string.nn_where), style = MaterialTheme.typography.labelMedium)
-                    OutlinedTextField(
-                        value = search,
-                        onValueChange = {
-                            search = it.take(80)
-                            typed = null
-                        },
-                        placeholder = { Text(stringResource(S.string.nn_where_search)) },
-                        singleLine = true
-                    )
-                    val q = search.trim()
-                    val shown = competitors.filter { q.isEmpty() || it.name.contains(q, ignoreCase = true) }.take(12)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        shown.forEach { c ->
-                            FilterChip(selected = competitor == c.id, onClick = {
-                                competitor = if (competitor == c.id) null else c.id
-                                typed = null
-                            }, label = { Text(c.name) })
-                        }
-                        if (q.isNotEmpty() && competitors.none { it.name.equals(q, ignoreCase = true) }) {
-                            FilterChip(selected = typed == q, onClick = {
-                                typed = if (typed == q) null else q
-                                competitor = null
-                            }, label = { Text(stringResource(S.string.nn_where_typed, q)) })
-                        }
-                    }
-                }
-                OutlinedTextField(
-                    value = note,
-                    onValueChange = { note = it.take(1000) },
-                    label = { Text(stringResource(if (needNote) S.string.move_note_required else S.string.move_note_optional)) },
-                    placeholder = { Text(stringResource(S.string.lost_note_hint)) },
-                    minLines = 2
-                )
-                Text(stringResource(S.string.lost_try_again), style = MaterialTheme.typography.labelMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(selected = revive == null, onClick = { revive = null }, label = { Text(stringResource(S.string.lost_no)) })
-                    listOf(1L to S.string.lost_1m, 3L to S.string.lost_3m, 6L to S.string.lost_6m).forEach { (m, label) ->
-                        val at = LeadTime.tryAgain(now, zone, m)
-                        FilterChip(selected = revive == at, onClick = { revive = at }, label = { Text(stringResource(label)) })
-                    }
-                }
-                Text(
-                    revive?.let { stringResource(S.string.lost_comes_back, LeadTime.day(it.toString(), zone).orEmpty()) }
-                        ?: stringResource(S.string.lost_leaves),
-                    style = MaterialTheme.typography.bodySmall
-                )
-                problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            }
-        },
-        confirmButton = {
-            Button(enabled = !busy, onClick = {
+    AtSheet(
+        title = stringResource(S.string.pipe_not_now),
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
+            Button(enabled = !busy, danger = true, onClick = {
                 val r = reason
                 problem = when {
                     r == null -> errReason
@@ -424,9 +342,89 @@ private fun LostDialog(
                     )
                 }
             }) { Text(stringResource(S.string.lost_button)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
-    )
+        }
+    ) {
+        CapText(stringResource(S.string.lost_why))
+        if (tree.isEmpty()) Text(stringResource(S.string.lost_no_reasons))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            tree.forEach { (r, _) ->
+                FilterChip(selected = reason == r.id, onClick = {
+                    if (reason != r.id) {
+                        reason = r.id
+                        sub = null
+                        r.suggestReviveMonths?.let { m -> revive = LeadTime.tryAgain(now, zone, m.toLong()) }
+                    }
+                }, label = { Text(r.displayName()) })
+            }
+        }
+        chosen?.second?.takeIf { it.isNotEmpty() }?.let { subs ->
+            CapText(stringResource(S.string.nn_more_detail))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                subs.forEach { r ->
+                    FilterChip(selected = sub == r.id, onClick = {
+                        sub = if (sub ==
+                            r.id
+                        ) {
+                            null
+                        } else {
+                            r.id
+                        }
+                    }, label = { Text(r.displayName()) })
+                }
+            }
+        }
+        if (asks) {
+            CapText(stringResource(S.string.nn_where))
+            OutlinedTextField(
+                value = search,
+                onValueChange = {
+                    search = it.take(80)
+                    typed = null
+                },
+                placeholder = { Text(stringResource(S.string.nn_where_search)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            val q = search.trim()
+            val shown = competitors.filter { q.isEmpty() || it.name.contains(q, ignoreCase = true) }.take(12)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                shown.forEach { c ->
+                    FilterChip(selected = competitor == c.id, onClick = {
+                        competitor = if (competitor == c.id) null else c.id
+                        typed = null
+                    }, label = { Text(c.name) })
+                }
+                if (q.isNotEmpty() && competitors.none { it.name.equals(q, ignoreCase = true) }) {
+                    FilterChip(selected = typed == q, onClick = {
+                        typed = if (typed == q) null else q
+                        competitor = null
+                    }, label = { Text(stringResource(S.string.nn_where_typed, q)) })
+                }
+            }
+        }
+        OutlinedTextField(
+            value = note,
+            onValueChange = { note = it.take(1000) },
+            label = { Text(stringResource(if (needNote) S.string.move_note_required else S.string.move_note_optional)) },
+            placeholder = { Text(stringResource(S.string.lost_note_hint)) },
+            minLines = 2,
+            modifier = Modifier.fillMaxWidth()
+        )
+        CapText(stringResource(S.string.lost_try_again))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterChip(selected = revive == null, onClick = { revive = null }, label = { Text(stringResource(S.string.lost_no)) })
+            listOf(1L to S.string.lost_1m, 3L to S.string.lost_3m, 6L to S.string.lost_6m).forEach { (m, label) ->
+                val at = LeadTime.tryAgain(now, zone, m)
+                FilterChip(selected = revive == at, onClick = { revive = at }, label = { Text(stringResource(label)) })
+            }
+        }
+        Text(
+            revive?.let { stringResource(S.string.lost_comes_back, LeadTime.day(it.toString(), zone).orEmpty()) }
+                ?: stringResource(S.string.lost_leaves),
+            style = MaterialTheme.typography.bodySmall
+        )
+        problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    }
 }
 
 /** ReopenSheet (§2.25 A1.6): back to an open stage, Interested first. */
@@ -434,27 +432,31 @@ private fun LostDialog(
 private fun ReopenDialog(stages: List<Stage>, busy: Boolean, onSave: (String?, String?) -> Unit, onDismiss: () -> Unit) {
     var target by remember { mutableStateOf(stages.firstOrNull { it.key == "interested" }?.id ?: stages.firstOrNull()?.id) }
     var note by remember { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(S.string.reopen_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(S.string.reopen_back_to))
-                stages.forEach { s ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = target == s.id, onClick = { target = s.id })
-                        Text(s.displayName())
-                    }
-                }
-                OutlinedTextField(value = note, onValueChange = {
-                    note = it.take(1000)
-                }, placeholder = { Text(stringResource(S.string.reopen_note_hint)) })
-                Text(stringResource(S.string.reopen_hint), style = MaterialTheme.typography.bodySmall)
+    AtSheet(
+        title = stringResource(S.string.reopen_title),
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
+            Button(enabled = !busy, onClick = { onSave(target, note) }) { Text(stringResource(S.string.pipe_reopen)) }
+        }
+    ) {
+        Text(stringResource(S.string.reopen_back_to))
+        stages.forEach { s ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = target == s.id, onClick = { target = s.id })
+                Text(s.displayName())
             }
-        },
-        confirmButton = { Button(enabled = !busy, onClick = { onSave(target, note) }) { Text(stringResource(S.string.pipe_reopen)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
-    )
+        }
+        OutlinedTextField(
+            value = note,
+            onValueChange = {
+                note = it.take(1000)
+            },
+            placeholder = { Text(stringResource(S.string.reopen_note_hint)) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Text(stringResource(S.string.reopen_hint), style = MaterialTheme.typography.bodySmall)
+    }
 }
 
 /** The lead page's "⏰ Next call" card (§2.42.4), for open and Not Now leads. */

@@ -39,9 +39,11 @@ import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.Holiday
 import com.sparcleads.atracker.core.model.OfficeCalendar
+import com.sparcleads.atracker.core.ui.AtSheet
 import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.FilterChip
+import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.OutlinedTextField
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.LocalDate
@@ -271,43 +273,12 @@ private fun HolidayEditor(
     var active by remember { mutableStateOf(holiday?.isActive ?: true) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (holiday == null) S.string.cal_add else S.string.cal_edit)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(name, { name = it.take(60) }, label = { Text(stringResource(S.string.cal_name)) }, singleLine = true)
-                OutlinedTextField(start, { start = it.take(10) }, label = { Text(stringResource(S.string.cal_start)) }, singleLine = true)
-                OutlinedTextField(
-                    end,
-                    { end = it.take(10) },
-                    label = { Text(stringResource(S.string.cal_end)) },
-                    supportingText = { Text(stringResource(S.string.cal_end_hint)) },
-                    singleLine = true
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(S.string.cal_half_day), modifier = Modifier.weight(1f))
-                    Switch(checked = halfDay, onCheckedChange = { halfDay = it })
-                }
-                if (halfDay) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(opens, {
-                            opens = it.take(5)
-                        }, label = { Text(stringResource(S.string.cal_opens)) }, singleLine = true, modifier = Modifier.width(110.dp))
-                        OutlinedTextField(closes, {
-                            closes = it.take(5)
-                        }, label = { Text(stringResource(S.string.cal_closes)) }, singleLine = true, modifier = Modifier.width(110.dp))
-                    }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(S.string.cal_active), modifier = Modifier.weight(1f))
-                    Switch(checked = active, onCheckedChange = { active = it })
-                }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = !busy && name.isNotBlank(), onClick = {
+    AtSheet(
+        title = stringResource(if (holiday == null) S.string.cal_add else S.string.cal_edit),
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
+            Button(enabled = !busy && name.isNotBlank(), onClick = {
                 busy = true
                 error = null
                 val row = buildJsonObject {
@@ -326,7 +297,40 @@ private fun HolidayEditor(
                     busy = false
                 }
             }) { Text(stringResource(S.string.common_save)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
-    )
+        }
+    ) {
+        OutlinedTextField(name, {
+            name = it.take(60)
+        }, label = { Text(stringResource(S.string.cal_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(start, {
+            start = it.take(10)
+        }, label = { Text(stringResource(S.string.cal_start)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(
+            end,
+            { end = it.take(10) },
+            label = { Text(stringResource(S.string.cal_end)) },
+            supportingText = { Text(stringResource(S.string.cal_end_hint)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(S.string.cal_half_day), modifier = Modifier.weight(1f))
+            Switch(checked = halfDay, onCheckedChange = { halfDay = it })
+        }
+        if (halfDay) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(opens, {
+                    opens = it.take(5)
+                }, label = { Text(stringResource(S.string.cal_opens)) }, singleLine = true, modifier = Modifier.width(110.dp))
+                OutlinedTextField(closes, {
+                    closes = it.take(5)
+                }, label = { Text(stringResource(S.string.cal_closes)) }, singleLine = true, modifier = Modifier.width(110.dp))
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(S.string.cal_active), modifier = Modifier.weight(1f))
+            Switch(checked = active, onCheckedChange = { active = it })
+        }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    }
 }

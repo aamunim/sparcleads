@@ -42,8 +42,10 @@ import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtShape
+import com.sparcleads.atracker.core.ui.AtSheet
 import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.ButtonKind
 import com.sparcleads.atracker.core.ui.Card
 import com.sparcleads.atracker.core.ui.DotLine
@@ -205,54 +207,52 @@ private fun PlanVisitDialog(zone: ZoneId, current: String?, busy: Boolean, onSav
             picking = false
         }, onDismiss = { picking = false })
     }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(S.string.visit_plan)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { picking = true }) {
-                    Text(stringResource(if (at == null) S.string.visit_pick_date else S.string.visit_change_date))
-                }
-                at?.let { Text(stringResource(S.string.visit_plan_hint, LeadTime.dayTime(it.toString(), zone).orEmpty())) }
-                OutlinedTextField(
-                    value = note,
-                    onValueChange = { note = it.take(500) },
-                    label = { Text(stringResource(S.string.ho_note)) },
-                    placeholder = { Text(stringResource(S.string.visit_note_plan_hint)) }
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = at != null && !busy, onClick = { at?.let { onSave(it, note.ifBlank { null }) } }) {
+    AtSheet(
+        title = stringResource(S.string.visit_plan),
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
+            Button(enabled = at != null && !busy, onClick = { at?.let { onSave(it, note.ifBlank { null }) } }) {
                 Text(stringResource(S.string.common_save))
             }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
-    )
+        }
+    ) {
+        OutlinedButton(onClick = { picking = true }) {
+            Text(stringResource(if (at == null) S.string.visit_pick_date else S.string.visit_change_date))
+        }
+        at?.let { Text(stringResource(S.string.visit_plan_hint, LeadTime.dayTime(it.toString(), zone).orEmpty())) }
+        OutlinedTextField(
+            value = note,
+            onValueChange = { note = it.take(500) },
+            label = { Text(stringResource(S.string.ho_note)) },
+            placeholder = { Text(stringResource(S.string.visit_note_plan_hint)) },
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
 }
 
 /** Visited / didn't come sheet: a note, Save. */
 @Composable
 private fun FinishVisitDialog(result: String, busy: Boolean, onSave: (String?) -> Unit, onDismiss: () -> Unit) {
     var note by remember { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (result == "visited") S.string.visit_visited else S.string.visit_missed)) },
-        text = {
-            OutlinedTextField(
-                value = note,
-                onValueChange = { note = it.take(500) },
-                label = { Text(stringResource(S.string.ho_note)) },
-                placeholder = {
-                    Text(stringResource(if (result == "visited") S.string.visit_note_visited_hint else S.string.visit_note_missed_hint))
-                }
-            )
-        },
-        confirmButton = {
-            TextButton(enabled = !busy, onClick = { onSave(note.ifBlank { null }) }) { Text(stringResource(S.string.common_save)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
-    )
+    AtSheet(
+        title = stringResource(if (result == "visited") S.string.visit_visited else S.string.visit_missed),
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
+            Button(enabled = !busy, onClick = { onSave(note.ifBlank { null }) }) { Text(stringResource(S.string.common_save)) }
+        }
+    ) {
+        OutlinedTextField(
+            value = note,
+            onValueChange = { note = it.take(500) },
+            label = { Text(stringResource(S.string.ho_note)) },
+            placeholder = {
+                Text(stringResource(if (result == "visited") S.string.visit_note_visited_hint else S.string.visit_note_missed_hint))
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
 }
 
 /** Home "Campus visits" (§2.43.5): planned up to the end of today, late ones counted; tap opens the lead. */

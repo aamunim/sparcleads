@@ -51,6 +51,7 @@ import com.sparcleads.atracker.core.model.BankSummary
 import com.sparcleads.atracker.core.model.Csv
 import com.sparcleads.atracker.core.model.HandoverPerson
 import com.sparcleads.atracker.core.model.Lookups
+import com.sparcleads.atracker.core.ui.AtSheet
 import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.FilterChip
@@ -369,75 +370,11 @@ private fun BankPeekDialog(repo: LeadRepository, id: String, onOpenLead: (String
     var error by remember { mutableStateOf<String?>(null) }
     var section by remember { mutableStateOf("calls") }
     LaunchedEffect(id) { repo.bankHistory(id).onSuccess { h = it }.onFailure { error = it.message } }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(stringResource(if (h?.status == "returned") S.string.bank_peek_returned else S.string.bank_peek_new))
-        },
-        text = {
-            val x = h
-            Column(
-                Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                when {
-                    error != null -> Text(error!!, color = MaterialTheme.colorScheme.error)
-                    x == null -> CircularProgressIndicator()
-                    else -> {
-                        Text(x.name ?: stringResource(S.string.bank_no_name), style = MaterialTheme.typography.titleMedium)
-                        Text(x.phone)
-                        val pills = listOfNotNull(
-                            x.list?.let { "📁 $it" },
-                            x.area?.let { "📍 $it" },
-                            x.restingDays?.let { stringResource(S.string.bank_rests, it) },
-                            x.timesPulled.takeIf { it > 0 }?.let { stringResource(S.string.bank_out_times, it) },
-                            stringResource(S.string.bank_dnc).takeIf { x.doNotCall }
-                        )
-                        if (pills.isNotEmpty()) Text(pills.joinToString("  "), style = MaterialTheme.typography.bodySmall)
-                        x.returnReason?.let { Text("↩️ $it", style = MaterialTheme.typography.bodySmall) }
-                        x.note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                        x.lead?.let { l ->
-                            Text(stringResource(S.string.bank_its_lead), style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                if (l.stageKind ==
-                                    "lost"
-                                ) {
-                                    "✕ " + listOfNotNull(l.stage, l.lostReason).joinToString(" · ")
-                                } else {
-                                    l.stage.orEmpty()
-                                },
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                FilterChip(selected = section == "calls", onClick = { section = "calls" }, label = {
-                                    Text(stringResource(S.string.bank_calls, l.callsCount))
-                                })
-                                FilterChip(selected = section == "activity", onClick = { section = "activity" }, label = {
-                                    Text(stringResource(S.string.bank_activity, l.activityCount))
-                                })
-                            }
-                            if (section == "calls") {
-                                l.calls.forEach { c ->
-                                    Text(
-                                        listOfNotNull(c.at?.take(10), c.outcome, c.by, c.note).joinToString(" · "),
-                                        style = MaterialTheme.typography.bodySmall
-                                    )
-                                }
-                            } else {
-                                l.activity.forEach { a ->
-                                    Text(
-                                        listOfNotNull(a.at?.take(10), a.action, a.by).joinToString(" · "),
-                                        style = MaterialTheme.typography.bodySmall
-                                    )
-                                }
-                            }
-                            l.notes?.let { Text("📝 $it", style = MaterialTheme.typography.bodySmall) }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
+    AtSheet(
+        title = stringResource(if (h?.status == "returned") S.string.bank_peek_returned else S.string.bank_peek_new),
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_ok)) }
             val x = h
             if (x != null && x.status != "in_leads" && !x.doNotCall && x.restingDays == null) {
                 TextButton(onClick = onPull) { Text(stringResource(S.string.bank_into_leads_one)) }
@@ -447,9 +384,70 @@ private fun BankPeekDialog(repo: LeadRepository, id: String, onOpenLead: (String
                     TextButton(onClick = { onOpenLead(leadId) }) { Text(stringResource(S.string.bank_open_lead)) }
                 }
             }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_ok)) } }
-    )
+        }
+    ) {
+        val x = h
+        Column(
+            Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            when {
+                error != null -> Text(error!!, color = MaterialTheme.colorScheme.error)
+                x == null -> CircularProgressIndicator()
+                else -> {
+                    Text(x.name ?: stringResource(S.string.bank_no_name), style = MaterialTheme.typography.titleMedium)
+                    Text(x.phone)
+                    val pills = listOfNotNull(
+                        x.list?.let { "📁 $it" },
+                        x.area?.let { "📍 $it" },
+                        x.restingDays?.let { stringResource(S.string.bank_rests, it) },
+                        x.timesPulled.takeIf { it > 0 }?.let { stringResource(S.string.bank_out_times, it) },
+                        stringResource(S.string.bank_dnc).takeIf { x.doNotCall }
+                    )
+                    if (pills.isNotEmpty()) Text(pills.joinToString("  "), style = MaterialTheme.typography.bodySmall)
+                    x.returnReason?.let { Text("↩️ $it", style = MaterialTheme.typography.bodySmall) }
+                    x.note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                    x.lead?.let { l ->
+                        Text(stringResource(S.string.bank_its_lead), style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            if (l.stageKind ==
+                                "lost"
+                            ) {
+                                "✕ " + listOfNotNull(l.stage, l.lostReason).joinToString(" · ")
+                            } else {
+                                l.stage.orEmpty()
+                            },
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            FilterChip(selected = section == "calls", onClick = { section = "calls" }, label = {
+                                Text(stringResource(S.string.bank_calls, l.callsCount))
+                            })
+                            FilterChip(selected = section == "activity", onClick = { section = "activity" }, label = {
+                                Text(stringResource(S.string.bank_activity, l.activityCount))
+                            })
+                        }
+                        if (section == "calls") {
+                            l.calls.forEach { c ->
+                                Text(
+                                    listOfNotNull(c.at?.take(10), c.outcome, c.by, c.note).joinToString(" · "),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        } else {
+                            l.activity.forEach { a ->
+                                Text(
+                                    listOfNotNull(a.at?.take(10), a.action, a.by).joinToString(" · "),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        }
+                        l.notes?.let { Text("📝 $it", style = MaterialTheme.typography.bodySmall) }
+                    }
+                }
+            }
+        }
+    }
 }
 
 /** 📥 Add numbers (§2.14.3): a list (or a new one), pasted lines or a CSV file, a preview, the result. */
@@ -484,49 +482,12 @@ private fun AddNumbersDialog(repo: LeadRepository, summary: BankSummary?, onDone
         }
     }
     val rows = fileRows ?: BankInput.fromPaste(paste)
-    AlertDialog(
-        onDismissRequest = { if (busy == null) onDismiss() },
-        title = { Text(stringResource(S.string.bank_add)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChoiceButton(
-                    label = stringResource(S.string.bank_list),
-                    options = summary?.lists.orEmpty().map { it.id to it.name },
-                    selected = listId,
-                    none = stringResource(S.string.bank_no_list)
-                ) { listId = it }
-                if (listId == null) {
-                    OutlinedTextField(
-                        value = newList,
-                        onValueChange = { newList = it.take(80) },
-                        label = { Text(stringResource(S.string.bank_new_list_hint)) },
-                        singleLine = true
-                    )
-                }
-                if (fileRows == null) {
-                    OutlinedTextField(
-                        value = paste,
-                        onValueChange = { paste = it },
-                        label = { Text(stringResource(S.string.bank_paste)) },
-                        placeholder = { Text("01XXXXXXXXX\nRahim, 01YYYYYYYYY") },
-                        minLines = 4
-                    )
-                } else {
-                    Text(fileName.orEmpty(), style = MaterialTheme.typography.bodySmall)
-                }
-                OutlinedButton(onClick = {
-                    picker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel"))
-                }) { Text(stringResource(S.string.bank_choose_file)) }
-                if (rows.isNotEmpty()) Text(stringResource(S.string.bank_preview, rows.size), style = MaterialTheme.typography.bodySmall)
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                busy?.let {
-                    Text(it)
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = rows.isNotEmpty() && busy == null, onClick = {
+    AtSheet(
+        title = stringResource(S.string.bank_add),
+        onDismiss = { if (busy == null) onDismiss() },
+        buttons = {
+            OutlinedButton(enabled = busy == null, onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
+            Button(enabled = rows.isNotEmpty() && busy == null, onClick = {
                 scope.launch {
                     var target = listId
                     if (target == null && newList.isNotBlank()) {
@@ -556,9 +517,45 @@ private fun AddNumbersDialog(repo: LeadRepository, summary: BankSummary?, onDone
                     onDone(context.getString(S.string.bank_import_done, added, inBank, inLeads, bad))
                 }
             }) { Text(stringResource(S.string.bank_add_button, rows.size)) }
-        },
-        dismissButton = { TextButton(enabled = busy == null, onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
-    )
+        }
+    ) {
+        ChoiceButton(
+            label = stringResource(S.string.bank_list),
+            options = summary?.lists.orEmpty().map { it.id to it.name },
+            selected = listId,
+            none = stringResource(S.string.bank_no_list)
+        ) { listId = it }
+        if (listId == null) {
+            OutlinedTextField(
+                value = newList,
+                onValueChange = { newList = it.take(80) },
+                label = { Text(stringResource(S.string.bank_new_list_hint)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        if (fileRows == null) {
+            OutlinedTextField(
+                value = paste,
+                onValueChange = { paste = it },
+                label = { Text(stringResource(S.string.bank_paste)) },
+                placeholder = { Text("01XXXXXXXXX\nRahim, 01YYYYYYYYY") },
+                minLines = 4,
+                modifier = Modifier.fillMaxWidth()
+            )
+        } else {
+            Text(fileName.orEmpty(), style = MaterialTheme.typography.bodySmall)
+        }
+        OutlinedButton(onClick = {
+            picker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel"))
+        }) { Text(stringResource(S.string.bank_choose_file)) }
+        if (rows.isNotEmpty()) Text(stringResource(S.string.bank_preview, rows.size), style = MaterialTheme.typography.bodySmall)
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        busy?.let {
+            Text(it)
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+        }
+    }
 }
 
 /** ➡️ Into the leads (§2.14.4): a course, people in turn, a stage; sent 500 at a time. */
@@ -583,56 +580,12 @@ private fun PullDialog(
     val courses = lookups.courses.filter { it.isActive }
     val stages = lookups.stages.filter { it.kind == "open" && it.isActive }
     val needCourse = hasNew && courses.isNotEmpty() && courseId == null
-    AlertDialog(
-        onDismissRequest = { if (busy == null) onDismiss() },
-        title = { Text(stringResource(S.string.bank_into_leads, ids.size)) },
-        text = {
-            Column(
-                Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                if (courses.isNotEmpty()) {
-                    ChoiceButton(
-                        label = stringResource(S.string.imp_f_course) + if (hasNew) " *" else "",
-                        options = courses.map { it.id to it.displayName() },
-                        selected = courseId,
-                        none = if (hasNew) null else stringResource(S.string.imp_none)
-                    ) { courseId = it }
-                    Text(stringResource(S.string.bank_course_hint), style = MaterialTheme.typography.bodySmall)
-                }
-                Text(stringResource(S.string.bank_give_to), style = MaterialTheme.typography.titleSmall)
-                people.forEach { p ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = p.userId in chosen, onCheckedChange = { on ->
-                            if (on) chosen.add(p.userId) else chosen.remove(p.userId)
-                        })
-                        Text(p.name)
-                    }
-                }
-                Text(
-                    if (chosen.isEmpty()) {
-                        stringResource(S.string.bank_give_nobody)
-                    } else {
-                        stringResource(S.string.bank_give_shared, ids.size, chosen.size)
-                    },
-                    style = MaterialTheme.typography.bodySmall
-                )
-                ChoiceButton(
-                    label = stringResource(S.string.exp_stage),
-                    options = stages.filter { it.usedBy(courseId) }
-                        .map { it.id to it.displayName() },
-                    selected = stageId,
-                    none = stringResource(S.string.bank_stage_default)
-                ) { stageId = it }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                busy?.let {
-                    Text(it)
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = !needCourse && busy == null, onClick = {
+    AtSheet(
+        title = stringResource(S.string.bank_into_leads, ids.size),
+        onDismiss = { if (busy == null) onDismiss() },
+        buttons = {
+            OutlinedButton(enabled = busy == null, onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
+            Button(enabled = !needCourse && busy == null, onClick = {
                 scope.launch {
                     var created = 0
                     var back = 0
@@ -653,9 +606,47 @@ private fun PullDialog(
                     onDone(context.getString(S.string.bank_pull_done, created, back, skipped))
                 }
             }) { Text(stringResource(S.string.bank_into_leads_go)) }
-        },
-        dismissButton = { TextButton(enabled = busy == null, onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
-    )
+        }
+    ) {
+        if (courses.isNotEmpty()) {
+            ChoiceButton(
+                label = stringResource(S.string.imp_f_course) + if (hasNew) " *" else "",
+                options = courses.map { it.id to it.displayName() },
+                selected = courseId,
+                none = if (hasNew) null else stringResource(S.string.imp_none)
+            ) { courseId = it }
+            Text(stringResource(S.string.bank_course_hint), style = MaterialTheme.typography.bodySmall)
+        }
+        Text(stringResource(S.string.bank_give_to), style = MaterialTheme.typography.titleSmall)
+        people.forEach { p ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = p.userId in chosen, onCheckedChange = { on ->
+                    if (on) chosen.add(p.userId) else chosen.remove(p.userId)
+                })
+                Text(p.name)
+            }
+        }
+        Text(
+            if (chosen.isEmpty()) {
+                stringResource(S.string.bank_give_nobody)
+            } else {
+                stringResource(S.string.bank_give_shared, ids.size, chosen.size)
+            },
+            style = MaterialTheme.typography.bodySmall
+        )
+        ChoiceButton(
+            label = stringResource(S.string.exp_stage),
+            options = stages.filter { it.usedBy(courseId) }
+                .map { it.id to it.displayName() },
+            selected = stageId,
+            none = stringResource(S.string.bank_stage_default)
+        ) { stageId = it }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        busy?.let {
+            Text(it)
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+        }
+    }
 }
 
 @Composable
@@ -678,44 +669,52 @@ private fun MoveDialog(summary: BankSummary?, onPick: (String?) -> Unit, onDismi
 @Composable
 private fun DeleteNumbersDialog(count: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     var typed by remember { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(S.string.bank_delete_title, count)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(S.string.bank_delete_body))
-                if (count > 50) {
-                    OutlinedTextField(value = typed, onValueChange = { typed = it.take(6) }, label = {
-                        Text(stringResource(S.string.bank_delete_type, count))
-                    }, singleLine = true)
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = count <= 50 || typed.trim() == count.toString(), onClick = onConfirm) {
+    AtSheet(
+        title = stringResource(S.string.bank_delete_title, count),
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
+            Button(enabled = count <= 50 || typed.trim() == count.toString(), onClick = onConfirm) {
                 Text(stringResource(S.string.bank_delete_button), color = MaterialTheme.colorScheme.error)
             }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
-    )
+        }
+    ) {
+        Text(stringResource(S.string.bank_delete_body))
+        if (count > 50) {
+            OutlinedTextField(
+                value = typed,
+                onValueChange = { typed = it.take(6) },
+                label = {
+                    Text(stringResource(S.string.bank_delete_type, count))
+                },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
 }
 
 @Composable
 private fun ListNameDialog(current: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
     var name by remember { mutableStateOf(current) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (current.isEmpty()) S.string.bank_new_list else S.string.bank_list_rename)) },
-        text = {
-            OutlinedTextField(value = name, onValueChange = { name = it.take(80) }, label = {
+    AtSheet(
+        title = stringResource(if (current.isEmpty()) S.string.bank_new_list else S.string.bank_list_rename),
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
+            Button(enabled = name.isNotBlank(), onClick = { onSave(name.trim()) }) { Text(stringResource(S.string.common_save)) }
+        }
+    ) {
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it.take(80) },
+            label = {
                 Text(stringResource(S.string.bank_new_list_hint))
-            }, singleLine = true)
-        },
-        confirmButton = {
-            TextButton(enabled = name.isNotBlank(), onClick = { onSave(name.trim()) }) { Text(stringResource(S.string.common_save)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
-    )
+            },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
 }
 
 /** ↩️ Back to the bank (§2.14.5): a reason and a rest. [onSend] gets (reason, rest days). */
@@ -732,40 +731,42 @@ internal fun BackToBankDialog(busy: Boolean, onSend: (String, Int) -> Unit, onDi
     var other by remember { mutableStateOf(false) }
     var otherText by remember { mutableStateOf("") }
     var rest by remember { mutableIntStateOf(30) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(S.string.bank_back)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    reasons.forEach { r ->
-                        FilterChip(selected = !other && reason == r, onClick = {
-                            other = false
-                            reason = r
-                        }, label = { Text(r) })
-                    }
-                    FilterChip(selected = other, onClick = { other = true }, label = { Text(stringResource(S.string.bank_reason_other)) })
-                }
-                if (other) {
-                    OutlinedTextField(value = otherText, onValueChange = { otherText = it.take(200) }, placeholder = {
-                        Text(stringResource(S.string.bank_reason_hint))
-                    })
-                }
-                Text(stringResource(S.string.bank_rest_title), style = MaterialTheme.typography.titleSmall)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(0, 7, 30, 90).forEach { d ->
-                        FilterChip(selected = rest == d, onClick = { rest = d }, label = {
-                            Text(if (d == 0) stringResource(S.string.bank_rest_none) else stringResource(S.string.bank_rest_days, d))
-                        })
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = !busy && (!other || otherText.isNotBlank()), onClick = {
+    AtSheet(
+        title = stringResource(S.string.bank_back),
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
+            Button(enabled = !busy && (!other || otherText.isNotBlank()), onClick = {
                 onSend(if (other) otherText.trim() else reason, rest)
             }) { Text(stringResource(S.string.bank_back_send)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
-    )
+        }
+    ) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            reasons.forEach { r ->
+                FilterChip(selected = !other && reason == r, onClick = {
+                    other = false
+                    reason = r
+                }, label = { Text(r) })
+            }
+            FilterChip(selected = other, onClick = { other = true }, label = { Text(stringResource(S.string.bank_reason_other)) })
+        }
+        if (other) {
+            OutlinedTextField(
+                value = otherText,
+                onValueChange = { otherText = it.take(200) },
+                placeholder = {
+                    Text(stringResource(S.string.bank_reason_hint))
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        Text(stringResource(S.string.bank_rest_title), style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(0, 7, 30, 90).forEach { d ->
+                FilterChip(selected = rest == d, onClick = { rest = d }, label = {
+                    Text(if (d == 0) stringResource(S.string.bank_rest_none) else stringResource(S.string.bank_rest_days, d))
+                })
+            }
+        }
+    }
 }

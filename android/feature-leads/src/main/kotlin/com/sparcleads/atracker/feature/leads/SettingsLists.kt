@@ -44,9 +44,12 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.ListItem
 import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.StageColors
+import com.sparcleads.atracker.core.ui.AtSheet
 import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.FilterChip
+import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.OutlinedTextField
 import com.sparcleads.atracker.core.ui.TextButton
 import kotlinx.coroutines.launch
@@ -245,89 +248,11 @@ private fun ItemDialog(
         )
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (item == null) S.string.settings_add else S.string.settings_edit)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it.take(if (stage) 40 else 80) },
-                    label = { Text(stringResource(S.string.settings_name)) },
-                    isError = problem,
-                    supportingText = if (problem) {
-                        { Text(stringResource(S.string.settings_name_needed)) }
-                    } else {
-                        null
-                    },
-                    singleLine = true
-                )
-                if (list.hasBangla) {
-                    OutlinedTextField(
-                        value = nameBn,
-                        onValueChange = { nameBn = it.take(if (stage) 40 else 80) },
-                        label = { Text(stringResource(S.string.settings_name_bn)) },
-                        singleLine = true
-                    )
-                }
-                if (stage) {
-                    Text(stringResource(S.string.settings_colour), style = MaterialTheme.typography.labelMedium)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        StageColors.palette.forEach { c ->
-                            Box(
-                                Modifier.size(if (c == color) 32.dp else 26.dp).clip(CircleShape)
-                                    .background(stageColor(c) ?: MaterialTheme.colorScheme.outline).clickable { color = c }
-                            )
-                        }
-                    }
-                    if (item?.kind == null || item.kind == "open") {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("📅 " + stringResource(S.string.settings_ask_date), modifier = Modifier.weight(1f))
-                            Switch(askDate, onCheckedChange = { askDate = it })
-                        }
-                        if (askDate) {
-                            OutlinedTextField(
-                                value = dateLabel,
-                                onValueChange = { dateLabel = it.take(40) },
-                                label = { Text(stringResource(S.string.settings_date_label)) },
-                                singleLine = true
-                            )
-                        } else {
-                            Text("⏰ " + stringResource(S.string.settings_next_call), style = MaterialTheme.typography.labelMedium)
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                listOf<Int?>(null, 0, 1, 2, 3, 7, 14).forEach { d ->
-                                    FilterChip(followUp == d, onClick = { followUp = d }, label = {
-                                        Text(
-                                            when (d) {
-                                                null -> stringResource(S.string.settings_none)
-                                                0 -> stringResource(S.string.settings_same_day)
-                                                else -> stringResource(S.string.settings_next_call_days, d)
-                                            }
-                                        )
-                                    })
-                                }
-                            }
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("✎ " + stringResource(S.string.settings_note_required), modifier = Modifier.weight(1f))
-                            Switch(noteRequired, onCheckedChange = { noteRequired = it })
-                        }
-                    }
-                }
-                if (!system) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(S.string.settings_active), modifier = Modifier.weight(1f))
-                        Switch(active, onCheckedChange = { active = it })
-                    }
-                }
-                if (onDelete != null) {
-                    TextButton(onClick = { confirmDelete = true }) {
-                        Text(stringResource(S.string.lead_delete), color = MaterialTheme.colorScheme.error)
-                    }
-                }
-            }
-        },
-        confirmButton = {
+    AtSheet(
+        title = stringResource(if (item == null) S.string.settings_add else S.string.settings_edit),
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
             Button(onClick = {
                 if (name.isBlank()) {
                     problem = true
@@ -354,9 +279,87 @@ private fun ItemDialog(
                     }
                 )
             }) { Text(stringResource(S.string.common_save)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
-    )
+        }
+    ) {
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it.take(if (stage) 40 else 80) },
+            label = { Text(stringResource(S.string.settings_name)) },
+            isError = problem,
+            supportingText = if (problem) {
+                { Text(stringResource(S.string.settings_name_needed)) }
+            } else {
+                null
+            },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        if (list.hasBangla) {
+            OutlinedTextField(
+                value = nameBn,
+                onValueChange = { nameBn = it.take(if (stage) 40 else 80) },
+                label = { Text(stringResource(S.string.settings_name_bn)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        if (stage) {
+            CapText(stringResource(S.string.settings_colour))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                StageColors.palette.forEach { c ->
+                    Box(
+                        Modifier.size(if (c == color) 32.dp else 26.dp).clip(CircleShape)
+                            .background(stageColor(c) ?: MaterialTheme.colorScheme.outline).clickable { color = c }
+                    )
+                }
+            }
+            if (item?.kind == null || item.kind == "open") {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(S.string.settings_ask_date), modifier = Modifier.weight(1f))
+                    Switch(askDate, onCheckedChange = { askDate = it })
+                }
+                if (askDate) {
+                    OutlinedTextField(
+                        value = dateLabel,
+                        onValueChange = { dateLabel = it.take(40) },
+                        label = { Text(stringResource(S.string.settings_date_label)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                } else {
+                    CapText("⏰ " + stringResource(S.string.settings_next_call))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf<Int?>(null, 0, 1, 2, 3, 7, 14).forEach { d ->
+                            FilterChip(followUp == d, onClick = { followUp = d }, label = {
+                                Text(
+                                    when (d) {
+                                        null -> stringResource(S.string.settings_none)
+                                        0 -> stringResource(S.string.settings_same_day)
+                                        else -> stringResource(S.string.settings_next_call_days, d)
+                                    }
+                                )
+                            })
+                        }
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("✎ " + stringResource(S.string.settings_note_required), modifier = Modifier.weight(1f))
+                    Switch(noteRequired, onCheckedChange = { noteRequired = it })
+                }
+            }
+        }
+        if (!system) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(S.string.settings_active), modifier = Modifier.weight(1f))
+                Switch(active, onCheckedChange = { active = it })
+            }
+        }
+        if (onDelete != null) {
+            TextButton(onClick = { confirmDelete = true }) {
+                Text(stringResource(S.string.lead_delete), color = MaterialTheme.colorScheme.error)
+            }
+        }
+    }
 }
 
 private fun listTitle(list: SettingsList) = when (list) {

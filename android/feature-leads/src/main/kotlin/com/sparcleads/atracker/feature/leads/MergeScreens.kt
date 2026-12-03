@@ -40,6 +40,7 @@ import com.sparcleads.atracker.core.model.DupLead
 import com.sparcleads.atracker.core.model.MergePreview
 import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.Card
 import com.sparcleads.atracker.core.ui.FilterChip
 import com.sparcleads.atracker.core.ui.OutlinedButton
@@ -195,7 +196,7 @@ fun MergeScreen(repo: LeadRepository, leads: List<DupLead>, onMerged: (String) -
                 if (p != null && p.differs.isNotEmpty()) {
                     Text(stringResource(S.string.merge_differ), style = MaterialTheme.typography.titleSmall)
                     p.differs.forEach { (field, values) ->
-                        Text(stringResource(mergeFieldLabel(field)), style = MaterialTheme.typography.labelMedium)
+                        CapText(stringResource(mergeFieldLabel(field)))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             values.forEach { v ->
                                 val label = when (val x = v.value) {

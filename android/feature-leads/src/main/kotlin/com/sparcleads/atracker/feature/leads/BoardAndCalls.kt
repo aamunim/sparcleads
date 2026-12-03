@@ -41,6 +41,7 @@ import com.sparcleads.atracker.core.model.LeadRow
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.Card
 import com.sparcleads.atracker.core.ui.FilterChip
 import com.sparcleads.atracker.core.ui.TextButton
@@ -97,7 +98,7 @@ fun BoardView(vm: BoardViewModel, lookups: Lookups, query: LeadQuery, zone: Zone
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.weight(1f)
                         )
-                        Text(col.total?.toString() ?: "…", style = MaterialTheme.typography.labelMedium)
+                        CapText(col.total?.toString() ?: "…")
                     }
                     when {
                         col.error -> Text(stringResource(S.string.board_load_error), color = MaterialTheme.colorScheme.error)

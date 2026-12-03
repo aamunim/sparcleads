@@ -42,6 +42,7 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.InvitePreview
 import com.sparcleads.atracker.core.model.Membership
 import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.OutlinedTextField
 import com.sparcleads.atracker.core.ui.TextButton
@@ -404,8 +405,8 @@ fun ChooseInstitutionScreen(
                     Text(m.roleKey, style = MaterialTheme.typography.bodySmall)
                 }
                 when (m.institutionStatus) {
-                    "read_only" -> Text(stringResource(S.string.switcher_read_only), style = MaterialTheme.typography.labelMedium)
-                    "suspended" -> Text(stringResource(S.string.switcher_suspended), style = MaterialTheme.typography.labelMedium)
+                    "read_only" -> CapText(stringResource(S.string.switcher_read_only))
+                    "suspended" -> CapText(stringResource(S.string.switcher_suspended))
                 }
                 if (m.institutionId == currentId) Text("  ✓")
             }

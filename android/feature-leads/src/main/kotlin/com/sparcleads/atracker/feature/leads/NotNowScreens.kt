@@ -46,9 +46,13 @@ import com.sparcleads.atracker.core.model.NotNowReport
 import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.notNowTree
 import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtSheet
 import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.FilterChip
 import com.sparcleads.atracker.core.ui.IconAction
+import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.OutlinedTextField
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.LocalDate
@@ -444,52 +448,12 @@ private fun ReasonEditor(
             busy = false
         }
     }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (sub) S.string.nn_sub_title else S.string.nn_reason_title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(name, { name = it.take(60) }, label = { Text(stringResource(S.string.nn_name_en)) }, singleLine = true)
-                OutlinedTextField(nameBn, {
-                    nameBn = it.take(60)
-                }, label = { Text(stringResource(S.string.nn_name_bn)) }, singleLine = true)
-                if (!sub) {
-                    Text(stringResource(S.string.nn_group), style = MaterialTheme.typography.labelMedium)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        GROUPS.forEach { g ->
-                            FilterChip(selected = group == g, onClick = { group = g }, label = { Text(stringResource(groupLabel(g))) })
-                        }
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(S.string.nn_asks_competitor), modifier = Modifier.weight(1f))
-                        Switch(checked = asks, onCheckedChange = { asks = it })
-                    }
-                    Text(stringResource(S.string.nn_suggest), style = MaterialTheme.typography.labelMedium)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(selected = revive == null, onClick = {
-                            revive = null
-                        }, label = { Text(stringResource(S.string.lost_no)) })
-                        listOf(1 to S.string.lost_1m, 3 to S.string.lost_3m, 6 to S.string.lost_6m).forEach { (m, label) ->
-                            FilterChip(selected = revive == m, onClick = { revive = m }, label = { Text(stringResource(label)) })
-                        }
-                    }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(S.string.nn_note_required), modifier = Modifier.weight(1f))
-                    Switch(checked = note, onCheckedChange = { note = it })
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(S.string.cal_active), modifier = Modifier.weight(1f))
-                    Switch(checked = active, onCheckedChange = { active = it })
-                }
-                if (onDelete != null) {
-                    TextButton(enabled = !busy, onClick = { go(onDelete) }) { Text(stringResource(S.string.cal_delete)) }
-                }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = !busy && (name.isNotBlank() || nameBn.isNotBlank()), onClick = {
+    AtSheet(
+        title = stringResource(if (sub) S.string.nn_sub_title else S.string.nn_reason_title),
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
+            Button(enabled = !busy && (name.isNotBlank() || nameBn.isNotBlank()), onClick = {
                 val row = buildJsonObject {
                     put("name", name.trim().ifEmpty { nameBn.trim() })
                     put("name_bn", nameBn.trim().ifEmpty { null })
@@ -505,9 +469,54 @@ private fun ReasonEditor(
                 }
                 go { onSave(row) }
             }) { Text(stringResource(S.string.common_save)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
-    )
+        }
+    ) {
+        OutlinedTextField(name, {
+            name = it.take(60)
+        }, label = { Text(stringResource(S.string.nn_name_en)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(
+            nameBn,
+            {
+                nameBn = it.take(60)
+            },
+            label = { Text(stringResource(S.string.nn_name_bn)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        if (!sub) {
+            CapText(stringResource(S.string.nn_group))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                GROUPS.forEach { g ->
+                    FilterChip(selected = group == g, onClick = { group = g }, label = { Text(stringResource(groupLabel(g))) })
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(S.string.nn_asks_competitor), modifier = Modifier.weight(1f))
+                Switch(checked = asks, onCheckedChange = { asks = it })
+            }
+            CapText(stringResource(S.string.nn_suggest))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(selected = revive == null, onClick = {
+                    revive = null
+                }, label = { Text(stringResource(S.string.lost_no)) })
+                listOf(1 to S.string.lost_1m, 3 to S.string.lost_3m, 6 to S.string.lost_6m).forEach { (m, label) ->
+                    FilterChip(selected = revive == m, onClick = { revive = m }, label = { Text(stringResource(label)) })
+                }
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(S.string.nn_note_required), modifier = Modifier.weight(1f))
+            Switch(checked = note, onCheckedChange = { note = it })
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(S.string.cal_active), modifier = Modifier.weight(1f))
+            Switch(checked = active, onCheckedChange = { active = it })
+        }
+        if (onDelete != null) {
+            TextButton(enabled = !busy, onClick = { go(onDelete) }) { Text(stringResource(S.string.cal_delete)) }
+        }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -535,43 +544,12 @@ private fun CompetitorEditor(
             busy = false
         }
     }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (item == null) S.string.nn_add_competitor else S.string.nn_competitor_title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(name, { name = it.take(80) }, label = { Text(stringResource(S.string.cal_name)) }, singleLine = true)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("school", "college", "coaching", "university", "other").forEach { k ->
-                        FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(stringResource(kindLabel(k))) })
-                    }
-                }
-                OutlinedTextField(area, { area = it.take(80) }, label = { Text(stringResource(S.string.nn_area)) }, singleLine = true)
-                if (item != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(S.string.cal_active), modifier = Modifier.weight(1f))
-                        Switch(checked = active, onCheckedChange = { active = it })
-                    }
-                    val others = all.filter { it.id != item.id }
-                    if (others.isNotEmpty()) {
-                        Text(stringResource(S.string.nn_merge_into), style = MaterialTheme.typography.labelMedium)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            others.forEach { o ->
-                                FilterChip(selected = mergeInto == o.id, onClick = {
-                                    mergeInto = if (mergeInto == o.id) null else o.id
-                                }, label = { Text(o.name) })
-                            }
-                        }
-                        mergeInto?.let { target ->
-                            TextButton(enabled = !busy, onClick = { go { onMerge(target) } }) { Text(stringResource(S.string.nn_merge)) }
-                        }
-                    }
-                }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = !busy && name.isNotBlank(), onClick = {
+    AtSheet(
+        title = stringResource(if (item == null) S.string.nn_add_competitor else S.string.nn_competitor_title),
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
+            Button(enabled = !busy && name.isNotBlank(), onClick = {
                 val row = buildJsonObject {
                     put("name", name.trim())
                     put("kind", kind)
@@ -580,7 +558,39 @@ private fun CompetitorEditor(
                 }
                 go { onSave(row) }
             }) { Text(stringResource(S.string.common_save)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
-    )
+        }
+    ) {
+        OutlinedTextField(name, {
+            name = it.take(80)
+        }, label = { Text(stringResource(S.string.cal_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("school", "college", "coaching", "university", "other").forEach { k ->
+                FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(stringResource(kindLabel(k))) })
+            }
+        }
+        OutlinedTextField(area, {
+            area = it.take(80)
+        }, label = { Text(stringResource(S.string.nn_area)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        if (item != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(S.string.cal_active), modifier = Modifier.weight(1f))
+                Switch(checked = active, onCheckedChange = { active = it })
+            }
+            val others = all.filter { it.id != item.id }
+            if (others.isNotEmpty()) {
+                CapText(stringResource(S.string.nn_merge_into))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    others.forEach { o ->
+                        FilterChip(selected = mergeInto == o.id, onClick = {
+                            mergeInto = if (mergeInto == o.id) null else o.id
+                        }, label = { Text(o.name) })
+                    }
+                }
+                mergeInto?.let { target ->
+                    TextButton(enabled = !busy, onClick = { go { onMerge(target) } }) { Text(stringResource(S.string.nn_merge)) }
+                }
+            }
+        }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    }
 }

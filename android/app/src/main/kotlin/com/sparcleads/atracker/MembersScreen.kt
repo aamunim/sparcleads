@@ -42,9 +42,12 @@ import com.sparcleads.atracker.core.model.CreatedInvite
 import com.sparcleads.atracker.core.model.MemberRow
 import com.sparcleads.atracker.core.model.Members
 import com.sparcleads.atracker.core.model.RoleChoice
+import com.sparcleads.atracker.core.ui.AtSheet
 import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.FilterChip
+import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.OutlinedTextField
 import com.sparcleads.atracker.core.ui.TextButton
 import kotlinx.coroutines.launch
@@ -185,37 +188,46 @@ private fun InviteDialog(roles: List<RoleChoice>, onCreate: (String, String?, St
     var email by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
     var days by remember { mutableStateOf(7) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(S.string.members_invite)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = name, onValueChange = {
-                    name = it.take(120)
-                }, label = { Text(stringResource(S.string.members_name_hint)) }, singleLine = true)
-                OutlinedTextField(value = email, onValueChange = {
-                    email = it.take(254)
-                }, label = { Text(stringResource(S.string.members_email_optional)) }, singleLine = true)
-                Text(stringResource(S.string.members_role), style = MaterialTheme.typography.labelMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    roles.forEach { r -> FilterChip(role == r.key, onClick = { role = r.key }, label = { Text(r.name) }) }
-                }
-                Text(stringResource(S.string.members_valid_for), style = MaterialTheme.typography.labelMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(1, 3, 7, 30).forEach { d ->
-                        FilterChip(days == d, onClick = { days = d }, label = { Text(stringResource(S.string.members_days, d)) })
-                    }
-                }
-                Text(stringResource(S.string.members_invite_hint), style = MaterialTheme.typography.bodySmall)
-            }
-        },
-        confirmButton = {
+    AtSheet(
+        title = stringResource(S.string.members_invite),
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
             Button(enabled = role != null, onClick = { role?.let { onCreate(it, email, name.ifBlank { null }, days) } }) {
                 Text(stringResource(S.string.members_create))
             }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
-    )
+        }
+    ) {
+        OutlinedTextField(
+            value = name,
+            onValueChange = {
+                name = it.take(120)
+            },
+            label = { Text(stringResource(S.string.members_name_hint)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedTextField(
+            value = email,
+            onValueChange = {
+                email = it.take(254)
+            },
+            label = { Text(stringResource(S.string.members_email_optional)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        CapText(stringResource(S.string.members_role))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            roles.forEach { r -> FilterChip(role == r.key, onClick = { role = r.key }, label = { Text(r.name) }) }
+        }
+        CapText(stringResource(S.string.members_valid_for))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(1, 3, 7, 30).forEach { d ->
+                FilterChip(days == d, onClick = { days = d }, label = { Text(stringResource(S.string.members_days, d)) })
+            }
+        }
+        Text(stringResource(S.string.members_invite_hint), style = MaterialTheme.typography.bodySmall)
+    }
 }
 
 /** The code is shown once; share it by any app (§1.29.2). */
@@ -248,24 +260,23 @@ private fun CreatedDialog(inv: CreatedInvite, onDismiss: () -> Unit) {
 private fun MemberDialog(m: MemberRow, roles: List<RoleChoice>, onSave: (String, Boolean) -> Unit, onDismiss: () -> Unit) {
     var role by remember { mutableStateOf(m.roleKey) }
     var active by remember { mutableStateOf(m.status == "active") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(m.name ?: m.email ?: "—") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(S.string.members_role), style = MaterialTheme.typography.labelMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    roles.filter { it.canOffer || it.key == m.roleKey }.forEach { r ->
-                        FilterChip(role == r.key, onClick = { role = r.key }, label = { Text(r.name) })
-                    }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(S.string.members_active), modifier = Modifier.weight(1f))
-                    androidx.compose.material3.Switch(active, onCheckedChange = { active = it })
-                }
+    AtSheet(
+        title = m.name ?: m.email ?: "—",
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
+            Button(onClick = { onSave(role, active) }) { Text(stringResource(S.string.common_save)) }
+        }
+    ) {
+        CapText(stringResource(S.string.members_role))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            roles.filter { it.canOffer || it.key == m.roleKey }.forEach { r ->
+                FilterChip(role == r.key, onClick = { role = r.key }, label = { Text(r.name) })
             }
-        },
-        confirmButton = { Button(onClick = { onSave(role, active) }) { Text(stringResource(S.string.common_save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
-    )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(S.string.members_active), modifier = Modifier.weight(1f))
+            androidx.compose.material3.Switch(active, onCheckedChange = { active = it })
+        }
+    }
 }

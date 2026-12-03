@@ -45,9 +45,15 @@ import androidx.compose.ui.unit.sp
 
 private val Outline = Color(0xFFC9D0DC)
 
-/** The filled main button: primary blue, 12 dp corners, 48 dp high. */
+/** The filled main button: primary blue (red when [danger]), 12 dp corners, 48 dp high. */
 @Composable
-fun Button(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) {
+fun Button(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    danger: Boolean = false,
+    content: @Composable RowScope.() -> Unit
+) {
     val c = At.colors
     M3Button(
         onClick = onClick,
@@ -55,8 +61,8 @@ fun Button(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean 
         enabled = enabled,
         shape = AtShape.control,
         colors = ButtonDefaults.buttonColors(
-            containerColor = c.primary,
-            contentColor = c.onPrimary,
+            containerColor = if (danger) c.danger.fg else c.primary,
+            contentColor = if (danger) Color.White else c.onPrimary,
             disabledContainerColor = c.surfaceMuted,
             disabledContentColor = c.textFaint
         ),

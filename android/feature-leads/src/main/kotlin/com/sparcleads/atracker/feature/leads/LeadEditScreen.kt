@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -40,12 +41,21 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.LeadDraft
 import com.sparcleads.atracker.core.model.LeadDrafts
 import com.sparcleads.atracker.core.model.LeadForm.Problem
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtButton
+import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.BottomActionBar
 import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.ButtonKind
+import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.Card
+import com.sparcleads.atracker.core.ui.ExpandHeader
 import com.sparcleads.atracker.core.ui.FilterChip
 import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.OutlinedTextField
+import com.sparcleads.atracker.core.ui.Segmented
 import com.sparcleads.atracker.core.ui.TextButton
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -78,7 +88,7 @@ fun LeadEditScreen(
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
 
-    Surface(Modifier.fillMaxSize()) {
+    Surface(Modifier.fillMaxSize(), color = At.colors.background) {
         Column(Modifier.safeDrawingPadding().imePadding().fillMaxSize()) {
             AtTopBar(
                 stringResource(if (isNew) S.string.lead_new_title else S.string.lead_edit_title),
@@ -87,15 +97,16 @@ fun LeadEditScreen(
             )
             Column(
                 Modifier.weight(1f).verticalScroll(scroll).widthIn(max = 640.dp).padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (state.showProblems && (state.problems.isNotEmpty() || state.duplicates.isNotEmpty() && !state.saveAnyway)) {
-                    Text(
+                    Banner(
                         stringResource(if (state.problems.isNotEmpty()) S.string.lead_fix_fields else S.string.dup_confirm),
-                        color = MaterialTheme.colorScheme.error
+                        At.colors.danger,
+                        icon = AtIcons.TriangleAlert
                     )
                 }
-                state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                state.error?.let { Banner(it, At.colors.danger, icon = AtIcons.TriangleAlert) }
                 state.conflictBy?.let { by ->
                     Card {
                         Column(Modifier.padding(12.dp)) {
@@ -156,9 +167,9 @@ fun LeadEditScreen(
                 )
 
                 if (state.duplicates.isNotEmpty()) {
-                    Card {
-                        Column(Modifier.padding(12.dp)) {
-                            Text(stringResource(S.string.dup_title), style = MaterialTheme.typography.titleSmall)
+                    Card(colors = CardDefaults.cardColors(containerColor = At.colors.warn.bg, contentColor = At.colors.text)) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(stringResource(S.string.dup_title), style = At.type.name, color = At.colors.warn.fg)
                             state.duplicates.forEach { d ->
                                 Text(d.name + (d.phone?.let { " · $it" } ?: ""))
                                 Text(listOfNotNull(d.stage, d.owner).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
@@ -206,8 +217,8 @@ fun LeadEditScreen(
 
                 val courses = state.lookups.courses.filter { it.isActive || it.id in form.courseIds }
                 if (courses.isNotEmpty()) {
-                    Text(stringResource(S.string.lead_courses) + " *", style = MaterialTheme.typography.titleSmall)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    CapText(stringResource(S.string.lead_courses) + " *")
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         courses.forEach { c ->
                             FilterChip(
                                 selected = c.id in form.courseIds,
@@ -221,29 +232,32 @@ fun LeadEditScreen(
                     Text(
                         stringResource(if (Problem.COURSE_MISSING in shown) S.string.lead_err_course else S.string.lead_courses_hint),
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (Problem.COURSE_MISSING in shown) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline
+                        color = if (Problem.COURSE_MISSING in shown) At.colors.danger.fg else At.colors.textMuted
                     )
                 }
 
-                Text(stringResource(S.string.lead_quick_details), style = MaterialTheme.typography.titleSmall)
-                Text(stringResource(S.string.lead_rating), style = MaterialTheme.typography.labelMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("hot", "warm", "cold").forEach { r ->
-                        FilterChip(
-                            selected = form.rating == r,
-                            onClick = { vm.edit { it.copy(rating = if (it.rating == r) null else r) } },
-                            label = { Text(stringResource(ratingText(r))) }
-                        )
+                CapText(stringResource(S.string.lead_rating))
+                val ratings = listOf("hot", "warm", "cold")
+                Segmented(
+                    ratings.map { it to stringResource(ratingText(it)) },
+                    form.rating.orEmpty(),
+                    { r -> vm.edit { it.copy(rating = if (it.rating == r) null else r) } },
+                    selectedColor = { r ->
+                        when (r) {
+                            "hot" -> At.colors.danger.fg
+                            "warm" -> At.colors.warn.fg
+                            else -> At.colors.sky.fg
+                        }
                     }
-                }
-                Text(stringResource(S.string.lead_source), style = MaterialTheme.typography.labelMedium)
+                )
+                CapText(stringResource(S.string.lead_source))
                 if (state.sourceLocked) {
                     Text(
                         (state.lookups.source(form.sourceId)?.displayName() ?: "") + " · " + stringResource(S.string.lead_source_locked),
                         style = MaterialTheme.typography.bodySmall
                     )
                 } else {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         state.lookups.sources.filter { it.isActive }.forEach { src ->
                             FilterChip(
                                 selected = form.sourceId == src.id,
@@ -268,8 +282,8 @@ fun LeadEditScreen(
                 val moreProblems =
                     setOf(Problem.ALT_PHONE_INVALID, Problem.GUARDIAN_PHONE_INVALID, Problem.EMAIL_INVALID, Problem.NOTES_TOO_LONG)
                 val moreVisible = moreOpen || filled > 0 && !isNew || shown.any { it in moreProblems }
-                TextButton(onClick = { moreOpen = !moreVisible }) {
-                    Text((if (moreVisible) "▾ " else "▸ ") + stringResource(S.string.lead_more_details, filled))
+                Card {
+                    ExpandHeader(stringResource(S.string.lead_more_details, filled), null, moreVisible, { moreOpen = !moreVisible })
                 }
                 if (moreVisible) {
                     Input(
@@ -314,15 +328,22 @@ fun LeadEditScreen(
                 }
             }
             // the save bar sits on top of the keyboard (§2.10.5)
-            Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+            BottomActionBar {
                 if (isNew) {
-                    OutlinedButton(enabled = !state.saving, onClick = { vm.save(next = true, onSaved = onSaved, onNext = {}) }) {
-                        Text(stringResource(S.string.lead_save_next))
-                    }
+                    AtButton(
+                        stringResource(S.string.lead_save_next),
+                        { vm.save(next = true, onSaved = onSaved, onNext = {}) },
+                        Modifier.weight(1f),
+                        kind = ButtonKind.Outline,
+                        enabled = !state.saving
+                    )
                 }
-                Button(enabled = !state.saving && !state.loading, onClick = { vm.save(next = false, onSaved = onSaved, onNext = {}) }) {
-                    Text(stringResource(if (isNew) S.string.lead_save else S.string.lead_save_changes))
-                }
+                AtButton(
+                    stringResource(if (isNew) S.string.lead_save else S.string.lead_save_changes),
+                    { vm.save(next = false, onSaved = onSaved, onNext = {}) },
+                    Modifier.weight(1f),
+                    enabled = !state.saving && !state.loading
+                )
             }
         }
     }
@@ -340,16 +361,18 @@ private fun Input(
     singleLine: Boolean = true
 ) {
     val problem = problems.firstOrNull { it in shown }
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        label = { Text(stringResource(label)) },
-        placeholder = hint?.let { h -> { Text(stringResource(h)) } },
-        isError = problem != null,
-        supportingText = problem?.let { p -> { Text(stringResource(problemText(p))) } },
-        singleLine = singleLine,
-        minLines = if (singleLine) 1 else 3,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboard),
-        modifier = Modifier.fillMaxWidth()
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(label), style = At.type.label, color = At.colors.text)
+        OutlinedTextField(
+            value = value,
+            onValueChange = onChange,
+            placeholder = hint?.let { h -> { Text(stringResource(h)) } },
+            isError = problem != null,
+            supportingText = problem?.let { p -> { Text(stringResource(problemText(p))) } },
+            singleLine = singleLine,
+            minLines = if (singleLine) 1 else 3,
+            keyboardOptions = KeyboardOptions(keyboardType = keyboard),
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
 }
