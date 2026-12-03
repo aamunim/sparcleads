@@ -4,9 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.sparcleads.atracker.core.data.DraftStore
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.model.DuplicateLead
 import com.sparcleads.atracker.core.model.Lead
+import com.sparcleads.atracker.core.model.LeadDraft
+import com.sparcleads.atracker.core.model.LeadDrafts
 import com.sparcleads.atracker.core.model.LeadForm
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.shared.BdMobile
@@ -17,6 +20,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+
+/** Where a new lead's draft goes: this user's drafts in this institution (§2.55). */
+class DraftHook(val store: DraftStore, val userId: String, val institutionId: String)
 
 data class LeadEditState(
     val form: LeadForm = LeadForm(),
@@ -31,7 +37,9 @@ data class LeadEditState(
     /** Someone else saved first (§2.10 additions): their name, or "" when unknown. */
     val conflictBy: String? = null,
     val original: Lead? = null,
-    val originalCourses: List<String> = emptyList()
+    val originalCourses: List<String> = emptyList(),
+    /** Other unsaved leads on this phone, for the "You have an unsaved lead" banner (§2.55). */
+    val otherDrafts: List<LeadDraft> = emptyList()
 ) {
     val problems: List<LeadForm.Problem> get() = form.problems(coursesExist = lookups.courses.any { it.isActive })
     val sourceLocked: Boolean get() = original?.sourceId != null
@@ -41,13 +49,35 @@ data class LeadEditState(
  * Add or edit a lead (§2.10). The duplicate check runs 500 ms after the number stops changing;
  * a retried save never makes two leads (request id); an edit sends the version it loaded.
  */
-class LeadEditViewModel(private val repo: LeadRepository, private val leadId: String?, presetPhone: String?) : ViewModel() {
+class LeadEditViewModel(
+    private val repo: LeadRepository,
+    private val leadId: String?,
+    presetPhone: String?,
+    private val drafts: DraftHook? = null,
+    continueDraft: String? = null
+) : ViewModel() {
     private val _state = MutableStateFlow(LeadEditState(form = LeadForm(phone = presetPhone.orEmpty()), loading = leadId != null))
     val state: StateFlow<LeadEditState> = _state.asStateFlow()
     private var dupJob: Job? = null
+    private var draftJob: Job? = null
     private var requestId = UUID.randomUUID().toString()
 
+    // a new lead is autosaved as a draft (§2.55); an edit is not
+    private val draftsOn = leadId == null && drafts != null
+    private var draftId = continueDraft ?: UUID.randomUUID().toString()
+    private var discarded = false
+
     init {
+        if (draftsOn && drafts != null) {
+            val all = drafts.store.list(drafts.userId, drafts.institutionId)
+            val mine = continueDraft?.let { id -> all.firstOrNull { it.id == id } }
+            if (mine != null) {
+                _state.value = _state.value.copy(form = mine.form)
+                if (mine.form.phone.isNotBlank()) checkDuplicates()
+            } else if (presetPhone.isNullOrBlank()) {
+                _state.value = _state.value.copy(otherDrafts = all)
+            }
+        }
         viewModelScope.launch {
             repo.lookups().onSuccess { l ->
                 val f = _state.value.form
@@ -84,6 +114,13 @@ class LeadEditViewModel(private val repo: LeadRepository, private val leadId: St
         val before = _state.value.form
         val after = change(before)
         _state.value = _state.value.copy(form = after, error = null)
+        if (draftsOn && after != before) {
+            draftJob?.cancel()
+            draftJob = viewModelScope.launch {
+                delay(1000)
+                flushDraft()
+            }
+        }
         if (after.phone != before.phone || after.whatsappNumber != before.whatsappNumber ||
             after.whatsappUsername != before.whatsappUsername
         ) {
@@ -107,6 +144,47 @@ class LeadEditViewModel(private val repo: LeadRepository, private val leadId: St
                 _state.value = _state.value.copy(duplicates = list, saveAnyway = false)
             }
         }
+    }
+
+    /**
+     * Writes the draft now (leaving the screen, the app going to the background). Answers whether
+     * a draft is kept, for the "Saved as draft" message.
+     */
+    fun flushDraft(): Boolean {
+        val d = drafts ?: return false
+        if (!draftsOn || discarded) return false
+        draftJob?.cancel()
+        val form = _state.value.form
+        runCatching { d.store.save(d.userId, d.institutionId, draftId, form) }
+        return LeadDrafts.keepable(form)
+    }
+
+    /** The Discard button: no draft is left behind; [undo] puts it back (the caller shows Undo). */
+    fun discardDraft(): LeadDraft? {
+        val d = drafts ?: return null
+        discarded = true
+        draftJob?.cancel()
+        val old = d.store.list(d.userId, d.institutionId).firstOrNull { it.id == draftId }
+        d.store.remove(d.userId, d.institutionId, draftId)
+        return old
+    }
+
+    fun undoDiscard(draft: LeadDraft) {
+        drafts?.let { it.store.put(it.userId, it.institutionId, draft) }
+    }
+
+    /** "Discard" on the banner of another draft. */
+    fun dropOtherDraft(id: String) {
+        val d = drafts ?: return
+        d.store.remove(d.userId, d.institutionId, id)
+        _state.value = _state.value.copy(otherDrafts = _state.value.otherDrafts.filter { it.id != id })
+    }
+
+    private fun draftSaved() {
+        val d = drafts ?: return
+        draftJob?.cancel()
+        d.store.remove(d.userId, d.institutionId, draftId)
+        draftId = UUID.randomUUID().toString()
     }
 
     fun saveAnyway() {
@@ -142,6 +220,7 @@ class LeadEditViewModel(private val repo: LeadRepository, private val leadId: St
                 repo.create(s.form.toRow(forEdit = false), s.form.courseIds.toList(), requestId)
                     .onSuccess { id ->
                         requestId = UUID.randomUUID().toString()
+                        if (draftsOn) draftSaved()
                         if (next) {
                             _state.value = _state.value.copy(
                                 form = s.form.next(),
@@ -153,6 +232,7 @@ class LeadEditViewModel(private val repo: LeadRepository, private val leadId: St
                             )
                             onNext()
                         } else {
+                            discarded = true
                             _state.value = _state.value.copy(saving = false)
                             onSaved(id)
                         }
@@ -181,7 +261,7 @@ class LeadEditViewModel(private val repo: LeadRepository, private val leadId: St
     }
 
     companion object {
-        fun factory(repo: LeadRepository, leadId: String?, presetPhone: String?) =
-            viewModelFactory { initializer { LeadEditViewModel(repo, leadId, presetPhone) } }
+        fun factory(repo: LeadRepository, leadId: String?, presetPhone: String?, drafts: DraftHook? = null, continueDraft: String? = null) =
+            viewModelFactory { initializer { LeadEditViewModel(repo, leadId, presetPhone, drafts, continueDraft) } }
     }
 }

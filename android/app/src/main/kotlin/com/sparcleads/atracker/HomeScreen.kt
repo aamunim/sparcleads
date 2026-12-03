@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sparcleads.atracker.core.data.CallSync
+import com.sparcleads.atracker.core.data.DraftStore
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.data.LocalePrefs
 import com.sparcleads.atracker.core.data.NotificationRepository
@@ -84,6 +85,11 @@ fun HomeScreen(
     var askedThisSession by rememberSaveable { mutableStateOf(false) }
     var showDisclosure by remember { mutableStateOf(false) }
     val institutionId = status.bootstrap.institution.id
+    // "Unsaved leads (N)" (§2.55); counted again each time Home shows
+    val homeContext = LocalContext.current
+    val draftCount = remember(me, institutionId, leadsOpen, callsOpen, leadStart) {
+        me?.let { runCatching { DraftStore(homeContext).list(it, institutionId).size }.getOrDefault(0) } ?: 0
+    }
 
     val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         allowed = granted && Push.permissionGranted(context)
@@ -269,6 +275,9 @@ fun HomeScreen(
             }
             if (institution.writable && ("*" in perms || "bank.manage" in perms)) {
                 OutlinedButton(onClick = { leadStart = "bank" }) { Text(stringResource(S.string.bank_title_home)) }
+            }
+            if (draftCount > 0) {
+                OutlinedButton(onClick = { leadStart = "drafts" }) { Text(stringResource(S.string.draft_chip, draftCount)) }
             }
             OutlinedButton(onClick = { leadStart = "whatsapp" }) { Text(stringResource(S.string.wa_calls_title)) }
             OutlinedButton(onClick = { leadStart = "templates" }) { Text(stringResource(S.string.tpl_title)) }

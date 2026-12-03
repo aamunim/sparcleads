@@ -374,6 +374,16 @@
     <string name="double_called">⚠️ %1$s কল করেছেন %2$s</string>
     <string name="double_note">⚠️ %1$s নোট লিখেছেন %2$s</string>
     <string name="double_read_notes">নোট পড়ুন</string>
+    <string name="draft_banner">একটি লিড সেভ হয়নি: %1$s</string>
+    <string name="draft_banner_more">আর %1$dটি সেভ-না-হওয়া লিডে</string>
+    <string name="draft_chip">সেভ-না-হওয়া লিড (%1$d)</string>
+    <string name="draft_continue">চালিয়ে যান</string>
+    <string name="draft_discard">বাদ দিন</string>
+    <string name="draft_discarded">ড্রাফট বাদ দেওয়া হয়েছে</string>
+    <string name="draft_list_hint">শুধু এই ফোনে ৩০ দিন থাকে; সেভ না করা পর্যন্ত কোথাও যায় না।</string>
+    <string name="draft_list_title">সেভ-না-হওয়া লিড (%1$d)</string>
+    <string name="draft_none">সেভ-না-হওয়া কোনো লিড নেই।</string>
+    <string name="draft_saved">ড্রাফট হিসেবে রাখা হলো</string>
     <string name="dup_add_number">➕ নম্বর যোগ করুন</string>
     <string name="dup_confirm">এই নম্বর বা ইউজারনেম আরেকটি লিডের। ওপরে দেখুন, অথবা \"তবুও সেভ করুন\" চাপুন।</string>
     <string name="dup_open">খুলুন</string>

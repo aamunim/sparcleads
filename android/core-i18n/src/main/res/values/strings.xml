@@ -374,6 +374,16 @@
     <string name="double_called">⚠️ %1$s called %2$s</string>
     <string name="double_note">⚠️ %1$s wrote a note %2$s</string>
     <string name="double_read_notes">Read notes</string>
+    <string name="draft_banner">You have an unsaved lead: %1$s</string>
+    <string name="draft_banner_more">and %1$d more in Unsaved leads</string>
+    <string name="draft_chip">Unsaved leads (%1$d)</string>
+    <string name="draft_continue">Continue</string>
+    <string name="draft_discard">Discard</string>
+    <string name="draft_discarded">Draft discarded</string>
+    <string name="draft_list_hint">Kept only on this phone for 30 days, never uploaded until you save them.</string>
+    <string name="draft_list_title">Unsaved leads (%1$d)</string>
+    <string name="draft_none">No unsaved leads.</string>
+    <string name="draft_saved">Saved as draft</string>
     <string name="dup_add_number">➕ Add number</string>
     <string name="dup_confirm">This number or username already belongs to another lead. Check above, or tap \"Save anyway\".</string>
     <string name="dup_open">Open</string>

@@ -1095,5 +1095,15 @@
   "nn_competitor_title": "Competitor",
   "nn_area": "Area",
   "nn_merge_into": "Merge into",
-  "nn_merge": "Merge (moves the leads)"
+  "nn_merge": "Merge (moves the leads)",
+  "draft_saved": "Saved as draft",
+  "draft_banner": "You have an unsaved lead: %1$s",
+  "draft_banner_more": "and %1$d more in Unsaved leads",
+  "draft_continue": "Continue",
+  "draft_discard": "Discard",
+  "draft_discarded": "Draft discarded",
+  "draft_list_title": "Unsaved leads (%1$d)",
+  "draft_none": "No unsaved leads.",
+  "draft_list_hint": "Kept only on this phone for 30 days, never uploaded until you save them.",
+  "draft_chip": "Unsaved leads (%1$d)"
 }

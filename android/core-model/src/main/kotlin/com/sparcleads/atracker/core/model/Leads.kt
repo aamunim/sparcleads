@@ -162,7 +162,8 @@ enum class LeadSort(val key: String) {
     SCORE("score")
 }
 
-/** What the Add / Edit lead form holds while typing (§2.10). */
+/** What the Add / Edit lead form holds while typing (§2.10); also the body of a draft (§2.55). */
+@Serializable
 data class LeadForm(
     val name: String = "",
     val phone: String = "",

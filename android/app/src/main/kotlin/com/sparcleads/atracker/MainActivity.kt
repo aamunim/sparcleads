@@ -12,6 +12,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import com.sparcleads.atracker.core.data.DraftStore
 import com.sparcleads.atracker.core.data.LocalePrefs
 import com.sparcleads.atracker.core.model.NoticeRoute
 import com.sparcleads.atracker.feature.auth.AuthRoot
@@ -57,7 +58,11 @@ class MainActivity : ComponentActivity() {
                     onLeadOpened = { pendingLead.value = null },
                     setupChecklist = { container.tenantRepository.setupChecklist() },
                     onSwitch = onSwitch,
-                    onSignOut = onSignOut,
+                    onSignOut = {
+                        // drafts never outlive the session (§2.55 item 8)
+                        runCatching { DraftStore(this).clearAll() }
+                        onSignOut()
+                    },
                     onLanguageSaved = { language, digits ->
                         LocalePrefs.save(this, language, digits)
                         boot.saveLanguage(language, digits)
