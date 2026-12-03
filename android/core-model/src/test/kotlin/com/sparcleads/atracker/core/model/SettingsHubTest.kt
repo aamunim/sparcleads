@@ -1,0 +1,29 @@
+package com.sparcleads.atracker.core.model
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SettingsHubTest {
+    @Test
+    fun tilesFollowPermissions() {
+        assertEquals(listOf("language", "callsync"), SettingsHub.visible(emptyList(), writable = true).map { it.key })
+        assertEquals(
+            listOf("language", "templates", "callsync"),
+            SettingsHub.visible(listOf("config.templates"), writable = true).map { it.key }
+        )
+        assertEquals(SettingsHub.tiles.size, SettingsHub.visible(listOf("*"), writable = true).size)
+        // read-only institutions keep only what does not write
+        assertFalse(SettingsHub.visible(listOf("*"), writable = false).any { it.key == "calendar" })
+        assertTrue(SettingsHub.visible(listOf("*"), writable = false).any { it.key == "export" })
+    }
+
+    @Test
+    fun searchMatchesEveryWord() {
+        assertTrue(SettingsHub.matches("hol", "Working days & holidays", "Weekly off days"))
+        assertTrue(SettingsHub.matches("OFF days", "Working days & holidays", "Weekly off days"))
+        assertFalse(SettingsHub.matches("sms", "Working days & holidays", "Weekly off days"))
+        assertTrue(SettingsHub.matches("  ", "Anything", ""))
+    }
+}

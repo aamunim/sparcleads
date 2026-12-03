@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +43,7 @@ import com.sparcleads.atracker.core.data.TenantRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BootStatus
 import com.sparcleads.atracker.core.model.NoticeRoute
+import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.feature.leads.LeadsRoot
 import com.sparcleads.atracker.feature.leads.SettingsListsScreen
 import com.sparcleads.atracker.feature.notifications.InboxScreen
@@ -72,6 +75,8 @@ fun HomeScreen(
     var callSyncOpen by rememberSaveable { mutableStateOf(false) }
     var listsOpen by rememberSaveable { mutableStateOf(false) }
     var membersOpen by rememberSaveable { mutableStateOf(false) }
+    var hubOpen by rememberSaveable { mutableStateOf(false) }
+    var listStart by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(openLead) {
         if (openLead != null) {
             // a destination from a notice: "lead/<id>", "handover/<id>" or "handovers"
@@ -173,7 +178,10 @@ fun HomeScreen(
     }
 
     if (listsOpen) {
-        SettingsListsScreen(leads, onBack = { listsOpen = false })
+        SettingsListsScreen(leads, onBack = {
+            listsOpen = false
+            listStart = null
+        }, start = SettingsList.entries.firstOrNull { it.table == listStart })
         return
     }
 
@@ -232,10 +240,27 @@ fun HomeScreen(
         return
     }
 
+    if (hubOpen) {
+        SettingsHubScreen(status.bootstrap.permissions, status.bootstrap.institution.writable, onOpen = { key ->
+            when {
+                key == "members" -> membersOpen = true
+                key == "language" -> languageOpen = true
+                key == "callsync" -> callSyncOpen = true
+                key.startsWith("list:") -> {
+                    listStart = key.removePrefix("list:")
+                    listsOpen = true
+                }
+                key == "notnow" -> leadStart = "notnowsettings"
+                else -> leadStart = key
+            }
+        }, onBack = { hubOpen = false })
+        return
+    }
+
     val institution = status.bootstrap.institution
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier.safeDrawingPadding().padding(24.dp),
+            modifier = Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (!institution.writable) {
@@ -256,22 +281,12 @@ fun HomeScreen(
             OutlinedButton(onClick = { callsOpen = true }) { Text(stringResource(S.string.home_next_calls)) }
             OutlinedButton(onClick = { leadStart = "visits" }) { Text(stringResource(S.string.visits_today)) }
             OutlinedButton(onClick = { inboxOpen = true }) { Text(stringResource(S.string.home_notifications, unread)) }
-            OutlinedButton(onClick = { callSyncOpen = true }) { Text(stringResource(S.string.callsync_title)) }
             val perms = status.bootstrap.permissions
-            if ("*" in perms || "members.invite" in perms || "users.manage" in perms || "members.deactivate" in perms) {
-                OutlinedButton(onClick = { membersOpen = true }) { Text(stringResource(S.string.home_members)) }
-            }
-            if (institution.writable && ("*" in perms || "import.run" in perms)) {
-                OutlinedButton(onClick = { leadStart = "import" }) { Text(stringResource(S.string.imp_title)) }
-            }
             if ("*" in perms || "leads.view_all" in perms || "settings.manage" in perms || "leads.view_team" in perms) {
                 OutlinedButton(onClick = { leadStart = "changes" }) { Text(stringResource(S.string.chg_title)) }
             }
             if ("*" in perms || "leads.delete" in perms) {
                 OutlinedButton(onClick = { leadStart = "deleted" }) { Text(stringResource(S.string.trash_title)) }
-            }
-            if (institution.writable && ("*" in perms || "config.assignment" in perms)) {
-                OutlinedButton(onClick = { leadStart = "assignment" }) { Text(stringResource(S.string.asg_title)) }
             }
             if (institution.writable && ("*" in perms || "bank.manage" in perms)) {
                 OutlinedButton(onClick = { leadStart = "bank" }) { Text(stringResource(S.string.bank_title_home)) }
@@ -282,14 +297,7 @@ fun HomeScreen(
             OutlinedButton(onClick = { leadStart = "whatsapp" }) { Text(stringResource(S.string.wa_calls_title)) }
             OutlinedButton(onClick = { leadStart = "templates" }) { Text(stringResource(S.string.tpl_title)) }
             OutlinedButton(onClick = { leadStart = "notnow" }) { Text(stringResource(S.string.nn_report_title)) }
-            if ("*" in perms || "leads.export" in perms) {
-                OutlinedButton(onClick = { leadStart = "export" }) { Text(stringResource(S.string.exp_title)) }
-            }
-            if (institution.writable && ("*" in perms || "settings.manage" in perms)) {
-                OutlinedButton(onClick = { listsOpen = true }) { Text(stringResource(S.string.home_settings)) }
-                OutlinedButton(onClick = { leadStart = "calendar" }) { Text(stringResource(S.string.cal_title)) }
-            }
-            OutlinedButton(onClick = { languageOpen = true }) { Text(stringResource(S.string.home_language)) }
+            OutlinedButton(onClick = { hubOpen = true }) { Text("⚙ " + stringResource(S.string.home_settings)) }
             Text(stringResource(S.string.home_next_steps), style = MaterialTheme.typography.bodyMedium)
             if (status.canSwitch) TextButton(onClick = onSwitch) { Text(stringResource(S.string.switcher_switch)) }
             TextButton(onClick = onSignOut) { Text(stringResource(S.string.auth_sign_out)) }

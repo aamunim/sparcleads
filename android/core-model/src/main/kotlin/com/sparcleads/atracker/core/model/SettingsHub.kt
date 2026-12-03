@@ -1,0 +1,43 @@
+package com.sparcleads.atracker.core.model
+
+/** One tile of Settings (§2.28): where it opens, its section, and who sees it. */
+data class HubTile(
+    val key: String,
+    val section: String,
+    /** Any of these permissions shows the tile; empty = everyone. "*" always does. */
+    val anyOf: List<String> = emptyList(),
+    /** Hidden while the institution is read-only (closing, suspended). */
+    val needsWrite: Boolean = false
+)
+
+object SettingsHub {
+    val sections = listOf("institution", "admissions", "leads", "office", "data", "team")
+
+    val tiles = listOf(
+        HubTile("members", "institution", listOf("members.invite", "users.manage", "members.deactivate")),
+        HubTile("language", "institution"),
+        HubTile("list:courses", "admissions", listOf("settings.manage"), needsWrite = true),
+        HubTile("list:pipeline_stages", "leads", listOf("settings.manage"), needsWrite = true),
+        HubTile("list:lead_sources", "leads", listOf("settings.manage"), needsWrite = true),
+        HubTile("notnow", "leads", listOf("settings.manage"), needsWrite = true),
+        HubTile("list:tags", "leads", listOf("settings.manage"), needsWrite = true),
+        HubTile("list:lead_types", "leads", listOf("settings.manage"), needsWrite = true),
+        HubTile("templates", "leads", listOf("settings.manage", "config.templates")),
+        HubTile("calendar", "office", listOf("settings.manage"), needsWrite = true),
+        HubTile("import", "data", listOf("import.run"), needsWrite = true),
+        HubTile("export", "data", listOf("leads.export")),
+        HubTile("assignment", "team", listOf("config.assignment"), needsWrite = true),
+        HubTile("callsync", "team")
+    )
+
+    /** The tiles this person may open, in hub order. */
+    fun visible(permissions: Collection<String>, writable: Boolean): List<HubTile> = tiles.filter { t ->
+        (!t.needsWrite || writable) && (t.anyOf.isEmpty() || "*" in permissions || t.anyOf.any { it in permissions })
+    }
+
+    /** The search box: every word must appear in the title or the description (any case). */
+    fun matches(query: String, title: String, description: String): Boolean {
+        val text = "$title $description".lowercase()
+        return query.lowercase().split(' ').filter { it.isNotBlank() }.all { it in text }
+    }
+}
