@@ -47,6 +47,7 @@ data class AtColors(
     val ai: Tone,
     val whatsapp: Tone,
     val teal: Tone,
+    val badge: Tone,
     val isDark: Boolean
 )
 
@@ -71,6 +72,7 @@ private val LightColors = AtColors(
     ai = Tone(Color(0xFF5B21B6), Color(0xFFF1EAFE), Color(0xFF6D28D9)),
     whatsapp = Tone(Color(0xFF1F7A57), Color(0xFFE3F2EC), Color(0xFF1F7A57)),
     teal = Tone(Color(0xFF115E59), Color(0xFFE6F4F1), Color(0xFF0F766E)),
+    badge = Tone(Color.White, Color(0xFFC81E1E)),
     isDark = false
 )
 
@@ -95,6 +97,7 @@ private val DarkColors = AtColors(
     ai = Tone(Color(0xFFDDD0FB), Color(0xFF2E1F55), Color(0xFFA78BFA)),
     whatsapp = Tone(Color(0xFFB4E5CF), Color(0xFF123526), Color(0xFF4ADE80)),
     teal = Tone(Color(0xFF99F6E4), Color(0xFF0F332F), Color(0xFF14B8A6)),
+    badge = Tone(Color.White, Color(0xFFDC2626)),
     isDark = true
 )
 

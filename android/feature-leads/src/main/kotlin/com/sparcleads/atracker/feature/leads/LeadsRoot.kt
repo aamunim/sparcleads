@@ -2,6 +2,7 @@ package com.sparcleads.atracker.feature.leads
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -56,6 +57,7 @@ fun LeadsRoot(
     canSeeChanges: Boolean = false,
     canConfigCalendar: Boolean = false,
     start: String = "list",
+    bottomBar: (@Composable () -> Unit)? = null,
     onExit: () -> Unit
 ) {
     var stack by rememberSaveable { mutableStateOf(listOf(start)) }
@@ -87,113 +89,126 @@ fun LeadsRoot(
     val list: LeadsViewModel = viewModel(key = "leads-$institutionId", factory = LeadsViewModel.factory(repo, me))
     val listState by list.state.collectAsStateWithLifecycle()
     val top = stack.last()
-    Box(Modifier.fillMaxSize()) {
-        when {
-            top == "list" -> LeadsScreen(
-                vm = list,
-                zone = zone,
-                canAdd = canAdd,
-                onOpen = { push("lead/$it") },
-                onAdd = { push("edit/new") },
-                onBack = onExit,
-                onDuplicates = if (canMerge) {
-                    { push("dups") }
-                } else {
-                    null
-                },
-                onHandovers = { push("handovers") },
-                bulk = { ids, clear ->
-                    BulkBar(
-                        repo = repo,
-                        ids = ids,
-                        lookups = listState.lookups,
-                        zone = zone,
-                        prefsKey = "$institutionId:${me.orEmpty()}",
-                        canDelete = canRestore,
-                        onGive = if (canHandOver) {
-                            {
-                                giveIds = ids
-                                giveName = context.getString(S.string.share_n_leads, ids.size)
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            when {
+                top == "list" -> LeadsScreen(
+                    vm = list,
+                    zone = zone,
+                    canAdd = canAdd,
+                    onOpen = { push("lead/$it") },
+                    onAdd = { push("edit/new") },
+                    onBack = onExit,
+                    onDuplicates = if (canMerge) {
+                        { push("dups") }
+                    } else {
+                        null
+                    },
+                    onHandovers = { push("handovers") },
+                    bulk = { ids, clear ->
+                        BulkBar(
+                            repo = repo,
+                            ids = ids,
+                            lookups = listState.lookups,
+                            zone = zone,
+                            prefsKey = "$institutionId:${me.orEmpty()}",
+                            canDelete = canRestore,
+                            onGive = if (canHandOver) {
+                                {
+                                    giveIds = ids
+                                    giveName = context.getString(S.string.share_n_leads, ids.size)
+                                    clear()
+                                    push("givemany")
+                                }
+                            } else {
+                                null
+                            },
+                            onDone = { msg ->
+                                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
                                 clear()
-                                push("givemany")
+                                list.refresh()
                             }
-                        } else {
-                            null
-                        },
-                        onDone = { msg ->
-                            Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
-                            clear()
-                            list.refresh()
+                        )
+                    },
+                    board = if (boardAllowed) {
+                        {
+                            val board: BoardViewModel = viewModel(key = "board-$institutionId", factory = BoardViewModel.factory(repo, me))
+                            BoardView(board, listState.lookups, listState.query, zone, onOpen = { push("lead/$it") })
                         }
-                    )
-                },
-                board = if (boardAllowed) {
-                    {
-                        val board: BoardViewModel = viewModel(key = "board-$institutionId", factory = BoardViewModel.factory(repo, me))
-                        BoardView(board, listState.lookups, listState.query, zone, onOpen = { push("lead/$it") })
+                    } else {
+                        null
                     }
-                } else {
-                    null
-                }
-            )
-            top == "dups" -> DuplicatesScreen(
-                repo = repo,
-                onOpen = { push("lead/$it") },
-                onMerge = { group ->
-                    mergeLeads = group
-                    push("merge")
-                },
-                onBack = { pop() }
-            )
-            top == "merge" -> if (mergeLeads.size < 2) {
-                // nothing to merge (e.g. after a rotation): back to where we came from
-                LaunchedEffect(Unit) { pop() }
-            } else {
-                MergeScreen(repo, mergeLeads, onMerged = { main ->
-                    list.refresh()
-                    replaceTop("lead/$main")
-                }, onBack = { pop() })
-            }
-            top == "calls" -> {
-                val calls: DueCallsViewModel = viewModel(key = "calls-$institutionId", factory = DueCallsViewModel.factory(repo))
-                DueCallsScreen(calls, listState.lookups, zone, canSeeOthers, onOpen = { push("lead/$it") }, onBack = { pop() })
-            }
-            top == "import" && canImport -> ImportScreen(repo, listState.lookups, onBack = {
-                list.refresh()
-                pop()
-            })
-            top == "deleted" && canRestore -> DeletedLeadsScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
-            top == "changes" && canSeeChanges -> ChangeLogScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
-            top == "whatsapp" -> WhatsAppScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
-            top == "templates" -> TemplatesScreen(repo, listState.lookups, onBack = { pop() })
-            top == "notnow" -> NotNowReportScreen(
-                repo,
-                zone,
-                canConfigure = canConfigCalendar,
-                onOpen = { push("lead/$it") },
-                onSettings = { push("notnowsettings") },
-                onBack = { pop() }
-            )
-            top == "notnowsettings" && canConfigCalendar -> NotNowSettingsScreen(repo, onBack = { pop() })
-            top == "calendar" && canConfigCalendar -> CalendarSettingsScreen(repo, zone, onBack = { pop() })
-            top == "assignment" && canConfigAssignment -> AssignmentSettingsScreen(repo, onBack = { pop() })
-            top == "bank" && canBank -> BankScreen(repo, listState.lookups, onOpenLead = { push("lead/$it") }, onBack = { pop() })
-            top == "export" && canExport -> ExportScreen(repo, listState.lookups, zone, onBack = { pop() })
-            top == "visits" -> TodayVisitsScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
-            top == "handovers" -> HandoversScreen(repo, zone, onOpen = { push("handover/$it") }, onBack = { pop() })
-            top.startsWith("handover/") -> HandoverScreen(
-                repo = repo,
-                id = top.removePrefix("handover/"),
-                zone = zone,
-                onOpenLead = { leadId, dial -> push(if (dial) "leaddial/$leadId" else "lead/$leadId") },
-                onBack = { pop() }
-            )
-            top == "givemany" -> if (giveIds.isEmpty()) {
-                LaunchedEffect(Unit) { pop() }
-            } else {
-                GiveToScreen(
+                )
+                top == "dups" -> DuplicatesScreen(
                     repo = repo,
-                    leadIds = giveIds,
+                    onOpen = { push("lead/$it") },
+                    onMerge = { group ->
+                        mergeLeads = group
+                        push("merge")
+                    },
+                    onBack = { pop() }
+                )
+                top == "merge" -> if (mergeLeads.size < 2) {
+                    // nothing to merge (e.g. after a rotation): back to where we came from
+                    LaunchedEffect(Unit) { pop() }
+                } else {
+                    MergeScreen(repo, mergeLeads, onMerged = { main ->
+                        list.refresh()
+                        replaceTop("lead/$main")
+                    }, onBack = { pop() })
+                }
+                top == "calls" -> {
+                    val calls: DueCallsViewModel = viewModel(key = "calls-$institutionId", factory = DueCallsViewModel.factory(repo))
+                    DueCallsScreen(calls, listState.lookups, zone, canSeeOthers, onOpen = { push("lead/$it") }, onBack = { pop() })
+                }
+                top == "import" && canImport -> ImportScreen(repo, listState.lookups, onBack = {
+                    list.refresh()
+                    pop()
+                })
+                top == "deleted" && canRestore -> DeletedLeadsScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
+                top == "changes" && canSeeChanges -> ChangeLogScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
+                top == "whatsapp" -> WhatsAppScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
+                top == "templates" -> TemplatesScreen(repo, listState.lookups, onBack = { pop() })
+                top == "notnow" -> NotNowReportScreen(
+                    repo,
+                    zone,
+                    canConfigure = canConfigCalendar,
+                    onOpen = { push("lead/$it") },
+                    onSettings = { push("notnowsettings") },
+                    onBack = { pop() }
+                )
+                top == "notnowsettings" && canConfigCalendar -> NotNowSettingsScreen(repo, onBack = { pop() })
+                top == "calendar" && canConfigCalendar -> CalendarSettingsScreen(repo, zone, onBack = { pop() })
+                top == "assignment" && canConfigAssignment -> AssignmentSettingsScreen(repo, onBack = { pop() })
+                top == "bank" && canBank -> BankScreen(repo, listState.lookups, onOpenLead = { push("lead/$it") }, onBack = { pop() })
+                top == "export" && canExport -> ExportScreen(repo, listState.lookups, zone, onBack = { pop() })
+                top == "visits" -> TodayVisitsScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
+                top == "handovers" -> HandoversScreen(repo, zone, onOpen = { push("handover/$it") }, onBack = { pop() })
+                top.startsWith("handover/") -> HandoverScreen(
+                    repo = repo,
+                    id = top.removePrefix("handover/"),
+                    zone = zone,
+                    onOpenLead = { leadId, dial -> push(if (dial) "leaddial/$leadId" else "lead/$leadId") },
+                    onBack = { pop() }
+                )
+                top == "givemany" -> if (giveIds.isEmpty()) {
+                    LaunchedEffect(Unit) { pop() }
+                } else {
+                    GiveToScreen(
+                        repo = repo,
+                        leadIds = giveIds,
+                        leadName = giveName,
+                        zone = zone,
+                        onDone = {
+                            list.refresh()
+                            pop()
+                        },
+                        onBack = { pop() }
+                    )
+                }
+                top.startsWith("give/") -> GiveToScreen(
+                    repo = repo,
+                    leadIds = listOf(top.removePrefix("give/")),
                     leadName = giveName,
                     zone = zone,
                     onDone = {
@@ -202,103 +217,97 @@ fun LeadsRoot(
                     },
                     onBack = { pop() }
                 )
-            }
-            top.startsWith("give/") -> GiveToScreen(
-                repo = repo,
-                leadIds = listOf(top.removePrefix("give/")),
-                leadName = giveName,
-                zone = zone,
-                onDone = {
-                    list.refresh()
-                    pop()
-                },
-                onBack = { pop() }
-            )
-            top.startsWith("lead/") || top.startsWith("leaddial/") -> {
-                val id = top.substringAfter("/")
-                val starred = listState.rows.firstOrNull { it.id == id }?.starred ?: false
-                val page: LeadPageViewModel = viewModel(key = "lead-$id", factory = LeadPageViewModel.factory(repo, id, starred))
-                LeadPageScreen(
-                    vm = page,
-                    lookups = listState.lookups,
-                    zone = zone,
-                    onEdit = { push("edit/$id") },
-                    onMerge = if (canMerge) {
-                        { group ->
-                            mergeLeads = group
-                            push("merge")
+                top.startsWith("lead/") || top.startsWith("leaddial/") -> {
+                    val id = top.substringAfter("/")
+                    val starred = listState.rows.firstOrNull { it.id == id }?.starred ?: false
+                    val page: LeadPageViewModel = viewModel(key = "lead-$id", factory = LeadPageViewModel.factory(repo, id, starred))
+                    LeadPageScreen(
+                        vm = page,
+                        lookups = listState.lookups,
+                        zone = zone,
+                        onEdit = { push("edit/$id") },
+                        onMerge = if (canMerge) {
+                            { group ->
+                                mergeLeads = group
+                                push("merge")
+                            }
+                        } else {
+                            null
+                        },
+                        onGiveTo = if (canHandOver) {
+                            { name ->
+                                giveName = name
+                                push("give/$id")
+                            }
+                        } else {
+                            null
+                        },
+                        canBank = canBank,
+                        autoDial = top.startsWith("leaddial/"),
+                        handovers = { leadId -> LeadHandoverCard(repo, leadId, zone, onOpen = { push("handover/$it") }) },
+                        contact = { l -> ContactBar(repo, l, zone, "$institutionId:${me.orEmpty()}", onLogged = { page.refresh() }) },
+                        onBack = {
+                            list.refresh()
+                            pop()
                         }
-                    } else {
-                        null
-                    },
-                    onGiveTo = if (canHandOver) {
-                        { name ->
-                            giveName = name
-                            push("give/$id")
-                        }
-                    } else {
-                        null
-                    },
-                    canBank = canBank,
-                    autoDial = top.startsWith("leaddial/"),
-                    handovers = { leadId -> LeadHandoverCard(repo, leadId, zone, onOpen = { push("handover/$it") }) },
-                    contact = { l -> ContactBar(repo, l, zone, "$institutionId:${me.orEmpty()}", onLogged = { page.refresh() }) },
-                    onBack = {
-                        list.refresh()
-                        pop()
-                    }
-                )
-            }
-            top == "drafts" -> DraftsScreen(
-                hook = draftHook,
-                zone = zone,
-                onContinue = { push("draft/$it") },
-                onDiscarded = { undoDraft = it },
-                onBack = { pop() }
-            )
-            top.startsWith("edit/") || top.startsWith("draft/") -> {
-                val draftId = top.removePrefix("draft/").takeIf { top.startsWith("draft/") }
-                val id = top.removePrefix("edit/").takeIf { draftId == null && it != "new" }
-                val edit: LeadEditViewModel = viewModel(
-                    key = "edit-$top-${stack.size}",
-                    factory = LeadEditViewModel.factory(repo, id, null, draftHook, draftId)
-                )
-                LeadEditScreen(
-                    vm = edit,
-                    isNew = id == null,
-                    onSaved = { saved ->
-                        list.refresh()
-                        // "Save lead" replaces the form with the new lead's page; an edit goes back
-                        if (id == null) replaceTop("lead/$saved") else pop()
-                    },
-                    onOpenLead = { other -> replaceTop("lead/$other") },
-                    onBack = { pop() },
-                    onContinueDraft = { replaceTop("draft/$it") },
-                    onDiscarded = { d ->
-                        undoDraft = d
-                        pop()
-                    }
-                )
-            }
-        }
-        undoDraft?.let { d ->
-            LaunchedEffect(d.id) {
-                delay(6000)
-                undoDraft = null
-            }
-            Surface(color = MaterialTheme.colorScheme.inverseSurface, modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-                Row(Modifier.safeDrawingPadding().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(S.string.draft_discarded),
-                        color = MaterialTheme.colorScheme.inverseOnSurface,
-                        modifier = Modifier.weight(1f)
                     )
-                    TextButton(onClick = {
-                        draftHook?.let { h -> h.store.put(h.userId, h.institutionId, d) }
-                        undoDraft = null
-                    }) { Text(stringResource(S.string.calls_undo)) }
+                }
+                top == "drafts" -> DraftsScreen(
+                    hook = draftHook,
+                    zone = zone,
+                    onContinue = { push("draft/$it") },
+                    onDiscarded = { undoDraft = it },
+                    onBack = { pop() }
+                )
+                top.startsWith("edit/") || top.startsWith("draft/") -> {
+                    val draftId = top.removePrefix("draft/").takeIf { top.startsWith("draft/") }
+                    val id = top.removePrefix("edit/").takeIf { draftId == null && it != "new" }
+                    val edit: LeadEditViewModel = viewModel(
+                        key = "edit-$top-${stack.size}",
+                        factory = LeadEditViewModel.factory(repo, id, null, draftHook, draftId)
+                    )
+                    LeadEditScreen(
+                        vm = edit,
+                        isNew = id == null,
+                        onSaved = { saved ->
+                            list.refresh()
+                            // "Save lead" replaces the form with the new lead's page; an edit goes back
+                            if (id == null) replaceTop("lead/$saved") else pop()
+                        },
+                        onOpenLead = { other -> replaceTop("lead/$other") },
+                        onBack = { pop() },
+                        onContinueDraft = { replaceTop("draft/$it") },
+                        onDiscarded = { d ->
+                            undoDraft = d
+                            pop()
+                        }
+                    )
+                }
+            }
+            undoDraft?.let { d ->
+                LaunchedEffect(d.id) {
+                    delay(6000)
+                    undoDraft = null
+                }
+                Surface(
+                    color = MaterialTheme.colorScheme.inverseSurface,
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                ) {
+                    Row(Modifier.safeDrawingPadding().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(S.string.draft_discarded),
+                            color = MaterialTheme.colorScheme.inverseOnSurface,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = {
+                            draftHook?.let { h -> h.store.put(h.userId, h.institutionId, d) }
+                            undoDraft = null
+                        }) { Text(stringResource(S.string.calls_undo)) }
+                    }
                 }
             }
         }
+        // the tab bar shows only on the list itself (the Leads tab of Home)
+        if (bottomBar != null && stack.size == 1 && top == "list") bottomBar()
     }
 }

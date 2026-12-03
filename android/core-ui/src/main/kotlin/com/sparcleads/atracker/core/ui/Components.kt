@@ -249,10 +249,10 @@ fun CircleIconButton(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .clip(AtShape.chip)
-                    .background(Color(0xFFC81E1E))
+                    .background(At.colors.badge.bg)
                     .padding(horizontal = 5.dp, vertical = 1.dp),
                 style = At.type.caption.copy(fontSize = 10.5.sp, fontWeight = FontWeight.Bold, lineHeight = 13.sp),
-                color = Color.White
+                color = At.colors.badge.fg
             )
         }
     }
@@ -386,10 +386,10 @@ fun AtBottomBar(tabs: List<NavTab>, selected: String, onSelect: (String) -> Unit
                                 Modifier
                                     .align(Alignment.TopEnd)
                                     .clip(AtShape.chip)
-                                    .background(Color(0xFFC81E1E))
+                                    .background(At.colors.badge.bg)
                                     .padding(horizontal = 5.dp),
                                 style = At.type.caption.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
-                                color = Color.White
+                                color = At.colors.badge.fg
                             )
                         }
                     }

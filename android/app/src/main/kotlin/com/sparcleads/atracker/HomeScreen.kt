@@ -6,18 +6,11 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,9 +22,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sparcleads.atracker.core.data.CallSync
 import com.sparcleads.atracker.core.data.DraftStore
@@ -42,12 +35,23 @@ import com.sparcleads.atracker.core.data.SecurityRepository
 import com.sparcleads.atracker.core.data.TenantRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BootStatus
+import com.sparcleads.atracker.core.model.DueCall
+import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.NoticeRoute
 import com.sparcleads.atracker.core.model.SettingsList
+import com.sparcleads.atracker.core.model.TodayVisit
+import com.sparcleads.atracker.core.ui.AtBottomBar
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.NavTab
 import com.sparcleads.atracker.feature.leads.LeadsRoot
 import com.sparcleads.atracker.feature.leads.SettingsListsScreen
 import com.sparcleads.atracker.feature.notifications.InboxScreen
 import com.sparcleads.atracker.feature.notifications.InboxViewModel
+import java.time.LocalDate
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 
 /** Home until the Stage 4 Home screen: opens the leads, the inbox and the language screen. */
 @Composable
@@ -77,6 +81,10 @@ fun HomeScreen(
     var membersOpen by rememberSaveable { mutableStateOf(false) }
     var hubOpen by rememberSaveable { mutableStateOf(false) }
     var listStart by rememberSaveable { mutableStateOf<String?>(null) }
+    var tab by rememberSaveable { mutableStateOf("home") }
+    var due by remember { mutableStateOf<DueCalls?>(null) }
+    var visits by remember { mutableStateOf<List<TodayVisit>?>(null) }
+    var callSyncOn by remember { mutableStateOf(false) }
     LaunchedEffect(openLead) {
         if (openLead != null) {
             // a destination from a notice: "lead/<id>", "handover/<id>" or "handovers"
@@ -92,7 +100,7 @@ fun HomeScreen(
     val institutionId = status.bootstrap.institution.id
     // "Unsaved leads (N)" (§2.55); counted again each time Home shows
     val homeContext = LocalContext.current
-    val draftCount = remember(me, institutionId, leadsOpen, callsOpen, leadStart) {
+    val draftCount = remember(me, institutionId, leadsOpen, callsOpen, leadStart, tab) {
         me?.let { runCatching { DraftStore(homeContext).list(it, institutionId).size }.getOrDefault(0) } ?: 0
     }
 
@@ -124,6 +132,16 @@ fun HomeScreen(
         if (callSync.state().enabled) {
             CallSyncWorker.schedule(context)
             CallSyncWorker.runNow(context)
+        }
+    }
+
+    // Home's numbers: calls due and today's campus visits, read again each time Home shows
+    val onHome = tab == "home" && !leadsOpen && !callsOpen && leadStart == null && !inboxOpen && !hubOpen
+    LaunchedEffect(institutionId, onHome) {
+        if (onHome) {
+            leads.dueCalls(all = false).onSuccess { due = it }
+            leads.todayVisits().onSuccess { visits = it }
+            callSyncOn = callSync.state().enabled
         }
     }
 
@@ -190,8 +208,8 @@ fun HomeScreen(
         return
     }
 
-    if (leadsOpen || callsOpen || leadStart != null) {
-        val permissions = status.bootstrap.permissions
+    val permissions = status.bootstrap.permissions
+    val leadsArea: @Composable (String, (@Composable () -> Unit)?, () -> Unit) -> Unit = { start, bar, exit ->
         LeadsRoot(
             repo = leads,
             institutionId = institutionId,
@@ -209,13 +227,18 @@ fun HomeScreen(
             canRestore = "*" in permissions || "leads.delete" in permissions,
             canSeeChanges = "*" in permissions || "leads.view_all" in permissions || "settings.manage" in permissions ||
                 "leads.view_team" in permissions,
-            start = leadStart ?: if (callsOpen) "calls" else "list",
-            onExit = {
-                leadsOpen = false
-                callsOpen = false
-                leadStart = null
-            }
+            start = start,
+            bottomBar = bar,
+            onExit = exit
         )
+    }
+
+    if (leadsOpen || callsOpen || leadStart != null) {
+        leadsArea(leadStart ?: if (callsOpen) "calls" else "list", null) {
+            leadsOpen = false
+            callsOpen = false
+            leadStart = null
+        }
         return
     }
 
@@ -258,49 +281,151 @@ fun HomeScreen(
     }
 
     val institution = status.bootstrap.institution
-    Surface(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            if (!institution.writable) {
-                Text(
-                    stringResource(S.string.home_read_only_banner, institution.name),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-            Text(institution.name, style = MaterialTheme.typography.headlineSmall)
-            Text(stringResource(S.string.home_role, status.bootstrap.roleKey), style = MaterialTheme.typography.bodyMedium)
-            setup?.let { (done, total) ->
-                if (total > 0 && done < total) {
-                    Text(stringResource(S.string.setup_card, done, total), style = MaterialTheme.typography.titleSmall)
+    val perms = status.bootstrap.permissions
+    val tabs = listOf(
+        NavTab("home", stringResource(S.string.tab_home), AtIcons.House),
+        NavTab("leads", stringResource(S.string.tab_leads), AtIcons.Users),
+        NavTab(
+            "more",
+            stringResource(S.string.tab_more),
+            AtIcons.LayoutGrid,
+            badge = unread.takeIf { it > 0 }?.let {
+                if (it >
+                    99
+                ) {
+                    "99+"
+                } else {
+                    "$it"
                 }
             }
-            Button(onClick = { leadsOpen = true }) { Text(stringResource(S.string.home_leads)) }
-            OutlinedButton(onClick = { callsOpen = true }) { Text(stringResource(S.string.home_next_calls)) }
-            OutlinedButton(onClick = { leadStart = "visits" }) { Text(stringResource(S.string.visits_today)) }
-            OutlinedButton(onClick = { inboxOpen = true }) { Text(stringResource(S.string.home_notifications, unread)) }
-            val perms = status.bootstrap.permissions
-            if ("*" in perms || "leads.view_all" in perms || "settings.manage" in perms || "leads.view_team" in perms) {
-                OutlinedButton(onClick = { leadStart = "changes" }) { Text(stringResource(S.string.chg_title)) }
-            }
-            if ("*" in perms || "leads.delete" in perms) {
-                OutlinedButton(onClick = { leadStart = "deleted" }) { Text(stringResource(S.string.trash_title)) }
-            }
-            if (institution.writable && ("*" in perms || "bank.manage" in perms)) {
-                OutlinedButton(onClick = { leadStart = "bank" }) { Text(stringResource(S.string.bank_title_home)) }
-            }
-            if (draftCount > 0) {
-                OutlinedButton(onClick = { leadStart = "drafts" }) { Text(stringResource(S.string.draft_chip, draftCount)) }
-            }
-            OutlinedButton(onClick = { leadStart = "whatsapp" }) { Text(stringResource(S.string.wa_calls_title)) }
-            OutlinedButton(onClick = { leadStart = "templates" }) { Text(stringResource(S.string.tpl_title)) }
-            OutlinedButton(onClick = { leadStart = "notnow" }) { Text(stringResource(S.string.nn_report_title)) }
-            OutlinedButton(onClick = { hubOpen = true }) { Text("⚙ " + stringResource(S.string.home_settings)) }
-            Text(stringResource(S.string.home_next_steps), style = MaterialTheme.typography.bodyMedium)
-            if (status.canSwitch) TextButton(onClick = onSwitch) { Text(stringResource(S.string.switcher_switch)) }
-            TextButton(onClick = onSignOut) { Text(stringResource(S.string.auth_sign_out)) }
-        }
+        )
+    )
+    val bottomBar: @Composable () -> Unit = { AtBottomBar(tabs, tab, onSelect = { tab = it }) }
+    if (tab == "leads") {
+        leadsArea("list", bottomBar) { tab = "home" }
+        return
     }
+    val role = roleLabel(status.bootstrap.roleKey)
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            if (tab == "more") {
+                MoreScreen(
+                    MoreData(
+                        institution = institution.name,
+                        role = role,
+                        unread = unread,
+                        drafts = draftCount,
+                        canSwitch = status.canSwitch,
+                        callSyncOn = callSyncOn,
+                        canBank = institution.writable && ("*" in perms || "bank.manage" in perms),
+                        canSeeChanges =
+                        "*" in perms || "leads.view_all" in perms || "settings.manage" in perms || "leads.view_team" in perms,
+                        canRestore = "*" in perms || "leads.delete" in perms
+                    ),
+                    onOpen = { key ->
+                        when (key) {
+                            "inbox" -> inboxOpen = true
+                            "settings" -> hubOpen = true
+                            "callsync" -> callSyncOpen = true
+                            "language" -> languageOpen = true
+                            "switch" -> onSwitch()
+                            "signout" -> onSignOut()
+                            else -> leadStart = key
+                        }
+                    }
+                )
+            } else {
+                val zone = runCatching { ZoneId.of(institution.timeZone) }.getOrDefault(ZoneId.of("Asia/Dhaka"))
+                HomeDashboard(
+                    HomeData(
+                        institution = institution.name,
+                        subtitle = role,
+                        greeting = greeting(zone),
+                        unread = unread,
+                        readOnly = !institution.writable,
+                        setup = setup,
+                        drafts = draftCount,
+                        callsDue = due?.let { it.today + it.late },
+                        overdue = due?.late,
+                        visits = visits?.map { v -> homeVisit(v, zone) },
+                        calls = due?.rows?.map { d -> homeCall(d, zone) },
+                        canAdd = institution.writable && ("*" in perms || "leads.create" in perms)
+                    ),
+                    onBell = { inboxOpen = true },
+                    onOpenLead = { leadStart = "lead/$it" },
+                    onCalls = { callsOpen = true },
+                    onVisits = { leadStart = "visits" },
+                    onSetup = { hubOpen = true },
+                    onDrafts = { leadStart = "drafts" },
+                    onAdd = { leadStart = "edit/new" }
+                )
+            }
+        }
+        bottomBar()
+    }
+}
+
+@Composable
+private fun greeting(zone: ZoneId): String {
+    val now = ZonedDateTime.now(zone)
+    val hello = stringResource(
+        when (now.hour) {
+            in 4..11 -> S.string.home_greet_morning
+            in 12..16 -> S.string.home_greet_afternoon
+            else -> S.string.home_greet_evening
+        }
+    )
+    val day = now.format(DateTimeFormatter.ofPattern("EEE d MMM", LocalConfiguration.current.locales[0]))
+    return "$hello · $day"
+}
+
+@Composable
+private fun roleLabel(key: String): String = when (key) {
+    "owner" -> stringResource(S.string.role_owner)
+    "admin" -> stringResource(S.string.role_admin)
+    "manager" -> stringResource(S.string.role_manager)
+    "team_leader" -> stringResource(S.string.role_team_leader)
+    "counsellor" -> stringResource(S.string.role_counsellor)
+    "accounts" -> stringResource(S.string.role_accounts)
+    "viewer" -> stringResource(S.string.role_viewer)
+    else -> key.replace('_', ' ').replaceFirstChar { it.uppercase() }
+}
+
+@Composable
+private fun homeCall(d: DueCall, zone: ZoneId): HomeCall {
+    val locale = LocalConfiguration.current.locales[0]
+    val at = runCatching { OffsetDateTime.parse(d.dueAt).atZoneSameInstant(zone) }.getOrNull()
+    val today = LocalDate.now(zone)
+    val time = when {
+        at == null -> ""
+        at.toLocalDate() == today -> at.format(DateTimeFormatter.ofPattern("h:mm a", locale))
+        else -> at.format(DateTimeFormatter.ofPattern("d MMM", locale))
+    }
+    return HomeCall(
+        d.leadId,
+        d.name,
+        listOfNotNull(
+            d.note?.takeIf {
+                it.isNotBlank()
+            },
+            d.purpose?.takeIf { it.isNotBlank() }
+        ).firstOrNull() ?: d.phone.orEmpty(),
+        time,
+        d.late,
+        d.rating
+    )
+}
+
+@Composable
+private fun homeVisit(v: TodayVisit, zone: ZoneId): HomeVisit {
+    val locale = LocalConfiguration.current.locales[0]
+    val at = v.at?.let { runCatching { OffsetDateTime.parse(it).atZoneSameInstant(zone) }.getOrNull() }
+    return HomeVisit(
+        v.leadId,
+        v.name,
+        at?.format(DateTimeFormatter.ofPattern("h:mm", locale)) ?: "–",
+        at?.format(DateTimeFormatter.ofPattern("a", locale)).orEmpty(),
+        v.note,
+        v.late
+    )
 }
