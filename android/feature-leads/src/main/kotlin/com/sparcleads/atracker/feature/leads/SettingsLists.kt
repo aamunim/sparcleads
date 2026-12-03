@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,8 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -44,13 +44,22 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.ListItem
 import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.StageColors
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtButton
+import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtSheet
+import com.sparcleads.atracker.core.ui.AtSpace
 import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.Banner
 import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.FilterChip
+import com.sparcleads.atracker.core.ui.IconAction
+import com.sparcleads.atracker.core.ui.NavRow
 import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.OutlinedTextField
+import com.sparcleads.atracker.core.ui.Pill
+import com.sparcleads.atracker.core.ui.RowGroup
 import com.sparcleads.atracker.core.ui.TextButton
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonNull
@@ -69,13 +78,12 @@ fun SettingsListsScreen(repo: LeadRepository, onBack: () -> Unit, start: Setting
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
             AtTopBar(stringResource(S.string.settings_lists_title), onBack = onBack)
-            SettingsList.entries.forEach { list ->
-                Column(Modifier.fillMaxWidth().clickable { open = list }.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                    Text(stringResource(listTitle(list)), style = MaterialTheme.typography.titleSmall)
-                    Text(stringResource(listHint(list)), style = MaterialTheme.typography.bodySmall)
+            RowGroup(
+                Modifier.padding(horizontal = AtSpace.screen),
+                rows = SettingsList.entries.map<SettingsList, @Composable () -> Unit> { list ->
+                    { NavRow(stringResource(listTitle(list)), subtitle = stringResource(listHint(list)), onClick = { open = list }) }
                 }
-                HorizontalDivider()
-            }
+            )
         }
     }
 }
@@ -151,35 +159,49 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
     Surface(Modifier.fillMaxSize()) {
         Box(Modifier.safeDrawingPadding().fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
-                AtTopBar(stringResource(listTitle(list)), onBack = onBack)
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp)) }
+                AtTopBar(stringResource(listTitle(list)), onBack = onBack) {
+                    AtButton(stringResource(S.string.settings_add_short), { adding = true }, icon = AtIcons.Plus, compact = true)
+                }
+                error?.let { Banner(it, At.colors.danger, Modifier.padding(horizontal = AtSpace.screen), icon = AtIcons.TriangleAlert) }
                 when (val list2 = items) {
                     null -> CircularProgressIndicator(Modifier.padding(24.dp))
-                    else -> LazyColumn(Modifier.fillMaxSize()) {
+                    else -> LazyColumn(
+                        Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(start = AtSpace.screen, end = AtSpace.screen, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
+                    ) {
                         val (openRows, closedRows) = if (list == SettingsList.STAGES) {
                             list2.partition { it.kind == "open" }
                         } else {
                             list2 to emptyList()
                         }
-                        items(openRows, key = { it.id }) { item ->
-                            ItemRow(item, list, onClick = { editing = item }, onUp = { move(item, true) }, onDown = { move(item, false) })
+                        item {
+                            RowGroup(
+                                rows = openRows.map<ListItem, @Composable () -> Unit> { item ->
+                                    {
+                                        ItemRow(
+                                            item,
+                                            list,
+                                            onClick = { editing = item },
+                                            onUp = if (list == SettingsList.STAGES) ({ move(item, true) }) else null,
+                                            onDown = if (list == SettingsList.STAGES) ({ move(item, false) }) else null
+                                        )
+                                    }
+                                }
+                            )
                         }
                         if (closedRows.isNotEmpty()) {
+                            item { CapText(stringResource(S.string.settings_final_stages), Modifier.padding(start = 4.dp, top = 4.dp)) }
                             item {
-                                Text(
-                                    stringResource(S.string.settings_final_stages),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp)
+                                RowGroup(
+                                    rows = closedRows.map<ListItem, @Composable () -> Unit> { item ->
+                                        { ItemRow(item, list, onClick = { editing = item }) }
+                                    }
                                 )
                             }
-                            items(closedRows, key = { it.id }) { item -> ItemRow(item, list, onClick = { editing = item }) }
                         }
-                        item { Box(Modifier.padding(48.dp)) }
                     }
                 }
-            }
-            ExtendedFloatingActionButton(onClick = { adding = true }, modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)) {
-                Text("＋ " + stringResource(S.string.settings_add))
             }
         }
     }
@@ -187,27 +209,29 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
 
 @Composable
 private fun ItemRow(item: ListItem, list: SettingsList, onClick: () -> Unit, onUp: (() -> Unit)? = null, onDown: (() -> Unit)? = null) {
+    val c = At.colors
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         if (list == SettingsList.STAGES) {
-            Box(Modifier.size(12.dp).clip(CircleShape).background(stageColor(item.color) ?: MaterialTheme.colorScheme.outline))
-            Box(Modifier.padding(4.dp))
+            Box(Modifier.size(12.dp).clip(CircleShape).background(stageColor(item.color) ?: c.textFaint))
         }
-        Column(Modifier.weight(1f)) {
-            Text(localName(item.name, item.nameBn) + if (!item.isActive) " · " + stringResource(S.string.settings_off) else "")
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(localName(item.name, item.nameBn), style = At.type.name, color = if (item.isActive) c.text else c.textMuted)
             val marks = listOfNotNull(
-                if (item.askDate) "📅 " + (item.dateLabel ?: "") else null,
-                if (item.noteRequired) "✎" else null,
+                if (item.askDate) stringResource(S.string.settings_asks_date, item.dateLabel ?: "") else null,
+                if (item.noteRequired) stringResource(S.string.settings_needs_note) else null,
                 item.followUpDays?.let { stringResource(S.string.settings_next_call_days, it) }
             )
-            if (marks.isNotEmpty()) Text(marks.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+            if (marks.isNotEmpty()) Text(marks.joinToString(" · "), style = At.type.bodySmall, color = c.textMuted)
         }
-        if (onUp != null) TextButton(onClick = onUp) { Text("↑") }
-        if (onDown != null) TextButton(onClick = onDown) { Text("↓") }
+        if (!item.isActive) Pill(stringResource(S.string.settings_off), c.neutral)
+        if (onUp != null) IconAction(AtIcons.ChevronUp, stringResource(S.string.ho_move_up), onUp)
+        if (onDown != null) IconAction(AtIcons.ChevronDown, stringResource(S.string.ho_move_down), onDown)
+        if (onUp == null) Icon(AtIcons.ChevronRight, null, Modifier.padding(end = 8.dp).size(18.dp), tint = c.textFaint)
     }
-    HorizontalDivider()
 }
 
 /** Add / edit one row. Stages also get colour, ask-for-date, note-required and next-call days. */

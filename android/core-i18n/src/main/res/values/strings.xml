@@ -185,6 +185,7 @@
     <string name="bank_title_home">Lead Bank</string>
     <string name="board_empty">No leads here</string>
     <string name="board_load_error">Could not load the leads.</string>
+    <string name="board_more">+ %1$d more</string>
     <string name="boot_blocked_closing">%1$s is being closed.</string>
     <string name="boot_blocked_deleted">%1$s is no longer available.</string>
     <string name="boot_blocked_suspended">%1$s is suspended. Contact support.</string>
@@ -991,7 +992,9 @@
     <string name="score_why">Why ›</string>
     <string name="settings_active">On</string>
     <string name="settings_add">Add</string>
+    <string name="settings_add_short">Add</string>
     <string name="settings_ask_date">Ask for a date &amp; time</string>
+    <string name="settings_asks_date">Asks a date %1$s</string>
     <string name="settings_colour">Colour</string>
     <string name="settings_courses">Courses</string>
     <string name="settings_courses_hint">What applicants can be interested in</string>
@@ -1007,6 +1010,7 @@
     <string name="settings_name">Name</string>
     <string name="settings_name_bn">Name in Bangla (optional)</string>
     <string name="settings_name_needed">Please give it a name.</string>
+    <string name="settings_needs_note">Needs a note</string>
     <string name="settings_next_call">Next call after moving here</string>
     <string name="settings_next_call_days">%1$d d</string>
     <string name="settings_none">None</string>

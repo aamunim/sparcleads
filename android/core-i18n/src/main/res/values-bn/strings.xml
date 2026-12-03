@@ -185,6 +185,7 @@
     <string name="bank_title_home">লিড ব্যাংক</string>
     <string name="board_empty">এখানে কোনো লিড নেই</string>
     <string name="board_load_error">লিড লোড হয়নি।</string>
+    <string name="board_more">+ আরও %1$dটি</string>
     <string name="boot_blocked_closing">%1$s বন্ধ করা হচ্ছে।</string>
     <string name="boot_blocked_deleted">%1$s আর পাওয়া যাচ্ছে না।</string>
     <string name="boot_blocked_suspended">%1$s স্থগিত আছে। সাপোর্টে যোগাযোগ করুন।</string>
@@ -991,7 +992,9 @@
     <string name="score_why">কেন ›</string>
     <string name="settings_active">চালু</string>
     <string name="settings_add">যোগ করুন</string>
+    <string name="settings_add_short">যোগ</string>
     <string name="settings_ask_date">তারিখ ও সময় জিজ্ঞেস করবে</string>
+    <string name="settings_asks_date">তারিখ চায় %1$s</string>
     <string name="settings_colour">রং</string>
     <string name="settings_courses">কোর্স</string>
     <string name="settings_courses_hint">আবেদনকারীরা যেসবে আগ্রহী হতে পারেন</string>
@@ -1007,6 +1010,7 @@
     <string name="settings_name">নাম</string>
     <string name="settings_name_bn">বাংলায় নাম (ইচ্ছা হলে)</string>
     <string name="settings_name_needed">একটি নাম দিন।</string>
+    <string name="settings_needs_note">নোট লাগবে</string>
     <string name="settings_next_call">এখানে আনার পর পরের কল</string>
     <string name="settings_next_call_days">%1$d দিন</string>
     <string name="settings_none">নেই</string>

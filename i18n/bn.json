@@ -1232,5 +1232,9 @@
   "ho_remove_task": "কাজটি সরান",
   "bank_add_short": "নম্বর",
   "bank_in_leads": "লিডে আছে",
-  "bank_resting_days": "বিরতিতে %1$d দিন"
+  "bank_resting_days": "বিরতিতে %1$d দিন",
+  "board_more": "+ আরও %1$dটি",
+  "settings_add_short": "যোগ",
+  "settings_asks_date": "তারিখ চায় %1$s",
+  "settings_needs_note": "নোট লাগবে"
 }

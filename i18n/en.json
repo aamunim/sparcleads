@@ -1232,5 +1232,9 @@
   "ho_remove_task": "Remove task",
   "bank_add_short": "Numbers",
   "bank_in_leads": "In leads",
-  "bank_resting_days": "Resting %1$dd"
+  "bank_resting_days": "Resting %1$dd",
+  "board_more": "+ %1$d more",
+  "settings_add_short": "Add",
+  "settings_asks_date": "Asks a date %1$s",
+  "settings_needs_note": "Needs a note"
 }

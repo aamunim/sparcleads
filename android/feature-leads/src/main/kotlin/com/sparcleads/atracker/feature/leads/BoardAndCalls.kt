@@ -1,22 +1,26 @@
 package com.sparcleads.atracker.feature.leads
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,8 +28,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -40,11 +46,15 @@ import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.LeadRow
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.Stage
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtShape
+import com.sparcleads.atracker.core.ui.AtSpace
 import com.sparcleads.atracker.core.ui.AtTopBar
-import com.sparcleads.atracker.core.ui.CapText
-import com.sparcleads.atracker.core.ui.Card
+import com.sparcleads.atracker.core.ui.Avatar
+import com.sparcleads.atracker.core.ui.EmptyState
 import com.sparcleads.atracker.core.ui.FilterChip
-import com.sparcleads.atracker.core.ui.TextButton
+import com.sparcleads.atracker.core.ui.Pill
 import java.time.ZoneId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -87,48 +97,79 @@ class BoardViewModel(private val repo: LeadRepository, private val me: String?) 
 fun BoardView(vm: BoardViewModel, lookups: Lookups, query: LeadQuery, zone: ZoneId, onOpen: (String) -> Unit) {
     val columns by vm.columns.collectAsStateWithLifecycle()
     LaunchedEffect(lookups, query) { vm.load(lookups, query) }
-    LazyRow(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val c = At.colors
+    LazyRow(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = AtSpace.screen, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
         items(columns, key = { it.stage.id }) { col ->
-            Card(Modifier.width(300.dp).fillMaxHeight().padding(vertical = 8.dp)) {
-                Column(Modifier.padding(8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            col.stage.displayName() + if (col.stage.askDate) " 📅" else "",
-                            color = stageColor(col.stage.color) ?: MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f)
-                        )
-                        CapText(col.total?.toString() ?: "…")
-                    }
-                    when {
-                        col.error -> Text(stringResource(S.string.board_load_error), color = MaterialTheme.colorScheme.error)
-                        col.total == 0 -> Text(stringResource(S.string.board_empty), style = MaterialTheme.typography.bodySmall)
-                        col.total == null -> CircularProgressIndicator(Modifier.padding(8.dp))
-                    }
-                    LazyColumn {
-                        items(col.rows, key = { it.id }) { row ->
-                            Column(Modifier.fillMaxWidth().clickable { onOpen(row.id) }.padding(vertical = 6.dp)) {
+            Column(
+                Modifier.width(260.dp).fillMaxHeight().clip(AtShape.card).background(if (c.isDark) c.surfaceMuted else BoardLane)
+                    .padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Box(Modifier.size(10.dp).clip(CircleShape).background(stageColor(col.stage.color) ?: c.primary))
+                    Text(
+                        col.stage.displayName(),
+                        style = At.type.name,
+                        color = c.text,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(col.total?.toString() ?: "…", style = At.type.label, color = c.textMuted)
+                }
+                when {
+                    col.error -> Text(stringResource(S.string.board_load_error), style = At.type.bodySmall, color = c.danger.fg)
+                    col.total == 0 -> Text(stringResource(S.string.board_empty), style = At.type.bodySmall, color = c.textMuted)
+                    col.total == null -> CircularProgressIndicator(Modifier.padding(8.dp).size(24.dp), strokeWidth = 2.dp)
+                }
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(col.rows, key = { it.id }) { row ->
+                        Column(
+                            Modifier.fillMaxWidth().clip(AtShape.tile).background(c.surface).clickable { onOpen(row.id) }
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(
-                                    row.name + (
-                                        row.rating?.let {
-                                            " · " + stringResource(ratingText(it))
-                                        } ?: ""
-                                        ),
+                                    row.name,
+                                    style = At.type.name,
+                                    color = c.text,
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
                                 )
-                                Text(
-                                    listOfNotNull(
-                                        row.contact,
-                                        LeadTime.dayTime(row.nextFollowUpAt, zone)?.let {
-                                            "📞 $it"
-                                        }
-                                    ).joinToString(" · "),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    maxLines = 1
-                                )
+                                LeadTime.dayTime(row.nextFollowUpAt, zone)?.let { t ->
+                                    val late = LeadTime.parse(row.nextFollowUpAt)?.isBefore(java.time.Instant.now()) == true
+                                    Pill(t, if (late) c.danger else c.neutral)
+                                }
                             }
-                            HorizontalDivider()
+                            Text(
+                                listOfNotNull(row.rating?.let { stringResource(ratingText(it)) }, row.contact).joinToString(" · "),
+                                style = At.type.bodySmall,
+                                color = c.textMuted,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    val more = (col.total ?: 0) - col.rows.size
+                    if (more > 0) {
+                        item {
+                            Text(
+                                stringResource(S.string.board_more, more),
+                                style = At.type.label,
+                                color = c.textBody,
+                                modifier = Modifier.fillMaxWidth().padding(8.dp),
+                                textAlign = TextAlign.Center
+                            )
                         }
                     }
                 }
@@ -136,6 +177,8 @@ fun BoardView(vm: BoardViewModel, lookups: Lookups, query: LeadQuery, zone: Zone
         }
     }
 }
+
+private val BoardLane = Color(0xFFE9EDF4)
 
 // ---------------------------------------------------------------------------
 // Home → Next calls (§2.42.5)
@@ -187,37 +230,49 @@ fun DueCallsScreen(
                 subtitle = stringResource(S.string.calls_counts, state.calls.today, state.calls.late)
             )
             if (canSeeOthers) {
-                Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.padding(horizontal = AtSpace.screen), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(!state.all, onClick = { vm.setAll(false) }, label = { Text(stringResource(S.string.calls_mine)) })
                     FilterChip(state.all, onClick = { vm.setAll(true) }, label = { Text(stringResource(S.string.calls_all)) })
                 }
             }
-            HorizontalDivider()
+            val col = At.colors
             when {
-                state.loading && state.calls.rows.isEmpty() -> CircularProgressIndicator(Modifier.padding(24.dp))
-                state.error -> Column(Modifier.padding(16.dp)) {
-                    Text(stringResource(S.string.leads_load_error))
-                    TextButton(onClick = vm::refresh) { Text(stringResource(S.string.common_retry)) }
+                state.loading && state.calls.rows.isEmpty() -> Box(
+                    Modifier.fillMaxWidth().padding(24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
                 }
-                state.calls.rows.isEmpty() -> Text(stringResource(S.string.calls_empty), Modifier.padding(24.dp))
-                else -> LazyColumn {
+                state.error -> EmptyState(
+                    stringResource(S.string.leads_load_error),
+                    icon = AtIcons.WifiOff,
+                    action = stringResource(S.string.common_retry),
+                    onAction = vm::refresh
+                )
+                state.calls.rows.isEmpty() -> EmptyState(stringResource(S.string.calls_empty), icon = AtIcons.Phone)
+                else -> LazyColumn(
+                    contentPadding = PaddingValues(AtSpace.screen),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     items(state.calls.rows, key = { it.id }) { c ->
+                        val tone = when (c.rating) {
+                            "hot" -> col.danger
+                            "warm" -> col.warn
+                            else -> col.info
+                        }
                         Row(
-                            Modifier.fillMaxWidth().clickable {
-                                onOpen(c.leadId)
-                            }.padding(16.dp, 10.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            Modifier.fillMaxWidth().clip(AtShape.tile).background(col.surface).border(1.dp, col.outline, AtShape.tile)
+                                .clickable { onOpen(c.leadId) }.padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    c.name + (c.rating?.let { " · " + stringResource(ratingText(it)) } ?: ""),
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                            Avatar(c.name, tone = tone, ring = c.rating == "hot" || c.rating == "warm")
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(c.name, style = At.type.name, color = col.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(
                                     listOfNotNull(lookups.stage(c.stageId)?.displayName(), c.note).joinToString(" · "),
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = At.type.bodySmall,
+                                    color = col.textMuted,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -228,19 +283,8 @@ fun DueCallsScreen(
                                 c.late -> stringResource(S.string.calls_late)
                                 else -> LeadTime.dayTime(c.dueAt, zone)?.substringAfter(", ").orEmpty()
                             }
-                            Text(
-                                chip,
-                                color = if (c.late ||
-                                    c.purpose == "missed_call"
-                                ) {
-                                    MaterialTheme.colorScheme.error
-                                } else {
-                                    MaterialTheme.colorScheme.primary
-                                },
-                                style = MaterialTheme.typography.labelMedium
-                            )
+                            Pill(chip, if (c.late || c.purpose == "missed_call") col.danger else col.neutral)
                         }
-                        HorizontalDivider()
                     }
                 }
             }
