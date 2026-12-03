@@ -284,3 +284,58 @@ object ShareFormat {
         return parts.joinToString("\n\n")
     }
 }
+
+/** A row of the WhatsApp calls screen (§2.41 6.3). */
+@Serializable
+data class WaRow(
+    val id: String,
+    val at: String,
+    @SerialName("lead_id") val leadId: String,
+    val lead: String,
+    val contact: String? = null,
+    val user: String? = null,
+    val direction: String = "outgoing",
+    val media: String? = null,
+    val outcome: String = "message",
+    @SerialName("duration_sec") val durationSec: Int? = null,
+    val notes: String? = null,
+    @SerialName("can_delete") val canDelete: Boolean = false
+)
+
+@Serializable
+data class WaSummary(val calls: Int = 0, val connected: Int = 0, val messages: Int = 0)
+
+@Serializable
+data class WaLog(val rows: List<WaRow> = emptyList(), val summary: WaSummary = WaSummary())
+
+@Serializable
+data class WaTotals(
+    val calls: Int = 0,
+    val outgoing: Int = 0,
+    val incoming: Int = 0,
+    val video: Int = 0,
+    val connected: Int = 0,
+    @SerialName("talk_sec") val talkSec: Int = 0,
+    val missed: Int = 0,
+    @SerialName("messages_sent") val messagesSent: Int = 0,
+    @SerialName("messages_received") val messagesReceived: Int = 0,
+    val leads: Int = 0
+)
+
+@Serializable
+data class WaPerson(
+    @SerialName("user_id") val userId: String,
+    @SerialName("full_name") val fullName: String? = null,
+    val calls: Int = 0,
+    val connected: Int = 0,
+    @SerialName("talk_sec") val talkSec: Int = 0,
+    val messages: Int = 0,
+    val leads: Int = 0
+)
+
+@Serializable
+data class WaReport(
+    val totals: WaTotals = WaTotals(),
+    val people: List<WaPerson> = emptyList(),
+    @SerialName("sees_others") val seesOthers: Boolean = false
+)

@@ -6,8 +6,10 @@ import com.sparcleads.atracker.core.model.BankPullResult
 import com.sparcleads.atracker.core.model.BankReturnResult
 import com.sparcleads.atracker.core.model.BankRow
 import com.sparcleads.atracker.core.model.BankSummary
+import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.ChangeLine
+import com.sparcleads.atracker.core.model.Competitor
 import com.sparcleads.atracker.core.model.DeletedLead
 import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.DupGroups
@@ -15,6 +17,7 @@ import com.sparcleads.atracker.core.model.DuplicateLead
 import com.sparcleads.atracker.core.model.Handover
 import com.sparcleads.atracker.core.model.HandoverPerson
 import com.sparcleads.atracker.core.model.HandoverResult
+import com.sparcleads.atracker.core.model.HolidaySaved
 import com.sparcleads.atracker.core.model.ImportBatch
 import com.sparcleads.atracker.core.model.ImportChunk
 import com.sparcleads.atracker.core.model.LeadCalls
@@ -28,6 +31,9 @@ import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.MergePreview
 import com.sparcleads.atracker.core.model.MoveResult
+import com.sparcleads.atracker.core.model.NotNowLead
+import com.sparcleads.atracker.core.model.NotNowReport
+import com.sparcleads.atracker.core.model.OfficeCalendar
 import com.sparcleads.atracker.core.model.RecentContact
 import com.sparcleads.atracker.core.model.RestoreResult
 import com.sparcleads.atracker.core.model.SameNumberLead
@@ -35,6 +41,7 @@ import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.ShareLead
 import com.sparcleads.atracker.core.model.SharePerson
 import com.sparcleads.atracker.core.model.Stage
+import com.sparcleads.atracker.core.model.TagItem
 import com.sparcleads.atracker.core.model.TaskDraft
 import com.sparcleads.atracker.core.model.TaskToggle
 import com.sparcleads.atracker.core.model.TemplateContext
@@ -43,6 +50,8 @@ import com.sparcleads.atracker.core.model.TodayVisit
 import com.sparcleads.atracker.core.model.UndoResult
 import com.sparcleads.atracker.core.model.UpdateResult
 import com.sparcleads.atracker.core.model.VisitResult
+import com.sparcleads.atracker.core.model.WaLog
+import com.sparcleads.atracker.core.model.WaReport
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
 import java.util.UUID
@@ -180,13 +189,24 @@ class LeadRepository(private val api: SupabaseRpc) {
         }
     )
 
-    suspend fun markLost(leadId: String, reasonId: String, note: String?, reviveAt: String?): Result<Unit> = api.rpcUnit(
+    suspend fun markLost(
+        leadId: String,
+        reasonId: String,
+        note: String?,
+        reviveAt: String?,
+        subReasonId: String? = null,
+        competitorId: String? = null,
+        competitorText: String? = null
+    ): Result<Unit> = api.rpcUnit(
         "mark_lost",
         buildJsonObject {
             put("p_lead_id", leadId)
             put("p_reason_id", reasonId)
             put("p_note", note)
             put("p_revive_at", reviveAt)
+            put("p_sub_reason_id", subReasonId)
+            put("p_competitor_id", competitorId)
+            put("p_competitor_text", competitorText)
         }
     )
 
@@ -649,6 +669,136 @@ class LeadRepository(private val api: SupabaseRpc) {
     ).map { o -> o.mapValues { (_, v) -> (v as? JsonPrimitive)?.content?.toIntOrNull() ?: 0 } }
 
     suspend fun changePeople(): Result<List<HandoverPerson>> = api.rpc("change_log_people")
+
+    // --- Bulk actions on marked leads (20261202002500_bulk_actions.sql, §2.4.11) ---
+
+    suspend fun bulkRating(ids: List<String>, rating: String?): Result<BulkResult> = api.rpc(
+        "bulk_set_rating",
+        buildJsonObject {
+            put("p_ids", strings(ids))
+            put("p_rating", rating)
+        }
+    )
+
+    suspend fun bulkNote(ids: List<String>, text: String): Result<BulkResult> = api.rpc(
+        "add_lead_note",
+        buildJsonObject {
+            put("p_ids", strings(ids))
+            put("p_text", text)
+        }
+    )
+
+    suspend fun bulkTags(ids: List<String>, add: List<String>, remove: List<String>): Result<BulkResult> = api.rpc(
+        "bulk_tags",
+        buildJsonObject {
+            put("p_ids", strings(ids))
+            put("p_add", strings(add))
+            put("p_remove", strings(remove))
+        }
+    )
+
+    suspend fun bulkStage(ids: List<String>, stageId: String): Result<BulkResult> = api.rpc(
+        "bulk_move_lead_stage",
+        buildJsonObject {
+            put("p_ids", strings(ids))
+            put("p_stage_id", stageId)
+        }
+    )
+
+    suspend fun tags(): Result<List<TagItem>> = api.guard {
+        api.supabase.postgrest.from("tags").select { order("sort_order", Order.ASCENDING) }.decodeList<TagItem>()
+    }
+
+    // --- WhatsApp calls and report (20261202002600_whatsapp_log.sql, §2.41 6.3, 6.7) ---
+
+    suspend fun whatsappLog(from: String, to: String, kind: String, before: String?): Result<WaLog> = api.rpc(
+        "whatsapp_log",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_kind", kind)
+            put("p_before", before)
+        }
+    )
+
+    suspend fun whatsappReport(from: String, to: String, userId: String? = null): Result<WaReport> = api.rpc(
+        "whatsapp_report",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_user", userId)
+        }
+    )
+
+    /** Working days, office hours and the holidays between two dates (§2.46). */
+    suspend fun officeCalendar(from: String, to: String): Result<OfficeCalendar> = api.rpc(
+        "office_calendar",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+        }
+    )
+
+    suspend fun holidaySave(id: String?, row: JsonObject): Result<HolidaySaved> = api.rpc(
+        "holiday_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_row", row)
+        }
+    )
+
+    suspend fun holidayDelete(id: String): Result<Unit> = api.rpcUnit("holiday_delete", buildJsonObject { put("p_id", id) })
+
+    // --- Not Now reasons analysis (20261202002800_not_now_reasons.sql) ---
+
+    suspend fun competitors(): Result<List<Competitor>> = api.guard {
+        api.supabase.postgrest.from("competitors").select { order("name", Order.ASCENDING) }.decodeList<Competitor>()
+            .filter { it.mergedInto == null }
+    }
+
+    suspend fun competitorSave(id: String?, row: JsonObject): Result<String> = api.rpc(
+        "competitor_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_row", row)
+        }
+    )
+
+    suspend fun competitorMerge(from: String, into: String): Result<Int> = api.rpc(
+        "competitor_merge",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_into", into)
+        }
+    )
+
+    suspend fun notNowReport(from: String, to: String, by: String): Result<NotNowReport> = api.rpc(
+        "not_now_report",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_by", by)
+        }
+    )
+
+    suspend fun notNowLeads(
+        from: String,
+        to: String,
+        reasonId: String? = null,
+        competitorId: String? = null,
+        by: String? = null,
+        key: String? = null
+    ): Result<List<NotNowLead>> = api.rpc(
+        "not_now_leads",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_reason_id", reasonId)
+            put("p_competitor_id", competitorId)
+            put("p_by", by)
+            put("p_key", key)
+        }
+    )
 
     // --- Message templates and sharing (20261202002400_templates_share.sql, §5.1, §2.20) ---
 

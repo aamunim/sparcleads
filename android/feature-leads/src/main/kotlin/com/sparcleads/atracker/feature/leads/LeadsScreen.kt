@@ -1,7 +1,9 @@
 package com.sparcleads.atracker.feature.leads
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,13 +59,23 @@ fun LeadsScreen(
     onBack: () -> Unit,
     board: (@Composable () -> Unit)? = null,
     onDuplicates: (() -> Unit)? = null,
-    onHandovers: (() -> Unit)? = null
+    onHandovers: (() -> Unit)? = null,
+    bulk: (@Composable (ids: List<String>, clear: () -> Unit) -> Unit)? = null
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
+    // marked leads (§2.4.11): cleared when the search, filters or sort change
+    var marked by remember { mutableStateOf(setOf<String>()) }
+    LaunchedEffect(state.query) { marked = emptySet() }
     var sortOpen by remember { mutableStateOf(false) }
     var boardMode by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
-    BackHandler { if (!vm.clearSearch()) onBack() }
+    BackHandler {
+        if (marked.isNotEmpty()) {
+            marked = emptySet()
+        } else if (!vm.clearSearch()) {
+            onBack()
+        }
+    }
 
     // load the next page when the last rows come into view
     val nearEnd by remember { derivedStateOf { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 } }
@@ -93,18 +105,36 @@ fun LeadsScreen(
     Surface(Modifier.fillMaxSize()) {
         Box(Modifier.safeDrawingPadding()) {
             Column(Modifier.fillMaxSize().widthIn(max = 640.dp).align(Alignment.TopCenter)) {
-                Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = onBack) { Text("←") }
-                    Text(stringResource(S.string.leads_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                    onHandovers?.let { TextButton(onClick = it) { Text("📋") } }
-                    onDuplicates?.let { TextButton(onClick = it) { Text("🔗") } }
-                    if (board != null) {
-                        TextButton(onClick = { boardMode = !boardMode }) {
-                            Text(stringResource(if (boardMode) S.string.leads_list_view else S.string.leads_board))
+                if (marked.isNotEmpty()) {
+                    Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { marked = emptySet() }) { Text("✕") }
+                        Text(
+                            stringResource(S.string.bulk_selected, marked.size),
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = { marked = state.rows.take(2000).map { it.id }.toSet() }) {
+                            Text(stringResource(S.string.bulk_all, minOf(state.rows.size, 2000)))
                         }
                     }
-                    if (!state.loading || state.rows.isNotEmpty()) {
-                        Text(stringResource(S.string.leads_total, state.total), style = MaterialTheme.typography.bodySmall)
+                } else {
+                    Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = onBack) { Text("←") }
+                        Text(
+                            stringResource(S.string.leads_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.weight(1f)
+                        )
+                        onHandovers?.let { TextButton(onClick = it) { Text("📋") } }
+                        onDuplicates?.let { TextButton(onClick = it) { Text("🔗") } }
+                        if (board != null) {
+                            TextButton(onClick = { boardMode = !boardMode }) {
+                                Text(stringResource(if (boardMode) S.string.leads_list_view else S.string.leads_board))
+                            }
+                        }
+                        if (!state.loading || state.rows.isNotEmpty()) {
+                            Text(stringResource(S.string.leads_total, state.total), style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                 }
                 OutlinedTextField(
@@ -142,10 +172,17 @@ fun LeadsScreen(
                         )
                         Text(stringResource(if (state.filtered) S.string.leads_no_match_body else S.string.leads_empty_body))
                     }
-                    else -> LeadList(state.rows, state, zone, listState, onOpen, vm::star)
+                    else -> Column(Modifier.weight(1f)) {
+                        LeadList(state.rows, state, zone, listState, marked, onOpen = { id ->
+                            if (marked.isNotEmpty()) marked = if (id in marked) marked - id else marked + id else onOpen(id)
+                        }, onMark = { id ->
+                            if (bulk != null) marked = if (id in marked) marked - id else marked + id
+                        }, onStar = vm::star)
+                    }
                 }
+                if (marked.isNotEmpty() && bulk != null) bulk(marked.toList()) { marked = emptySet() }
             }
-            if (canAdd) {
+            if (canAdd && marked.isEmpty()) {
                 ExtendedFloatingActionButton(
                     onClick = onAdd,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
@@ -161,7 +198,9 @@ private fun LeadList(
     state: LeadsState,
     zone: ZoneId,
     listState: androidx.compose.foundation.lazy.LazyListState,
+    marked: Set<String>,
     onOpen: (String) -> Unit,
+    onMark: (String) -> Unit,
     onStar: (LeadRow) -> Unit
 ) {
     val now = remember(rows) { Instant.now() }
@@ -182,7 +221,7 @@ private fun LeadList(
                     )
                 }
             }
-            item(key = row.id) { LeadCard(row, state, zone, onOpen, onStar) }
+            item(key = row.id) { LeadCard(row, state, zone, row.id in marked, onOpen, onMark, onStar) }
         }
         if (state.loading) {
             item { Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
@@ -190,15 +229,28 @@ private fun LeadList(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun LeadCard(row: LeadRow, state: LeadsState, zone: ZoneId, onOpen: (String) -> Unit, onStar: (LeadRow) -> Unit) {
+private fun LeadCard(
+    row: LeadRow,
+    state: LeadsState,
+    zone: ZoneId,
+    isMarked: Boolean,
+    onOpen: (String) -> Unit,
+    onMark: (String) -> Unit,
+    onStar: (LeadRow) -> Unit
+) {
     val stage = state.lookups.stage(row.stageId)
     Row(
-        Modifier.fillMaxWidth().clickable { onOpen(row.id) }.padding(horizontal = 16.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth()
+            .background(if (isMarked) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface)
+            .combinedClickable(onClick = { onOpen(row.id) }, onLongClick = { onMark(row.id) })
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (isMarked) Text("☑ ")
                 Text(
                     row.name,
                     fontWeight = FontWeight.SemiBold,

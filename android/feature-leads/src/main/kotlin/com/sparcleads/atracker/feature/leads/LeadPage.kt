@@ -134,8 +134,20 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
         }
     }
 
-    fun markLost(reasonId: String, note: String?, reviveAt: String?, onDone: () -> Unit) =
-        act(S.string.lost_done to "", onDone) { repo.markLost(id, reasonId, note?.ifBlank { null }, reviveAt) }
+    fun markLost(choice: LostChoice, onDone: () -> Unit) = act(S.string.lost_done to "", onDone) {
+        repo.markLost(
+            id,
+            choice.reasonId,
+            choice.note.ifBlank { null },
+            choice.reviveAt,
+            choice.subReasonId,
+            choice.competitorId,
+            choice.competitorText
+        )
+    }
+
+    suspend fun competitors(): List<com.sparcleads.atracker.core.model.Competitor> =
+        repo.competitors().getOrDefault(emptyList()).filter { it.isActive }
 
     fun reopen(stageId: String?, note: String?, onDone: () -> Unit) =
         act(S.string.reopen_done to "", onDone) { repo.reopen(id, stageId, note?.ifBlank { null }) }

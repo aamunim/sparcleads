@@ -124,7 +124,14 @@ data class LookupItem(
     val name: String,
     @SerialName("name_bn") val nameBn: String? = null,
     @SerialName("sort_order") val sortOrder: Int = 0,
-    @SerialName("is_active") val isActive: Boolean = true
+    @SerialName("is_active") val isActive: Boolean = true,
+    // Not Now reasons only (§2.59)
+    @SerialName("parent_id") val parentId: String? = null,
+    @SerialName("group_key") val groupKey: String? = null,
+    @SerialName("asks_competitor") val asksCompetitor: Boolean = false,
+    @SerialName("note_required") val noteRequired: Boolean = false,
+    @SerialName("suggest_revive_months") val suggestReviveMonths: Int? = null,
+    @SerialName("course_ids") val courseIds: List<String> = emptyList()
 )
 
 data class Lookups(
@@ -155,7 +162,8 @@ enum class LeadSort(val key: String) {
     SCORE("score")
 }
 
-/** What the Add / Edit lead form holds while typing (§2.10). */
+/** What the Add / Edit lead form holds while typing (§2.10); also the body of a draft (§2.55). */
+@Serializable
 data class LeadForm(
     val name: String = "",
     val phone: String = "",
@@ -584,3 +592,10 @@ enum class ChangePeriod {
         THIS_MONTH -> today.withDayOfMonth(1) to today
     }
 }
+
+/** The answer of a bulk action (§2.4.11): how many were saved and how many skipped. */
+@Serializable
+data class BulkResult(val done: Int = 0, val skipped: Int = 0, val error: String? = null)
+
+@Serializable
+data class TagItem(val id: String, val name: String, val color: String? = null, @SerialName("is_active") val isActive: Boolean = true)

@@ -1,5 +1,6 @@
 package com.sparcleads.atracker.feature.leads
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,33 +27,60 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.LeadDraft
+import com.sparcleads.atracker.core.model.LeadDrafts
 import com.sparcleads.atracker.core.model.LeadForm.Problem
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun LeadEditScreen(vm: LeadEditViewModel, isNew: Boolean, onSaved: (String) -> Unit, onOpenLead: (String) -> Unit, onBack: () -> Unit) {
+fun LeadEditScreen(
+    vm: LeadEditViewModel,
+    isNew: Boolean,
+    onSaved: (String) -> Unit,
+    onOpenLead: (String) -> Unit,
+    onBack: () -> Unit,
+    onContinueDraft: (String) -> Unit = {},
+    onDiscarded: (LeadDraft?) -> Unit = { onBack() }
+) {
     val state by vm.state.collectAsStateWithLifecycle()
     val form = state.form
     val shown = if (state.showProblems) state.problems.toSet() else emptySet()
     var moreOpen by rememberSaveable { mutableStateOf(false) }
     val scroll = rememberScrollState()
-    BackHandler(onBack = onBack)
+    val context = LocalContext.current
+    // Back never asks: a new lead is kept as a draft (§2.55)
+    val leave = {
+        if (vm.flushDraft()) Toast.makeText(context, context.getString(S.string.draft_saved), Toast.LENGTH_SHORT).show()
+        onBack()
+    }
+    BackHandler(onBack = leave)
+    val owner = LocalLifecycleOwner.current
+    DisposableEffect(owner) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) vm.flushDraft() }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
 
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().imePadding().fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("←") }
+                TextButton(onClick = leave) { Text("←") }
                 Text(
                     stringResource(if (isNew) S.string.lead_new_title else S.string.lead_edit_title),
                     style = MaterialTheme.typography.titleLarge,
@@ -83,7 +111,35 @@ fun LeadEditScreen(vm: LeadEditViewModel, isNew: Boolean, onSaved: (String) -> U
                         }
                     }
                 }
-                if (isNew) Text(stringResource(S.string.lead_form_subtitle), style = MaterialTheme.typography.bodySmall)
+                state.otherDrafts.firstOrNull()?.let { d ->
+                    Card {
+                        Column(Modifier.padding(12.dp)) {
+                            Text(stringResource(S.string.draft_banner, LeadDrafts.label(d)))
+                            if (state.otherDrafts.size > 1) {
+                                Text(
+                                    stringResource(S.string.draft_banner_more, state.otherDrafts.size - 1),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                            Row {
+                                TextButton(onClick = { onContinueDraft(d.id) }) { Text(stringResource(S.string.draft_continue)) }
+                                TextButton(onClick = { vm.dropOtherDraft(d.id) }) { Text(stringResource(S.string.draft_discard)) }
+                            }
+                        }
+                    }
+                }
+                if (isNew) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(S.string.lead_form_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (LeadDrafts.keepable(form)) {
+                            TextButton(onClick = { onDiscarded(vm.discardDraft()) }) { Text(stringResource(S.string.draft_discard)) }
+                        }
+                    }
+                }
 
                 Input(
                     form.name,

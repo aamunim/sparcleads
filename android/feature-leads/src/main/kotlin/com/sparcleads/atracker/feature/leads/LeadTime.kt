@@ -2,6 +2,7 @@ package com.sparcleads.atracker.feature.leads
 
 import com.sparcleads.atracker.core.model.NextCall
 import com.sparcleads.atracker.core.model.NextCallGroup
+import com.sparcleads.atracker.core.model.OfficeCalendar
 import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneId
@@ -35,9 +36,15 @@ object LeadTime {
 
     fun dayTime(text: String?, zone: ZoneId): String? = parse(text)?.atZone(zone)?.format(dayTimeFormat)
 
-    /** A local day [days] from today at [hour]:00, as an instant (institution time zone). */
-    fun at(now: Instant, zone: ZoneId, days: Long, hour: Int): Instant =
-        now.atZone(zone).toLocalDate().plusDays(days).atTime(hour, 0).atZone(zone).toInstant()
+    /**
+     * A local day [days] from today at [hour]:00, as an instant (institution time zone). A later day
+     * that is a day off or a holiday moves to the next open day (§2.46).
+     */
+    fun at(now: Instant, zone: ZoneId, days: Long, hour: Int): Instant {
+        val day = now.atZone(zone).toLocalDate().plusDays(days)
+        val open = if (days > 0) OfficeDays.calendar.nextOpen(day) else day
+        return open.atTime(hour, 0).atZone(zone).toInstant()
+    }
 
     /** MoveStageSheet date chips (§2.25 A1.3): tomorrow, in 2 days, next week, each 11 am. */
     fun stageDateChips(now: Instant, zone: ZoneId): List<Pair<Preset, Instant>> = listOf(
@@ -102,4 +109,10 @@ object LeadTime {
 
     /** Hand-over task "Tomorrow": 11 AM. */
     fun handoverTomorrow(now: Instant, zone: ZoneId): Instant = at(now, zone, 1, 11)
+}
+
+/** The institution's working days and holidays, loaded when the leads area opens (§2.46, D127). */
+object OfficeDays {
+    @Volatile
+    var calendar: OfficeCalendar = OfficeCalendar()
 }

@@ -55,11 +55,11 @@ import kotlinx.serialization.json.put
 
 /** Settings → Lists (§2.12): the lists an admin keeps for leads. */
 @Composable
-fun SettingsListsScreen(repo: LeadRepository, onBack: () -> Unit) {
-    var open by remember { mutableStateOf<SettingsList?>(null) }
-    BackHandler { if (open != null) open = null else onBack() }
+fun SettingsListsScreen(repo: LeadRepository, onBack: () -> Unit, start: SettingsList? = null) {
+    var open by remember { mutableStateOf(start) }
+    BackHandler { if (open != null && start == null) open = null else onBack() }
     open?.let {
-        ListEditor(repo, it, onBack = { open = null })
+        ListEditor(repo, it, onBack = { if (start != null) onBack() else open = null })
         return
     }
     Surface(Modifier.fillMaxSize()) {
