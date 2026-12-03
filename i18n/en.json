@@ -235,7 +235,7 @@
   "act_other": "Change",
   "act_by": "%1$s · %2$s",
   "pipe_title": "Pipeline",
-  "pipe_hint": "Tap a step to move the lead there. Steps with a calendar ask for a date.",
+  "pipe_hint": "Tap a step to move the lead there. \"date\" means it asks for a date.",
   "pipe_stages_of": "Stages of",
   "pipe_course_changed": "The pipeline follows the new course.",
   "pipe_moved": "Moved to %1$s.",
@@ -355,7 +355,7 @@
   "calls_stats": "%1$d calls (%2$d answered)",
   "calls_stats_avg": " · ⌀ %1$s a call",
   "calls_stats_every": " · about every %1$s days",
-  "calls_phone_tag": "",
+  "calls_phone_tag": "Phone",
   "calls_delete": "Delete",
   "calls_delete_note": "Delete only the note",
   "calls_delete_confirm": "It will be hidden everywhere (lead, reports). An admin can restore it from the change log.",
@@ -1219,5 +1219,6 @@
   "lp_next_call_at": "Next call · %1$s",
   "lp_no_next_call": "No next call set",
   "lp_view_more": "View more",
-  "lp_view_less": "View less"
+  "lp_view_less": "View less",
+  "pipe_date_mark": "date"
 }

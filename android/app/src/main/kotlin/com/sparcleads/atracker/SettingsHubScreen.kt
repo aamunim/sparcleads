@@ -1,32 +1,36 @@
 package com.sparcleads.atracker
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.i18n.R as S
-import com.sparcleads.atracker.core.model.HubTile
 import com.sparcleads.atracker.core.model.SettingsHub
-import com.sparcleads.atracker.core.ui.BackButton
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtSearchField
+import com.sparcleads.atracker.core.ui.AtShape
+import com.sparcleads.atracker.core.ui.AtSpace
+import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.CapText
+import com.sparcleads.atracker.core.ui.EmptyState
+import com.sparcleads.atracker.core.ui.NavRow
+import com.sparcleads.atracker.core.ui.RowGroup
+import com.sparcleads.atracker.core.ui.Tone
 
 private fun section(key: String): Int = when (key) {
     "institution" -> S.string.hub_s_institution
@@ -37,25 +41,34 @@ private fun section(key: String): Int = when (key) {
     else -> S.string.hub_s_team
 }
 
-/** Icon, title and one-line description of a tile. */
-private fun tileText(key: String): Triple<String, Int, Int> = when (key) {
-    "members" -> Triple("👥", S.string.hub_members_t, S.string.hub_members_d)
-    "language" -> Triple("🌐", S.string.hub_language_t, S.string.hub_language_d)
-    "list:courses" -> Triple("🎓", S.string.hub_courses_t, S.string.hub_courses_d)
-    "list:pipeline_stages" -> Triple("🪜", S.string.hub_stages_t, S.string.hub_stages_d)
-    "list:lead_sources" -> Triple("📣", S.string.hub_sources_t, S.string.hub_sources_d)
-    "notnow" -> Triple("✕", S.string.hub_notnow_t, S.string.hub_notnow_d)
-    "list:tags" -> Triple("🏷", S.string.hub_tags_t, S.string.hub_tags_d)
-    "list:lead_types" -> Triple("🧑", S.string.hub_types_t, S.string.hub_types_d)
-    "templates" -> Triple("💬", S.string.hub_templates_t, S.string.hub_templates_d)
-    "calendar" -> Triple("📅", S.string.hub_calendar_t, S.string.hub_calendar_d)
-    "import" -> Triple("⬆", S.string.hub_import_t, S.string.hub_import_d)
-    "export" -> Triple("⬇", S.string.hub_export_t, S.string.hub_export_d)
-    "assignment" -> Triple("🔀", S.string.hub_assignment_t, S.string.hub_assignment_d)
-    else -> Triple("📞", S.string.hub_callsync_t, S.string.hub_callsync_d)
+/** Title and one-line description of a tile. */
+private fun tileText(key: String): Pair<Int, Int> = when (key) {
+    "members" -> S.string.hub_members_t to S.string.hub_members_d
+    "language" -> S.string.hub_language_t to S.string.hub_language_d
+    "list:courses" -> S.string.hub_courses_t to S.string.hub_courses_d
+    "list:pipeline_stages" -> S.string.hub_stages_t to S.string.hub_stages_d
+    "list:lead_sources" -> S.string.hub_sources_t to S.string.hub_sources_d
+    "notnow" -> S.string.hub_notnow_t to S.string.hub_notnow_d
+    "list:tags" -> S.string.hub_tags_t to S.string.hub_tags_d
+    "list:lead_types" -> S.string.hub_types_t to S.string.hub_types_d
+    "templates" -> S.string.hub_templates_t to S.string.hub_templates_d
+    "calendar" -> S.string.hub_calendar_t to S.string.hub_calendar_d
+    "import" -> S.string.hub_import_t to S.string.hub_import_d
+    "export" -> S.string.hub_export_t to S.string.hub_export_d
+    "assignment" -> S.string.hub_assignment_t to S.string.hub_assignment_d
+    else -> S.string.hub_callsync_t to S.string.hub_callsync_d
 }
 
-/** Settings (§2.28): the tiles this person may open, by section, with a search box. */
+/** The letter-badge colour of a section (mockup #85). */
+@Composable
+private fun sectionTone(key: String): Tone = when (key) {
+    "institution", "admissions", "office" -> At.colors.ok
+    "leads" -> At.colors.info
+    "team" -> At.colors.ai
+    else -> At.colors.neutral
+}
+
+/** Settings (§2.28, mockup #85): the tiles this person may open, by section, with a search box. */
 @Composable
 fun SettingsHubScreen(permissions: Collection<String>, writable: Boolean, onOpen: (String) -> Unit, onBack: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -63,50 +76,46 @@ fun SettingsHubScreen(permissions: Collection<String>, writable: Boolean, onOpen
     val tiles = SettingsHub.visible(permissions, writable)
     // resolve the texts first, so the search can read them
     val texts = tiles.associate { t ->
-        val (icon, title, desc) = tileText(t.key)
-        t.key to Triple(icon, stringResource(title), stringResource(desc))
+        val (title, desc) = tileText(t.key)
+        t.key to (stringResource(title) to stringResource(desc))
     }
-    val shown = tiles.filter { t -> texts.getValue(t.key).let { SettingsHub.matches(query, it.second, it.third) } }
-    Surface(Modifier.fillMaxSize()) {
-        Column(Modifier.safeDrawingPadding().fillMaxSize().verticalScroll(rememberScrollState())) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                BackButton(onBack)
-                Text(stringResource(S.string.home_settings), style = MaterialTheme.typography.titleLarge)
-            }
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it.take(40) },
-                placeholder = { Text(stringResource(S.string.hub_search)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-            )
-            if (shown.isEmpty()) Text(stringResource(S.string.hub_nothing), Modifier.padding(16.dp))
+    val shown = tiles.filter { t -> texts.getValue(t.key).let { SettingsHub.matches(query, it.first, it.second) } }
+    val c = At.colors
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(c.background)
+            .safeDrawingPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 24.dp)
+    ) {
+        AtTopBar(stringResource(S.string.home_settings), onBack = onBack)
+        Column(Modifier.padding(horizontal = AtSpace.screen), verticalArrangement = Arrangement.spacedBy(AtSpace.gap)) {
+            AtSearchField(query, {
+                query = it.take(40)
+            }, stringResource(S.string.hub_search), Modifier.border(1.dp, c.outline, AtShape.control))
+            if (shown.isEmpty()) EmptyState(stringResource(S.string.hub_nothing), icon = AtIcons.Search)
             SettingsHub.sections.forEach { sec ->
                 val inSection = shown.filter { it.section == sec }
                 if (inSection.isNotEmpty()) {
-                    Text(
-                        stringResource(section(sec)),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp)
+                    val tone = sectionTone(sec)
+                    CapText(stringResource(section(sec)), Modifier.padding(start = 4.dp, top = 8.dp))
+                    RowGroup(
+                        rows = inSection.map { t ->
+                            val (title, desc) = texts.getValue(t.key)
+                                @Composable {
+                                    NavRow(
+                                        title,
+                                        subtitle = desc,
+                                        badge = title.take(1).uppercase(),
+                                        tone = tone,
+                                        onClick = { onOpen(t.key) }
+                                    )
+                                }
+                        }
                     )
-                    inSection.forEach { t -> Tile(t, texts.getValue(t.key), onOpen) }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun Tile(t: HubTile, text: Triple<String, String, String>, onOpen: (String) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clickable { onOpen(t.key) }.padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(text.first, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(end = 12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(text.second, style = MaterialTheme.typography.titleSmall)
-            Text(text.third, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

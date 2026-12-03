@@ -15,3 +15,12 @@ tasks.withType<Test>().configureEach {
     systemProperty("robolectric.offline", "true")
     systemProperty("robolectric.dependency.dir", jarsDir.get().asFile.absolutePath)
 }
+
+// Show why a screenshot test failed (Robolectric names the missing file on stderr).
+tasks.withType<Test>().configureEach {
+    testLogging {
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        showStandardStreams = true
+    }
+    doFirst { println("robolectric jars: " + (jarsDir.get().asFile.listFiles()?.joinToString { it.name } ?: "none")) }
+}

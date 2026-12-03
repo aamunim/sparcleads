@@ -1,5 +1,8 @@
 package com.sparcleads.atracker.feature.leads
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,12 +11,14 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -29,15 +34,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.Competitor
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.model.notNowTree
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtButton
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtShape
 import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.ButtonKind
+import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.Card
 import com.sparcleads.atracker.core.ui.FilterChip
 import com.sparcleads.atracker.core.ui.OutlinedButton
@@ -60,10 +74,14 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
     var reopenOpen by remember { mutableStateOf(false) }
 
     Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(S.string.pipe_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                Text(current.displayName(), color = stageColor(current.color) ?: MaterialTheme.colorScheme.primary)
+                CapText(stringResource(S.string.pipe_title), Modifier.weight(1f))
+                Text(
+                    current.displayName(),
+                    style = At.type.label.copy(fontSize = 14.sp),
+                    color = stageColor(current.color)?.darken() ?: At.colors.primary
+                )
             }
             when (current.kind) {
                 "open" -> {
@@ -84,27 +102,32 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
                     }
                     val steps = lookups.openStagesFor(lead.pipelineCourseId)
                     val currentIndex = steps.indexOfFirst { it.id == current.id }
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         steps.forEachIndexed { i, s ->
-                            val marks = (if (s.askDate) " 📅" else "") + (if (s.noteRequired && s.id != current.id) " ✎" else "")
-                            val label = (if (i < currentIndex) "✓ " else "") + s.displayName() + marks
-                            FilterChip(
-                                selected = s.id == current.id,
-                                enabled = canEdit && !state.busy,
-                                onClick = {
-                                    when {
-                                        s.id == current.id -> if (s.askDate) moveTo = s
-                                        s.askDate || s.noteRequired -> moveTo = s
-                                        else -> vm.move(s, null, null) {}
-                                    }
-                                },
-                                label = { Text(label) }
-                            )
+                            StepPill(
+                                text = s.displayName() + (if (s.askDate) " · " + stringResource(S.string.pipe_date_mark) else ""),
+                                done = i < currentIndex,
+                                current = s.id == current.id,
+                                color = stageColor(s.color)?.darken() ?: At.colors.primary,
+                                enabled = canEdit && !state.busy
+                            ) {
+                                when {
+                                    s.id == current.id -> if (s.askDate) moveTo = s
+                                    s.askDate || s.noteRequired -> moveTo = s
+                                    else -> vm.move(s, null, null) {}
+                                }
+                            }
                         }
                     }
-                    Text(stringResource(S.string.pipe_hint), style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(S.string.pipe_hint), style = At.type.bodySmall, color = At.colors.textMuted)
                     if (canEdit) {
-                        OutlinedButton(enabled = !state.busy, onClick = { lostOpen = true }) { Text(stringResource(S.string.pipe_not_now)) }
+                        AtButton(
+                            stringResource(S.string.pipe_not_now),
+                            { lostOpen = true },
+                            Modifier.fillMaxWidth(),
+                            kind = ButtonKind.DangerOutline,
+                            enabled = !state.busy
+                        )
                     }
                 }
                 "lost" -> {
@@ -448,6 +471,266 @@ internal fun NextCallCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
     var picking by remember { mutableStateOf(false) }
     val now = remember(setting) { Instant.now() }
     val canAct = lead.deletedAt == null && !state.busy
+    val late = f != null && LeadTime.parse(f.dueAt)?.isBefore(Instant.now()) == true
+    val tone = when {
+        f == null -> At.colors.neutral
+        late -> At.colors.danger
+        else -> At.colors.info
+    }
+    Column(
+        Modifier.fillMaxWidth().clip(AtShape.tile).background(tone.bg).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Icon(AtIcons.Clock, null, Modifier.size(20.dp), tint = tone.strong)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                val time = if (f == null) stringResource(S.string.next_not_set) else LeadTime.dayTime(f.dueAt, zone) ?: f.dueAt
+                Text(
+                    stringResource(S.string.next_title) + " · " + time + if (late) " " + stringResource(S.string.next_overdue) else "",
+                    style = At.type.name,
+                    color = tone.fg
+                )
+                f?.note?.let { Text("“$it”", style = At.type.bodySmall, color = At.colors.textBody) }
+            }
+            Text(
+                stringResource(if (f == null) S.string.next_set else S.string.next_change),
+                style = At.type.label.copy(fontSize = 14.sp),
+                color = if (canAct) tone.fg else At.colors.textFaint,
+                modifier = Modifier
+                    .clip(AtShape.chip)
+                    .background(At.colors.surface)
+                    .clickable(enabled = canAct, role = Role.Button) { setting = !setting }
+                    .padding(horizontal = 16.dp, vertical = 9.dp)
+            )
+        }
+        if (setting) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                LeadTime.nextCallChips(now, zone).forEach { (p, at) ->
+                    FilterChip(
+                        selected = false,
+                        enabled = canAct,
+                        onClick = { vm.scheduleNextCall(at.toString(), null) { setting = false } },
+                        label = { Text(stringResource(presetLabel(p)) + " · " + LeadTime.dayTime(at.toString(), zone)) }
+                    )
+                }
+                FilterChip(selected = false, onClick = { picking = true }, label = { Text(stringResource(S.string.move_pick_date)) })
+                if (f != null) {
+                    FilterChip(
+                        selected = false,
+                        enabled = canAct,
+                        onClick = { removing = true },
+                        label = { Text(stringResource(S.string.next_remove), color = At.colors.danger.fg) }
+                    )
+                }
+            }
+        }
+    }
+    if (picking) {
+        DateTimePickerDialog(zone, hour = 11, onPicked = {
+            due = it
+            picking = false
+        }, onDismiss = { picking = false })
+    }
+}
+
+/** What the Not Now sheet hands back. */
+data class LostChoice(
+    val reasonId: String,
+    val subReasonId: String?,
+    val competitorId: String?,
+    val competitorText: String?,
+    val note: String,
+    val reviveAt: String?
+)
+
+/**
+ * LostSheet (§2.25 A1.5, §2.59 C): reason chips, sub-reason chips, "Where did they go?" when the
+ * reason asks, the note (required per reason), and try again later (pre-filled from the reason).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LostDialog(
+    lookups: Lookups,
+    courseIds: List<String>,
+    zone: ZoneId,
+    busy: Boolean,
+    loadCompetitors: suspend () -> List<Competitor>,
+    onSave: (LostChoice) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val tree = remember(lookups) { notNowTree(lookups.lostReasons, courseIds) }
+    var reason by remember { mutableStateOf<String?>(null) }
+    var sub by remember { mutableStateOf<String?>(null) }
+    var competitors by remember { mutableStateOf<List<Competitor>>(emptyList()) }
+    var competitor by remember { mutableStateOf<String?>(null) }
+    var search by remember { mutableStateOf("") }
+    var typed by remember { mutableStateOf<String?>(null) }
+    var note by remember { mutableStateOf("") }
+    var revive by remember { mutableStateOf<Instant?>(null) }
+    var problem by remember { mutableStateOf<String?>(null) }
+    val now = remember { Instant.now() }
+    LaunchedEffect(Unit) { competitors = loadCompetitors() }
+    val chosen = tree.firstOrNull { it.first.id == reason }
+    val chosenSub = chosen?.second?.firstOrNull { it.id == sub }
+    val needNote = chosen?.first?.noteRequired == true || chosenSub?.noteRequired == true
+    val asks = chosen?.first?.asksCompetitor == true
+    val errReason = stringResource(S.string.lost_err_reason)
+    val errNote = stringResource(S.string.lost_err_note, chosen?.first?.displayName().orEmpty())
+    val errWhere = stringResource(S.string.nn_err_where)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(S.string.pipe_not_now)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(S.string.lost_why), style = MaterialTheme.typography.labelMedium)
+                if (tree.isEmpty()) Text(stringResource(S.string.lost_no_reasons))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    tree.forEach { (r, _) ->
+                        FilterChip(selected = reason == r.id, onClick = {
+                            if (reason != r.id) {
+                                reason = r.id
+                                sub = null
+                                r.suggestReviveMonths?.let { m -> revive = LeadTime.tryAgain(now, zone, m.toLong()) }
+                            }
+                        }, label = { Text(r.displayName()) })
+                    }
+                }
+                chosen?.second?.takeIf { it.isNotEmpty() }?.let { subs ->
+                    Text(stringResource(S.string.nn_more_detail), style = MaterialTheme.typography.labelMedium)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        subs.forEach { r ->
+                            FilterChip(selected = sub == r.id, onClick = {
+                                sub = if (sub ==
+                                    r.id
+                                ) {
+                                    null
+                                } else {
+                                    r.id
+                                }
+                            }, label = { Text(r.displayName()) })
+                        }
+                    }
+                }
+                if (asks) {
+                    Text(stringResource(S.string.nn_where), style = MaterialTheme.typography.labelMedium)
+                    OutlinedTextField(
+                        value = search,
+                        onValueChange = {
+                            search = it.take(80)
+                            typed = null
+                        },
+                        placeholder = { Text(stringResource(S.string.nn_where_search)) },
+                        singleLine = true
+                    )
+                    val q = search.trim()
+                    val shown = competitors.filter { q.isEmpty() || it.name.contains(q, ignoreCase = true) }.take(12)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        shown.forEach { c ->
+                            FilterChip(selected = competitor == c.id, onClick = {
+                                competitor = if (competitor == c.id) null else c.id
+                                typed = null
+                            }, label = { Text(c.name) })
+                        }
+                        if (q.isNotEmpty() && competitors.none { it.name.equals(q, ignoreCase = true) }) {
+                            FilterChip(selected = typed == q, onClick = {
+                                typed = if (typed == q) null else q
+                                competitor = null
+                            }, label = { Text(stringResource(S.string.nn_where_typed, q)) })
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it.take(1000) },
+                    label = { Text(stringResource(if (needNote) S.string.move_note_required else S.string.move_note_optional)) },
+                    placeholder = { Text(stringResource(S.string.lost_note_hint)) },
+                    minLines = 2
+                )
+                Text(stringResource(S.string.lost_try_again), style = MaterialTheme.typography.labelMedium)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(selected = revive == null, onClick = { revive = null }, label = { Text(stringResource(S.string.lost_no)) })
+                    listOf(1L to S.string.lost_1m, 3L to S.string.lost_3m, 6L to S.string.lost_6m).forEach { (m, label) ->
+                        val at = LeadTime.tryAgain(now, zone, m)
+                        FilterChip(selected = revive == at, onClick = { revive = at }, label = { Text(stringResource(label)) })
+                    }
+                }
+                Text(
+                    revive?.let { stringResource(S.string.lost_comes_back, LeadTime.day(it.toString(), zone).orEmpty()) }
+                        ?: stringResource(S.string.lost_leaves),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            }
+        },
+        confirmButton = {
+            Button(enabled = !busy, onClick = {
+                val r = reason
+                problem = when {
+                    r == null -> errReason
+                    asks && competitor == null && typed == null -> errWhere
+                    needNote && note.isBlank() -> errNote
+                    else -> null
+                }
+                if (problem == null && r != null) {
+                    onSave(
+                        LostChoice(
+                            reasonId = r,
+                            subReasonId = sub,
+                            competitorId = competitor.takeIf { asks },
+                            competitorText = typed.takeIf { asks },
+                            note = note,
+                            reviveAt = revive?.toString()
+                        )
+                    )
+                }
+            }) { Text(stringResource(S.string.lost_button)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
+    )
+}
+
+/** ReopenSheet (§2.25 A1.6): back to an open stage, Interested first. */
+@Composable
+private fun ReopenDialog(stages: List<Stage>, busy: Boolean, onSave: (String?, String?) -> Unit, onDismiss: () -> Unit) {
+    var target by remember { mutableStateOf(stages.firstOrNull { it.key == "interested" }?.id ?: stages.firstOrNull()?.id) }
+    var note by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(S.string.reopen_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(S.string.reopen_back_to))
+                stages.forEach { s ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = target == s.id, onClick = { target = s.id })
+                        Text(s.displayName())
+                    }
+                }
+                OutlinedTextField(value = note, onValueChange = {
+                    note = it.take(1000)
+                }, placeholder = { Text(stringResource(S.string.reopen_note_hint)) })
+                Text(stringResource(S.string.reopen_hint), style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = { Button(enabled = !busy, onClick = { onSave(target, note) }) { Text(stringResource(S.string.pipe_reopen)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
+    )
+}
+
+/** The lead page's "⏰ Next call" card (§2.42.4), for open and Not Now leads. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun NextCallCard(vm: LeadPageViewModel, state: LeadPageState, lookups: Lookups, zone: ZoneId) {
+    val d = state.detail ?: return
+    val lead = d.lead ?: return
+    val kind = lookups.stage(lead.stageId)?.kind
+    if (kind != "open" && kind != "lost") return
+    val f = state.pipeline.followUp
+    var setting by remember { mutableStateOf(false) }
+    var removing by remember { mutableStateOf(false) }
+    var picking by remember { mutableStateOf(false) }
+    val now = remember(setting) { Instant.now() }
+    val canAct = lead.deletedAt == null && !state.busy
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(S.string.next_title), style = MaterialTheme.typography.titleSmall)
@@ -546,3 +829,32 @@ internal fun presetLabel(p: LeadTime.Preset) = when (p) {
 
 /** A stage colour "#RRGGBB", or null. */
 internal fun stageColor(hex: String?): Color? = hex?.removePrefix("#")?.toLongOrNull(16)?.let { Color(0xFF000000 or it) }
+
+/** One step of the pipeline bar (mockup #4): done steps tinted with a tick, the current one filled. */
+@Composable
+private fun StepPill(text: String, done: Boolean, current: Boolean, color: Color, enabled: Boolean, onClick: () -> Unit) {
+    val c = At.colors
+    val bg = when {
+        current -> color
+        done -> c.info.bg
+        else -> c.surface
+    }
+    val fg = when {
+        current -> Color.White
+        done -> c.info.fg
+        else -> c.textMuted
+    }
+    Row(
+        Modifier
+            .clip(AtShape.chip)
+            .background(bg)
+            .let { if (!current && !done) it.border(1.dp, c.outline, AtShape.chip) else it }
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        if (done) Icon(AtIcons.Check, null, Modifier.size(14.dp), tint = fg)
+        Text(text, style = At.type.label.copy(fontSize = 14.sp), color = fg, maxLines = 1)
+    }
+}

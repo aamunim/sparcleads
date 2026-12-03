@@ -284,7 +284,7 @@
     <string name="calls_late">Late</string>
     <string name="calls_mine">Mine</string>
     <string name="calls_missed">Missed</string>
-    <string name="calls_phone_tag"></string>
+    <string name="calls_phone_tag">Phone</string>
     <string name="calls_revive">Revive</string>
     <string name="calls_section">Calls &amp; notes (%1$d)</string>
     <string name="calls_stats">%1$d calls (%2$d answered)</string>
@@ -914,7 +914,8 @@
     <string name="pipe_by">By %1$s</string>
     <string name="pipe_cancelled_title">Admission cancelled</string>
     <string name="pipe_course_changed">The pipeline follows the new course.</string>
-    <string name="pipe_hint">Tap a step to move the lead there. Steps with a calendar ask for a date.</string>
+    <string name="pipe_date_mark">date</string>
+    <string name="pipe_hint">Tap a step to move the lead there. \"date\" means it asks for a date.</string>
     <string name="pipe_lost_title">Not Now</string>
     <string name="pipe_moved">Moved to %1$s.</string>
     <string name="pipe_next_call">Next call: %1$s</string>

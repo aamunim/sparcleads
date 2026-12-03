@@ -23,7 +23,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Home and More with sample data (mockups #2 and #8). Sample names and numbers are made up. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "w390dp-h1000dp-xhdpi")
+@Config(sdk = [34], qualifiers = "w390dp-h1400dp-xhdpi")
 class HomeShots {
     @get:Rule val rule = createComposeRule()
 
@@ -92,4 +92,6 @@ class HomeShots {
             )
         }
     }
+
+    @Test fun settings() = shot("settings") { SettingsHubScreen(listOf("*"), true, {}, {}) }
 }
