@@ -560,6 +560,9 @@
     <string name="imp_assign_one">One person</string>
     <string name="imp_assign_share">Share in turn</string>
     <string name="imp_assign_title">Give the new leads to</string>
+    <string name="imp_bottom_hint">Nothing is saved until you run it. Undo for 24 hours.</string>
+    <string name="imp_col_field">Field</string>
+    <string name="imp_col_from">From your column</string>
     <string name="imp_columns">Which column is which?</string>
     <string name="imp_counts">%1$d added · %2$d updated · %3$d skipped · %4$d with problems</string>
     <string name="imp_course_fallback">Rows with an empty or unknown course get the course chosen here.</string>
@@ -597,8 +600,13 @@
     <string name="imp_pick">Choose CSV file</string>
     <string name="imp_pick_other">Choose another file</string>
     <string name="imp_preview">First row:</string>
+    <string name="imp_rows_n">%1$d rows</string>
     <string name="imp_run">Import %1$d rows</string>
     <string name="imp_running">Importing… %1$d of %2$d</string>
+    <string name="imp_s_created">Added</string>
+    <string name="imp_s_errors">Problems</string>
+    <string name="imp_s_skipped">Skipped</string>
+    <string name="imp_s_updated">Updated</string>
     <string name="imp_settings">Settings</string>
     <string name="imp_stopped">Stopped after %1$d rows: %2$s</string>
     <string name="imp_title">Import leads</string>
@@ -1199,6 +1207,7 @@
     <string name="wa_30_days">30 days</string>
     <string name="wa_7_days">7 days</string>
     <string name="wa_button">WhatsApp</string>
+    <string name="wa_by_person">By person</string>
     <string name="wa_calls_title">WhatsApp calls</string>
     <string name="wa_delete">Delete</string>
     <string name="wa_delete_confirm">Delete this WhatsApp entry?</string>
@@ -1222,9 +1231,15 @@
     <string name="wa_out_call">Outgoing call</string>
     <string name="wa_out_video">Outgoing video call</string>
     <string name="wa_person_line">%1$s: %2$d calls (%3$d connected, %4$s) · %5$d messages · %6$d leads</string>
+    <string name="wa_pill_call">Call</string>
+    <string name="wa_pill_missed">Missed</string>
+    <string name="wa_pill_reply">Reply</string>
+    <string name="wa_pill_sent">Sent</string>
+    <string name="wa_pill_video">Video</string>
     <string name="wa_report_empty">No WhatsApp calls or messages saved in this period.</string>
     <string name="wa_report_title">WhatsApp</string>
     <string name="wa_scroll_more">scroll for more</string>
+    <string name="wa_subtitle">Calls and messages, matched to leads</string>
     <string name="wa_summary">%1$d calls (%2$d connected) · %3$d messages</string>
     <string name="wa_t_answered">Answered</string>
     <string name="wa_t_calls">Calls</string>

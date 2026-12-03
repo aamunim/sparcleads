@@ -1236,5 +1236,20 @@
   "board_more": "+ %1$d more",
   "settings_add_short": "Add",
   "settings_asks_date": "Asks a date %1$s",
-  "settings_needs_note": "Needs a note"
+  "settings_needs_note": "Needs a note",
+  "wa_subtitle": "Calls and messages, matched to leads",
+  "wa_pill_reply": "Reply",
+  "wa_pill_sent": "Sent",
+  "wa_pill_missed": "Missed",
+  "wa_pill_call": "Call",
+  "wa_pill_video": "Video",
+  "wa_by_person": "By person",
+  "imp_col_field": "Field",
+  "imp_col_from": "From your column",
+  "imp_bottom_hint": "Nothing is saved until you run it. Undo for 24 hours.",
+  "imp_rows_n": "%1$d rows",
+  "imp_s_created": "Added",
+  "imp_s_updated": "Updated",
+  "imp_s_skipped": "Skipped",
+  "imp_s_errors": "Problems"
 }

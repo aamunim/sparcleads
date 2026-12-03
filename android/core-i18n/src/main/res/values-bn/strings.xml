@@ -560,6 +560,9 @@
     <string name="imp_assign_one">একজনকে</string>
     <string name="imp_assign_share">পালা করে ভাগ</string>
     <string name="imp_assign_title">নতুন লিড কাকে দেবেন</string>
+    <string name="imp_bottom_hint">চালানোর আগে কিছুই সেভ হয় না। ২৪ ঘণ্টা পর্যন্ত ফেরানো যায়।</string>
+    <string name="imp_col_field">ঘর</string>
+    <string name="imp_col_from">আপনার কলাম থেকে</string>
     <string name="imp_columns">কোন কলামে কী আছে?</string>
     <string name="imp_counts">%1$dটি যোগ · %2$dটি আপডেট · %3$dটি বাদ · %4$dটিতে সমস্যা</string>
     <string name="imp_course_fallback">যে সারিতে কোর্স ফাঁকা বা অচেনা, সেগুলো এখানে বাছা কোর্স পাবে।</string>
@@ -597,8 +600,13 @@
     <string name="imp_pick">CSV ফাইল বাছুন</string>
     <string name="imp_pick_other">অন্য ফাইল বাছুন</string>
     <string name="imp_preview">প্রথম সারি:</string>
+    <string name="imp_rows_n">%1$d সারি</string>
     <string name="imp_run">%1$dটি সারি ইমপোর্ট করুন</string>
     <string name="imp_running">ইমপোর্ট হচ্ছে… %2$d-এর মধ্যে %1$d</string>
+    <string name="imp_s_created">যোগ হয়েছে</string>
+    <string name="imp_s_errors">সমস্যা</string>
+    <string name="imp_s_skipped">বাদ</string>
+    <string name="imp_s_updated">আপডেট</string>
     <string name="imp_settings">সেটিংস</string>
     <string name="imp_stopped">%1$dটি সারির পর থেমে গেছে: %2$s</string>
     <string name="imp_title">লিড ইমপোর্ট</string>
@@ -1199,6 +1207,7 @@
     <string name="wa_30_days">৩০ দিন</string>
     <string name="wa_7_days">৭ দিন</string>
     <string name="wa_button">হোয়াটসঅ্যাপ</string>
+    <string name="wa_by_person">জন অনুযায়ী</string>
     <string name="wa_calls_title">হোয়াটসঅ্যাপ কল</string>
     <string name="wa_delete">মুছুন</string>
     <string name="wa_delete_confirm">এই হোয়াটসঅ্যাপ এন্ট্রি মুছবেন?</string>
@@ -1222,9 +1231,15 @@
     <string name="wa_out_call">করা কল</string>
     <string name="wa_out_video">করা ভিডিও কল</string>
     <string name="wa_person_line">%1$s: %2$dটি কল (%3$dটিতে কথা, %4$s) · %5$dটি মেসেজ · %6$dটি লিড</string>
+    <string name="wa_pill_call">কল</string>
+    <string name="wa_pill_missed">মিসড</string>
+    <string name="wa_pill_reply">উত্তর</string>
+    <string name="wa_pill_sent">পাঠানো</string>
+    <string name="wa_pill_video">ভিডিও</string>
     <string name="wa_report_empty">এই সময়ে কোনো হোয়াটসঅ্যাপ কল বা মেসেজ সেভ হয়নি।</string>
     <string name="wa_report_title">হোয়াটসঅ্যাপ</string>
     <string name="wa_scroll_more">আরো দেখতে নিচে যান</string>
+    <string name="wa_subtitle">কল ও মেসেজ, লিডের সাথে মিলিয়ে</string>
     <string name="wa_summary">%1$dটি কল (%2$dটিতে কথা হয়েছে) · %3$dটি মেসেজ</string>
     <string name="wa_t_answered">কথা হয়েছে</string>
     <string name="wa_t_calls">কল</string>

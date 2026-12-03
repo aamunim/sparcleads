@@ -1,23 +1,24 @@
 package com.sparcleads.atracker.feature.leads
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,11 +41,22 @@ import com.sparcleads.atracker.core.model.ChangeLine
 import com.sparcleads.atracker.core.model.ChangePeriod
 import com.sparcleads.atracker.core.model.DeletedLead
 import com.sparcleads.atracker.core.model.HandoverPerson
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtButton
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtSearchField
 import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.BottomActionBar
 import com.sparcleads.atracker.core.ui.Button
-import com.sparcleads.atracker.core.ui.FilterChip
-import com.sparcleads.atracker.core.ui.OutlinedTextField
-import com.sparcleads.atracker.core.ui.TextButton
+import com.sparcleads.atracker.core.ui.ButtonKind
+import com.sparcleads.atracker.core.ui.EmptyState
+import com.sparcleads.atracker.core.ui.FilterPill
+import com.sparcleads.atracker.core.ui.ListLine
+import com.sparcleads.atracker.core.ui.OutlinedButton
+import com.sparcleads.atracker.core.ui.Pill
+import com.sparcleads.atracker.core.ui.RowGroup
+import com.sparcleads.atracker.core.ui.Tone
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.launch
@@ -85,7 +97,7 @@ fun DeletedLeadsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> U
             },
             text = { Text(stringResource(S.string.trash_restore_body)) },
             confirmButton = {
-                TextButton(onClick = {
+                Button(onClick = {
                     confirm = null
                     scope.launch {
                         repo.restoreLeads(list.map { it.id }).onSuccess { r ->
@@ -96,64 +108,98 @@ fun DeletedLeadsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> U
                     }
                 }) { Text(stringResource(S.string.lead_restore)) }
             },
-            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(S.string.common_cancel)) } }
+            dismissButton = { OutlinedButton(onClick = { confirm = null }) { Text(stringResource(S.string.common_cancel)) } }
         )
     }
-    Surface(Modifier.fillMaxSize()) {
-        Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            AtTopBar(stringResource(S.string.trash_title), onBack = onBack)
-            OutlinedTextField(
-                value = q,
-                onValueChange = { q = it.take(60) },
-                label = { Text(stringResource(S.string.trash_search)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
-            )
-            message?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(12.dp)) }
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(12.dp)) }
+    val c = At.colors
+    Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
+        AtTopBar(stringResource(S.string.trash_title), onBack = onBack)
+        LazyColumn(
+            Modifier.weight(1f),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item { AtSearchField(q, { q = it.take(60) }, stringResource(S.string.trash_search)) }
+            message?.let { m -> item { Banner(m, c.ok, icon = AtIcons.CircleCheck) } }
+            error?.let { e -> item { Banner(e, c.danger, icon = AtIcons.TriangleAlert) } }
             val list = rows
             when {
-                list == null -> if (error == null) CircularProgressIndicator(Modifier.padding(24.dp))
-                list.isEmpty() -> Text(stringResource(S.string.trash_empty), Modifier.padding(24.dp))
-                else -> LazyColumn(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                    items(list, key = { it.id }) { d ->
-                        Row(Modifier.fillMaxWidth().clickable { onOpen(d.id) }, verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = d.id in marked, onCheckedChange = { on ->
-                                if (on && marked.size < 200) marked.add(d.id) else marked.remove(d.id)
-                            })
-                            Column(Modifier.weight(1f)) {
-                                Text(d.name)
-                                Text(
-                                    listOfNotNull(d.phone, LeadTime.dayTime(d.deletedAt, zone), d.deletedBy).joinToString(" · "),
-                                    style = MaterialTheme.typography.bodySmall
-                                )
+                list == null -> if (error == null) item { Loading() }
+                list.isEmpty() -> item { EmptyState(stringResource(S.string.trash_empty), icon = AtIcons.Trash2) }
+                else -> {
+                    item {
+                        RowGroup(
+                            rows = list.map<DeletedLead, @Composable () -> Unit> { d ->
+                                {
+                                    ListLine(
+                                        title = d.name,
+                                        sub = listOfNotNull(d.phone, LeadTime.dayTime(d.deletedAt, zone), d.deletedBy).joinToString(" · "),
+                                        onClick = { onOpen(d.id) },
+                                        leading = {
+                                            Checkbox(checked = d.id in marked, onCheckedChange = { on ->
+                                                if (on && marked.size < 200) marked.add(d.id) else marked.remove(d.id)
+                                            })
+                                        }
+                                    ) {
+                                        AtButton(stringResource(S.string.lead_restore), {
+                                            confirm = listOf(d)
+                                        }, kind = ButtonKind.Outline, compact = true)
+                                    }
+                                }
                             }
-                            TextButton(onClick = { confirm = listOf(d) }) { Text(stringResource(S.string.lead_restore)) }
-                        }
+                        )
                     }
                     if (more) {
                         item {
-                            TextButton(onClick = {
+                            MoreButton {
                                 scope.launch {
                                     repo.deletedLeads(q.ifBlank { null }, list.size).onSuccess {
                                         rows = list + it
                                         more = it.size == 30
                                     }
                                 }
-                            }) { Text(stringResource(S.string.bank_more)) }
+                            }
                         }
                     }
                 }
             }
-            if (marked.isNotEmpty()) {
-                Row(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { confirm = list.orEmpty().filter { it.id in marked } }) {
-                        Text(stringResource(S.string.trash_restore_marked, marked.size))
-                    }
-                    TextButton(onClick = { marked.clear() }) { Text(stringResource(S.string.common_cancel)) }
-                }
+        }
+        if (marked.isNotEmpty()) {
+            BottomActionBar {
+                AtButton(stringResource(S.string.common_cancel), { marked.clear() }, Modifier.weight(1f), kind = ButtonKind.Outline)
+                AtButton(
+                    stringResource(S.string.trash_restore_marked, marked.size),
+                    { confirm = rows.orEmpty().filter { it.id in marked } },
+                    Modifier.weight(2f)
+                )
             }
         }
+    }
+}
+
+@Composable
+private fun Loading() {
+    Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+}
+
+@Composable
+private fun MoreButton(onClick: () -> Unit) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        OutlinedButton(onClick = onClick) { Text(stringResource(S.string.bank_more)) }
+    }
+}
+
+@Composable
+private fun kindTone(k: ChangeKind): Tone {
+    val c = At.colors
+    return when (k) {
+        ChangeKind.STAGE, ChangeKind.NEXT_CALL -> c.info
+        ChangeKind.CALL, ChangeKind.VISIT -> c.teal
+        ChangeKind.ADDED -> c.ok
+        ChangeKind.REMOVED_ENTRY -> c.danger
+        ChangeKind.ASSIGN, ChangeKind.MERGED -> c.ai
+        ChangeKind.RATING, ChangeKind.TAG -> c.warn
+        else -> c.neutral
     }
 }
 
@@ -208,94 +254,106 @@ fun ChangeLogScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit
             }
             .onFailure { error = it.message }
     }
-    Surface(Modifier.fillMaxSize()) {
-        Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            AtTopBar(stringResource(S.string.chg_title), onBack = onBack, subtitle = stringResource(S.string.chg_subtitle))
-            LazyColumn(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                item {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf(
-                            ChangePeriod.TODAY to S.string.exp_today,
-                            ChangePeriod.YESTERDAY to S.string.chg_yesterday,
-                            ChangePeriod.THIS_WEEK to S.string.chg_this_week,
-                            ChangePeriod.THIS_MONTH to S.string.exp_this_month
-                        ).forEach { (p, s) ->
-                            FilterChip(selected = period == p, onClick = { period = p }, label = { Text(stringResource(s)) })
-                        }
+    val c = At.colors
+    Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
+        AtTopBar(stringResource(S.string.chg_title), onBack = onBack, subtitle = stringResource(S.string.chg_subtitle))
+        LazyColumn(
+            Modifier.weight(1f),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        ChangePeriod.TODAY to S.string.exp_today,
+                        ChangePeriod.YESTERDAY to S.string.chg_yesterday,
+                        ChangePeriod.THIS_WEEK to S.string.chg_this_week,
+                        ChangePeriod.THIS_MONTH to S.string.exp_this_month
+                    ).forEach { (p, s) ->
+                        FilterPill(stringResource(s), selected = period == p, onClick = { period = p })
                     }
+                }
+            }
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AtSearchField(q, { q = it.take(60) }, stringResource(S.string.chg_search))
                     ChoiceButton(
                         label = stringResource(S.string.chg_whose),
                         options = people.map { it.userId to it.name },
                         selected = person,
                         none = stringResource(S.string.chg_everyone)
                     ) { person = it }
-                    OutlinedTextField(
-                        value = q,
-                        onValueChange = { q = it.take(60) },
-                        label = { Text(stringResource(S.string.chg_search)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(selected = kind == null, onClick = { kind = null }, label = {
-                            Text(stringResource(S.string.bank_all) + " · " + counts.values.sum())
-                        })
-                        ChangeKind.entries.filter { (counts[it.key] ?: 0) > 0 || kind == it }.forEach { k ->
-                            FilterChip(selected = kind == k, onClick = { kind = if (kind == k) null else k }, label = {
-                                Text(kindLabel(k) + " · " + (counts[k.key] ?: 0))
-                            })
-                        }
+                }
+            }
+            item {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterPill(stringResource(S.string.bank_all) + " · " + counts.values.sum(), selected = kind == null, onClick = {
+                        kind =
+                            null
+                    })
+                    ChangeKind.entries.filter { (counts[it.key] ?: 0) > 0 || kind == it }.forEach { k ->
+                        FilterPill(
+                            kindLabel(k) + " · " + (counts[k.key] ?: 0),
+                            selected = kind == k,
+                            onClick = { kind = if (kind == k) null else k }
+                        )
                     }
                 }
-                error?.let { e -> item { Text(e, color = MaterialTheme.colorScheme.error) } }
-                val list = rows
-                when {
-                    list == null && error == null -> item { CircularProgressIndicator(Modifier.padding(24.dp)) }
-                    list != null && list.isEmpty() -> item { Text(stringResource(S.string.chg_empty), Modifier.padding(24.dp)) }
-                    list != null -> {
-                        items(list, key = { it.id }) { c ->
-                            Row(
-                                Modifier.fillMaxWidth().clickable {
-                                    onOpen(c.leadId)
-                                }.padding(vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(stringResource(activityLabel(c.action)))
-                                    Text(
-                                        listOfNotNull(LeadTime.dayTime(c.at, zone), c.user, kindLabel(ChangeKind.of(c.kind)), c.lead)
-                                            .joinToString(" · "),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                if (c.canRestore) {
-                                    TextButton(onClick = {
-                                        scope.launch { repo.restore(c.id).onSuccess { reload++ }.onFailure { error = it.message } }
-                                    }) { Text(stringResource(S.string.lead_restore)) }
+            }
+            error?.let { e -> item { Banner(e, c.danger, icon = AtIcons.TriangleAlert) } }
+            val list = rows
+            when {
+                list == null -> if (error == null) item { Loading() }
+                list.isEmpty() -> item { EmptyState(stringResource(S.string.chg_empty), icon = AtIcons.History) }
+                else -> {
+                    item {
+                        RowGroup(
+                            rows = list.map<ChangeLine, @Composable () -> Unit> { line ->
+                                {
+                                    val k = ChangeKind.of(line.kind)
+                                    ListLine(
+                                        title = listOfNotNull(line.lead, stringResource(activityLabel(line.action))).joinToString(" · "),
+                                        sub = listOfNotNull(line.user, LeadTime.dayTime(line.at, zone)).joinToString(" · "),
+                                        onClick = { onOpen(line.leadId) }
+                                    ) {
+                                        if (line.canRestore) {
+                                            AtButton(
+                                                stringResource(S.string.lead_restore),
+                                                {
+                                                    scope.launch {
+                                                        repo.restore(line.id).onSuccess { reload++ }.onFailure { error = it.message }
+                                                    }
+                                                },
+                                                kind = ButtonKind.Outline,
+                                                compact = true
+                                            )
+                                        } else {
+                                            Pill(kindLabel(k), kindTone(k))
+                                        }
+                                    }
                                 }
                             }
-                        }
-                        if (more) {
-                            item {
-                                TextButton(onClick = {
-                                    scope.launch {
-                                        repo.changeFeed(
-                                            from.toString(),
-                                            to.toString(),
-                                            person,
-                                            kind?.let {
-                                                listOf(it.key)
-                                            },
-                                            q.ifBlank { null },
-                                            list.last()
-                                        )
-                                            .onSuccess {
-                                                rows = list + it
-                                                more = it.size == 50
-                                            }
-                                    }
-                                }) { Text(stringResource(S.string.bank_more)) }
+                        )
+                    }
+                    if (more) {
+                        item {
+                            MoreButton {
+                                scope.launch {
+                                    repo.changeFeed(
+                                        from.toString(),
+                                        to.toString(),
+                                        person,
+                                        kind?.let {
+                                            listOf(it.key)
+                                        },
+                                        q.ifBlank { null },
+                                        list.last()
+                                    )
+                                        .onSuccess {
+                                            rows = list + it
+                                            more = it.size == 50
+                                        }
+                                }
                             }
                         }
                     }

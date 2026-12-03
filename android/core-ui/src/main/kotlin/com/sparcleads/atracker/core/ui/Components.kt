@@ -783,3 +783,33 @@ fun ExpandHeader(title: String, subtitle: String?, expanded: Boolean, onToggle: 
         Icon(if (expanded) AtIcons.ChevronUp else AtIcons.ChevronDown, null, Modifier.size(20.dp), tint = At.colors.textMuted)
     }
 }
+
+/** One row inside a [RowGroup]: a leading slot, a name with a muted line under it, and a trailing slot. */
+@Composable
+fun ListLine(
+    title: String,
+    sub: String?,
+    modifier: Modifier = Modifier,
+    leading: (@Composable () -> Unit)? = null,
+    subColor: Color = At.colors.textMuted,
+    onClick: (() -> Unit)? = null,
+    trailing: @Composable RowScope.() -> Unit = {}
+) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .let { if (onClick != null) it.clickable(onClick = onClick) else it }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        leading?.invoke()
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = At.type.name, color = At.colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (!sub.isNullOrBlank()) {
+                Text(sub, style = At.type.bodySmall, color = subColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        trailing()
+    }
+}

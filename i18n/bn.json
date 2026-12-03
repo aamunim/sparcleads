@@ -1236,5 +1236,20 @@
   "board_more": "+ আরও %1$dটি",
   "settings_add_short": "যোগ",
   "settings_asks_date": "তারিখ চায় %1$s",
-  "settings_needs_note": "নোট লাগবে"
+  "settings_needs_note": "নোট লাগবে",
+  "wa_subtitle": "কল ও মেসেজ, লিডের সাথে মিলিয়ে",
+  "wa_pill_reply": "উত্তর",
+  "wa_pill_sent": "পাঠানো",
+  "wa_pill_missed": "মিসড",
+  "wa_pill_call": "কল",
+  "wa_pill_video": "ভিডিও",
+  "wa_by_person": "জন অনুযায়ী",
+  "imp_col_field": "ঘর",
+  "imp_col_from": "আপনার কলাম থেকে",
+  "imp_bottom_hint": "চালানোর আগে কিছুই সেভ হয় না। ২৪ ঘণ্টা পর্যন্ত ফেরানো যায়।",
+  "imp_rows_n": "%1$d সারি",
+  "imp_s_created": "যোগ হয়েছে",
+  "imp_s_updated": "আপডেট",
+  "imp_s_skipped": "বাদ",
+  "imp_s_errors": "সমস্যা"
 }
