@@ -12,7 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +32,7 @@ import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.TagItem
 import com.sparcleads.atracker.core.ui.FilterChip
 import com.sparcleads.atracker.core.ui.OutlinedButton
+import com.sparcleads.atracker.core.ui.OutlinedTextField
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.ZoneId
 import kotlinx.coroutines.launch

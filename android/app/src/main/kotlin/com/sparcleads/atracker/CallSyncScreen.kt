@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.CallSync
 import com.sparcleads.atracker.core.data.CallSyncState
 import com.sparcleads.atracker.core.i18n.R as S
-import com.sparcleads.atracker.core.ui.BackButton
+import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.TextButton
@@ -129,10 +129,7 @@ fun CallSyncScreen(sync: CallSync, onBack: () -> Unit) {
 
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                BackButton(onBack)
-                Text(stringResource(S.string.callsync_title), style = MaterialTheme.typography.titleLarge)
-            }
+            AtTopBar(stringResource(S.string.callsync_title), onBack = onBack)
             Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 when {
                     allowed == null -> CircularProgressIndicator()

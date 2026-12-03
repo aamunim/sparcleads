@@ -17,7 +17,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,9 +40,10 @@ import com.sparcleads.atracker.core.model.ChangeLine
 import com.sparcleads.atracker.core.model.ChangePeriod
 import com.sparcleads.atracker.core.model.DeletedLead
 import com.sparcleads.atracker.core.model.HandoverPerson
-import com.sparcleads.atracker.core.ui.BackButton
+import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.FilterChip
+import com.sparcleads.atracker.core.ui.OutlinedTextField
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.LocalDate
 import java.time.ZoneId
@@ -101,10 +101,7 @@ fun DeletedLeadsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> U
     }
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                BackButton(onBack)
-                Text(stringResource(S.string.trash_title), style = MaterialTheme.typography.titleLarge)
-            }
+            AtTopBar(stringResource(S.string.trash_title), onBack = onBack)
             OutlinedTextField(
                 value = q,
                 onValueChange = { q = it.take(60) },
@@ -213,13 +210,7 @@ fun ChangeLogScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit
     }
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                BackButton(onBack)
-                Column {
-                    Text(stringResource(S.string.chg_title), style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(S.string.chg_subtitle), style = MaterialTheme.typography.bodySmall)
-                }
-            }
+            AtTopBar(stringResource(S.string.chg_title), onBack = onBack, subtitle = stringResource(S.string.chg_subtitle))
             LazyColumn(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 item {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

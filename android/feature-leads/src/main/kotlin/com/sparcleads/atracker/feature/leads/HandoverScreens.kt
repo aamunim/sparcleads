@@ -25,7 +25,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -50,11 +49,12 @@ import com.sparcleads.atracker.core.model.HandoverPerson
 import com.sparcleads.atracker.core.model.HandoverResult
 import com.sparcleads.atracker.core.model.NoticeRoute
 import com.sparcleads.atracker.core.model.TaskDraft
-import com.sparcleads.atracker.core.ui.BackButton
+import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.Card
 import com.sparcleads.atracker.core.ui.FilterChip
 import com.sparcleads.atracker.core.ui.OutlinedButton
+import com.sparcleads.atracker.core.ui.OutlinedTextField
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.Instant
 import java.time.ZoneId
@@ -116,10 +116,7 @@ fun GiveToScreen(repo: LeadRepository, leadIds: List<String>, leadName: String, 
 
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                BackButton(onBack)
-                Text(stringResource(S.string.ho_give_title, leadName), style = MaterialTheme.typography.titleLarge)
-            }
+            AtTopBar(stringResource(S.string.ho_give_title, leadName), onBack = onBack)
             Column(
                 Modifier.verticalScroll(rememberScrollState()).widthIn(max = 640.dp).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -294,10 +291,7 @@ fun HandoverScreen(
 
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                BackButton(onBack)
-                Text(h?.leadName.orEmpty(), style = MaterialTheme.typography.titleLarge)
-            }
+            AtTopBar(h?.leadName.orEmpty(), onBack = onBack)
             val d = h
             when {
                 notFound -> Text(stringResource(S.string.ho_not_found), Modifier.padding(24.dp))
@@ -437,10 +431,7 @@ fun HandoversScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit
     }
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                BackButton(onBack)
-                Text(stringResource(S.string.ho_list_title), style = MaterialTheme.typography.titleLarge)
-            }
+            AtTopBar(stringResource(S.string.ho_list_title), onBack = onBack)
             Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 FilterChip(selected = role == "to_me", onClick = {
                     role = "to_me"

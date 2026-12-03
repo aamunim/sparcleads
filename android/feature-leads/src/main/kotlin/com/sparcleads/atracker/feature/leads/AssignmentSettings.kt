@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.HandoverPerson
-import com.sparcleads.atracker.core.ui.BackButton
+import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.FilterChip
 import com.sparcleads.atracker.core.ui.TextButton
@@ -126,10 +126,7 @@ fun AssignmentSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
 
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                BackButton(onBack)
-                Text(stringResource(S.string.asg_title), style = MaterialTheme.typography.titleLarge)
-            }
+            AtTopBar(stringResource(S.string.asg_title), onBack = onBack)
             val cfg = a
             val speed = sp
             if (cfg == null || speed == null) {

@@ -38,7 +38,7 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.DupGroup
 import com.sparcleads.atracker.core.model.DupLead
 import com.sparcleads.atracker.core.model.MergePreview
-import com.sparcleads.atracker.core.ui.BackButton
+import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.Card
 import com.sparcleads.atracker.core.ui.FilterChip
@@ -88,13 +88,11 @@ fun DuplicatesScreen(repo: LeadRepository, onOpen: (String) -> Unit, onMerge: (L
 
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                BackButton(onBack)
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(S.string.dups_title), style = MaterialTheme.typography.titleLarge)
-                    if (groups != null) Text(stringResource(S.string.dups_groups, total), style = MaterialTheme.typography.bodySmall)
-                }
-            }
+            AtTopBar(
+                stringResource(S.string.dups_title),
+                onBack = onBack,
+                subtitle = if (groups != null) stringResource(S.string.dups_groups, total) else null
+            )
             Text(
                 stringResource(S.string.dups_intro),
                 style = MaterialTheme.typography.bodySmall,
@@ -181,10 +179,7 @@ fun MergeScreen(repo: LeadRepository, leads: List<DupLead>, onMerged: (String) -
 
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                BackButton(onBack)
-                Text(stringResource(S.string.merge_title), style = MaterialTheme.typography.titleLarge)
-            }
+            AtTopBar(stringResource(S.string.merge_title), onBack = onBack)
             Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(S.string.merge_which_stays), style = MaterialTheme.typography.titleSmall)
                 leads.forEach { l ->

@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button as M3Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card as M3Card
@@ -18,14 +20,20 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedButton as M3OutlinedButton
+import androidx.compose.material3.OutlinedTextField as M3OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.TextButton as M3TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -165,4 +173,81 @@ fun IconAction(
     IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(44.dp).semantics { contentDescription = label }) {
         Icon(icon, null, Modifier.size(22.dp), tint = if (enabled) tint else At.colors.textFaint)
     }
+}
+
+@Composable
+private fun fieldColors() = At.colors.let { c ->
+    OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = c.surface,
+        unfocusedContainerColor = c.surface,
+        disabledContainerColor = c.surfaceMuted,
+        errorContainerColor = c.surface,
+        focusedBorderColor = c.primary,
+        unfocusedBorderColor = if (c.isDark) c.outline else Outline,
+        disabledBorderColor = c.outline,
+        errorBorderColor = c.danger.strong,
+        focusedLabelColor = c.primary,
+        unfocusedLabelColor = c.textMuted,
+        focusedPlaceholderColor = c.textFaint,
+        unfocusedPlaceholderColor = c.textFaint,
+        cursorColor = c.primary,
+        focusedTextColor = c.text,
+        unfocusedTextColor = c.text
+    )
+}
+
+/** A text box with the mockups' look: white, grey outline, 12 dp corners, blue when focused. */
+@Composable
+fun OutlinedTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    readOnly: Boolean = false,
+    textStyle: TextStyle? = null,
+    label: @Composable (() -> Unit)? = null,
+    placeholder: @Composable (() -> Unit)? = null,
+    leadingIcon: @Composable (() -> Unit)? = null,
+    trailingIcon: @Composable (() -> Unit)? = null,
+    supportingText: @Composable (() -> Unit)? = null,
+    isError: Boolean = false,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    singleLine: Boolean = false,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
+    minLines: Int = 1,
+    shape: Shape = AtShape.control
+) {
+    M3OutlinedTextField(
+        value = value, onValueChange = onValueChange, modifier = modifier, enabled = enabled, readOnly = readOnly,
+        textStyle = textStyle ?: At.type.body, label = label, placeholder = placeholder, leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon, supportingText = supportingText, isError = isError,
+        visualTransformation = visualTransformation, keyboardOptions = keyboardOptions, keyboardActions = keyboardActions,
+        singleLine = singleLine, maxLines = maxLines, minLines = minLines, shape = shape, colors = fieldColors()
+    )
+}
+
+/** The same text box for a [TextFieldValue] (when the cursor position matters). */
+@Composable
+fun OutlinedTextField(
+    value: TextFieldValue,
+    onValueChange: (TextFieldValue) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    label: @Composable (() -> Unit)? = null,
+    placeholder: @Composable (() -> Unit)? = null,
+    supportingText: @Composable (() -> Unit)? = null,
+    isError: Boolean = false,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    singleLine: Boolean = false,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
+    minLines: Int = 1
+) {
+    M3OutlinedTextField(
+        value = value, onValueChange = onValueChange, modifier = modifier, enabled = enabled, textStyle = At.type.body,
+        label = label, placeholder = placeholder, supportingText = supportingText, isError = isError,
+        keyboardOptions = keyboardOptions, singleLine = singleLine, maxLines = maxLines, minLines = minLines,
+        shape = AtShape.control, colors = fieldColors()
+    )
 }

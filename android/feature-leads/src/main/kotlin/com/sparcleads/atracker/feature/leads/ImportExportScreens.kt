@@ -49,7 +49,7 @@ import com.sparcleads.atracker.core.model.ImportBatch
 import com.sparcleads.atracker.core.model.ImportError
 import com.sparcleads.atracker.core.model.ImportField
 import com.sparcleads.atracker.core.model.Lookups
-import com.sparcleads.atracker.core.ui.BackButton
+import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.FilterChip
 import com.sparcleads.atracker.core.ui.OutlinedButton
@@ -137,10 +137,7 @@ private fun displayName(context: Context, uri: Uri): String = runCatching {
 
 @Composable
 private fun TopBar(title: String, onBack: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        BackButton(onBack)
-        Text(title, style = MaterialTheme.typography.titleLarge)
-    }
+    AtTopBar(title, onBack = onBack)
 }
 
 /** What the import run has done so far. */

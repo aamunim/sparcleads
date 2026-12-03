@@ -20,7 +20,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -46,8 +45,11 @@ import com.sparcleads.atracker.core.model.NotNowLead
 import com.sparcleads.atracker.core.model.NotNowReport
 import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.notNowTree
-import com.sparcleads.atracker.core.ui.BackButton
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.FilterChip
+import com.sparcleads.atracker.core.ui.IconAction
+import com.sparcleads.atracker.core.ui.OutlinedTextField
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.LocalDate
 import java.time.ZoneId
@@ -115,10 +117,8 @@ fun NotNowReportScreen(
 
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize().verticalScroll(rememberScrollState())) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                BackButton(onBack)
-                Text(stringResource(S.string.nn_report_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                if (canConfigure) TextButton(onClick = onSettings) { Text(stringResource(S.string.nn_settings)) }
+            AtTopBar(stringResource(S.string.nn_report_title), onBack = onBack) {
+                if (canConfigure) IconAction(AtIcons.Settings, stringResource(S.string.nn_settings), onSettings)
             }
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -332,10 +332,7 @@ fun NotNowSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
 
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize().verticalScroll(rememberScrollState())) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                BackButton(onBack)
-                Text(stringResource(S.string.nn_settings), style = MaterialTheme.typography.titleLarge)
-            }
+            AtTopBar(stringResource(S.string.nn_settings), onBack = onBack)
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 Row(verticalAlignment = Alignment.CenterVertically) {

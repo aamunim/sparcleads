@@ -40,7 +40,7 @@ import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.LeadRow
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.Stage
-import com.sparcleads.atracker.core.ui.BackButton
+import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Card
 import com.sparcleads.atracker.core.ui.FilterChip
 import com.sparcleads.atracker.core.ui.TextButton
@@ -180,16 +180,11 @@ fun DueCallsScreen(
     LaunchedEffect(Unit) { vm.refresh() }
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                BackButton(onBack)
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(S.string.calls_title), style = MaterialTheme.typography.titleLarge)
-                    Text(
-                        stringResource(S.string.calls_counts, state.calls.today, state.calls.late),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            }
+            AtTopBar(
+                stringResource(S.string.calls_title),
+                onBack = onBack,
+                subtitle = stringResource(S.string.calls_counts, state.calls.today, state.calls.late)
+            )
             if (canSeeOthers) {
                 Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(!state.all, onClick = { vm.setAll(false) }, label = { Text(stringResource(S.string.calls_mine)) })

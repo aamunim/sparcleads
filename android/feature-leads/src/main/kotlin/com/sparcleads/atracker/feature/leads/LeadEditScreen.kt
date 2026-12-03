@@ -17,7 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -41,11 +40,12 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.LeadDraft
 import com.sparcleads.atracker.core.model.LeadDrafts
 import com.sparcleads.atracker.core.model.LeadForm.Problem
-import com.sparcleads.atracker.core.ui.BackButton
+import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.Card
 import com.sparcleads.atracker.core.ui.FilterChip
 import com.sparcleads.atracker.core.ui.OutlinedButton
+import com.sparcleads.atracker.core.ui.OutlinedTextField
 import com.sparcleads.atracker.core.ui.TextButton
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -80,19 +80,11 @@ fun LeadEditScreen(
 
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().imePadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                BackButton(leave)
-                Text(
-                    stringResource(if (isNew) S.string.lead_new_title else S.string.lead_edit_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.weight(1f)
-                )
-                if (state.addedCount >
-                    0
-                ) {
-                    Text(stringResource(S.string.lead_added_count, state.addedCount), style = MaterialTheme.typography.bodySmall)
-                }
-            }
+            AtTopBar(
+                stringResource(if (isNew) S.string.lead_new_title else S.string.lead_edit_title),
+                onBack = leave,
+                subtitle = if (state.addedCount > 0) stringResource(S.string.lead_added_count, state.addedCount) else null
+            )
             Column(
                 Modifier.weight(1f).verticalScroll(scroll).widthIn(max = 640.dp).padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)

@@ -38,7 +38,7 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.WaReport
 import com.sparcleads.atracker.core.model.WaRow
 import com.sparcleads.atracker.core.model.WaSummary
-import com.sparcleads.atracker.core.ui.BackButton
+import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.FilterChip
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.LocalDate
@@ -107,10 +107,7 @@ fun WhatsAppScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit,
 
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                BackButton(onBack)
-                Text(stringResource(S.string.wa_calls_title), style = MaterialTheme.typography.titleLarge)
-            }
+            AtTopBar(stringResource(S.string.wa_calls_title), onBack = onBack)
             FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(1 to S.string.wa_today, 7 to S.string.wa_7_days, 30 to S.string.wa_30_days).forEach { (d, label) ->
                     FilterChip(selected = days == d, onClick = { days = d }, label = { Text(stringResource(label)) })

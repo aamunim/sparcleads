@@ -24,7 +24,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -45,9 +44,10 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.ListItem
 import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.StageColors
-import com.sparcleads.atracker.core.ui.BackButton
+import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.FilterChip
+import com.sparcleads.atracker.core.ui.OutlinedTextField
 import com.sparcleads.atracker.core.ui.TextButton
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonNull
@@ -65,10 +65,7 @@ fun SettingsListsScreen(repo: LeadRepository, onBack: () -> Unit, start: Setting
     }
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                BackButton(onBack)
-                Text(stringResource(S.string.settings_lists_title), style = MaterialTheme.typography.titleLarge)
-            }
+            AtTopBar(stringResource(S.string.settings_lists_title), onBack = onBack)
             SettingsList.entries.forEach { list ->
                 Column(Modifier.fillMaxWidth().clickable { open = list }.padding(horizontal = 16.dp, vertical = 12.dp)) {
                     Text(stringResource(listTitle(list)), style = MaterialTheme.typography.titleSmall)
@@ -151,10 +148,7 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
     Surface(Modifier.fillMaxSize()) {
         Box(Modifier.safeDrawingPadding().fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
-                Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    BackButton(onBack)
-                    Text(stringResource(listTitle(list)), style = MaterialTheme.typography.titleLarge)
-                }
+                AtTopBar(stringResource(listTitle(list)), onBack = onBack)
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp)) }
                 when (val list2 = items) {
                     null -> CircularProgressIndicator(Modifier.padding(24.dp))
