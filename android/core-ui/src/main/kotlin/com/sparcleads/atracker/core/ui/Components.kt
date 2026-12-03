@@ -643,7 +643,7 @@ fun Segmented(
     selected: String?,
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
-    selectedColor: (String) -> Color = { At.colors.text }
+    selectedColor: ((String) -> Color)? = null
 ) {
     val c = At.colors
     Row(
@@ -665,7 +665,7 @@ fun Segmented(
                     .clickable(role = Role.RadioButton, onClick = { onSelect(key) }),
                 contentAlignment = Alignment.Center
             ) {
-                Text(label, style = At.type.label.copy(fontSize = 14.sp), color = if (on) selectedColor(key) else c.text)
+                Text(label, style = At.type.label.copy(fontSize = 14.sp), color = if (on) selectedColor?.invoke(key) ?: c.text else c.text)
             }
         }
     }
