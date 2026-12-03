@@ -90,7 +90,7 @@ fun SettingsHubScreen(permissions: Collection<String>, writable: Boolean, onOpen
             .verticalScroll(rememberScrollState())
             .padding(bottom = 24.dp)
     ) {
-        AtTopBar(stringResource(S.string.home_settings), onBack = onBack)
+        AtTopBar(stringResource(S.string.more_settings), onBack = onBack)
         Column(Modifier.padding(horizontal = AtSpace.screen), verticalArrangement = Arrangement.spacedBy(AtSpace.gap)) {
             AtSearchField(query, {
                 query = it.take(40)

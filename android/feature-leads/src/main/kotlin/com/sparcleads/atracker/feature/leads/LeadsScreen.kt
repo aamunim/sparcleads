@@ -386,7 +386,7 @@ private fun LeadCard(
                     Modifier.size(28.dp).clip(CircleShape).clickable { onStar(row) }.padding(5.dp),
                     tint = if (row.starred) c.warn.strong else c.textFaint.copy(alpha = 0.6f)
                 )
-                Spacer(Modifier.weight(1f))
+                Spacer(Modifier.weight(0.001f))
                 nextCallPill(row, group, zone, closed)?.let { (text, t) -> Pill(text, t) }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
