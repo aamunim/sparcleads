@@ -235,7 +235,7 @@
   "act_other": "Change",
   "act_by": "%1$s · %2$s",
   "pipe_title": "Pipeline",
-  "pipe_hint": "Tap a step to move the lead there. 📅 = asks for a date · ✎ = needs a note.",
+  "pipe_hint": "Tap a step to move the lead there. Steps with a calendar ask for a date.",
   "pipe_stages_of": "Stages of",
   "pipe_course_changed": "The pipeline follows the new course.",
   "pipe_moved": "Moved to %1$s.",
@@ -1206,5 +1206,18 @@
   "leads_dups_a11y": "Possible duplicates",
   "leads_handovers_a11y": "Hand-overs",
   "leads_clear_marks": "Clear the marks",
-  "lcard_tomorrow": "Tomorrow"
+  "lcard_tomorrow": "Tomorrow",
+  "lp_log_call": "Log call",
+  "lp_wa_log": "WhatsApp log",
+  "lp_more_a11y": "More actions",
+  "lp_copy_a11y": "Copy the number",
+  "lp_copied": "Number copied",
+  "lp_info": "Info",
+  "lp_activity": "Changes",
+  "lp_changes_n": "%1$d changes",
+  "lp_calls_sub": "%1$d calls & notes",
+  "lp_next_call_at": "Next call · %1$s",
+  "lp_no_next_call": "No next call set",
+  "lp_view_more": "View more",
+  "lp_view_less": "View less"
 }

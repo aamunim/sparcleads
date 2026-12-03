@@ -16,12 +16,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,6 +38,9 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.WaReport
 import com.sparcleads.atracker.core.model.WaRow
 import com.sparcleads.atracker.core.model.WaSummary
+import com.sparcleads.atracker.core.ui.BackButton
+import com.sparcleads.atracker.core.ui.FilterChip
+import com.sparcleads.atracker.core.ui.TextButton
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.launch
@@ -107,7 +108,7 @@ fun WhatsAppScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit,
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("←") }
+                BackButton(onBack)
                 Text(stringResource(S.string.wa_calls_title), style = MaterialTheme.typography.titleLarge)
             }
             FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

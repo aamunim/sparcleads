@@ -14,15 +14,12 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,6 +41,10 @@ import com.sparcleads.atracker.core.model.ChangeLine
 import com.sparcleads.atracker.core.model.ChangePeriod
 import com.sparcleads.atracker.core.model.DeletedLead
 import com.sparcleads.atracker.core.model.HandoverPerson
+import com.sparcleads.atracker.core.ui.BackButton
+import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.FilterChip
+import com.sparcleads.atracker.core.ui.TextButton
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.launch
@@ -101,7 +102,7 @@ fun DeletedLeadsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> U
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("←") }
+                BackButton(onBack)
                 Text(stringResource(S.string.trash_title), style = MaterialTheme.typography.titleLarge)
             }
             OutlinedTextField(
@@ -213,7 +214,7 @@ fun ChangeLogScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("←") }
+                BackButton(onBack)
                 Column {
                     Text(stringResource(S.string.chg_title), style = MaterialTheme.typography.titleLarge)
                     Text(stringResource(S.string.chg_subtitle), style = MaterialTheme.typography.bodySmall)

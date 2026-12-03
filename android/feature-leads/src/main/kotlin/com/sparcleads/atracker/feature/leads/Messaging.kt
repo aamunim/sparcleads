@@ -19,19 +19,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,6 +53,13 @@ import com.sparcleads.atracker.core.model.TemplateContext
 import com.sparcleads.atracker.core.model.TemplateFill
 import com.sparcleads.atracker.core.model.TemplateList
 import com.sparcleads.atracker.core.model.WhatsAppLink
+import com.sparcleads.atracker.core.ui.ActionCircle
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.FilterChip
+import com.sparcleads.atracker.core.ui.OutlinedButton
+import com.sparcleads.atracker.core.ui.TextButton
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.launch
@@ -134,7 +137,14 @@ private fun openWhatsAppText(context: Context, text: String): Boolean {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun ContactBar(repo: LeadRepository, lead: Lead, zone: ZoneId, prefsKey: String, onLogged: () -> Unit) {
+fun ContactBar(
+    repo: LeadRepository,
+    lead: Lead,
+    zone: ZoneId,
+    prefsKey: String,
+    onLogged: () -> Unit,
+    leading: @Composable () -> Unit = {}
+) {
     val context = LocalContext.current
     var info by remember { mutableStateOf<TemplateList?>(null) }
     var sheet by remember { mutableStateOf<String?>(null) }
@@ -159,42 +169,44 @@ fun ContactBar(repo: LeadRepository, lead: Lead, zone: ZoneId, prefsKey: String,
             onLogged()
         })
     }
-    Column {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    val c = At.colors
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.Top) {
+            leading()
             if (hasWa && lead.deletedAt == null) {
                 fun plain() {
                     message = openLeadWhatsApp(context, lead.whatsappNumber ?: lead.phone, lead.whatsappUsername, null).message
                 }
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    modifier = Modifier.combinedClickable(
-                        onClick = { if (canUse && tapSheet) sheet = "whatsapp" else plain() },
-                        onLongClick = { if (canUse) sheet = "whatsapp" }
-                    )
-                ) { Text(stringResource(S.string.wa_button), Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) }
+                ActionCircle(
+                    AtIcons.MessageCircle,
+                    stringResource(S.string.wa_button),
+                    onClick = { if (canUse && tapSheet) sheet = "whatsapp" else plain() },
+                    container = c.whatsapp.bg,
+                    tint = c.whatsapp.fg,
+                    onLongClick = { if (canUse) sheet = "whatsapp" }
+                )
             }
             if (lead.phone != null && lead.deletedAt == null) {
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    modifier = Modifier.combinedClickable(
-                        onClick = {
-                            if (canUse &&
-                                tapSheet
-                            ) {
-                                sheet = "sms"
-                            } else {
-                                message = openSms(context, lead.phone.orEmpty(), null).message
-                            }
-                        },
-                        onLongClick = { if (canUse) sheet = "sms" }
-                    )
-                ) { Text(stringResource(S.string.sms_button), Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) }
+                ActionCircle(
+                    AtIcons.MessageSquare,
+                    stringResource(S.string.sms_button),
+                    onClick = {
+                        if (canUse && tapSheet) {
+                            sheet = "sms"
+                        } else {
+                            message = openSms(context, lead.phone.orEmpty(), null).message
+                        }
+                    },
+                    container = c.info.bg,
+                    tint = c.primary,
+                    onLongClick = { if (canUse) sheet = "sms" }
+                )
             }
-            TextButton(onClick = { sharing = true }) { Text(stringResource(S.string.share_button)) }
+            ActionCircle(AtIcons.Share2, stringResource(S.string.share_button), onClick = {
+                sharing = true
+            }, container = c.surface, tint = c.text)
         }
-        message?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) }
+        message?.let { Text(it, color = c.primary, style = At.type.bodySmall, modifier = Modifier.padding(top = 6.dp)) }
     }
 }
 

@@ -15,9 +15,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -25,7 +23,6 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,6 +44,10 @@ import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.MessageTemplate
 import com.sparcleads.atracker.core.model.TemplateFill
 import com.sparcleads.atracker.core.model.TemplateList
+import com.sparcleads.atracker.core.ui.BackButton
+import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.FilterChip
+import com.sparcleads.atracker.core.ui.TextButton
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -87,7 +88,7 @@ fun TemplatesScreen(repo: LeadRepository, lookups: Lookups, onBack: () -> Unit) 
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("←") }
+                BackButton(onBack)
                 Text(stringResource(S.string.tpl_title), style = MaterialTheme.typography.titleLarge)
             }
             val d = data

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,6 +30,7 @@ import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.DupLead
 import com.sparcleads.atracker.core.model.LeadDraft
+import com.sparcleads.atracker.core.ui.TextButton
 import java.time.ZoneId
 import kotlinx.coroutines.delay
 
@@ -247,7 +247,9 @@ fun LeadsRoot(
                         canBank = canBank,
                         autoDial = top.startsWith("leaddial/"),
                         handovers = { leadId -> LeadHandoverCard(repo, leadId, zone, onOpen = { push("handover/$it") }) },
-                        contact = { l -> ContactBar(repo, l, zone, "$institutionId:${me.orEmpty()}", onLogged = { page.refresh() }) },
+                        contact = { l, leading ->
+                            ContactBar(repo, l, zone, "$institutionId:${me.orEmpty()}", onLogged = { page.refresh() }, leading = leading)
+                        },
                         onBack = {
                             list.refresh()
                             pop()

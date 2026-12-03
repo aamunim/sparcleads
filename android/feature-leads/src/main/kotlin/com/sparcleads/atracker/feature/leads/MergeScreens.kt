@@ -16,16 +16,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,6 +38,12 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.DupGroup
 import com.sparcleads.atracker.core.model.DupLead
 import com.sparcleads.atracker.core.model.MergePreview
+import com.sparcleads.atracker.core.ui.BackButton
+import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.Card
+import com.sparcleads.atracker.core.ui.FilterChip
+import com.sparcleads.atracker.core.ui.OutlinedButton
+import com.sparcleads.atracker.core.ui.TextButton
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
@@ -88,7 +89,7 @@ fun DuplicatesScreen(repo: LeadRepository, onOpen: (String) -> Unit, onMerge: (L
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("←") }
+                BackButton(onBack)
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(S.string.dups_title), style = MaterialTheme.typography.titleLarge)
                     if (groups != null) Text(stringResource(S.string.dups_groups, total), style = MaterialTheme.typography.bodySmall)
@@ -181,7 +182,7 @@ fun MergeScreen(repo: LeadRepository, leads: List<DupLead>, onMerged: (String) -
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("←") }
+                BackButton(onBack)
                 Text(stringResource(S.string.merge_title), style = MaterialTheme.typography.titleLarge)
             }
             Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -14,7 +14,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.LeadDraft
 import com.sparcleads.atracker.core.model.LeadDrafts
+import com.sparcleads.atracker.core.ui.BackButton
+import com.sparcleads.atracker.core.ui.TextButton
 import java.time.Instant
 import java.time.ZoneId
 
@@ -38,7 +39,7 @@ fun DraftsScreen(hook: DraftHook?, zone: ZoneId, onContinue: (String) -> Unit, o
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("←") }
+                BackButton(onBack)
                 Text(stringResource(S.string.draft_list_title, drafts.size), style = MaterialTheme.typography.titleLarge)
             }
             if (drafts.isEmpty()) Text(stringResource(S.string.draft_none), Modifier.padding(16.dp))

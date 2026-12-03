@@ -140,10 +140,12 @@ fun AppTheme(darkTheme: Boolean = isSystemInDarkTheme(), accent: String? = null,
             secondaryContainer = c.info.bg, onSecondaryContainer = c.info.fg,
             tertiary = c.ai.strong, tertiaryContainer = c.ai.bg, onTertiaryContainer = c.ai.fg,
             background = c.background, onBackground = c.text,
-            surface = c.surface, onSurface = c.text,
+            // screens sit on the grey background; cards, sheets and dialogs are the white surface
+            surface = c.background, onSurface = c.text,
             surfaceVariant = c.surfaceMuted, onSurfaceVariant = c.textMuted,
             surfaceContainerLowest = c.surface, surfaceContainerLow = c.surface,
-            surfaceContainer = c.surface, surfaceContainerHigh = c.surface, surfaceContainerHighest = c.surfaceMuted,
+            surfaceContainer = c.surface, surfaceContainerHigh = c.surface, surfaceContainerHighest = c.surface,
+            inverseSurface = c.text, inverseOnSurface = c.background, inversePrimary = c.info.bg,
             outline = c.outline, outlineVariant = c.divider,
             error = c.danger.strong, onError = Color.White, errorContainer = c.danger.bg, onErrorContainer = c.danger.fg
         )
@@ -155,10 +157,12 @@ fun AppTheme(darkTheme: Boolean = isSystemInDarkTheme(), accent: String? = null,
             secondaryContainer = c.info.bg, onSecondaryContainer = c.info.fg,
             tertiary = c.ai.strong, tertiaryContainer = c.ai.bg, onTertiaryContainer = c.ai.fg,
             background = c.background, onBackground = c.text,
-            surface = c.surface, onSurface = c.text,
+            // screens sit on the grey background; cards, sheets and dialogs are the white surface
+            surface = c.background, onSurface = c.text,
             surfaceVariant = c.surfaceMuted, onSurfaceVariant = c.textMuted,
             surfaceContainerLowest = c.surface, surfaceContainerLow = c.surface,
-            surfaceContainer = c.surface, surfaceContainerHigh = c.surface, surfaceContainerHighest = c.surfaceMuted,
+            surfaceContainer = c.surface, surfaceContainerHigh = c.surface, surfaceContainerHighest = c.surface,
+            inverseSurface = c.text, inverseOnSurface = c.background, inversePrimary = c.info.bg,
             outline = Color(0xFFC9D0DC), outlineVariant = c.outline,
             error = c.danger.fg, onError = Color.White, errorContainer = c.danger.bg, onErrorContainer = c.danger.fg
         )

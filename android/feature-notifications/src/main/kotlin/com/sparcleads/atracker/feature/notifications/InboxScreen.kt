@@ -19,7 +19,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.Notice
+import com.sparcleads.atracker.core.ui.BackButton
+import com.sparcleads.atracker.core.ui.TextButton
 import java.time.Instant
 
 @Composable
@@ -48,7 +49,7 @@ fun InboxScreen(vm: InboxViewModel, notificationsAllowed: Boolean, onTurnOn: () 
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(onClick = onBack) { Text("←") }
+                BackButton(onBack)
                 Text(stringResource(S.string.inbox_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                 if (state.counts.current > 0) {
                     TextButton(onClick = vm::markAllRead) { Text(stringResource(S.string.inbox_mark_all)) }

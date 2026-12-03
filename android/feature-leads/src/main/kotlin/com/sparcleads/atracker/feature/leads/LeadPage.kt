@@ -1,22 +1,29 @@
 package com.sparcleads.atracker.feature.leads
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,7 +33,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,6 +56,23 @@ import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.RecentContact
 import com.sparcleads.atracker.core.model.SameNumberLead
 import com.sparcleads.atracker.core.model.Stage
+import com.sparcleads.atracker.core.ui.ActionCircle
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtButton
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtShape
+import com.sparcleads.atracker.core.ui.AtSpace
+import com.sparcleads.atracker.core.ui.Avatar
+import com.sparcleads.atracker.core.ui.BackButton
+import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.BottomActionBar
+import com.sparcleads.atracker.core.ui.ButtonKind
+import com.sparcleads.atracker.core.ui.Card
+import com.sparcleads.atracker.core.ui.EmptyState
+import com.sparcleads.atracker.core.ui.ExpandHeader
+import com.sparcleads.atracker.core.ui.IconAction
+import com.sparcleads.atracker.core.ui.Pill
+import com.sparcleads.atracker.core.ui.Tone
 import java.time.ZoneId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -323,7 +350,7 @@ fun LeadPageScreen(
     canBank: Boolean = false,
     autoDial: Boolean = false,
     handovers: @Composable (leadId: String) -> Unit = {},
-    contact: @Composable (lead: Lead) -> Unit = {}
+    contact: @Composable (lead: Lead, leading: @Composable () -> Unit) -> Unit = { _, leading -> leading() }
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     BackHandler(onBack = onBack)
@@ -335,112 +362,284 @@ fun LeadPageScreen(
             vm.startCall()
         }
     }
-    Surface(Modifier.fillMaxSize()) {
-        Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("←") }
-                Text(state.detail?.lead?.name.orEmpty(), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                if (state.detail?.lead != null) {
-                    TextButton(onClick = vm::toggleStar) {
-                        Text(stringResource(if (state.starred) S.string.lead_unstar else S.string.lead_star))
+    val c = At.colors
+    val context = LocalContext.current
+    // "Log call" and "WhatsApp log" open the result sheet that lives in CallsCard
+    var sheetRequest by remember { mutableStateOf<String?>(null) }
+    var menuOpen by remember { mutableStateOf(false) }
+    var banking by remember { mutableStateOf(false) }
+    var infoOpen by rememberSaveable { mutableStateOf(false) }
+    var changesOpen by rememberSaveable { mutableStateOf(false) }
+    val d = state.detail
+    val lead = d?.lead
+    Column(Modifier.fillMaxSize().background(c.background)) {
+        Row(
+            Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            BackButton(onBack)
+            Spacer(Modifier.weight(1f))
+            if (lead != null) {
+                IconAction(
+                    AtIcons.Star,
+                    stringResource(if (state.starred) S.string.lead_unstar else S.string.lead_star),
+                    vm::toggleStar,
+                    tint = if (state.starred) c.warn.strong else c.text
+                )
+                if (d.canEdit && lead.deletedAt == null) IconAction(AtIcons.Pencil, stringResource(S.string.lead_edit), onEdit)
+                val bankable = canBank && lead.deletedAt == null && lookups.stage(lead.stageId)?.kind != "won" && lead.phone != null
+                val giveable = onGiveTo != null && lead.deletedAt == null
+                if (giveable || bankable || d.canDelete) {
+                    Box {
+                        IconAction(AtIcons.EllipsisVertical, stringResource(S.string.lp_more_a11y), { menuOpen = true })
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = {
+                            menuOpen = false
+                        }, containerColor = c.surface, shape = AtShape.tile) {
+                            if (giveable) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(S.string.ho_give_to)) },
+                                    leadingIcon = { Icon(AtIcons.Handshake, null, Modifier.size(20.dp)) },
+                                    onClick = {
+                                        menuOpen = false
+                                        onGiveTo?.invoke(lead.name)
+                                    }
+                                )
+                            }
+                            if (bankable) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(S.string.bank_back)) },
+                                    leadingIcon = { Icon(AtIcons.Landmark, null, Modifier.size(20.dp)) },
+                                    onClick = {
+                                        menuOpen = false
+                                        banking = true
+                                    }
+                                )
+                            }
+                            if (d.canDelete) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            stringResource(if (lead.deletedAt != null) S.string.lead_restore else S.string.lead_delete),
+                                            color = if (lead.deletedAt != null) c.text else c.danger.fg
+                                        )
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            if (lead.deletedAt != null) AtIcons.RotateCcw else AtIcons.Trash2,
+                                            null,
+                                            Modifier.size(20.dp),
+                                            tint = if (lead.deletedAt != null) c.text else c.danger.fg
+                                        )
+                                    },
+                                    onClick = {
+                                        menuOpen = false
+                                        vm.deleteOrRestore()
+                                    }
+                                )
+                            }
+                        }
                     }
                 }
             }
-            val d = state.detail
-            val lead = d?.lead
+        }
+        if (banking) {
+            BackToBankDialog(state.busy, onSend = { reason, days ->
+                vm.backToBank(reason, days) {
+                    banking = false
+                    onBack()
+                }
+            }, onDismiss = { banking = false })
+        }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
-                state.loading && d == null -> CircularProgressIndicator(Modifier.padding(24.dp))
-                state.notFound || lead == null -> Text(stringResource(S.string.lead_not_found), Modifier.padding(24.dp))
+                state.loading && d == null -> CircularProgressIndicator(
+                    Modifier.align(Alignment.TopCenter).padding(24.dp),
+                    color = c.primary
+                )
+                state.notFound || lead == null -> EmptyState(stringResource(S.string.lead_not_found), icon = AtIcons.Search)
                 else -> Column(
-                    Modifier.verticalScroll(rememberScrollState()).widthIn(max = 640.dp).padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .widthIn(max = 640.dp)
+                        .align(Alignment.TopCenter)
+                        .padding(start = AtSpace.screen, end = AtSpace.screen, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
                 ) {
-                    if (lead.deletedAt != null) Text(stringResource(S.string.lead_deleted_banner), color = MaterialTheme.colorScheme.error)
-                    state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (d.canEdit && lead.deletedAt == null) TextButton(onClick = onEdit) { Text(stringResource(S.string.lead_edit)) }
-                        if (onGiveTo != null && lead.deletedAt == null) {
-                            TextButton(onClick = { onGiveTo(lead.name) }) { Text(stringResource(S.string.ho_give_to)) }
+                    LeadHeader(lead, d.courses, lookups, onCopy = {
+                        lead.phone?.let {
+                            copyText(context, it)
+                            Toast.makeText(context, context.getString(S.string.lp_copied), Toast.LENGTH_SHORT).show()
                         }
-                        if (canBank && lead.deletedAt == null && lookups.stage(lead.stageId)?.kind != "won" && lead.phone != null) {
-                            var banking by remember { mutableStateOf(false) }
-                            if (banking) {
-                                BackToBankDialog(state.busy, onSend = { reason, days ->
-                                    vm.backToBank(reason, days) {
-                                        banking = false
-                                        onBack()
-                                    }
-                                }, onDismiss = { banking = false })
-                            }
-                            TextButton(onClick = { banking = true }) { Text(stringResource(S.string.bank_back)) }
-                        }
-                        if (d.canDelete) {
-                            TextButton(onClick = vm::deleteOrRestore) {
-                                Text(stringResource(if (lead.deletedAt != null) S.string.lead_restore else S.string.lead_delete))
-                            }
+                    })
+                    contact(lead) {
+                        if (lead.phone != null) {
+                            ActionCircle(
+                                AtIcons.Phone,
+                                stringResource(S.string.call_button),
+                                onClick = vm::startCall,
+                                container = c.ok.fg,
+                                tint = c.onPrimary,
+                                enabled = lead.deletedAt == null && !state.busy
+                            )
                         }
                     }
-                    contact(lead)
-                    state.toast?.let { (res, arg) -> Text(stringResource(res, arg), color = MaterialTheme.colorScheme.primary) }
+                    if (lead.deletedAt != null) Banner(stringResource(S.string.lead_deleted_banner), c.danger, icon = AtIcons.Trash2)
+                    state.error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
+                    state.toast?.let { (res, arg) -> Banner(stringResource(res, arg), c.ok, icon = AtIcons.CircleCheck) }
                     if (state.sameNumber.isNotEmpty()) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                stringResource(S.string.dups_warning, state.sameNumber.joinToString(", ") { it.name }),
-                                color = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.weight(1f)
-                            )
-                            if (onMerge != null) {
-                                TextButton(onClick = {
-                                    onMerge(
+                        Banner(
+                            stringResource(S.string.dups_warning, state.sameNumber.joinToString(", ") { it.name }),
+                            c.warn,
+                            icon = AtIcons.Copy,
+                            action = if (onMerge != null) stringResource(S.string.dups_merge, state.sameNumber.size + 1) else null,
+                            onAction = onMerge?.let { merge ->
+                                {
+                                    merge(
                                         listOf(DupLead(lead.id, lead.name, lead.phone, createdAt = lead.createdAt)) +
                                             state.sameNumber.map { DupLead(it.id, it.name, it.phone) }
                                     )
-                                }) { Text(stringResource(S.string.dups_merge, state.sameNumber.size + 1)) }
+                                }
+                            }
+                        )
+                    }
+                    NextCallCard(vm, state, lookups, zone)
+                    handovers(lead.id)
+                    PipelineCard(vm, state, lookups, zone)
+                    ScoreRow(lead)
+                    VisitCard(vm, state, lookups, zone)
+                    CallsCard(vm, state, lookups, zone, sheetRequest, onRequestHandled = { sheetRequest = null })
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(AtSpace.inCard), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            val summary = listOfNotNull(
+                                d.courses.mapNotNull { id -> lookups.courses.firstOrNull { it.id == id }?.displayName() }.firstOrNull(),
+                                lead.area,
+                                lookups.source(lead.sourceId)?.displayName(),
+                                lead.guardianRelation?.let { r -> lead.guardianName?.let { "$r: $it" } ?: r }
+                            ).joinToString(" · ")
+                            ExpandHeader(stringResource(S.string.lp_info), summary.ifEmpty { null }, infoOpen, { infoOpen = !infoOpen })
+                            if (infoOpen) {
+                                Field(S.string.lead_stage, lookups.stage(lead.stageId)?.displayName())
+                                Field(
+                                    S.string.lead_courses,
+                                    d.courses.mapNotNull { id ->
+                                        lookups.courses.firstOrNull { it.id == id }?.displayName()
+                                    }.joinToString(", ")
+                                )
+                                Field(S.string.lead_rating, lead.rating?.let { stringResource(ratingText(it)) })
+                                Field(S.string.lead_source, lookups.source(lead.sourceId)?.displayName())
+                                Field(S.string.lead_owner, if (lead.assignedTo == null) stringResource(S.string.lead_unassigned) else null)
+                                Field(S.string.lead_phone, lead.phone)
+                                Field(S.string.lead_alt_phone, (listOfNotNull(lead.altPhone) + lead.extraPhones).joinToString(", "))
+                                Field(S.string.lead_whatsapp_number, lead.whatsappNumber)
+                                Field(S.string.lead_whatsapp_username, lead.whatsappUsername?.let { "@$it" })
+                                Field(S.string.lead_email, lead.email)
+                                Field(S.string.lead_area, lead.area)
+                                Field(S.string.lead_workplace, lead.workplace)
+                                Field(
+                                    S.string.lead_guardian_name,
+                                    listOfNotNull(lead.guardianName, lead.guardianRelation).joinToString(" · ")
+                                )
+                                Field(S.string.lead_guardian_phone, lead.guardianPhone)
+                                Field(S.string.lead_notes, lead.notes)
                             }
                         }
                     }
-                    handovers(lead.id)
-                    PipelineCard(vm, state, lookups, zone)
-                    VisitCard(vm, state, lookups, zone)
-                    NextCallCard(vm, state, lookups, zone)
-                    CallsCard(vm, state, lookups, zone)
-                    HorizontalDivider()
-                    Field(S.string.lead_stage, lookups.stage(lead.stageId)?.displayName())
-                    Field(
-                        S.string.lead_courses,
-                        d.courses.mapNotNull { c ->
-                            lookups.courses.firstOrNull { it.id == c }?.displayName()
-                        }.joinToString(", ")
-                    )
-                    Field(S.string.lead_rating, lead.rating?.let { ratingIcon(it) + " " + stringResource(ratingText(it)) })
-                    ScoreRow(lead)
-                    Field(S.string.lead_source, lookups.source(lead.sourceId)?.displayName())
-                    Field(S.string.lead_owner, if (lead.assignedTo == null) stringResource(S.string.lead_unassigned) else null)
-                    HorizontalDivider()
-                    Text(stringResource(S.string.lead_contact), style = MaterialTheme.typography.titleSmall)
-                    Field(S.string.lead_phone, lead.phone)
-                    Field(S.string.lead_alt_phone, (listOfNotNull(lead.altPhone) + lead.extraPhones).joinToString(", "))
-                    Field(S.string.lead_whatsapp_number, lead.whatsappNumber)
-                    Field(S.string.lead_whatsapp_username, lead.whatsappUsername?.let { "@$it" })
-                    Field(S.string.lead_email, lead.email)
-                    Field(S.string.lead_area, lead.area)
-                    Field(S.string.lead_workplace, lead.workplace)
-                    Field(S.string.lead_guardian_name, listOfNotNull(lead.guardianName, lead.guardianRelation).joinToString(" · "))
-                    Field(S.string.lead_guardian_phone, lead.guardianPhone)
-                    Field(S.string.lead_notes, lead.notes)
-                    HorizontalDivider()
-                    Text(stringResource(S.string.lead_timeline), style = MaterialTheme.typography.titleSmall)
-                    d.activity.forEach { a ->
-                        Column(Modifier.padding(vertical = 4.dp)) {
-                            Text(stringResource(activityLabel(a.action)))
-                            Text(
-                                stringResource(S.string.act_by, a.by ?: "—", LeadTime.dayTime(a.at, zone) ?: a.at),
-                                style = MaterialTheme.typography.bodySmall
-                            )
+                    if (d.activity.isNotEmpty()) {
+                        Card(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(AtSpace.inCard), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                ExpandHeader(
+                                    stringResource(S.string.lp_activity),
+                                    stringResource(S.string.lp_changes_n, d.activity.size),
+                                    changesOpen,
+                                    { changesOpen = !changesOpen }
+                                )
+                                if (changesOpen) {
+                                    d.activity.forEachIndexed { i, a ->
+                                        if (i > 0) HorizontalDivider(color = c.divider)
+                                        Column(Modifier.padding(vertical = 2.dp)) {
+                                            Text(stringResource(activityLabel(a.action)), style = At.type.name, color = c.text)
+                                            Text(
+                                                stringResource(S.string.act_by, a.by ?: "—", LeadTime.dayTime(a.at, zone) ?: a.at),
+                                                style = At.type.bodySmall,
+                                                color = c.textMuted
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
+        }
+        if (lead != null && lead.deletedAt == null) {
+            BottomActionBar {
+                AtButton(
+                    stringResource(S.string.lp_wa_log),
+                    { sheetRequest = "whatsapp" },
+                    Modifier.weight(1f),
+                    kind = ButtonKind.Tonal,
+                    icon = AtIcons.MessageCircle,
+                    enabled = !state.busy
+                )
+                AtButton(
+                    stringResource(S.string.lp_log_call),
+                    { sheetRequest = "phone" },
+                    Modifier.weight(1f),
+                    icon = AtIcons.Plus,
+                    enabled = !state.busy
+                )
+            }
+        }
+    }
+}
+
+/** The top of the lead page (mockup #4): initials, name, number with copy, and status pills. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LeadHeader(lead: Lead, courses: List<String>, lookups: Lookups, onCopy: () -> Unit) {
+    val c = At.colors
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val tone = when (lead.rating) {
+            "hot" -> c.danger
+            "warm" -> c.warn
+            else -> c.info
+        }
+        Avatar(lead.name, tone = tone, size = 84.dp, ring = lead.rating == "hot" || lead.rating == "warm", letters = 2)
+        Text(lead.name, style = At.type.title, color = c.text, textAlign = TextAlign.Center)
+        val number = lead.phone ?: lead.whatsappNumber
+        if (number != null) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(number, style = At.type.body.copy(fontWeight = FontWeight.Medium), color = c.textBody)
+                IconAction(AtIcons.Copy, stringResource(S.string.lp_copy_a11y), onCopy, tint = c.textMuted)
+            }
+        }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            lookups.stage(lead.stageId)?.let { st ->
+                val col = stageColor(st.color)
+                Pill(st.displayName(), if (col != null) Tone(col.darken(), col.copy(alpha = 0.16f)) else c.sky)
+            }
+            lead.rating?.let { r ->
+                Pill(
+                    stringResource(ratingText(r)),
+                    if (r == "hot") {
+                        c.danger
+                    } else if (r == "warm") {
+                        c.warn
+                    } else {
+                        c.sky
+                    }
+                )
+            }
+            val meta = listOfNotNull(
+                courses.mapNotNull { id -> lookups.courses.firstOrNull { it.id == id }?.displayName() }.firstOrNull(),
+                lookups.source(lead.sourceId)?.displayName()
+            )
+            if (meta.isNotEmpty()) Pill(meta.joinToString(" · "), Tone(c.text, c.surface), bold = false)
         }
     }
 }
@@ -448,9 +647,9 @@ fun LeadPageScreen(
 @Composable
 private fun Field(label: Int, value: String?) {
     if (value.isNullOrBlank()) return
-    Column {
-        Text(stringResource(label), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
-        Text(value)
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(stringResource(label), style = At.type.caption, color = At.colors.textMuted)
+        Text(value, style = At.type.body, color = At.colors.text)
     }
 }
 

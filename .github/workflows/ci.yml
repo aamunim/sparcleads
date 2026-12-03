@@ -74,6 +74,15 @@ jobs:
           name: app-debug-${{ github.sha }}
           path: android/app/build/outputs/apk/debug/*.apk
           retention-days: 14
+      - name: Print screenshots into the log
+        # the PNGs as base64 between markers, so a reviewer without artifact access can rebuild them
+        if: always()
+        run: |
+          for f in $(find android -path '*/build/outputs/roborazzi/*' -name '*.png' | sort); do
+            echo "=== SHOT $f ==="
+            base64 -w 0 "$f"; echo
+            echo "=== END ==="
+          done
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v7

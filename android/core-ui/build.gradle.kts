@@ -54,3 +54,5 @@ dependencies {
     testImplementation(libs.compose.ui.test.junit4)
     debugImplementation(libs.compose.ui.test.manifest)
 }
+
+apply(from = rootProject.file("gradle/robolectric.gradle.kts"))

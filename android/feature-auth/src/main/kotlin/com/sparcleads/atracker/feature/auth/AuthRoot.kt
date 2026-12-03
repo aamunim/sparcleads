@@ -1,8 +1,6 @@
 package com.sparcleads.atracker.feature.auth
 
-import androidx.compose.material3.Button
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
@@ -11,6 +9,8 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BlockReason
 import com.sparcleads.atracker.core.model.BootStatus
 import com.sparcleads.atracker.core.ui.AppTheme
+import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.TextButton
 
 /**
  * The root of the app: shows only what the current status allows (§1.7 §1.1). [active] draws the

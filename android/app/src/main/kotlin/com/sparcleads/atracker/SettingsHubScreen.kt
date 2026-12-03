@@ -14,7 +14,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.HubTile
 import com.sparcleads.atracker.core.model.SettingsHub
+import com.sparcleads.atracker.core.ui.BackButton
 
 private fun section(key: String): Int = when (key) {
     "institution" -> S.string.hub_s_institution
@@ -70,7 +70,7 @@ fun SettingsHubScreen(permissions: Collection<String>, writable: Boolean, onOpen
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize().verticalScroll(rememberScrollState())) {
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("←") }
+                BackButton(onBack)
                 Text(stringResource(S.string.home_settings), style = MaterialTheme.typography.titleLarge)
             }
             OutlinedTextField(

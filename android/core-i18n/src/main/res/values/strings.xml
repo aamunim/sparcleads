@@ -737,6 +737,19 @@
     <string name="lost_note_hint">e.g. Took admission at another institute</string>
     <string name="lost_try_again">Try again later?</string>
     <string name="lost_why">Why? *</string>
+    <string name="lp_activity">Changes</string>
+    <string name="lp_calls_sub">%1$d calls &amp; notes</string>
+    <string name="lp_changes_n">%1$d changes</string>
+    <string name="lp_copied">Number copied</string>
+    <string name="lp_copy_a11y">Copy the number</string>
+    <string name="lp_info">Info</string>
+    <string name="lp_log_call">Log call</string>
+    <string name="lp_more_a11y">More actions</string>
+    <string name="lp_next_call_at">Next call · %1$s</string>
+    <string name="lp_no_next_call">No next call set</string>
+    <string name="lp_view_less">View less</string>
+    <string name="lp_view_more">View more</string>
+    <string name="lp_wa_log">WhatsApp log</string>
     <string name="members_active">Active</string>
     <string name="members_code_invite">Invite by code</string>
     <string name="members_code_once">This code is shown only now. Share it before closing.</string>
@@ -901,7 +914,7 @@
     <string name="pipe_by">By %1$s</string>
     <string name="pipe_cancelled_title">Admission cancelled</string>
     <string name="pipe_course_changed">The pipeline follows the new course.</string>
-    <string name="pipe_hint">Tap a step to move the lead there. 📅 = asks for a date · ✎ = needs a note.</string>
+    <string name="pipe_hint">Tap a step to move the lead there. Steps with a calendar ask for a date.</string>
     <string name="pipe_lost_title">Not Now</string>
     <string name="pipe_moved">Moved to %1$s.</string>
     <string name="pipe_next_call">Next call: %1$s</string>

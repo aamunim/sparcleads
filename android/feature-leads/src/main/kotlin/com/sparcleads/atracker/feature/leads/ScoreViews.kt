@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +19,7 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.Lead
 import com.sparcleads.atracker.core.model.ScoreBand
 import com.sparcleads.atracker.core.model.ScoreReason
+import com.sparcleads.atracker.core.ui.TextButton
 
 internal fun scoreBandLabel(band: ScoreBand) = when (band) {
     ScoreBand.LIKELY -> S.string.score_likely

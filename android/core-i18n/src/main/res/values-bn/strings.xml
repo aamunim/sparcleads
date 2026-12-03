@@ -737,6 +737,19 @@
     <string name="lost_note_hint">যেমন: অন্য প্রতিষ্ঠানে ভর্তি হয়েছে</string>
     <string name="lost_try_again">পরে আবার চেষ্টা করবেন?</string>
     <string name="lost_why">কেন? *</string>
+    <string name="lp_activity">পরিবর্তন</string>
+    <string name="lp_calls_sub">%1$dটি কল ও নোট</string>
+    <string name="lp_changes_n">%1$dটি পরিবর্তন</string>
+    <string name="lp_copied">নম্বর কপি হয়েছে</string>
+    <string name="lp_copy_a11y">নম্বর কপি করুন</string>
+    <string name="lp_info">তথ্য</string>
+    <string name="lp_log_call">কল লিখুন</string>
+    <string name="lp_more_a11y">আরো কাজ</string>
+    <string name="lp_next_call_at">পরের কল · %1$s</string>
+    <string name="lp_no_next_call">পরের কল ঠিক করা নেই</string>
+    <string name="lp_view_less">কম দেখুন</string>
+    <string name="lp_view_more">আরো দেখুন</string>
+    <string name="lp_wa_log">হোয়াটসঅ্যাপ লগ</string>
     <string name="members_active">সক্রিয়</string>
     <string name="members_code_invite">কোড দিয়ে আমন্ত্রণ</string>
     <string name="members_code_once">এই কোড শুধু এখনই দেখা যাবে। বন্ধ করার আগে পাঠিয়ে দিন।</string>
@@ -901,7 +914,7 @@
     <string name="pipe_by">করেছেন %1$s</string>
     <string name="pipe_cancelled_title">ভর্তি বাতিল</string>
     <string name="pipe_course_changed">পাইপলাইন এখন নতুন কোর্স অনুযায়ী।</string>
-    <string name="pipe_hint">লিডকে কোনো ধাপে নিতে সেই ধাপে চাপুন। 📅 = তারিখ লাগে · ✎ = নোট লাগে।</string>
+    <string name="pipe_hint">ধাপে চাপ দিলে লিড সেখানে যাবে। ক্যালেন্ডার চিহ্নের ধাপে তারিখ লাগে।</string>
     <string name="pipe_lost_title">এখন না</string>
     <string name="pipe_moved">%1$s-এ নেওয়া হয়েছে।</string>
     <string name="pipe_next_call">পরের কল: %1$s</string>

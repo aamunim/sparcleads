@@ -3,25 +3,28 @@ package com.sparcleads.atracker.feature.leads
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -33,9 +36,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -43,6 +48,22 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.CallEntry
 import com.sparcleads.atracker.core.model.CallFormat
 import com.sparcleads.atracker.core.model.Lookups
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtButton
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtShape
+import com.sparcleads.atracker.core.ui.AtSpace
+import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.ButtonKind
+import com.sparcleads.atracker.core.ui.CapText
+import com.sparcleads.atracker.core.ui.Card
+import com.sparcleads.atracker.core.ui.ExpandHeader
+import com.sparcleads.atracker.core.ui.FilterPill
+import com.sparcleads.atracker.core.ui.IconAction
+import com.sparcleads.atracker.core.ui.LinkText
+import com.sparcleads.atracker.core.ui.OptionTile
+import com.sparcleads.atracker.core.ui.Segmented
+import com.sparcleads.atracker.core.ui.TextButton
 import java.time.Instant
 import java.time.ZoneId
 
@@ -67,7 +88,14 @@ data class CallDraft(
  * Placing calls straight from the app and reading the phone's call log come with step 2-D2.
  */
 @Composable
-internal fun CallsCard(vm: LeadPageViewModel, state: LeadPageState, lookups: Lookups, zone: ZoneId) {
+internal fun CallsCard(
+    vm: LeadPageViewModel,
+    state: LeadPageState,
+    lookups: Lookups,
+    zone: ZoneId,
+    sheetRequest: String? = null,
+    onRequestHandled: () -> Unit = {}
+) {
     val d = state.detail ?: return
     val lead = d.lead ?: return
     val context = LocalContext.current
@@ -98,76 +126,72 @@ internal fun CallsCard(vm: LeadPageViewModel, state: LeadPageState, lookups: Loo
         onDispose { lifecycle.removeObserver(observer) }
     }
 
+    // "Log call" and "WhatsApp log" at the bottom of the lead page
+    LaunchedEffect(sheetRequest) {
+        if (sheetRequest != null) {
+            estimated = null
+            sheet = sheetRequest
+            onRequestHandled()
+        }
+    }
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val col = At.colors
     Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            val canCall = lead.deletedAt == null && !state.busy
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (lead.phone != null) {
-                    Button(enabled = canCall, onClick = {
-                        openError = null
-                        vm.startCall()
-                    }) { Text(stringResource(S.string.call_button)) }
-                }
-            }
-            openError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            if (lead.phone != null) {
-                TextButton(enabled = canCall, onClick = {
-                    estimated = null
-                    sheet = "phone"
-                }) { Text(stringResource(S.string.call_log_other_phone)) }
-            }
-            TextButton(enabled = canCall, onClick = {
-                estimated = null
-                sheet = "whatsapp"
-            }) { Text(stringResource(S.string.call_whatsapp_log)) }
-            state.undoId?.let {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(S.string.calls_deleted), modifier = Modifier.weight(1f))
-                    TextButton(onClick = vm::undo) { Text(stringResource(S.string.calls_undo)) }
-                }
-            }
-            HorizontalDivider()
+        Column(Modifier.padding(AtSpace.inCard), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val c = state.calls
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(S.string.calls_section, c.calls.size),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.weight(1f)
+            ExpandHeader(
+                stringResource(S.string.lead_timeline),
+                stringResource(S.string.lp_calls_sub, c.calls.size) +
+                    if (c.stats.talkSec >
+                        0
+                    ) {
+                        " · " + stringResource(S.string.calls_talk_time, CallFormat.duration(c.stats.talkSec).orEmpty())
+                    } else {
+                        ""
+                    },
+                expanded || c.calls.size <= 3,
+                { expanded = !expanded }
+            )
+            openError?.let { Banner(it, col.danger, icon = AtIcons.TriangleAlert) }
+            state.undoId?.let {
+                Banner(
+                    stringResource(S.string.calls_deleted),
+                    col.neutral,
+                    icon = AtIcons.Trash2,
+                    action = stringResource(S.string.calls_undo),
+                    onAction = vm::undo
                 )
-                if (c.stats.talkSec > 0) {
-                    Text(
-                        stringResource(S.string.calls_talk_time, CallFormat.duration(c.stats.talkSec).orEmpty()),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
             }
             if (c.stats.calls > 0) {
                 Text(
                     stringResource(S.string.calls_stats, c.stats.calls, c.stats.answered) +
                         (c.stats.avgSec?.let { stringResource(S.string.calls_stats_avg, CallFormat.duration(it).orEmpty()) } ?: "") +
                         (c.stats.everyDays?.let { stringResource(S.string.calls_stats_every, it.toString()) } ?: ""),
-                    style = MaterialTheme.typography.bodySmall
+                    style = At.type.bodySmall,
+                    color = col.textBody,
+                    modifier = Modifier.fillMaxWidth().clip(
+                        AtShape.control
+                    ).background(col.surfaceMuted).padding(horizontal = 12.dp, vertical = 8.dp)
                 )
             }
-            c.calls.forEach { call ->
-                Column(Modifier.padding(vertical = 4.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            stringResource(directionLabel(call.direction)) + " · " + callTitle(call) +
-                                (CallFormat.duration(call.durationSec)?.let { " · $it" } ?: "") +
-                                if (call.source == "phone" || call.phoneVerified) " 📱" else "",
-                            modifier = Modifier.weight(1f)
-                        )
-                        if (call.canDelete || call.canDeleteNote) {
-                            TextButton(onClick = { deleting = call to !call.canDelete }) { Text("⋯") }
-                        }
+            val shown = if (expanded) c.calls else c.calls.take(3)
+            shown.forEachIndexed { i, call ->
+                if (i > 0) HorizontalDivider(color = col.divider)
+                TimelineRow(
+                    call,
+                    zone,
+                    onMore = if (call.canDelete ||
+                        call.canDeleteNote
+                    ) {
+                        ({ deleting = call to !call.canDelete })
+                    } else {
+                        null
                     }
-                    call.notes?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                    Text(
-                        listOfNotNull(LeadTime.dayTime(call.calledAt, zone), call.by, call.simLabel).joinToString(" · "),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outline
-                    )
+                )
+            }
+            if (c.calls.size > 3) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    LinkText(stringResource(if (expanded) S.string.lp_view_less else S.string.lp_view_more), { expanded = !expanded })
                 }
             }
         }
@@ -216,7 +240,7 @@ internal fun CallsCard(vm: LeadPageViewModel, state: LeadPageState, lookups: Loo
             title = { Text(stringResource(if (r.kind == "call") S.string.double_called else S.string.double_note, r.firstName, ago)) },
             text = {
                 Column {
-                    r.lastNote?.let { Text("📝 \u201c" + it + "\u201d", style = MaterialTheme.typography.bodySmall) }
+                    r.lastNote?.let { Text("\u201c" + it + "\u201d", style = At.type.bodySmall) }
                     Text(stringResource(S.string.double_body))
                 }
             },
@@ -280,8 +304,50 @@ internal fun CallsCard(vm: LeadPageViewModel, state: LeadPageState, lookups: Loo
     }
 }
 
-/** The Call result sheet in its manual modes (§2.38.3 A and D). */
-@OptIn(ExperimentalLayoutApi::class)
+/** One call or note in the timeline: a tinted icon by direction and result, the note, then when and who. */
+@Composable
+private fun TimelineRow(call: CallEntry, zone: ZoneId, onMore: (() -> Unit)?) {
+    val c = At.colors
+    val (icon, tone) = when {
+        call.channel == "whatsapp" -> AtIcons.MessageCircle to c.whatsapp
+        call.direction == "missed" -> AtIcons.PhoneMissed to c.danger
+        call.outcome == "connected" && call.direction == "incoming" -> AtIcons.ArrowDownLeft to c.ok
+        call.outcome == "connected" -> AtIcons.ArrowUpRight to c.ok
+        call.outcome == "wrong_number" -> AtIcons.PhoneOff to c.danger
+        else -> AtIcons.ArrowUpRight to c.warn
+    }
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.size(34.dp).clip(CircleShape).background(tone.bg), contentAlignment = Alignment.Center) {
+            Icon(icon, null, Modifier.size(18.dp), tint = tone.fg)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    callTitle(call) + (CallFormat.duration(call.durationSec)?.let { " · $it" } ?: ""),
+                    style = At.type.name,
+                    color = c.text,
+                    modifier = Modifier.weight(1f, false)
+                )
+                if (call.source == "phone" || call.phoneVerified) Icon(AtIcons.Smartphone, null, Modifier.size(14.dp), tint = c.textMuted)
+            }
+            call.notes?.let { Text(it, style = At.type.bodySmall.copy(fontSize = 14.sp), color = c.textBody) }
+            Text(
+                listOfNotNull(
+                    stringResource(directionLabel(call.direction)),
+                    LeadTime.dayTime(call.calledAt, zone),
+                    call.by,
+                    call.simLabel
+                ).joinToString(" · "),
+                style = At.type.caption,
+                color = c.textMuted
+            )
+        }
+        if (onMore != null) IconAction(AtIcons.EllipsisVertical, stringResource(S.string.lp_more_a11y), onMore, tint = c.textMuted)
+    }
+}
+
+/** The Call result sheet (§2.38.3, mockup #5): outcome tiles, next call, rating and a note. */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 private fun CallResultSheet(
     name: String,
@@ -295,6 +361,7 @@ private fun CallResultSheet(
     onSave: (CallDraft) -> Unit,
     onSkip: () -> Unit
 ) {
+    val col = At.colors
     val whatsapp = channel == "whatsapp"
     var outcome by remember { mutableStateOf<String?>(null) }
     var media by remember { mutableStateOf<String?>(null) }
@@ -321,131 +388,180 @@ private fun CallResultSheet(
         if (next == null) noMore = true
     }
 
-    AlertDialog(
+    fun save() {
+        problem = when {
+            whatsapp && media == null -> errMedia
+            chosen == null -> errOutcome
+            else -> null
+        }
+        val o = chosen ?: return
+        if (problem != null) return
+        val direction = if (incoming) {
+            if (o == "connected" || o == "message") "incoming" else "missed"
+        } else {
+            "outgoing"
+        }
+        onSave(
+            CallDraft(
+                outcome = o,
+                note = note,
+                durationSec = if (o == "connected" && !whatsapp) estimatedSec else null,
+                direction = direction,
+                channel = channel,
+                media = if (whatsapp) media else null,
+                nextAt = if (noMore) null else next?.toString(),
+                noMoreCalls = noMore,
+                rating = newRating,
+                wasLost = stageKind == "lost"
+            )
+        )
+    }
+
+    ModalBottomSheet(
         onDismissRequest = onSkip,
-        title = {
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        shape = AtShape.sheet,
+        containerColor = col.surface
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 18.dp)
+                .padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Column {
-                Text(stringResource(if (whatsapp) S.string.call_sheet_wa_title else S.string.call_sheet_title))
-                Text(listOfNotNull(name, phone).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
-            }
-        },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                when (stageKind) {
-                    "won" -> Text(stringResource(S.string.call_badge_won), style = MaterialTheme.typography.bodySmall)
-                    "lost" -> Text(stringResource(S.string.call_badge_lost), style = MaterialTheme.typography.bodySmall)
-                    "cancelled" -> Text(stringResource(S.string.call_badge_cancelled), style = MaterialTheme.typography.bodySmall)
-                }
-                if (whatsapp) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf(
-                            "message" to S.string.wa_media_message,
-                            "voice" to S.string.wa_media_voice,
-                            "video" to S.string.wa_media_video
-                        )
-                            .forEach { (m, label) ->
-                                FilterChip(selected = media == m, onClick = {
-                                    media = m
-                                    if (m == "message") pick("connected")
-                                }, label = { Text(stringResource(label)) })
-                            }
-                    }
-                    if (media != null) {
-                        val msg = media == "message"
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            FilterChip(!incoming, onClick = { incoming = false }, label = {
-                                Text(stringResource(if (msg) S.string.wa_i_sent else S.string.wa_i_called))
-                            })
-                            FilterChip(incoming, onClick = { incoming = true }, label = {
-                                Text(stringResource(if (msg) S.string.wa_they_sent else S.string.wa_they_called))
-                            })
-                        }
-                    }
-                }
-                if (!whatsapp || (media != null && media != "message")) {
-                    if (estimatedSec != null && estimatedSec > 0 && outcome == "connected") {
-                        Text(
-                            stringResource(S.string.call_about, CallFormat.duration(estimatedSec).orEmpty()),
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        outcomes.forEach { o ->
-                            FilterChip(outcome == o, onClick = { pick(o) }, label = { Text(stringResource(outcomeLabel(o))) })
-                        }
-                    }
-                }
-                if (chosen != null) {
-                    Text(stringResource(S.string.call_next), style = MaterialTheme.typography.labelMedium)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        LeadTime.afterCallChips(now, zone).forEach { (p, at) ->
-                            FilterChip(next == at && !noMore, onClick = {
-                                next = at
-                                noMore = false
-                            }, label = { Text(stringResource(presetLabel(p))) })
-                        }
-                        FilterChip(noMore, onClick = {
-                            noMore = true
-                            next = null
-                        }, label = { Text(stringResource(S.string.call_no_more)) })
-                    }
-                    Text(
-                        when {
-                            noMore -> stringResource(S.string.call_no_follow_up)
-                            next != null -> stringResource(S.string.call_reminder, LeadTime.dayTime(next.toString(), zone).orEmpty())
-                            else -> stringResource(S.string.call_choose_when)
-                        },
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf("hot", "warm", "cold").forEach { r ->
-                            FilterChip(newRating == r, onClick = { newRating = if (newRating == r) null else r }, label = {
-                                Text(ratingIcon(r) + " " + stringResource(ratingText(r)))
-                            })
-                        }
-                    }
-                    OutlinedTextField(
-                        value = note,
-                        onValueChange = { note = it.take(5000) },
-                        placeholder = { Text(stringResource(S.string.call_note_hint)) },
-                        minLines = 2
-                    )
-                }
-                problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            }
-        },
-        confirmButton = {
-            Button(enabled = !busy, onClick = {
-                problem = when {
-                    whatsapp && media == null -> errMedia
-                    chosen == null -> errOutcome
-                    else -> null
-                }
-                val o = chosen ?: return@Button
-                if (problem != null) return@Button
-                val direction = if (incoming) {
-                    if (o == "connected" || o == "message") "incoming" else "missed"
-                } else {
-                    "outgoing"
-                }
-                onSave(
-                    CallDraft(
-                        outcome = o,
-                        note = note,
-                        durationSec = if (o == "connected" && !whatsapp) estimatedSec else null,
-                        direction = direction,
-                        channel = channel,
-                        media = if (whatsapp) media else null,
-                        nextAt = if (noMore) null else next?.toString(),
-                        noMoreCalls = noMore,
-                        rating = newRating,
-                        wasLost = stageKind == "lost"
-                    )
+                Text(
+                    stringResource(if (whatsapp) S.string.call_sheet_wa_title else S.string.call_sheet_title),
+                    style = At.type.title,
+                    color = col.text
                 )
-            }) { Text(stringResource(S.string.common_save)) }
-        },
-        dismissButton = { OutlinedButton(onClick = onSkip) { Text(stringResource(S.string.call_skip)) } }
-    )
+                Text(
+                    listOfNotNull(name, phone).joinToString(" · "),
+                    style = At.type.bodySmall.copy(fontSize = 14.sp),
+                    color = col.textMuted
+                )
+            }
+            when (stageKind) {
+                "won" -> Banner(stringResource(S.string.call_badge_won), col.ok, icon = AtIcons.GraduationCap)
+                "lost" -> Banner(stringResource(S.string.call_badge_lost), col.warn, icon = AtIcons.Ban)
+                "cancelled" -> Banner(stringResource(S.string.call_badge_cancelled), col.neutral, icon = AtIcons.Undo2)
+            }
+            if (whatsapp) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        "message" to S.string.wa_media_message,
+                        "voice" to S.string.wa_media_voice,
+                        "video" to S.string.wa_media_video
+                    ).forEach { (m, label) ->
+                        FilterPill(stringResource(label), media == m, {
+                            media = m
+                            if (m == "message") pick("connected")
+                        })
+                    }
+                }
+                if (media != null) {
+                    val msg = media == "message"
+                    Segmented(
+                        listOf(
+                            "out" to stringResource(if (msg) S.string.wa_i_sent else S.string.wa_i_called),
+                            "in" to stringResource(if (msg) S.string.wa_they_sent else S.string.wa_they_called)
+                        ),
+                        if (incoming) "in" else "out",
+                        { incoming = it == "in" }
+                    )
+                }
+            }
+            if (!whatsapp || (media != null && media != "message")) {
+                outcomes.chunked(2).forEach { pair ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        pair.forEach { o ->
+                            OptionTile(stringResource(outcomeLabel(o)), outcomeDot(o), outcome == o, { pick(o) }, Modifier.weight(1f))
+                        }
+                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+                if (estimatedSec != null && estimatedSec > 0 && outcome == "connected") {
+                    Text(
+                        stringResource(S.string.call_about, CallFormat.duration(estimatedSec).orEmpty()),
+                        style = At.type.bodySmall,
+                        color = col.textBody,
+                        modifier = Modifier.fillMaxWidth().clip(
+                            AtShape.control
+                        ).background(col.surfaceMuted).padding(horizontal = 12.dp, vertical = 10.dp)
+                    )
+                }
+            }
+            if (chosen != null) {
+                CapText(stringResource(S.string.call_next))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LeadTime.afterCallChips(now, zone).forEach { (p, at) ->
+                        FilterPill(stringResource(presetLabel(p)), next == at && !noMore, {
+                            next = at
+                            noMore = false
+                        })
+                    }
+                    FilterPill(stringResource(S.string.call_no_more), noMore, {
+                        noMore = true
+                        next = null
+                    })
+                }
+                Text(
+                    when {
+                        noMore -> stringResource(S.string.call_no_follow_up)
+                        next != null -> stringResource(S.string.call_reminder, LeadTime.dayTime(next.toString(), zone).orEmpty())
+                        else -> stringResource(S.string.call_choose_when)
+                    },
+                    style = At.type.bodySmall,
+                    color = col.textMuted
+                )
+                CapText(stringResource(S.string.lead_rating))
+                Segmented(
+                    listOf(
+                        "hot" to stringResource(ratingText("hot")),
+                        "warm" to stringResource(ratingText("warm")),
+                        "cold" to stringResource(ratingText("cold"))
+                    ),
+                    newRating,
+                    { r -> newRating = if (newRating == r) null else r },
+                    selectedColor = { r ->
+                        if (r == "hot") {
+                            col.danger.fg
+                        } else if (r == "warm") {
+                            col.warn.fg
+                        } else {
+                            col.sky.fg
+                        }
+                    }
+                )
+                CapText(stringResource(S.string.lead_notes))
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it.take(5000) },
+                    placeholder = { Text(stringResource(S.string.call_note_hint)) },
+                    minLines = 3,
+                    shape = AtShape.control,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            problem?.let { Text(it, color = col.danger.fg, style = At.type.bodySmall) }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 4.dp)) {
+                AtButton(stringResource(S.string.call_skip), onSkip, kind = ButtonKind.Outline)
+                AtButton(stringResource(S.string.common_save), ::save, Modifier.weight(1f), enabled = !busy)
+            }
+        }
+    }
+}
+
+/** The dot colour of each call result (mockup #5). */
+@Composable
+private fun outcomeDot(outcome: String) = when (outcome) {
+    "connected" -> At.colors.ok.fg
+    "no_answer", "busy" -> At.colors.warn.strong
+    "wrong_number" -> At.colors.danger.strong
+    "call_back" -> At.colors.sky.strong
+    else -> At.colors.textFaint
 }
 
 internal fun outcomeLabel(outcome: String) = when (outcome) {
