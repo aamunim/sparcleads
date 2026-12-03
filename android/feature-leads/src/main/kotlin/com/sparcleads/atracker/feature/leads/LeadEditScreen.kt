@@ -238,15 +238,18 @@ fun LeadEditScreen(
 
                 CapText(stringResource(S.string.lead_rating))
                 val ratings = listOf("hot", "warm", "cold")
+                val hot = At.colors.danger.fg
+                val warm = At.colors.warn.fg
+                val cold = At.colors.sky.fg
                 Segmented(
                     ratings.map { it to stringResource(ratingText(it)) },
                     form.rating.orEmpty(),
                     { r -> vm.edit { it.copy(rating = if (it.rating == r) null else r) } },
                     selectedColor = { r ->
                         when (r) {
-                            "hot" -> At.colors.danger.fg
-                            "warm" -> At.colors.warn.fg
-                            else -> At.colors.sky.fg
+                            "hot" -> hot
+                            "warm" -> warm
+                            else -> cold
                         }
                     }
                 )
