@@ -1,33 +1,32 @@
 package com.sparcleads.atracker.feature.leads
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.LeadDraft
 import com.sparcleads.atracker.core.model.LeadDrafts
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtButton
+import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtTopBar
-import com.sparcleads.atracker.core.ui.TextButton
+import com.sparcleads.atracker.core.ui.Avatar
+import com.sparcleads.atracker.core.ui.ButtonKind
+import com.sparcleads.atracker.core.ui.EmptyState
+import com.sparcleads.atracker.core.ui.ListLine
+import com.sparcleads.atracker.core.ui.RowGroup
 import java.time.Instant
 import java.time.ZoneId
 
@@ -36,35 +35,44 @@ import java.time.ZoneId
 fun DraftsScreen(hook: DraftHook?, zone: ZoneId, onContinue: (String) -> Unit, onDiscarded: (LeadDraft) -> Unit, onBack: () -> Unit) {
     var drafts by remember { mutableStateOf(hook?.let { it.store.list(it.userId, it.institutionId) }.orEmpty()) }
     BackHandler(onBack = onBack)
-    Surface(Modifier.fillMaxSize()) {
-        Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            AtTopBar(stringResource(S.string.draft_list_title, drafts.size), onBack = onBack)
-            if (drafts.isEmpty()) Text(stringResource(S.string.draft_none), Modifier.padding(16.dp))
-            Text(
-                stringResource(S.string.draft_list_hint),
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
-            LazyColumn(Modifier.fillMaxSize()) {
-                items(drafts, key = { it.id }) { d ->
-                    Row(
-                        Modifier.fillMaxWidth().clickable { onContinue(d.id) }.padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(LeadDrafts.label(d), style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                LeadTime.dayTime(Instant.ofEpochMilli(d.updatedAt).toString(), zone).orEmpty(),
-                                style = MaterialTheme.typography.bodySmall
-                            )
+    val c = At.colors
+    Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
+        AtTopBar(
+            stringResource(S.string.draft_list_title, drafts.size),
+            onBack = onBack,
+            subtitle = stringResource(S.string.draft_list_hint)
+        )
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)
+        ) {
+            if (drafts.isEmpty()) {
+                item { EmptyState(stringResource(S.string.draft_none), icon = AtIcons.FileText) }
+            } else {
+                item {
+                    RowGroup(
+                        rows = drafts.map<LeadDraft, @Composable () -> Unit> { d ->
+                            {
+                                ListLine(
+                                    title = LeadDrafts.label(d),
+                                    sub = LeadTime.dayTime(Instant.ofEpochMilli(d.updatedAt).toString(), zone),
+                                    leading = { Avatar(LeadDrafts.label(d), size = 40.dp, letters = 2) },
+                                    onClick = { onContinue(d.id) }
+                                ) {
+                                    AtButton(
+                                        stringResource(S.string.draft_discard),
+                                        {
+                                            hook?.let { h -> h.store.remove(h.userId, h.institutionId, d.id) }
+                                            drafts = drafts.filter { it.id != d.id }
+                                            onDiscarded(d)
+                                        },
+                                        kind = ButtonKind.DangerOutline,
+                                        compact = true
+                                    )
+                                }
+                            }
                         }
-                        TextButton(onClick = {
-                            hook?.let { h -> h.store.remove(h.userId, h.institutionId, d.id) }
-                            drafts = drafts.filter { it.id != d.id }
-                            onDiscarded(d)
-                        }) { Text(stringResource(S.string.draft_discard)) }
-                    }
-                    HorizontalDivider()
+                    )
                 }
             }
         }

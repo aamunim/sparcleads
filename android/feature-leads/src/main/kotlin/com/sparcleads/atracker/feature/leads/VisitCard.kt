@@ -2,12 +2,12 @@ package com.sparcleads.atracker.feature.leads
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,12 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadRepository
@@ -44,17 +42,27 @@ import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtShape
 import com.sparcleads.atracker.core.ui.AtSheet
 import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.Avatar
 import com.sparcleads.atracker.core.ui.Banner
 import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.ButtonKind
+import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.Card
 import com.sparcleads.atracker.core.ui.DotLine
+import com.sparcleads.atracker.core.ui.EmptyState
+import com.sparcleads.atracker.core.ui.FilterPill
 import com.sparcleads.atracker.core.ui.LinkText
+import com.sparcleads.atracker.core.ui.ListLine
 import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.OutlinedTextField
+import com.sparcleads.atracker.core.ui.Pill
+import com.sparcleads.atracker.core.ui.RowGroup
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 /** The campus visit card under the pipeline (§2.43.4). */
 @OptIn(ExperimentalLayoutApi::class)
@@ -195,18 +203,30 @@ private fun EarlierVisit(e: Visit, zone: ZoneId) {
     }
 }
 
-/** Plan sheet: a date & time and an optional note. */
+/** Plan sheet: a day, a time and an optional note; "Pick a date" opens the full picker. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlanVisitDialog(zone: ZoneId, current: String?, busy: Boolean, onSave: (Instant, String?) -> Unit, onDismiss: () -> Unit) {
-    var at by remember { mutableStateOf(LeadTime.parse(current)) }
+    val start = LeadTime.parse(current)?.atZone(zone)
+    val today = LocalDate.now(zone)
+    var day by remember { mutableStateOf(start?.toLocalDate()) }
+    var time by remember { mutableStateOf(start?.toLocalTime()?.withSecond(0)?.withNano(0)) }
     var note by remember { mutableStateOf("") }
     var picking by remember { mutableStateOf(false) }
     if (picking) {
         DateTimePickerDialog(zone, 11, onPicked = {
-            at = it
+            val z = it.atZone(zone)
+            day = z.toLocalDate()
+            time = z.toLocalTime().withSecond(0).withNano(0)
             picking = false
         }, onDismiss = { picking = false })
     }
+    val at = day?.let { d -> time?.let { t -> d.atTime(t).atZone(zone).toInstant() } }
+    val locale = LocalConfiguration.current.locales[0]
+    val dayFmt = remember(locale) { DateTimeFormatter.ofPattern("EEE d MMM", locale) }
+    val timeFmt = remember(locale) { DateTimeFormatter.ofPattern("h:mm a", locale) }
+    val days = listOf(today, today.plusDays(1), today.plusDays(2))
+    val times = listOf(LocalTime.of(10, 0), LocalTime.of(11, 0), LocalTime.of(14, 0), LocalTime.of(16, 0))
     AtSheet(
         title = stringResource(S.string.visit_plan),
         onDismiss = onDismiss,
@@ -217,10 +237,26 @@ private fun PlanVisitDialog(zone: ZoneId, current: String?, busy: Boolean, onSav
             }
         }
     ) {
-        OutlinedButton(onClick = { picking = true }) {
-            Text(stringResource(if (at == null) S.string.visit_pick_date else S.string.visit_change_date))
+        CapText(stringResource(S.string.visit_when))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            days.forEachIndexed { i, d ->
+                FilterPill(
+                    if (i == 0) stringResource(S.string.exp_today) else d.format(dayFmt),
+                    selected = day == d,
+                    onClick = { day = d }
+                )
+            }
+            val other = day?.takeIf { it !in days }
+            FilterPill(other?.format(dayFmt) ?: stringResource(S.string.move_pick_date), selected = other != null, onClick = {
+                picking =
+                    true
+            })
         }
-        at?.let { Text(stringResource(S.string.visit_plan_hint, LeadTime.dayTime(it.toString(), zone).orEmpty())) }
+        CapText(stringResource(S.string.visit_time))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            times.forEach { t -> FilterPill(t.format(timeFmt), selected = time == t, onClick = { time = t }) }
+            time?.takeIf { it !in times }?.let { t -> FilterPill(t.format(timeFmt), selected = true, onClick = { picking = true }) }
+        }
         OutlinedTextField(
             value = note,
             onValueChange = { note = it.take(500) },
@@ -262,34 +298,39 @@ fun TodayVisitsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Un
     var error by remember { mutableStateOf<String?>(null) }
     BackHandler(onBack = onBack)
     LaunchedEffect(Unit) { repo.todayVisits().onSuccess { rows = it }.onFailure { e -> error = e.message } }
-    Surface(Modifier.fillMaxSize()) {
-        Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            AtTopBar(stringResource(S.string.visits_today), onBack = onBack)
-            val list = rows
+    val c = At.colors
+    Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
+        AtTopBar(stringResource(S.string.visits_today), onBack = onBack)
+        val list = rows
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             when {
-                error != null -> Text(error!!, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
-                list == null -> CircularProgressIndicator(Modifier.padding(24.dp))
-                list.isEmpty() -> Text(stringResource(S.string.visits_today_empty), Modifier.padding(24.dp))
-                else -> LazyColumn(Modifier.padding(horizontal = 12.dp)) {
+                error != null -> item { Banner(error!!, c.danger, icon = AtIcons.TriangleAlert) }
+                list == null -> item {
+                    Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                }
+                list.isEmpty() -> item { EmptyState(stringResource(S.string.visits_today_empty), icon = AtIcons.MapPin) }
+                else -> {
                     val late = list.count { it.late }
-                    if (late > 0) {
-                        item {
-                            Text(
-                                stringResource(S.string.visits_today_late, late),
-                                color = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.padding(4.dp)
-                            )
-                        }
-                    }
-                    items(list, key = { it.leadId }) { v ->
-                        Column(Modifier.fillMaxWidth().clickable { onOpen(v.leadId) }.padding(vertical = 10.dp, horizontal = 4.dp)) {
-                            Text(v.name)
-                            Text(
-                                listOfNotNull(LeadTime.dayTime(v.at, zone), v.phone, v.note).joinToString(" · "),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (v.late) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                    if (late > 0) item { Banner(stringResource(S.string.visits_today_late, late), c.danger, icon = AtIcons.Clock) }
+                    item {
+                        RowGroup(
+                            rows = list.map<TodayVisit, @Composable () -> Unit> { v ->
+                                {
+                                    ListLine(
+                                        title = v.name,
+                                        sub = listOfNotNull(v.phone, v.note).joinToString(" · ").ifEmpty { null },
+                                        leading = { Avatar(v.name, size = 40.dp, letters = 2) },
+                                        onClick = { onOpen(v.leadId) }
+                                    ) {
+                                        LeadTime.dayTime(v.at, zone)?.let { Pill(it, if (v.late) c.danger else c.teal) }
+                                    }
+                                }
+                            }
+                        )
                     }
                 }
             }

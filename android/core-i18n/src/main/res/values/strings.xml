@@ -1210,8 +1210,10 @@
     <string name="visit_status_none">Not planned</string>
     <string name="visit_status_planned">Planned</string>
     <string name="visit_status_visited">Visited</string>
+    <string name="visit_time">Time</string>
     <string name="visit_title">Campus visit</string>
     <string name="visit_visited">Visited</string>
+    <string name="visit_when">When</string>
     <string name="visits_today">Campus visits today</string>
     <string name="visits_today_empty">No visits planned for today.</string>
     <string name="visits_today_late">%1$d late</string>

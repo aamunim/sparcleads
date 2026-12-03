@@ -1210,8 +1210,10 @@
     <string name="visit_status_none">পরিকল্পনা নেই</string>
     <string name="visit_status_planned">পরিকল্পিত</string>
     <string name="visit_status_visited">এসেছিল</string>
+    <string name="visit_time">সময়</string>
     <string name="visit_title">ক্যাম্পাস ভিজিট</string>
     <string name="visit_visited">এসেছিল</string>
+    <string name="visit_when">কবে</string>
     <string name="visits_today">আজকের ক্যাম্পাস ভিজিট</string>
     <string name="visits_today_empty">আজ কোনো ভিজিট নেই।</string>
     <string name="visits_today_late">%1$dটি দেরি</string>

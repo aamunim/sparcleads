@@ -1262,5 +1262,7 @@
   "callsync_waiting_label": "Waiting to send",
   "callsync_directory_label": "Lead numbers on this phone",
   "callsync_done": "Done",
-  "dups_group_title": "%1$s · %2$d leads"
+  "dups_group_title": "%1$s · %2$d leads",
+  "visit_when": "When",
+  "visit_time": "Time"
 }

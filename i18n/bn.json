@@ -1262,5 +1262,7 @@
   "callsync_waiting_label": "পাঠানোর অপেক্ষায়",
   "callsync_directory_label": "এই ফোনে লিডের নম্বর",
   "callsync_done": "হয়েছে",
-  "dups_group_title": "%1$s · %2$dটি লিড"
+  "dups_group_title": "%1$s · %2$dটি লিড",
+  "visit_when": "কবে",
+  "visit_time": "সময়"
 }
