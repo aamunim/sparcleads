@@ -79,6 +79,7 @@ internal fun notNowPeriod(key: String, today: LocalDate): Pair<LocalDate, LocalD
     else -> today.withDayOfMonth(1) to today
 }
 
+@Composable
 private fun countName(c: NotNowCount) = localName(c.name, c.nameBn)
 
 /** Reports → Not Now reasons (§2.59.4 1): reasons and sub-reasons, one breakdown, competitors, drill-down. */
@@ -144,12 +145,14 @@ fun NotNowReportScreen(
                 }
                 Text(stringResource(S.string.nn_total, r.total, r.avgDays ?: 0), style = MaterialTheme.typography.titleMedium)
                 r.reasons.forEach { c ->
-                    Bar(countName(c), c.count, r.total, onClick = {
-                        drill = countName(c) to { repo.notNowLeads(from.toString(), to.toString(), reasonId = c.id) }
+                    val label = countName(c)
+                    Bar(label, c.count, r.total, onClick = {
+                        drill = label to { repo.notNowLeads(from.toString(), to.toString(), reasonId = c.id) }
                     })
                     c.subs.forEach { s ->
-                        Bar("   › " + countName(s), s.count, r.total, onClick = {
-                            drill = countName(s) to { repo.notNowLeads(from.toString(), to.toString(), reasonId = s.id) }
+                        val subLabel = countName(s)
+                        Bar("   › $subLabel", s.count, r.total, onClick = {
+                            drill = subLabel to { repo.notNowLeads(from.toString(), to.toString(), reasonId = s.id) }
                         })
                     }
                 }
