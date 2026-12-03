@@ -105,6 +105,8 @@ fun LeadsRoot(
                         null
                     },
                     onHandovers = { push("handovers") },
+                    onCall = { push("leaddial/$it") },
+                    showBack = bottomBar == null,
                     bulk = { ids, clear ->
                         BulkBar(
                             repo = repo,

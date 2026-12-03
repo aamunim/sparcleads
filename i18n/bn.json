@@ -1194,5 +1194,17 @@
   "role_team_leader": "টিম লিডার",
   "role_accounts": "হিসাব",
   "role_viewer": "দর্শক",
-  "role_manager": "ম্যানেজার"
+  "role_manager": "ম্যানেজার",
+  "lcard_last_contact": "শেষ যোগাযোগ %1$s",
+  "lcard_not_called": "এখনো কল হয়নি",
+  "lcard_call_a11y": "%1$s-কে কল করুন",
+  "lcard_wa_a11y": "%1$s-কে হোয়াটসঅ্যাপ",
+  "lcard_star_a11y": "%1$s-কে তারকা দিন",
+  "lcard_unstar_a11y": "%1$s-এর তারকা সরান",
+  "leads_board_a11y": "বোর্ড ভিউ",
+  "leads_list_a11y": "তালিকা ভিউ",
+  "leads_dups_a11y": "সম্ভাব্য একই লিড",
+  "leads_handovers_a11y": "হাতবদল",
+  "leads_clear_marks": "চিহ্ন সরান",
+  "lcard_tomorrow": "আগামীকাল"
 }

@@ -1194,5 +1194,17 @@
   "role_team_leader": "Team leader",
   "role_accounts": "Accounts",
   "role_viewer": "Viewer",
-  "role_manager": "Manager"
+  "role_manager": "Manager",
+  "lcard_last_contact": "Last contact %1$s",
+  "lcard_not_called": "Not called yet",
+  "lcard_call_a11y": "Call %1$s",
+  "lcard_wa_a11y": "WhatsApp %1$s",
+  "lcard_star_a11y": "Star %1$s",
+  "lcard_unstar_a11y": "Remove the star from %1$s",
+  "leads_board_a11y": "Board view",
+  "leads_list_a11y": "List view",
+  "leads_dups_a11y": "Possible duplicates",
+  "leads_handovers_a11y": "Hand-overs",
+  "leads_clear_marks": "Clear the marks",
+  "lcard_tomorrow": "Tomorrow"
 }
