@@ -107,6 +107,7 @@
     <string name="bank_activity">কাজকর্ম %1$d</string>
     <string name="bank_add">নম্বর যোগ করুন</string>
     <string name="bank_add_button">%1$dটি যোগ করুন</string>
+    <string name="bank_add_short">নম্বর</string>
     <string name="bank_all">সব</string>
     <string name="bank_back">লিড ব্যাংকে ফেরত</string>
     <string name="bank_back_send">ব্যাংকে পাঠান</string>
@@ -134,6 +135,7 @@
     <string name="bank_give_shared">%1$dটি পালা করে %2$d জনের মধ্যে ভাগ হবে।</string>
     <string name="bank_give_to">কাকে দেবেন (পালা করে)</string>
     <string name="bank_import_done">শেষ — %1$dটি যোগ · %2$dটি আগেই ব্যাংকে · %3$dটি আগেই লিড · %4$dটি মোবাইল নম্বর নয়</string>
+    <string name="bank_in_leads">লিডে আছে</string>
     <string name="bank_into_leads">লিডে নিন (%1$d)</string>
     <string name="bank_into_leads_go">লিডে নিন</string>
     <string name="bank_into_leads_one">লিডে নিন</string>
@@ -170,6 +172,7 @@
     <string name="bank_rest_days">%1$d দিন</string>
     <string name="bank_rest_none">বিশ্রাম নয়</string>
     <string name="bank_rest_title">আবার বের হওয়ার আগে বিশ্রাম</string>
+    <string name="bank_resting_days">বিরতিতে %1$d দিন</string>
     <string name="bank_resting_too">বিশ্রামেরগুলোও</string>
     <string name="bank_rests">আরও %1$d দিন বিশ্রাম</string>
     <string name="bank_search">নাম, নম্বর, এলাকা খুঁজুন</string>
@@ -177,7 +180,7 @@
     <string name="bank_subtitle">আলাদা করে রাখা নম্বর, লিড তালিকার বাইরে</string>
     <string name="bank_tab_new">নতুন</string>
     <string name="bank_tab_returned">ফেরত</string>
-    <string name="bank_tiles">নতুন %1$d · ↩️ ফেরত %2$d · ➡️ লিডে %3$d · ⏳ বিশ্রামে %4$d</string>
+    <string name="bank_tiles">নতুন %1$d · ফেরত %2$d · লিডে %3$d · বিশ্রামে %4$d</string>
     <string name="bank_title">লিড ব্যাংক</string>
     <string name="bank_title_home">লিড ব্যাংক</string>
     <string name="board_empty">এখানে কোনো লিড নেই</string>
@@ -454,6 +457,8 @@
     <string name="ho_list_button">হ্যান্ড ওভার</string>
     <string name="ho_list_title">হ্যান্ড ওভার</string>
     <string name="ho_max_tasks">সর্বোচ্চ ১০টি কাজ।</string>
+    <string name="ho_move_down">নিচে নিন</string>
+    <string name="ho_move_up">উপরে নিন</string>
     <string name="ho_not_found">এটি হয়তো সরানো হয়েছে, বা এটি আপনার দেখার নয়।</string>
     <string name="ho_not_seen">এখনও দেখেননি</string>
     <string name="ho_note">নোট (ঐচ্ছিক)</string>
@@ -461,6 +466,7 @@
     <string name="ho_open_leads">%1$dটি খোলা লিড</string>
     <string name="ho_pick_person">কে পাবেন?</string>
     <string name="ho_progress">%2$dটির মধ্যে %1$dটি শেষ</string>
+    <string name="ho_remove_task">কাজটি সরান</string>
     <string name="ho_role_by_me">তোমার দেওয়া</string>
     <string name="ho_role_to_me">তোমাকে দেওয়া</string>
     <string name="ho_row_from">%1$s দিয়েছেন</string>
@@ -754,6 +760,7 @@
     <string name="lp_view_more">আরো দেখুন</string>
     <string name="lp_wa_log">হোয়াটসঅ্যাপ লগ</string>
     <string name="members_active">সক্রিয়</string>
+    <string name="members_active_n">সক্রিয় · %1$d</string>
     <string name="members_code_invite">কোড দিয়ে আমন্ত্রণ</string>
     <string name="members_code_once">এই কোড শুধু এখনই দেখা যাবে। বন্ধ করার আগে পাঠিয়ে দিন।</string>
     <string name="members_create">আমন্ত্রণ তৈরি</string>
@@ -763,6 +770,7 @@
     <string name="members_expires">মেয়াদ %1$s পর্যন্ত</string>
     <string name="members_invite">কাউকে আমন্ত্রণ</string>
     <string name="members_invite_hint">আপনি একটি কোড পাবেন, সেটা তাঁকে পাঠান। তিনি অ্যাপ ইনস্টল করে সাইন আপ করবেন, তারপর \"আমন্ত্রণ কোড আছে?\"-এ কোডটা লিখবেন।</string>
+    <string name="members_invite_short">আমন্ত্রণ</string>
     <string name="members_name_hint">তাঁর নাম (ইচ্ছা হলে)</string>
     <string name="members_off">বন্ধ</string>
     <string name="members_pending">অপেক্ষমাণ আমন্ত্রণ</string>
@@ -772,6 +780,7 @@
     <string name="members_share_text">Admission Tracker-এ %1$s-এ আপনাকে আমন্ত্রণ জানানো হয়েছে। অ্যাপ ইনস্টল করে সাইন আপ করুন, তারপর \"আমন্ত্রণ কোড আছে?\"-এ লিখুন: %2$s</string>
     <string name="members_title">সদস্য</string>
     <string name="members_valid_for">মেয়াদ</string>
+    <string name="members_waiting">অপেক্ষায় থাকা আমন্ত্রণ · %1$d</string>
     <string name="members_you">(আপনি)</string>
     <string name="merge_button">একত্র করুন</string>
     <string name="merge_confirm_body">%1$dটি লিড একটি হবে: \"%2$s\"। সব কিছু সেখানে যাবে।</string>

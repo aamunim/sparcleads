@@ -107,6 +107,7 @@
     <string name="bank_activity">Activity %1$d</string>
     <string name="bank_add">Add numbers</string>
     <string name="bank_add_button">Add %1$d</string>
+    <string name="bank_add_short">Numbers</string>
     <string name="bank_all">All</string>
     <string name="bank_back">Back to the Lead Bank</string>
     <string name="bank_back_send">Send to the bank</string>
@@ -134,6 +135,7 @@
     <string name="bank_give_shared">%1$d shared one by one between %2$d.</string>
     <string name="bank_give_to">GIVE TO (IN TURN)</string>
     <string name="bank_import_done">Done — %1$d added · %2$d already in the bank · %3$d already leads · %4$d not a mobile number</string>
+    <string name="bank_in_leads">In leads</string>
     <string name="bank_into_leads">Into leads (%1$d)</string>
     <string name="bank_into_leads_go">Put into the leads</string>
     <string name="bank_into_leads_one">Into the leads</string>
@@ -170,6 +172,7 @@
     <string name="bank_rest_days">%1$d days</string>
     <string name="bank_rest_none">No rest</string>
     <string name="bank_rest_title">REST BEFORE THEY CAN GO OUT AGAIN</string>
+    <string name="bank_resting_days">Resting %1$dd</string>
     <string name="bank_resting_too">Resting too</string>
     <string name="bank_rests">Rests %1$d more days</string>
     <string name="bank_search">Search name, number, area</string>
@@ -177,7 +180,7 @@
     <string name="bank_subtitle">Numbers kept aside, out of the lead list</string>
     <string name="bank_tab_new">New</string>
     <string name="bank_tab_returned">Returned</string>
-    <string name="bank_tiles">New %1$d · ↩️ Returned %2$d · ➡️ In leads %3$d · ⏳ Resting %4$d</string>
+    <string name="bank_tiles">New %1$d · Returned %2$d · In leads %3$d · Resting %4$d</string>
     <string name="bank_title">Lead Bank</string>
     <string name="bank_title_home">Lead Bank</string>
     <string name="board_empty">No leads here</string>
@@ -454,6 +457,8 @@
     <string name="ho_list_button">Hand overs</string>
     <string name="ho_list_title">Hand overs</string>
     <string name="ho_max_tasks">At most 10 tasks.</string>
+    <string name="ho_move_down">Move down</string>
+    <string name="ho_move_up">Move up</string>
     <string name="ho_not_found">It may have been removed, or it is not yours to see.</string>
     <string name="ho_not_seen">Not seen yet</string>
     <string name="ho_note">Note (optional)</string>
@@ -461,6 +466,7 @@
     <string name="ho_open_leads">%1$d open leads</string>
     <string name="ho_pick_person">Who gets it?</string>
     <string name="ho_progress">%1$d of %2$d done</string>
+    <string name="ho_remove_task">Remove task</string>
     <string name="ho_role_by_me">Given by you</string>
     <string name="ho_role_to_me">Given to you</string>
     <string name="ho_row_from">from %1$s</string>
@@ -754,6 +760,7 @@
     <string name="lp_view_more">View more</string>
     <string name="lp_wa_log">WhatsApp log</string>
     <string name="members_active">Active</string>
+    <string name="members_active_n">Active · %1$d</string>
     <string name="members_code_invite">Invite by code</string>
     <string name="members_code_once">This code is shown only now. Share it before closing.</string>
     <string name="members_create">Create invite</string>
@@ -763,6 +770,7 @@
     <string name="members_expires">expires %1$s</string>
     <string name="members_invite">Invite someone</string>
     <string name="members_invite_hint">You get a code to send them. They install the app, sign up and type it under \"Have an invite code?\".</string>
+    <string name="members_invite_short">Invite</string>
     <string name="members_name_hint">Their name (optional)</string>
     <string name="members_off">Switched off</string>
     <string name="members_pending">PENDING INVITATIONS</string>
@@ -772,6 +780,7 @@
     <string name="members_share_text">You are invited to %1$s on Admission Tracker. Install the app, sign up, then under \"Have an invite code?\" type: %2$s</string>
     <string name="members_title">Members</string>
     <string name="members_valid_for">Valid for</string>
+    <string name="members_waiting">Invites waiting · %1$d</string>
     <string name="members_you">(you)</string>
     <string name="merge_button">Merge</string>
     <string name="merge_confirm_body">%1$d leads become one: \"%2$s\". Everything moves to it.</string>

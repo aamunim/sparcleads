@@ -694,7 +694,7 @@
   "bank_title": "Lead Bank",
   "bank_title_home": "Lead Bank",
   "bank_subtitle": "Numbers kept aside, out of the lead list",
-  "bank_tiles": "New %1$d · ↩️ Returned %2$d · ➡️ In leads %3$d · ⏳ Resting %4$d",
+  "bank_tiles": "New %1$d · Returned %2$d · In leads %3$d · Resting %4$d",
   "bank_tab_new": "New",
   "bank_tab_returned": "Returned",
   "bank_search": "Search name, number, area",
@@ -1223,5 +1223,14 @@
   "pipe_date_mark": "date",
   "inbox_today": "Today",
   "inbox_yesterday": "Yesterday",
-  "inbox_earlier": "Earlier"
+  "inbox_earlier": "Earlier",
+  "members_invite_short": "Invite",
+  "members_waiting": "Invites waiting · %1$d",
+  "members_active_n": "Active · %1$d",
+  "ho_move_up": "Move up",
+  "ho_move_down": "Move down",
+  "ho_remove_task": "Remove task",
+  "bank_add_short": "Numbers",
+  "bank_in_leads": "In leads",
+  "bank_resting_days": "Resting %1$dd"
 }

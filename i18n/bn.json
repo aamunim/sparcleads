@@ -694,7 +694,7 @@
   "bank_title": "লিড ব্যাংক",
   "bank_title_home": "লিড ব্যাংক",
   "bank_subtitle": "আলাদা করে রাখা নম্বর, লিড তালিকার বাইরে",
-  "bank_tiles": "নতুন %1$d · ↩️ ফেরত %2$d · ➡️ লিডে %3$d · ⏳ বিশ্রামে %4$d",
+  "bank_tiles": "নতুন %1$d · ফেরত %2$d · লিডে %3$d · বিশ্রামে %4$d",
   "bank_tab_new": "নতুন",
   "bank_tab_returned": "ফেরত",
   "bank_search": "নাম, নম্বর, এলাকা খুঁজুন",
@@ -1223,5 +1223,14 @@
   "pipe_date_mark": "তারিখ",
   "inbox_today": "আজ",
   "inbox_yesterday": "গতকাল",
-  "inbox_earlier": "আগের"
+  "inbox_earlier": "আগের",
+  "members_invite_short": "আমন্ত্রণ",
+  "members_waiting": "অপেক্ষায় থাকা আমন্ত্রণ · %1$d",
+  "members_active_n": "সক্রিয় · %1$d",
+  "ho_move_up": "উপরে নিন",
+  "ho_move_down": "নিচে নিন",
+  "ho_remove_task": "কাজটি সরান",
+  "bank_add_short": "নম্বর",
+  "bank_in_leads": "লিডে আছে",
+  "bank_resting_days": "বিরতিতে %1$d দিন"
 }

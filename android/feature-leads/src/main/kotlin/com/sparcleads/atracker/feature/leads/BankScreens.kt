@@ -3,6 +3,8 @@ package com.sparcleads.atracker.feature.leads
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -24,6 +27,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -39,8 +43,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
@@ -51,12 +57,24 @@ import com.sparcleads.atracker.core.model.BankSummary
 import com.sparcleads.atracker.core.model.Csv
 import com.sparcleads.atracker.core.model.HandoverPerson
 import com.sparcleads.atracker.core.model.Lookups
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtButton
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtSearchField
+import com.sparcleads.atracker.core.ui.AtShape
 import com.sparcleads.atracker.core.ui.AtSheet
+import com.sparcleads.atracker.core.ui.AtSpace
 import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.Banner
 import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.CapText
+import com.sparcleads.atracker.core.ui.DotLine
+import com.sparcleads.atracker.core.ui.EmptyState
 import com.sparcleads.atracker.core.ui.FilterChip
 import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.OutlinedTextField
+import com.sparcleads.atracker.core.ui.Pill
+import com.sparcleads.atracker.core.ui.StatTile
 import com.sparcleads.atracker.core.ui.TextButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -176,16 +194,22 @@ fun BankScreen(repo: LeadRepository, lookups: Lookups, onOpenLead: (String) -> U
         }, onDismiss = { naming = null })
     }
 
-    Surface(Modifier.fillMaxSize()) {
+    Surface(Modifier.fillMaxSize(), color = At.colors.background) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            AtTopBar(stringResource(S.string.bank_title), onBack = onBack, subtitle = stringResource(S.string.bank_subtitle))
-            LazyColumn(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            AtTopBar(stringResource(S.string.bank_title), onBack = onBack, subtitle = stringResource(S.string.bank_subtitle)) {
+                AtButton(stringResource(S.string.bank_add_short), { adding = true }, icon = AtIcons.Plus, compact = true)
+            }
+            LazyColumn(
+                Modifier.weight(1f).padding(horizontal = AtSpace.screen),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 item {
                     summary?.let { s ->
-                        Text(
-                            stringResource(S.string.bank_tiles, s.new, s.returned, s.inLeads, s.resting),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            StatTile(groupedCount(s.new), stringResource(S.string.bank_tab_new), Modifier.weight(1f))
+                            StatTile(groupedCount(s.returned), stringResource(S.string.bank_tab_returned), Modifier.weight(1f))
+                            StatTile(groupedCount(s.inLeads), stringResource(S.string.bank_in_leads), Modifier.weight(1f))
+                        }
                     }
                 }
                 item {
@@ -199,17 +223,11 @@ fun BankScreen(repo: LeadRepository, lookups: Lookups, onOpenLead: (String) -> U
                     }
                 }
                 item {
-                    OutlinedTextField(
-                        value = query,
-                        onValueChange = { query = it.take(60) },
-                        label = { Text(stringResource(S.string.bank_search)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    AtSearchField(query, { query = it.take(60) }, stringResource(S.string.bank_search))
                 }
                 item {
-                    Text(stringResource(S.string.bank_lists), style = MaterialTheme.typography.titleSmall)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    CapText(stringResource(S.string.bank_lists), Modifier.padding(start = 4.dp, bottom = 6.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(selected = listId == null && !noList, onClick = {
                             listId = null
                             noList = false
@@ -220,7 +238,7 @@ fun BankScreen(repo: LeadRepository, lookups: Lookups, onOpenLead: (String) -> U
                                     listId = l.id
                                     noList = false
                                 }, label = { Text("${l.name} · ${l.count}") }, trailingIcon = {
-                                    Text("⋮", Modifier.clickable { listMenu = l.id })
+                                    Icon(AtIcons.EllipsisVertical, null, Modifier.size(18.dp).clickable { listMenu = l.id })
                                 })
                                 DropdownMenu(expanded = listMenu == l.id, onDismissRequest = { listMenu = null }) {
                                     DropdownMenuItem(text = { Text(stringResource(S.string.bank_list_rename)) }, onClick = {
@@ -245,7 +263,12 @@ fun BankScreen(repo: LeadRepository, lookups: Lookups, onOpenLead: (String) -> U
                         }, label = { Text(stringResource(S.string.bank_no_list) + " · " + (summary?.noList ?: 0)) })
                         TextButton(onClick = { naming = null to "" }) { Text(stringResource(S.string.bank_new_list)) }
                     }
-                    Text(stringResource(S.string.bank_lists_hint), style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        stringResource(S.string.bank_lists_hint),
+                        style = At.type.bodySmall,
+                        color = At.colors.textMuted,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
                 }
                 item {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -255,7 +278,6 @@ fun BankScreen(repo: LeadRepository, lookups: Lookups, onOpenLead: (String) -> U
                         FilterChip(selected = dnc, onClick = { dnc = !dnc }, label = { Text(stringResource(S.string.bank_dnc)) })
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { adding = true }) { Text(stringResource(S.string.bank_add)) }
                         val n = rows?.size ?: 0
                         if (n > 0) {
                             OutlinedButton(onClick = {
@@ -270,8 +292,10 @@ fun BankScreen(repo: LeadRepository, lookups: Lookups, onOpenLead: (String) -> U
                     }
                 }
                 item {
-                    message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-                    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        message?.let { Banner(it, At.colors.ok, icon = AtIcons.CircleCheck) }
+                        error?.let { Banner(it, At.colors.danger, icon = AtIcons.TriangleAlert) }
+                    }
                 }
                 val list = rows
                 when {
@@ -282,10 +306,7 @@ fun BankScreen(repo: LeadRepository, lookups: Lookups, onOpenLead: (String) -> U
                             tab == "new" -> S.string.bank_empty_new to S.string.bank_empty_new_hint
                             else -> S.string.bank_empty_returned to S.string.bank_empty_returned_hint
                         }
-                        Column(Modifier.padding(16.dp)) {
-                            Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
-                            Text(stringResource(hint), style = MaterialTheme.typography.bodySmall)
-                        }
+                        EmptyState(stringResource(title), body = stringResource(hint), icon = AtIcons.Landmark)
                     }
                     list != null -> {
                         items(list, key = { it.id }) { r ->
@@ -335,29 +356,41 @@ fun BankScreen(repo: LeadRepository, lookups: Lookups, onOpenLead: (String) -> U
 
 @Composable
 private fun BankRowView(r: BankRow, marked: Boolean, onMark: (Boolean) -> Unit, onOpen: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
+    val c = At.colors
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(AtShape.tile)
+            .background(if (marked) c.info.bg else c.surface)
+            .border(1.dp, if (marked) c.primary else c.outline, AtShape.tile)
+            .clickable(onClick = onOpen)
+            .padding(end = 14.dp, top = 6.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         Checkbox(checked = marked, onCheckedChange = onMark)
-        Column(Modifier.weight(1f)) {
-            Text(
-                listOfNotNull(
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
                     r.name ?: stringResource(S.string.bank_no_name),
-                    r.restingDays?.let { "⏳ ${it}d" },
-                    r.timesPulled.takeIf { it > 0 }?.let { "$it×" },
-                    "⛔".takeIf { r.doNotCall }
-                ).joinToString("  ")
-            )
+                    style = At.type.name,
+                    color = c.text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, false)
+                )
+                r.restingDays?.let { Pill(stringResource(S.string.bank_resting_days, it), c.warn) }
+                r.timesPulled.takeIf { it > 0 }?.let { Pill("$it×", c.neutral) }
+                if (r.doNotCall) Pill(stringResource(S.string.bank_dnc), c.danger)
+            }
             Text(
-                listOfNotNull(r.phone, r.whatsappNumber?.let { "💬 $it" }).joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall
+                listOfNotNull(r.phone, r.whatsappNumber?.let { "WhatsApp $it" }).joinToString(" · "),
+                style = At.type.bodySmall,
+                color = c.textMuted
             )
             val meta = listOfNotNull(r.list, r.area).plus(r.tags.map { "#$it" })
-            if (meta.isNotEmpty()) Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+            if (meta.isNotEmpty()) Text(meta.joinToString(" · "), style = At.type.bodySmall, color = c.textMuted)
             if (r.status == "returned") {
-                Text(
-                    "↩️ " + listOfNotNull(r.returnReason, r.returnedAt?.take(10)).joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                DotLine(listOfNotNull(r.returnReason, r.returnedAt?.take(10)).joinToString(" · "), c.warn.strong)
             }
         }
     }
@@ -377,11 +410,11 @@ private fun BankPeekDialog(repo: LeadRepository, id: String, onOpenLead: (String
             OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_ok)) }
             val x = h
             if (x != null && x.status != "in_leads" && !x.doNotCall && x.restingDays == null) {
-                TextButton(onClick = onPull) { Text(stringResource(S.string.bank_into_leads_one)) }
+                Button(onClick = onPull) { Text(stringResource(S.string.bank_into_leads_one)) }
             } else {
                 val leadId = x?.lead?.id
                 if (x?.status == "in_leads" && leadId != null) {
-                    TextButton(onClick = { onOpenLead(leadId) }) { Text(stringResource(S.string.bank_open_lead)) }
+                    Button(onClick = { onOpenLead(leadId) }) { Text(stringResource(S.string.bank_open_lead)) }
                 }
             }
         }
@@ -770,3 +803,5 @@ internal fun BackToBankDialog(busy: Boolean, onSend: (String, Int) -> Unit, onDi
         }
     }
 }
+
+private fun groupedCount(n: Int): String = java.text.NumberFormat.getIntegerInstance().format(n)
