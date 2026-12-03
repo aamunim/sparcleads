@@ -5,7 +5,8 @@ name: ci
 on:
   pull_request:
   push:
-    branches: [main]
+    # claude/** too: work branches get the same checks (and screenshots) before a PR exists
+    branches: [main, 'claude/**']
 
 permissions:
   contents: read
