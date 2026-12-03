@@ -46,7 +46,6 @@ import com.sparcleads.atracker.core.ui.LinkText
 import com.sparcleads.atracker.core.ui.RowGroup
 import com.sparcleads.atracker.core.ui.Tone
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 
 /** The inbox (§1.15, mockup #12): banners, then today, yesterday and earlier groups of notices. */
@@ -104,7 +103,7 @@ fun InboxContent(
                 CircularProgressIndicator(color = c.primary)
             }
             else -> {
-                val today = LocalDate.ofInstant(now, zone)
+                val today = now.atZone(zone).toLocalDate()
                 val groups = state.notices.groupBy { n ->
                     val d = NoticeFormat.day(n.createdAt, zone)
                     when (d) {
