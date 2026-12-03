@@ -1251,5 +1251,16 @@
   "imp_s_created": "যোগ হয়েছে",
   "imp_s_updated": "আপডেট",
   "imp_s_skipped": "বাদ",
-  "imp_s_errors": "সমস্যা"
+  "imp_s_errors": "সমস্যা",
+  "cal_add_short": "ছুটি",
+  "cal_hours": "অফিসের সময়",
+  "cal_holidays_year": "ছুটি %1$d",
+  "cal_prev_year": "আগের বছর",
+  "cal_next_year": "পরের বছর",
+  "cal_working_days": "কাজের দিন",
+  "callsync_last_sync_label": "শেষ সিঙ্ক",
+  "callsync_waiting_label": "পাঠানোর অপেক্ষায়",
+  "callsync_directory_label": "এই ফোনে লিডের নম্বর",
+  "callsync_done": "হয়েছে",
+  "dups_group_title": "%1$s · %2$dটি লিড"
 }

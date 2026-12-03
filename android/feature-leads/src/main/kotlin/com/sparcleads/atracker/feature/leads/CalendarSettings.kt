@@ -1,8 +1,9 @@
 package com.sparcleads.atracker.feature.leads
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -11,14 +12,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,13 +39,23 @@ import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.Holiday
 import com.sparcleads.atracker.core.model.OfficeCalendar
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtButton
+import com.sparcleads.atracker.core.ui.AtCard
+import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtSheet
 import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.Banner
 import com.sparcleads.atracker.core.ui.Button
-import com.sparcleads.atracker.core.ui.FilterChip
+import com.sparcleads.atracker.core.ui.CapText
+import com.sparcleads.atracker.core.ui.EmptyState
+import com.sparcleads.atracker.core.ui.FilterPill
+import com.sparcleads.atracker.core.ui.IconAction
+import com.sparcleads.atracker.core.ui.ListLine
 import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.OutlinedTextField
-import com.sparcleads.atracker.core.ui.TextButton
+import com.sparcleads.atracker.core.ui.Pill
+import com.sparcleads.atracker.core.ui.RowGroup
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.launch
@@ -126,7 +136,7 @@ fun CalendarSettingsScreen(repo: LeadRepository, zone: ZoneId, onBack: () -> Uni
             onDismissRequest = { deleting = null },
             text = { Text(stringResource(S.string.cal_delete_confirm, h.name)) },
             confirmButton = {
-                TextButton(onClick = {
+                Button(danger = true, onClick = {
                     deleting = null
                     scope.launch {
                         repo.holidayDelete(h.id).onSuccess {
@@ -137,7 +147,7 @@ fun CalendarSettingsScreen(repo: LeadRepository, zone: ZoneId, onBack: () -> Uni
                     }
                 }) { Text(stringResource(S.string.cal_delete)) }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(S.string.common_cancel)) } }
+            dismissButton = { OutlinedButton(onClick = { deleting = null }) { Text(stringResource(S.string.common_cancel)) } }
         )
     }
     if (adding || editing != null) {
@@ -167,72 +177,96 @@ fun CalendarSettingsScreen(repo: LeadRepository, zone: ZoneId, onBack: () -> Uni
         )
     }
 
-    Surface(Modifier.fillMaxSize()) {
-        Column(Modifier.safeDrawingPadding().fillMaxSize().verticalScroll(rememberScrollState())) {
-            AtTopBar(stringResource(S.string.cal_title), onBack = onBack)
-            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                Text(stringResource(S.string.cal_week), style = MaterialTheme.typography.titleMedium)
-                val d = days
-                if (d == null) {
-                    CircularProgressIndicator()
-                } else {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        WEEK.forEach { iso ->
-                            FilterChip(
-                                selected = iso in d,
-                                onClick = { days = if (iso in d) d - iso else (d + iso).sorted() },
-                                label = { Text(stringResource(dayLabel(iso))) }
-                            )
-                        }
+    val c = At.colors
+    Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
+        AtTopBar(stringResource(S.string.cal_title), onBack = onBack) {
+            AtButton(stringResource(S.string.cal_add_short), { adding = true }, icon = AtIcons.Plus, compact = true)
+        }
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            message?.let { Banner(it, c.ok, icon = AtIcons.CircleCheck) }
+            error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
+            CapText(stringResource(S.string.cal_working_days))
+            val d = days
+            if (d == null) {
+                Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            } else {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    WEEK.forEach { iso ->
+                        FilterPill(
+                            stringResource(dayLabel(iso)),
+                            selected = iso in d,
+                            onClick = { days = if (iso in d) d - iso else (d + iso).sorted() }
+                        )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(opens, {
-                            opens = it.take(5)
-                        }, label = { Text(stringResource(S.string.cal_opens)) }, singleLine = true, modifier = Modifier.width(120.dp))
-                        OutlinedTextField(closes, {
-                            closes = it.take(5)
-                        }, label = { Text(stringResource(S.string.cal_closes)) }, singleLine = true, modifier = Modifier.width(120.dp))
-                    }
-                    Text(stringResource(S.string.cal_week_hint), style = MaterialTheme.typography.bodySmall)
-                    problemText?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                    Button(enabled = !busy && problemText == null, onClick = {
-                        busy = true
-                        error = null
-                        val value = buildJsonObject {
-                            put("working_days", JsonArray(d.sorted().map { JsonPrimitive(it) }))
-                            put("opens", opens)
-                            put("closes", closes)
-                        }
-                        scope.launch {
-                            repo.setSetting("office_calendar", value, version).onSuccess {
-                                message = context.getString(S.string.cal_week_saved)
-                                refreshOfficeDays(repo, zone)
-                                reload++
-                            }.onFailure { error = it.message }
-                            busy = false
-                        }
-                    }) { Text(stringResource(S.string.common_save)) }
                 }
-                HorizontalDivider()
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(S.string.cal_holidays),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.weight(1f)
+                AtCard {
+                    Text(stringResource(S.string.cal_hours), style = At.type.name, color = c.text)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedTextField(
+                            opens,
+                            { opens = it.take(5) },
+                            label = { Text(stringResource(S.string.cal_opens)) },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedTextField(
+                            closes,
+                            { closes = it.take(5) },
+                            label = { Text(stringResource(S.string.cal_closes)) },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    Text(stringResource(S.string.cal_week_hint), style = At.type.bodySmall, color = c.textMuted)
+                    problemText?.let { Text(it, style = At.type.bodySmall, color = c.danger.fg) }
+                    AtButton(
+                        stringResource(S.string.common_save),
+                        {
+                            busy = true
+                            error = null
+                            val value = buildJsonObject {
+                                put("working_days", JsonArray(d.sorted().map { JsonPrimitive(it) }))
+                                put("opens", opens)
+                                put("closes", closes)
+                            }
+                            scope.launch {
+                                repo.setSetting("office_calendar", value, version).onSuccess {
+                                    message = context.getString(S.string.cal_week_saved)
+                                    refreshOfficeDays(repo, zone)
+                                    reload++
+                                }.onFailure { error = it.message }
+                                busy = false
+                            }
+                        },
+                        Modifier.fillMaxWidth(),
+                        enabled = !busy && problemText == null
                     )
-                    TextButton(onClick = { year-- }) { Text("‹") }
-                    Text("$year")
-                    TextButton(onClick = { year++ }) { Text("›") }
                 }
-                TextButton(onClick = { adding = true }) { Text(stringResource(S.string.cal_add)) }
-                val list = holidays
-                when {
-                    list == null -> CircularProgressIndicator()
-                    list.isEmpty() -> Text(stringResource(S.string.cal_none, year))
-                    else -> list.forEach { h -> HolidayRow(h, onEdit = { editing = h }, onDelete = { deleting = h }) }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CapText(stringResource(S.string.cal_holidays_year, year), Modifier.weight(1f))
+                IconAction(AtIcons.ChevronLeft, stringResource(S.string.cal_prev_year), { year-- })
+                IconAction(AtIcons.ChevronRight, stringResource(S.string.cal_next_year), { year++ })
+            }
+            val list = holidays
+            when {
+                list == null -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
                 }
+                list.isEmpty() -> EmptyState(
+                    stringResource(S.string.cal_none, year),
+                    icon = AtIcons.CalendarDays,
+                    action = stringResource(S.string.cal_add),
+                    onAction = { adding = true }
+                )
+                else -> RowGroup(
+                    rows = list.map<Holiday, @Composable () -> Unit> { h ->
+                        { HolidayRow(h, onEdit = { editing = h }, onDelete = { deleting = h }) }
+                    }
+                )
             }
         }
     }
@@ -241,17 +275,15 @@ fun CalendarSettingsScreen(repo: LeadRepository, zone: ZoneId, onBack: () -> Uni
 @Composable
 private fun HolidayRow(h: Holiday, onEdit: () -> Unit, onDelete: () -> Unit) {
     val dates = if (h.startDate == h.endDate) h.startDate else "${h.startDate} – ${h.endDate}"
-    val kind = if (h.kind == "half_day") {
-        stringResource(S.string.cal_half_day_hours, h.opens.orEmpty(), h.closes.orEmpty())
-    } else {
-        stringResource(S.string.cal_closed)
-    }
-    Row(Modifier.fillMaxWidth().clickable(onClick = onEdit).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(h.name + if (h.isActive) "" else " · " + stringResource(S.string.cal_off), style = MaterialTheme.typography.titleSmall)
-            Text("$dates · $kind", style = MaterialTheme.typography.bodySmall)
-        }
-        TextButton(onClick = onDelete) { Text(stringResource(S.string.cal_delete)) }
+    val half = h.kind == "half_day"
+    ListLine(
+        title = h.name,
+        sub = dates + if (half) " · " + stringResource(S.string.cal_half_day_hours, h.opens.orEmpty(), h.closes.orEmpty()) else "",
+        onClick = onEdit
+    ) {
+        if (!h.isActive) Pill(stringResource(S.string.cal_off), At.colors.neutral)
+        IconAction(AtIcons.Trash2, stringResource(S.string.cal_delete), onDelete, tint = At.colors.textMuted)
+        Icon(AtIcons.ChevronRight, contentDescription = null, tint = At.colors.textFaint, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -314,7 +346,7 @@ private fun HolidayEditor(
             modifier = Modifier.fillMaxWidth()
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(S.string.cal_half_day), modifier = Modifier.weight(1f))
+            Text(stringResource(S.string.cal_half_day), style = At.type.body, color = At.colors.text, modifier = Modifier.weight(1f))
             Switch(checked = halfDay, onCheckedChange = { halfDay = it })
         }
         if (halfDay) {
@@ -328,9 +360,9 @@ private fun HolidayEditor(
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(S.string.cal_active), modifier = Modifier.weight(1f))
+            Text(stringResource(S.string.cal_active), style = At.type.body, color = At.colors.text, modifier = Modifier.weight(1f))
             Switch(checked = active, onCheckedChange = { active = it })
         }
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        error?.let { Banner(it, At.colors.danger, icon = AtIcons.TriangleAlert) }
     }
 }

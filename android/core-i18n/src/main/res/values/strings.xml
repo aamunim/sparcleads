@@ -221,6 +221,7 @@
     <string name="bulk_tags_save">Save tags</string>
     <string name="cal_active">Active</string>
     <string name="cal_add">+ Add holiday</string>
+    <string name="cal_add_short">Holiday</string>
     <string name="cal_closed">Office closed</string>
     <string name="cal_closes">Closes</string>
     <string name="cal_delete">Delete</string>
@@ -234,13 +235,17 @@
     <string name="cal_half_day_hours">Half day %1$s–%2$s</string>
     <string name="cal_holiday_saved">Holiday saved.</string>
     <string name="cal_holidays">Holidays</string>
+    <string name="cal_holidays_year">Holidays %1$d</string>
+    <string name="cal_hours">Office hours</string>
     <string name="cal_mon">Mon</string>
     <string name="cal_name">Name</string>
+    <string name="cal_next_year">Next year</string>
     <string name="cal_none">No holidays in %1$d.</string>
     <string name="cal_off">off</string>
     <string name="cal_on_holiday">%1$d next calls and %2$d visits already fall on it; they were not moved.</string>
     <string name="cal_opens">Opens</string>
     <string name="cal_overlaps">It overlaps “%1$s”.</string>
+    <string name="cal_prev_year">Previous year</string>
     <string name="cal_problem_days">Choose at least one working day.</string>
     <string name="cal_problem_format">Times must look like 09:00.</string>
     <string name="cal_problem_order">Closing time must be after opening time.</string>
@@ -254,6 +259,7 @@
     <string name="cal_week">Office week</string>
     <string name="cal_week_hint">Next-call and date buttons skip days off and holidays. Times look like 09:00.</string>
     <string name="cal_week_saved">Office week saved.</string>
+    <string name="cal_working_days">Working days</string>
     <string name="call_about">Call time (about): %1$s</string>
     <string name="call_anyway">Call anyway</string>
     <string name="call_badge_cancelled">Admission was cancelled</string>
@@ -301,13 +307,16 @@
     <string name="callsync_allow_access">Allow call log access</string>
     <string name="callsync_blocked">Call log permission is turned off for this app.</string>
     <string name="callsync_directory">Lead names on this phone: %1$d</string>
+    <string name="callsync_directory_label">Lead numbers on this phone</string>
     <string name="callsync_disclosure_body">Admission Tracker reads your call log (numbers, times, length and direction) to save calls with your leads, even when the app is closed. Numbers are turned into a secure code on the phone; only codes, times and lengths are uploaded, and only calls with your leads are kept. Calls with other numbers are kept for up to 15 days. Nothing is recorded. You can turn this off at any time in Call log sync.</string>
     <string name="callsync_disclosure_title">Allow call log access</string>
+    <string name="callsync_done">Done</string>
     <string name="callsync_hours_ago">%1$d h ago</string>
     <string name="callsync_intro_body">The app reads this phone\'s call log and saves only calls with your leads: time, length and direction. Calls with other numbers wait on the phone for a few days in case the number becomes a lead.</string>
     <string name="callsync_intro_title">Save lead calls automatically</string>
     <string name="callsync_kept">No internet or the server was busy. The calls are kept on this phone and will be sent later.</string>
     <string name="callsync_last_sync">Last sync: %1$s</string>
+    <string name="callsync_last_sync_label">Last sync</string>
     <string name="callsync_never">Never</string>
     <string name="callsync_not_allowed_body">An admin can turn call log sync on for you in Settings → Call log sync.</string>
     <string name="callsync_not_allowed_title">Not turned on for you</string>
@@ -323,6 +332,7 @@
     <string name="callsync_title">Call log sync</string>
     <string name="callsync_turned_on">I\'ve turned it on</string>
     <string name="callsync_waiting">Waiting on this phone: %1$d</string>
+    <string name="callsync_waiting_label">Waiting to send</string>
     <string name="channel_calls_after">After a lead call</string>
     <string name="channel_leads">Leads</string>
     <string name="channel_security">Security</string>
@@ -395,6 +405,7 @@
     <string name="dup_saved_separate">OK, it will be saved as a separate lead.</string>
     <string name="dup_title">This number is already a lead</string>
     <string name="dups_empty">No duplicates found.</string>
+    <string name="dups_group_title">%1$s · %2$d leads</string>
     <string name="dups_groups">%1$d groups</string>
     <string name="dups_intro">Leads with the same number: merge them, or mark \"not the same\".</string>
     <string name="dups_load_more">Load more</string>

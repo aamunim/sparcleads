@@ -1251,5 +1251,16 @@
   "imp_s_created": "Added",
   "imp_s_updated": "Updated",
   "imp_s_skipped": "Skipped",
-  "imp_s_errors": "Problems"
+  "imp_s_errors": "Problems",
+  "cal_add_short": "Holiday",
+  "cal_hours": "Office hours",
+  "cal_holidays_year": "Holidays %1$d",
+  "cal_prev_year": "Previous year",
+  "cal_next_year": "Next year",
+  "cal_working_days": "Working days",
+  "callsync_last_sync_label": "Last sync",
+  "callsync_waiting_label": "Waiting to send",
+  "callsync_directory_label": "Lead numbers on this phone",
+  "callsync_done": "Done",
+  "dups_group_title": "%1$s · %2$d leads"
 }
