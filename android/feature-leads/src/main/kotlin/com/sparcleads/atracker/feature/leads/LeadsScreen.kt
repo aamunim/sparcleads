@@ -473,13 +473,6 @@ internal fun Color.darken(f: Float = 0.62f) = Color(red * f, green * f, blue * f
 
 private fun groupedNumber(n: Int): String = java.text.NumberFormat.getIntegerInstance().format(n)
 
-internal fun ratingIcon(rating: String) = when (rating) {
-    "hot" -> "🔥"
-    "warm" -> "🌤"
-    "cold" -> "❄️"
-    else -> ""
-}
-
 internal fun sortLabel(sort: LeadSort) = when (sort) {
     LeadSort.NEXT_CALL -> S.string.sort_next_call
     LeadSort.NEWEST -> S.string.sort_newest

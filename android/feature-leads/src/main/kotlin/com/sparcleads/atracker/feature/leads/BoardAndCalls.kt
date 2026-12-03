@@ -110,7 +110,7 @@ fun BoardView(vm: BoardViewModel, lookups: Lookups, query: LeadQuery, zone: Zone
                                 Text(
                                     row.name + (
                                         row.rating?.let {
-                                            "  " + ratingIcon(it)
+                                            " · " + stringResource(ratingText(it))
                                         } ?: ""
                                         ),
                                     maxLines = 1,
@@ -214,7 +214,7 @@ fun DueCallsScreen(
                         ) {
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    c.name + (c.rating?.let { "  " + ratingIcon(it) } ?: ""),
+                                    c.name + (c.rating?.let { " · " + stringResource(ratingText(it)) } ?: ""),
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis

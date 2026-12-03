@@ -412,7 +412,7 @@ private fun ImportResult(r: ImportRun, total: Int, onUndo: () -> Unit, onAnother
 
 @Composable
 private fun ImportHistory(rows: List<ImportBatch>?, onUndo: (String) -> Unit, onClose: () -> Unit) {
-    TextButton(onClick = onClose) { Text("← " + stringResource(S.string.imp_title)) }
+    TextButton(onClick = onClose) { Text(stringResource(S.string.imp_title)) }
     when {
         rows == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
         rows.isEmpty() -> Text(stringResource(S.string.imp_history_empty))

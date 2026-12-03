@@ -585,7 +585,7 @@ internal fun directionLabel(direction: String) = when (direction) {
 
 @Composable
 private fun callTitle(call: CallEntry): String = when {
-    call.channel == "whatsapp" && call.media == "message" -> "💬 WhatsApp"
-    call.channel == "whatsapp" -> "💬 WhatsApp · " + stringResource(outcomeLabel(call.outcome))
+    call.channel == "whatsapp" && call.media == "message" -> "WhatsApp"
+    call.channel == "whatsapp" -> "WhatsApp · " + stringResource(outcomeLabel(call.outcome))
     else -> stringResource(outcomeLabel(call.outcome))
 }

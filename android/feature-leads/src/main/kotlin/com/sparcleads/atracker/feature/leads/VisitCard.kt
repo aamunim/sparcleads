@@ -1,8 +1,10 @@
 package com.sparcleads.atracker.feature.leads
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -11,10 +13,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -27,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadRepository
@@ -34,14 +39,22 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.TodayVisit
 import com.sparcleads.atracker.core.model.Visit
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtButton
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtShape
 import com.sparcleads.atracker.core.ui.BackButton
+import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.ButtonKind
 import com.sparcleads.atracker.core.ui.Card
+import com.sparcleads.atracker.core.ui.DotLine
+import com.sparcleads.atracker.core.ui.LinkText
 import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.Instant
 import java.time.ZoneId
 
-/** The 🏫 Campus visit card under the pipeline (§2.43.4). */
+/** The campus visit card under the pipeline (§2.43.4). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun VisitCard(vm: LeadPageViewModel, state: LeadPageState, lookups: Lookups, zone: ZoneId) {
@@ -82,47 +95,80 @@ internal fun VisitCard(vm: LeadPageViewModel, state: LeadPageState, lookups: Loo
     }
 
     Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(S.string.visit_title), style = MaterialTheme.typography.titleSmall)
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.size(32.dp).clip(AtShape.control).background(At.colors.teal.bg), contentAlignment = Alignment.Center) {
+                    Icon(AtIcons.MapPin, null, Modifier.size(18.dp), tint = At.colors.teal.fg)
+                }
+                Text(stringResource(S.string.visit_title), style = At.type.heading, color = At.colors.text, modifier = Modifier.weight(1f))
+            }
             if (planned != null) {
                 val at = LeadTime.parse(planned.plannedAt)
                 val overdue = at != null && at.isBefore(Instant.now())
-                Text(
-                    stringResource(S.string.visit_status_planned) + " · " +
+                Banner(
+                    text = planned.note?.let { "“$it”" } ?: "",
+                    tone = if (overdue) At.colors.danger else At.colors.teal,
+                    icon = AtIcons.Clock,
+                    title = stringResource(S.string.visit_status_planned) + " · " +
                         if (at == null) {
                             stringResource(S.string.visit_no_date)
                         } else {
-                            "📅 " + LeadTime.dayTime(planned.plannedAt, zone).orEmpty() +
+                            LeadTime.dayTime(planned.plannedAt, zone).orEmpty() +
                                 if (overdue) " · " + stringResource(S.string.visit_overdue) else ""
-                        },
-                    color = if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+                        }
                 )
-                planned.note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedButton(enabled = !state.busy, onClick = { finish = "visited" }) { Text(stringResource(S.string.visit_visited)) }
-                    OutlinedButton(enabled = !state.busy, onClick = { finish = "missed" }) { Text(stringResource(S.string.visit_missed)) }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AtButton(
+                        stringResource(S.string.visit_visited),
+                        { finish = "visited" },
+                        Modifier.weight(1f),
+                        kind = ButtonKind.Ok,
+                        enabled = !state.busy
+                    )
+                    AtButton(
+                        stringResource(S.string.visit_missed),
+                        { finish = "missed" },
+                        Modifier.weight(1f),
+                        kind = ButtonKind.Outline,
+                        enabled = !state.busy
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (open) {
                         TextButton(onClick = { planOpen = true }) {
                             Text(stringResource(if (at == null) S.string.visit_set_date else S.string.visit_change_date))
                         }
                     }
-                    TextButton(onClick = { confirmCancel = true }) { Text(stringResource(S.string.visit_cancel)) }
+                    TextButton(onClick = {
+                        confirmCancel = true
+                    }) { Text(stringResource(S.string.visit_cancel), color = At.colors.danger.fg) }
                 }
             } else {
-                Text(stringResource(S.string.visit_status_none), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(S.string.visit_status_none), style = At.type.bodySmall, color = At.colors.textMuted)
                 if (open && v.enabled) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        OutlinedButton(enabled = !state.busy, onClick = { planOpen = true }) { Text(stringResource(S.string.visit_plan)) }
-                        OutlinedButton(enabled = !state.busy, onClick = {
-                            finish = "visited"
-                        }) { Text(stringResource(S.string.visit_came_today)) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AtButton(
+                            stringResource(S.string.visit_plan),
+                            { planOpen = true },
+                            Modifier.weight(1f),
+                            kind = ButtonKind.Tonal,
+                            icon = AtIcons.Plus,
+                            enabled = !state.busy
+                        )
+                        AtButton(
+                            stringResource(S.string.visit_came_today),
+                            { finish = "visited" },
+                            Modifier.weight(1f),
+                            kind = ButtonKind.Outline,
+                            enabled = !state.busy
+                        )
                     }
                 }
             }
             val earlier = v.earlier
             (if (showAll) earlier else earlier.take(2)).forEach { e -> EarlierVisit(e, zone) }
             if (!showAll && earlier.size > 2) {
-                TextButton(onClick = { showAll = true }) { Text(stringResource(S.string.visit_show_more, earlier.size - 2)) }
+                LinkText(stringResource(S.string.visit_show_more, earlier.size - 2)) { showAll = true }
             }
         }
     }
@@ -136,9 +182,14 @@ private fun EarlierVisit(e: Visit, zone: ZoneId) {
         else -> S.string.visit_status_cancelled
     }
     val time = LeadTime.dayTime(e.visitedAt ?: e.plannedAt, zone) ?: stringResource(S.string.visit_no_date)
-    Column {
-        Text(listOfNotNull(stringResource(status), time, e.by).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
-        e.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    val dot = when (e.status) {
+        "visited" -> At.colors.ok.strong
+        "missed" -> At.colors.danger.strong
+        else -> At.colors.textFaint
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        DotLine(listOfNotNull(stringResource(status), time, e.by).joinToString(" · "), dot)
+        e.note?.let { Text(it, style = At.type.bodySmall, color = At.colors.textMuted, modifier = Modifier.padding(start = 14.dp)) }
     }
 }
 

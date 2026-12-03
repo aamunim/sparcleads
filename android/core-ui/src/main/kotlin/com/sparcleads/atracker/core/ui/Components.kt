@@ -491,17 +491,13 @@ fun Banner(
         if (icon != null) Icon(icon, null, Modifier.size(20.dp), tint = tone.fg)
         Column(Modifier.weight(1f)) {
             if (title != null) Text(title, style = At.type.name, color = tone.fg)
-            Text(
-                text,
-                style = At.type.bodySmall.copy(fontSize = 14.sp),
-                color = if (title !=
-                    null
-                ) {
-                    tone.fg.copy(alpha = 0.9f)
-                } else {
-                    At.colors.text
-                }
-            )
+            if (text.isNotEmpty()) {
+                Text(
+                    text,
+                    style = At.type.bodySmall.copy(fontSize = 14.sp),
+                    color = if (title != null) tone.fg.copy(alpha = 0.9f) else At.colors.text
+                )
+            }
         }
         if (action != null && onAction != null) {
             Text(

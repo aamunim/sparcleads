@@ -106,7 +106,7 @@ fun BulkBar(
                 Column {
                     listOf("hot", "warm", "cold").forEach { r ->
                         TextButton(enabled = !busy, onClick = { go { repo.bulkRating(it, r) } }) {
-                            Text(ratingIcon(r) + " " + stringResource(ratingText(r)))
+                            Text(stringResource(ratingText(r)))
                         }
                     }
                     TextButton(enabled = !busy, onClick = { go { repo.bulkRating(it, null) } }) {

@@ -240,7 +240,7 @@ fun LeadEditScreen(
                         FilterChip(
                             selected = form.rating == r,
                             onClick = { vm.edit { it.copy(rating = if (it.rating == r) null else r) } },
-                            label = { Text(ratingIcon(r) + " " + stringResource(ratingText(r))) }
+                            label = { Text(stringResource(ratingText(r))) }
                         )
                     }
                 }
