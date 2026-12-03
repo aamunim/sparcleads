@@ -20,7 +20,7 @@ for n in names:
             ds.append(f"M{cx-rx} {cy}a{rx} {ry} 0 1 0 {2*rx} 0a{rx} {ry} 0 1 0 {-2*rx} 0")
         elif tag=='line': ds.append(f"M{a['x1']} {a['y1']}L{a['x2']} {a['y2']}")
         elif tag in('polyline','polygon'):
-            p=a['points'].split(); d='M'+' L'.join(p)
+            n=re.findall(r'-?[\d.]+',a['points']); p=[f'{n[i]} {n[i+1]}' for i in range(0,len(n),2)]; d='M'+' L'.join(p)
             ds.append(d+('Z' if tag=='polygon' else ''))
         elif tag=='rect':
             x,y,w,h=[float(a.get(k,0)) for k in('x','y','width','height')]

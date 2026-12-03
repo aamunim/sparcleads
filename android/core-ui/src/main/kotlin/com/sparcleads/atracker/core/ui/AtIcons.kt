@@ -90,7 +90,7 @@ object AtIcons {
     val PhoneIncoming: ImageVector by lazy {
         icon(
             "PhoneIncoming",
-            "M16 L2 L16 L8 L22 L8",
+            "M16 2 L16 8 L22 8",
             "M22 2L16 8",
             "M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
         )
@@ -98,7 +98,7 @@ object AtIcons {
     val PhoneOutgoing: ImageVector by lazy {
         icon(
             "PhoneOutgoing",
-            "M22 L8 L22 L2 L16 L2",
+            "M22 8 L22 2 L16 2",
             "M16 8L22 2",
             "M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
         )
@@ -268,7 +268,7 @@ object AtIcons {
         icon(
             "Clock",
             "M2.0 12.0a10.0 10.0 0 1 0 20.0 0a10.0 10.0 0 1 0 -20.0 0",
-            "M12 L6 L12 L12 L16 L14"
+            "M12 6 L12 12 L16 14"
         )
     }
     val Sparkles: ImageVector by lazy {
@@ -323,7 +323,7 @@ object AtIcons {
         icon(
             "LogOut",
             "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4",
-            "M16 L17 L21 L12 L16 L7",
+            "M16 17 L21 12 L16 7",
             "M21 12L9 12"
         )
     }
@@ -378,7 +378,7 @@ object AtIcons {
         icon(
             "Download",
             "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4",
-            "M7 L10 L12 L15 L17 L10",
+            "M7 10 L12 15 L17 10",
             "M12 15L12 3"
         )
     }
@@ -386,7 +386,7 @@ object AtIcons {
         icon(
             "Upload",
             "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4",
-            "M17 L8 L12 L3 L7 L8",
+            "M17 8 L12 3 L7 8",
             "M12 3L12 15"
         )
     }
@@ -410,7 +410,7 @@ object AtIcons {
     val Inbox: ImageVector by lazy {
         icon(
             "Inbox",
-            "M22 L12 L16 L12 L14 L15 L10 L15 L8 L12 L2 L12",
+            "M22 12 L16 12 L14 15 L10 15 L8 12 L2 12",
             "M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
         )
     }
@@ -660,7 +660,7 @@ object AtIcons {
             "M10 18L10 11",
             "M14 18L14 11",
             "M18 18L18 11",
-            "M12 L2 L20 L7 L4 L7Z"
+            "M12 2 L20 7 L4 7Z"
         )
     }
     val Briefcase: ImageVector by lazy {
@@ -720,7 +720,7 @@ object AtIcons {
     val Filter: ImageVector by lazy {
         icon(
             "Filter",
-            "M22 L3 L2 L3 L10 L12.46 L10 L19 L14 L21 L14 L12.46 L22 L3Z"
+            "M22 3 L2 3 L10 12.46 L10 19 L14 21 L14 12.46 L22 3Z"
         )
     }
     val ListChecks: ImageVector by lazy {
