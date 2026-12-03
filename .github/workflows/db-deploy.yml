@@ -80,13 +80,13 @@ jobs:
         if: steps.gate.outputs.ready == 'true' && env.MODE != 'functions-only'
         env:
           PGOPTIONS: -c statement_timeout=60000 -c lock_timeout=5000
-        run: supabase db push --remote
+        run: supabase db push --remote --yes
       - name: Deploy functions
         if: steps.gate.outputs.ready == 'true' && env.MODE != 'migrations-only'
         run: |
           for d in supabase/functions/*/; do
             name=$(basename "$d"); [ -f "$d/index.ts" ] || continue
-            supabase functions deploy "$name" --project-ref "$PROJECT_REF"
+            supabase functions deploy "$name" --project-ref "$PROJECT_REF" --yes
           done
       - name: Health check
         if: steps.gate.outputs.ready == 'true' && env.MODE != 'migrations-only'
