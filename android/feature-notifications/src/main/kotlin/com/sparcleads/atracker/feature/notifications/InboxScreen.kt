@@ -90,7 +90,7 @@ fun InboxContent(
     val c = At.colors
     Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
         AtTopBar(stringResource(S.string.inbox_title), onBack = onBack) {
-            if (state.counts.current > 0) LinkText(stringResource(S.string.inbox_mark_all), onClick = onMarkAll)
+            if (state.counts.current > 0) LinkText(stringResource(S.string.inbox_mark_all), onClick = onMarkAll, underline = false)
         }
         when {
             state.error && state.notices.isEmpty() -> EmptyState(

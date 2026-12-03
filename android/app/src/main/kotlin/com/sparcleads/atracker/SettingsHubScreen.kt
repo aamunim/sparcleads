@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.HubTile
 import com.sparcleads.atracker.core.model.SettingsHub
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -101,17 +102,17 @@ fun SettingsHubScreen(permissions: Collection<String>, writable: Boolean, onOpen
                     val tone = sectionTone(sec)
                     CapText(stringResource(section(sec)), Modifier.padding(start = 4.dp, top = 8.dp))
                     RowGroup(
-                        rows = inSection.map { t ->
-                            val (title, desc) = texts.getValue(t.key)
-                                @Composable {
-                                    NavRow(
-                                        title,
-                                        subtitle = desc,
-                                        badge = title.take(1).uppercase(),
-                                        tone = tone,
-                                        onClick = { onOpen(t.key) }
-                                    )
-                                }
+                        rows = inSection.map<HubTile, @Composable () -> Unit> { t ->
+                            {
+                                val (title, desc) = texts.getValue(t.key)
+                                NavRow(
+                                    title,
+                                    subtitle = desc,
+                                    badge = title.take(1).uppercase(),
+                                    tone = tone,
+                                    onClick = { onOpen(t.key) }
+                                )
+                            }
                         }
                     )
                 }

@@ -110,14 +110,17 @@ fun SectionCard(
 
 /** An underlined blue text link ("See all", "Reports"). */
 @Composable
-fun LinkText(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun LinkText(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, underline: Boolean = true) {
     Text(
         text,
         modifier = modifier
             .clip(AtShape.control)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 6.dp),
-        style = At.type.label.copy(fontSize = 14.sp, textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline),
+        style = At.type.label.copy(
+            fontSize = 14.sp,
+            textDecoration = if (underline) androidx.compose.ui.text.style.TextDecoration.Underline else null
+        ),
         color = At.colors.primary
     )
 }
