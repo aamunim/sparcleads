@@ -75,10 +75,11 @@ internal fun AdmitSheet(
     error: String?,
     papersMissing: Int,
     loadForm: suspend () -> Result<AdmissionForm>,
-    loadBatches: suspend (String) -> List<AdmissionBatch>,
+    loadBatches: suspend (String, String?) -> List<AdmissionBatch>,
     preview: suspend (String, String?, String?) -> StudentRefPreview?,
     onSave: (AdmitChoice) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onWaitlist: ((String, String?, String?) -> Unit)? = null
 ) {
     var form by remember { mutableStateOf<AdmissionForm?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
@@ -106,7 +107,7 @@ internal fun AdmitSheet(
         batch = null
         section = null
         course?.let { c ->
-            val list = loadBatches(c)
+            val list = loadBatches(c, form?.year?.id)
             batches = list
             batch = list.singleOrNull { !it.full && it.status != "closed" }?.id
         }
@@ -234,6 +235,24 @@ internal fun AdmitSheet(
                                 }
                             )
                         }
+                        if (b.held > 0 || b.waiting > 0) {
+                            Text(
+                                stringResource(S.string.wl_batch_line, b.waiting, b.held),
+                                style = At.type.bodySmall,
+                                color = At.colors.textMuted
+                            )
+                        }
+                    }
+                    if (b.full && f.allowOverbooking.not() && onWaitlist != null) {
+                        AtButton(
+                            stringResource(S.string.wl_add_button, b.waiting + 1),
+                            { onWaitlist(course ?: return@AtButton, b.id, note.trim().ifEmpty { null }) },
+                            Modifier.fillMaxWidth(),
+                            kind = ButtonKind.Tonal,
+                            icon = AtIcons.Clock,
+                            enabled = !busy,
+                            compact = true
+                        )
                     }
                 }
             }

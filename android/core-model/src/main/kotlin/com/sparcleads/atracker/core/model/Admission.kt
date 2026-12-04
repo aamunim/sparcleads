@@ -61,6 +61,9 @@ data class AdmissionBatch(
     val status: String = "open",
     @SerialName("seat_capacity") val seatCapacity: Int? = null,
     val taken: Int = 0,
+    /** Seats held for waitlist offers that have not run out. */
+    val held: Int = 0,
+    val waiting: Int = 0,
     val left: Int? = null,
     val sections: List<SectionRef> = emptyList()
 ) {

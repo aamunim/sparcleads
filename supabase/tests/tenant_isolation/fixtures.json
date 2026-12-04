@@ -328,6 +328,14 @@
     "lead_workflow_steps": {
       "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000007', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_workflow_steps (institution_id, lead_id, step_key) select '{inst}', l.id, 'confirmed' from l",
       "readable_by_member": true
+    },
+    "waitlist_entries": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'Fx course {tag}') returning id), l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000008', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.waitlist_entries (institution_id, lead_id, course_id) select '{inst}', l.id, c.id from l, c",
+      "readable_by_member": true
+    },
+    "year_closures": {
+      "insert": "insert into public.year_closures (institution_id, academic_year_id, plan) values ('{inst}', (select id from public.academic_years where institution_id = '{inst}' and is_current), '{}')",
+      "readable_by_member": true
     }
   }
 }

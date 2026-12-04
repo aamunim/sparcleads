@@ -126,6 +126,11 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
                         }
                     }
                     Text(stringResource(S.string.pipe_hint), style = At.type.bodySmall, color = At.colors.textMuted)
+                    state.waitlist?.let { w ->
+                        WaitlistLine(w, zone, canEdit && w.canEdit && !state.busy) {
+                            vm.waitlistClose(w.id, if (w.offered) "declined" else "removed") {}
+                        }
+                    }
                     if (canEdit && p.canAdmit) AdmitButton(enabled = !state.busy) { admitOpen = true }
                     if (canEdit) {
                         AtButton(
@@ -205,7 +210,8 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
             error = state.error,
             papersMissing = state.papers?.missing ?: 0,
             loadForm = { vm.admissionForm() },
-            loadBatches = { vm.admissionBatches(it) },
+            loadBatches = { c, y -> vm.admissionBatches(c, y) },
+            onWaitlist = { c, b, note -> vm.waitlistAdd(c, b, note) { admitOpen = false } },
             preview = { c, b, s -> vm.previewStudentRef(c, b, s) },
             onSave = { choice ->
                 vm.admit(choice) {

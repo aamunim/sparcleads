@@ -383,16 +383,27 @@ private fun SectionsEditor(repo: LeadRepository, lookups: Lookups) {
 
 /** Settings → Academic years (§3.2 0.10.1): the list, add and change a year, make one current. */
 @Composable
-fun AcademicYearsScreen(repo: LeadRepository, canClose: Boolean, onBack: () -> Unit) {
+fun AcademicYearsScreen(repo: LeadRepository, canClose: Boolean, onWaitlist: () -> Unit, onBack: () -> Unit) {
+    val scope = rememberCoroutineScope()
     var years by remember { mutableStateOf<List<AcademicYear>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableIntStateOf(0) }
     var editing by remember { mutableStateOf<AcademicYear?>(null) }
     var adding by remember { mutableStateOf(false) }
-    BackHandler(onBack = onBack)
+    var actions by remember { mutableStateOf<AcademicYear?>(null) }
+    var nextFrom by remember { mutableStateOf<AcademicYear?>(null) }
+    var closing by remember { mutableStateOf<AcademicYear?>(null) }
     LaunchedEffect(reload) {
         repo.academicYears().onSuccess { years = it }.onFailure { error = it.message }
     }
+    closing?.let { y ->
+        CloseYearScreen(repo, y, onDone = {
+            closing = null
+            reload++
+        }, onBack = { closing = null })
+        return
+    }
+    BackHandler(onBack = onBack)
     val c = At.colors
     Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
         AtTopBar(stringResource(S.string.years_title), onBack = onBack, subtitle = stringResource(S.string.years_subtitle))
@@ -412,7 +423,7 @@ fun AcademicYearsScreen(repo: LeadRepository, canClose: Boolean, onBack: () -> U
                             ListLine(
                                 title = y.name,
                                 sub = "${y.startDate} → ${y.endDate} · " + stringResource(S.string.years_counts, y.leads, y.admitted),
-                                onClick = { editing = y }
+                                onClick = { actions = y }
                             ) {
                                 if (y.isCurrent) Pill(stringResource(S.string.years_current), c.ok)
                                 if (y.status != "open") Pill(yearStatus(y.status), if (y.status == "planning") c.info else c.neutral)
@@ -421,12 +432,53 @@ fun AcademicYearsScreen(repo: LeadRepository, canClose: Boolean, onBack: () -> U
                     }
                 )
             }
+            RowGroup(
+                rows = listOf<@Composable () -> Unit>({
+                    ListLine(
+                        stringResource(S.string.wl_title),
+                        stringResource(S.string.wl_subtitle),
+                        leading = { androidx.compose.material3.Icon(AtIcons.Clock, null, tint = c.textMuted) },
+                        onClick = onWaitlist
+                    )
+                })
+            )
             error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
             Text(stringResource(S.string.years_hint), style = At.type.bodySmall, color = c.textMuted)
         }
         BottomActionBar {
             AtButton(stringResource(S.string.years_add), { adding = true }, Modifier.weight(1f), icon = AtIcons.Plus)
         }
+    }
+    actions?.let { y ->
+        YearActionsSheet(
+            y,
+            canClose,
+            onEdit = {
+                actions = null
+                editing = y
+            },
+            onNext = {
+                actions = null
+                nextFrom = y
+            },
+            onOpenAdmission = {
+                actions = null
+                scope.launch {
+                    repo.yearOpen(y.id, makeCurrent = true).onSuccess { reload++ }.onFailure { error = it.message }
+                }
+            },
+            onClose = {
+                actions = null
+                closing = y
+            },
+            onDismiss = { actions = null }
+        )
+    }
+    nextFrom?.let { y ->
+        NextYearSheet(repo, y, onDone = {
+            nextFrom = null
+            reload++
+        }, onDismiss = { nextFrom = null })
     }
     if (adding || editing != null) {
         YearSheet(

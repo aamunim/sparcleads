@@ -14,6 +14,7 @@ import com.sparcleads.atracker.core.model.BankSummary
 import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.ChangeLine
+import com.sparcleads.atracker.core.model.CloseResult
 import com.sparcleads.atracker.core.model.Competitor
 import com.sparcleads.atracker.core.model.CourseAdmissionFee
 import com.sparcleads.atracker.core.model.CourseFee
@@ -42,6 +43,7 @@ import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.MergePreview
 import com.sparcleads.atracker.core.model.MoveResult
+import com.sparcleads.atracker.core.model.NextYearPlan
 import com.sparcleads.atracker.core.model.NotNowLead
 import com.sparcleads.atracker.core.model.NotNowReport
 import com.sparcleads.atracker.core.model.OfficeCalendar
@@ -69,9 +71,12 @@ import com.sparcleads.atracker.core.model.UpdateResult
 import com.sparcleads.atracker.core.model.VisitResult
 import com.sparcleads.atracker.core.model.WaLog
 import com.sparcleads.atracker.core.model.WaReport
+import com.sparcleads.atracker.core.model.WaitlistEntry
+import com.sparcleads.atracker.core.model.WaitlistPage
 import com.sparcleads.atracker.core.model.WfBulk
 import com.sparcleads.atracker.core.model.WfPreset
 import com.sparcleads.atracker.core.model.WorkflowCard
+import com.sparcleads.atracker.core.model.YearClosePreview
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
@@ -245,8 +250,74 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun admissionForm(leadId: String): Result<AdmissionForm> =
         api.rpc("admission_form", buildJsonObject { put("p_lead_id", leadId) })
 
-    suspend fun admissionBatches(courseId: String): Result<List<AdmissionBatch>> =
-        api.rpc("admission_batches", buildJsonObject { put("p_course_id", courseId) })
+    suspend fun admissionBatches(courseId: String, yearId: String? = null): Result<List<AdmissionBatch>> = api.rpc(
+        "admission_batches",
+        buildJsonObject {
+            put("p_course_id", courseId)
+            put("p_year_id", yearId)
+        }
+    )
+
+    // --- years and the waitlist (20261204000600_years_waitlist.sql, §3.2, §3.1 0.9.2) ---
+
+    suspend fun waitlistAdd(leadId: String, courseId: String, batchId: String?, note: String?): Result<WaitlistEntry> = api.rpc(
+        "waitlist_add",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_course_id", courseId)
+            put("p_batch_id", batchId)
+            put("p_note", note)
+        }
+    )
+
+    /** [status]: removed (taken off) or declined (said no to a held seat). */
+    suspend fun waitlistClose(id: String, status: String, note: String?): Result<Unit> = api.rpcUnit(
+        "waitlist_close",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_status", status)
+            put("p_note", note)
+        }
+    )
+
+    suspend fun leadWaitlist(leadId: String): Result<WaitlistEntry?> = api.rpc(
+        "lead_waitlist",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+        }
+    )
+
+    suspend fun waitlist(yearId: String?): Result<WaitlistPage> = api.rpc("waitlist_list", buildJsonObject { put("p_year_id", yearId) })
+
+    suspend fun yearCreateNext(fromId: String, row: JsonObject, dry: Boolean): Result<NextYearPlan> = api.rpc(
+        "year_create_next",
+        buildJsonObject {
+            put("p_from", fromId)
+            put("p", row)
+            put("p_dry", dry)
+        }
+    )
+
+    suspend fun yearOpen(id: String, makeCurrent: Boolean): Result<Unit> = api.rpcUnit(
+        "year_open",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_make_current", makeCurrent)
+        }
+    )
+
+    suspend fun yearClosePreview(id: String): Result<YearClosePreview> = api.rpc("year_close_preview", buildJsonObject { put("p_id", id) })
+
+    suspend fun yearClose(id: String, plan: JsonObject): Result<CloseResult> = api.rpc(
+        "year_close",
+        buildJsonObject {
+            put("p_id", id)
+            put("p", plan)
+        }
+    )
+
+    suspend fun yearCloseUndo(closureId: String): Result<UndoResult> =
+        api.rpc("year_close_undo", buildJsonObject { put("p_closure_id", closureId) })
 
     suspend fun previewStudentRef(courseId: String, batchId: String?, sectionId: String?): Result<StudentRefPreview> = api.rpc(
         "preview_student_ref",
