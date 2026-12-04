@@ -38,6 +38,8 @@ object SettingsHub {
         HubTile("import", "data", listOf("import.run"), needsWrite = true),
         HubTile("export", "data", listOf("leads.export")),
         HubTile("assignment", "team", listOf("config.assignment"), needsWrite = true),
+        HubTile("activity", "team", listOf("settings.manage", "leads.view_all", "leads.view_team")),
+        HubTile("activitysettings", "team", listOf("settings.manage"), needsWrite = true),
         HubTile("callsync", "team")
     )
 

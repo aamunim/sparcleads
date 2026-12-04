@@ -128,6 +128,8 @@ fun HomeScreen(
         security.reportSession(label, info.versionName ?: "").onSuccess { revoked -> if (revoked) onSignOut() }
     }
 
+    TrackAppTime(institutionId, leads)
+
     // Call log sync runs on every app open while it is on (§5.3 automatic sync)
     LaunchedEffect(institutionId) {
         if (callSync.state().enabled) {

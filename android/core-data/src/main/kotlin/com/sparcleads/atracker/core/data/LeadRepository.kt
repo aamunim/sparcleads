@@ -6,6 +6,7 @@ import com.sparcleads.atracker.core.model.AdmissionForm
 import com.sparcleads.atracker.core.model.AdmissionPaper
 import com.sparcleads.atracker.core.model.AdmissionTest
 import com.sparcleads.atracker.core.model.AdmitResult
+import com.sparcleads.atracker.core.model.AppTimeReport
 import com.sparcleads.atracker.core.model.ApprovalAnswer
 import com.sparcleads.atracker.core.model.ApprovalFlows
 import com.sparcleads.atracker.core.model.ApprovalRequest
@@ -73,6 +74,7 @@ import com.sparcleads.atracker.core.model.OfficeCalendar
 import com.sparcleads.atracker.core.model.PaperResult
 import com.sparcleads.atracker.core.model.PaymentDone
 import com.sparcleads.atracker.core.model.PaymentLink
+import com.sparcleads.atracker.core.model.PersonActivity
 import com.sparcleads.atracker.core.model.PortalImportResult
 import com.sparcleads.atracker.core.model.Receipt
 import com.sparcleads.atracker.core.model.RecentContact
@@ -88,6 +90,8 @@ import com.sparcleads.atracker.core.model.StudentsSummary
 import com.sparcleads.atracker.core.model.TagItem
 import com.sparcleads.atracker.core.model.TaskDraft
 import com.sparcleads.atracker.core.model.TaskToggle
+import com.sparcleads.atracker.core.model.TeamActivity
+import com.sparcleads.atracker.core.model.TeamLost
 import com.sparcleads.atracker.core.model.TemplateContext
 import com.sparcleads.atracker.core.model.TemplateList
 import com.sparcleads.atracker.core.model.TestsPage
@@ -957,6 +961,53 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun collectionReport(from: String, to: String): Result<CollectionReport> = api.rpc(
         "collection_report",
         buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+        }
+    )
+
+    // ---------------------------------------------------------------- team activity (§4.1)
+
+    /** Reports one app session; returns the idle minutes the institution set (or null when not counted). */
+    suspend fun reportAppTime(r: AppTimeReport, deviceLabel: String, appVersion: String): Result<Int?> = api.rpc<JsonObject>(
+        "report_app_time",
+        buildJsonObject {
+            put(
+                "p",
+                buildJsonObject {
+                    put("id", r.id)
+                    put("started_at", java.time.Instant.ofEpochMilli(r.startedAt).toString())
+                    put("last_seen_at", java.time.Instant.ofEpochMilli(r.lastSeenAt).toString())
+                    put("active_sec", r.activeSec)
+                    put("ended", r.ended)
+                    put("device_label", deviceLabel)
+                    put("app_version", appVersion)
+                }
+            )
+        }
+    ).map { o -> (o["idle_minutes"] as? JsonPrimitive)?.content?.toIntOrNull() }
+
+    suspend fun teamActivity(from: String, to: String): Result<TeamActivity> = api.rpc(
+        "team_activity",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+        }
+    )
+
+    suspend fun teamLost(from: String, to: String): Result<TeamLost> = api.rpc(
+        "team_lost",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_limit", 300)
+        }
+    )
+
+    suspend fun personActivity(userId: String, from: String, to: String): Result<PersonActivity> = api.rpc(
+        "user_activity_detail",
+        buildJsonObject {
+            put("p_user", userId)
             put("p_from", from)
             put("p_to", to)
         }
