@@ -173,44 +173,38 @@ $$;
 -- the same result.
 create or replace function private.lottery_run(p_lottery_id uuid, p_seed text)
 returns table (entry_id uuid, serial text, draw_position integer, result text, won_quota text, wait_no integer)
-language plpgsql
+language sql
+stable
 security definer
 set search_path = ''
 as $$
-declare
-    lt public.lotteries;
-    q jsonb;
-    general integer;
-begin
-    select * into lt from public.lotteries where id = p_lottery_id;
-    if to_regclass('pg_temp.lottery_pool') is null then
-        create temp table lottery_pool (
-            entry_id uuid, serial text, quota text, k text, pos integer, result text, won_quota text, wait_no integer) on commit drop;
-    else
-        truncate pg_temp.lottery_pool;
-    end if;
-    insert into pg_temp.lottery_pool
-    select e.id, e.serial, e.quota, x.k, (row_number() over (order by x.k, e.serial))::int, null, null, null
-    from public.lottery_entries e
-    cross join lateral (select encode(extensions.digest(p_seed || ':' || e.serial, 'sha256'), 'hex') as k) x
-    where e.lottery_id = p_lottery_id and e.result <> 'withdrawn';
-
-    general := lt.seats;
-    for q in select value from jsonb_array_elements(lt.quotas) loop
-        general := general - greatest(coalesce((q ->> 'seats')::int, 0), 0);
-        update pg_temp.lottery_pool p set result = 'won', won_quota = q ->> 'key'
-        where p.entry_id in (select x.entry_id from pg_temp.lottery_pool x
-                             where x.result is null and x.quota = q ->> 'key'
-                             order by x.pos limit greatest(coalesce((q ->> 'seats')::int, 0), 0));
-    end loop;
-    update pg_temp.lottery_pool p set result = 'won'
-    where p.entry_id in (select x.entry_id from pg_temp.lottery_pool x where x.result is null order by x.pos limit greatest(general, 0));
-    update pg_temp.lottery_pool p set result = 'waitlist', wait_no = w.n
-    from (select x.entry_id, (row_number() over (order by x.pos))::int as n from pg_temp.lottery_pool x where x.result is null) w
-    where p.entry_id = w.entry_id;
-
-    return query select p.entry_id, p.serial, p.pos, p.result, p.won_quota, p.wait_no from pg_temp.lottery_pool p order by p.pos;
-end
+    -- Order by sha256(seed:serial); each quota fills from its own entries first, then the general seats, then the waitlist.
+    with lt as (select * from public.lotteries where id = p_lottery_id),
+    qs as (select q.value ->> 'key' as key, sum(greatest(coalesce((q.value ->> 'seats')::int, 0), 0))::int as seats
+           from lt, jsonb_array_elements(lt.quotas) q group by 1),
+    pool as (
+        select e.id, e.serial, e.quota, (row_number() over (order by x.k, e.serial))::int as pos
+        from public.lottery_entries e
+        cross join lateral (select encode(extensions.digest(p_seed || ':' || e.serial, 'sha256'), 'hex') as k) x
+        where e.lottery_id = p_lottery_id and e.result <> 'withdrawn'),
+    quota_won as (
+        select r.id, r.quota from (
+            select p.id, p.quota, qs.seats, row_number() over (partition by p.quota order by p.pos) as n
+            from pool p join qs on qs.key = p.quota) r
+        where r.n <= r.seats),
+    rest as (
+        select p.id, (row_number() over (order by p.pos))::int as n
+        from pool p where p.id not in (select id from quota_won)),
+    general as (select greatest((select seats from lt) - coalesce((select sum(seats) from qs), 0), 0)::int as seats)
+    select p.id, p.serial, p.pos,
+           case when w.id is not null or r.n <= g.seats then 'won' else 'waitlist' end,
+           w.quota,
+           case when w.id is null and r.n > g.seats then r.n - g.seats end
+    from pool p
+    cross join general g
+    left join quota_won w on w.id = p.id
+    left join rest r on r.id = p.id
+    order by p.pos
 $$;
 
 create or replace function private.lottery_manage(p_id uuid)
