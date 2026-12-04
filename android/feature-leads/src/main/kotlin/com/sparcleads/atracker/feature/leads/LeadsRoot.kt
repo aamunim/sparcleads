@@ -242,6 +242,7 @@ fun LeadsRoot(
                         lookups = listState.lookups,
                         zone = zone,
                         onEdit = { push("edit/$id") },
+                        onOpenLead = { push("lead/$it") },
                         onMerge = if (canMerge) {
                             { group ->
                                 mergeLeads = group

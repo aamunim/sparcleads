@@ -269,6 +269,7 @@ fun AdmissionRulesScreen(repo: LeadRepository, lookups: Lookups, onBack: () -> U
                     ) { edit("papers_on_admit", JsonPrimitive(it)) }
                 })
             )
+            ApplicantAndWaitlist(repo)
             SectionsEditor(repo, lookups)
             error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
             if (saved) Banner(stringResource(S.string.asg_saved), c.ok, icon = AtIcons.CircleCheck)
@@ -292,6 +293,59 @@ fun AdmissionRulesScreen(repo: LeadRepository, lookups: Lookups, onBack: () -> U
             )
         }
     }
+}
+
+/**
+ * Who applies (§3.1 0.9.2 item 3: the person, or a child with guardians) and the waitlist
+ * (§3.1 0.9.2 item 1: on or off, how long a freed seat is held). Each change saves at once.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ApplicantAndWaitlist(repo: LeadRepository) {
+    val scope = rememberCoroutineScope()
+    var all by remember { mutableStateOf<Map<String, Pair<JsonObject, Int>>?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var reload by remember { mutableIntStateOf(0) }
+    LaunchedEffect(reload) { repo.settings().onSuccess { all = it }.onFailure { error = it.message } }
+    val m = all ?: return
+    fun save(key: String, value: JsonObject) {
+        scope.launch {
+            repo.setSetting(key, value, m[key]?.second ?: 0).onSuccess { reload++ }.onFailure { error = it.message }
+        }
+    }
+    val applicant = m["applicant"]?.first ?: JsonObject(emptyMap())
+    val wait = m["waitlist"]?.first ?: JsonObject(emptyMap())
+    CapText(stringResource(S.string.adm_applicant))
+    RowGroup(
+        rows = listOf<@Composable () -> Unit>({
+            Picker(
+                stringResource(S.string.adm_applicant_hint),
+                listOf("self" to stringResource(S.string.adm_applicant_self), "child" to stringResource(S.string.adm_applicant_child)),
+                applicant.str("model") ?: "self"
+            ) { save("applicant", JsonObject(applicant + ("model" to JsonPrimitive(it)))) }
+        })
+    )
+    CapText(stringResource(S.string.wl_title))
+    val on = (wait["enabled"] as? JsonPrimitive)?.content?.toBooleanStrictOrNull() ?: true
+    RowGroup(
+        rows = listOf<@Composable () -> Unit>({
+            Toggle(stringResource(S.string.adm_waitlist_on), on, stringResource(S.string.adm_waitlist_on_hint)) {
+                save("waitlist", JsonObject(wait + ("enabled" to JsonPrimitive(it))))
+            }
+        })
+    )
+    if (on) {
+        val hours = (wait["offer_hours"] as? JsonPrimitive)?.content?.toIntOrNull() ?: 48
+        Text(stringResource(S.string.adm_waitlist_hold), style = At.type.bodySmall, color = At.colors.textMuted)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(12, 24, 48, 72).forEach { h ->
+                FilterPill(stringResource(S.string.adm_hours, h), selected = hours == h, onClick = {
+                    save("waitlist", JsonObject(wait + ("offer_hours" to JsonPrimitive(h))))
+                })
+            }
+        }
+    }
+    error?.let { Banner(it, At.colors.danger, icon = AtIcons.TriangleAlert) }
 }
 
 /** Sections of the batches of one course (§3.6 4.6): add, rename, switch off. */

@@ -336,6 +336,10 @@
     "year_closures": {
       "insert": "insert into public.year_closures (institution_id, academic_year_id, plan) values ('{inst}', (select id from public.academic_years where institution_id = '{inst}' and is_current), '{}')",
       "readable_by_member": true
+    },
+    "lead_guardians": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000009', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_guardians (institution_id, lead_id, name, phone) select '{inst}', l.id, 'Guardian {tag}', '01711000010' from l",
+      "readable_by_member": true
     }
   }
 }

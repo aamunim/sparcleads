@@ -95,6 +95,8 @@ data class LeadPageState(
     val workflow: com.sparcleads.atracker.core.model.WorkflowCard? = null,
     /** The lead's live waitlist entry (§3.1), if any. */
     val waitlist: com.sparcleads.atracker.core.model.WaitlistEntry? = null,
+    /** Guardians and siblings (§3.1); null until loaded. */
+    val guardians: com.sparcleads.atracker.core.model.LeadGuardians? = null,
     /** A pipeline or next-call action is running. */
     val busy: Boolean = false,
     /** A short result line ("Moved to Interested."), as a string resource and its argument. */
@@ -148,6 +150,7 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
             repo.leadFee(id).onSuccess { f -> _state.value = _state.value.copy(fee = f) }
             repo.workflowCard(id).onSuccess { w -> _state.value = _state.value.copy(workflow = w) }
             repo.leadWaitlist(id).onSuccess { w -> _state.value = _state.value.copy(waitlist = w) }
+            repo.leadGuardians(id).onSuccess { g -> _state.value = _state.value.copy(guardians = g) }
         }
     }
 
@@ -199,6 +202,11 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
 
     fun waitlistAdd(courseId: String, batchId: String?, note: String?, onDone: () -> Unit) =
         act(S.string.wl_added_toast to "", onDone) { repo.waitlistAdd(id, courseId, batchId, note?.ifBlank { null }) }
+
+    fun saveGuardian(guardianId: String?, row: kotlinx.serialization.json.JsonObject, onDone: () -> Unit) =
+        act(null, onDone) { repo.saveGuardian(id, guardianId, row) }
+
+    fun deleteGuardian(guardianId: String, onDone: () -> Unit) = act(null, onDone) { repo.deleteGuardian(guardianId) }
 
     fun waitlistClose(entryId: String, status: String, onDone: () -> Unit) =
         act(S.string.wl_closed_toast to "", onDone) { repo.waitlistClose(entryId, status, null) }
@@ -480,7 +488,8 @@ fun LeadPageScreen(
     canBank: Boolean = false,
     autoDial: Boolean = false,
     handovers: @Composable (leadId: String) -> Unit = {},
-    contact: @Composable (lead: Lead, leading: @Composable () -> Unit) -> Unit = { _, leading -> leading() }
+    contact: @Composable (lead: Lead, leading: @Composable () -> Unit) -> Unit = { _, leading -> leading() },
+    onOpenLead: (String) -> Unit = {}
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     BackHandler(onBack = onBack)
@@ -636,6 +645,7 @@ fun LeadPageScreen(
                     NextCallCard(vm, state, lookups, zone)
                     handovers(lead.id)
                     PipelineCard(vm, state, lookups, zone)
+                    GuardiansCard(vm, state, onOpenLead)
                     ScoreRow(lead)
                     VisitCard(vm, state, lookups, zone)
                     PapersCard(vm, state, lookups, zone)

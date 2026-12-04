@@ -33,6 +33,7 @@ import com.sparcleads.atracker.core.model.ImportChunk
 import com.sparcleads.atracker.core.model.LeadCalls
 import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadFee
+import com.sparcleads.atracker.core.model.LeadGuardians
 import com.sparcleads.atracker.core.model.LeadPage
 import com.sparcleads.atracker.core.model.LeadPapers
 import com.sparcleads.atracker.core.model.LeadPipeline
@@ -67,7 +68,6 @@ import com.sparcleads.atracker.core.model.TemplateContext
 import com.sparcleads.atracker.core.model.TemplateList
 import com.sparcleads.atracker.core.model.TodayVisit
 import com.sparcleads.atracker.core.model.UndoResult
-import com.sparcleads.atracker.core.model.YearUndoResult
 import com.sparcleads.atracker.core.model.UpdateResult
 import com.sparcleads.atracker.core.model.VisitResult
 import com.sparcleads.atracker.core.model.WaLog
@@ -78,6 +78,7 @@ import com.sparcleads.atracker.core.model.WfBulk
 import com.sparcleads.atracker.core.model.WfPreset
 import com.sparcleads.atracker.core.model.WorkflowCard
 import com.sparcleads.atracker.core.model.YearClosePreview
+import com.sparcleads.atracker.core.model.YearUndoResult
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
@@ -258,6 +259,26 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_year_id", yearId)
         }
     )
+
+    // --- guardians (20261204000700_guardians.sql, §3.1 0.9.2) ---
+
+    suspend fun leadGuardians(leadId: String): Result<LeadGuardians> = api.rpc(
+        "lead_guardians",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+        }
+    )
+
+    suspend fun saveGuardian(leadId: String, id: String?, row: JsonObject): Result<String> = api.rpc(
+        "guardian_save",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_id", id)
+            put("p", row)
+        }
+    )
+
+    suspend fun deleteGuardian(id: String): Result<Unit> = api.rpcUnit("guardian_delete", buildJsonObject { put("p_id", id) })
 
     // --- years and the waitlist (20261204000600_years_waitlist.sql, §3.2, §3.1 0.9.2) ---
 
