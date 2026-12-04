@@ -224,6 +224,8 @@ fun HomeScreen(
             canBank = status.bootstrap.institution.writable && ("*" in permissions || "bank.manage" in permissions),
             canConfigAssignment = status.bootstrap.institution.writable && ("*" in permissions || "config.assignment" in permissions),
             canConfigCalendar = status.bootstrap.institution.writable && ("*" in permissions || "settings.manage" in permissions),
+            canManageYears = status.bootstrap.institution.writable && ("*" in permissions || "year.manage" in permissions),
+            canCloseYears = "*" in permissions || "year.close" in permissions,
             canRestore = "*" in permissions || "leads.delete" in permissions,
             canSeeChanges = "*" in permissions || "leads.view_all" in permissions || "settings.manage" in permissions ||
                 "leads.view_team" in permissions,

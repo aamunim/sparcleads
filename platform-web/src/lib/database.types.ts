@@ -5,7 +5,53 @@ export type Database = {
   
   "public": {
           Tables: {
-            "app_settings": {
+            "academic_years": {
+                  Row: {
+                    "admission_closes": string | null,"admission_opens": string | null,"created_at": string,"created_by": string | null,"end_date": string,"id": string,"institution_id": string,"is_current": boolean,"level_id": string | null,"name": string,"start_date": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "admission_closes"?: string | null,"admission_opens"?: string | null,"created_at"?: string,"created_by"?: string | null,"end_date": string,"id"?: string,"institution_id": string,"is_current"?: boolean,"level_id"?: string | null,"name": string,"start_date": string,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "admission_closes"?: string | null,"admission_opens"?: string | null,"created_at"?: string,"created_by"?: string | null,"end_date"?: string,"id"?: string,"institution_id"?: string,"is_current"?: boolean,"level_id"?: string | null,"name"?: string,"start_date"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "academic_years_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "academic_years_level_id_fkey"
+      columns: ["level_id"]
+isOneToOne: false
+      referencedRelation: "institution_levels"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"admission_counters": {
+                  Row: {
+                    "institution_id": string,"last_value": number,"scope": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "institution_id": string,"last_value"?: number,"scope": string
+                  }
+                  Update: {
+                    "institution_id"?: string,"last_value"?: number,"scope"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "admission_counters_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"app_settings": {
                   Row: {
                     "institution_id": string,"key": string,"updated_at": string,"updated_by": string | null,"value": NonNullable<Json>,"version": number
                   }
@@ -45,6 +91,32 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "audit_log_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"batch_sections": {
+                  Row: {
+                    "batch_id": string,"created_at": string,"id": string,"institution_id": string,"is_active": boolean,"name": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "batch_id": string,"created_at"?: string,"id"?: string,"institution_id": string,"is_active"?: boolean,"name": string,"sort_order"?: number
+                  }
+                  Update: {
+                    "batch_id"?: string,"created_at"?: string,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"name"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "batch_sections_batch_id_fkey"
+      columns: ["batch_id"]
+isOneToOne: false
+      referencedRelation: "batches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "batch_sections_institution_id_fkey"
       columns: ["institution_id"]
 isOneToOne: false
       referencedRelation: "institutions"
@@ -1365,17 +1437,41 @@ isOneToOne: false
                   ]
                 },"leads": {
                   Row: {
-                    "alt_phone": string | null,"alt_phone_hash": string | null,"area": string | null,"assigned_to": string | null,"assignment_method": string | null,"banked_at": string | null,"branch_id": string | null,"call_attempts": number,"campaign_id": string | null,"closed_at": string | null,"course_ids": (string)[],"created_at": string,"created_by": string | null,"custom": NonNullable<Json>,"deleted_at": string | null,"deleted_by": string | null,"email": string | null,"extra_phone_hashes": (string)[],"extra_phones": (string)[],"extra_phones_text": string | null,"guardian_name": string | null,"guardian_phone": string | null,"guardian_relation": string | null,"id": string,"import_batch_id": string | null,"institution_id": string,"is_demo": boolean,"last_contacted_at": string | null,"lead_type_id": string | null,"lost_at": string | null,"lost_by": string | null,"lost_competitor_id": string | null,"lost_competitor_text": string | null,"lost_note": string | null,"lost_reason_id": string | null,"lost_sub_reason_id": string | null,"merged_at": string | null,"merged_into": string | null,"name": string,"next_follow_up_at": string | null,"notes": string | null,"phone": string | null,"phone_hash": string | null,"pipeline_course_id": string | null,"preferred_language": string | null,"rating": string | null,"referred_by": string | null,"request_id": string | null,"score": number | null,"score_at": string | null,"score_reasons": Json | null,"source_id": string | null,"stage_id": string,"unreachable_at": string | null,"updated_at": string,"version": number,"visit_at": string | null,"visit_status": string | null,"whatsapp_number": string | null,"whatsapp_username": string | null,"workplace": string | null,"workplace_key": string | null
+                    "academic_year_id": string | null,"admission_note": string | null,"admitted_at": string | null,"admitted_batch_id": string | null,"admitted_by": string | null,"admitted_course_id": string | null,"admitted_section_id": string | null,"alt_phone": string | null,"alt_phone_hash": string | null,"area": string | null,"assigned_to": string | null,"assignment_method": string | null,"banked_at": string | null,"branch_id": string | null,"call_attempts": number,"campaign_id": string | null,"cancel_note": string | null,"cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"closed_at": string | null,"course_ids": (string)[],"created_at": string,"created_by": string | null,"custom": NonNullable<Json>,"deleted_at": string | null,"deleted_by": string | null,"email": string | null,"extra_phone_hashes": (string)[],"extra_phones": (string)[],"extra_phones_text": string | null,"guardian_name": string | null,"guardian_phone": string | null,"guardian_relation": string | null,"id": string,"import_batch_id": string | null,"institution_id": string,"is_demo": boolean,"last_contacted_at": string | null,"lead_type_id": string | null,"lost_at": string | null,"lost_by": string | null,"lost_competitor_id": string | null,"lost_competitor_text": string | null,"lost_note": string | null,"lost_reason_id": string | null,"lost_sub_reason_id": string | null,"merged_at": string | null,"merged_into": string | null,"name": string,"next_follow_up_at": string | null,"notes": string | null,"phone": string | null,"phone_hash": string | null,"pipeline_course_id": string | null,"preferred_language": string | null,"rating": string | null,"referred_by": string | null,"request_id": string | null,"score": number | null,"score_at": string | null,"score_reasons": Json | null,"source_id": string | null,"stage_id": string,"student_ref": string | null,"unreachable_at": string | null,"updated_at": string,"version": number,"visit_at": string | null,"visit_status": string | null,"whatsapp_number": string | null,"whatsapp_username": string | null,"workplace": string | null,"workplace_key": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "alt_phone"?: string | null,"alt_phone_hash"?: string | null,"area"?: string | null,"assigned_to"?: string | null,"assignment_method"?: string | null,"banked_at"?: string | null,"branch_id"?: string | null,"call_attempts"?: number,"campaign_id"?: string | null,"closed_at"?: string | null,"course_ids"?: (string)[],"created_at"?: string,"created_by"?: string | null,"custom"?: NonNullable<Json>,"deleted_at"?: string | null,"deleted_by"?: string | null,"email"?: string | null,"extra_phone_hashes"?: (string)[],"extra_phones"?: (string)[],"extra_phones_text"?: string | null,"guardian_name"?: string | null,"guardian_phone"?: string | null,"guardian_relation"?: string | null,"id"?: string,"import_batch_id"?: string | null,"institution_id": string,"is_demo"?: boolean,"last_contacted_at"?: string | null,"lead_type_id"?: string | null,"lost_at"?: string | null,"lost_by"?: string | null,"lost_competitor_id"?: string | null,"lost_competitor_text"?: string | null,"lost_note"?: string | null,"lost_reason_id"?: string | null,"lost_sub_reason_id"?: string | null,"merged_at"?: string | null,"merged_into"?: string | null,"name": string,"next_follow_up_at"?: string | null,"notes"?: string | null,"phone"?: string | null,"phone_hash"?: string | null,"pipeline_course_id"?: string | null,"preferred_language"?: string | null,"rating"?: string | null,"referred_by"?: string | null,"request_id"?: string | null,"score"?: number | null,"score_at"?: string | null,"score_reasons"?: Json | null,"source_id"?: string | null,"stage_id": string,"unreachable_at"?: string | null,"updated_at"?: string,"version"?: number,"visit_at"?: string | null,"visit_status"?: string | null,"whatsapp_number"?: string | null,"whatsapp_username"?: string | null,"workplace"?: string | null,"workplace_key"?: never
+                    "academic_year_id"?: string | null,"admission_note"?: string | null,"admitted_at"?: string | null,"admitted_batch_id"?: string | null,"admitted_by"?: string | null,"admitted_course_id"?: string | null,"admitted_section_id"?: string | null,"alt_phone"?: string | null,"alt_phone_hash"?: string | null,"area"?: string | null,"assigned_to"?: string | null,"assignment_method"?: string | null,"banked_at"?: string | null,"branch_id"?: string | null,"call_attempts"?: number,"campaign_id"?: string | null,"cancel_note"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"closed_at"?: string | null,"course_ids"?: (string)[],"created_at"?: string,"created_by"?: string | null,"custom"?: NonNullable<Json>,"deleted_at"?: string | null,"deleted_by"?: string | null,"email"?: string | null,"extra_phone_hashes"?: (string)[],"extra_phones"?: (string)[],"extra_phones_text"?: string | null,"guardian_name"?: string | null,"guardian_phone"?: string | null,"guardian_relation"?: string | null,"id"?: string,"import_batch_id"?: string | null,"institution_id": string,"is_demo"?: boolean,"last_contacted_at"?: string | null,"lead_type_id"?: string | null,"lost_at"?: string | null,"lost_by"?: string | null,"lost_competitor_id"?: string | null,"lost_competitor_text"?: string | null,"lost_note"?: string | null,"lost_reason_id"?: string | null,"lost_sub_reason_id"?: string | null,"merged_at"?: string | null,"merged_into"?: string | null,"name": string,"next_follow_up_at"?: string | null,"notes"?: string | null,"phone"?: string | null,"phone_hash"?: string | null,"pipeline_course_id"?: string | null,"preferred_language"?: string | null,"rating"?: string | null,"referred_by"?: string | null,"request_id"?: string | null,"score"?: number | null,"score_at"?: string | null,"score_reasons"?: Json | null,"source_id"?: string | null,"stage_id": string,"student_ref"?: string | null,"unreachable_at"?: string | null,"updated_at"?: string,"version"?: number,"visit_at"?: string | null,"visit_status"?: string | null,"whatsapp_number"?: string | null,"whatsapp_username"?: string | null,"workplace"?: string | null,"workplace_key"?: never
                   }
                   Update: {
-                    "alt_phone"?: string | null,"alt_phone_hash"?: string | null,"area"?: string | null,"assigned_to"?: string | null,"assignment_method"?: string | null,"banked_at"?: string | null,"branch_id"?: string | null,"call_attempts"?: number,"campaign_id"?: string | null,"closed_at"?: string | null,"course_ids"?: (string)[],"created_at"?: string,"created_by"?: string | null,"custom"?: NonNullable<Json>,"deleted_at"?: string | null,"deleted_by"?: string | null,"email"?: string | null,"extra_phone_hashes"?: (string)[],"extra_phones"?: (string)[],"extra_phones_text"?: string | null,"guardian_name"?: string | null,"guardian_phone"?: string | null,"guardian_relation"?: string | null,"id"?: string,"import_batch_id"?: string | null,"institution_id"?: string,"is_demo"?: boolean,"last_contacted_at"?: string | null,"lead_type_id"?: string | null,"lost_at"?: string | null,"lost_by"?: string | null,"lost_competitor_id"?: string | null,"lost_competitor_text"?: string | null,"lost_note"?: string | null,"lost_reason_id"?: string | null,"lost_sub_reason_id"?: string | null,"merged_at"?: string | null,"merged_into"?: string | null,"name"?: string,"next_follow_up_at"?: string | null,"notes"?: string | null,"phone"?: string | null,"phone_hash"?: string | null,"pipeline_course_id"?: string | null,"preferred_language"?: string | null,"rating"?: string | null,"referred_by"?: string | null,"request_id"?: string | null,"score"?: number | null,"score_at"?: string | null,"score_reasons"?: Json | null,"source_id"?: string | null,"stage_id"?: string,"unreachable_at"?: string | null,"updated_at"?: string,"version"?: number,"visit_at"?: string | null,"visit_status"?: string | null,"whatsapp_number"?: string | null,"whatsapp_username"?: string | null,"workplace"?: string | null,"workplace_key"?: never
+                    "academic_year_id"?: string | null,"admission_note"?: string | null,"admitted_at"?: string | null,"admitted_batch_id"?: string | null,"admitted_by"?: string | null,"admitted_course_id"?: string | null,"admitted_section_id"?: string | null,"alt_phone"?: string | null,"alt_phone_hash"?: string | null,"area"?: string | null,"assigned_to"?: string | null,"assignment_method"?: string | null,"banked_at"?: string | null,"branch_id"?: string | null,"call_attempts"?: number,"campaign_id"?: string | null,"cancel_note"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"closed_at"?: string | null,"course_ids"?: (string)[],"created_at"?: string,"created_by"?: string | null,"custom"?: NonNullable<Json>,"deleted_at"?: string | null,"deleted_by"?: string | null,"email"?: string | null,"extra_phone_hashes"?: (string)[],"extra_phones"?: (string)[],"extra_phones_text"?: string | null,"guardian_name"?: string | null,"guardian_phone"?: string | null,"guardian_relation"?: string | null,"id"?: string,"import_batch_id"?: string | null,"institution_id"?: string,"is_demo"?: boolean,"last_contacted_at"?: string | null,"lead_type_id"?: string | null,"lost_at"?: string | null,"lost_by"?: string | null,"lost_competitor_id"?: string | null,"lost_competitor_text"?: string | null,"lost_note"?: string | null,"lost_reason_id"?: string | null,"lost_sub_reason_id"?: string | null,"merged_at"?: string | null,"merged_into"?: string | null,"name"?: string,"next_follow_up_at"?: string | null,"notes"?: string | null,"phone"?: string | null,"phone_hash"?: string | null,"pipeline_course_id"?: string | null,"preferred_language"?: string | null,"rating"?: string | null,"referred_by"?: string | null,"request_id"?: string | null,"score"?: number | null,"score_at"?: string | null,"score_reasons"?: Json | null,"source_id"?: string | null,"stage_id"?: string,"student_ref"?: string | null,"unreachable_at"?: string | null,"updated_at"?: string,"version"?: number,"visit_at"?: string | null,"visit_status"?: string | null,"whatsapp_number"?: string | null,"whatsapp_username"?: string | null,"workplace"?: string | null,"workplace_key"?: never
                   }
                   Relationships: [
                     {
+      foreignKeyName: "leads_academic_year_id_fkey"
+      columns: ["academic_year_id"]
+isOneToOne: false
+      referencedRelation: "academic_years"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leads_admitted_batch_id_fkey"
+      columns: ["admitted_batch_id"]
+isOneToOne: false
+      referencedRelation: "batches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leads_admitted_course_id_fkey"
+      columns: ["admitted_course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leads_admitted_section_id_fkey"
+      columns: ["admitted_section_id"]
+isOneToOne: false
+      referencedRelation: "batch_sections"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "leads_branch_id_fkey"
       columns: ["branch_id"]
 isOneToOne: false
@@ -1991,6 +2087,44 @@ isOneToOne: false
       referencedColumns: ["key"]
     }
                   ]
+                },"student_id_rules": {
+                  Row: {
+                    "batch_id": string | null,"course_id": string | null,"id": string,"institution_id": string,"kind": string,"pattern": string | null,"range_end": number | null,"range_start": number | null,"section_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "batch_id"?: string | null,"course_id"?: string | null,"id"?: string,"institution_id": string,"kind": string,"pattern"?: string | null,"range_end"?: number | null,"range_start"?: number | null,"section_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "batch_id"?: string | null,"course_id"?: string | null,"id"?: string,"institution_id"?: string,"kind"?: string,"pattern"?: string | null,"range_end"?: number | null,"range_start"?: number | null,"section_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "student_id_rules_batch_id_fkey"
+      columns: ["batch_id"]
+isOneToOne: false
+      referencedRelation: "batches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_id_rules_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_id_rules_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_id_rules_section_id_fkey"
+      columns: ["section_id"]
+isOneToOne: false
+      referencedRelation: "batch_sections"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"tags": {
                   Row: {
                     "color": string | null,"id": string,"institution_id": string,"is_active": boolean,"name": string,"sort_order": number,"updated_at": string
@@ -2113,7 +2247,16 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "accept_invitation":
+            "academic_year_save":
+{ Args: { "p_id": string,"p_row": Json }; Returns: string
+                           },
+"academic_year_set_current":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"academic_years_list":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"accept_invitation":
 { Args: { "p_code"?: string,"p_token"?: string }; Returns: Json
                            },
 "active_call_locks":
@@ -2133,6 +2276,12 @@ isOneToOne: false
                            },
 "add_lead_phone":
 { Args: { "p_lead_id": string,"p_phone": string }; Returns: undefined
+                           },
+"admission_batches":
+{ Args: { "p_course_id": string }; Returns: Json
+                           },
+"admission_form":
+{ Args: { "p_lead_id": string }; Returns: Json
                            },
 "app_brand":
 { Args: { "p_institution_id": string }; Returns: Json
@@ -2182,6 +2331,9 @@ isOneToOne: false
 "bank_summary":
 { Args: { "p_tab"?: string }; Returns: Json
                            },
+"batch_section_save":
+{ Args: { "p_active"?: boolean,"p_batch_id": string,"p_id": string,"p_name": string }; Returns: string
+                           },
 "bd_mobile":
 { Args: { "p_text": string }; Returns: string
                            },
@@ -2212,8 +2364,14 @@ isOneToOne: false
 "bulk_tags":
 { Args: { "p_add"?: (string)[],"p_ids": (string)[],"p_remove"?: (string)[] }; Returns: Json
                            },
+"can_cancel_admission":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "can_edit_lead":
 { Args: { "p_assigned_to": string,"p_institution_id": string }; Returns: boolean
+                           },
+"can_mark_admitted":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "can_message":
 { Args: { "p_at"?: string,"p_channel": string,"p_class": string,"p_kind": string,"p_value": string }; Returns: Json
@@ -2226,6 +2384,9 @@ isOneToOne: false
                            },
 "can_write":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"cancel_admission":
+{ Args: { "p_lead_id": string,"p_note"?: string,"p_reason": string }; Returns: undefined
                            },
 "cancel_closing":
 { Args: Record<PropertyKey, never>; Returns: undefined
@@ -2479,6 +2640,9 @@ isOneToOne: false
 "make_recovery_codes":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
                            },
+"mark_admitted":
+{ Args: { "p_admitted_at"?: string,"p_batch_id"?: string,"p_course_id": string,"p_lead_id": string,"p_note"?: string,"p_section_id"?: string,"p_student_ref"?: string }; Returns: Json
+                           },
 "mark_invitation_sent":
 { Args: { "p_id": string }; Returns: Json
                            },
@@ -2658,6 +2822,9 @@ isOneToOne: false
 "practice_reset":
 { Args: { "p_scope"?: string }; Returns: undefined
                            },
+"preview_student_ref":
+{ Args: { "p_batch_id"?: string,"p_course_id": string,"p_section_id"?: string }; Returns: Json
+                           },
 "public_form_info":
 { Args: { "p_form_key": string,"p_slug": string }; Returns: Json
                            },
@@ -2745,6 +2912,9 @@ isOneToOne: false
 "send_test_push":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"set_lead_year":
+{ Args: { "p_lead_id": string,"p_year_id": string }; Returns: undefined
+                           },
 "set_module":
 { Args: { "p_enabled": boolean,"p_key": string }; Returns: Json
                            },
@@ -2780,6 +2950,9 @@ isOneToOne: false
                            },
 "start_call_lock":
 { Args: { "p_channel"?: string,"p_force"?: boolean,"p_lead_id": string }; Returns: Json
+                           },
+"student_id_rule_save":
+{ Args: { "p_level": string,"p_row": Json,"p_target": string }; Returns: undefined
                            },
 "switch_institution":
 { Args: { "p_institution_id": string }; Returns: Json
