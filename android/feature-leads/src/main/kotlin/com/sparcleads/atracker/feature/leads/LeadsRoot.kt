@@ -37,7 +37,7 @@ import kotlinx.coroutines.delay
 /**
  * The leads area: list → lead page → add / edit (§2.4, §2.8, §2.10), and hand overs (§2.16).
  * A small back stack of "list", "lead/<id>", "leaddial/<id>", "edit/<id>", "edit/new",
- * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "collection", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted", "changes", "activity", "person/<id>" and "activitysettings" entries, kept across rotation.
+ * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "collection", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted", "changes", "activity", "person/<id>", "activitysettings", "reports" and "reportsettings" entries, kept across rotation.
  */
 @Composable
 fun LeadsRoot(
@@ -186,6 +186,8 @@ fun LeadsRoot(
                 )
                 top.startsWith("person/") -> PersonActivityScreen(repo, top.removePrefix("person/"), zone, onBack = { pop() })
                 top == "activitysettings" && canConfigCalendar -> ActivitySettingsScreen(repo, onBack = { pop() })
+                top == "reports" -> ReportsScreen(repo, zone, onOpen = { push(it) }, onBack = { pop() })
+                top == "reportsettings" && canConfigCalendar -> ReportSettingsScreen(repo, onBack = { pop() })
                 top == "whatsapp" -> WhatsAppScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
                 top == "templates" -> TemplatesScreen(repo, listState.lookups, onBack = { pop() })
                 top == "notnow" -> NotNowReportScreen(

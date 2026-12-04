@@ -36,7 +36,9 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BootStatus
 import com.sparcleads.atracker.core.model.DueCall
 import com.sparcleads.atracker.core.model.DueCalls
+import com.sparcleads.atracker.core.model.HomeSummary
 import com.sparcleads.atracker.core.model.NoticeRoute
+import com.sparcleads.atracker.core.model.ReportSummary
 import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.StudentsSummary
 import com.sparcleads.atracker.core.model.TodayVisit
@@ -143,6 +145,8 @@ fun HomeScreen(
     var students by remember(institutionId) { mutableStateOf<StudentsSummary?>(null) }
     var discounts by remember(institutionId) { mutableIntStateOf(0) }
     var approvals by remember(institutionId) { mutableIntStateOf(0) }
+    var today by remember(institutionId) { mutableStateOf<HomeSummary?>(null) }
+    var month by remember(institutionId) { mutableStateOf<ReportSummary?>(null) }
     val onHome = tab == "home" && !leadsOpen && !callsOpen && leadStart == null && !inboxOpen && !hubOpen
     LaunchedEffect(institutionId, onHome) {
         if (onHome) {
@@ -153,6 +157,16 @@ fun HomeScreen(
             leads.discountsToAnswer().onSuccess { discounts = it }
             leads.approvalsToAnswer().onSuccess { approvals = it }
             callSyncOn = callSync.state().enabled
+            leads.homeSummary().onSuccess { today = it }
+            // the "This month" card (§4.2 5.3), when the person may see reports and it is switched on
+            val cfg = leads.reportsCfg().getOrNull()
+            if (cfg != null && cfg.canSee && cfg.homeCard) {
+                val zone = runCatching { ZoneId.of(status.bootstrap.institution.timeZone) }.getOrDefault(ZoneId.of("Asia/Dhaka"))
+                val d = LocalDate.now(zone)
+                leads.leadReport(d.withDayOfMonth(1).toString(), d.toString()).onSuccess { month = it.summary }
+            } else {
+                month = null
+            }
         }
     }
 
@@ -345,7 +359,9 @@ fun HomeScreen(
                         discounts = discounts.takeIf {
                             it > 0 || "*" in perms || "discounts.approve" in perms || "discounts.approve_limited" in perms
                         },
-                        approvals = approvals
+                        approvals = approvals,
+                        canSeeActivity = "*" in perms || "settings.manage" in perms || "leads.view_all" in perms ||
+                            "leads.view_team" in perms
                     ),
                     onOpen = { key ->
                         when (key) {
@@ -375,7 +391,9 @@ fun HomeScreen(
                         visits = visits?.map { v -> homeVisit(v, zone) },
                         calls = due?.rows?.map { d -> homeCall(d, zone) },
                         canAdd = institution.writable && ("*" in perms || "leads.create" in perms),
-                        students = students?.takeIf { studentsTab }?.let { HomeStudents(it.students, it.newMonth, it.noSection) }
+                        students = students?.takeIf { studentsTab }?.let { HomeStudents(it.students, it.newMonth, it.noSection) },
+                        today = today,
+                        month = month
                     ),
                     onBell = { inboxOpen = true },
                     onOpenLead = { leadStart = "lead/$it" },
@@ -384,7 +402,9 @@ fun HomeScreen(
                     onSetup = { hubOpen = true },
                     onDrafts = { leadStart = "drafts" },
                     onAdd = { leadStart = "edit/new" },
-                    onStudents = { tab = "students" }
+                    onStudents = { tab = "students" },
+                    onReports = { leadStart = "reports" },
+                    onActivity = { leadStart = "activity" }
                 )
             }
         }

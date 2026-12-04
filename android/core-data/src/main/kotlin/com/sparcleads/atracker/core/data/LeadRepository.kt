@@ -40,7 +40,9 @@ import com.sparcleads.atracker.core.model.ExternalAppsPage
 import com.sparcleads.atracker.core.model.Handover
 import com.sparcleads.atracker.core.model.HandoverPerson
 import com.sparcleads.atracker.core.model.HandoverResult
+import com.sparcleads.atracker.core.model.HeatCell
 import com.sparcleads.atracker.core.model.HolidaySaved
+import com.sparcleads.atracker.core.model.HomeSummary
 import com.sparcleads.atracker.core.model.ImportBatch
 import com.sparcleads.atracker.core.model.ImportChunk
 import com.sparcleads.atracker.core.model.IssuedDocument
@@ -53,6 +55,7 @@ import com.sparcleads.atracker.core.model.LeadPage
 import com.sparcleads.atracker.core.model.LeadPapers
 import com.sparcleads.atracker.core.model.LeadPaymentLinks
 import com.sparcleads.atracker.core.model.LeadPipeline
+import com.sparcleads.atracker.core.model.LeadReport
 import com.sparcleads.atracker.core.model.LeadSelection
 import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.LeadVisits
@@ -78,7 +81,10 @@ import com.sparcleads.atracker.core.model.PersonActivity
 import com.sparcleads.atracker.core.model.PortalImportResult
 import com.sparcleads.atracker.core.model.Receipt
 import com.sparcleads.atracker.core.model.RecentContact
+import com.sparcleads.atracker.core.model.ReportsCfg
 import com.sparcleads.atracker.core.model.RestoreResult
+import com.sparcleads.atracker.core.model.RoleChoice
+import com.sparcleads.atracker.core.model.RoleList
 import com.sparcleads.atracker.core.model.SameNumberLead
 import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.ShareLead
@@ -96,6 +102,7 @@ import com.sparcleads.atracker.core.model.TemplateContext
 import com.sparcleads.atracker.core.model.TemplateList
 import com.sparcleads.atracker.core.model.TestsPage
 import com.sparcleads.atracker.core.model.TodayVisit
+import com.sparcleads.atracker.core.model.Trend
 import com.sparcleads.atracker.core.model.UndoResult
 import com.sparcleads.atracker.core.model.UpdateResult
 import com.sparcleads.atracker.core.model.VisitResult
@@ -963,6 +970,43 @@ class LeadRepository(private val api: SupabaseRpc) {
         buildJsonObject {
             put("p_from", from)
             put("p_to", to)
+        }
+    )
+
+    // ---------------------------------------------------------------- Home numbers and Reports (§4.2)
+
+    suspend fun homeSummary(): Result<HomeSummary> = api.rpc("home_summary", buildJsonObject {})
+
+    suspend fun reportsCfg(): Result<ReportsCfg> = api.rpc("reports_cfg", buildJsonObject {})
+
+    /** The institution's roles (Settings → Reports "Only some roles"). */
+    suspend fun roleChoices(): Result<List<RoleChoice>> = api.rpc<RoleList>("members_list", buildJsonObject {}).map { it.roles }
+
+    suspend fun leadReport(from: String, to: String, user: String? = null, course: String? = null): Result<LeadReport> = api.rpc(
+        "lead_report",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_user", user)
+            put("p_course", course)
+        }
+    )
+
+    suspend fun callHeatmap(from: String, to: String, user: String? = null): Result<List<HeatCell>> = api.rpc(
+        "call_heatmap",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_user", user)
+        }
+    )
+
+    suspend fun dashboardTrend(from: String, to: String, user: String? = null): Result<Trend> = api.rpc(
+        "dashboard_trend",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_user", user)
         }
     )
 

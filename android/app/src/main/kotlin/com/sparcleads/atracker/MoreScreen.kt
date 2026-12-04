@@ -54,7 +54,9 @@ data class MoreData(
     /** Discount requests the person could answer (§3.9 7.5); null hides the row. */
     val discounts: Int? = null,
     /** Approval requests waiting for this person (§3.14). */
-    val approvals: Int = 0
+    val approvals: Int = 0,
+    /** Admins and Team Leads: the Team activity row (§4.1). */
+    val canSeeActivity: Boolean = false
 )
 
 /** More (mockup #8): quick tiles, then tools, reports and account rows. Keys are opened by [onOpen]. */
@@ -207,6 +209,26 @@ fun MoreScreen(data: MoreData, onOpen: (String) -> Unit, modifier: Modifier = Mo
         CapText(stringResource(S.string.more_reports), Modifier.padding(start = 4.dp, top = 4.dp))
         RowGroup(
             rows = buildList {
+                add {
+                    NavRow(
+                        stringResource(S.string.rep_title),
+                        subtitle = stringResource(S.string.more_reports_sub),
+                        icon = AtIcons.ChartColumn,
+                        tone = c.info,
+                        onClick = { onOpen("reports") }
+                    )
+                }
+                if (data.canSeeActivity) {
+                    add {
+                        NavRow(
+                            stringResource(S.string.act_title),
+                            subtitle = stringResource(S.string.hub_activity_d),
+                            icon = AtIcons.Users,
+                            tone = c.sky,
+                            onClick = { onOpen("activity") }
+                        )
+                    }
+                }
                 add {
                     NavRow(
                         stringResource(
