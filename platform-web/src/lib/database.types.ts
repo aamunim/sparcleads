@@ -707,6 +707,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"document_templates": {
+                  Row: {
+                    "blocks": NonNullable<Json>,"copies": number,"doc_type": string,"id": string,"institution_id": string,"language": string,"page": string,"published_at": string | null,"published_by": string | null,"signature_path": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "blocks": NonNullable<Json>,"copies"?: number,"doc_type": string,"id"?: string,"institution_id": string,"language"?: string,"page"?: string,"published_at"?: string | null,"published_by"?: string | null,"signature_path"?: string | null,"version"?: number
+                  }
+                  Update: {
+                    "blocks"?: NonNullable<Json>,"copies"?: number,"doc_type"?: string,"id"?: string,"institution_id"?: string,"language"?: string,"page"?: string,"published_at"?: string | null,"published_by"?: string | null,"signature_path"?: string | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "document_templates_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"export_jobs": {
                   Row: {
                     "created_at": string,"download_count": number,"error": string | null,"expires_at": string | null,"format": string,"id": string,"institution_id": string,"parts": NonNullable<Json>,"progress": number,"ready_at": string | null,"requested_by": string,"row_counts": NonNullable<Json>,"scope": NonNullable<Json>,"started_at": string | null,"status": string
@@ -1238,6 +1258,44 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"issued_documents": {
+                  Row: {
+                    "doc_type": string,"holder_initial": string | null,"id": string,"institution_id": string,"issued_at": string,"issued_by": string | null,"language": string,"lead_id": string | null,"number": string,"payment_id": string | null,"status": string,"template_version": number | null,"test_id": string | null,"verify_token": string,"voided_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "doc_type": string,"holder_initial"?: string | null,"id"?: string,"institution_id": string,"issued_at"?: string,"issued_by"?: string | null,"language"?: string,"lead_id"?: string | null,"number": string,"payment_id"?: string | null,"status"?: string,"template_version"?: number | null,"test_id"?: string | null,"verify_token": string,"voided_at"?: string | null
+                  }
+                  Update: {
+                    "doc_type"?: string,"holder_initial"?: string | null,"id"?: string,"institution_id"?: string,"issued_at"?: string,"issued_by"?: string | null,"language"?: string,"lead_id"?: string | null,"number"?: string,"payment_id"?: string | null,"status"?: string,"template_version"?: number | null,"test_id"?: string | null,"verify_token"?: string,"voided_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "issued_documents_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "issued_documents_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "issued_documents_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "fee_payments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "issued_documents_test_id_fkey"
+      columns: ["test_id"]
+isOneToOne: false
+      referencedRelation: "admission_tests"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"lead_activity": {
                   Row: {
@@ -2319,6 +2377,52 @@ isOneToOne: false
       referencedColumns: ["key"]
     }
                   ]
+                },"number_counters": {
+                  Row: {
+                    "institution_id": string,"last_value": number,"pattern_id": string,"scope_key": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "institution_id": string,"last_value"?: number,"pattern_id": string,"scope_key": string
+                  }
+                  Update: {
+                    "institution_id"?: string,"last_value"?: number,"pattern_id"?: string,"scope_key"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "number_counters_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "number_counters_pattern_id_fkey"
+      columns: ["pattern_id"]
+isOneToOne: false
+      referencedRelation: "number_patterns"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"number_patterns": {
+                  Row: {
+                    "doc_type": string,"id": string,"institution_id": string,"pattern": string,"reserved": NonNullable<Json>,"scope": string,"start_value": number,"updated_at": string,"updated_by": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "doc_type": string,"id"?: string,"institution_id": string,"pattern": string,"reserved"?: NonNullable<Json>,"scope"?: string,"start_value"?: number,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                  }
+                  Update: {
+                    "doc_type"?: string,"id"?: string,"institution_id"?: string,"pattern"?: string,"reserved"?: NonNullable<Json>,"scope"?: string,"start_value"?: number,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "number_patterns_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"onboarding_progress": {
                   Row: {
                     "data": NonNullable<Json>,"institution_id": string,"status": string,"step_key": string,"updated_at": string,"updated_by": string | null
@@ -3184,6 +3288,18 @@ isOneToOne: false
 "discounts_to_answer":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"document_issue":
+{ Args: { "p_doc_type": string,"p_language"?: string,"p_lead_id": string,"p_ref"?: string }; Returns: Json
+                           },
+"document_template_save":
+{ Args: { "p": Json,"p_doc_type": string,"p_language": string }; Returns: number
+                           },
+"document_templates_list":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"document_void":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "due_follow_ups":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_scope"?: string }; Returns: Json
                            },
@@ -3351,6 +3467,9 @@ isOneToOne: false
                            },
 "lead_creators":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"lead_documents":
+{ Args: { "p_lead_id": string }; Returns: Json
                            },
 "lead_duplicate_groups":
 { Args: { "p_offset"?: number }; Returns: Json
@@ -3579,6 +3698,15 @@ isOneToOne: false
                            },
 "not_now_report":
 { Args: { "p_by"?: string,"p_from": string,"p_to": string }; Returns: Json
+                           },
+"number_pattern_save":
+{ Args: { "p": Json,"p_doc_type": string }; Returns: undefined
+                           },
+"number_patterns_list":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"number_preview":
+{ Args: { "p": Json,"p_course_id"?: string,"p_doc_type": string }; Returns: Json
                            },
 "office_calendar":
 { Args: { "p_from": string,"p_to": string }; Returns: Json
@@ -3881,6 +4009,9 @@ isOneToOne: false
                            },
 "use_recovery_code":
 { Args: { "p_code": string }; Returns: Json
+                           },
+"verify_document":
+{ Args: { "p_token": string }; Returns: Json
                            },
 "void_payment":
 { Args: { "p_id": string,"p_reason": string }; Returns: undefined

@@ -26,6 +26,7 @@ import com.sparcleads.atracker.core.model.CourseFee
 import com.sparcleads.atracker.core.model.DeletedLead
 import com.sparcleads.atracker.core.model.DiscountAnswer
 import com.sparcleads.atracker.core.model.DiscountQueue
+import com.sparcleads.atracker.core.model.DocTemplates
 import com.sparcleads.atracker.core.model.DrawCheck
 import com.sparcleads.atracker.core.model.DrawResult
 import com.sparcleads.atracker.core.model.DueCalls
@@ -38,8 +39,10 @@ import com.sparcleads.atracker.core.model.HandoverResult
 import com.sparcleads.atracker.core.model.HolidaySaved
 import com.sparcleads.atracker.core.model.ImportBatch
 import com.sparcleads.atracker.core.model.ImportChunk
+import com.sparcleads.atracker.core.model.IssuedDocument
 import com.sparcleads.atracker.core.model.LeadCalls
 import com.sparcleads.atracker.core.model.LeadDetail
+import com.sparcleads.atracker.core.model.LeadDocuments
 import com.sparcleads.atracker.core.model.LeadFee
 import com.sparcleads.atracker.core.model.LeadGuardians
 import com.sparcleads.atracker.core.model.LeadPage
@@ -60,6 +63,8 @@ import com.sparcleads.atracker.core.model.MoveResult
 import com.sparcleads.atracker.core.model.NextYearPlan
 import com.sparcleads.atracker.core.model.NotNowLead
 import com.sparcleads.atracker.core.model.NotNowReport
+import com.sparcleads.atracker.core.model.NumberPatterns
+import com.sparcleads.atracker.core.model.NumberPreview
 import com.sparcleads.atracker.core.model.OfficeCalendar
 import com.sparcleads.atracker.core.model.PaperResult
 import com.sparcleads.atracker.core.model.PaymentDone
@@ -853,6 +858,55 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_reason", reason)
         }
     ).map { (it["status"] as? JsonPrimitive)?.contentOrNull == "pending_approval" }
+
+    // ---------------------------------------------------------------- number patterns and documents (§3.15, §3.16)
+
+    suspend fun numberPatterns(): Result<NumberPatterns> = api.rpc("number_patterns_list")
+
+    suspend fun numberPreview(docType: String, row: JsonObject): Result<NumberPreview> = api.rpc(
+        "number_preview",
+        buildJsonObject {
+            put("p_doc_type", docType)
+            put("p", row)
+        }
+    )
+
+    /** [row] null goes back to the built-in pattern. */
+    suspend fun saveNumberPattern(docType: String, row: JsonObject?): Result<Unit> = api.rpcUnit(
+        "number_pattern_save",
+        buildJsonObject {
+            put("p_doc_type", docType)
+            put("p", row ?: JsonNull)
+        }
+    )
+
+    suspend fun documentTemplates(): Result<DocTemplates> = api.rpc("document_templates_list")
+
+    /** [row] null goes back to the built-in layout. Returns the new version. */
+    suspend fun saveDocumentTemplate(docType: String, language: String, row: JsonObject?): Result<Int> = api.rpc(
+        "document_template_save",
+        buildJsonObject {
+            put("p_doc_type", docType)
+            put("p_language", language)
+            put("p", row ?: JsonNull)
+        }
+    )
+
+    suspend fun issueDocument(docType: String, leadId: String, ref: String? = null, language: String? = null): Result<IssuedDocument> =
+        api.rpc(
+            "document_issue",
+            buildJsonObject {
+                put("p_doc_type", docType)
+                put("p_lead_id", leadId)
+                put("p_ref", ref)
+                put("p_language", language)
+            }
+        )
+
+    suspend fun leadDocuments(leadId: String): Result<LeadDocuments> =
+        api.rpc("lead_documents", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun voidDocument(id: String): Result<Unit> = api.rpcUnit("document_void", buildJsonObject { put("p_id", id) })
 
     // ---------------------------------------------------------------- approvals (§3.14)
 

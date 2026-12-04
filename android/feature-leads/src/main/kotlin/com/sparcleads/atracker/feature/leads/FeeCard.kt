@@ -80,7 +80,7 @@ private fun parseTaka(s: String): Double? = s.replace(",", "").replace("৳", ""
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun FeeCard(vm: LeadPageViewModel, state: LeadPageState, zone: ZoneId) {
+internal fun FeeCard(vm: LeadPageViewModel, state: LeadPageState, zone: ZoneId, verifyBase: String? = null) {
     val f = state.fee ?: return
     val lead = state.detail?.lead ?: return
     if (lead.deletedAt != null || !f.enabled) return
@@ -91,6 +91,7 @@ internal fun FeeCard(vm: LeadPageViewModel, state: LeadPageState, zone: ZoneId) 
     var sheet by remember { mutableStateOf<String?>(null) }
     var cancelling by remember { mutableStateOf<FeeDiscount?>(null) }
     var voiding by remember { mutableStateOf<FeePayment?>(null) }
+    var sharing by remember { mutableStateOf<FeePayment?>(null) }
     var college by remember { mutableStateOf<FeePayment?>(null) }
     var answer by remember { mutableStateOf<String?>(null) }
     val open = f.stageKind == "open"
@@ -247,11 +248,7 @@ internal fun FeeCard(vm: LeadPageViewModel, state: LeadPageState, zone: ZoneId) 
                 zone,
                 canVoid = f.canVoid && p.voidedAt == null && !busy,
                 canCollege = (f.canTake || f.canVoid) && p.voidedAt == null && p.kind == "payment" && f.collegeReceipt != "hide" && !busy,
-                onShare = {
-                    scope.launch {
-                        vm.receipt(p.id).onSuccess { r -> shareReceipt(context, receiptText(context, r, zone)) }
-                    }
-                },
+                onShare = { sharing = p },
                 onVoid = { voiding = p },
                 onCollege = { college = p }
             )
@@ -325,6 +322,40 @@ internal fun FeeCard(vm: LeadPageViewModel, state: LeadPageState, zone: ZoneId) 
         CollegeNoSheet(p, f.collegeReceipt == "required", busy, state.error, onSave = { no ->
             vm.collegeReceipt(p.id, no) { college = null }
         }, onDismiss = { college = null })
+    }
+    sharing?.let { p ->
+        val chooser = stringResource(S.string.doc_share)
+        AlertDialog(
+            onDismissRequest = { sharing = null },
+            title = { Text(stringResource(S.string.doc_share_receipt, p.receiptNo)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    sharing = null
+                    scope.launch {
+                        vm.repository.issueDocument(
+                            if (p.kind ==
+                                "refund"
+                            ) {
+                                "refund_receipt"
+                            } else {
+                                "receipt"
+                            },
+                            state.detail?.lead?.id.orEmpty(),
+                            p.id
+                        )
+                            .mapCatching { d -> DocumentPdf.share(context, DocumentPdf.write(context, d, verifyBase), chooser) }
+                    }
+                }) { Text(stringResource(S.string.doc_as_pdf)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    sharing = null
+                    scope.launch {
+                        vm.receipt(p.id).onSuccess { r -> shareReceipt(context, receiptText(context, r, zone)) }
+                    }
+                }) { Text(stringResource(S.string.doc_as_text)) }
+            }
+        )
     }
     answer?.let { a ->
         AlertDialog(

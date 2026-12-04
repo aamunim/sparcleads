@@ -493,7 +493,8 @@ fun LeadPageScreen(
     autoDial: Boolean = false,
     handovers: @Composable (leadId: String) -> Unit = {},
     contact: @Composable (lead: Lead, leading: @Composable () -> Unit) -> Unit = { _, leading -> leading() },
-    onOpenLead: (String) -> Unit = {}
+    onOpenLead: (String) -> Unit = {},
+    verifyBase: String? = null
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     BackHandler(onBack = onBack)
@@ -655,7 +656,17 @@ fun LeadPageScreen(
                     ScoreRow(lead)
                     VisitCard(vm, state, lookups, zone)
                     PapersCard(vm, state, lookups, zone)
-                    FeeCard(vm, state, zone)
+                    FeeCard(vm, state, zone, verifyBase)
+                    if (lead.deletedAt == null) {
+                        LeadDocumentsCard(
+                            vm.repository,
+                            lead.id,
+                            state.pipeline.admission?.let { it.admittedAt != null && it.cancelledAt == null } == true,
+                            state.detail,
+                            zone,
+                            verifyBase
+                        )
+                    }
                     WorkflowCard(vm, state, zone)
                     CallsCard(vm, state, lookups, zone, sheetRequest, onRequestHandled = { sheetRequest = null })
                     Card(Modifier.fillMaxWidth()) {
