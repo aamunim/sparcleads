@@ -1271,6 +1271,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"lead_guardians": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"institution_id": string,"is_primary": boolean,"lead_id": string,"name": string | null,"nid": string | null,"occupation": string | null,"phone": string | null,"relation": string | null,"sort_order": number,"updated_at": string,"whatsapp": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id": string,"is_primary"?: boolean,"lead_id": string,"name"?: string | null,"nid"?: string | null,"occupation"?: string | null,"phone"?: string | null,"relation"?: string | null,"sort_order"?: number,"updated_at"?: string,"whatsapp"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id"?: string,"is_primary"?: boolean,"lead_id"?: string,"name"?: string | null,"nid"?: string | null,"occupation"?: string | null,"phone"?: string | null,"relation"?: string | null,"sort_order"?: number,"updated_at"?: string,"whatsapp"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_guardians_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_guardians_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"lead_handover_tasks": {
                   Row: {
                     "done_at": string | null,"done_by": string | null,"due_at": string | null,"handover_id": string,"id": string,"institution_id": string,"position": number,"reminded_at": string | null,"title": string
@@ -2922,6 +2948,12 @@ isOneToOne: false
 "get_terms":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"guardian_delete":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"guardian_save":
+{ Args: { "p": Json,"p_id": string,"p_lead_id": string }; Returns: string
+                           },
 "hand_over_leads":
 { Args: { "p_lead_ids": (string)[],"p_note"?: string,"p_tasks"?: Json,"p_to": string,"p_urgent"?: boolean }; Returns: Json
                            },
@@ -3017,6 +3049,9 @@ isOneToOne: false
                            },
 "lead_get":
 { Args: { "p_id": string }; Returns: Json
+                           },
+"lead_guardians":
+{ Args: { "p_lead_id": string }; Returns: Json
                            },
 "lead_papers":
 { Args: { "p_lead_id": string }; Returns: Json
