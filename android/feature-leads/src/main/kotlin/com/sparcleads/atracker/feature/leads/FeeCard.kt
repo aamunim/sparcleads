@@ -17,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.ConcessionOption
 import com.sparcleads.atracker.core.model.FeeDiscount
 import com.sparcleads.atracker.core.model.FeePayment
 import com.sparcleads.atracker.core.model.LeadFee
@@ -259,12 +261,21 @@ internal fun FeeCard(vm: LeadPageViewModel, state: LeadPageState, zone: ZoneId, 
         "said" -> SaidSheet(busy, state.error, onSave = { kind, amount, note ->
             vm.negotiationEvent(n!!.id, kind, amount, note) { sheet = null }
         }, onDismiss = { sheet = null })
-        "discount" -> DiscountSheet(f, n!!, busy, state.error, onSave = { row ->
-            vm.requestDiscount(n.id, row) { r ->
-                sheet = null
-                answer = if (r.approvalRequestId != null) "approval" else r.status
-            }
-        }, onDismiss = { sheet = null })
+        "discount" -> {
+            var concessions by remember { mutableStateOf<List<ConcessionOption>>(emptyList()) }
+            LaunchedEffect(n!!.id) { vm.repository.concessionsFor(n.id).onSuccess { concessions = it } }
+            DiscountSheet(f, n, concessions, busy, state.error, onSave = { row ->
+                vm.requestDiscount(n.id, row) { r ->
+                    sheet = null
+                    answer = if (r.approvalRequestId != null) "approval" else r.status
+                }
+            }, onConcession = { typeId, note ->
+                vm.requestConcession(n.id, typeId, note) { r ->
+                    sheet = null
+                    answer = if (r.approvalRequestId != null) "approval" else r.status
+                }
+            }, onDismiss = { sheet = null })
+        }
         "pay" -> PaymentSheet(f, (n!!.numbers.final - n.paid).coerceAtLeast(0.0), busy, state.error, onSave = { row ->
             vm.takePayment(row) { r ->
                 sheet = null
@@ -545,11 +556,14 @@ private fun TakaField(value: String, onChange: (String) -> Unit, label: String) 
 private fun DiscountSheet(
     f: LeadFee,
     n: Negotiation,
+    concessions: List<ConcessionOption>,
     busy: Boolean,
     error: String?,
     onSave: (kotlinx.serialization.json.JsonObject) -> Unit,
+    onConcession: (String, String?) -> Unit,
     onDismiss: () -> Unit
 ) {
+    var picked by remember { mutableStateOf<String?>(null) }
     var on by remember { mutableStateOf<String?>(null) }
     var kind by remember { mutableStateOf("amount") }
     var value by remember { mutableStateOf("") }
@@ -568,19 +582,37 @@ private fun DiscountSheet(
         onDismiss = onDismiss,
         buttons = {
             OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
-            Button(enabled = !busy && amount != null && amount > 0 && reasonOk, onClick = {
-                onSave(
-                    buildJsonObject {
-                        put("fee_id", on)
-                        put("kind", kind)
-                        put("value", v)
-                        put("reason", reason)
-                        put("note", note.trim().ifEmpty { null })
-                    }
-                )
-            }) { Text(stringResource(if (within) S.string.fee_give_discount else S.string.fee_ask_approval)) }
+            if (picked != null) {
+                Button(enabled = !busy, onClick = { onConcession(picked!!, note.trim().ifEmpty { null }) }) {
+                    Text(stringResource(S.string.conc_give))
+                }
+            } else {
+                Button(enabled = !busy && amount != null && amount > 0 && reasonOk, onClick = {
+                    onSave(
+                        buildJsonObject {
+                            put("fee_id", on)
+                            put("kind", kind)
+                            put("value", v)
+                            put("reason", reason)
+                            put("note", note.trim().ifEmpty { null })
+                        }
+                    )
+                }) { Text(stringResource(if (within) S.string.fee_give_discount else S.string.fee_ask_approval)) }
+            }
         }
     ) {
+        ConcessionChoices(concessions, picked) { picked = it }
+        if (picked != null) {
+            OutlinedTextField(
+                value = note,
+                onValueChange = { note = it.take(500) },
+                label = { Text(stringResource(S.string.move_note_optional)) },
+                modifier = Modifier.fillMaxWidth()
+            )
+            error?.let { Text(it, color = At.colors.danger.fg) }
+            return@AtSheet
+        }
+        if (concessions.isNotEmpty()) CapText(stringResource(S.string.conc_or_manual))
         CapText(stringResource(S.string.fee_discount_on_label))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             FilterPill(stringResource(S.string.fee_whole) + " · " + taka(n.numbers.full), selected = on == null, onClick = { on = null })

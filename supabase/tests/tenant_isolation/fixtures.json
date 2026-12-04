@@ -396,6 +396,10 @@
     "issued_documents": {
       "insert": "insert into public.issued_documents (institution_id, doc_type, number, verify_token) values ('{inst}', 'offer_letter', 'F{tag}', 'fixture-token-{tag}-' || md5(random()::text))",
       "readable_by_member": true
+    },
+    "concession_types": {
+      "insert": "insert into public.concession_types (institution_id, key, label_en, basis, value) values ('{inst}', 'fx_{tag}', 'Fixture {tag}', 'fixed', 100)",
+      "readable_by_member": true
     }
   }
 }

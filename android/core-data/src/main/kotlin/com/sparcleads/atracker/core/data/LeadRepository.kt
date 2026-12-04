@@ -21,6 +21,8 @@ import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.ChangeLine
 import com.sparcleads.atracker.core.model.CloseResult
 import com.sparcleads.atracker.core.model.Competitor
+import com.sparcleads.atracker.core.model.ConcessionOption
+import com.sparcleads.atracker.core.model.ConcessionTypes
 import com.sparcleads.atracker.core.model.CourseAdmissionFee
 import com.sparcleads.atracker.core.model.CourseFee
 import com.sparcleads.atracker.core.model.DeletedLead
@@ -907,6 +909,32 @@ class LeadRepository(private val api: SupabaseRpc) {
         api.rpc("lead_documents", buildJsonObject { put("p_lead_id", leadId) })
 
     suspend fun voidDocument(id: String): Result<Unit> = api.rpcUnit("document_void", buildJsonObject { put("p_id", id) })
+
+    // ---------------------------------------------------------------- concession types (§3.17)
+
+    suspend fun concessionTypes(): Result<ConcessionTypes> = api.rpc("concession_types_list")
+
+    suspend fun saveConcessionType(id: String?, row: JsonObject): Result<String> = api.rpc(
+        "concession_type_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p", row)
+        }
+    )
+
+    suspend fun deleteConcessionType(id: String): Result<Unit> = api.rpcUnit("concession_type_delete", buildJsonObject { put("p_id", id) })
+
+    suspend fun concessionsFor(negId: String): Result<List<ConcessionOption>> =
+        api.rpc("concessions_for", buildJsonObject { put("p_neg_id", negId) })
+
+    suspend fun requestConcession(negId: String, typeId: String, note: String?): Result<DiscountAnswer> = api.rpc(
+        "request_concession",
+        buildJsonObject {
+            put("p_neg_id", negId)
+            put("p_type_id", typeId)
+            put("p_note", note)
+        }
+    )
 
     // ---------------------------------------------------------------- approvals (§3.14)
 

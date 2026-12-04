@@ -288,6 +288,13 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
         onDone: (com.sparcleads.atracker.core.model.DiscountAnswer) -> Unit
     ) = actWith(null, onDone) { repo.requestDiscount(negId, row) }
 
+    fun requestConcession(
+        negId: String,
+        typeId: String,
+        note: String?,
+        onDone: (com.sparcleads.atracker.core.model.DiscountAnswer) -> Unit
+    ) = actWith(null, onDone) { repo.requestConcession(negId, typeId, note) }
+
     fun cancelDiscount(discountId: String) = act(S.string.fee_discount_taken_back to "") { repo.cancelDiscount(discountId) }
 
     fun setFinalFee(final: Double, reason: String, onDone: () -> Unit) = actWith(null, { pending: Boolean ->

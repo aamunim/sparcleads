@@ -37,7 +37,7 @@ import kotlinx.coroutines.delay
 /**
  * The leads area: list → lead page → add / edit (§2.4, §2.8, §2.10), and hand overs (§2.16).
  * A small back stack of "list", "lead/<id>", "leaddial/<id>", "edit/<id>", "edit/new",
- * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted" and "changes" entries, kept across rotation.
+ * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted" and "changes" entries, kept across rotation.
  */
 @Composable
 fun LeadsRoot(
@@ -197,6 +197,7 @@ fun LeadsRoot(
                 top == "approvalflows" && canConfigCalendar -> ApprovalFlowsScreen(repo, onBack = { pop() })
                 top == "numbers" && canConfigCalendar -> NumberPatternsScreen(repo, onBack = { pop() })
                 top == "documents" && canConfigCalendar -> DocumentTemplatesScreen(repo, onBack = { pop() })
+                top == "concessions" && canConfigCalendar -> ConcessionTypesScreen(repo, onBack = { pop() })
                 top == "years" && canManageYears -> AcademicYearsScreen(repo, canCloseYears, onWaitlist = {
                     push("waitlist")
                 }, onBack = { pop() })

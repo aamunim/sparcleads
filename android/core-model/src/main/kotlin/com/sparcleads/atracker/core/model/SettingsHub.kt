@@ -25,6 +25,7 @@ object SettingsHub {
         HubTile("approvalflows", "admissions", listOf("settings.manage"), needsWrite = true),
         HubTile("numbers", "admissions", listOf("settings.manage"), needsWrite = true),
         HubTile("documents", "admissions", listOf("settings.manage"), needsWrite = true),
+        HubTile("concessions", "admissions", listOf("settings.manage"), needsWrite = true),
         HubTile("selection", "admissions", listOf("lottery.manage", "tests.manage", "tests.marks_entry", "portal.manage")),
         HubTile("list:pipeline_stages", "leads", listOf("settings.manage"), needsWrite = true),
         HubTile("list:lead_sources", "leads", listOf("settings.manage"), needsWrite = true),
