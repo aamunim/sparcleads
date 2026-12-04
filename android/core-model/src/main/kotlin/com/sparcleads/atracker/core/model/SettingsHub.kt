@@ -41,6 +41,7 @@ object SettingsHub {
         HubTile("assignment", "team", listOf("config.assignment"), needsWrite = true),
         HubTile("activity", "team", listOf("settings.manage", "leads.view_all", "leads.view_team")),
         HubTile("activitysettings", "team", listOf("settings.manage"), needsWrite = true),
+        HubTile("creditsettings", "team", listOf("settings.manage"), needsWrite = true),
         HubTile("callsync", "team")
     )
 

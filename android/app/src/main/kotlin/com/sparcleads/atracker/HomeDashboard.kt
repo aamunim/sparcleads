@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.ActivityText
+import com.sparcleads.atracker.core.model.CreditStatus
 import com.sparcleads.atracker.core.model.HomeSummary
 import com.sparcleads.atracker.core.model.ReportMath
 import com.sparcleads.atracker.core.model.ReportSummary
@@ -70,7 +71,9 @@ data class HomeData(
     /** TodayStats (§4.2 5.1); null until loaded. */
     val today: HomeSummary? = null,
     /** The "This month" card; null when reports are not open to the person or the card is off. */
-    val month: ReportSummary? = null
+    val month: ReportSummary? = null,
+    /** RankCard and the streak (§4.5 11.2); null while credits are off. */
+    val credits: CreditStatus? = null
 )
 
 /** The Students card (§3.4 2.5): students, new this month, without a section. */
@@ -90,7 +93,8 @@ fun HomeDashboard(
     modifier: Modifier = Modifier,
     onStudents: () -> Unit = {},
     onReports: () -> Unit = {},
-    onActivity: () -> Unit = {}
+    onActivity: () -> Unit = {},
+    onLeaderboard: () -> Unit = {}
 ) {
     val c = At.colors
     Box(modifier.fillMaxSize().background(c.background)) {
@@ -187,6 +191,28 @@ fun HomeDashboard(
                 }
             }
 
+            data.credits?.let { cr ->
+                SectionCard(
+                    stringResource(S.string.home_my_place),
+                    action = stringResource(S.string.home_see_all),
+                    onAction = onLeaderboard
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            when {
+                                cr.rank == 1 -> stringResource(S.string.home_rank_top, cr.total)
+                                cr.rank != null -> stringResource(S.string.home_rank_x, cr.rank, cr.of, cr.total)
+                                else -> stringResource(S.string.cr_credits_x, cr.total)
+                            } + (cr.moved?.takeIf { it != 0 }?.let { if (it > 0) " ▲$it" else " ▼${-it}" } ?: ""),
+                            style = At.type.name,
+                            color = c.text,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (cr.streak > 0) Pill("🔥 ${cr.streak}", c.warn)
+                        cr.level?.let { Pill(it.icon + " " + it.name, c.info, bold = false) }
+                    }
+                }
+            }
             data.setup?.let { (done, total) ->
                 if (total > 0 && done < total) {
                     Banner(

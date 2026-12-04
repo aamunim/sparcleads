@@ -222,6 +222,15 @@ fun MoreScreen(data: MoreData, onOpen: (String) -> Unit, modifier: Modifier = Mo
                 }
                 add {
                     NavRow(
+                        stringResource(S.string.cr_board_title),
+                        subtitle = stringResource(S.string.more_board_sub),
+                        icon = AtIcons.ChartColumn,
+                        tone = c.ai,
+                        onClick = { onOpen("leaderboard") }
+                    )
+                }
+                add {
+                    NavRow(
                         stringResource(S.string.sc_title),
                         subtitle = stringResource(S.string.more_scorecard_sub),
                         icon = AtIcons.ListChecks,

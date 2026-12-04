@@ -34,6 +34,7 @@ import com.sparcleads.atracker.core.data.SecurityRepository
 import com.sparcleads.atracker.core.data.TenantRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BootStatus
+import com.sparcleads.atracker.core.model.CreditStatus
 import com.sparcleads.atracker.core.model.DueCall
 import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.HomeSummary
@@ -147,6 +148,7 @@ fun HomeScreen(
     var approvals by remember(institutionId) { mutableIntStateOf(0) }
     var today by remember(institutionId) { mutableStateOf<HomeSummary?>(null) }
     var month by remember(institutionId) { mutableStateOf<ReportSummary?>(null) }
+    var credits by remember(institutionId) { mutableStateOf<CreditStatus?>(null) }
     val onHome = tab == "home" && !leadsOpen && !callsOpen && leadStart == null && !inboxOpen && !hubOpen
     LaunchedEffect(institutionId, onHome) {
         if (onHome) {
@@ -158,6 +160,7 @@ fun HomeScreen(
             leads.approvalsToAnswer().onSuccess { approvals = it }
             callSyncOn = callSync.state().enabled
             leads.homeSummary().onSuccess { today = it }
+            leads.creditStatus().onSuccess { credits = it.takeIf { c -> c.enabled } }
             // the "This month" card (§4.2 5.3), when the person may see reports and it is switched on
             val cfg = leads.reportsCfg().getOrNull()
             if (cfg != null && cfg.canSee && cfg.homeCard) {
@@ -395,7 +398,8 @@ fun HomeScreen(
                         canAdd = institution.writable && ("*" in perms || "leads.create" in perms),
                         students = students?.takeIf { studentsTab }?.let { HomeStudents(it.students, it.newMonth, it.noSection) },
                         today = today,
-                        month = month
+                        month = month,
+                        credits = credits
                     ),
                     onBell = { inboxOpen = true },
                     onOpenLead = { leadStart = "lead/$it" },
@@ -406,7 +410,8 @@ fun HomeScreen(
                     onAdd = { leadStart = "edit/new" },
                     onStudents = { tab = "students" },
                     onReports = { leadStart = "reports" },
-                    onActivity = { leadStart = "activity" }
+                    onActivity = { leadStart = "activity" },
+                    onLeaderboard = { leadStart = "leaderboard" }
                 )
             }
         }

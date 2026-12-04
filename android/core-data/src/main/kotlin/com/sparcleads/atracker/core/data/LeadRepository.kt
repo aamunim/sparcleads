@@ -31,6 +31,8 @@ import com.sparcleads.atracker.core.model.ContribStudentRow
 import com.sparcleads.atracker.core.model.ContribSummary
 import com.sparcleads.atracker.core.model.CourseAdmissionFee
 import com.sparcleads.atracker.core.model.CourseFee
+import com.sparcleads.atracker.core.model.CreditBreakdown
+import com.sparcleads.atracker.core.model.CreditStatus
 import com.sparcleads.atracker.core.model.DeletedLead
 import com.sparcleads.atracker.core.model.DiscountAnswer
 import com.sparcleads.atracker.core.model.DiscountQueue
@@ -63,6 +65,7 @@ import com.sparcleads.atracker.core.model.LeadReport
 import com.sparcleads.atracker.core.model.LeadSelection
 import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.LeadVisits
+import com.sparcleads.atracker.core.model.Leaderboard
 import com.sparcleads.atracker.core.model.ListItem
 import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.Lookups
@@ -1068,6 +1071,44 @@ class LeadRepository(private val api: SupabaseRpc) {
     )
 
     suspend fun scorecard(day: String?): Result<Scorecard> = api.rpc("scorecard", buildJsonObject { put("p_day", day) })
+
+    // ---------------------------------------------------------------- credits and leaderboard (§4.5)
+
+    suspend fun leaderboard(from: String, to: String): Result<Leaderboard> = api.rpc(
+        "leaderboard",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+        }
+    )
+
+    suspend fun creditBreakdown(userId: String, from: String, to: String): Result<CreditBreakdown> = api.rpc(
+        "credit_breakdown",
+        buildJsonObject {
+            put("p_user", userId)
+            put("p_from", from)
+            put("p_to", to)
+        }
+    )
+
+    suspend fun creditStatus(): Result<CreditStatus> = api.rpc("credit_status", buildJsonObject {})
+
+    suspend fun creditAdjust(userId: String, points: Int, reason: String): Result<Unit> = api.rpcUnit(
+        "credit_adjust",
+        buildJsonObject {
+            put("p_user", userId)
+            put("p_points", points)
+            put("p_reason", reason)
+        }
+    )
+
+    suspend fun leaderboardHide(userId: String, hidden: Boolean): Result<Unit> = api.rpcUnit(
+        "leaderboard_hide",
+        buildJsonObject {
+            put("p_user", userId)
+            put("p_hidden", hidden)
+        }
+    )
 
     // ---------------------------------------------------------------- team activity (§4.1)
 
