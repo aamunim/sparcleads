@@ -230,8 +230,8 @@ begin
     missing := private.papers_missing(l.id);
     select st.kind into kind from public.pipeline_stages st where st.id = l.stage_id;
     if missing = 0 and v_status is not null and old.status is null and kind = 'open' then
-        select * into ready from public.pipeline_stages
-        where institution_id = inst and key = 'ready' and is_active and kind = 'open' and id <> l.stage_id;
+        select st.* into ready from public.pipeline_stages st
+        where st.institution_id = inst and st.key = 'ready' and st.is_active and st.kind = 'open' and st.id <> l.stage_id;
     end if;
     return jsonb_build_object('missing', missing,
         'ready', case when ready.id is not null then jsonb_build_object('id', ready.id, 'name', ready.name, 'name_bn', ready.name_bn,

@@ -1,7 +1,7 @@
 -- Papers: the list, ticks, the kept-at place, originals, the paper rule at admission (spec §3.7).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(18);
 
 insert into auth.users (id, email) values
     ('a0000000-0000-4000-8000-00000000000a', 'asha@test.invalid'),
@@ -72,6 +72,11 @@ select throws_ok($$select public.mark_admitted(pg_temp.s('l1'), pg_temp.s('cours
     '3 required papers are missing. Tick them on the Papers card first.', 'blocked');
 select is((public.set_lead_paper(pg_temp.s('l1'), pg_temp.s('photos'), '{"status": "not_needed"}') ->> 'missing')::int, 2,
     'not needed counts as done');
+select lives_ok($$select public.set_lead_paper(pg_temp.s('l1'), p.id, '{"status": "received"}') from public.admission_papers p
+    where p.is_required and cardinality(p.course_ids) = 0 and p.id not in (pg_temp.s('ssc'), pg_temp.s('photos'), pg_temp.s('testimonial'))$$,
+    'one more ticked');
+select is(public.set_lead_paper(pg_temp.s('l1'), pg_temp.s('testimonial'), '{"status": "received"}') -> 'ready' ->> 'name',
+    'Ready for admission', 'all in: the ready stage is offered');
 
 select * from finish();
 rollback;
