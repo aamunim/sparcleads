@@ -48,6 +48,7 @@ import java.time.ZoneId
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
+@Composable
 private fun LeadPaper.label() = localName(name, nameBn)
 
 /**
@@ -119,11 +120,12 @@ internal fun PapersCard(vm: LeadPageViewModel, state: LeadPageState, lookups: Lo
         )
         val missing = p.papers.filter { it.applies && it.isRequired && it.status == null }
         if (missing.isNotEmpty() && canEdit) {
+            val names = missing.map { it.label() }
             AtButton(
                 stringResource(S.string.papers_remind, missing.size),
                 {
                     val at = LeadTime.at(Instant.now(), zone, 1, 10)
-                    val note = "📄 " + missing.joinToString(", ") { it.label() }
+                    val note = "📄 " + names.joinToString(", ")
                     vm.scheduleNextCall(at.toString(), note) {}
                 },
                 Modifier.fillMaxWidth(),
