@@ -300,6 +300,26 @@
     "lead_paper_folders": {
       "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000003', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_paper_folders (lead_id, institution_id, kept_at, updated_by) select l.id, '{inst}', 'Shelf {tag}', null from l",
       "readable_by_member": true
+    },
+    "lead_negotiations": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000004', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id), c as (insert into public.courses (institution_id, name) values ('{inst}', 'FxF {tag}') returning id) insert into public.lead_negotiations (institution_id, lead_id, course_id) select '{inst}', l.id, c.id from l, c",
+      "readable_by_member": true
+    },
+    "negotiation_events": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000004', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id), c as (insert into public.courses (institution_id, name) values ('{inst}', 'FxF {tag}') returning id), n as (insert into public.lead_negotiations (institution_id, lead_id, course_id) select '{inst}', l.id, c.id from l, c returning id, lead_id, course_id) insert into public.negotiation_events (institution_id, negotiation_id, lead_id, kind, amount) select '{inst}', n.id, n.lead_id, 'quoted', 1000 from n",
+      "readable_by_member": true
+    },
+    "fee_discounts": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000004', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id), c as (insert into public.courses (institution_id, name) values ('{inst}', 'FxF {tag}') returning id), n as (insert into public.lead_negotiations (institution_id, lead_id, course_id) select '{inst}', l.id, c.id from l, c returning id, lead_id, course_id) insert into public.fee_discounts (institution_id, negotiation_id, lead_id, course_id, kind, value, amount, percent_after) select '{inst}', n.id, n.lead_id, n.course_id, 'amount', 100, 100, 10 from n",
+      "readable_by_member": true
+    },
+    "fee_payments": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000005', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.fee_payments (institution_id, lead_id, receipt_no, amount, method) select '{inst}', l.id, 'RCP-{tag}', 500, 'Cash' from l",
+      "readable_by_member": true
+    },
+    "receipt_counters": {
+      "insert": "insert into public.receipt_counters (institution_id, kind, year, last) values ('{inst}', 'payment', 2026, 3)",
+      "readable_by_member": false
     }
   }
 }
