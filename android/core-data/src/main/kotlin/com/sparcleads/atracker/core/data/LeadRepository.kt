@@ -25,6 +25,10 @@ import com.sparcleads.atracker.core.model.CollectionReport
 import com.sparcleads.atracker.core.model.Competitor
 import com.sparcleads.atracker.core.model.ConcessionOption
 import com.sparcleads.atracker.core.model.ConcessionTypes
+import com.sparcleads.atracker.core.model.ContribPerson
+import com.sparcleads.atracker.core.model.ContribStudent
+import com.sparcleads.atracker.core.model.ContribStudentRow
+import com.sparcleads.atracker.core.model.ContribSummary
 import com.sparcleads.atracker.core.model.CourseAdmissionFee
 import com.sparcleads.atracker.core.model.CourseFee
 import com.sparcleads.atracker.core.model.DeletedLead
@@ -86,9 +90,11 @@ import com.sparcleads.atracker.core.model.RestoreResult
 import com.sparcleads.atracker.core.model.RoleChoice
 import com.sparcleads.atracker.core.model.RoleList
 import com.sparcleads.atracker.core.model.SameNumberLead
+import com.sparcleads.atracker.core.model.Scorecard
 import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.ShareLead
 import com.sparcleads.atracker.core.model.SharePerson
+import com.sparcleads.atracker.core.model.Shares
 import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.model.StudentRefPreview
 import com.sparcleads.atracker.core.model.StudentsPage
@@ -1009,6 +1015,59 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_user", user)
         }
     )
+
+    // ---------------------------------------------------------------- admission contribution and scorecard (§4.3–4.4)
+
+    suspend fun contribSummary(from: String, to: String): Result<ContribSummary> = api.rpc(
+        "contrib_summary",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+        }
+    )
+
+    suspend fun contribStudents(from: String, to: String, search: String?, user: String?): Result<List<ContribStudentRow>> = api.rpc(
+        "contrib_students",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_search", search)
+            put("p_user", user)
+        }
+    )
+
+    suspend fun contribStudent(leadId: String): Result<ContribStudent> =
+        api.rpc("contrib_student", buildJsonObject { put("p_lead", leadId) })
+
+    suspend fun contribPerson(userId: String, from: String, to: String): Result<ContribPerson> = api.rpc(
+        "contrib_person",
+        buildJsonObject {
+            put("p_user", userId)
+            put("p_from", from)
+            put("p_to", to)
+        }
+    )
+
+    /** Shares by hand: user id → whole percent (adding up to 100); empty goes back to worked out. */
+    suspend fun contribSetManual(leadId: String, percents: Map<String, Int>): Result<Shares> = api.rpc(
+        "contrib_set_manual",
+        buildJsonObject {
+            put("p_lead", leadId)
+            put(
+                "p_shares",
+                JsonArray(
+                    percents.filterValues { it > 0 }.map { (u, pc) ->
+                        buildJsonObject {
+                            put("user_id", u)
+                            put("percent", pc)
+                        }
+                    }
+                )
+            )
+        }
+    )
+
+    suspend fun scorecard(day: String?): Result<Scorecard> = api.rpc("scorecard", buildJsonObject { put("p_day", day) })
 
     // ---------------------------------------------------------------- team activity (§4.1)
 

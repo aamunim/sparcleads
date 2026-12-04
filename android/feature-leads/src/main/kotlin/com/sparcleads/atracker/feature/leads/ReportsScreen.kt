@@ -46,6 +46,7 @@ import com.sparcleads.atracker.core.model.LeadReport
 import com.sparcleads.atracker.core.model.NamedCount
 import com.sparcleads.atracker.core.model.ReportMath
 import com.sparcleads.atracker.core.model.ReportsCfg
+import com.sparcleads.atracker.core.model.RoleChoice
 import com.sparcleads.atracker.core.model.Trend
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtCard
@@ -261,19 +262,17 @@ private fun OverviewTab(r: LeadReport, trend: Trend?, cfg: ReportsCfg, onOpen: (
     }
     // the other reports already built
     RowGroup(
-        rows = listOfNotNull(
-            { ListLine(title = stringResource(S.string.rep_open_whatsapp), sub = null, onClick = { onOpen("whatsapp") }) { Chev() } },
+        rows = buildList {
+            add { ListLine(title = stringResource(S.string.rep_open_whatsapp), sub = null, onClick = { onOpen("whatsapp") }) { Chev() } }
             if (cfg.money) {
-                {
+                add {
                     ListLine(title = stringResource(S.string.rep_open_collection), sub = null, onClick = {
                         onOpen("collection")
                     }) { Chev() }
                 }
-            } else {
-                null
-            },
-            { ListLine(title = stringResource(S.string.rep_open_notnow), sub = null, onClick = { onOpen("notnow") }) { Chev() } }
-        )
+            }
+            add { ListLine(title = stringResource(S.string.rep_open_notnow), sub = null, onClick = { onOpen("notnow") }) { Chev() } }
+        }
     )
 }
 
@@ -543,7 +542,7 @@ private fun CallsTab(r: LeadReport, heat: List<HeatCell>?, cfg: ReportsCfg) {
 fun ReportSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
     var cfg by remember { mutableStateOf<JsonObject?>(null) }
     var version by remember { mutableIntStateOf(0) }
-    var roles by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    var roles by remember { mutableStateOf<List<RoleChoice>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
     var saved by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
@@ -555,7 +554,7 @@ fun ReportSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
             cfg = v
             version = ver
         }.onFailure { error = it.message }
-        repo.roleChoices().onSuccess { list -> roles = list.map { it.key to localName(it.name, it.nameBn) } }
+        repo.roleChoices().onSuccess { roles = it }
     }
     val c = At.colors
     val pickRole = stringResource(S.string.rep_set_pick_role)
@@ -593,9 +592,10 @@ fun ReportSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
             )
             if (who != "everyone") {
                 RowGroup(
-                    rows = roles.filter { it.first != "admin" }.map { (key, name) ->
-                        {
-                            ListLine(title = name, sub = null) {
+                    rows = roles.filter { it.key != "admin" }.map { r ->
+                        val key = r.key
+                        @Composable {
+                            ListLine(title = localName(r.name, r.nameBn), sub = null) {
                                 Switch(checked = key in picked, onCheckedChange = { yes ->
                                     edit("roles", JsonArray((if (yes) picked + key else picked - key).map { JsonPrimitive(it) }))
                                     edit("who", JsonPrimitive("roles"))
@@ -633,7 +633,7 @@ fun ReportSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
             )
             RowGroup(
                 rows = reportParts.map { k ->
-                    {
+                    @Composable {
                         ListLine(title = stringResource(names.getValue(k)), sub = null) {
                             Switch(checked = part(k), onCheckedChange = { edit("parts", JsonObject(parts + (k to JsonPrimitive(it)))) })
                         }

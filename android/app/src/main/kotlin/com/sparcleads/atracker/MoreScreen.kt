@@ -56,7 +56,9 @@ data class MoreData(
     /** Approval requests waiting for this person (§3.14). */
     val approvals: Int = 0,
     /** Admins and Team Leads: the Team activity row (§4.1). */
-    val canSeeActivity: Boolean = false
+    val canSeeActivity: Boolean = false,
+    /** Admins and people who see every lead: Admission contribution (§4.3). */
+    val canSeeContribution: Boolean = false
 )
 
 /** More (mockup #8): quick tiles, then tools, reports and account rows. Keys are opened by [onOpen]. */
@@ -217,6 +219,26 @@ fun MoreScreen(data: MoreData, onOpen: (String) -> Unit, modifier: Modifier = Mo
                         tone = c.info,
                         onClick = { onOpen("reports") }
                     )
+                }
+                add {
+                    NavRow(
+                        stringResource(S.string.sc_title),
+                        subtitle = stringResource(S.string.more_scorecard_sub),
+                        icon = AtIcons.ListChecks,
+                        tone = c.ok,
+                        onClick = { onOpen("scorecard") }
+                    )
+                }
+                if (data.canSeeContribution) {
+                    add {
+                        NavRow(
+                            stringResource(S.string.con_title),
+                            subtitle = stringResource(S.string.more_contrib_sub),
+                            icon = AtIcons.Users,
+                            tone = c.warn,
+                            onClick = { onOpen("contribution") }
+                        )
+                    }
                 }
                 if (data.canSeeActivity) {
                     add {
