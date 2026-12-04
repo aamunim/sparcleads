@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 
 /** An academic year as a lead or a form names it. */
 @Serializable
-data class YearRef(val id: String, val name: String, val status: String = "open")
+data class YearRef(val id: String, val name: String, val status: String = "open", @SerialName("is_current") val isCurrent: Boolean = false)
 
 /** The admission on the lead page (`lead_pipeline.admission`, spec §3.3 1.6). */
 @Serializable
@@ -93,4 +93,45 @@ data class AcademicYear(
     @SerialName("is_current") val isCurrent: Boolean = false,
     val leads: Int = 0,
     val admitted: Int = 0
+)
+
+/** One card of the Students tab (`students_list` rows, §3.4 2.3). */
+@Serializable
+data class StudentRow(
+    val id: String,
+    val name: String,
+    val phone: String? = null,
+    @SerialName("student_ref") val studentRef: String? = null,
+    @SerialName("admitted_at") val admittedAt: String? = null,
+    val course: String? = null,
+    @SerialName("course_bn") val courseBn: String? = null,
+    val batch: String? = null,
+    val section: String? = null,
+    @SerialName("assigned_name") val assignedName: String? = null,
+    val rating: String? = null,
+    val starred: Boolean = false
+)
+
+@Serializable
+data class StudentsPage(val rows: List<StudentRow> = emptyList(), val total: Int = 0)
+
+/** Seats of one batch on the summary strip. */
+@Serializable
+data class SeatLine(
+    @SerialName("batch_id") val batchId: String,
+    val course: String,
+    val batch: String,
+    val taken: Int = 0,
+    val capacity: Int = 0
+)
+
+/** `students_summary`: the totals strip and the Home card (§3.4 2.3 item 5, 2.5). */
+@Serializable
+data class StudentsSummary(
+    val students: Int = 0,
+    @SerialName("new_month") val newMonth: Int = 0,
+    val mine: Int = 0,
+    @SerialName("no_section") val noSection: Int = 0,
+    val seats: List<SeatLine> = emptyList(),
+    val years: List<YearRef> = emptyList()
 )

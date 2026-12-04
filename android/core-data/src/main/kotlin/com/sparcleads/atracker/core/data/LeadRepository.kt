@@ -46,6 +46,8 @@ import com.sparcleads.atracker.core.model.ShareLead
 import com.sparcleads.atracker.core.model.SharePerson
 import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.model.StudentRefPreview
+import com.sparcleads.atracker.core.model.StudentsPage
+import com.sparcleads.atracker.core.model.StudentsSummary
 import com.sparcleads.atracker.core.model.TagItem
 import com.sparcleads.atracker.core.model.TaskDraft
 import com.sparcleads.atracker.core.model.TaskToggle
@@ -270,6 +272,31 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_note", note)
         }
     )
+
+    // --- Students tab (20261204000200_students.sql) ---
+
+    suspend fun canSeeStudents(): Result<Boolean> = api.rpc("can_see_students")
+
+    suspend fun students(q: String?, chip: String, sort: String, yearId: String?, offset: Int, limit: Int = 30): Result<StudentsPage> =
+        api.rpc(
+            "students_list",
+            buildJsonObject {
+                put(
+                    "p",
+                    buildJsonObject {
+                        put("q", q)
+                        put("chip", chip)
+                        put("sort", sort)
+                        put("year_id", yearId)
+                        put("offset", offset)
+                        put("limit", limit)
+                    }
+                )
+            }
+        )
+
+    suspend fun studentsSummary(yearId: String?): Result<StudentsSummary> =
+        api.rpc("students_summary", buildJsonObject { put("p_year_id", yearId) })
 
     suspend fun academicYears(): Result<List<AcademicYear>> = api.rpc("academic_years_list")
 

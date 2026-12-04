@@ -37,7 +37,7 @@ import kotlinx.coroutines.delay
 /**
  * The leads area: list → lead page → add / edit (§2.4, §2.8, §2.10), and hand overs (§2.16).
  * A small back stack of "list", "lead/<id>", "leaddial/<id>", "edit/<id>", "edit/new",
- * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted" and "changes" entries, kept across rotation.
+ * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted" and "changes" entries, kept across rotation.
  */
 @Composable
 fun LeadsRoot(
@@ -94,6 +94,9 @@ fun LeadsRoot(
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
+                top == "students" -> StudentsScreen(repo, zone, onOpen = {
+                    push("lead/$it")
+                }, onBack = onExit, showBack = bottomBar == null)
                 top == "list" -> LeadsScreen(
                     vm = list,
                     zone = zone,
@@ -316,6 +319,6 @@ fun LeadsRoot(
             }
         }
         // the tab bar shows only on the list itself (the Leads tab of Home)
-        if (bottomBar != null && stack.size == 1 && top == "list") bottomBar()
+        if (bottomBar != null && stack.size == 1 && (top == "list" || top == "students")) bottomBar()
     }
 }

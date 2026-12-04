@@ -61,8 +61,12 @@ data class HomeData(
     val overdue: Int?,
     val visits: List<HomeVisit>?,
     val calls: List<HomeCall>?,
-    val canAdd: Boolean
+    val canAdd: Boolean,
+    val students: HomeStudents? = null
 )
+
+/** The Students card (§3.4 2.5): students, new this month, without a section. */
+data class HomeStudents(val total: Int, val newMonth: Int, val noSection: Int)
 
 /** Home (mockup #2): header, today's numbers, nudges, next calls and today's campus visits. */
 @Composable
@@ -75,7 +79,8 @@ fun HomeDashboard(
     onSetup: () -> Unit,
     onDrafts: () -> Unit,
     onAdd: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onStudents: () -> Unit = {}
 ) {
     val c = At.colors
     Box(modifier.fillMaxSize().background(c.background)) {
@@ -176,6 +181,32 @@ fun HomeDashboard(
                 calls?.take(3)?.forEachIndexed { i, call ->
                     if (i > 0) HorizontalDivider(color = c.divider)
                     CallRow(call, onOpen = { onOpenLead(call.leadId) })
+                }
+            }
+
+            data.students?.let { st ->
+                SectionCard(
+                    stringResource(S.string.home_students),
+                    action = stringResource(S.string.home_students_open),
+                    onAction = onStudents
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        StatTile(st.total.toString(), stringResource(S.string.students_tile_all), Modifier.weight(1f), onClick = onStudents)
+                        StatTile(
+                            st.newMonth.toString(),
+                            stringResource(S.string.students_tile_new),
+                            Modifier.weight(1f),
+                            valueColor = c.ok.fg,
+                            onClick = onStudents
+                        )
+                        StatTile(
+                            st.noSection.toString(),
+                            stringResource(S.string.students_tile_no_section),
+                            Modifier.weight(1f),
+                            valueColor = if (st.noSection > 0) c.warn.fg else c.text,
+                            onClick = onStudents
+                        )
+                    }
                 }
             }
 

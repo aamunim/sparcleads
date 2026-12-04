@@ -1,0 +1,222 @@
+package com.sparcleads.atracker.feature.leads
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.sparcleads.atracker.core.data.LeadRepository
+import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.StudentRow
+import com.sparcleads.atracker.core.model.StudentsSummary
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtButton
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtSearchField
+import com.sparcleads.atracker.core.ui.Avatar
+import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.ButtonKind
+import com.sparcleads.atracker.core.ui.EmptyState
+import com.sparcleads.atracker.core.ui.FilterPill
+import com.sparcleads.atracker.core.ui.ListLine
+import com.sparcleads.atracker.core.ui.Pill
+import com.sparcleads.atracker.core.ui.RowGroup
+import com.sparcleads.atracker.core.ui.StatTile
+import java.time.ZoneId
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/**
+ * The Students tab on the phone (§3.4 2.3, mockup #7): admitted students the person may see, with
+ * the year, search (name, phone, student ID, guardian), quick chips, the totals strip and seats.
+ * Fee and paper chips join with 3-C / 3-D.
+ */
+@Composable
+fun StudentsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit, onBack: () -> Unit, showBack: Boolean) {
+    val scope = rememberCoroutineScope()
+    var query by rememberSaveable { mutableStateOf("") }
+    var chip by rememberSaveable { mutableStateOf("all") }
+    var sort by rememberSaveable { mutableStateOf("newest") }
+    var year by rememberSaveable { mutableStateOf<String?>(null) }
+    var yearChosen by rememberSaveable { mutableStateOf(false) }
+    var summary by remember { mutableStateOf<StudentsSummary?>(null) }
+    var rows by remember { mutableStateOf<List<StudentRow>?>(null) }
+    var total by remember { mutableIntStateOf(0) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var loadingMore by remember { mutableStateOf(false) }
+    if (showBack) BackHandler(onBack = onBack)
+
+    LaunchedEffect(year) {
+        repo.studentsSummary(year).onSuccess { s ->
+            summary = s
+            // the current year is the first choice
+            if (!yearChosen) {
+                yearChosen = true
+                s.years.firstOrNull { it.isCurrent }?.let { year = it.id }
+            }
+        }.onFailure { error = it.message }
+    }
+    LaunchedEffect(query, chip, sort, year, yearChosen) {
+        if (!yearChosen) return@LaunchedEffect
+        delay(if (query.isBlank()) 0 else 300)
+        repo.students(query.trim().ifEmpty { null }, chip, sort, year, 0).onSuccess {
+            rows = it.rows
+            total = it.total
+            error = null
+        }.onFailure { error = it.message }
+    }
+
+    val c = At.colors
+    Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding()) {
+        Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(S.string.students_title), style = At.type.title, color = c.text)
+                Text(stringResource(S.string.students_count, total), style = At.type.bodySmall, color = c.textMuted)
+            }
+            summary?.years?.takeIf { it.size > 1 }?.let { ys ->
+                ChoiceButton("", ys.map { it.id to it.name }, year, stringResource(S.string.students_all_years)) { y ->
+                    year = y
+                }
+            }
+        }
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            AtSearchField(query, { query = it.take(60) }, stringResource(S.string.students_search))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(
+                    "all" to stringResource(S.string.students_chip_all),
+                    "mine" to stringResource(S.string.students_chip_mine),
+                    "new_month" to stringResource(S.string.students_chip_new),
+                    "no_section" to stringResource(S.string.students_chip_no_section)
+                ).forEach { (k, label) -> FilterPill(label, selected = chip == k, onClick = { chip = k }) }
+            }
+            summary?.let { s ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatTile(s.students.toString(), stringResource(S.string.students_tile_all), Modifier.weight(1f), onClick = {
+                        chip =
+                            "all"
+                    })
+                    StatTile(
+                        s.newMonth.toString(),
+                        stringResource(S.string.students_tile_new),
+                        Modifier.weight(1f),
+                        valueColor = c.ok.fg,
+                        onClick = { chip = "new_month" }
+                    )
+                    StatTile(
+                        s.noSection.toString(),
+                        stringResource(S.string.students_tile_no_section),
+                        Modifier.weight(1f),
+                        valueColor = if (s.noSection > 0) c.warn.fg else c.text,
+                        onClick = { chip = "no_section" }
+                    )
+                }
+                if (s.seats.isNotEmpty()) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        s.seats.forEach { seat ->
+                            val full = seat.taken >= seat.capacity
+                            Pill(
+                                "${seat.course} · ${seat.batch} ${seat.taken}/${seat.capacity}",
+                                if (full) {
+                                    c.danger
+                                } else if (seat.capacity - seat.taken <= 5) {
+                                    c.warn
+                                } else {
+                                    c.neutral
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(S.string.students_sort), style = At.type.bodySmall, color = c.textMuted, modifier = Modifier.weight(1f))
+                ChoiceButton(
+                    "",
+                    listOf(
+                        "newest" to stringResource(S.string.students_sort_newest),
+                        "oldest" to stringResource(S.string.students_sort_oldest),
+                        "name" to stringResource(S.string.students_sort_name),
+                        "student_ref" to stringResource(S.string.students_sort_id),
+                        "next_call" to stringResource(S.string.students_sort_next_call)
+                    ),
+                    sort,
+                    null
+                ) { sort = it ?: "newest" }
+            }
+            error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
+            val list = rows
+            when {
+                list == null && error == null -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+                list.isNullOrEmpty() -> EmptyState(
+                    stringResource(if (query.isBlank() && chip == "all") S.string.students_none else S.string.students_none_match),
+                    body = if (query.isBlank() && chip == "all") stringResource(S.string.students_none_body) else null,
+                    icon = AtIcons.GraduationCap
+                )
+                else -> {
+                    RowGroup(
+                        rows = list.map<StudentRow, @Composable () -> Unit> { s ->
+                            { StudentLine(s, zone) { onOpen(s.id) } }
+                        }
+                    )
+                    if (list.size < total) {
+                        AtButton(
+                            stringResource(S.string.students_more, total - list.size),
+                            {
+                                loadingMore = true
+                                scope.launch {
+                                    repo.students(query.trim().ifEmpty { null }, chip, sort, year, list.size).onSuccess { more ->
+                                        rows = list + more.rows.filter { r -> list.none { it.id == r.id } }
+                                        total = more.total.coerceAtLeast(total)
+                                    }.onFailure { error = it.message }
+                                    loadingMore = false
+                                }
+                            },
+                            Modifier.fillMaxWidth(),
+                            kind = ButtonKind.Outline,
+                            enabled = !loadingMore
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StudentLine(s: StudentRow, zone: ZoneId, onClick: () -> Unit) {
+    val place =
+        listOfNotNull(s.course?.let { localName(it, s.courseBn) }, s.batch, s.section?.let { stringResource(S.string.students_sec, it) })
+    val sub = (place + listOfNotNull(LeadTime.day(s.admittedAt, zone)?.let { stringResource(S.string.students_admitted_on, it) }))
+        .joinToString(" · ")
+    ListLine(title = s.name, sub = sub, leading = { Avatar(s.name, size = 40.dp) }, onClick = onClick) {
+        s.studentRef?.let { Pill(it, At.colors.info) }
+    }
+}
