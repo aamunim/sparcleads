@@ -112,11 +112,18 @@ data class StudentRow(
     @SerialName("assigned_name") val assignedName: String? = null,
     val rating: String? = null,
     @SerialName("papers_missing") val papersMissing: Int = 0,
+    @SerialName("fee_due") val feeDue: Double? = null,
+    @SerialName("fee_paid") val feePaid: Double = 0.0,
+    @SerialName("fee_status") val feeStatus: String? = null,
+    /** The next confirmation step (§3.6), whether it is ready, and when every step was done. */
+    @SerialName("wf_next") val wfNext: String? = null,
+    @SerialName("wf_next_ready") val wfNextReady: Boolean = false,
+    @SerialName("confirmed_at") val confirmedAt: String? = null,
     val starred: Boolean = false
 )
 
 @Serializable
-data class StudentsPage(val rows: List<StudentRow> = emptyList(), val total: Int = 0)
+data class StudentsPage(val rows: List<StudentRow> = emptyList(), val total: Int = 0, val steps: List<WfPresetStep> = emptyList())
 
 /** Seats of one batch on the summary strip. */
 @Serializable
@@ -136,6 +143,10 @@ data class StudentsSummary(
     val mine: Int = 0,
     @SerialName("no_section") val noSection: Int = 0,
     @SerialName("papers_missing") val papersMissing: Int = 0,
+    @SerialName("fee_due") val feeDue: Int = 0,
+    @SerialName("steps_ready") val stepsReady: Int = 0,
+    @SerialName("not_confirmed") val notConfirmed: Int = 0,
+    val confirmed: Int = 0,
     val seats: List<SeatLine> = emptyList(),
     val years: List<YearRef> = emptyList()
 )

@@ -147,6 +147,8 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
                     state.pipeline.followUp?.takeIf { it.purpose == "revive" }?.let { f ->
                         Text(stringResource(S.string.pipe_try_again_on, LeadTime.day(f.dueAt, zone) ?: f.dueAt))
                     }
+                    // §3.11: a Not Now lead can be admitted directly
+                    if (canEdit && p.canAdmit) AdmitButton(enabled = !state.busy) { admitOpen = true }
                     if (canEdit) {
                         Button(enabled = !state.busy, onClick = {
                             reopenOpen = true

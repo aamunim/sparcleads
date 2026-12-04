@@ -1,4 +1,5 @@
--- 3-B: the Students tab (§3.4 2.1–2.3) and its Home card (§3.4 2.5), with papers (20261204000150). Fees join in 3-D.
+-- 3-B: the Students tab (§3.4 2.1–2.3) and its Home card (§3.4 2.5), with papers (20261204000150),
+-- the admission fee (20261204000300) and the confirmation steps (20261204000400). Runs after them.
 -- Decision D135.
 
 insert into public.setting_definitions (key, schema, default_value, description, write_permission) values
@@ -27,7 +28,8 @@ as $$
 $$;
 
 -- A page of admitted students the person may see.
--- p: {q, chip: all|mine|new_month|no_section|papers_missing, sort: newest|oldest|name|student_ref|next_call|papers,
+-- p: {q, chip: all|mine|new_month|no_section|papers_missing|fee_due|fee_paid|steps_ready|not_confirmed|confirmed,
+--     sort: newest|oldest|name|student_ref|next_call|papers|fee_due,
 --     course_id, batch_id, year_id, offset, limit}
 create or replace function public.students_list(p jsonb default '{}')
 returns jsonb
@@ -67,6 +69,11 @@ begin
           and (chip <> 'mine' or l.assigned_to = auth.uid())
           and (chip <> 'new_month' or l.admitted_at >= month_start)
           and (chip <> 'papers_missing' or private.papers_missing(l.id) > 0)
+          and (chip <> 'fee_due' or coalesce(l.fee_due, 0) > 0)
+          and (chip <> 'fee_paid' or l.fee_due = 0)
+          and (chip <> 'steps_ready' or l.wf_next_ready)
+          and (chip <> 'not_confirmed' or l.wf_next is not null)
+          and (chip <> 'confirmed' or l.wf_confirmed_at is not null)
           and (chip <> 'no_section' or (l.admitted_section_id is null
                and exists (select 1 from public.batch_sections x where x.batch_id = l.admitted_batch_id and x.is_active)))
           and (q is null or l.name ilike '%' || q || '%' or l.student_ref ilike '%' || q || '%'
@@ -81,6 +88,7 @@ begin
                 case when srt = 'student_ref' then lower(s.student_ref) end asc nulls last,
                 case when srt = 'next_call' then s.next_follow_up_at end asc nulls last,
                 case when srt = 'papers' then private.papers_missing(s.id) end desc,
+                case when srt = 'fee_due' then s.fee_due end desc nulls last,
                 s.admitted_at desc, s.id) as rn
         from s
     )
@@ -89,6 +97,8 @@ begin
                 'course', c.name, 'course_bn', c.name_bn, 'batch', b.name, 'section', sec.name,
                 'assigned_to', n.assigned_to, 'assigned_name', pr.full_name, 'rating', n.rating,
                 'next_follow_up_at', n.next_follow_up_at, 'papers_missing', private.papers_missing(n.id),
+                'fee_due', n.fee_due, 'fee_paid', n.fee_paid, 'fee_status', n.fee_status,
+                'wf_next', n.wf_next, 'wf_next_ready', n.wf_next_ready, 'confirmed_at', n.wf_confirmed_at,
                 'starred', exists (select 1 from public.lead_stars st where st.lead_id = n.id and st.user_id = auth.uid()))
             order by n.rn), '[]'),
         max(n.total_n)::int
@@ -99,7 +109,11 @@ begin
     left join public.batch_sections sec on sec.id = n.admitted_section_id
     left join public.profiles pr on pr.id = n.assigned_to
     where n.rn > off and n.rn <= off + lim;
-    return jsonb_build_object('rows', rows, 'total', coalesce(total, 0), 'offset', off, 'limit', lim);
+    -- The step names, so the app can label "Mark … on all ready" (workflow_bulk).
+    return jsonb_build_object('rows', rows, 'total', coalesce(total, 0), 'offset', off, 'limit', lim,
+        'steps', coalesce((select jsonb_agg(jsonb_build_object('key', x ->> 'key', 'label', x ->> 'label', 'label_bn', x ->> 'label_bn',
+                    'icon', x ->> 'icon'))
+                from jsonb_array_elements(private.wf_steps(inst)) x), '[]'));
 end
 $$;
 
@@ -125,6 +139,10 @@ begin
             'new_month', count(*) filter (where l.admitted_at >= month_start),
             'mine', count(*) filter (where l.assigned_to = auth.uid()),
             'papers_missing', count(*) filter (where private.papers_missing(l.id) > 0),
+            'fee_due', count(*) filter (where coalesce(l.fee_due, 0) > 0),
+            'steps_ready', count(*) filter (where l.wf_next_ready),
+            'not_confirmed', count(*) filter (where l.wf_next is not null),
+            'confirmed', count(*) filter (where l.wf_confirmed_at is not null),
             'no_section', count(*) filter (where l.admitted_section_id is null and exists (
                 select 1 from public.batch_sections x where x.batch_id = l.admitted_batch_id and x.is_active)))
     into out

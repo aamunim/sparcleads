@@ -320,6 +320,14 @@
     "receipt_counters": {
       "insert": "insert into public.receipt_counters (institution_id, kind, year, last) values ('{inst}', 'payment', 2026, 3)",
       "readable_by_member": false
+    },
+    "lead_external_ids": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000006', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_external_ids (institution_id, lead_id, key, value) select '{inst}', l.id, 'nu_admission_id', 'NU-{tag}' from l",
+      "readable_by_member": true
+    },
+    "lead_workflow_steps": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000007', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_workflow_steps (institution_id, lead_id, step_key) select '{inst}', l.id, 'confirmed' from l",
+      "readable_by_member": true
     }
   }
 }

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +33,8 @@ import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.StudentRow
 import com.sparcleads.atracker.core.model.StudentsSummary
+import com.sparcleads.atracker.core.model.WfBulk
+import com.sparcleads.atracker.core.model.WfPresetStep
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -45,6 +48,7 @@ import com.sparcleads.atracker.core.ui.ListLine
 import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.RowGroup
 import com.sparcleads.atracker.core.ui.StatTile
+import com.sparcleads.atracker.core.ui.TextButton
 import java.time.ZoneId
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -52,7 +56,7 @@ import kotlinx.coroutines.launch
 /**
  * The Students tab on the phone (§3.4 2.3, mockup #7): admitted students the person may see, with
  * the year, search (name, phone, student ID, guardian), quick chips, the totals strip and seats.
- * Fee and paper chips join with 3-C / 3-D.
+ * Paper, fee and confirmation-step chips; on "Steps ready", the officer marks the ready step on all.
  */
 @Composable
 fun StudentsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit, onBack: () -> Unit, showBack: Boolean) {
@@ -67,9 +71,12 @@ fun StudentsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit,
     var total by remember { mutableIntStateOf(0) }
     var error by remember { mutableStateOf<String?>(null) }
     var loadingMore by remember { mutableStateOf(false) }
+    var steps by remember { mutableStateOf<List<WfPresetStep>>(emptyList()) }
+    var bulk by remember { mutableStateOf<Pair<WfPresetStep, WfBulk>?>(null) }
+    var reload by remember { mutableIntStateOf(0) }
     if (showBack) BackHandler(onBack = onBack)
 
-    LaunchedEffect(year) {
+    LaunchedEffect(year, reload) {
         repo.studentsSummary(year).onSuccess { s ->
             summary = s
             // the current year is the first choice
@@ -79,12 +86,13 @@ fun StudentsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit,
             }
         }.onFailure { error = it.message }
     }
-    LaunchedEffect(query, chip, sort, year, yearChosen) {
+    LaunchedEffect(query, chip, sort, year, yearChosen, reload) {
         if (!yearChosen) return@LaunchedEffect
         delay(if (query.isBlank()) 0 else 300)
         repo.students(query.trim().ifEmpty { null }, chip, sort, year, 0).onSuccess {
             rows = it.rows
             total = it.total
+            steps = it.steps
             error = null
         }.onFailure { error = it.message }
     }
@@ -113,7 +121,11 @@ fun StudentsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit,
                     "mine" to stringResource(S.string.students_chip_mine),
                     "new_month" to stringResource(S.string.students_chip_new),
                     "papers_missing" to stringResource(S.string.students_chip_papers),
-                    "no_section" to stringResource(S.string.students_chip_no_section)
+                    "no_section" to stringResource(S.string.students_chip_no_section),
+                    "fee_due" to stringResource(S.string.students_chip_fee_due),
+                    "steps_ready" to stringResource(S.string.students_chip_steps_ready),
+                    "not_confirmed" to stringResource(S.string.students_chip_not_confirmed),
+                    "confirmed" to stringResource(S.string.students_chip_confirmed)
                 ).forEach { (k, label) -> FilterPill(label, selected = chip == k, onClick = { chip = k }) }
             }
             summary?.let { s ->
@@ -165,7 +177,8 @@ fun StudentsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit,
                         "name" to stringResource(S.string.students_sort_name),
                         "student_ref" to stringResource(S.string.students_sort_id),
                         "next_call" to stringResource(S.string.students_sort_next_call),
-                        "papers" to stringResource(S.string.students_sort_papers)
+                        "papers" to stringResource(S.string.students_sort_papers),
+                        "fee_due" to stringResource(S.string.students_sort_fee_due)
                     ),
                     sort,
                     null
@@ -183,6 +196,28 @@ fun StudentsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit,
                     icon = AtIcons.GraduationCap
                 )
                 else -> {
+                    if (chip == "steps_ready") {
+                        list.filter { it.wfNextReady }.mapNotNull { it.wfNext }.distinct().forEach { key ->
+                            val step = steps.firstOrNull { it.key == key } ?: WfPresetStep(key, key)
+                            val ids = list.filter { it.wfNext == key && it.wfNextReady }.map { it.id }
+                            val label = listOfNotNull(step.icon, localName(step.label, step.labelBn)).joinToString(" ")
+                            AtButton(
+                                stringResource(S.string.students_bulk_mark, label, ids.size),
+                                {
+                                    loadingMore = true
+                                    scope.launch {
+                                        repo.workflowBulk(ids, key, dry = true).onSuccess { r -> bulk = step to r }
+                                            .onFailure { error = it.message }
+                                        loadingMore = false
+                                    }
+                                },
+                                Modifier.fillMaxWidth(),
+                                kind = ButtonKind.Tonal,
+                                icon = AtIcons.ListChecks,
+                                enabled = !loadingMore
+                            )
+                        }
+                    }
                     RowGroup(
                         rows = list.map<StudentRow, @Composable () -> Unit> { s ->
                             { StudentLine(s, zone) { onOpen(s.id) } }
@@ -210,6 +245,37 @@ fun StudentsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit,
             }
         }
     }
+
+    bulk?.let { (step, r) ->
+        AlertDialog(
+            onDismissRequest = { bulk = null },
+            title = { Text(localName(step.label, step.labelBn)) },
+            text = {
+                Text(
+                    stringResource(S.string.students_bulk_ready, r.ready) +
+                        if (r.blocked.isNotEmpty() || r.already > 0) {
+                            "\n" + stringResource(S.string.students_bulk_rest, r.blocked.values.sum() + r.already + r.skipped)
+                        } else {
+                            ""
+                        }
+                )
+            },
+            confirmButton = {
+                TextButton(enabled = r.ready > 0 && !loadingMore, onClick = {
+                    loadingMore = true
+                    scope.launch {
+                        val ids = rows.orEmpty().filter { it.wfNext == step.key && it.wfNextReady }.map { it.id }
+                        repo.workflowBulk(ids, step.key, dry = false).onSuccess {
+                            bulk = null
+                            reload++
+                        }.onFailure { error = it.message }
+                        loadingMore = false
+                    }
+                }) { Text(stringResource(S.string.students_bulk_apply, r.ready)) }
+            },
+            dismissButton = { TextButton(onClick = { bulk = null }) { Text(stringResource(S.string.common_cancel)) } }
+        )
+    }
 }
 
 @Composable
@@ -219,6 +285,12 @@ private fun StudentLine(s: StudentRow, zone: ZoneId, onClick: () -> Unit) {
     val sub = (place + listOfNotNull(LeadTime.day(s.admittedAt, zone)?.let { stringResource(S.string.students_admitted_on, it) }))
         .joinToString(" · ")
     ListLine(title = s.name, sub = sub, leading = { Avatar(s.name, size = 40.dp) }, onClick = onClick) {
+        if (s.confirmedAt != null) {
+            Pill("✓", At.colors.ok)
+        } else if (s.wfNextReady) {
+            Pill(stringResource(S.string.wf_ready), At.colors.info)
+        }
+        s.feeDue?.takeIf { it > 0 }?.let { Pill(taka(it), At.colors.danger) }
         if (s.papersMissing > 0) Pill("📄 " + s.papersMissing, At.colors.warn)
         s.studentRef?.let { Pill(it, At.colors.info) }
     }

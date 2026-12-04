@@ -798,7 +798,7 @@ private fun FinalFeeSheet(n: Negotiation, busy: Boolean, error: String?, onSave:
 }
 
 @Composable
-private fun ReasonSheet(
+internal fun ReasonSheet(
     title: String,
     hint: String,
     note: String,

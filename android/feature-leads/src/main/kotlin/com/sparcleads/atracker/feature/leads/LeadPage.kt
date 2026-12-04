@@ -91,6 +91,8 @@ data class LeadPageState(
     val papers: com.sparcleads.atracker.core.model.LeadPapers? = null,
     /** The fee card (§3.9–3.10); null until loaded. */
     val fee: com.sparcleads.atracker.core.model.LeadFee? = null,
+    /** The confirmation steps card (§3.6); null until loaded. */
+    val workflow: com.sparcleads.atracker.core.model.WorkflowCard? = null,
     /** A pipeline or next-call action is running. */
     val busy: Boolean = false,
     /** A short result line ("Moved to Interested."), as a string resource and its argument. */
@@ -142,6 +144,7 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
             repo.visits(id).onSuccess { v -> _state.value = _state.value.copy(visits = v) }
             repo.leadPapers(id).onSuccess { p -> _state.value = _state.value.copy(papers = p) }
             repo.leadFee(id).onSuccess { f -> _state.value = _state.value.copy(fee = f) }
+            repo.workflowCard(id).onSuccess { w -> _state.value = _state.value.copy(workflow = w) }
         }
     }
 
@@ -285,6 +288,17 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
     fun collegeReceipt(paymentId: String, no: String?, onDone: () -> Unit) = act(null, onDone) { repo.setCollegeReceipt(paymentId, no) }
 
     suspend fun receipt(paymentId: String) = repo.paymentReceipt(paymentId)
+
+    // --- confirmation steps (§3.6) ---
+
+    fun workflowDo(step: String, note: String?, ids: Map<String, String>, onDone: () -> Unit) =
+        act(S.string.wf_done_toast to "", onDone) { repo.workflowDo(id, step, note?.ifBlank { null }, ids) }
+
+    fun workflowUndo(step: String, reason: String, onDone: () -> Unit) =
+        act(S.string.wf_undone_toast to "", onDone) { repo.workflowUndo(id, step, reason) }
+
+    fun setExternalId(key: String, value: String?, onDone: () -> Unit) =
+        act(null, onDone) { repo.setExternalId(id, key, value?.trim()?.ifEmpty { null }) }
 
     fun setCourse(courseId: String) = act(S.string.pipe_course_changed to "") { repo.setPipelineCourse(id, courseId) }
 
@@ -617,6 +631,7 @@ fun LeadPageScreen(
                     VisitCard(vm, state, lookups, zone)
                     PapersCard(vm, state, lookups, zone)
                     FeeCard(vm, state, zone)
+                    WorkflowCard(vm, state, zone)
                     CallsCard(vm, state, lookups, zone, sheetRequest, onRequestHandled = { sheetRequest = null })
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(AtSpace.inCard), verticalArrangement = Arrangement.spacedBy(10.dp)) {

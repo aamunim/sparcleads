@@ -21,6 +21,7 @@ object SettingsHub {
         HubTile("admission", "admissions", listOf("settings.manage"), needsWrite = true),
         HubTile("papers", "admissions", listOf("settings.manage"), needsWrite = true),
         HubTile("fees", "admissions", listOf("settings.manage"), needsWrite = true),
+        HubTile("workflow", "admissions", listOf("settings.manage"), needsWrite = true),
         HubTile("list:pipeline_stages", "leads", listOf("settings.manage"), needsWrite = true),
         HubTile("list:lead_sources", "leads", listOf("settings.manage"), needsWrite = true),
         HubTile("notnow", "leads", listOf("settings.manage"), needsWrite = true),

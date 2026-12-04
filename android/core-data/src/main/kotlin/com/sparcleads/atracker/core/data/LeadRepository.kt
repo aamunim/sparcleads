@@ -15,6 +15,7 @@ import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.ChangeLine
 import com.sparcleads.atracker.core.model.Competitor
+import com.sparcleads.atracker.core.model.CourseAdmissionFee
 import com.sparcleads.atracker.core.model.CourseFee
 import com.sparcleads.atracker.core.model.DeletedLead
 import com.sparcleads.atracker.core.model.DiscountAnswer
@@ -68,7 +69,11 @@ import com.sparcleads.atracker.core.model.UpdateResult
 import com.sparcleads.atracker.core.model.VisitResult
 import com.sparcleads.atracker.core.model.WaLog
 import com.sparcleads.atracker.core.model.WaReport
+import com.sparcleads.atracker.core.model.WfBulk
+import com.sparcleads.atracker.core.model.WfPreset
+import com.sparcleads.atracker.core.model.WorkflowCard
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
 import java.util.UUID
 import kotlinx.serialization.json.JsonArray
@@ -631,6 +636,66 @@ class LeadRepository(private val api: SupabaseRpc) {
         buildJsonObject {
             put("p_table", "course_fees")
             put("p_id", id)
+        }
+    )
+
+    // --- confirmation steps (20261204000400_workflow.sql, §3.6, §3.8) ---
+
+    suspend fun workflowCard(leadId: String): Result<WorkflowCard> = api.rpc("workflow_card", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun workflowDo(leadId: String, step: String, note: String?, ids: Map<String, String>): Result<Unit> = api.rpcUnit(
+        "workflow_do",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_step", step)
+            put("p_note", note)
+            put("p_ids", JsonObject(ids.mapValues { JsonPrimitive(it.value) }))
+        }
+    )
+
+    suspend fun workflowUndo(leadId: String, step: String, reason: String): Result<Unit> = api.rpcUnit(
+        "workflow_undo",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_step", step)
+            put("p_reason", reason)
+        }
+    )
+
+    suspend fun setExternalId(leadId: String, key: String, value: String?): Result<Unit> = api.rpcUnit(
+        "set_external_id",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_key", key)
+            put("p_value", value)
+        }
+    )
+
+    /** [dry] only counts; otherwise marks the step on every ready lead. */
+    suspend fun workflowBulk(ids: List<String>, step: String, dry: Boolean): Result<WfBulk> = api.rpc(
+        "workflow_bulk",
+        buildJsonObject {
+            put("p_ids", JsonArray(ids.map { JsonPrimitive(it) }))
+            put("p_step", step)
+            put("p_dry", dry)
+        }
+    )
+
+    suspend fun workflowPresets(): Result<List<WfPreset>> = api.rpc("workflow_presets")
+
+    suspend fun workflowUsePreset(key: String): Result<Unit> = api.rpcUnit("workflow_use_preset", buildJsonObject { put("p_key", key) })
+
+    suspend fun courseAdmissionFees(): Result<List<CourseAdmissionFee>> = api.guard {
+        api.supabase.postgrest.from("courses").select(Columns.list("id", "name", "name_bn", "admission_fee", "is_active")) {
+            order("sort_order", Order.ASCENDING)
+        }.decodeList<CourseAdmissionFee>()
+    }
+
+    suspend fun setCourseAdmissionFee(courseId: String, amount: Double?): Result<Unit> = api.rpcUnit(
+        "set_course_admission_fee",
+        buildJsonObject {
+            put("p_course_id", courseId)
+            put("p_amount", amount)
         }
     )
 

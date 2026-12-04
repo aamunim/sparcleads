@@ -903,6 +903,9 @@ begin
     if kind = 'cancelled' then
         raise exception 'This admission was cancelled. Reopen the lead first.' using errcode = '55000';
     end if;
+    if l.banked_at is not null then
+        raise exception 'This lead is in the Lead Bank. Pull it into the leads first.' using errcode = '55000';
+    end if;
     if won is null then
         raise exception 'There is no Admitted stage. Add one in Settings → Pipeline stages.' using errcode = '55000';
     end if;
@@ -994,7 +997,8 @@ begin
     where lead_id = l.id and status = 'pending';
     insert into public.lead_activity (institution_id, lead_id, user_id, action, details)
     values (inst, l.id, auth.uid(), 'admitted', jsonb_build_object('course_id', c.id, 'batch_id', b.id, 'section_id', s.id,
-        'place', place, 'student_ref', v_ref, 'note', v_note, 'admitted_at', v_at));
+        'place', place, 'student_ref', v_ref, 'note', v_note, 'admitted_at', v_at,
+        'from_stage', case when kind = 'lost' then 'not_now' end));
 
     -- "🎓 <name> is admitted" to the admins and the person who has the lead (not to oneself)
     by_name := coalesce((select full_name from public.profiles where id = auth.uid()), '—');
