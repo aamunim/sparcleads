@@ -314,7 +314,11 @@ data class LostInfo(val at: String, val note: String? = null, val reason: String
 data class LeadPipeline(
     val history: List<StageMove> = emptyList(),
     @SerialName("follow_up") val followUp: FollowUp? = null,
-    val lost: LostInfo? = null
+    val lost: LostInfo? = null,
+    val year: YearRef? = null,
+    val admission: AdmissionInfo? = null,
+    @SerialName("can_admit") val canAdmit: Boolean = false,
+    @SerialName("can_cancel") val canCancel: Boolean = false
 )
 
 @Serializable

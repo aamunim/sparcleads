@@ -20,6 +20,8 @@ android {
         versionName = (findProperty("versionName") as String?) ?: "0.1.0-dev"
         // The web domain of invite links (https://<host>/join/<token>), per environment.
         manifestPlaceholders["appLinkHost"] = providers.gradleProperty("appLinkHost").getOrElse("join.invalid")
+        // the same web domain serves the public pages (/i/<slug>/…), e.g. the lottery and merit results
+        buildConfigField("String", "WEB_HOST", "\"${providers.gradleProperty("appLinkHost").getOrElse("")}\"")
         // Firebase project of this environment (not secret; restrict the API key to the app in Google Cloud).
         // Empty values: push is off and notices still reach the inbox (D26).
         listOf("firebaseApiKey", "firebaseAppId", "firebaseProjectId", "firebaseSenderId").forEach { key ->

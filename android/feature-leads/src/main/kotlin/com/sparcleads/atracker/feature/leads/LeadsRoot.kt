@@ -37,7 +37,7 @@ import kotlinx.coroutines.delay
 /**
  * The leads area: list → lead page → add / edit (§2.4, §2.8, §2.10), and hand overs (§2.16).
  * A small back stack of "list", "lead/<id>", "leaddial/<id>", "edit/<id>", "edit/new",
- * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted" and "changes" entries, kept across rotation.
+ * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "collection", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted" and "changes" entries, kept across rotation.
  */
 @Composable
 fun LeadsRoot(
@@ -56,6 +56,10 @@ fun LeadsRoot(
     canRestore: Boolean = false,
     canSeeChanges: Boolean = false,
     canConfigCalendar: Boolean = false,
+    canManageYears: Boolean = false,
+    canCloseYears: Boolean = false,
+    /** https://<web host>/i/<slug>/results/ — the public results page; null when not set up. */
+    resultsBase: String? = null,
     start: String = "list",
     bottomBar: (@Composable () -> Unit)? = null,
     onExit: () -> Unit
@@ -92,6 +96,9 @@ fun LeadsRoot(
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
+                top == "students" -> StudentsScreen(repo, zone, onOpen = {
+                    push("lead/$it")
+                }, onBack = onExit, showBack = bottomBar == null)
                 top == "list" -> LeadsScreen(
                     vm = list,
                     zone = zone,
@@ -181,6 +188,48 @@ fun LeadsRoot(
                 )
                 top == "notnowsettings" && canConfigCalendar -> NotNowSettingsScreen(repo, onBack = { pop() })
                 top == "calendar" && canConfigCalendar -> CalendarSettingsScreen(repo, zone, onBack = { pop() })
+                top == "admission" && canConfigCalendar -> AdmissionRulesScreen(repo, listState.lookups, onBack = { pop() })
+                top == "papers" && canConfigCalendar -> RequiredPapersScreen(repo, listState.lookups, onBack = { pop() })
+                top == "fees" && canConfigCalendar -> FeeSettingsScreen(repo, listState.lookups, onBack = { pop() })
+                top == "workflow" && canConfigCalendar -> WorkflowSettingsScreen(repo, onBack = { pop() })
+                top == "discounts" -> DiscountRequestsScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
+                top == "approvals" -> ApprovalsScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
+                top == "collection" -> CollectionScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
+                top == "approvalflows" && canConfigCalendar -> ApprovalFlowsScreen(repo, onBack = { pop() })
+                top == "numbers" && canConfigCalendar -> NumberPatternsScreen(repo, onBack = { pop() })
+                top == "documents" && canConfigCalendar -> DocumentTemplatesScreen(repo, onBack = { pop() })
+                top == "concessions" && canConfigCalendar -> ConcessionTypesScreen(repo, onBack = { pop() })
+                top == "years" && canManageYears -> AcademicYearsScreen(repo, canCloseYears, onWaitlist = {
+                    push("waitlist")
+                }, onBack = { pop() })
+                top == "waitlist" -> WaitlistScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
+                top == "selection" -> SelectionScreen(
+                    repo,
+                    listState.lookups,
+                    zone,
+                    onOpenLottery = { push("lottery/$it") },
+                    onOpenTest = { push("test/$it") },
+                    onOpenLead = { push("lead/$it") },
+                    onBack = { pop() }
+                )
+                top.startsWith("lottery/") -> LotteryScreen(
+                    repo,
+                    listState.lookups,
+                    top.removePrefix("lottery/"),
+                    zone,
+                    resultsBase,
+                    onOpenLead = { push("lead/$it") },
+                    onBack = { pop() }
+                )
+                top.startsWith("test/") -> TestScreen(
+                    repo,
+                    listState.lookups,
+                    top.removePrefix("test/"),
+                    zone,
+                    resultsBase,
+                    onOpenLead = { push("lead/$it") },
+                    onBack = { pop() }
+                )
                 top == "assignment" && canConfigAssignment -> AssignmentSettingsScreen(repo, onBack = { pop() })
                 top == "bank" && canBank -> BankScreen(repo, listState.lookups, onOpenLead = { push("lead/$it") }, onBack = { pop() })
                 top == "export" && canExport -> ExportScreen(repo, listState.lookups, zone, onBack = { pop() })
@@ -228,6 +277,8 @@ fun LeadsRoot(
                         lookups = listState.lookups,
                         zone = zone,
                         onEdit = { push("edit/$id") },
+                        onOpenLead = { push("lead/$it") },
+                        verifyBase = resultsBase?.let { it.substringBefore("/i/") + "/v/" },
                         onMerge = if (canMerge) {
                             { group ->
                                 mergeLeads = group
@@ -312,6 +363,6 @@ fun LeadsRoot(
             }
         }
         // the tab bar shows only on the list itself (the Leads tab of Home)
-        if (bottomBar != null && stack.size == 1 && top == "list") bottomBar()
+        if (bottomBar != null && stack.size == 1 && (top == "list" || top == "students")) bottomBar()
     }
 }

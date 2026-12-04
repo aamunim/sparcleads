@@ -87,6 +87,16 @@ data class LeadPageState(
     val notFound: Boolean = false,
     val error: String? = null,
     val pipeline: LeadPipeline = LeadPipeline(),
+    /** The Papers card (§3.7); null until loaded. */
+    val papers: com.sparcleads.atracker.core.model.LeadPapers? = null,
+    /** The fee card (§3.9–3.10); null until loaded. */
+    val fee: com.sparcleads.atracker.core.model.LeadFee? = null,
+    /** The confirmation steps card (§3.6); null until loaded. */
+    val workflow: com.sparcleads.atracker.core.model.WorkflowCard? = null,
+    /** The lead's live waitlist entry (§3.1), if any. */
+    val waitlist: com.sparcleads.atracker.core.model.WaitlistEntry? = null,
+    /** Guardians and siblings (§3.1); null until loaded. */
+    val guardians: com.sparcleads.atracker.core.model.LeadGuardians? = null,
     /** A pipeline or next-call action is running. */
     val busy: Boolean = false,
     /** A short result line ("Moved to Interested."), as a string resource and its argument. */
@@ -110,6 +120,8 @@ data class LeadPageState(
 
 /** The lead page (§2.8): the lead, its courses and the timeline; opening it marks it "recent". */
 class LeadPageViewModel(private val repo: LeadRepository, private var id: String, starred: Boolean) : ViewModel() {
+    /** For the cards that load their own data (lotteries, tests, portal applications). */
+    internal val repository: LeadRepository get() = repo
     private val _state = MutableStateFlow(LeadPageState(starred = starred))
     val state: StateFlow<LeadPageState> = _state.asStateFlow()
 
@@ -136,6 +148,11 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
             repo.calls(id).onSuccess { c -> _state.value = _state.value.copy(calls = c) }
             repo.sameNumber(id).onSuccess { list -> _state.value = _state.value.copy(sameNumber = list) }
             repo.visits(id).onSuccess { v -> _state.value = _state.value.copy(visits = v) }
+            repo.leadPapers(id).onSuccess { p -> _state.value = _state.value.copy(papers = p) }
+            repo.leadFee(id).onSuccess { f -> _state.value = _state.value.copy(fee = f) }
+            repo.workflowCard(id).onSuccess { w -> _state.value = _state.value.copy(workflow = w) }
+            repo.leadWaitlist(id).onSuccess { w -> _state.value = _state.value.copy(waitlist = w) }
+            repo.leadGuardians(id).onSuccess { g -> _state.value = _state.value.copy(guardians = g) }
         }
     }
 
@@ -178,6 +195,138 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
 
     fun reopen(stageId: String?, note: String?, onDone: () -> Unit) =
         act(S.string.reopen_done to "", onDone) { repo.reopen(id, stageId, note?.ifBlank { null }) }
+
+    // --- admission (§3.3) ---
+
+    suspend fun admissionForm() = repo.admissionForm(id)
+
+    suspend fun admissionBatches(courseId: String, yearId: String?) = repo.admissionBatches(courseId, yearId).getOrDefault(emptyList())
+
+    fun waitlistAdd(courseId: String, batchId: String?, note: String?, onDone: () -> Unit) =
+        act(S.string.wl_added_toast to "", onDone) { repo.waitlistAdd(id, courseId, batchId, note?.ifBlank { null }) }
+
+    fun saveGuardian(guardianId: String?, row: kotlinx.serialization.json.JsonObject, onDone: () -> Unit) =
+        act(null, onDone) { repo.saveGuardian(id, guardianId, row) }
+
+    fun deleteGuardian(guardianId: String, onDone: () -> Unit) = act(null, onDone) { repo.deleteGuardian(guardianId) }
+
+    fun waitlistClose(entryId: String, status: String, onDone: () -> Unit) =
+        act(S.string.wl_closed_toast to "", onDone) { repo.waitlistClose(entryId, status, null) }
+
+    suspend fun previewStudentRef(courseId: String, batchId: String?, sectionId: String?) =
+        repo.previewStudentRef(courseId, batchId, sectionId).getOrNull()
+
+    fun admit(choice: AdmitChoice, onDone: (com.sparcleads.atracker.core.model.AdmitResult) -> Unit) {
+        if (_state.value.busy) return
+        _state.value = _state.value.copy(busy = true, error = null, toast = null)
+        viewModelScope.launch {
+            repo.markAdmitted(id, choice.courseId, choice.batchId, choice.sectionId, choice.admittedAt, choice.studentRef, choice.note)
+                .onSuccess { r ->
+                    _state.value = _state.value.copy(busy = false, toast = S.string.admit_done_toast to "")
+                    onDone(r)
+                    refresh()
+                }
+                .onFailure { e -> _state.value = _state.value.copy(busy = false, error = e.message) }
+        }
+    }
+
+    fun cancelAdmission(reason: String, note: String?, onDone: () -> Unit) =
+        act(S.string.cancel_done to "", onDone) { repo.cancelAdmission(id, reason, note) }
+
+    // --- papers (§3.7) ---
+
+    fun setPaper(
+        paperId: String,
+        row: kotlinx.serialization.json.JsonObject,
+        onDone: (com.sparcleads.atracker.core.model.PaperResult) -> Unit
+    ) {
+        if (_state.value.busy) return
+        _state.value = _state.value.copy(busy = true, error = null, toast = null)
+        viewModelScope.launch {
+            repo.setLeadPaper(id, paperId, row)
+                .onSuccess { r ->
+                    _state.value = _state.value.copy(busy = false)
+                    onDone(r)
+                    refresh()
+                }
+                .onFailure { e -> _state.value = _state.value.copy(busy = false, error = e.message) }
+        }
+    }
+
+    fun paperReturned(paperId: String, returned: Boolean, onDone: () -> Unit) =
+        act(null, onDone) { repo.setPaperReturned(id, paperId, returned) }
+
+    fun paperFolder(keptAt: String?, onDone: () -> Unit) = act(null, onDone) { repo.setPaperFolder(id, keptAt) }
+
+    suspend fun paperPlaces(): List<String> = repo.paperPlaces().getOrDefault(emptyList())
+
+    // --- fees (§3.9–3.10) ---
+
+    /** Like [act], handing the result to [onDone]. */
+    private fun <T> actWith(toast: Pair<Int, String>?, onDone: (T) -> Unit, block: suspend () -> Result<T>) {
+        if (_state.value.busy) return
+        _state.value = _state.value.copy(busy = true, error = null, toast = null)
+        viewModelScope.launch {
+            block()
+                .onSuccess { r ->
+                    _state.value = _state.value.copy(busy = false, toast = toast)
+                    onDone(r)
+                    refresh()
+                }
+                .onFailure { e -> _state.value = _state.value.copy(busy = false, error = e.message) }
+        }
+    }
+
+    fun startNegotiation(courseId: String) = act(null) { repo.startNegotiation(id, courseId) }
+
+    fun negotiationEvent(negId: String, kind: String, amount: Double?, note: String?, onDone: () -> Unit) =
+        act(null, onDone) { repo.addNegotiationEvent(negId, kind, amount, note) }
+
+    fun requestDiscount(
+        negId: String,
+        row: kotlinx.serialization.json.JsonObject,
+        onDone: (com.sparcleads.atracker.core.model.DiscountAnswer) -> Unit
+    ) = actWith(null, onDone) { repo.requestDiscount(negId, row) }
+
+    fun requestConcession(
+        negId: String,
+        typeId: String,
+        note: String?,
+        onDone: (com.sparcleads.atracker.core.model.DiscountAnswer) -> Unit
+    ) = actWith(null, onDone) { repo.requestConcession(negId, typeId, note) }
+
+    fun cancelDiscount(discountId: String) = act(S.string.fee_discount_taken_back to "") { repo.cancelDiscount(discountId) }
+
+    fun setFinalFee(final: Double, reason: String, onDone: () -> Unit) = actWith(null, { pending: Boolean ->
+        _state.value = _state.value.copy(toast = (if (pending) S.string.appr_sent else S.string.fee_final_changed) to "")
+        onDone()
+    }) { repo.setFinalFee(id, final, reason) }
+
+    fun applyCourseFeeList(onDone: () -> Unit) = act(S.string.fee_final_changed to "", onDone) { repo.applyCourseFeeList(id, null) }
+
+    fun takePayment(row: kotlinx.serialization.json.JsonObject, onDone: (com.sparcleads.atracker.core.model.PaymentDone) -> Unit) =
+        actWith(null, onDone) { repo.recordPayment(id, row) }
+
+    fun refund(row: kotlinx.serialization.json.JsonObject, onDone: (com.sparcleads.atracker.core.model.PaymentDone) -> Unit) =
+        actWith(null, onDone) { repo.recordRefund(id, row) }
+
+    fun voidPayment(paymentId: String, reason: String, onDone: () -> Unit) =
+        act(S.string.fee_voided to "", onDone) { repo.voidPayment(paymentId, reason) }
+
+    fun collegeReceipt(paymentId: String, no: String?, onDone: () -> Unit) = act(null, onDone) { repo.setCollegeReceipt(paymentId, no) }
+
+    suspend fun receipt(paymentId: String) = repo.paymentReceipt(paymentId)
+
+    // --- confirmation steps (§3.6) ---
+
+    fun workflowDo(step: String, note: String?, ids: Map<String, String>, onDone: () -> Unit) =
+        act(S.string.wf_done_toast to "", onDone) { repo.workflowDo(id, step, note?.ifBlank { null }, ids) }
+
+    fun workflowUndo(step: String, reason: String, onDone: () -> Unit) =
+        act(S.string.wf_undone_toast to "", onDone) { repo.workflowUndo(id, step, reason) }
+
+    fun setExternalId(key: String, value: String?, onDone: () -> Unit) =
+        act(null, onDone) { repo.setExternalId(id, key, value?.trim()?.ifEmpty { null }) }
 
     fun setCourse(courseId: String) = act(S.string.pipe_course_changed to "") { repo.setPipelineCourse(id, courseId) }
 
@@ -350,7 +499,9 @@ fun LeadPageScreen(
     canBank: Boolean = false,
     autoDial: Boolean = false,
     handovers: @Composable (leadId: String) -> Unit = {},
-    contact: @Composable (lead: Lead, leading: @Composable () -> Unit) -> Unit = { _, leading -> leading() }
+    contact: @Composable (lead: Lead, leading: @Composable () -> Unit) -> Unit = { _, leading -> leading() },
+    onOpenLead: (String) -> Unit = {},
+    verifyBase: String? = null
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     BackHandler(onBack = onBack)
@@ -506,8 +657,27 @@ fun LeadPageScreen(
                     NextCallCard(vm, state, lookups, zone)
                     handovers(lead.id)
                     PipelineCard(vm, state, lookups, zone)
+                    GuardiansCard(vm, state, onOpenLead)
+                    if (lead.deletedAt == null) SelectionCard(vm.repository, lead.id, lead.courseIds, zone) { vm.refresh() }
+                    LeadApprovalsCard(vm.repository, lead.id, state.detail, zone) { vm.refresh() }
                     ScoreRow(lead)
                     VisitCard(vm, state, lookups, zone)
+                    PapersCard(vm, state, lookups, zone)
+                    FeeCard(vm, state, zone, verifyBase)
+                    if (lead.deletedAt == null) {
+                        LeadDocumentsCard(
+                            vm.repository,
+                            lead.id,
+                            state.pipeline.admission?.let { it.admittedAt != null && it.cancelledAt == null } == true,
+                            state.detail,
+                            zone,
+                            verifyBase
+                        )
+                        PaymentLinksCard(vm.repository, lead.id, state.detail, zone, verifyBase?.removeSuffix("/v/")?.plus("/pay/")) {
+                            vm.refresh()
+                        }
+                    }
+                    WorkflowCard(vm, state, zone)
                     CallsCard(vm, state, lookups, zone, sheetRequest, onRequestHandled = { sheetRequest = null })
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(AtSpace.inCard), verticalArrangement = Arrangement.spacedBy(10.dp)) {

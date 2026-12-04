@@ -89,6 +89,8 @@ object NoticeRoute {
         fun str(key: String) = (data[key] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
         str("handover_id")?.let { return "handover/$it" }
         if (data["handover_ids"] is JsonArray || str("open") == "handovers") return "handovers"
+        if (str("route") == "/discounts") return "discounts"
+        if (str("route") == "/approvals") return "approvals"
         str("lead_id")?.let { return "lead/$it" }
         return null
     }

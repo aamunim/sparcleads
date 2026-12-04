@@ -1,5 +1,15 @@
 package com.sparcleads.atracker.core.data
 
+import com.sparcleads.atracker.core.model.AcademicYear
+import com.sparcleads.atracker.core.model.AdmissionBatch
+import com.sparcleads.atracker.core.model.AdmissionForm
+import com.sparcleads.atracker.core.model.AdmissionPaper
+import com.sparcleads.atracker.core.model.AdmissionTest
+import com.sparcleads.atracker.core.model.AdmitResult
+import com.sparcleads.atracker.core.model.ApprovalAnswer
+import com.sparcleads.atracker.core.model.ApprovalFlows
+import com.sparcleads.atracker.core.model.ApprovalRequest
+import com.sparcleads.atracker.core.model.ApprovalsPage
 import com.sparcleads.atracker.core.model.BankHistory
 import com.sparcleads.atracker.core.model.BankImportResult
 import com.sparcleads.atracker.core.model.BankPullResult
@@ -9,31 +19,62 @@ import com.sparcleads.atracker.core.model.BankSummary
 import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.ChangeLine
+import com.sparcleads.atracker.core.model.CloseResult
+import com.sparcleads.atracker.core.model.CollectionReport
 import com.sparcleads.atracker.core.model.Competitor
+import com.sparcleads.atracker.core.model.ConcessionOption
+import com.sparcleads.atracker.core.model.ConcessionTypes
+import com.sparcleads.atracker.core.model.CourseAdmissionFee
+import com.sparcleads.atracker.core.model.CourseFee
 import com.sparcleads.atracker.core.model.DeletedLead
+import com.sparcleads.atracker.core.model.DiscountAnswer
+import com.sparcleads.atracker.core.model.DiscountQueue
+import com.sparcleads.atracker.core.model.DocTemplates
+import com.sparcleads.atracker.core.model.DrawCheck
+import com.sparcleads.atracker.core.model.DrawResult
 import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.DupGroups
 import com.sparcleads.atracker.core.model.DuplicateLead
+import com.sparcleads.atracker.core.model.ExternalAppsPage
 import com.sparcleads.atracker.core.model.Handover
 import com.sparcleads.atracker.core.model.HandoverPerson
 import com.sparcleads.atracker.core.model.HandoverResult
 import com.sparcleads.atracker.core.model.HolidaySaved
 import com.sparcleads.atracker.core.model.ImportBatch
 import com.sparcleads.atracker.core.model.ImportChunk
+import com.sparcleads.atracker.core.model.IssuedDocument
 import com.sparcleads.atracker.core.model.LeadCalls
 import com.sparcleads.atracker.core.model.LeadDetail
+import com.sparcleads.atracker.core.model.LeadDocuments
+import com.sparcleads.atracker.core.model.LeadFee
+import com.sparcleads.atracker.core.model.LeadGuardians
 import com.sparcleads.atracker.core.model.LeadPage
+import com.sparcleads.atracker.core.model.LeadPapers
+import com.sparcleads.atracker.core.model.LeadPaymentLinks
 import com.sparcleads.atracker.core.model.LeadPipeline
+import com.sparcleads.atracker.core.model.LeadSelection
 import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.LeadVisits
 import com.sparcleads.atracker.core.model.ListItem
 import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.Lookups
+import com.sparcleads.atracker.core.model.LotteriesPage
+import com.sparcleads.atracker.core.model.Lottery
+import com.sparcleads.atracker.core.model.LotteryImportResult
 import com.sparcleads.atracker.core.model.MergePreview
+import com.sparcleads.atracker.core.model.MeritPreview
 import com.sparcleads.atracker.core.model.MoveResult
+import com.sparcleads.atracker.core.model.NextYearPlan
 import com.sparcleads.atracker.core.model.NotNowLead
 import com.sparcleads.atracker.core.model.NotNowReport
+import com.sparcleads.atracker.core.model.NumberPatterns
+import com.sparcleads.atracker.core.model.NumberPreview
 import com.sparcleads.atracker.core.model.OfficeCalendar
+import com.sparcleads.atracker.core.model.PaperResult
+import com.sparcleads.atracker.core.model.PaymentDone
+import com.sparcleads.atracker.core.model.PaymentLink
+import com.sparcleads.atracker.core.model.PortalImportResult
+import com.sparcleads.atracker.core.model.Receipt
 import com.sparcleads.atracker.core.model.RecentContact
 import com.sparcleads.atracker.core.model.RestoreResult
 import com.sparcleads.atracker.core.model.SameNumberLead
@@ -41,18 +82,30 @@ import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.ShareLead
 import com.sparcleads.atracker.core.model.SharePerson
 import com.sparcleads.atracker.core.model.Stage
+import com.sparcleads.atracker.core.model.StudentRefPreview
+import com.sparcleads.atracker.core.model.StudentsPage
+import com.sparcleads.atracker.core.model.StudentsSummary
 import com.sparcleads.atracker.core.model.TagItem
 import com.sparcleads.atracker.core.model.TaskDraft
 import com.sparcleads.atracker.core.model.TaskToggle
 import com.sparcleads.atracker.core.model.TemplateContext
 import com.sparcleads.atracker.core.model.TemplateList
+import com.sparcleads.atracker.core.model.TestsPage
 import com.sparcleads.atracker.core.model.TodayVisit
 import com.sparcleads.atracker.core.model.UndoResult
 import com.sparcleads.atracker.core.model.UpdateResult
 import com.sparcleads.atracker.core.model.VisitResult
 import com.sparcleads.atracker.core.model.WaLog
 import com.sparcleads.atracker.core.model.WaReport
+import com.sparcleads.atracker.core.model.WaitlistEntry
+import com.sparcleads.atracker.core.model.WaitlistPage
+import com.sparcleads.atracker.core.model.WfBulk
+import com.sparcleads.atracker.core.model.WfPreset
+import com.sparcleads.atracker.core.model.WorkflowCard
+import com.sparcleads.atracker.core.model.YearClosePreview
+import com.sparcleads.atracker.core.model.YearUndoResult
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
 import java.util.UUID
 import kotlinx.serialization.json.JsonArray
@@ -219,6 +272,408 @@ class LeadRepository(private val api: SupabaseRpc) {
         }
     )
 
+    // --- admission (20261204000100_admission.sql) ---
+
+    suspend fun admissionForm(leadId: String): Result<AdmissionForm> =
+        api.rpc("admission_form", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun admissionBatches(courseId: String, yearId: String? = null): Result<List<AdmissionBatch>> = api.rpc(
+        "admission_batches",
+        buildJsonObject {
+            put("p_course_id", courseId)
+            put("p_year_id", yearId)
+        }
+    )
+
+    // --- guardians (20261204000700_guardians.sql, §3.1 0.9.2) ---
+
+    suspend fun leadGuardians(leadId: String): Result<LeadGuardians> = api.rpc(
+        "lead_guardians",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+        }
+    )
+
+    suspend fun saveGuardian(leadId: String, id: String?, row: JsonObject): Result<String> = api.rpc(
+        "guardian_save",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_id", id)
+            put("p", row)
+        }
+    )
+
+    suspend fun deleteGuardian(id: String): Result<Unit> = api.rpcUnit("guardian_delete", buildJsonObject { put("p_id", id) })
+
+    // --- lotteries, admission tests, portal applications (20261204000800_selection.sql, §3.1 0.9.3) ---
+
+    suspend fun leadSelection(leadId: String): Result<LeadSelection> = api.rpc(
+        "lead_selection",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+        }
+    )
+
+    suspend fun lotteries(yearId: String?): Result<LotteriesPage> = api.rpc("lotteries_list", buildJsonObject { put("p_year_id", yearId) })
+
+    suspend fun lottery(id: String): Result<Lottery> = api.rpc("lottery_get", buildJsonObject { put("p_id", id) })
+
+    /** Create ([id] null) or change a lottery: name, course_id, source, seats, quotas, confirm_by, confirm_hours. */
+    suspend fun saveLottery(id: String?, row: JsonObject): Result<String> = api.rpc(
+        "lottery_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p", row)
+        }
+    )
+
+    /** [rows]: [{lead_id, serial?, quota?}]. */
+    suspend fun lotteryAddEntries(id: String, rows: JsonArray): Result<Int> = api.rpc(
+        "lottery_entries_add",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_rows", rows)
+        }
+    )
+
+    suspend fun lotteryRemoveEntry(entryId: String): Result<Unit> =
+        api.rpcUnit("lottery_entry_remove", buildJsonObject { put("p_entry_id", entryId) })
+
+    suspend fun lotteryDraw(id: String, reason: String?): Result<DrawResult> = api.rpc(
+        "lottery_draw",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_reason", reason)
+        }
+    )
+
+    suspend fun lotteryVerify(drawId: String): Result<DrawCheck> = api.rpc("lottery_verify", buildJsonObject { put("p_draw_id", drawId) })
+
+    suspend fun lotteryImport(id: String, winners: List<String>, waitlist: List<String>, dry: Boolean): Result<LotteryImportResult> =
+        api.rpc(
+            "lottery_import",
+            buildJsonObject {
+                put("p_id", id)
+                put(
+                    "p",
+                    buildJsonObject {
+                        put("winners", JsonArray(winners.map { JsonPrimitive(it) }))
+                        put("waitlist", JsonArray(waitlist.map { JsonPrimitive(it) }))
+                    }
+                )
+                put("p_dry", dry)
+            }
+        )
+
+    /** Returns the public page token. */
+    suspend fun lotteryPublish(id: String): Result<String> = api.rpc("lottery_publish", buildJsonObject { put("p_id", id) })
+
+    /** [result]: confirmed or withdrawn. */
+    suspend fun lotteryEntrySet(entryId: String, result: String, note: String?): Result<Unit> = api.rpcUnit(
+        "lottery_entry_set",
+        buildJsonObject {
+            put("p_entry_id", entryId)
+            put("p_result", result)
+            put("p_note", note)
+        }
+    )
+
+    suspend fun lotteryClose(id: String): Result<Unit> = api.rpcUnit("lottery_close", buildJsonObject { put("p_id", id) })
+
+    suspend fun tests(yearId: String?): Result<TestsPage> = api.rpc("tests_list", buildJsonObject { put("p_year_id", yearId) })
+
+    suspend fun test(id: String): Result<AdmissionTest> = api.rpc("test_get", buildJsonObject { put("p_id", id) })
+
+    suspend fun saveTest(id: String?, row: JsonObject): Result<String> = api.rpc(
+        "test_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p", row)
+        }
+    )
+
+    suspend fun testAddCandidates(testId: String, leadIds: List<String>): Result<Int> = api.rpc(
+        "test_candidates_add",
+        buildJsonObject {
+            put("p_test_id", testId)
+            put("p_lead_ids", JsonArray(leadIds.map { JsonPrimitive(it) }))
+        }
+    )
+
+    suspend fun testRemoveCandidate(testId: String, leadId: String): Result<Unit> = api.rpcUnit(
+        "test_candidate_remove",
+        buildJsonObject {
+            put("p_test_id", testId)
+            put("p_lead_id", leadId)
+        }
+    )
+
+    /** [rows]: [{lead_id, marks, absent}]. A reason is needed once the merit list is published. */
+    suspend fun saveMarks(testId: String, rows: JsonArray, reason: String?): Result<Int> = api.rpc(
+        "test_marks_save",
+        buildJsonObject {
+            put("p_test_id", testId)
+            put("p_rows", rows)
+            put("p_reason", reason)
+        }
+    )
+
+    suspend fun meritPreview(testId: String, cutOff: Double?, seats: Int, waitlist: Int): Result<MeritPreview> = api.rpc(
+        "merit_preview",
+        buildJsonObject {
+            put("p_test_id", testId)
+            put("p_cut_off", cutOff)
+            put("p_seats", seats)
+            put("p_waitlist", waitlist)
+        }
+    )
+
+    /** [row]: cut_off, seats, waitlist, offer_days. Returns the public page token. */
+    suspend fun meritPublish(testId: String, row: JsonObject, reason: String?): Result<String> = api.rpc(
+        "merit_publish",
+        buildJsonObject {
+            put("p_test_id", testId)
+            put("p", row)
+            put("p_reason", reason)
+        }
+    )
+
+    suspend fun meritUnpublish(testId: String, reason: String): Result<Unit> = api.rpcUnit(
+        "merit_unpublish",
+        buildJsonObject {
+            put("p_test_id", testId)
+            put("p_reason", reason)
+        }
+    )
+
+    suspend fun saveExternalApp(leadId: String, id: String?, row: JsonObject): Result<String> = api.rpc(
+        "external_app_save",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_id", id)
+            put("p", row)
+        }
+    )
+
+    suspend fun deleteExternalApp(id: String): Result<Unit> = api.rpcUnit("external_app_delete", buildJsonObject { put("p_id", id) })
+
+    suspend fun externalApps(portal: String?, result: String?): Result<ExternalAppsPage> = api.rpc(
+        "external_apps_list",
+        buildJsonObject {
+            put("p_portal", portal)
+            put("p_result", result)
+        }
+    )
+
+    /** [rows]: [{roll, result, round?}]. */
+    suspend fun importPortalResults(portal: String, rows: JsonArray, dry: Boolean): Result<PortalImportResult> = api.rpc(
+        "external_apps_import",
+        buildJsonObject {
+            put("p_portal", portal)
+            put("p_rows", rows)
+            put("p_dry", dry)
+        }
+    )
+
+    // --- years and the waitlist (20261204000600_years_waitlist.sql, §3.2, §3.1 0.9.2) ---
+
+    suspend fun waitlistAdd(leadId: String, courseId: String, batchId: String?, note: String?): Result<WaitlistEntry> = api.rpc(
+        "waitlist_add",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_course_id", courseId)
+            put("p_batch_id", batchId)
+            put("p_note", note)
+        }
+    )
+
+    /** [status]: removed (taken off) or declined (said no to a held seat). */
+    suspend fun waitlistClose(id: String, status: String, note: String?): Result<Unit> = api.rpcUnit(
+        "waitlist_close",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_status", status)
+            put("p_note", note)
+        }
+    )
+
+    suspend fun leadWaitlist(leadId: String): Result<WaitlistEntry?> = api.rpc(
+        "lead_waitlist",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+        }
+    )
+
+    suspend fun waitlist(yearId: String?): Result<WaitlistPage> = api.rpc("waitlist_list", buildJsonObject { put("p_year_id", yearId) })
+
+    suspend fun yearCreateNext(fromId: String, row: JsonObject, dry: Boolean): Result<NextYearPlan> = api.rpc(
+        "year_create_next",
+        buildJsonObject {
+            put("p_from", fromId)
+            put("p", row)
+            put("p_dry", dry)
+        }
+    )
+
+    suspend fun yearOpen(id: String, makeCurrent: Boolean): Result<Unit> = api.rpcUnit(
+        "year_open",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_make_current", makeCurrent)
+        }
+    )
+
+    suspend fun yearClosePreview(id: String): Result<YearClosePreview> = api.rpc("year_close_preview", buildJsonObject { put("p_id", id) })
+
+    suspend fun yearClose(id: String, plan: JsonObject): Result<CloseResult> = api.rpc(
+        "year_close",
+        buildJsonObject {
+            put("p_id", id)
+            put("p", plan)
+        }
+    )
+
+    suspend fun yearCloseUndo(closureId: String): Result<YearUndoResult> =
+        api.rpc("year_close_undo", buildJsonObject { put("p_closure_id", closureId) })
+
+    suspend fun previewStudentRef(courseId: String, batchId: String?, sectionId: String?): Result<StudentRefPreview> = api.rpc(
+        "preview_student_ref",
+        buildJsonObject {
+            put("p_course_id", courseId)
+            put("p_batch_id", batchId)
+            put("p_section_id", sectionId)
+        }
+    )
+
+    suspend fun markAdmitted(
+        leadId: String,
+        courseId: String,
+        batchId: String?,
+        sectionId: String?,
+        admittedAt: String?,
+        studentRef: String?,
+        note: String?
+    ): Result<AdmitResult> = api.rpc(
+        "mark_admitted",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_course_id", courseId)
+            put("p_batch_id", batchId)
+            put("p_admitted_at", admittedAt)
+            put("p_student_ref", studentRef)
+            put("p_note", note)
+            put("p_section_id", sectionId)
+        }
+    )
+
+    suspend fun cancelAdmission(leadId: String, reason: String, note: String?): Result<Unit> = api.rpcUnit(
+        "cancel_admission",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_reason", reason)
+            put("p_note", note)
+        }
+    )
+
+    // --- papers (20261204000150_papers.sql) ---
+
+    suspend fun leadPapers(leadId: String): Result<LeadPapers> = api.rpc("lead_papers", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun setLeadPaper(leadId: String, paperId: String, row: JsonObject): Result<PaperResult> = api.rpc(
+        "set_lead_paper",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_paper_id", paperId)
+            put("p_row", row)
+        }
+    )
+
+    suspend fun setPaperReturned(leadId: String, paperId: String, returned: Boolean): Result<Unit> = api.rpcUnit(
+        "set_paper_returned",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_paper_id", paperId)
+            put("p_returned", returned)
+        }
+    )
+
+    suspend fun setPaperFolder(leadId: String, keptAt: String?): Result<Unit> = api.rpcUnit(
+        "set_paper_folder",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_kept_at", keptAt)
+        }
+    )
+
+    suspend fun paperPlaces(): Result<List<String>> = api.rpc("paper_place_suggestions")
+
+    suspend fun admissionPapers(): Result<List<AdmissionPaper>> = api.guard {
+        api.supabase.postgrest.from("admission_papers").select { order("sort_order", Order.ASCENDING) }.decodeList<AdmissionPaper>()
+    }
+
+    suspend fun saveAdmissionPaper(id: String?, row: JsonObject): Result<String> = api.rpc(
+        "admission_paper_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_row", row)
+        }
+    )
+
+    /** "deleted", or "switched_off" when the paper was already ticked on a lead. */
+    suspend fun deleteAdmissionPaper(id: String): Result<String> = api.rpc("admission_paper_delete", buildJsonObject { put("p_id", id) })
+
+    suspend fun reorderAdmissionPapers(ids: List<String>): Result<Unit> = api.rpcUnit(
+        "admission_papers_reorder",
+        buildJsonObject { put("p_ids", JsonArray(ids.map { JsonPrimitive(it) })) }
+    )
+
+    // --- Students tab (20261204000200_students.sql) ---
+
+    suspend fun canSeeStudents(): Result<Boolean> = api.rpc("can_see_students")
+
+    suspend fun students(q: String?, chip: String, sort: String, yearId: String?, offset: Int, limit: Int = 30): Result<StudentsPage> =
+        api.rpc(
+            "students_list",
+            buildJsonObject {
+                put(
+                    "p",
+                    buildJsonObject {
+                        put("q", q)
+                        put("chip", chip)
+                        put("sort", sort)
+                        put("year_id", yearId)
+                        put("offset", offset)
+                        put("limit", limit)
+                    }
+                )
+            }
+        )
+
+    suspend fun studentsSummary(yearId: String?): Result<StudentsSummary> =
+        api.rpc("students_summary", buildJsonObject { put("p_year_id", yearId) })
+
+    suspend fun academicYears(): Result<List<AcademicYear>> = api.rpc("academic_years_list")
+
+    suspend fun saveAcademicYear(id: String?, row: JsonObject): Result<String> = api.rpc(
+        "academic_year_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_row", row)
+        }
+    )
+
+    suspend fun setCurrentYear(id: String): Result<Unit> = api.rpcUnit("academic_year_set_current", buildJsonObject { put("p_id", id) })
+
+    suspend fun saveSection(id: String?, batchId: String, name: String, active: Boolean): Result<String> = api.rpc(
+        "batch_section_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_batch_id", batchId)
+            put("p_name", name)
+            put("p_active", active)
+        }
+    )
+
     suspend fun setPipelineCourse(leadId: String, courseId: String): Result<Unit> = api.rpcUnit(
         "set_pipeline_course",
         buildJsonObject {
@@ -351,6 +806,314 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_main", main)
             put("p_others", strings(others))
             put("p_fields", JsonObject(fields.mapValues { JsonPrimitive(it.value) }))
+        }
+    )
+
+    // --- fees (20261204000300_fees.sql, §3.9–3.10: admission-time money only) ---
+
+    suspend fun leadFee(leadId: String): Result<LeadFee> = api.rpc("lead_fee", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun startNegotiation(leadId: String, courseId: String): Result<String> = api.rpc(
+        "start_negotiation",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_course_id", courseId)
+        }
+    )
+
+    suspend fun addNegotiationEvent(negId: String, kind: String, amount: Double?, note: String?): Result<Unit> = api.rpcUnit(
+        "add_negotiation_event",
+        buildJsonObject {
+            put("p_neg_id", negId)
+            put("p_kind", kind)
+            put("p_amount", amount)
+            put("p_note", note)
+        }
+    )
+
+    suspend fun requestDiscount(negId: String, row: JsonObject): Result<DiscountAnswer> = api.rpc(
+        "request_discount",
+        buildJsonObject {
+            put("p_neg_id", negId)
+            put("p", row)
+        }
+    )
+
+    suspend fun decideDiscount(id: String, approve: Boolean, note: String?): Result<Unit> = api.rpcUnit(
+        "decide_discount",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_approve", approve)
+            put("p_note", note)
+        }
+    )
+
+    suspend fun cancelDiscount(id: String): Result<Unit> = api.rpcUnit("cancel_discount", buildJsonObject { put("p_id", id) })
+
+    suspend fun discountQueue(): Result<DiscountQueue> = api.rpc("discount_queue")
+
+    suspend fun discountsToAnswer(): Result<Int> = api.rpc("discounts_to_answer")
+
+    /** True when the change waits for an approval flow (§3.14). */
+    suspend fun setFinalFee(leadId: String, final: Double, reason: String): Result<Boolean> = api.rpc<JsonObject>(
+        "set_final_fee",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_final", final)
+            put("p_reason", reason)
+        }
+    ).map { (it["status"] as? JsonPrimitive)?.contentOrNull == "pending_approval" }
+
+    // ---------------------------------------------------------------- number patterns and documents (§3.15, §3.16)
+
+    suspend fun numberPatterns(): Result<NumberPatterns> = api.rpc("number_patterns_list")
+
+    suspend fun numberPreview(docType: String, row: JsonObject): Result<NumberPreview> = api.rpc(
+        "number_preview",
+        buildJsonObject {
+            put("p_doc_type", docType)
+            put("p", row)
+        }
+    )
+
+    /** [row] null goes back to the built-in pattern. */
+    suspend fun saveNumberPattern(docType: String, row: JsonObject?): Result<Unit> = api.rpcUnit(
+        "number_pattern_save",
+        buildJsonObject {
+            put("p_doc_type", docType)
+            put("p", row ?: JsonNull)
+        }
+    )
+
+    suspend fun documentTemplates(): Result<DocTemplates> = api.rpc("document_templates_list")
+
+    /** [row] null goes back to the built-in layout. Returns the new version. */
+    suspend fun saveDocumentTemplate(docType: String, language: String, row: JsonObject?): Result<Int> = api.rpc(
+        "document_template_save",
+        buildJsonObject {
+            put("p_doc_type", docType)
+            put("p_language", language)
+            put("p", row ?: JsonNull)
+        }
+    )
+
+    suspend fun issueDocument(docType: String, leadId: String, ref: String? = null, language: String? = null): Result<IssuedDocument> =
+        api.rpc(
+            "document_issue",
+            buildJsonObject {
+                put("p_doc_type", docType)
+                put("p_lead_id", leadId)
+                put("p_ref", ref)
+                put("p_language", language)
+            }
+        )
+
+    suspend fun leadDocuments(leadId: String): Result<LeadDocuments> =
+        api.rpc("lead_documents", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun voidDocument(id: String): Result<Unit> = api.rpcUnit("document_void", buildJsonObject { put("p_id", id) })
+
+    // ---------------------------------------------------------------- concession types (§3.17)
+
+    suspend fun concessionTypes(): Result<ConcessionTypes> = api.rpc("concession_types_list")
+
+    suspend fun saveConcessionType(id: String?, row: JsonObject): Result<String> = api.rpc(
+        "concession_type_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p", row)
+        }
+    )
+
+    suspend fun deleteConcessionType(id: String): Result<Unit> = api.rpcUnit("concession_type_delete", buildJsonObject { put("p_id", id) })
+
+    suspend fun concessionsFor(negId: String): Result<List<ConcessionOption>> =
+        api.rpc("concessions_for", buildJsonObject { put("p_neg_id", negId) })
+
+    suspend fun requestConcession(negId: String, typeId: String, note: String?): Result<DiscountAnswer> = api.rpc(
+        "request_concession",
+        buildJsonObject {
+            put("p_neg_id", negId)
+            put("p_type_id", typeId)
+            put("p_note", note)
+        }
+    )
+
+    // ---------------------------------------------------------------- payment links and collection (§3.18, §3.10 8.7)
+
+    suspend fun paymentLinks(leadId: String): Result<LeadPaymentLinks> =
+        api.rpc("lead_payment_links", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun createPaymentLink(leadId: String, amount: Double?): Result<PaymentLink> = api.rpc(
+        "payment_link_create",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_amount", amount)
+        }
+    )
+
+    suspend fun cancelPaymentLink(id: String): Result<Unit> = api.rpcUnit("payment_link_cancel", buildJsonObject { put("p_id", id) })
+
+    suspend fun collectionReport(from: String, to: String): Result<CollectionReport> = api.rpc(
+        "collection_report",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+        }
+    )
+
+    // ---------------------------------------------------------------- approvals (§3.14)
+
+    suspend fun approvalsInbox(filter: String): Result<ApprovalsPage> =
+        api.rpc("approvals_inbox", buildJsonObject { put("p_filter", filter) })
+
+    suspend fun approvalsToAnswer(): Result<Int> = api.rpc("approvals_to_answer")
+
+    suspend fun approvalDecide(id: String, approve: Boolean, comment: String?): Result<ApprovalAnswer> = api.rpc(
+        "approval_decide",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_approve", approve)
+            put("p_comment", comment)
+        }
+    )
+
+    suspend fun approvalCancel(id: String): Result<Unit> = api.rpcUnit("approval_cancel", buildJsonObject { put("p_id", id) })
+
+    suspend fun leadApprovals(leadId: String): Result<List<ApprovalRequest>> =
+        api.rpc("lead_approvals", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun approvalFlows(): Result<ApprovalFlows> = api.rpc("approval_flows_list")
+
+    suspend fun saveApprovalFlow(kind: String, row: JsonObject): Result<Unit> = api.rpcUnit(
+        "approval_flow_save",
+        buildJsonObject {
+            put("p_kind", kind)
+            put("p", row)
+        }
+    )
+
+    suspend fun applyCourseFeeList(leadId: String, reason: String?): Result<Unit> = api.rpcUnit(
+        "fee_apply_course_list",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_reason", reason)
+        }
+    )
+
+    suspend fun recordPayment(leadId: String, row: JsonObject): Result<PaymentDone> = api.rpc(
+        "record_payment",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p", row)
+        }
+    )
+
+    suspend fun voidPayment(id: String, reason: String): Result<Unit> = api.rpcUnit(
+        "void_payment",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_reason", reason)
+        }
+    )
+
+    suspend fun setCollegeReceipt(id: String, no: String?): Result<Unit> = api.rpcUnit(
+        "set_college_receipt",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_no", no)
+        }
+    )
+
+    suspend fun recordRefund(leadId: String, row: JsonObject): Result<PaymentDone> = api.rpc(
+        "record_refund",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p", row)
+        }
+    )
+
+    suspend fun paymentReceipt(id: String): Result<Receipt> = api.rpc("payment_receipt", buildJsonObject { put("p_id", id) })
+
+    suspend fun courseFees(): Result<List<CourseFee>> = api.guard {
+        api.supabase.postgrest.from("course_fees").select { order("sort_order", Order.ASCENDING) }.decodeList<CourseFee>()
+    }
+
+    /** Adds ([id] null) or changes a course fee line (`lookup_save('course_fees')`). */
+    suspend fun saveCourseFee(id: String?, row: JsonObject): Result<String> = api.rpc(
+        "lookup_save",
+        buildJsonObject {
+            put("p_table", "course_fees")
+            put("p_id", id)
+            put("p_row", row)
+        }
+    )
+
+    suspend fun deleteCourseFee(id: String): Result<Unit> = api.rpcUnit(
+        "lookup_delete",
+        buildJsonObject {
+            put("p_table", "course_fees")
+            put("p_id", id)
+        }
+    )
+
+    // --- confirmation steps (20261204000400_workflow.sql, §3.6, §3.8) ---
+
+    suspend fun workflowCard(leadId: String): Result<WorkflowCard> = api.rpc("workflow_card", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun workflowDo(leadId: String, step: String, note: String?, ids: Map<String, String>): Result<Unit> = api.rpcUnit(
+        "workflow_do",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_step", step)
+            put("p_note", note)
+            put("p_ids", JsonObject(ids.mapValues { JsonPrimitive(it.value) }))
+        }
+    )
+
+    suspend fun workflowUndo(leadId: String, step: String, reason: String): Result<Unit> = api.rpcUnit(
+        "workflow_undo",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_step", step)
+            put("p_reason", reason)
+        }
+    )
+
+    suspend fun setExternalId(leadId: String, key: String, value: String?): Result<Unit> = api.rpcUnit(
+        "set_external_id",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_key", key)
+            put("p_value", value)
+        }
+    )
+
+    /** [dry] only counts; otherwise marks the step on every ready lead. */
+    suspend fun workflowBulk(ids: List<String>, step: String, dry: Boolean): Result<WfBulk> = api.rpc(
+        "workflow_bulk",
+        buildJsonObject {
+            put("p_ids", JsonArray(ids.map { JsonPrimitive(it) }))
+            put("p_step", step)
+            put("p_dry", dry)
+        }
+    )
+
+    suspend fun workflowPresets(): Result<List<WfPreset>> = api.rpc("workflow_presets")
+
+    suspend fun workflowUsePreset(key: String): Result<Unit> = api.rpcUnit("workflow_use_preset", buildJsonObject { put("p_key", key) })
+
+    suspend fun courseAdmissionFees(): Result<List<CourseAdmissionFee>> = api.guard {
+        api.supabase.postgrest.from("courses").select(Columns.list("id", "name", "name_bn", "admission_fee", "is_active")) {
+            order("sort_order", Order.ASCENDING)
+        }.decodeList<CourseAdmissionFee>()
+    }
+
+    suspend fun setCourseAdmissionFee(courseId: String, amount: Double?): Result<Unit> = api.rpcUnit(
+        "set_course_admission_fee",
+        buildJsonObject {
+            put("p_course_id", courseId)
+            put("p_amount", amount)
         }
     )
 

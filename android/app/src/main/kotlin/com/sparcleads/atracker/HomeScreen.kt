@@ -38,6 +38,7 @@ import com.sparcleads.atracker.core.model.DueCall
 import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.NoticeRoute
 import com.sparcleads.atracker.core.model.SettingsList
+import com.sparcleads.atracker.core.model.StudentsSummary
 import com.sparcleads.atracker.core.model.TodayVisit
 import com.sparcleads.atracker.core.ui.AtBottomBar
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -136,11 +137,19 @@ fun HomeScreen(
     }
 
     // Home's numbers: calls due and today's campus visits, read again each time Home shows
+    var studentsTab by remember(institutionId) { mutableStateOf(false) }
+    var students by remember(institutionId) { mutableStateOf<StudentsSummary?>(null) }
+    var discounts by remember(institutionId) { mutableIntStateOf(0) }
+    var approvals by remember(institutionId) { mutableIntStateOf(0) }
     val onHome = tab == "home" && !leadsOpen && !callsOpen && leadStart == null && !inboxOpen && !hubOpen
     LaunchedEffect(institutionId, onHome) {
         if (onHome) {
             leads.dueCalls(all = false).onSuccess { due = it }
             leads.todayVisits().onSuccess { visits = it }
+            studentsTab = leads.canSeeStudents().getOrDefault(false)
+            if (studentsTab) leads.studentsSummary(null).onSuccess { students = it }
+            leads.discountsToAnswer().onSuccess { discounts = it }
+            leads.approvalsToAnswer().onSuccess { approvals = it }
             callSyncOn = callSync.state().enabled
         }
     }
@@ -224,6 +233,10 @@ fun HomeScreen(
             canBank = status.bootstrap.institution.writable && ("*" in permissions || "bank.manage" in permissions),
             canConfigAssignment = status.bootstrap.institution.writable && ("*" in permissions || "config.assignment" in permissions),
             canConfigCalendar = status.bootstrap.institution.writable && ("*" in permissions || "settings.manage" in permissions),
+            canManageYears = status.bootstrap.institution.writable && ("*" in permissions || "year.manage" in permissions),
+            canCloseYears = "*" in permissions || "year.close" in permissions,
+            resultsBase = BuildConfig.WEB_HOST.takeIf { it.isNotEmpty() && it != "join.invalid" }
+                ?.let { "https://$it/i/${status.bootstrap.institution.slug}/results/" },
             canRestore = "*" in permissions || "leads.delete" in permissions,
             canSeeChanges = "*" in permissions || "leads.view_all" in permissions || "settings.manage" in permissions ||
                 "leads.view_team" in permissions,
@@ -284,25 +297,31 @@ fun HomeScreen(
     val perms = status.bootstrap.permissions
     val tabs = listOf(
         NavTab("home", stringResource(S.string.tab_home), AtIcons.House),
-        NavTab("leads", stringResource(S.string.tab_leads), AtIcons.Users),
-        NavTab(
-            "more",
-            stringResource(S.string.tab_more),
-            AtIcons.LayoutGrid,
-            badge = unread.takeIf { it > 0 }?.let {
-                if (it >
-                    99
-                ) {
-                    "99+"
-                } else {
-                    "$it"
+        NavTab("leads", stringResource(S.string.tab_leads), AtIcons.Users)
+    ) + (if (studentsTab) listOf(NavTab("students", stringResource(S.string.tab_students), AtIcons.GraduationCap)) else emptyList()) +
+        listOf(
+            NavTab(
+                "more",
+                stringResource(S.string.tab_more),
+                AtIcons.LayoutGrid,
+                badge = unread.takeIf { it > 0 }?.let {
+                    if (it >
+                        99
+                    ) {
+                        "99+"
+                    } else {
+                        "$it"
+                    }
                 }
-            }
+            )
         )
-    )
     val bottomBar: @Composable () -> Unit = { AtBottomBar(tabs, tab, onSelect = { tab = it }) }
     if (tab == "leads") {
         leadsArea("list", bottomBar) { tab = "home" }
+        return
+    }
+    if (tab == "students" && studentsTab) {
+        leadsArea("students", bottomBar) { tab = "home" }
         return
     }
     val role = roleLabel(status.bootstrap.roleKey)
@@ -320,7 +339,11 @@ fun HomeScreen(
                         canBank = institution.writable && ("*" in perms || "bank.manage" in perms),
                         canSeeChanges =
                         "*" in perms || "leads.view_all" in perms || "settings.manage" in perms || "leads.view_team" in perms,
-                        canRestore = "*" in perms || "leads.delete" in perms
+                        canRestore = "*" in perms || "leads.delete" in perms,
+                        discounts = discounts.takeIf {
+                            it > 0 || "*" in perms || "discounts.approve" in perms || "discounts.approve_limited" in perms
+                        },
+                        approvals = approvals
                     ),
                     onOpen = { key ->
                         when (key) {
@@ -349,7 +372,8 @@ fun HomeScreen(
                         overdue = due?.late,
                         visits = visits?.map { v -> homeVisit(v, zone) },
                         calls = due?.rows?.map { d -> homeCall(d, zone) },
-                        canAdd = institution.writable && ("*" in perms || "leads.create" in perms)
+                        canAdd = institution.writable && ("*" in perms || "leads.create" in perms),
+                        students = students?.takeIf { studentsTab }?.let { HomeStudents(it.students, it.newMonth, it.noSection) }
                     ),
                     onBell = { inboxOpen = true },
                     onOpenLead = { leadStart = "lead/$it" },
@@ -357,7 +381,8 @@ fun HomeScreen(
                     onVisits = { leadStart = "visits" },
                     onSetup = { hubOpen = true },
                     onDrafts = { leadStart = "drafts" },
-                    onAdd = { leadStart = "edit/new" }
+                    onAdd = { leadStart = "edit/new" },
+                    onStudents = { tab = "students" }
                 )
             }
         }

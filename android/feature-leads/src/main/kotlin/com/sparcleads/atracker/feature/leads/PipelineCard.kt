@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.AdmitResult
 import com.sparcleads.atracker.core.model.Competitor
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.Stage
@@ -73,6 +74,10 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
     var moveTo by remember { mutableStateOf<Stage?>(null) }
     var lostOpen by remember { mutableStateOf(false) }
     var reopenOpen by remember { mutableStateOf(false) }
+    var admitOpen by remember { mutableStateOf(false) }
+    var cancelOpen by remember { mutableStateOf(false) }
+    var admitted by remember { mutableStateOf<AdmitResult?>(null) }
+    val p = state.pipeline
 
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -121,6 +126,12 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
                         }
                     }
                     Text(stringResource(S.string.pipe_hint), style = At.type.bodySmall, color = At.colors.textMuted)
+                    state.waitlist?.let { w ->
+                        WaitlistLine(w, zone, canEdit && w.canEdit && !state.busy) {
+                            vm.waitlistClose(w.id, if (w.offered) "declined" else "removed") {}
+                        }
+                    }
+                    if (canEdit && p.canAdmit) AdmitButton(enabled = !state.busy) { admitOpen = true }
                     if (canEdit) {
                         AtButton(
                             stringResource(S.string.pipe_not_now),
@@ -141,6 +152,8 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
                     state.pipeline.followUp?.takeIf { it.purpose == "revive" }?.let { f ->
                         Text(stringResource(S.string.pipe_try_again_on, LeadTime.day(f.dueAt, zone) ?: f.dueAt))
                     }
+                    // §3.11: a Not Now lead can be admitted directly
+                    if (canEdit && p.canAdmit) AdmitButton(enabled = !state.busy) { admitOpen = true }
                     if (canEdit) {
                         Button(enabled = !state.busy, onClick = {
                             reopenOpen = true
@@ -149,6 +162,7 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
                 }
                 "cancelled" -> {
                     Text(stringResource(S.string.pipe_cancelled_title), style = MaterialTheme.typography.titleSmall)
+                    p.admission?.let { AdmissionBlock(it, zone) }
                     if (canEdit) {
                         Button(enabled = !state.busy, onClick = {
                             reopenOpen = true
@@ -157,7 +171,16 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
                 }
                 else -> {
                     Text(stringResource(S.string.pipe_admitted_title), style = MaterialTheme.typography.titleSmall)
-                    Text(stringResource(S.string.pipe_admit_later), style = MaterialTheme.typography.bodySmall)
+                    p.admission?.let { AdmissionBlock(it, zone) }
+                    if (canEdit && p.canCancel && p.admission?.admittedAt != null) {
+                        AtButton(
+                            stringResource(S.string.cancel_title),
+                            { cancelOpen = true },
+                            Modifier.fillMaxWidth(),
+                            kind = ButtonKind.DangerOutline,
+                            enabled = !state.busy
+                        )
+                    }
                 }
             }
         }
@@ -178,6 +201,37 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
             lostOpen =
                 false
         })
+    }
+    if (admitOpen) {
+        AdmitSheet(
+            leadName = lead.name,
+            zone = zone,
+            busy = state.busy,
+            error = state.error,
+            papersMissing = state.papers?.missing ?: 0,
+            loadForm = { vm.admissionForm() },
+            loadBatches = { c, y -> vm.admissionBatches(c, y) },
+            onWaitlist = { c, b, note -> vm.waitlistAdd(c, b, note) { admitOpen = false } },
+            preview = { c, b, s -> vm.previewStudentRef(c, b, s) },
+            onSave = { choice ->
+                vm.admit(choice) {
+                    admitOpen = false
+                    admitted = it
+                }
+            },
+            onDismiss = { admitOpen = false }
+        )
+    }
+    admitted?.let { AdmittedDialog(it) { admitted = null } }
+    if (cancelOpen) {
+        CancelAdmissionSheet(
+            leadName = lead.name,
+            place = p.admission?.place.orEmpty(),
+            busy = state.busy,
+            error = state.error,
+            onSave = { r, n -> vm.cancelAdmission(r, n) { cancelOpen = false } },
+            onDismiss = { cancelOpen = false }
+        )
     }
     if (reopenOpen) {
         ReopenDialog(lookups.openStagesFor(lead.pipelineCourseId), state.busy, onSave = { st, n ->

@@ -272,6 +272,138 @@
     "competitors": {
       "insert": "insert into public.competitors (institution_id, name) values ('{inst}', 'Competitor {tag}')",
       "readable_by_member": true
+    },
+    "academic_years": {
+      "insert": "insert into public.academic_years (institution_id, name, start_date, end_date) values ('{inst}', 'Year {tag}', '2031-01-01', '2031-12-31')",
+      "readable_by_member": true
+    },
+    "batch_sections": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'FxS {tag}') returning id), b as (insert into public.batches (institution_id, course_id, name) select '{inst}', id, 'Batch' from c returning id) insert into public.batch_sections (institution_id, batch_id, name) select '{inst}', id, 'A' from b",
+      "readable_by_member": true
+    },
+    "student_id_rules": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'FxR {tag}') returning id) insert into public.student_id_rules (institution_id, course_id, kind, pattern) select '{inst}', id, 'pattern', 'R{0000}' from c",
+      "readable_by_member": true
+    },
+    "admission_counters": {
+      "insert": "insert into public.admission_counters (institution_id, scope, last_value) values ('{inst}', 'fixture_{tag}', 3)",
+      "readable_by_member": false
+    },
+    "admission_papers": {
+      "insert": "insert into public.admission_papers (institution_id, name) values ('{inst}', 'Paper {tag}')",
+      "readable_by_member": true
+    },
+    "lead_papers": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000002', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id), p as (insert into public.admission_papers (institution_id, name) values ('{inst}', 'FxP {tag}') returning id) insert into public.lead_papers (institution_id, lead_id, paper_id, status, received_by) select '{inst}', l.id, p.id, 'received', null from l, p",
+      "readable_by_member": true
+    },
+    "lead_paper_folders": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000003', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_paper_folders (lead_id, institution_id, kept_at, updated_by) select l.id, '{inst}', 'Shelf {tag}', null from l",
+      "readable_by_member": true
+    },
+    "lead_negotiations": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000004', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id), c as (insert into public.courses (institution_id, name) values ('{inst}', 'FxF {tag}') returning id) insert into public.lead_negotiations (institution_id, lead_id, course_id) select '{inst}', l.id, c.id from l, c",
+      "readable_by_member": true
+    },
+    "negotiation_events": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000004', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id), c as (insert into public.courses (institution_id, name) values ('{inst}', 'FxF {tag}') returning id), n as (insert into public.lead_negotiations (institution_id, lead_id, course_id) select '{inst}', l.id, c.id from l, c returning id, lead_id, course_id) insert into public.negotiation_events (institution_id, negotiation_id, lead_id, kind, amount) select '{inst}', n.id, n.lead_id, 'quoted', 1000 from n",
+      "readable_by_member": true
+    },
+    "fee_discounts": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000004', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id), c as (insert into public.courses (institution_id, name) values ('{inst}', 'FxF {tag}') returning id), n as (insert into public.lead_negotiations (institution_id, lead_id, course_id) select '{inst}', l.id, c.id from l, c returning id, lead_id, course_id) insert into public.fee_discounts (institution_id, negotiation_id, lead_id, course_id, kind, value, amount, percent_after) select '{inst}', n.id, n.lead_id, n.course_id, 'amount', 100, 100, 10 from n",
+      "readable_by_member": true
+    },
+    "fee_payments": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000005', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.fee_payments (institution_id, lead_id, receipt_no, amount, method) select '{inst}', l.id, 'RCP-{tag}', 500, 'Cash' from l",
+      "readable_by_member": true
+    },
+    "receipt_counters": {
+      "insert": "insert into public.receipt_counters (institution_id, kind, year, last) values ('{inst}', 'payment', 2026, 3)",
+      "readable_by_member": false
+    },
+    "lead_external_ids": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000006', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_external_ids (institution_id, lead_id, key, value) select '{inst}', l.id, 'nu_admission_id', 'NU-{tag}' from l",
+      "readable_by_member": true
+    },
+    "lead_workflow_steps": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000007', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_workflow_steps (institution_id, lead_id, step_key) select '{inst}', l.id, 'confirmed' from l",
+      "readable_by_member": true
+    },
+    "waitlist_entries": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'Fx course {tag}') returning id), l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000008', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.waitlist_entries (institution_id, lead_id, course_id) select '{inst}', l.id, c.id from l, c",
+      "readable_by_member": true
+    },
+    "year_closures": {
+      "insert": "insert into public.year_closures (institution_id, academic_year_id, plan) values ('{inst}', (select id from public.academic_years where institution_id = '{inst}' and is_current), '{}')",
+      "readable_by_member": true
+    },
+    "lead_guardians": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000009', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_guardians (institution_id, lead_id, name, phone) select '{inst}', l.id, 'Guardian {tag}', '01711000010' from l",
+      "readable_by_member": true
+    },
+    "lotteries": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'Fx course {tag}') returning id) insert into public.lotteries (institution_id, course_id, name, seats) select '{inst}', c.id, 'Fx lottery {tag}', 1 from c",
+      "readable_by_member": true
+    },
+    "lottery_entries": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'Fx course {tag}') returning id), lt as (insert into public.lotteries (institution_id, course_id, name, seats) select '{inst}', c.id, 'Fx lottery {tag}', 1 from c returning id), l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000011', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lottery_entries (institution_id, lottery_id, lead_id, serial) select '{inst}', lt.id, l.id, '1' from lt, l",
+      "readable_by_member": true
+    },
+    "lottery_draws": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'Fx course {tag}') returning id), lt as (insert into public.lotteries (institution_id, course_id, name, seats) select '{inst}', c.id, 'Fx lottery {tag}', 1 from c returning id) insert into public.lottery_draws (institution_id, lottery_id, seed, algorithm, entries_hash, result) select '{inst}', lt.id, 'fx', 'sha256-serial-v1', 'fx', '[]' from lt",
+      "readable_by_member": true
+    },
+    "admission_tests": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'Fx course {tag}') returning id) insert into public.admission_tests (institution_id, course_id, name) select '{inst}', c.id, 'Fx test {tag}' from c",
+      "readable_by_member": true
+    },
+    "test_marks": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'Fx course {tag}') returning id), t as (insert into public.admission_tests (institution_id, course_id, name) select '{inst}', c.id, 'Fx test {tag}' from c returning id), l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000012', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.test_marks (institution_id, test_id, lead_id, admit_card_no) select '{inst}', t.id, l.id, 'T0001' from t, l",
+      "readable_by_member": true
+    },
+    "merit_lists": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'Fx course {tag}') returning id), t as (insert into public.admission_tests (institution_id, course_id, name) select '{inst}', c.id, 'Fx test {tag}' from c returning id) insert into public.merit_lists (institution_id, test_id, seats, list) select '{inst}', t.id, 1, '[]' from t",
+      "readable_by_member": true
+    },
+    "external_applications": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000013', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.external_applications (institution_id, lead_id, portal) select '{inst}', l.id, 'board' from l",
+      "readable_by_member": true
+    },
+    "approval_flows": {
+      "insert": "insert into public.approval_flows (institution_id, subject_kind, steps) values ('{inst}', 'refund', '[{\"mode\": \"any\", \"approvers\": [{\"type\": \"manager\"}]}]')",
+      "readable_by_member": true
+    },
+    "approval_requests": {
+      "insert": "insert into public.approval_requests (institution_id, flow_version, steps, timeout_hours, subject_kind, summary) values ('{inst}', 1, '[{\"mode\": \"any\", \"approvers\": [{\"type\": \"manager\"}]}]', 24, 'refund', 'Fx {tag}')",
+      "readable_by_member": true
+    },
+    "approval_decisions": {
+      "insert": "with r as (insert into public.approval_requests (institution_id, flow_version, steps, timeout_hours, subject_kind, summary) values ('{inst}', 1, '[{\"mode\": \"any\", \"approvers\": [{\"type\": \"manager\"}]}]', 24, 'refund', 'Fx {tag}') returning id) insert into public.approval_decisions (institution_id, request_id, step, decision) select '{inst}', r.id, 0, 'approve' from r",
+      "readable_by_member": true
+    },
+    "number_patterns": {
+      "insert": "insert into public.number_patterns (institution_id, doc_type, pattern) values ('{inst}', 'offer_letter', 'F{tag}-{000}')",
+      "readable_by_member": true
+    },
+    "number_counters": {
+      "insert": "with np as (insert into public.number_patterns (institution_id, doc_type, pattern) values ('{inst}', 'offer_letter', 'F{tag}-{000}') returning id) insert into public.number_counters (institution_id, pattern_id, scope_key, last_value) select '{inst}', np.id, 'all', 3 from np",
+      "readable_by_member": false
+    },
+    "document_templates": {
+      "insert": "insert into public.document_templates (institution_id, doc_type, language, blocks) values ('{inst}', 'offer_letter', 'en', '[{\"type\": \"header\"}]')",
+      "readable_by_member": true
+    },
+    "issued_documents": {
+      "insert": "insert into public.issued_documents (institution_id, doc_type, number, verify_token) values ('{inst}', 'offer_letter', 'F{tag}', 'fixture-token-{tag}-' || md5(random()::text))",
+      "readable_by_member": true
+    },
+    "concession_types": {
+      "insert": "insert into public.concession_types (institution_id, key, label_en, basis, value) values ('{inst}', 'fx_{tag}', 'Fixture {tag}', 'fixed', 100)",
+      "readable_by_member": true
+    },
+    "payment_links": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) select '{inst}', 'Fixture {tag}', '0130000' || lpad((floor(random() * 9000) + 1000)::text, 4, '0'), id from public.pipeline_stages where institution_id = '{inst}' and key = 'new' returning id) insert into public.payment_links (institution_id, lead_id, head, amount, token, expires_at) select '{inst}', l.id, 'Admission fee', 100, 'fixture-{tag}-' || md5(random()::text), now() + interval '1 day' from l",
+      "readable_by_member": true
     }
   }
 }
