@@ -11,13 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,6 +30,13 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.TagItem
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtSheet
+import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.FilterChip
+import com.sparcleads.atracker.core.ui.OutlinedButton
+import com.sparcleads.atracker.core.ui.OutlinedTextField
+import com.sparcleads.atracker.core.ui.TextButton
 import java.time.ZoneId
 import kotlinx.coroutines.launch
 
@@ -106,76 +109,72 @@ fun BulkBar(
                 Column {
                     listOf("hot", "warm", "cold").forEach { r ->
                         TextButton(enabled = !busy, onClick = { go { repo.bulkRating(it, r) } }) {
-                            Text(ratingIcon(r) + " " + stringResource(ratingText(r)))
+                            Text(stringResource(ratingText(r)))
                         }
                     }
                     TextButton(enabled = !busy, onClick = { go { repo.bulkRating(it, null) } }) {
                         Text(stringResource(S.string.bulk_rating_none))
                     }
-                    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    error?.let { Text(it, color = At.colors.danger.fg) }
                 }
             },
             confirmButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(S.string.common_cancel)) } }
         )
         BulkDialog.NOTE -> {
             var text by remember { mutableStateOf("") }
-            AlertDialog(
-                onDismissRequest = { dialog = null },
-                title = { Text(stringResource(S.string.bulk_note)) },
-                text = {
-                    Column {
-                        OutlinedTextField(text, { text = it.take(2000) }, modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp))
-                        Text(stringResource(S.string.bulk_note_hint), style = MaterialTheme.typography.bodySmall)
-                        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                    }
-                },
-                confirmButton = {
-                    TextButton(enabled = !busy && text.isNotBlank(), onClick = { go { repo.bulkNote(it, text.trim()) } }) {
+            AtSheet(
+                title = stringResource(S.string.bulk_note),
+                onDismiss = { dialog = null },
+                buttons = {
+                    OutlinedButton(onClick = { dialog = null }) { Text(stringResource(S.string.common_cancel)) }
+                    Button(enabled = !busy && text.isNotBlank(), onClick = { go { repo.bulkNote(it, text.trim()) } }) {
                         Text(stringResource(S.string.bulk_note_save))
                     }
-                },
-                dismissButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(S.string.common_cancel)) } }
-            )
+                }
+            ) {
+                Column {
+                    OutlinedTextField(text, { text = it.take(2000) }, modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp))
+                    Text(stringResource(S.string.bulk_note_hint), style = MaterialTheme.typography.bodySmall)
+                    error?.let { Text(it, color = At.colors.danger.fg) }
+                }
+            }
         }
         BulkDialog.TAGS -> {
             var tags by remember { mutableStateOf<List<TagItem>?>(null) }
             // each tap: nothing → + (add) → − (remove) → nothing
             var marks by remember { mutableStateOf(mapOf<String, Int>()) }
             LaunchedEffect(Unit) { repo.tags().onSuccess { list -> tags = list.filter { it.isActive } }.onFailure { error = it.message } }
-            AlertDialog(
-                onDismissRequest = { dialog = null },
-                title = { Text(stringResource(S.string.bulk_tags)) },
-                text = {
-                    Column(Modifier.verticalScroll(rememberScrollState())) {
-                        Text(stringResource(S.string.bulk_tags_hint), style = MaterialTheme.typography.bodySmall)
-                        val list = tags
-                        if (list != null && list.isEmpty()) Text(stringResource(S.string.bulk_tags_none))
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            list.orEmpty().forEach { t ->
-                                val m = marks[t.id] ?: 0
-                                FilterChip(selected = m != 0, onClick = { marks = marks + (t.id to (m + 1) % 3) }, label = {
-                                    Text(
-                                        when (m) {
-                                            1 -> "+ "
-                                            2 -> "− "
-                                            else -> ""
-                                        } + t.name
-                                    )
-                                })
-                            }
-                        }
-                        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                    }
-                },
-                confirmButton = {
-                    TextButton(enabled = !busy && marks.values.any { it != 0 }, onClick = {
+            AtSheet(
+                title = stringResource(S.string.bulk_tags),
+                onDismiss = { dialog = null },
+                buttons = {
+                    OutlinedButton(onClick = { dialog = null }) { Text(stringResource(S.string.common_cancel)) }
+                    Button(enabled = !busy && marks.values.any { it != 0 }, onClick = {
                         val add = marks.filterValues { it == 1 }.keys.toList()
                         val remove = marks.filterValues { it == 2 }.keys.toList()
                         go { repo.bulkTags(it, add, remove) }
                     }) { Text(stringResource(S.string.bulk_tags_save)) }
-                },
-                dismissButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(S.string.common_cancel)) } }
-            )
+                }
+            ) {
+                Text(stringResource(S.string.bulk_tags_hint), style = MaterialTheme.typography.bodySmall)
+                val list = tags
+                if (list != null && list.isEmpty()) Text(stringResource(S.string.bulk_tags_none))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    list.orEmpty().forEach { t ->
+                        val m = marks[t.id] ?: 0
+                        FilterChip(selected = m != 0, onClick = { marks = marks + (t.id to (m + 1) % 3) }, label = {
+                            Text(
+                                when (m) {
+                                    1 -> "+ "
+                                    2 -> "− "
+                                    else -> ""
+                                } + t.name
+                            )
+                        })
+                    }
+                }
+                error?.let { Text(it, color = At.colors.danger.fg) }
+            }
         }
         BulkDialog.STAGE -> AlertDialog(
             onDismissRequest = { dialog = null },
@@ -186,7 +185,7 @@ fun BulkBar(
                         TextButton(enabled = !busy, onClick = { go { repo.bulkStage(it, s.id) } }) { Text(s.displayName()) }
                     }
                     Text(stringResource(S.string.bulk_stage_hint), style = MaterialTheme.typography.bodySmall)
-                    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    error?.let { Text(it, color = At.colors.danger.fg) }
                 }
             },
             confirmButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(S.string.common_cancel)) } }
@@ -220,7 +219,7 @@ fun BulkBar(
         })
     }
 
-    Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(color = At.colors.info.bg, modifier = Modifier.fillMaxWidth()) {
         FlowRow(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             OutlinedButton(onClick = { dialog = BulkDialog.RATING }) { Text(stringResource(S.string.bulk_rating)) }
             OutlinedButton(onClick = { dialog = BulkDialog.NOTE }) { Text(stringResource(S.string.bulk_note)) }

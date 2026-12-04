@@ -1,31 +1,29 @@
 package com.sparcleads.atracker.feature.leads
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,6 +41,23 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.DupGroup
 import com.sparcleads.atracker.core.model.DupLead
 import com.sparcleads.atracker.core.model.MergePreview
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtButton
+import com.sparcleads.atracker.core.ui.AtCard
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.Avatar
+import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.BottomActionBar
+import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.ButtonKind
+import com.sparcleads.atracker.core.ui.CapText
+import com.sparcleads.atracker.core.ui.EmptyState
+import com.sparcleads.atracker.core.ui.FilterPill
+import com.sparcleads.atracker.core.ui.ListLine
+import com.sparcleads.atracker.core.ui.OutlinedButton
+import com.sparcleads.atracker.core.ui.Pill
+import com.sparcleads.atracker.core.ui.RowGroup
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
@@ -76,62 +91,81 @@ fun DuplicatesScreen(repo: LeadRepository, onOpen: (String) -> Unit, onMerge: (L
             title = { Text(stringResource(S.string.dups_not_same_title)) },
             text = { Text(stringResource(S.string.dups_not_same_body)) },
             confirmButton = {
-                TextButton(onClick = {
+                Button(onClick = {
                     notSame = null
                     scope.launch { repo.notTheSame(g.leads.map { it.id }).onSuccess { load() } }
                 }) { Text(stringResource(S.string.dups_not_same)) }
             },
-            dismissButton = { TextButton(onClick = { notSame = null }) { Text(stringResource(S.string.common_cancel)) } }
+            dismissButton = { OutlinedButton(onClick = { notSame = null }) { Text(stringResource(S.string.common_cancel)) } }
         )
     }
 
-    Surface(Modifier.fillMaxSize()) {
-        Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("←") }
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(S.string.dups_title), style = MaterialTheme.typography.titleLarge)
-                    if (groups != null) Text(stringResource(S.string.dups_groups, total), style = MaterialTheme.typography.bodySmall)
-                }
-            }
-            Text(
-                stringResource(S.string.dups_intro),
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
+    val c = At.colors
+    Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
+        AtTopBar(
+            stringResource(S.string.dups_title),
+            onBack = onBack,
+            subtitle = if (groups != null) stringResource(S.string.dups_groups, total) else null
+        )
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            val list = groups
             when {
-                error != null -> Text(error!!, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
-                groups == null -> CircularProgressIndicator(Modifier.padding(24.dp))
-                groups!!.isEmpty() -> Text(stringResource(S.string.dups_empty), Modifier.padding(24.dp))
-                else -> LazyColumn(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(groups!!) { g ->
-                        Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                            Column(Modifier.padding(12.dp)) {
-                                g.leads.forEach { l ->
-                                    Column(Modifier.fillMaxWidth().clickable { onOpen(l.id) }.padding(vertical = 4.dp)) {
-                                        Text(l.name)
-                                        Text(
-                                            listOfNotNull(
-                                                listOfNotNull(l.phone, l.altPhone).joinToString(", "),
-                                                l.stage,
-                                                l.owner
-                                            ).joinToString(" · "),
-                                            style = MaterialTheme.typography.bodySmall
-                                        )
-                                    }
-                                }
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Button(onClick = { onMerge(g.leads) }) { Text(stringResource(S.string.dups_merge, g.leads.size)) }
-                                    OutlinedButton(onClick = { notSame = g }) { Text(stringResource(S.string.dups_not_same)) }
-                                }
+                error != null -> item { Banner(error!!, c.danger, icon = AtIcons.TriangleAlert) }
+                list == null -> item {
+                    Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                }
+                list.isEmpty() -> item { EmptyState(stringResource(S.string.dups_empty), icon = AtIcons.Layers) }
+                else -> {
+                    items(list) { g -> DupCard(g, onOpen, onMerge = { onMerge(g.leads) }, onNotSame = { notSame = g }) }
+                    if (list.size < total) {
+                        item {
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                OutlinedButton(onClick = { load(more = true) }) { Text(stringResource(S.string.dups_load_more)) }
                             }
                         }
                     }
-                    if (groups!!.size < total) {
-                        item { TextButton(onClick = { load(more = true) }) { Text(stringResource(S.string.dups_load_more)) } }
-                    }
                 }
             }
+            item { Text(stringResource(S.string.dups_intro), style = At.type.bodySmall, color = c.textMuted) }
+        }
+    }
+}
+
+@Composable
+private fun DupCard(g: DupGroup, onOpen: (String) -> Unit, onMerge: () -> Unit, onNotSame: () -> Unit) {
+    val c = At.colors
+    AtCard(padding = PaddingValues(0.dp)) {
+        Text(
+            stringResource(S.string.dups_group_title, g.number ?: g.leads.firstOrNull()?.phone.orEmpty(), g.leads.size),
+            style = At.type.name,
+            color = c.text,
+            modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 14.dp)
+        )
+        g.leads.forEach { l ->
+            ListLine(
+                title = l.name,
+                sub = listOfNotNull(listOfNotNull(l.phone, l.altPhone).joinToString(", ").ifEmpty { null }, l.stage, l.owner)
+                    .joinToString(" · "),
+                leading = { Avatar(l.name, size = 36.dp, letters = 2) },
+                onClick = { onOpen(l.id) }
+            ) {
+                Icon(AtIcons.ChevronRight, contentDescription = null, tint = c.textFaint, modifier = Modifier.size(18.dp))
+            }
+        }
+        HorizontalDivider(color = c.divider)
+        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AtButton(stringResource(S.string.dups_not_same), onNotSame, Modifier.weight(1f), kind = ButtonKind.Outline, compact = true)
+            AtButton(
+                stringResource(S.string.dups_merge, g.leads.size),
+                onMerge,
+                Modifier.weight(1f),
+                icon = AtIcons.GitMerge,
+                compact = true
+            )
         }
     }
 }
@@ -163,7 +197,7 @@ fun MergeScreen(repo: LeadRepository, leads: List<DupLead>, onMerged: (String) -
             title = { Text(stringResource(S.string.merge_confirm_title)) },
             text = { Text(stringResource(S.string.merge_confirm_body, leads.size, leads.first { it.id == main }.name)) },
             confirmButton = {
-                TextButton(onClick = {
+                Button(onClick = {
                     confirming = false
                     busy = true
                     scope.launch {
@@ -174,60 +208,66 @@ fun MergeScreen(repo: LeadRepository, leads: List<DupLead>, onMerged: (String) -
                     }
                 }) { Text(stringResource(S.string.merge_button)) }
             },
-            dismissButton = { TextButton(onClick = { confirming = false }) { Text(stringResource(S.string.common_cancel)) } }
+            dismissButton = { OutlinedButton(onClick = { confirming = false }) { Text(stringResource(S.string.common_cancel)) } }
         )
     }
 
-    Surface(Modifier.fillMaxSize()) {
-        Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("←") }
-                Text(stringResource(S.string.merge_title), style = MaterialTheme.typography.titleLarge)
-            }
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(S.string.merge_which_stays), style = MaterialTheme.typography.titleSmall)
-                leads.forEach { l ->
-                    Row(Modifier.fillMaxWidth().clickable { main = l.id }, verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = main == l.id, onClick = { main = l.id })
-                        Column {
-                            Text(l.name + if (main == l.id) " " + stringResource(S.string.merge_main) else "")
-                            Text(listOfNotNull(l.phone, l.stage, l.owner).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+    val c = At.colors
+    Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
+        AtTopBar(stringResource(S.string.merge_title), onBack = onBack)
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            CapText(stringResource(S.string.merge_which_stays))
+            RowGroup(
+                rows = leads.map<DupLead, @Composable () -> Unit> { l ->
+                    {
+                        ListLine(
+                            title = l.name,
+                            sub = listOfNotNull(l.phone, l.stage, l.owner).joinToString(" · "),
+                            leading = { Avatar(l.name, size = 36.dp, letters = 2) },
+                            onClick = { main = l.id }
+                        ) {
+                            if (main == l.id) Pill(stringResource(S.string.merge_main), c.info)
+                            RadioButton(selected = main == l.id, onClick = { main = l.id })
                         }
                     }
                 }
-                val p = preview
-                if (p != null && p.differs.isNotEmpty()) {
-                    Text(stringResource(S.string.merge_differ), style = MaterialTheme.typography.titleSmall)
+            )
+            val p = preview
+            if (p != null && p.differs.isNotEmpty()) {
+                CapText(stringResource(S.string.merge_differ))
+                AtCard {
                     p.differs.forEach { (field, values) ->
-                        Text(stringResource(mergeFieldLabel(field)), style = MaterialTheme.typography.labelMedium)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(stringResource(mergeFieldLabel(field)), style = At.type.name, color = c.text)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             values.forEach { v ->
                                 val label = when (val x = v.value) {
                                     null, JsonNull -> stringResource(S.string.merge_empty_value)
                                     is JsonPrimitive -> x.content
                                     else -> x.toString()
                                 } + " · " + leads.firstOrNull { it.id == v.leadId }?.name.orEmpty()
-                                FilterChip(
-                                    selected = (chosen[field] ?: main) == v.leadId,
-                                    onClick = { chosen[field] = v.leadId },
-                                    label = { Text(label) }
-                                )
+                                FilterPill(label, selected = (chosen[field] ?: main) == v.leadId, onClick = { chosen[field] = v.leadId })
                             }
                         }
                     }
                 }
-                Text(stringResource(S.string.merge_notes), style = MaterialTheme.typography.bodySmall)
-                p?.let {
-                    Text(
-                        stringResource(S.string.merge_moving, it.calls, it.followUps, it.stars),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                Button(enabled = !busy && error == null && preview != null, onClick = { confirming = true }) {
-                    Text(stringResource(S.string.merge_button))
-                }
             }
+            p?.let {
+                Banner(stringResource(S.string.merge_moving, it.calls, it.followUps, it.stars), c.info, icon = AtIcons.Info)
+            }
+            Text(stringResource(S.string.merge_notes), style = At.type.bodySmall, color = c.textMuted)
+            error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
+        }
+        BottomActionBar {
+            AtButton(
+                stringResource(S.string.merge_button),
+                { confirming = true },
+                Modifier.weight(1f),
+                icon = AtIcons.GitMerge,
+                enabled = !busy && error == null && preview != null
+            )
         }
     }
 }

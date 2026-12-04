@@ -1,28 +1,29 @@
 package com.sparcleads.atracker.feature.auth
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -41,29 +43,61 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.InvitePreview
 import com.sparcleads.atracker.core.model.Membership
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtCard
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.Avatar
+import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.OutlinedButton
+import com.sparcleads.atracker.core.ui.OutlinedTextField
+import com.sparcleads.atracker.core.ui.Pill
+import com.sparcleads.atracker.core.ui.TextButton
 import kotlinx.coroutines.launch
 
 private val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
 
-/** Scrollable column that stays above the keyboard (spec §1.21: fields are never hidden by it). */
+/**
+ * Scrollable column that stays above the keyboard (spec §1.21: fields are never hidden by it).
+ * Mockup #1: the app's mark, a centred title, then the form in a white card. [brand] shows the mark.
+ */
 @Composable
-internal fun AuthPage(title: String, subtitle: String? = null, content: @Composable ColumnScope.() -> Unit) {
-    Surface(modifier = Modifier.fillMaxSize()) {
+internal fun AuthPage(title: String, subtitle: String? = null, brand: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    val c = At.colors
+    Surface(modifier = Modifier.fillMaxSize(), color = c.background) {
         Column(
             modifier = Modifier
                 .safeDrawingPadding()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = 24.dp, vertical = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(title, style = MaterialTheme.typography.headlineSmall)
-            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium)
-            content()
+            if (brand) {
+                Box(
+                    Modifier.padding(top = 24.dp, bottom = 8.dp).size(72.dp).clip(RoundedCornerShape(18.dp)).background(c.primary),
+                    contentAlignment = Alignment.Center
+                ) { Icon(AtIcons.GraduationCap, null, Modifier.size(38.dp), tint = c.onPrimary) }
+            }
+            Text(
+                title,
+                style = if (brand) At.type.title.copy(fontSize = 26.sp, lineHeight = 32.sp) else At.type.title,
+                color = c.text,
+                textAlign = TextAlign.Center
+            )
+            if (subtitle != null) {
+                Text(subtitle, style = At.type.body, color = c.textMuted, textAlign = TextAlign.Center)
+            }
+            AtCard(Modifier.fillMaxWidth().padding(top = 12.dp), padding = PaddingValues(20.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+            }
         }
     }
 }
@@ -71,10 +105,10 @@ internal fun AuthPage(title: String, subtitle: String? = null, content: @Composa
 @Composable
 internal fun ErrorText(message: String?) {
     if (message.isNullOrBlank()) return
-    Text(
+    Banner(
         message,
-        color = MaterialTheme.colorScheme.error,
-        style = MaterialTheme.typography.bodyMedium,
+        At.colors.danger,
+        icon = AtIcons.TriangleAlert,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
     )
 }
@@ -141,7 +175,7 @@ private fun SignInForm(vm: BootViewModel, onSignUp: () -> Unit, onForgot: () -> 
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val badEmail = stringResource(S.string.auth_error_email)
-    AuthPage(stringResource(S.string.auth_sign_in_title), stringResource(S.string.auth_sign_in_subtitle)) {
+    AuthPage(stringResource(S.string.app_name), stringResource(S.string.auth_sign_in_subtitle), brand = true) {
         EmailField(email) { email = it }
         PasswordField(stringResource(S.string.auth_password), password, { password = it }, done = true)
         ErrorText(error)
@@ -157,8 +191,10 @@ private fun SignInForm(vm: BootViewModel, onSignUp: () -> Unit, onForgot: () -> 
                 busy = false
             }
         }
-        TextButton(onClick = onForgot) { Text(stringResource(S.string.auth_forgot_password)) }
-        HorizontalDivider()
+        TextButton(onClick = onForgot, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+            Text(stringResource(S.string.auth_forgot_password))
+        }
+        HorizontalDivider(color = At.colors.divider)
         OutlinedButton(onClick = onSignUp, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(S.string.auth_create_account))
         }
@@ -391,25 +427,33 @@ fun ChooseInstitutionScreen(
     onSignOut: () -> Unit
 ) {
     AuthPage(stringResource(S.string.switcher_title)) {
-        memberships.forEach { m ->
+        memberships.forEachIndexed { i, m ->
+            if (i > 0) HorizontalDivider(color = At.colors.divider)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { onChoose(m.institutionId) }
-                    .padding(vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                Avatar(m.name, letters = 2, tone = if (m.institutionId == currentId) At.colors.info else At.colors.neutral)
                 Column(Modifier.weight(1f)) {
-                    Text(m.name, style = MaterialTheme.typography.titleMedium)
-                    Text(m.roleKey, style = MaterialTheme.typography.bodySmall)
+                    Text(m.name, style = At.type.name, color = At.colors.text)
+                    Text(
+                        m.roleKey.replace('_', ' ').replaceFirstChar {
+                            it.uppercase()
+                        },
+                        style = At.type.bodySmall,
+                        color = At.colors.textMuted
+                    )
                 }
                 when (m.institutionStatus) {
-                    "read_only" -> Text(stringResource(S.string.switcher_read_only), style = MaterialTheme.typography.labelMedium)
-                    "suspended" -> Text(stringResource(S.string.switcher_suspended), style = MaterialTheme.typography.labelMedium)
+                    "read_only" -> Pill(stringResource(S.string.switcher_read_only), At.colors.warn)
+                    "suspended" -> Pill(stringResource(S.string.switcher_suspended), At.colors.danger)
                 }
-                if (m.institutionId == currentId) Text("  ✓")
+                if (m.institutionId == currentId) Icon(AtIcons.Check, null, Modifier.size(20.dp), tint = At.colors.primary)
             }
-            HorizontalDivider()
         }
         if (onClose != null) TextButton(onClick = onClose) { Text(stringResource(S.string.auth_back)) }
         TextButton(onClick = onSignOut) { Text(stringResource(S.string.auth_sign_out)) }

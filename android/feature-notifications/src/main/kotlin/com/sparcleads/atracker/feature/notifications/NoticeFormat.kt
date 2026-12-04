@@ -29,6 +29,10 @@ object NoticeFormat {
         }
     }
 
+    /** The day a notice came, in [zone]; null when the time cannot be read. */
+    fun day(createdAt: String, zone: ZoneId = ZoneId.of("Asia/Dhaka")): java.time.LocalDate? =
+        runCatching { Instant.parse(normalise(createdAt)).atZone(zone).toLocalDate() }.getOrNull()
+
     /** Titles are shown without a leading emoji or symbol (§1.15 §3.4). */
     fun title(title: String): String = title.replace(leadingSymbols, "").ifBlank { title }
 

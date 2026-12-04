@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,27 +15,23 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,6 +52,23 @@ import com.sparcleads.atracker.core.model.HandoverPerson
 import com.sparcleads.atracker.core.model.HandoverResult
 import com.sparcleads.atracker.core.model.NoticeRoute
 import com.sparcleads.atracker.core.model.TaskDraft
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtButton
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtSpace
+import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.Avatar
+import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.BottomActionBar
+import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.CapText
+import com.sparcleads.atracker.core.ui.Card
+import com.sparcleads.atracker.core.ui.FilterChip
+import com.sparcleads.atracker.core.ui.IconAction
+import com.sparcleads.atracker.core.ui.OutlinedButton
+import com.sparcleads.atracker.core.ui.OutlinedTextField
+import com.sparcleads.atracker.core.ui.RowGroup
+import com.sparcleads.atracker.core.ui.TextButton
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.launch
@@ -113,41 +127,59 @@ fun GiveToScreen(repo: LeadRepository, leadIds: List<String>, leadName: String, 
         )
     }
 
-    Surface(Modifier.fillMaxSize()) {
+    Surface(Modifier.fillMaxSize(), color = At.colors.background) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("←") }
-                Text(stringResource(S.string.ho_give_title, leadName), style = MaterialTheme.typography.titleLarge)
-            }
+            AtTopBar(stringResource(S.string.ho_give_title, leadName), onBack = onBack)
             Column(
-                Modifier.verticalScroll(rememberScrollState()).widthIn(max = 640.dp).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).widthIn(max = 640.dp)
+                    .padding(start = AtSpace.screen, end = AtSpace.screen, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
             ) {
-                Text(stringResource(S.string.ho_pick_person), style = MaterialTheme.typography.titleSmall)
+                CapText(stringResource(S.string.ho_pick_person), Modifier.padding(start = 4.dp))
                 val list = people
                 if (list == null) {
                     if (error == null) CircularProgressIndicator()
                 } else {
-                    list.forEach { p ->
-                        Row(Modifier.fillMaxWidth().clickable { to = p.userId }, verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(selected = to == p.userId, onClick = { to = p.userId })
-                            Column {
-                                Text(p.name + if (p.isMe) " " + stringResource(S.string.ho_you) else "")
-                                Text(stringResource(S.string.ho_open_leads, p.openLeads), style = MaterialTheme.typography.bodySmall)
+                    RowGroup(
+                        rows = list.map<HandoverPerson, @Composable () -> Unit> { p ->
+                            {
+                                val on = to == p.userId
+                                Row(
+                                    Modifier.fillMaxWidth().background(if (on) At.colors.info.bg else At.colors.surface)
+                                        .clickable { to = p.userId }.padding(horizontal = 14.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Avatar(p.name, letters = 2)
+                                    Column(Modifier.weight(1f)) {
+                                        Text(
+                                            p.name + if (p.isMe) " " + stringResource(S.string.ho_you) else "",
+                                            style = At.type.name,
+                                            color = At.colors.text
+                                        )
+                                        Text(
+                                            stringResource(S.string.ho_open_leads, p.openLeads),
+                                            style = At.type.bodySmall,
+                                            color = At.colors.textMuted
+                                        )
+                                    }
+                                    RadioButton(selected = on, onClick = { to = p.userId })
+                                }
                             }
                         }
-                    }
+                    )
                 }
 
-                Text(stringResource(S.string.ho_what_to_do), style = MaterialTheme.typography.titleSmall)
+                CapText(stringResource(S.string.ho_what_to_do), Modifier.padding(start = 4.dp, top = 4.dp))
                 if (templates.isNotEmpty()) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         templates.forEach { t ->
                             val on = tasks.any { it.title == t }
                             FilterChip(
                                 selected = on,
                                 onClick = { if (on) tasks.removeAll { it.title == t } else addTask(t) },
-                                label = { Text((if (on) "✓ " else "+ ") + t) }
+                                leadingIcon = { Icon(if (on) AtIcons.Check else AtIcons.Plus, null, Modifier.size(16.dp)) },
+                                label = { Text(t) }
                             )
                         }
                     }
@@ -168,12 +200,22 @@ fun GiveToScreen(repo: LeadRepository, leadIds: List<String>, leadName: String, 
                 if (tasks.size >= MAX_TASKS) Text(stringResource(S.string.ho_max_tasks), style = MaterialTheme.typography.bodySmall)
                 tasks.forEachIndexed { i, t ->
                     Card(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(8.dp)) {
+                        Column(Modifier.padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(t.title, modifier = Modifier.weight(1f))
-                                TextButton(enabled = i > 0, onClick = { tasks.add(i - 1, tasks.removeAt(i)) }) { Text("↑") }
-                                TextButton(enabled = i < tasks.size - 1, onClick = { tasks.add(i + 1, tasks.removeAt(i)) }) { Text("↓") }
-                                TextButton(onClick = { tasks.removeAt(i) }) { Text("✕") }
+                                Text(t.title, style = At.type.name, color = At.colors.text, modifier = Modifier.weight(1f))
+                                IconAction(
+                                    AtIcons.ChevronUp,
+                                    stringResource(S.string.ho_move_up),
+                                    { tasks.add(i - 1, tasks.removeAt(i)) },
+                                    i > 0
+                                )
+                                IconAction(
+                                    AtIcons.ChevronDown,
+                                    stringResource(S.string.ho_move_down),
+                                    { tasks.add(i + 1, tasks.removeAt(i)) },
+                                    i < tasks.size - 1
+                                )
+                                IconAction(AtIcons.X, stringResource(S.string.ho_remove_task), { tasks.removeAt(i) })
                             }
                             t.dueAt?.let {
                                 Text(
@@ -214,9 +256,11 @@ fun GiveToScreen(repo: LeadRepository, leadIds: List<String>, leadName: String, 
                     label = { Text(stringResource(S.string.ho_note)) },
                     modifier = Modifier.fillMaxWidth()
                 )
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                Button(enabled = to != null && !busy, onClick = {
-                    val target = to ?: return@Button
+                error?.let { Banner(it, At.colors.danger, icon = AtIcons.TriangleAlert) }
+            }
+            BottomActionBar {
+                AtButton(stringResource(S.string.ho_give_button), {
+                    val target = to ?: return@AtButton
                     busy = true
                     error = null
                     scope.launch {
@@ -225,7 +269,7 @@ fun GiveToScreen(repo: LeadRepository, leadIds: List<String>, leadName: String, 
                             .onFailure { e -> error = e.message }
                         busy = false
                     }
-                }) { Text(stringResource(S.string.ho_give_button)) }
+                }, Modifier.weight(1f), enabled = to != null && !busy)
             }
         }
     }
@@ -293,10 +337,7 @@ fun HandoverScreen(
 
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("←") }
-                Text(h?.leadName.orEmpty(), style = MaterialTheme.typography.titleLarge)
-            }
+            AtTopBar(h?.leadName.orEmpty(), onBack = onBack)
             val d = h
             when {
                 notFound -> Text(stringResource(S.string.ho_not_found), Modifier.padding(24.dp))
@@ -308,7 +349,7 @@ fun HandoverScreen(
                     if (d.urgent && d.status == "open") {
                         Text(
                             stringResource(S.string.ho_urgent_banner),
-                            color = MaterialTheme.colorScheme.error,
+                            color = At.colors.danger.fg,
                             style = MaterialTheme.typography.titleMedium
                         )
                     }
@@ -385,7 +426,7 @@ fun HandoverScreen(
                         }
                     }
                     d.note?.let { Text(it) }
-                    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    error?.let { Text(it, color = At.colors.danger.fg) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (d.leadPhone != null) Button(onClick = { onOpenLead(d.leadId, true) }) { Text(stringResource(S.string.ho_call)) }
                         d.leadWhatsapp?.let { number ->
@@ -406,7 +447,7 @@ fun HandoverScreen(
                     }
                     if (d.canCancel) {
                         TextButton(onClick = { confirmCancel = true }) {
-                            Text(stringResource(S.string.ho_cancel), color = MaterialTheme.colorScheme.error)
+                            Text(stringResource(S.string.ho_cancel), color = At.colors.danger.fg)
                         }
                     }
                 }
@@ -436,10 +477,7 @@ fun HandoversScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit
     }
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("←") }
-                Text(stringResource(S.string.ho_list_title), style = MaterialTheme.typography.titleLarge)
-            }
+            AtTopBar(stringResource(S.string.ho_list_title), onBack = onBack)
             Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 FilterChip(selected = role == "to_me", onClick = {
                     role = "to_me"
@@ -461,7 +499,7 @@ fun HandoversScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit
             }
             val list = rows
             when {
-                error != null -> Text(error!!, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
+                error != null -> Text(error!!, color = At.colors.danger.fg, modifier = Modifier.padding(16.dp))
                 list == null -> CircularProgressIndicator(Modifier.padding(24.dp))
                 list.isEmpty() -> Text(stringResource(S.string.ho_empty), Modifier.padding(24.dp))
                 else -> {
@@ -484,7 +522,7 @@ fun HandoversScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit
 @Composable
 private fun HandoverRow(h: Handover, role: String, zone: ZoneId, onClick: () -> Unit) {
     val colors = if (h.urgent && h.status == "open") {
-        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+        CardDefaults.cardColors(containerColor = At.colors.danger.bg)
     } else {
         CardDefaults.cardColors()
     }
@@ -519,7 +557,7 @@ private fun HandoverRow(h: Handover, role: String, zone: ZoneId, onClick: () -> 
 }
 
 @Composable
-private fun dueColor(late: Boolean) = if (late) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+private fun dueColor(late: Boolean) = if (late) At.colors.danger.fg else At.colors.textMuted
 
 /** "5m", "3h" or "2d" since [at]. */
 internal fun age(at: String?): String? {
@@ -553,7 +591,7 @@ internal fun LeadHandoverCard(repo: LeadRepository, leadId: String, zone: ZoneId
     rows.forEach { h ->
         val colors = if (h.urgent) {
             CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer
+                containerColor = At.colors.danger.bg
             )
         } else {
             CardDefaults.cardColors()

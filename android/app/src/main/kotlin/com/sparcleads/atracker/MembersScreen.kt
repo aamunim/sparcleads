@@ -2,31 +2,26 @@ package com.sparcleads.atracker
 
 import android.content.Intent
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,13 +34,32 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.TenantRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.CreatedInvite
 import com.sparcleads.atracker.core.model.MemberRow
 import com.sparcleads.atracker.core.model.Members
+import com.sparcleads.atracker.core.model.PendingInvite
 import com.sparcleads.atracker.core.model.RoleChoice
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtButton
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtSheet
+import com.sparcleads.atracker.core.ui.AtSpace
+import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.Avatar
+import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.ButtonKind
+import com.sparcleads.atracker.core.ui.CapText
+import com.sparcleads.atracker.core.ui.FilterChip
+import com.sparcleads.atracker.core.ui.OutlinedButton
+import com.sparcleads.atracker.core.ui.OutlinedTextField
+import com.sparcleads.atracker.core.ui.Pill
+import com.sparcleads.atracker.core.ui.RowGroup
+import com.sparcleads.atracker.core.ui.TextButton
 import kotlinx.coroutines.launch
 
 /**
@@ -96,83 +110,109 @@ fun MembersScreen(repo: TenantRepository, canInvite: Boolean, onBack: () -> Unit
         }, onDismiss = { editing = null })
     }
 
-    Surface(Modifier.fillMaxSize()) {
-        Box(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Column(Modifier.fillMaxSize()) {
-                Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = onBack) { Text("←") }
-                    Text(stringResource(S.string.members_title), style = MaterialTheme.typography.titleLarge)
-                }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp)) }
-                val d = data
-                if (d == null) {
-                    CircularProgressIndicator(Modifier.padding(24.dp))
-                } else {
-                    LazyColumn(Modifier.fillMaxSize()) {
-                        items(d.members, key = { it.userId }) { m ->
-                            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Column(Modifier.weight(1f)) {
-                                        Text((m.name ?: m.email ?: "—") + if (m.me) " " + stringResource(S.string.members_you) else "")
-                                        Text(
-                                            listOfNotNull(
-                                                roleName(m),
-                                                m.email,
-                                                if (m.status !=
-                                                    "active"
-                                                ) {
-                                                    stringResource(S.string.members_off)
-                                                } else {
-                                                    null
-                                                }
-                                            )
-                                                .joinToString(" · "),
-                                            style = MaterialTheme.typography.bodySmall
+    val c = At.colors
+    Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
+        AtTopBar(stringResource(S.string.members_title), onBack = onBack) {
+            if (canInvite) {
+                AtButton(stringResource(S.string.members_invite_short), { inviting = true }, icon = AtIcons.Plus, compact = true)
+            }
+        }
+        val d = data
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = AtSpace.screen, end = AtSpace.screen, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
+        ) {
+            error?.let { e -> item { Banner(e, c.danger, icon = AtIcons.TriangleAlert) } }
+            if (d == null) {
+                item { Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
+            } else {
+                if (d.invites.isNotEmpty()) {
+                    item { CapText(stringResource(S.string.members_waiting, d.invites.size), Modifier.padding(start = 4.dp, top = 4.dp)) }
+                    item {
+                        RowGroup(
+                            rows = d.invites.map<PendingInvite, @Composable () -> Unit> { inv ->
+                                {
+                                    MemberLine(
+                                        name = inv.nameHint ?: inv.target ?: stringResource(S.string.members_code_invite),
+                                        sub = (d.roles.firstOrNull { it.key == inv.roleKey }?.name ?: inv.roleKey) + " · " +
+                                            stringResource(S.string.members_expires, inv.expiresAt.take(10)),
+                                        avatar = { Avatar("?", tone = c.neutral) }
+                                    ) {
+                                        AtButton(
+                                            stringResource(S.string.members_revoke),
+                                            { scope.launch { repo.revokeInvite(inv.id).onSuccess { reload() } } },
+                                            kind = ButtonKind.Outline,
+                                            compact = true
                                         )
                                     }
-                                    if (!m.me) TextButton(onClick = { editing = m }) { Text(stringResource(S.string.next_change)) }
                                 }
                             }
-                            HorizontalDivider()
-                        }
-                        if (d.invites.isNotEmpty()) {
-                            item {
-                                Text(
-                                    stringResource(S.string.members_pending),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp)
-                                )
-                            }
-                            items(d.invites, key = { it.id }) { inv ->
-                                Row(
-                                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(Modifier.weight(1f)) {
-                                        Text(inv.nameHint ?: inv.target ?: stringResource(S.string.members_code_invite))
-                                        Text(
-                                            (d.roles.firstOrNull { it.key == inv.roleKey }?.name ?: inv.roleKey) + " · " +
-                                                stringResource(S.string.members_expires, inv.expiresAt.take(10)),
-                                            style = MaterialTheme.typography.bodySmall
-                                        )
-                                    }
-                                    TextButton(onClick = { scope.launch { repo.revokeInvite(inv.id).onSuccess { reload() } } }) {
-                                        Text(stringResource(S.string.members_revoke))
-                                    }
-                                }
-                                HorizontalDivider()
-                            }
-                        }
-                        item { Box(Modifier.padding(48.dp)) }
+                        )
                     }
                 }
-            }
-            if (canInvite) {
-                ExtendedFloatingActionButton(onClick = { inviting = true }, modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)) {
-                    Text("＋ " + stringResource(S.string.members_invite))
+                item {
+                    CapText(
+                        stringResource(S.string.members_active_n, d.members.count { it.status == "active" }),
+                        Modifier.padding(start = 4.dp, top = 4.dp)
+                    )
+                }
+                item {
+                    RowGroup(
+                        rows = d.members.map<MemberRow, @Composable () -> Unit> { m ->
+                            {
+                                val name = m.name ?: m.email ?: "—"
+                                MemberLine(
+                                    name = name + if (m.me) " " + stringResource(S.string.members_you) else "",
+                                    sub = listOfNotNull(m.email, if (m.status != "active") stringResource(S.string.members_off) else null)
+                                        .joinToString(" · "),
+                                    subColor = if (m.status != "active") c.danger.fg else c.textMuted,
+                                    avatar = { Avatar(name, tone = roleTone(m.roleKey), letters = 2) },
+                                    onClick = if (m.me) null else ({ editing = m })
+                                ) { roleName(m)?.let { Pill(it, roleTone(m.roleKey)) } }
+                            }
+                        }
+                    )
                 }
             }
         }
+    }
+}
+
+/** The colour of a role's pill and avatar (mockup #88). */
+@Composable
+private fun roleTone(key: String) = when (key) {
+    "owner" -> At.colors.teal
+    "admin" -> At.colors.ai
+    "manager", "team_leader" -> At.colors.warn
+    "counsellor" -> At.colors.info
+    "accounts" -> At.colors.sky
+    else -> At.colors.neutral
+}
+
+@Composable
+private fun MemberLine(
+    name: String,
+    sub: String,
+    avatar: @Composable () -> Unit,
+    subColor: androidx.compose.ui.graphics.Color = At.colors.textMuted,
+    onClick: (() -> Unit)? = null,
+    trailing: @Composable () -> Unit
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .let { if (onClick != null) it.clickable(onClick = onClick) else it }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        avatar()
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(name, style = At.type.name, color = At.colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (sub.isNotBlank()) Text(sub, style = At.type.bodySmall, color = subColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        trailing()
     }
 }
 
@@ -187,37 +227,46 @@ private fun InviteDialog(roles: List<RoleChoice>, onCreate: (String, String?, St
     var email by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
     var days by remember { mutableStateOf(7) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(S.string.members_invite)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = name, onValueChange = {
-                    name = it.take(120)
-                }, label = { Text(stringResource(S.string.members_name_hint)) }, singleLine = true)
-                OutlinedTextField(value = email, onValueChange = {
-                    email = it.take(254)
-                }, label = { Text(stringResource(S.string.members_email_optional)) }, singleLine = true)
-                Text(stringResource(S.string.members_role), style = MaterialTheme.typography.labelMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    roles.forEach { r -> FilterChip(role == r.key, onClick = { role = r.key }, label = { Text(r.name) }) }
-                }
-                Text(stringResource(S.string.members_valid_for), style = MaterialTheme.typography.labelMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(1, 3, 7, 30).forEach { d ->
-                        FilterChip(days == d, onClick = { days = d }, label = { Text(stringResource(S.string.members_days, d)) })
-                    }
-                }
-                Text(stringResource(S.string.members_invite_hint), style = MaterialTheme.typography.bodySmall)
-            }
-        },
-        confirmButton = {
+    AtSheet(
+        title = stringResource(S.string.members_invite),
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
             Button(enabled = role != null, onClick = { role?.let { onCreate(it, email, name.ifBlank { null }, days) } }) {
                 Text(stringResource(S.string.members_create))
             }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
-    )
+        }
+    ) {
+        OutlinedTextField(
+            value = name,
+            onValueChange = {
+                name = it.take(120)
+            },
+            label = { Text(stringResource(S.string.members_name_hint)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedTextField(
+            value = email,
+            onValueChange = {
+                email = it.take(254)
+            },
+            label = { Text(stringResource(S.string.members_email_optional)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        CapText(stringResource(S.string.members_role))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            roles.forEach { r -> FilterChip(role == r.key, onClick = { role = r.key }, label = { Text(r.name) }) }
+        }
+        CapText(stringResource(S.string.members_valid_for))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(1, 3, 7, 30).forEach { d ->
+                FilterChip(days == d, onClick = { days = d }, label = { Text(stringResource(S.string.members_days, d)) })
+            }
+        }
+        Text(stringResource(S.string.members_invite_hint), style = MaterialTheme.typography.bodySmall)
+    }
 }
 
 /** The code is shown once; share it by any app (§1.29.2). */
@@ -250,24 +299,23 @@ private fun CreatedDialog(inv: CreatedInvite, onDismiss: () -> Unit) {
 private fun MemberDialog(m: MemberRow, roles: List<RoleChoice>, onSave: (String, Boolean) -> Unit, onDismiss: () -> Unit) {
     var role by remember { mutableStateOf(m.roleKey) }
     var active by remember { mutableStateOf(m.status == "active") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(m.name ?: m.email ?: "—") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(S.string.members_role), style = MaterialTheme.typography.labelMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    roles.filter { it.canOffer || it.key == m.roleKey }.forEach { r ->
-                        FilterChip(role == r.key, onClick = { role = r.key }, label = { Text(r.name) })
-                    }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(S.string.members_active), modifier = Modifier.weight(1f))
-                    androidx.compose.material3.Switch(active, onCheckedChange = { active = it })
-                }
+    AtSheet(
+        title = m.name ?: m.email ?: "—",
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
+            Button(onClick = { onSave(role, active) }) { Text(stringResource(S.string.common_save)) }
+        }
+    ) {
+        CapText(stringResource(S.string.members_role))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            roles.filter { it.canOffer || it.key == m.roleKey }.forEach { r ->
+                FilterChip(role == r.key, onClick = { role = r.key }, label = { Text(r.name) })
             }
-        },
-        confirmButton = { Button(onClick = { onSave(role, active) }) { Text(stringResource(S.string.common_save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
-    )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(S.string.members_active), modifier = Modifier.weight(1f))
+            androidx.compose.material3.Switch(active, onCheckedChange = { active = it })
+        }
+    }
 }

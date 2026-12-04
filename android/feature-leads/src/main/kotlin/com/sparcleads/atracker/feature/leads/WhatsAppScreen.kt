@@ -2,26 +2,25 @@ package com.sparcleads.atracker.feature.leads
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,6 +39,21 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.WaReport
 import com.sparcleads.atracker.core.model.WaRow
 import com.sparcleads.atracker.core.model.WaSummary
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.Avatar
+import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.CapText
+import com.sparcleads.atracker.core.ui.EmptyState
+import com.sparcleads.atracker.core.ui.FilterPill
+import com.sparcleads.atracker.core.ui.ListLine
+import com.sparcleads.atracker.core.ui.OutlinedButton
+import com.sparcleads.atracker.core.ui.Pill
+import com.sparcleads.atracker.core.ui.RowGroup
+import com.sparcleads.atracker.core.ui.SectionCard
+import com.sparcleads.atracker.core.ui.StatTile
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.launch
@@ -47,7 +61,6 @@ import kotlinx.coroutines.launch
 private fun talk(sec: Int): String = if (sec < 60) "${sec}s" else "${sec / 60}m ${sec % 60}s"
 
 /** WhatsApp calls (§2.41 6.3) with the WhatsApp report card (§6.7) on top. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WhatsAppScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
@@ -90,7 +103,7 @@ fun WhatsAppScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit,
             onDismissRequest = { deleting = null },
             text = { Text(stringResource(S.string.wa_delete_confirm)) },
             confirmButton = {
-                TextButton(onClick = {
+                Button(danger = true, onClick = {
                     deleting = null
                     scope.launch {
                         repo.deleteCall(r.id, noteOnly = false).onSuccess {
@@ -100,141 +113,124 @@ fun WhatsAppScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit,
                     }
                 }) { Text(stringResource(S.string.wa_delete)) }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(S.string.common_cancel)) } }
+            dismissButton = { OutlinedButton(onClick = { deleting = null }) { Text(stringResource(S.string.common_cancel)) } }
         )
     }
 
-    Surface(Modifier.fillMaxSize()) {
-        Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("←") }
-                Text(stringResource(S.string.wa_calls_title), style = MaterialTheme.typography.titleLarge)
-            }
-            FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(1 to S.string.wa_today, 7 to S.string.wa_7_days, 30 to S.string.wa_30_days).forEach { (d, label) ->
-                    FilterChip(selected = days == d, onClick = { days = d }, label = { Text(stringResource(label)) })
-                }
-                listOf("all" to S.string.wa_kind_all, "calls" to S.string.wa_kind_calls, "messages" to S.string.wa_kind_messages)
-                    .forEach { (k, label) ->
-                        FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(stringResource(label)) })
+    val c = At.colors
+    Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
+        AtTopBar(stringResource(S.string.wa_calls_title), onBack = onBack, subtitle = stringResource(S.string.wa_subtitle))
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(1 to S.string.wa_today, 7 to S.string.wa_7_days, 30 to S.string.wa_30_days).forEach { (d, label) ->
+                        FilterPill(stringResource(label), selected = days == d, onClick = { days = d })
                     }
+                    Spacer(Modifier.width(4.dp))
+                    listOf("all" to S.string.wa_kind_all, "calls" to S.string.wa_kind_calls, "messages" to S.string.wa_kind_messages)
+                        .forEach { (k, label) ->
+                            FilterPill(stringResource(label), selected = kind == k, onClick = { kind = k })
+                        }
+                }
+            }
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatTile("${summary.calls}", stringResource(S.string.wa_t_calls), Modifier.weight(1f))
+                    StatTile(
+                        if (summary.calls == 0) "—" else "${summary.connected * 100 / summary.calls}%",
+                        stringResource(S.string.wa_t_answered),
+                        Modifier.weight(1f)
+                    )
+                    StatTile("${summary.messages}", stringResource(S.string.wa_t_messages), Modifier.weight(1f))
+                }
             }
             undo?.let { activityId ->
-                Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(S.string.wa_deleted), modifier = Modifier.weight(1f))
-                    TextButton(onClick = {
-                        undo = null
-                        scope.launch { repo.restore(activityId).onSuccess { reload++ }.onFailure { error = it.message } }
-                    }) { Text(stringResource(S.string.calls_undo)) }
-                }
-            }
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) }
-            val list = rows
-            if (list == null) {
-                if (error == null) CircularProgressIndicator(Modifier.padding(24.dp))
-                return@Column
-            }
-            LazyColumn(Modifier.fillMaxSize()) {
-                report?.let { r -> item { ReportCard(r) } }
                 item {
-                    Text(
-                        stringResource(S.string.wa_summary, summary.calls, summary.connected, summary.messages) +
-                            if (more) " · " + stringResource(S.string.wa_scroll_more) else "",
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                    Banner(
+                        stringResource(S.string.wa_deleted),
+                        c.neutral,
+                        icon = AtIcons.Trash2,
+                        action = stringResource(S.string.calls_undo),
+                        onAction = {
+                            undo = null
+                            scope.launch { repo.restore(activityId).onSuccess { reload++ }.onFailure { error = it.message } }
+                        }
                     )
                 }
-                if (list.isEmpty()) item { Text(stringResource(S.string.wa_empty), Modifier.padding(16.dp)) }
-                items(list, key = { it.id }) { r -> WaRowView(r, zone, onOpen = { onOpen(r.leadId) }, onDelete = { deleting = r }) }
-                if (more) {
+            }
+            error?.let { item { Banner(it, c.danger, icon = AtIcons.TriangleAlert) } }
+            val list = rows
+            when {
+                list == null -> if (error == null) {
                     item {
-                        TextButton(onClick = ::loadMore, modifier = Modifier.padding(8.dp)) { Text(stringResource(S.string.wa_more)) }
+                        Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                    }
+                }
+                list.isEmpty() -> item { EmptyState(stringResource(S.string.wa_empty), icon = AtIcons.MessageCircle) }
+                else -> {
+                    item {
+                        RowGroup(
+                            rows = list.map<WaRow, @Composable () -> Unit> { r ->
+                                { WaRowView(r, zone, onOpen = { onOpen(r.leadId) }, onDelete = { deleting = r }) }
+                            }
+                        )
+                    }
+                    if (more) {
+                        item {
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                OutlinedButton(onClick = ::loadMore) { Text(stringResource(S.string.wa_more)) }
+                            }
+                        }
                     }
                 }
             }
+            report?.let { r -> item { ReportCard(r) } }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ReportCard(r: WaReport) {
     val t = r.totals
-    Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.medium, modifier = Modifier.padding(12.dp)) {
-        Column(Modifier.padding(12.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(S.string.wa_report_title), style = MaterialTheme.typography.titleSmall)
-            if (t.calls + t.messagesSent + t.messagesReceived == 0) {
-                Text(stringResource(S.string.wa_report_empty), style = MaterialTheme.typography.bodySmall)
-                return@Column
-            }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Tile(
-                    stringResource(S.string.wa_t_calls),
-                    "${t.calls}",
-                    stringResource(S.string.wa_t_calls_sub, t.outgoing, t.incoming, t.video)
+    if (t.calls + t.messagesSent + t.messagesReceived == 0) return
+    SectionCard(stringResource(S.string.wa_report_title), icon = AtIcons.MessageCircle) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            StatTile(talk(t.talkSec), stringResource(S.string.wa_t_talk), Modifier.weight(1f))
+            StatTile("${t.missed}", stringResource(S.string.wa_t_missed), Modifier.weight(1f), valueColor = At.colors.danger.fg)
+            StatTile("${t.leads}", stringResource(S.string.wa_t_leads), Modifier.weight(1f))
+        }
+        Text(
+            stringResource(S.string.wa_t_calls_sub, t.outgoing, t.incoming, t.video) + " · " +
+                stringResource(S.string.wa_t_messages_sub, t.messagesSent, t.messagesReceived),
+            style = At.type.bodySmall,
+            color = At.colors.textMuted
+        )
+        if (r.seesOthers && r.people.isNotEmpty()) {
+            CapText(stringResource(S.string.wa_by_person))
+            r.people.forEach { p ->
+                Text(
+                    stringResource(S.string.wa_person_line, p.fullName ?: "—", p.calls, p.connected, talk(p.talkSec), p.messages, p.leads),
+                    style = At.type.bodySmall,
+                    color = At.colors.textBody
                 )
-                Tile(stringResource(S.string.wa_t_answered), if (t.calls == 0) "—" else "${t.connected * 100 / t.calls}%", null)
-                Tile(
-                    stringResource(S.string.wa_t_talk),
-                    talk(t.talkSec),
-                    if (t.connected == 0) null else "⌀ " + talk(t.talkSec / t.connected)
-                )
-                Tile(stringResource(S.string.wa_t_missed), "${t.missed}", null)
-                Tile(
-                    stringResource(S.string.wa_t_messages),
-                    "${t.messagesSent + t.messagesReceived}",
-                    stringResource(S.string.wa_t_messages_sub, t.messagesSent, t.messagesReceived)
-                )
-                Tile(stringResource(S.string.wa_t_leads), "${t.leads}", null)
-            }
-            if (r.seesOthers) {
-                r.people.forEach { p ->
-                    Text(
-                        stringResource(
-                            S.string.wa_person_line,
-                            p.fullName ?: "—",
-                            p.calls,
-                            p.connected,
-                            talk(p.talkSec),
-                            p.messages,
-                            p.leads
-                        ),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
             }
         }
-    }
-}
-
-@Composable
-private fun Tile(label: String, value: String, sub: String?) {
-    Column {
-        Text(value, style = MaterialTheme.typography.titleMedium)
-        Text(label, style = MaterialTheme.typography.labelSmall)
-        sub?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun WaRowView(r: WaRow, zone: ZoneId, onOpen: () -> Unit, onDelete: () -> Unit) {
-    val icon = when (r.media) {
-        "message" -> "💬"
-        "video" -> "🎥"
-        else -> "📞"
-    }
-    val arrow = if (r.direction == "incoming") {
-        "↙"
-    } else if (r.direction == "outgoing") {
-        "↗"
-    } else {
-        "✕"
-    }
+    val c = At.colors
+    val missed = r.direction == "missed" || r.direction == "rejected"
     val what = when {
         r.media == "message" && r.direction == "incoming" -> stringResource(S.string.wa_msg_received)
         r.media == "message" -> stringResource(S.string.wa_msg_sent)
-        r.direction == "missed" || r.direction == "rejected" -> stringResource(S.string.wa_missed_call)
+        missed -> stringResource(S.string.wa_missed_call)
         else -> stringResource(
             if (r.direction == "incoming") {
                 if (r.media == "video") S.string.wa_in_video else S.string.wa_in_call
@@ -243,23 +239,22 @@ private fun WaRowView(r: WaRow, zone: ZoneId, onOpen: () -> Unit, onDelete: () -
             }
         ) + " · " + stringResource(outcomeLabel(r.outcome)) + (r.durationSec?.takeIf { it > 0 }?.let { " · " + talk(it) } ?: "")
     }
-    Column(
-        Modifier.fillMaxWidth()
-            .combinedClickable(onClick = onOpen, onLongClick = { if (r.canDelete) onDelete() })
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-    ) {
-        Row {
-            Text("$icon  ")
-            Text(r.lead, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            Text(LeadTime.dayTime(r.at, zone).orEmpty(), style = MaterialTheme.typography.labelSmall)
-        }
-        Text("$arrow $what", style = MaterialTheme.typography.bodySmall)
-        r.notes?.let { Text("“$it”", style = MaterialTheme.typography.bodySmall) }
-        Text(
-            listOfNotNull(r.contact, r.user).joinToString(" · "),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+    val (pill, tone) = when {
+        r.media == "message" && r.direction == "incoming" -> S.string.wa_pill_reply to c.ok
+        r.media == "message" -> S.string.wa_pill_sent to c.neutral
+        missed -> S.string.wa_pill_missed to c.danger
+        r.media == "video" -> S.string.wa_pill_video to c.info
+        else -> S.string.wa_pill_call to c.info
     }
-    HorizontalDivider()
+    val sub = listOfNotNull(what, LeadTime.dayTime(r.at, zone)).joinToString(" · ") +
+        (r.notes?.let { "\n“$it”" } ?: "") +
+        (listOfNotNull(r.contact, r.user).takeIf { it.isNotEmpty() }?.let { "\n" + it.joinToString(" · ") } ?: "")
+    ListLine(
+        title = r.lead,
+        sub = sub,
+        modifier = Modifier.combinedClickable(onClick = onOpen, onLongClick = { if (r.canDelete) onDelete() }),
+        leading = { Avatar(r.lead, size = 40.dp, letters = 2) }
+    ) {
+        Pill(stringResource(pill), tone)
+    }
 }

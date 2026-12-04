@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,17 +21,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,6 +43,23 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.ListItem
 import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.StageColors
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtButton
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtSheet
+import com.sparcleads.atracker.core.ui.AtSpace
+import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.CapText
+import com.sparcleads.atracker.core.ui.FilterChip
+import com.sparcleads.atracker.core.ui.IconAction
+import com.sparcleads.atracker.core.ui.NavRow
+import com.sparcleads.atracker.core.ui.OutlinedButton
+import com.sparcleads.atracker.core.ui.OutlinedTextField
+import com.sparcleads.atracker.core.ui.Pill
+import com.sparcleads.atracker.core.ui.RowGroup
+import com.sparcleads.atracker.core.ui.TextButton
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.buildJsonObject
@@ -64,17 +76,13 @@ fun SettingsListsScreen(repo: LeadRepository, onBack: () -> Unit, start: Setting
     }
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("←") }
-                Text(stringResource(S.string.settings_lists_title), style = MaterialTheme.typography.titleLarge)
-            }
-            SettingsList.entries.forEach { list ->
-                Column(Modifier.fillMaxWidth().clickable { open = list }.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                    Text(stringResource(listTitle(list)), style = MaterialTheme.typography.titleSmall)
-                    Text(stringResource(listHint(list)), style = MaterialTheme.typography.bodySmall)
+            AtTopBar(stringResource(S.string.settings_lists_title), onBack = onBack)
+            RowGroup(
+                Modifier.padding(horizontal = AtSpace.screen),
+                rows = SettingsList.entries.map<SettingsList, @Composable () -> Unit> { list ->
+                    { NavRow(stringResource(listTitle(list)), subtitle = stringResource(listHint(list)), onClick = { open = list }) }
                 }
-                HorizontalDivider()
-            }
+            )
         }
     }
 }
@@ -150,38 +158,49 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
     Surface(Modifier.fillMaxSize()) {
         Box(Modifier.safeDrawingPadding().fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
-                Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = onBack) { Text("←") }
-                    Text(stringResource(listTitle(list)), style = MaterialTheme.typography.titleLarge)
+                AtTopBar(stringResource(listTitle(list)), onBack = onBack) {
+                    AtButton(stringResource(S.string.settings_add_short), { adding = true }, icon = AtIcons.Plus, compact = true)
                 }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp)) }
+                error?.let { Banner(it, At.colors.danger, Modifier.padding(horizontal = AtSpace.screen), icon = AtIcons.TriangleAlert) }
                 when (val list2 = items) {
                     null -> CircularProgressIndicator(Modifier.padding(24.dp))
-                    else -> LazyColumn(Modifier.fillMaxSize()) {
+                    else -> LazyColumn(
+                        Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(start = AtSpace.screen, end = AtSpace.screen, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
+                    ) {
                         val (openRows, closedRows) = if (list == SettingsList.STAGES) {
                             list2.partition { it.kind == "open" }
                         } else {
                             list2 to emptyList()
                         }
-                        items(openRows, key = { it.id }) { item ->
-                            ItemRow(item, list, onClick = { editing = item }, onUp = { move(item, true) }, onDown = { move(item, false) })
+                        item {
+                            RowGroup(
+                                rows = openRows.map<ListItem, @Composable () -> Unit> { item ->
+                                    {
+                                        ItemRow(
+                                            item,
+                                            list,
+                                            onClick = { editing = item },
+                                            onUp = if (list == SettingsList.STAGES) ({ move(item, true) }) else null,
+                                            onDown = if (list == SettingsList.STAGES) ({ move(item, false) }) else null
+                                        )
+                                    }
+                                }
+                            )
                         }
                         if (closedRows.isNotEmpty()) {
+                            item { CapText(stringResource(S.string.settings_final_stages), Modifier.padding(start = 4.dp, top = 4.dp)) }
                             item {
-                                Text(
-                                    stringResource(S.string.settings_final_stages),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp)
+                                RowGroup(
+                                    rows = closedRows.map<ListItem, @Composable () -> Unit> { item ->
+                                        { ItemRow(item, list, onClick = { editing = item }) }
+                                    }
                                 )
                             }
-                            items(closedRows, key = { it.id }) { item -> ItemRow(item, list, onClick = { editing = item }) }
                         }
-                        item { Box(Modifier.padding(48.dp)) }
                     }
                 }
-            }
-            ExtendedFloatingActionButton(onClick = { adding = true }, modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)) {
-                Text("＋ " + stringResource(S.string.settings_add))
             }
         }
     }
@@ -189,27 +208,29 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
 
 @Composable
 private fun ItemRow(item: ListItem, list: SettingsList, onClick: () -> Unit, onUp: (() -> Unit)? = null, onDown: (() -> Unit)? = null) {
+    val c = At.colors
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         if (list == SettingsList.STAGES) {
-            Box(Modifier.size(12.dp).clip(CircleShape).background(stageColor(item.color) ?: MaterialTheme.colorScheme.outline))
-            Box(Modifier.padding(4.dp))
+            Box(Modifier.size(12.dp).clip(CircleShape).background(stageColor(item.color) ?: c.textFaint))
         }
-        Column(Modifier.weight(1f)) {
-            Text(localName(item.name, item.nameBn) + if (!item.isActive) " · " + stringResource(S.string.settings_off) else "")
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(localName(item.name, item.nameBn), style = At.type.name, color = if (item.isActive) c.text else c.textMuted)
             val marks = listOfNotNull(
-                if (item.askDate) "📅 " + (item.dateLabel ?: "") else null,
-                if (item.noteRequired) "✎" else null,
+                if (item.askDate) stringResource(S.string.settings_asks_date, item.dateLabel ?: "") else null,
+                if (item.noteRequired) stringResource(S.string.settings_needs_note) else null,
                 item.followUpDays?.let { stringResource(S.string.settings_next_call_days, it) }
             )
-            if (marks.isNotEmpty()) Text(marks.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+            if (marks.isNotEmpty()) Text(marks.joinToString(" · "), style = At.type.bodySmall, color = c.textMuted)
         }
-        if (onUp != null) TextButton(onClick = onUp) { Text("↑") }
-        if (onDown != null) TextButton(onClick = onDown) { Text("↓") }
+        if (!item.isActive) Pill(stringResource(S.string.settings_off), c.neutral)
+        if (onUp != null) IconAction(AtIcons.ChevronUp, stringResource(S.string.ho_move_up), onUp)
+        if (onDown != null) IconAction(AtIcons.ChevronDown, stringResource(S.string.ho_move_down), onDown)
+        if (onUp == null) Icon(AtIcons.ChevronRight, null, Modifier.padding(end = 8.dp).size(18.dp), tint = c.textFaint)
     }
-    HorizontalDivider()
 }
 
 /** Add / edit one row. Stages also get colour, ask-for-date, note-required and next-call days. */
@@ -250,89 +271,11 @@ private fun ItemDialog(
         )
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (item == null) S.string.settings_add else S.string.settings_edit)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it.take(if (stage) 40 else 80) },
-                    label = { Text(stringResource(S.string.settings_name)) },
-                    isError = problem,
-                    supportingText = if (problem) {
-                        { Text(stringResource(S.string.settings_name_needed)) }
-                    } else {
-                        null
-                    },
-                    singleLine = true
-                )
-                if (list.hasBangla) {
-                    OutlinedTextField(
-                        value = nameBn,
-                        onValueChange = { nameBn = it.take(if (stage) 40 else 80) },
-                        label = { Text(stringResource(S.string.settings_name_bn)) },
-                        singleLine = true
-                    )
-                }
-                if (stage) {
-                    Text(stringResource(S.string.settings_colour), style = MaterialTheme.typography.labelMedium)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        StageColors.palette.forEach { c ->
-                            Box(
-                                Modifier.size(if (c == color) 32.dp else 26.dp).clip(CircleShape)
-                                    .background(stageColor(c) ?: MaterialTheme.colorScheme.outline).clickable { color = c }
-                            )
-                        }
-                    }
-                    if (item?.kind == null || item.kind == "open") {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("📅 " + stringResource(S.string.settings_ask_date), modifier = Modifier.weight(1f))
-                            Switch(askDate, onCheckedChange = { askDate = it })
-                        }
-                        if (askDate) {
-                            OutlinedTextField(
-                                value = dateLabel,
-                                onValueChange = { dateLabel = it.take(40) },
-                                label = { Text(stringResource(S.string.settings_date_label)) },
-                                singleLine = true
-                            )
-                        } else {
-                            Text("⏰ " + stringResource(S.string.settings_next_call), style = MaterialTheme.typography.labelMedium)
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                listOf<Int?>(null, 0, 1, 2, 3, 7, 14).forEach { d ->
-                                    FilterChip(followUp == d, onClick = { followUp = d }, label = {
-                                        Text(
-                                            when (d) {
-                                                null -> stringResource(S.string.settings_none)
-                                                0 -> stringResource(S.string.settings_same_day)
-                                                else -> stringResource(S.string.settings_next_call_days, d)
-                                            }
-                                        )
-                                    })
-                                }
-                            }
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("✎ " + stringResource(S.string.settings_note_required), modifier = Modifier.weight(1f))
-                            Switch(noteRequired, onCheckedChange = { noteRequired = it })
-                        }
-                    }
-                }
-                if (!system) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(S.string.settings_active), modifier = Modifier.weight(1f))
-                        Switch(active, onCheckedChange = { active = it })
-                    }
-                }
-                if (onDelete != null) {
-                    TextButton(onClick = { confirmDelete = true }) {
-                        Text(stringResource(S.string.lead_delete), color = MaterialTheme.colorScheme.error)
-                    }
-                }
-            }
-        },
-        confirmButton = {
+    AtSheet(
+        title = stringResource(if (item == null) S.string.settings_add else S.string.settings_edit),
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
             Button(onClick = {
                 if (name.isBlank()) {
                     problem = true
@@ -359,9 +302,87 @@ private fun ItemDialog(
                     }
                 )
             }) { Text(stringResource(S.string.common_save)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
-    )
+        }
+    ) {
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it.take(if (stage) 40 else 80) },
+            label = { Text(stringResource(S.string.settings_name)) },
+            isError = problem,
+            supportingText = if (problem) {
+                { Text(stringResource(S.string.settings_name_needed)) }
+            } else {
+                null
+            },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        if (list.hasBangla) {
+            OutlinedTextField(
+                value = nameBn,
+                onValueChange = { nameBn = it.take(if (stage) 40 else 80) },
+                label = { Text(stringResource(S.string.settings_name_bn)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        if (stage) {
+            CapText(stringResource(S.string.settings_colour))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                StageColors.palette.forEach { c ->
+                    Box(
+                        Modifier.size(if (c == color) 32.dp else 26.dp).clip(CircleShape)
+                            .background(stageColor(c) ?: At.colors.textMuted).clickable { color = c }
+                    )
+                }
+            }
+            if (item?.kind == null || item.kind == "open") {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(S.string.settings_ask_date), modifier = Modifier.weight(1f))
+                    Switch(askDate, onCheckedChange = { askDate = it })
+                }
+                if (askDate) {
+                    OutlinedTextField(
+                        value = dateLabel,
+                        onValueChange = { dateLabel = it.take(40) },
+                        label = { Text(stringResource(S.string.settings_date_label)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                } else {
+                    CapText("⏰ " + stringResource(S.string.settings_next_call))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf<Int?>(null, 0, 1, 2, 3, 7, 14).forEach { d ->
+                            FilterChip(followUp == d, onClick = { followUp = d }, label = {
+                                Text(
+                                    when (d) {
+                                        null -> stringResource(S.string.settings_none)
+                                        0 -> stringResource(S.string.settings_same_day)
+                                        else -> stringResource(S.string.settings_next_call_days, d)
+                                    }
+                                )
+                            })
+                        }
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("✎ " + stringResource(S.string.settings_note_required), modifier = Modifier.weight(1f))
+                    Switch(noteRequired, onCheckedChange = { noteRequired = it })
+                }
+            }
+        }
+        if (!system) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(S.string.settings_active), modifier = Modifier.weight(1f))
+                Switch(active, onCheckedChange = { active = it })
+            }
+        }
+        if (onDelete != null) {
+            TextButton(onClick = { confirmDelete = true }) {
+                Text(stringResource(S.string.lead_delete), color = At.colors.danger.fg)
+            }
+        }
+    }
 }
 
 private fun listTitle(list: SettingsList) = when (list) {

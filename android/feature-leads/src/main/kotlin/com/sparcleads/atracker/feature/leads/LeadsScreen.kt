@@ -1,31 +1,34 @@
 package com.sparcleads.atracker.feature.leads
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -36,8 +39,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,8 +53,40 @@ import com.sparcleads.atracker.core.model.LeadRow
 import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.NextCallGroup
 import com.sparcleads.atracker.core.model.ScoreBand
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtButton
+import com.sparcleads.atracker.core.ui.AtFab
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtSearchField
+import com.sparcleads.atracker.core.ui.AtShape
+import com.sparcleads.atracker.core.ui.AtSpace
+import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.Avatar
+import com.sparcleads.atracker.core.ui.ButtonKind
+import com.sparcleads.atracker.core.ui.CapText
+import com.sparcleads.atracker.core.ui.CircleIconButton
+import com.sparcleads.atracker.core.ui.DotLine
+import com.sparcleads.atracker.core.ui.EmptyState
+import com.sparcleads.atracker.core.ui.FilterPill
+import com.sparcleads.atracker.core.ui.OptionTile
+import com.sparcleads.atracker.core.ui.Pill
+import com.sparcleads.atracker.core.ui.Tone
 import java.time.Instant
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+/** What the list screen asks the view model to do; a screenshot test passes no-ops. */
+class LeadsActions(
+    val search: (String) -> Unit = {},
+    val sort: (LeadSort) -> Unit = {},
+    val toggleMine: () -> Unit = {},
+    val toggleStarred: () -> Unit = {},
+    val toggleClosed: () -> Unit = {},
+    val refresh: () -> Unit = {},
+    val star: (LeadRow) -> Unit = {},
+    val loadMore: () -> Unit = {},
+    val clearSearch: () -> Boolean = { false }
+)
 
 @Composable
 fun LeadsScreen(
@@ -60,9 +99,56 @@ fun LeadsScreen(
     board: (@Composable () -> Unit)? = null,
     onDuplicates: (() -> Unit)? = null,
     onHandovers: (() -> Unit)? = null,
+    onCall: ((String) -> Unit)? = null,
+    showBack: Boolean = true,
     bulk: (@Composable (ids: List<String>, clear: () -> Unit) -> Unit)? = null
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
+    LeadsContent(
+        state = state,
+        actions = LeadsActions(
+            search = vm::search,
+            sort = vm::sort,
+            toggleMine = vm::toggleMine,
+            toggleStarred = vm::toggleStarred,
+            toggleClosed = vm::toggleClosed,
+            refresh = vm::refresh,
+            star = vm::star,
+            loadMore = vm::loadMore,
+            clearSearch = vm::clearSearch
+        ),
+        zone = zone,
+        canAdd = canAdd,
+        onOpen = onOpen,
+        onAdd = onAdd,
+        onBack = onBack,
+        board = board,
+        onDuplicates = onDuplicates,
+        onHandovers = onHandovers,
+        onCall = onCall,
+        showBack = showBack,
+        bulk = bulk
+    )
+}
+
+/** The Leads tab (mockup #3): header with search and filter chips, then one card per lead. */
+@Composable
+fun LeadsContent(
+    state: LeadsState,
+    actions: LeadsActions,
+    zone: ZoneId,
+    canAdd: Boolean,
+    onOpen: (String) -> Unit,
+    onAdd: () -> Unit,
+    onBack: () -> Unit,
+    board: (@Composable () -> Unit)? = null,
+    onDuplicates: (() -> Unit)? = null,
+    onHandovers: (() -> Unit)? = null,
+    onCall: ((String) -> Unit)? = null,
+    showBack: Boolean = true,
+    bulk: (@Composable (ids: List<String>, clear: () -> Unit) -> Unit)? = null
+) {
+    val c = At.colors
     // marked leads (§2.4.11): cleared when the search, filters or sort change
     var marked by remember { mutableStateOf(setOf<String>()) }
     LaunchedEffect(state.query) { marked = emptySet() }
@@ -72,122 +158,125 @@ fun LeadsScreen(
     BackHandler {
         if (marked.isNotEmpty()) {
             marked = emptySet()
-        } else if (!vm.clearSearch()) {
+        } else if (!actions.clearSearch()) {
             onBack()
         }
     }
 
     // load the next page when the last rows come into view
     val nearEnd by remember { derivedStateOf { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 } }
-    LaunchedEffect(nearEnd, state.rows.size) { if (nearEnd >= state.rows.size - 5) vm.loadMore() }
+    LaunchedEffect(nearEnd, state.rows.size) { if (nearEnd >= state.rows.size - 5) actions.loadMore() }
 
     if (sortOpen) {
         AlertDialog(
             onDismissRequest = { sortOpen = false },
-            title = { Text(stringResource(S.string.leads_sort_title)) },
+            shape = AtShape.dialog,
+            containerColor = c.surface,
+            title = { Text(stringResource(S.string.leads_sort_title), style = At.type.heading) },
             text = {
-                Column {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     LeadSort.entries.forEach { s ->
-                        TextButton(onClick = {
-                            vm.sort(s)
+                        OptionTile(stringResource(sortLabel(s)), c.primary, s == state.query.sort, onClick = {
+                            actions.sort(s)
                             sortOpen = false
-                        }) {
-                            val label = stringResource(sortLabel(s))
-                            Text(if (s == state.query.sort) "✓ $label" else label)
-                        }
+                        }, modifier = Modifier.fillMaxWidth())
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { sortOpen = false }) { Text(stringResource(S.string.common_cancel)) } }
+            confirmButton = {
+                AtButton(stringResource(S.string.common_cancel), { sortOpen = false }, kind = ButtonKind.Ghost, compact = true)
+            }
         )
     }
 
-    Surface(Modifier.fillMaxSize()) {
-        Box(Modifier.safeDrawingPadding()) {
-            Column(Modifier.fillMaxSize().widthIn(max = 640.dp).align(Alignment.TopCenter)) {
+    Box(Modifier.fillMaxSize().background(c.background)) {
+        Column(Modifier.fillMaxSize().widthIn(max = 640.dp).align(Alignment.TopCenter)) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .background(c.surface)
+                    .statusBarsPadding()
+                    .padding(bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 if (marked.isNotEmpty()) {
-                    Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { marked = emptySet() }) { Text("✕") }
-                        Text(
-                            stringResource(S.string.bulk_selected, marked.size),
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.weight(1f)
+                    AtTopBar(
+                        stringResource(S.string.bulk_selected, marked.size),
+                        onBack = { marked = emptySet() },
+                        backLabel = stringResource(S.string.leads_clear_marks)
+                    ) {
+                        AtButton(
+                            stringResource(S.string.bulk_all, minOf(state.rows.size, 2000)),
+                            { marked = state.rows.take(2000).map { it.id }.toSet() },
+                            kind = ButtonKind.Tonal,
+                            compact = true
                         )
-                        TextButton(onClick = { marked = state.rows.take(2000).map { it.id }.toSet() }) {
-                            Text(stringResource(S.string.bulk_all, minOf(state.rows.size, 2000)))
-                        }
                     }
                 } else {
-                    Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = onBack) { Text("←") }
-                        Text(
-                            stringResource(S.string.leads_title),
-                            style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier.weight(1f)
-                        )
-                        onHandovers?.let { TextButton(onClick = it) { Text("📋") } }
-                        onDuplicates?.let { TextButton(onClick = it) { Text("🔗") } }
+                    AtTopBar(
+                        stringResource(S.string.leads_title),
+                        onBack = if (showBack) onBack else null,
+                        count = if (!state.loading || state.rows.isNotEmpty()) groupedNumber(state.total) else null
+                    ) {
+                        onHandovers?.let { CircleIconButton(AtIcons.Handshake, stringResource(S.string.leads_handovers_a11y), it) }
+                        onDuplicates?.let { CircleIconButton(AtIcons.GitMerge, stringResource(S.string.leads_dups_a11y), it) }
                         if (board != null) {
-                            TextButton(onClick = { boardMode = !boardMode }) {
-                                Text(stringResource(if (boardMode) S.string.leads_list_view else S.string.leads_board))
-                            }
-                        }
-                        if (!state.loading || state.rows.isNotEmpty()) {
-                            Text(stringResource(S.string.leads_total, state.total), style = MaterialTheme.typography.bodySmall)
+                            CircleIconButton(
+                                if (boardMode) AtIcons.List else AtIcons.Kanban,
+                                stringResource(if (boardMode) S.string.leads_list_a11y else S.string.leads_board_a11y),
+                                { boardMode = !boardMode },
+                                container = if (boardMode) c.info.bg else c.surfaceMuted,
+                                tint = if (boardMode) c.primary else c.text
+                            )
                         }
                     }
                 }
-                OutlinedTextField(
-                    value = state.query.search,
-                    onValueChange = vm::search,
-                    singleLine = true,
-                    placeholder = { Text(stringResource(S.string.leads_search_hint)) },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                AtSearchField(
+                    state.query.search,
+                    actions.search,
+                    stringResource(S.string.leads_search_hint),
+                    Modifier.padding(horizontal = AtSpace.screen)
                 )
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = AtSpace.screen),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    TextButton(onClick = { sortOpen = true }) {
-                        Text(stringResource(S.string.leads_sort, stringResource(sortLabel(state.query.sort))))
-                    }
-                    FilterChip(state.query.mine, onClick = vm::toggleMine, label = { Text(stringResource(S.string.leads_my_list)) })
-                    FilterChip(state.query.starred, onClick = vm::toggleStarred, label = { Text(stringResource(S.string.leads_starred)) })
-                    FilterChip(state.query.includeClosed, onClick = vm::toggleClosed, label = {
-                        Text(stringResource(S.string.leads_closed_too))
-                    })
+                    FilterPill(stringResource(sortLabel(state.query.sort)), state.query.sort != LeadSort.NEXT_CALL, {
+                        sortOpen = true
+                    }, icon = AtIcons.ListFilter)
+                    FilterPill(stringResource(S.string.leads_my_list), state.query.mine, actions.toggleMine)
+                    FilterPill(stringResource(S.string.leads_starred), state.query.starred, actions.toggleStarred, icon = AtIcons.Star)
+                    FilterPill(stringResource(S.string.leads_closed_too), state.query.includeClosed, actions.toggleClosed)
                 }
-                HorizontalDivider()
-                when {
-                    boardMode && board != null -> board()
-                    state.error && state.rows.isEmpty() -> Column(Modifier.padding(16.dp)) {
-                        Text(stringResource(S.string.leads_load_error))
-                        TextButton(onClick = vm::refresh) { Text(stringResource(S.string.common_retry)) }
-                    }
-                    !state.loading && state.rows.isEmpty() -> Column(Modifier.padding(24.dp)) {
-                        Text(
-                            stringResource(if (state.filtered) S.string.leads_no_match else S.string.leads_empty_title),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Text(stringResource(if (state.filtered) S.string.leads_no_match_body else S.string.leads_empty_body))
-                    }
-                    else -> Column(Modifier.weight(1f)) {
-                        LeadList(state.rows, state, zone, listState, marked, onOpen = { id ->
-                            if (marked.isNotEmpty()) marked = if (id in marked) marked - id else marked + id else onOpen(id)
-                        }, onMark = { id ->
-                            if (bulk != null) marked = if (id in marked) marked - id else marked + id
-                        }, onStar = vm::star)
-                    }
+            }
+            HorizontalDivider(color = c.outline)
+            when {
+                boardMode && board != null -> board()
+                state.error && state.rows.isEmpty() -> EmptyState(
+                    stringResource(S.string.leads_load_error),
+                    icon = AtIcons.WifiOff,
+                    action = stringResource(S.string.common_retry),
+                    onAction = actions.refresh
+                )
+                !state.loading && state.rows.isEmpty() -> EmptyState(
+                    stringResource(if (state.filtered) S.string.leads_no_match else S.string.leads_empty_title),
+                    body = stringResource(if (state.filtered) S.string.leads_no_match_body else S.string.leads_empty_body),
+                    icon = if (state.filtered) AtIcons.Search else AtIcons.Users,
+                    action = if (!state.filtered && canAdd) stringResource(S.string.leads_add) else null,
+                    onAction = onAdd
+                )
+                else -> Column(Modifier.weight(1f)) {
+                    LeadList(state.rows, state, zone, listState, marked, onOpen = { id ->
+                        if (marked.isNotEmpty()) marked = if (id in marked) marked - id else marked + id else onOpen(id)
+                    }, onMark = { id ->
+                        if (bulk != null) marked = if (id in marked) marked - id else marked + id
+                    }, onStar = actions.star, onCall = onCall)
                 }
-                if (marked.isNotEmpty() && bulk != null) bulk(marked.toList()) { marked = emptySet() }
             }
-            if (canAdd && marked.isEmpty()) {
-                ExtendedFloatingActionButton(
-                    onClick = onAdd,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
-                ) { Text("＋ " + stringResource(S.string.leads_add)) }
-            }
+            if (marked.isNotEmpty() && bulk != null) bulk(marked.toList()) { marked = emptySet() }
+        }
+        if (canAdd && marked.isEmpty() && !(boardMode && board != null)) {
+            AtFab(onAdd, stringResource(S.string.leads_add), Modifier.align(Alignment.BottomEnd).padding(AtSpace.screen))
         }
     }
 }
@@ -201,30 +290,39 @@ private fun LeadList(
     marked: Set<String>,
     onOpen: (String) -> Unit,
     onMark: (String) -> Unit,
-    onStar: (LeadRow) -> Unit
+    onStar: (LeadRow) -> Unit,
+    onCall: ((String) -> Unit)?
 ) {
     val now = remember(rows) { Instant.now() }
     // group headings only when sorted by next call (§2.4 item 13)
     val grouped = state.query.sort == LeadSort.NEXT_CALL && state.query.search.isBlank()
-    LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = AtSpace.screen, end = AtSpace.screen, top = 12.dp, bottom = 96.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
         var lastGroup: NextCallGroup? = null
         rows.forEach { row ->
             val group = LeadTime.group(row.nextFollowUpAt, now, zone)
             if (grouped && group != lastGroup) {
                 lastGroup = group
                 item(key = "g-${group.name}") {
-                    Text(
+                    CapText(
                         stringResource(groupLabel(group)),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (group == NextCallGroup.OVERDUE) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp)
+                        Modifier.padding(start = 4.dp, top = 4.dp),
+                        color = if (group == NextCallGroup.OVERDUE) At.colors.danger.fg else At.colors.textMuted
                     )
                 }
             }
-            item(key = row.id) { LeadCard(row, state, zone, row.id in marked, onOpen, onMark, onStar) }
+            item(key = row.id) { LeadCard(row, state, zone, now, group, row.id in marked, onOpen, onMark, onStar, onCall) }
         }
         if (state.loading) {
-            item { Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
+            item {
+                Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = At.colors.primary)
+                }
+            }
         }
     }
 }
@@ -235,65 +333,145 @@ private fun LeadCard(
     row: LeadRow,
     state: LeadsState,
     zone: ZoneId,
+    now: Instant,
+    group: NextCallGroup,
     isMarked: Boolean,
     onOpen: (String) -> Unit,
     onMark: (String) -> Unit,
-    onStar: (LeadRow) -> Unit
+    onStar: (LeadRow) -> Unit,
+    onCall: ((String) -> Unit)?
 ) {
+    val c = At.colors
+    val context = LocalContext.current
     val stage = state.lookups.stage(row.stageId)
+    val closed = row.closedAt != null
+    val tone = when (row.rating) {
+        "hot" -> c.danger
+        "warm" -> c.warn
+        else -> c.info
+    }
+    val shape = AtShape.card
     Row(
-        Modifier.fillMaxWidth()
-            .background(if (isMarked) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface)
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(if (isMarked) c.info.bg else c.surface)
+            .border(if (isMarked) 2.dp else 1.dp, if (isMarked) c.primary else c.outline, shape)
             .combinedClickable(onClick = { onOpen(row.id) }, onLongClick = { onMark(row.id) })
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .alpha(if (closed) 0.6f else 1f)
+            .padding(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (isMarked) Text("☑ ")
+        if (isMarked) {
+            Box(Modifier.size(44.dp).clip(CircleShape).background(c.primary), contentAlignment = Alignment.Center) {
+                Icon(AtIcons.Check, null, Modifier.size(22.dp), tint = c.onPrimary)
+            }
+        } else {
+            Avatar(row.name, tone = if (closed) c.neutral else tone, ring = !closed && (row.rating == "hot" || row.rating == "warm"))
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     row.name,
-                    fontWeight = FontWeight.SemiBold,
+                    style = At.type.name,
+                    color = c.text,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, false)
                 )
-                row.rating?.let { Text("  " + ratingIcon(it)) }
-                // the admission chance chip on open cards (§2.17)
-                if (row.closedAt == null) {
-                    ScoreBand.of(row.score)?.let { band ->
-                        Text(
-                            "  " + stringResource(scoreBandLabel(band)),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.secondary
-                        )
-                    }
+                val starLabel = stringResource(if (row.starred) S.string.lcard_unstar_a11y else S.string.lcard_star_a11y, row.name)
+                Icon(
+                    AtIcons.Star,
+                    starLabel,
+                    Modifier.size(28.dp).clip(CircleShape).clickable { onStar(row) }.padding(5.dp),
+                    tint = if (row.starred) c.warn.strong else c.textFaint.copy(alpha = 0.6f)
+                )
+                Spacer(Modifier.weight(0.001f))
+                nextCallPill(row, group, zone, closed)?.let { (text, t) -> Pill(text, t) }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                stage?.let { st ->
+                    val col = stageColor(st.color)
+                    Pill(st.displayName(), if (col != null) Tone(col.darken(), col.copy(alpha = 0.16f)) else c.sky)
                 }
-                if (row.closedAt != null) {
+                val courses = row.courseIds.mapNotNull { id -> state.lookups.courses.firstOrNull { it.id == id }?.displayName() }
+                val meta = listOfNotNull(courses.firstOrNull(), state.lookups.source(row.sourceId)?.displayName())
+                if (meta.isNotEmpty()) {
                     Text(
-                        "  " + stringResource(S.string.lead_closed),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outline
+                        meta.joinToString(" · "),
+                        style = At.type.bodySmall,
+                        color = c.textMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
-            val meta = listOfNotNull(row.contact, stage?.displayName(), LeadTime.dayTime(row.nextFollowUpAt, zone)?.let { "📞 $it" })
-            Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            matchLabel(row.match)?.let {
-                Text(stringResource(it), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            val last = LeadTime.parse(row.lastContactedAt)
+            if (last != null) {
+                DotLine(stringResource(S.string.lcard_last_contact, LeadTime.dayTime(row.lastContactedAt, zone).orEmpty()), c.ok.fg)
+            } else if (!closed) {
+                DotLine(stringResource(S.string.lcard_not_called), c.textFaint)
+            }
+            val chips = buildList {
+                matchLabel(row.match)?.let { add(stringResource(it) to c.info) }
+                if (!closed) {
+                    ScoreBand.of(row.score)?.let { band ->
+                        add(stringResource(scoreBandLabel(band)) + (row.score?.let { " · $it%" } ?: "") to c.ai)
+                    }
+                }
+                if (closed) add(stringResource(S.string.lead_closed) to c.neutral)
+            }
+            if (chips.isNotEmpty()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { chips.forEach { (t, tn) -> Pill(t, tn) } }
             }
         }
-        TextButton(onClick = { onStar(row) }) { Text(if (row.starred) "⭐" else "☆") }
+        if (!closed && (row.phone != null || row.whatsappNumber != null || row.whatsappUsername != null)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (row.phone != null && onCall != null) {
+                    CircleIconButton(AtIcons.Phone, stringResource(S.string.lcard_call_a11y, row.name), {
+                        onCall(row.id)
+                    }, container = c.ok.bg, tint = c.ok.fg, size = 40.dp)
+                }
+                val wa = row.whatsappNumber ?: row.phone
+                if (wa != null || row.whatsappUsername != null) {
+                    CircleIconButton(
+                        AtIcons.MessageCircle,
+                        stringResource(S.string.lcard_wa_a11y, row.name),
+                        {
+                            openLeadWhatsApp(context, wa, row.whatsappUsername, null).message?.let {
+                                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        container = c.whatsapp.bg,
+                        tint = c.whatsapp.fg,
+                        size = 40.dp
+                    )
+                }
+            }
+        }
     }
-    HorizontalDivider()
 }
 
-internal fun ratingIcon(rating: String) = when (rating) {
-    "hot" -> "🔥"
-    "warm" -> "🌤"
-    "cold" -> "❄️"
-    else -> ""
+/** The next-call pill on a card: red when late, amber with the time today, grey otherwise. */
+@Composable
+private fun nextCallPill(row: LeadRow, group: NextCallGroup, zone: ZoneId, closed: Boolean): Pair<String, Tone>? {
+    if (closed) return null
+    val c = At.colors
+    val at = LeadTime.parse(row.nextFollowUpAt)?.atZone(zone) ?: return null
+    val locale = LocalConfiguration.current.locales[0]
+    return when (group) {
+        NextCallGroup.OVERDUE -> at.format(DateTimeFormatter.ofPattern("d MMM", locale)) to c.danger
+        NextCallGroup.TODAY -> at.format(DateTimeFormatter.ofPattern("h:mm a", locale)) to c.warn
+        NextCallGroup.TOMORROW -> stringResource(S.string.lcard_tomorrow) to c.neutral
+        NextCallGroup.THIS_WEEK -> at.format(DateTimeFormatter.ofPattern("EEE", locale)) to c.neutral
+        else -> at.format(DateTimeFormatter.ofPattern("d MMM", locale)) to c.neutral
+    }
 }
+
+/** A darker shade of a stage colour, for text on its own light tint. */
+internal fun Color.darken(f: Float = 0.62f) = Color(red * f, green * f, blue * f, 1f)
+
+private fun groupedNumber(n: Int): String = java.text.NumberFormat.getIntegerInstance().format(n)
 
 internal fun sortLabel(sort: LeadSort) = when (sort) {
     LeadSort.NEXT_CALL -> S.string.sort_next_call

@@ -7,29 +7,31 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,8 +43,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.sparcleads.atracker.core.data.LeadRepository
@@ -53,6 +58,25 @@ import com.sparcleads.atracker.core.model.ImportBatch
 import com.sparcleads.atracker.core.model.ImportError
 import com.sparcleads.atracker.core.model.ImportField
 import com.sparcleads.atracker.core.model.Lookups
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtButton
+import com.sparcleads.atracker.core.ui.AtCard
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtShape
+import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.Avatar
+import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.BottomActionBar
+import com.sparcleads.atracker.core.ui.ButtonKind
+import com.sparcleads.atracker.core.ui.CapText
+import com.sparcleads.atracker.core.ui.EmptyState
+import com.sparcleads.atracker.core.ui.FilterPill
+import com.sparcleads.atracker.core.ui.LinkText
+import com.sparcleads.atracker.core.ui.ListLine
+import com.sparcleads.atracker.core.ui.RowGroup
+import com.sparcleads.atracker.core.ui.SectionCard
+import com.sparcleads.atracker.core.ui.Segmented
+import com.sparcleads.atracker.core.ui.StatTile
 import java.io.File
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -81,13 +105,49 @@ internal val EXPORT_HEADER = listOf(
     "Next follow-up", "Last contacted", "Campus visit", "Score", "Notes"
 )
 
-/** A button that opens a menu of [options]; [selected] null shows [none]. */
+/**
+ * A field-like picker that opens a menu of [options]; [selected] null shows [none]. With a [label] it
+ * reads "label … value ▾" across the row; with an empty label it shows only the value, as a dropdown box.
+ */
 @Composable
-internal fun <T> ChoiceButton(label: String, options: List<Pair<T, String>>, selected: T?, none: String?, onPick: (T?) -> Unit) {
+internal fun <T> ChoiceButton(
+    label: String,
+    options: List<Pair<T, String>>,
+    selected: T?,
+    none: String?,
+    modifier: Modifier = Modifier,
+    onPick: (T?) -> Unit
+) {
     var open by remember { mutableStateOf(false) }
-    Box {
-        OutlinedButton(onClick = { open = true }) {
-            Text(label + ": " + (options.firstOrNull { it.first == selected }?.second ?: none ?: "—"))
+    val c = At.colors
+    val value = options.firstOrNull { it.first == selected }?.second ?: none ?: "—"
+    Box(modifier) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 46.dp)
+                .clip(AtShape.control)
+                .background(c.surface)
+                .border(1.dp, c.outline, AtShape.control)
+                .clickable(role = Role.DropdownList) { open = true }
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (label.isNotEmpty()) {
+                Text(label, style = At.type.body, color = c.textBody, modifier = Modifier.weight(1f))
+                Text(value, style = At.type.name, color = if (selected == null) c.textMuted else c.text, maxLines = 1)
+            } else {
+                Text(
+                    value,
+                    style = At.type.name,
+                    color = if (selected == null) c.textMuted else c.text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Icon(AtIcons.ChevronDown, contentDescription = null, tint = c.textMuted, modifier = Modifier.size(16.dp))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             if (none != null) {
@@ -96,10 +156,10 @@ internal fun <T> ChoiceButton(label: String, options: List<Pair<T, String>>, sel
                     onPick(null)
                 })
             }
-            options.forEach { (value, text) ->
+            options.forEach { (v, text) ->
                 DropdownMenuItem(text = { Text(text) }, onClick = {
                     open = false
-                    onPick(value)
+                    onPick(v)
                 })
             }
         }
@@ -133,14 +193,6 @@ private fun displayName(context: Context, uri: Uri): String = runCatching {
         if (c.moveToFirst()) c.getString(0) else null
     }
 }.getOrNull() ?: "leads.csv"
-
-@Composable
-private fun TopBar(title: String, onBack: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = onBack) { Text("←") }
-        Text(title, style = MaterialTheme.typography.titleLarge)
-    }
-}
 
 /** What the import run has done so far. */
 private data class ImportRun(
@@ -254,182 +306,269 @@ fun ImportScreen(repo: LeadRepository, lookups: Lookups, onBack: () -> Unit) {
         }
     }
 
-    Surface(Modifier.fillMaxSize()) {
-        Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            TopBar(stringResource(S.string.imp_title), onBack)
-            Column(
-                Modifier.padding(horizontal = 16.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                val r = run
-                when {
-                    showHistory -> ImportHistory(history, onUndo = { id ->
+    val c = At.colors
+    val r = run
+    val picking = !showHistory && r == null
+    Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
+        AtTopBar(stringResource(S.string.imp_title), onBack = onBack) {
+            if (picking) LinkText(stringResource(S.string.imp_history), onClick = { showHistory = true }, underline = false)
+        }
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            when {
+                showHistory -> ImportHistory(history, onUndo = { id ->
+                    scope.launch {
+                        repo.undoImport(id)
+                        history = null
+                        repo.importHistory().onSuccess { history = it }
+                    }
+                }, onClose = { showHistory = false })
+                r != null -> ImportResult(r, rows.size, onUndo = {
+                    r.batchId?.let { id ->
                         scope.launch {
-                            repo.undoImport(id)
-                            history = null
-                            repo.importHistory().onSuccess { history = it }
+                            repo.undoImport(id).fold(
+                                onSuccess = { u -> run = r.copy(undone = context.getString(S.string.imp_undone, u.removed, u.kept)) },
+                                onFailure = { e -> run = r.copy(failure = e.message) }
+                            )
                         }
-                    }, onClose = { showHistory = false })
-                    r != null -> ImportResult(r, rows.size, onUndo = {
-                        r.batchId?.let { id ->
-                            scope.launch {
-                                repo.undoImport(id).fold(
-                                    onSuccess = { u -> run = r.copy(undone = context.getString(S.string.imp_undone, u.removed, u.kept)) },
-                                    onFailure = { e -> run = r.copy(failure = e.message) }
-                                )
+                    }
+                }, onAnother = {
+                    run = null
+                    rows = emptyList()
+                    fileName = null
+                }, onDone = onBack)
+                else -> {
+                    val pick = {
+                        picker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel"))
+                    }
+                    if (fileName == null) {
+                        AtCard {
+                            FileBadge()
+                            Text(stringResource(S.string.imp_intro), style = At.type.body, color = c.textBody)
+                            AtButton(stringResource(S.string.imp_pick), pick, Modifier.fillMaxWidth(), icon = AtIcons.Upload)
+                        }
+                    } else {
+                        AtCard {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                FileBadge()
+                                Column(Modifier.weight(1f)) {
+                                    Text(fileName!!, style = At.type.name, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(stringResource(S.string.imp_rows_n, rows.size), style = At.type.bodySmall, color = c.textMuted)
+                                }
+                                AtButton(stringResource(S.string.imp_pick_other), pick, kind = ButtonKind.Outline, compact = true)
                             }
                         }
-                    }, onAnother = {
-                        run = null
-                        rows = emptyList()
-                        fileName = null
-                    }, onDone = onBack)
-                    else -> {
-                        Text(stringResource(S.string.imp_intro), style = MaterialTheme.typography.bodyMedium)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = {
-                                picker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel"))
-                            }) { Text(stringResource(if (fileName == null) S.string.imp_pick else S.string.imp_pick_other)) }
-                            TextButton(onClick = { showHistory = true }) { Text(stringResource(S.string.imp_history)) }
-                        }
-                        readError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                        if (fileName != null) {
-                            Text(stringResource(S.string.imp_file, fileName!!, rows.size), style = MaterialTheme.typography.titleSmall)
-                            Text(stringResource(S.string.imp_columns), style = MaterialTheme.typography.titleSmall)
-                            val cols = header.mapIndexed { i, h -> i to h.ifBlank { "#${i + 1}" } }
+                    }
+                    readError?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
+                    if (fileName != null) {
+                        val first = rows.firstOrNull()
+                        val cols = header.mapIndexed { i, h -> i to h.ifBlank { "#${i + 1}" } }
+                        AtCard(padding = PaddingValues(0.dp)) {
+                            Row(Modifier.padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 8.dp)) {
+                                CapText(stringResource(S.string.imp_col_field), Modifier.weight(1f))
+                                CapText(stringResource(S.string.imp_col_from), Modifier.weight(1f))
+                            }
                             ImportField.entries.forEach { f ->
-                                ChoiceButton(
-                                    label = fieldLabel(f) + if (f.required) " *" else "",
-                                    options = cols,
-                                    selected = mapping[f],
-                                    none = stringResource(S.string.imp_not_in_file)
-                                ) { col -> if (col == null) mapping.remove(f) else mapping[f] = col }
-                            }
-                            if (!hasContact) Text(stringResource(S.string.imp_need_contact), color = MaterialTheme.colorScheme.error)
-                            rows.firstOrNull()?.let { first ->
-                                Text(
-                                    stringResource(S.string.imp_preview) + " " +
-                                        mapping.entries.sortedBy {
-                                            it.key.ordinal
-                                        }.joinToString(" · ") { first.getOrElse(it.value) { "" } },
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
-
-                            Text(stringResource(S.string.imp_settings), style = MaterialTheme.typography.titleSmall)
-                            if (courses.isNotEmpty()) {
-                                ChoiceButton(
-                                    label = stringResource(S.string.imp_f_course) + if (ImportField.COURSE in mapping) "" else " *",
-                                    options = courses.map { it.id to it.displayName() },
-                                    selected = courseId,
-                                    none = if (ImportField.COURSE in mapping) stringResource(S.string.imp_from_file) else null
-                                ) { courseId = it }
-                                if (ImportField.COURSE in mapping) {
-                                    Text(stringResource(S.string.imp_course_fallback), style = MaterialTheme.typography.bodySmall)
+                                HorizontalDivider(color = c.divider)
+                                Row(
+                                    Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(fieldLabel(f) + if (f.required) " *" else "", style = At.type.name, color = c.text)
+                                        val sample = mapping[f]?.let { first?.getOrNull(it) }?.takeIf { it.isNotBlank() }
+                                        sample?.let {
+                                            Text(
+                                                it,
+                                                style = At.type.bodySmall,
+                                                color = c.textMuted,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
+                                    ChoiceButton(
+                                        label = "",
+                                        options = cols,
+                                        selected = mapping[f],
+                                        none = stringResource(S.string.imp_not_in_file),
+                                        modifier = Modifier.weight(1f)
+                                    ) { col -> if (col == null) mapping.remove(f) else mapping[f] = col }
                                 }
                             }
+                        }
+                        if (!hasContact) Banner(stringResource(S.string.imp_need_contact), c.warn, icon = AtIcons.TriangleAlert)
+
+                        CapText(stringResource(S.string.imp_settings))
+                        if (courses.isNotEmpty()) {
                             ChoiceButton(
-                                label = stringResource(S.string.imp_f_source),
-                                options = lookups.sources.filter { it.isActive }.map { it.id to it.displayName() },
-                                selected = sourceId,
-                                none = stringResource(if (ImportField.SOURCE in mapping) S.string.imp_from_file else S.string.imp_none)
-                            ) { sourceId = it }
-
-                            Text(stringResource(S.string.imp_dup_title), style = MaterialTheme.typography.bodyMedium)
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                listOf(
-                                    "skip" to S.string.imp_dup_skip,
-                                    "update" to S.string.imp_dup_update,
-                                    "create" to S.string.imp_dup_create
-                                ).forEach { (k, s) ->
-                                    FilterChip(selected = onDuplicate == k, onClick = {
-                                        onDuplicate = k
-                                    }, label = { Text(stringResource(s)) })
-                                }
+                                label = stringResource(S.string.imp_f_course) + if (ImportField.COURSE in mapping) "" else " *",
+                                options = courses.map { it.id to it.displayName() },
+                                selected = courseId,
+                                none = if (ImportField.COURSE in mapping) stringResource(S.string.imp_from_file) else null
+                            ) { courseId = it }
+                            if (ImportField.COURSE in mapping) {
+                                Text(stringResource(S.string.imp_course_fallback), style = At.type.bodySmall, color = c.textMuted)
                             }
+                        }
+                        ChoiceButton(
+                            label = stringResource(S.string.imp_f_source),
+                            options = lookups.sources.filter { it.isActive }.map { it.id to it.displayName() },
+                            selected = sourceId,
+                            none = stringResource(if (ImportField.SOURCE in mapping) S.string.imp_from_file else S.string.imp_none)
+                        ) { sourceId = it }
 
-                            Text(stringResource(S.string.imp_assign_title), style = MaterialTheme.typography.bodyMedium)
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                listOf(
-                                    "none" to S.string.imp_assign_none,
-                                    "one" to S.string.imp_assign_one,
-                                    "share" to S.string.imp_assign_share
-                                ).forEach { (k, s) ->
-                                    FilterChip(selected = assign == k, onClick = {
-                                        assign = k
-                                        chosen.clear()
-                                    }, label = { Text(stringResource(s)) })
-                                }
+                        Text(stringResource(S.string.imp_dup_title), style = At.type.name, color = c.text)
+                        Segmented(
+                            listOf(
+                                "skip" to stringResource(S.string.imp_dup_skip),
+                                "update" to stringResource(S.string.imp_dup_update),
+                                "create" to stringResource(S.string.imp_dup_create)
+                            ),
+                            selected = onDuplicate,
+                            onSelect = { onDuplicate = it }
+                        )
+
+                        Text(stringResource(S.string.imp_assign_title), style = At.type.name, color = c.text)
+                        Segmented(
+                            listOf(
+                                "none" to stringResource(S.string.imp_assign_none),
+                                "one" to stringResource(S.string.imp_assign_one),
+                                "share" to stringResource(S.string.imp_assign_share)
+                            ),
+                            selected = assign,
+                            onSelect = {
+                                assign = it
+                                chosen.clear()
                             }
-                            if (assign != "none") {
-                                people.forEach { p ->
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Checkbox(checked = p.userId in chosen, onCheckedChange = { on ->
+                        )
+                        if (assign != "none") {
+                            RowGroup(
+                                rows = people.map<HandoverPerson, @Composable () -> Unit> { p ->
+                                    {
+                                        val toggle = { on: Boolean ->
                                             if (assign == "one") chosen.clear()
                                             if (on) chosen.add(p.userId) else chosen.remove(p.userId)
-                                        })
-                                        Text(p.name + if (p.isMe) " (" + stringResource(S.string.imp_me) + ")" else "")
+                                        }
+                                        ListLine(
+                                            title = p.name + if (p.isMe) " (" + stringResource(S.string.imp_me) + ")" else "",
+                                            sub = null,
+                                            leading = { Avatar(p.name, size = 36.dp) },
+                                            onClick = { toggle(p.userId !in chosen) }
+                                        ) {
+                                            Checkbox(checked = p.userId in chosen, onCheckedChange = { toggle(it) })
+                                        }
                                     }
                                 }
-                            }
-
-                            Button(enabled = ready, onClick = { start() }) { Text(stringResource(S.string.imp_run, rows.size)) }
+                            )
                         }
                     }
                 }
             }
         }
+        if (picking && fileName != null) {
+            BottomActionBar {
+                Text(
+                    stringResource(S.string.imp_bottom_hint),
+                    style = At.type.bodySmall,
+                    color = c.textMuted,
+                    modifier = Modifier.weight(1f)
+                )
+                AtButton(stringResource(S.string.imp_run, rows.size), { start() }, enabled = ready)
+            }
+        }
+    }
+}
+
+@Composable
+private fun FileBadge() {
+    val c = At.colors
+    Box(
+        Modifier.size(44.dp).clip(AtShape.tile).background(c.ok.bg),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(AtIcons.FileSpreadsheet, contentDescription = null, tint = c.ok.fg, modifier = Modifier.size(22.dp))
     }
 }
 
 @Composable
 private fun ImportResult(r: ImportRun, total: Int, onUndo: () -> Unit, onAnother: () -> Unit, onDone: () -> Unit) {
+    val c = At.colors
     if (!r.finished) {
-        Text(stringResource(S.string.imp_running, r.done, total))
-        LinearProgressIndicator(progress = { if (total == 0) 0f else r.done.toFloat() / total }, modifier = Modifier.fillMaxWidth())
+        AtCard {
+            Text(stringResource(S.string.imp_running, r.done, total), style = At.type.name, color = c.text)
+            LinearProgressIndicator(
+                progress = { if (total == 0) 0f else r.done.toFloat() / total },
+                modifier = Modifier.fillMaxWidth(),
+                color = c.primary,
+                trackColor = c.surfaceMuted
+            )
+        }
         return
     }
-    Text(stringResource(S.string.imp_done_title), style = MaterialTheme.typography.titleMedium)
-    Text(stringResource(S.string.imp_counts, r.created, r.updated, r.skipped, r.errors.size))
-    r.failure?.let { Text(stringResource(S.string.imp_stopped, r.done, it), color = MaterialTheme.colorScheme.error) }
-    if (r.errors.isNotEmpty()) {
-        Text(stringResource(S.string.imp_errors), style = MaterialTheme.typography.titleSmall)
-        r.errors.take(100).forEach { e ->
-            Text(stringResource(S.string.imp_error_row, e.row, e.reason), style = MaterialTheme.typography.bodySmall)
+    AtCard {
+        Text(stringResource(S.string.imp_done_title), style = At.type.title, color = c.text)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            StatTile("${r.created}", stringResource(S.string.imp_s_created), Modifier.weight(1f), valueColor = c.ok.fg)
+            StatTile("${r.updated}", stringResource(S.string.imp_s_updated), Modifier.weight(1f))
+            StatTile("${r.skipped}", stringResource(S.string.imp_s_skipped), Modifier.weight(1f))
+            StatTile(
+                "${r.errors.size}",
+                stringResource(S.string.imp_s_errors),
+                Modifier.weight(1f),
+                valueColor = if (r.errors.isEmpty()) c.text else c.danger.fg
+            )
         }
-        if (r.errors.size > 100) Text("…", style = MaterialTheme.typography.bodySmall)
     }
-    r.undone?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onClick = onDone) { Text(stringResource(S.string.imp_done)) }
-        OutlinedButton(onClick = onAnother) { Text(stringResource(S.string.imp_another)) }
-        if (r.undone == null && r.batchId != null && r.created + r.updated > 0) {
-            TextButton(onClick = onUndo) { Text(stringResource(S.string.imp_undo)) }
+    r.failure?.let { Banner(stringResource(S.string.imp_stopped, r.done, it), c.danger, icon = AtIcons.TriangleAlert) }
+    r.undone?.let { Banner(it, c.ok, icon = AtIcons.Undo2) }
+    if (r.errors.isNotEmpty()) {
+        SectionCard(stringResource(S.string.imp_errors), icon = AtIcons.TriangleAlert, titleColor = c.danger.fg) {
+            r.errors.take(100).forEach { e ->
+                Text(stringResource(S.string.imp_error_row, e.row, e.reason), style = At.type.bodySmall, color = c.textBody)
+            }
+            if (r.errors.size > 100) Text("…", style = At.type.bodySmall, color = c.textMuted)
         }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (r.undone == null && r.batchId != null && r.created + r.updated > 0) {
+            AtButton(stringResource(S.string.imp_undo), onUndo, Modifier.weight(1f), kind = ButtonKind.DangerOutline)
+        }
+        AtButton(stringResource(S.string.imp_another), onAnother, Modifier.weight(1f), kind = ButtonKind.Outline)
+        AtButton(stringResource(S.string.imp_done), onDone, Modifier.weight(1f))
     }
 }
 
 @Composable
 private fun ImportHistory(rows: List<ImportBatch>?, onUndo: (String) -> Unit, onClose: () -> Unit) {
-    TextButton(onClick = onClose) { Text("← " + stringResource(S.string.imp_title)) }
+    val c = At.colors
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        CapText(stringResource(S.string.imp_history), Modifier.weight(1f))
+        LinkText(stringResource(S.string.imp_title), onClick = onClose, underline = false)
+    }
     when {
-        rows == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
-        rows.isEmpty() -> Text(stringResource(S.string.imp_history_empty))
-        else -> rows.forEach { b ->
-            Column {
-                Text(b.fileName, style = MaterialTheme.typography.titleSmall)
-                Text(
-                    listOfNotNull(b.createdAt?.take(16)?.replace('T', ' '), b.by).joinToString(" · ") + " · " +
-                        stringResource(S.string.imp_counts, b.created, b.updated, b.skipped, b.errors),
-                    style = MaterialTheme.typography.bodySmall
-                )
-                if (b.undoneAt != null) {
-                    Text(stringResource(S.string.imp_undone, b.removed ?: 0, b.kept ?: 0), style = MaterialTheme.typography.bodySmall)
-                } else if (b.canUndo) {
-                    TextButton(onClick = { onUndo(b.id) }) { Text(stringResource(S.string.imp_undo)) }
+        rows == null -> LinearProgressIndicator(Modifier.fillMaxWidth(), color = c.primary, trackColor = c.surfaceMuted)
+        rows.isEmpty() -> EmptyState(stringResource(S.string.imp_history_empty), icon = AtIcons.History)
+        else -> RowGroup(
+            rows = rows.map<ImportBatch, @Composable () -> Unit> { b ->
+                {
+                    ListLine(
+                        title = b.fileName,
+                        sub = listOfNotNull(b.createdAt?.take(16)?.replace('T', ' '), b.by).joinToString(" · ") + "\n" +
+                            stringResource(S.string.imp_counts, b.created, b.updated, b.skipped, b.errors) +
+                            if (b.undoneAt != null) "\n" + stringResource(S.string.imp_undone, b.removed ?: 0, b.kept ?: 0) else "",
+                        leading = { FileBadge() }
+                    ) {
+                        if (b.undoneAt == null && b.canUndo) {
+                            AtButton(stringResource(S.string.imp_undo), { onUndo(b.id) }, kind = ButtonKind.Outline, compact = true)
+                        }
+                    }
                 }
             }
-        }
+        )
     }
 }
 
@@ -506,53 +645,57 @@ fun ExportScreen(repo: LeadRepository, lookups: Lookups, zone: ZoneId, onBack: (
         }
     }
 
-    Surface(Modifier.fillMaxSize()) {
-        Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            TopBar(stringResource(S.string.exp_title), onBack)
-            Column(
-                Modifier.padding(horizontal = 16.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text(stringResource(S.string.exp_intro), style = MaterialTheme.typography.bodyMedium)
-                Text(stringResource(S.string.exp_range), style = MaterialTheme.typography.titleSmall)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(
-                        ExportRange.ALL to S.string.exp_all,
-                        ExportRange.THIS_MONTH to S.string.exp_this_month,
-                        ExportRange.LAST_30 to S.string.exp_last_30,
-                        ExportRange.TODAY to S.string.exp_today
-                    ).forEach { (k, s) -> FilterChip(selected = range == k, onClick = { range = k }, label = { Text(stringResource(s)) }) }
-                }
-                ChoiceButton(
-                    label = stringResource(S.string.exp_stage),
-                    options = lookups.stages.map { it.id to it.displayName() },
-                    selected = stageId,
-                    none = stringResource(S.string.exp_any_stage)
-                ) { stageId = it }
-                val n = count
-                when {
-                    error != null -> Text(error!!, color = MaterialTheme.colorScheme.error)
-                    n == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
-                    else -> Text(stringResource(S.string.exp_count, n), style = MaterialTheme.typography.titleMedium)
-                }
-                progress?.let { done ->
-                    Text(stringResource(S.string.exp_progress, done, n ?: 0))
-                    LinearProgressIndicator(progress = {
-                        if ((n ?: 0) ==
-                            0
-                        ) {
-                            0f
-                        } else {
-                            done.toFloat() / n!!
-                        }
-                    }, modifier = Modifier.fillMaxWidth())
-                }
-                Text(stringResource(S.string.exp_privacy), style = MaterialTheme.typography.bodySmall)
-                Button(enabled = n != null && n > 0 && progress == null, onClick = { n?.let { export(it) } }) {
-                    Text(stringResource(S.string.exp_button, n ?: 0))
-                }
-                message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+    val c = At.colors
+    val n = count
+    Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
+        AtTopBar(stringResource(S.string.exp_title), onBack = onBack)
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(stringResource(S.string.exp_intro), style = At.type.body, color = c.textBody)
+            CapText(stringResource(S.string.exp_range))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    ExportRange.ALL to S.string.exp_all,
+                    ExportRange.THIS_MONTH to S.string.exp_this_month,
+                    ExportRange.LAST_30 to S.string.exp_last_30,
+                    ExportRange.TODAY to S.string.exp_today
+                ).forEach { (k, s) -> FilterPill(stringResource(s), selected = range == k, onClick = { range = k }) }
             }
+            ChoiceButton(
+                label = stringResource(S.string.exp_stage),
+                options = lookups.stages.map { it.id to it.displayName() },
+                selected = stageId,
+                none = stringResource(S.string.exp_any_stage)
+            ) { stageId = it }
+            when {
+                error != null -> Banner(error!!, c.danger, icon = AtIcons.TriangleAlert)
+                n == null -> LinearProgressIndicator(Modifier.fillMaxWidth(), color = c.primary, trackColor = c.surfaceMuted)
+                else -> AtCard {
+                    Text(stringResource(S.string.exp_count, n), style = At.type.title, color = c.text)
+                    progress?.let { done ->
+                        Text(stringResource(S.string.exp_progress, done, n), style = At.type.bodySmall, color = c.textMuted)
+                        LinearProgressIndicator(
+                            progress = { if (n == 0) 0f else done.toFloat() / n },
+                            modifier = Modifier.fillMaxWidth(),
+                            color = c.primary,
+                            trackColor = c.surfaceMuted
+                        )
+                    }
+                }
+            }
+            Banner(stringResource(S.string.exp_privacy), c.info, icon = AtIcons.Shield)
+            message?.let { Banner(it, c.ok, icon = AtIcons.CircleCheck) }
+        }
+        BottomActionBar {
+            AtButton(
+                stringResource(S.string.exp_button, n ?: 0),
+                { n?.let { export(it) } },
+                Modifier.weight(1f),
+                icon = AtIcons.Download,
+                enabled = n != null && n > 0 && progress == null
+            )
         }
     }
 }

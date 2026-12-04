@@ -1,5 +1,6 @@
 package com.sparcleads.atracker
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,12 +12,8 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,33 +25,45 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtButton
+import com.sparcleads.atracker.core.ui.AtSpace
+import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.BottomActionBar
+import com.sparcleads.atracker.core.ui.CapText
+import com.sparcleads.atracker.core.ui.RowGroup
 
 /** My language and digits (§1.31): one choice per person, for every institution. */
 @Composable
 fun LanguageScreen(language: String?, digits: String?, onSave: (String?, String?) -> Unit, onBack: () -> Unit) {
     var lang by rememberSaveable { mutableStateOf(language) }
     var dig by rememberSaveable { mutableStateOf(digits) }
-    Surface(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().background(At.colors.background).safeDrawingPadding()) {
+        AtTopBar(stringResource(S.string.language_title), onBack = onBack)
         Column(
-            Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = AtSpace.screen),
+            verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
         ) {
-            Text(stringResource(S.string.language_title), style = MaterialTheme.typography.headlineSmall)
-            Column(Modifier.selectableGroup()) {
-                Choice(stringResource(S.string.language_follow_phone), lang == null) { lang = null }
-                Choice(stringResource(S.string.language_bn), lang == "bn") { lang = "bn" }
-                Choice(stringResource(S.string.language_en), lang == "en") { lang = "en" }
-            }
-            Text(stringResource(S.string.digits_title), style = MaterialTheme.typography.titleMedium)
-            Column(Modifier.selectableGroup()) {
-                Choice(stringResource(S.string.digits_follow), dig == null) { dig = null }
-                Choice(stringResource(S.string.digits_bn), dig == "bn") { dig = "bn" }
-                Choice(stringResource(S.string.digits_en), dig == "en") { dig = "en" }
-            }
-            Button(onClick = { onSave(lang, dig) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(S.string.language_save))
-            }
-            TextButton(onClick = onBack) { Text(stringResource(S.string.auth_back)) }
+            RowGroup(
+                Modifier.selectableGroup(),
+                rows = listOf(
+                    { Choice(stringResource(S.string.language_follow_phone), lang == null) { lang = null } },
+                    { Choice(stringResource(S.string.language_bn), lang == "bn") { lang = "bn" } },
+                    { Choice(stringResource(S.string.language_en), lang == "en") { lang = "en" } }
+                )
+            )
+            CapText(stringResource(S.string.digits_title), Modifier.padding(start = 4.dp, top = 4.dp))
+            RowGroup(
+                Modifier.selectableGroup(),
+                rows = listOf(
+                    { Choice(stringResource(S.string.digits_follow), dig == null) { dig = null } },
+                    { Choice(stringResource(S.string.digits_bn), dig == "bn") { dig = "bn" } },
+                    { Choice(stringResource(S.string.digits_en), dig == "en") { dig = "en" } }
+                )
+            )
+        }
+        BottomActionBar {
+            AtButton(stringResource(S.string.language_save), { onSave(lang, dig) }, Modifier.weight(1f))
         }
     }
 }
@@ -62,10 +71,10 @@ fun LanguageScreen(language: String?, digits: String?, onSave: (String?, String?
 @Composable
 private fun Choice(label: String, selected: Boolean, onSelect: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(role = Role.RadioButton, onClick = onSelect).padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().clickable(role = Role.RadioButton, onClick = onSelect).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        Text(label, style = At.type.name, color = At.colors.text, modifier = Modifier.weight(1f))
         RadioButton(selected = selected, onClick = null)
-        Text(label, modifier = Modifier.padding(start = 12.dp))
     }
 }

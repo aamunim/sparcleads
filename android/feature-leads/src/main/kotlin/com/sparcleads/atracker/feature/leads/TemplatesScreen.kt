@@ -12,20 +12,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,6 +45,18 @@ import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.MessageTemplate
 import com.sparcleads.atracker.core.model.TemplateFill
 import com.sparcleads.atracker.core.model.TemplateList
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.CapText
+import com.sparcleads.atracker.core.ui.FilterChip
+import com.sparcleads.atracker.core.ui.LinkText
+import com.sparcleads.atracker.core.ui.OutlinedTextField
+import com.sparcleads.atracker.core.ui.Pill
+import com.sparcleads.atracker.core.ui.RowGroup
+import com.sparcleads.atracker.core.ui.TextButton
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -86,13 +96,10 @@ fun TemplatesScreen(repo: LeadRepository, lookups: Lookups, onBack: () -> Unit) 
     }
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("←") }
-                Text(stringResource(S.string.tpl_title), style = MaterialTheme.typography.titleLarge)
-            }
+            AtTopBar(stringResource(S.string.tpl_title), onBack = onBack)
             val d = data
             if (d == null) {
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) }
+                error?.let { Text(it, color = At.colors.danger.fg, modifier = Modifier.padding(16.dp)) }
                     ?: CircularProgressIndicator(Modifier.padding(24.dp))
                 return@Column
             }
@@ -106,57 +113,75 @@ fun TemplatesScreen(repo: LeadRepository, lookups: Lookups, onBack: () -> Unit) 
                 }
                 if (d.canManage) TemplateSettingsCard(repo) { reload++ }
                 val blank = MessageTemplate(id = "", name = "", body = "")
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(S.string.tpl_shared), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                    if (d.canManage) {
-                        TextButton(onClick = {
-                            editing = blank.copy(isShared = true)
-                        }) { Text(stringResource(S.string.tpl_new)) }
-                    }
-                }
-                val shared = d.templates.filter { it.isShared }
-                if (shared.isEmpty()) Text(stringResource(S.string.tpl_no_shared), style = MaterialTheme.typography.bodySmall)
-                shared.forEach { TemplateRow(it, editable = d.canManage) { editing = it } }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(S.string.tpl_mine_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.weight(1f)
-                    )
-                    TextButton(onClick = { editing = blank }) { Text(stringResource(S.string.tpl_new)) }
-                }
-                val mine = d.templates.filter { !it.isShared }
-                if (mine.isEmpty()) Text(stringResource(S.string.tpl_no_mine), style = MaterialTheme.typography.bodySmall)
-                mine.forEach { TemplateRow(it, editable = true) { editing = it } }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                TemplateSection(
+                    stringResource(S.string.tpl_shared),
+                    d.templates.filter { it.isShared },
+                    stringResource(S.string.tpl_no_shared),
+                    editable = d.canManage,
+                    onNew = if (d.canManage) ({ editing = blank.copy(isShared = true) }) else null,
+                    onEdit = { editing = it }
+                )
+                TemplateSection(
+                    stringResource(S.string.tpl_mine_title),
+                    d.templates.filter { !it.isShared },
+                    stringResource(S.string.tpl_no_mine),
+                    editable = true,
+                    onNew = { editing = blank },
+                    onEdit = { editing = it }
+                )
+                error?.let { Banner(it, At.colors.danger, icon = AtIcons.TriangleAlert) }
             }
         }
     }
 }
 
+/** A titled group of templates with a "New" link (mockup #37). */
+@Composable
+private fun TemplateSection(
+    title: String,
+    list: List<MessageTemplate>,
+    empty: String,
+    editable: Boolean,
+    onNew: (() -> Unit)?,
+    onEdit: (MessageTemplate) -> Unit
+) {
+    Row(Modifier.padding(start = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        CapText(title, Modifier.weight(1f))
+        if (onNew != null) LinkText(stringResource(S.string.tpl_new), onNew, underline = false)
+    }
+    if (list.isEmpty()) {
+        Text(empty, style = At.type.bodySmall, color = At.colors.textMuted, modifier = Modifier.padding(start = 4.dp))
+    } else {
+        RowGroup(rows = list.map<MessageTemplate, @Composable () -> Unit> { t -> { TemplateRow(t, editable) { onEdit(t) } } })
+    }
+}
+
 @Composable
 private fun TemplateRow(t: MessageTemplate, editable: Boolean, onEdit: () -> Unit) {
+    val c = At.colors
     val by = when {
         t.channels.containsAll(listOf("whatsapp", "sms")) -> stringResource(S.string.tpl_by_both)
         "sms" in t.channels -> stringResource(S.string.tpl_by_sms)
         else -> stringResource(S.string.tpl_by_wa)
     }
-    Column(
-        Modifier.fillMaxWidth().then(if (editable) Modifier.clickable(onClick = onEdit) else Modifier).padding(vertical = 6.dp)
+    Row(
+        Modifier.fillMaxWidth().then(if (editable) Modifier.clickable(onClick = onEdit) else Modifier)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text(
-            t.name + (if (!t.isActive) " · " + stringResource(S.string.tpl_off) else "") + if (editable) "  ›" else "",
-            style = MaterialTheme.typography.titleSmall,
-            color = if (t.isActive) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(t.body, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
-        Text(
-            stringResource(S.string.tpl_row_meta, stringResource(tplCategoryLabel(t.category)), by, t.useCount),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(t.name, style = At.type.name, color = if (t.isActive) c.text else c.textMuted)
+            Text("“${t.body}”", maxLines = 2, overflow = TextOverflow.Ellipsis, style = At.type.bodySmall, color = c.textMuted)
+            Text(
+                stringResource(S.string.tpl_row_meta, stringResource(tplCategoryLabel(t.category)), by, t.useCount),
+                style = At.type.caption,
+                color = c.textFaint
+            )
+        }
+        if (!t.isActive) Pill(stringResource(S.string.tpl_off), c.neutral)
+        if (editable) Icon(AtIcons.ChevronRight, null, Modifier.size(18.dp), tint = c.textFaint)
     }
-    HorizontalDivider()
 }
 
 internal fun tplCategoryLabel(key: String) = when (key) {
@@ -238,7 +263,7 @@ private fun TemplateSettingsCard(repo: LeadRepository, onSaved: () -> Unit) {
         OutlinedTextField(phone, {
             phone = it.take(30)
         }, label = { Text("{office_phone}") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        msg?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+        msg?.let { Text(it, color = At.colors.primary) }
         Button(enabled = !busy, onClick = {
             busy = true
             val value = JsonObject(
@@ -343,13 +368,13 @@ private fun TemplateEditor(
                     }
                 }
                 TemplateFill.openBrace(body.text)?.let {
-                    Text(stringResource(S.string.tpl_err_brace, it), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(S.string.tpl_err_brace, it), color = At.colors.danger.fg)
                 }
                 TemplateFill.unknown(body.text).forEach {
-                    Text(stringResource(S.string.tpl_warn_unknown, "{$it}"), color = MaterialTheme.colorScheme.tertiary)
+                    Text(stringResource(S.string.tpl_warn_unknown, "{$it}"), color = At.colors.ok.fg)
                 }
                 Text(stringResource(S.string.tpl_preview), style = MaterialTheme.typography.titleSmall)
-                Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.small) {
+                Surface(color = At.colors.surfaceMuted, shape = MaterialTheme.shapes.small) {
                     Text(
                         TemplateFill.fill(body.text, SAMPLE).text,
                         Modifier.padding(10.dp).fillMaxWidth(),
@@ -401,7 +426,7 @@ private fun TemplateEditor(
                     }
                     Switch(checked = active, onCheckedChange = { active = it })
                 }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                error?.let { Text(it, color = At.colors.danger.fg) }
                 Button(enabled = !busy, onClick = {
                     error = when {
                         name.isBlank() -> errName
@@ -429,7 +454,7 @@ private fun TemplateEditor(
                 if (!isNew && (t.mine || canShare)) {
                     TextButton(onClick = {
                         confirmDelete = true
-                    }) { Text(stringResource(S.string.tpl_delete), color = MaterialTheme.colorScheme.error) }
+                    }) { Text(stringResource(S.string.tpl_delete), color = At.colors.danger.fg) }
                 }
             }
         }

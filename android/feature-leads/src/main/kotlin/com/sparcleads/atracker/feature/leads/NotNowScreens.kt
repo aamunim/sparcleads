@@ -11,21 +11,15 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,17 +31,41 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.Competitor
 import com.sparcleads.atracker.core.model.LookupItem
+import com.sparcleads.atracker.core.model.NotNowBy
 import com.sparcleads.atracker.core.model.NotNowCount
 import com.sparcleads.atracker.core.model.NotNowLead
 import com.sparcleads.atracker.core.model.NotNowReport
 import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.notNowTree
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtSheet
+import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.Avatar
+import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.BarRow
+import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.CapText
+import com.sparcleads.atracker.core.ui.EmptyState
+import com.sparcleads.atracker.core.ui.FilterChip
+import com.sparcleads.atracker.core.ui.FilterPill
+import com.sparcleads.atracker.core.ui.IconAction
+import com.sparcleads.atracker.core.ui.LinkText
+import com.sparcleads.atracker.core.ui.ListLine
+import com.sparcleads.atracker.core.ui.OutlinedButton
+import com.sparcleads.atracker.core.ui.OutlinedTextField
+import com.sparcleads.atracker.core.ui.Pill
+import com.sparcleads.atracker.core.ui.RowGroup
+import com.sparcleads.atracker.core.ui.SectionCard
+import com.sparcleads.atracker.core.ui.Segmented
+import com.sparcleads.atracker.core.ui.TextButton
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.launch
@@ -112,103 +130,104 @@ fun NotNowReportScreen(
         }, onDismiss = { drill = null })
     }
 
-    Surface(Modifier.fillMaxSize()) {
-        Column(Modifier.safeDrawingPadding().fillMaxSize().verticalScroll(rememberScrollState())) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("←") }
-                Text(stringResource(S.string.nn_report_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                if (canConfigure) TextButton(onClick = onSettings) { Text(stringResource(S.string.nn_settings)) }
+    val c = At.colors
+    Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
+        AtTopBar(stringResource(S.string.nn_report_title), onBack = onBack) {
+            if (canConfigure) IconAction(AtIcons.Settings, stringResource(S.string.nn_settings), onSettings)
+        }
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    "this_month" to S.string.nn_this_month,
+                    "last_month" to S.string.nn_last_month,
+                    "90_days" to S.string.nn_90_days,
+                    "this_year" to S.string.nn_this_year
+                ).forEach { (k, label) -> FilterPill(stringResource(label), selected = period == k, onClick = { period = k }) }
             }
-            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(
-                        "this_month" to S.string.nn_this_month,
-                        "last_month" to S.string.nn_last_month,
-                        "90_days" to S.string.nn_90_days,
-                        "this_year" to S.string.nn_this_year
-                    ).forEach { (k, label) ->
-                        FilterChip(selected = period == k, onClick = { period = k }, label = { Text(stringResource(label)) })
-                    }
-                }
-                error?.let {
-                    Text(stringResource(S.string.nn_error), color = MaterialTheme.colorScheme.error)
-                    return@Column
-                }
-                val r = report
-                if (r == null) {
-                    CircularProgressIndicator()
-                    return@Column
-                }
-                if (r.total == 0) {
-                    Text(stringResource(S.string.nn_empty))
-                    return@Column
-                }
-                Text(stringResource(S.string.nn_total, r.total, r.avgDays ?: 0), style = MaterialTheme.typography.titleMedium)
-                r.reasons.forEach { c ->
-                    val label = countName(c)
-                    Bar(label, c.count, r.total, onClick = {
-                        drill = label to { repo.notNowLeads(from.toString(), to.toString(), reasonId = c.id) }
+            error?.let {
+                Banner(stringResource(S.string.nn_error), c.danger, icon = AtIcons.TriangleAlert)
+                return@Column
+            }
+            val r = report
+            if (r == null) {
+                Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                return@Column
+            }
+            if (r.total == 0) {
+                EmptyState(stringResource(S.string.nn_empty), icon = AtIcons.ListFilter)
+                return@Column
+            }
+            Text(stringResource(S.string.nn_total, r.total, r.avgDays ?: 0), style = At.type.name, color = c.text)
+            SectionCard(stringResource(S.string.nn_report_title)) {
+                r.reasons.forEach { rc ->
+                    val label = countName(rc)
+                    Bar(label, rc.count, r.total, c.warn.strong, onClick = {
+                        drill = label to { repo.notNowLeads(from.toString(), to.toString(), reasonId = rc.id) }
                     })
-                    c.subs.forEach { s ->
-                        val subLabel = countName(s)
-                        Bar("   › $subLabel", s.count, r.total, onClick = {
-                            drill = subLabel to { repo.notNowLeads(from.toString(), to.toString(), reasonId = s.id) }
+                    rc.subs.forEach { sub ->
+                        val subLabel = countName(sub)
+                        Bar("› $subLabel", sub.count, r.total, c.warn.strong.copy(alpha = 0.55f), indent = true, onClick = {
+                            drill = subLabel to { repo.notNowLeads(from.toString(), to.toString(), reasonId = sub.id) }
                         })
                     }
                 }
-                if (r.competitors.isNotEmpty()) {
-                    HorizontalDivider()
-                    Text(stringResource(S.string.nn_competitors), style = MaterialTheme.typography.titleMedium)
-                    r.competitors.forEach { c ->
-                        Bar(c.name + if (c.typed) " ✎" else "", c.count, r.total, onClick = {
-                            c.id?.let { id -> drill = c.name to { repo.notNowLeads(from.toString(), to.toString(), competitorId = id) } }
+            }
+            if (r.competitors.isNotEmpty()) {
+                SectionCard(stringResource(S.string.nn_competitors)) {
+                    r.competitors.forEach { comp ->
+                        Bar(comp.name + if (comp.typed) " ✎" else "", comp.count, r.total, c.danger.strong, onClick = {
+                            comp.id?.let { id ->
+                                drill =
+                                    comp.name to { repo.notNowLeads(from.toString(), to.toString(), competitorId = id) }
+                            }
                         })
                     }
                 }
-                HorizontalDivider()
-                Text(stringResource(S.string.nn_by), style = MaterialTheme.typography.titleMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(
-                        "source" to S.string.nn_by_source,
-                        "counsellor" to S.string.nn_by_counsellor,
-                        "course" to S.string.nn_by_course,
-                        "month" to S.string.nn_by_month
-                    ).forEach { (k, label) ->
-                        FilterChip(selected = by == k, onClick = { by = k }, label = { Text(stringResource(label)) })
-                    }
-                }
-                r.by.forEach { b ->
-                    Column(
-                        Modifier.fillMaxWidth().clickable {
-                            drill = b.label to { repo.notNowLeads(from.toString(), to.toString(), by = by, key = b.key) }
-                        }.padding(vertical = 4.dp)
-                    ) {
-                        Row {
-                            Text(b.label, modifier = Modifier.weight(1f))
-                            Text("${b.count}", style = MaterialTheme.typography.titleSmall)
+            }
+            CapText(stringResource(S.string.nn_by))
+            Segmented(
+                listOf(
+                    "source" to stringResource(S.string.nn_by_source),
+                    "counsellor" to stringResource(S.string.nn_by_counsellor),
+                    "course" to stringResource(S.string.nn_by_course),
+                    "month" to stringResource(S.string.nn_by_month)
+                ),
+                selected = by,
+                onSelect = { by = it }
+            )
+            if (r.by.isNotEmpty()) {
+                RowGroup(
+                    rows = r.by.map<NotNowBy, @Composable () -> Unit> { b ->
+                        {
+                            ListLine(
+                                title = b.label,
+                                sub = b.topReason?.let { stringResource(S.string.nn_top_reason, it) },
+                                onClick = { drill = b.label to { repo.notNowLeads(from.toString(), to.toString(), by = by, key = b.key) } }
+                            ) {
+                                Text("${b.count}", style = At.type.name, color = c.text)
+                                Icon(AtIcons.ChevronRight, contentDescription = null, tint = c.textFaint, modifier = Modifier.size(18.dp))
+                            }
                         }
-                        b.topReason?.let {
-                            Text(stringResource(S.string.nn_top_reason, it), style = MaterialTheme.typography.bodySmall)
-                        }
                     }
-                }
+                )
             }
         }
     }
 }
 
 @Composable
-private fun Bar(label: String, count: Int, total: Int, onClick: () -> Unit) {
+private fun Bar(label: String, count: Int, total: Int, color: Color, indent: Boolean = false, onClick: () -> Unit) {
     val share = if (total == 0) 0f else count.toFloat() / total
-    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 2.dp)) {
-        Row {
-            Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            Text("$count · ${(share * 100).toInt()}%", style = MaterialTheme.typography.bodySmall)
-        }
-        Box(Modifier.fillMaxWidth().height(6.dp).background(MaterialTheme.colorScheme.surfaceVariant)) {
-            Box(Modifier.fillMaxWidth(share.coerceIn(0.01f, 1f)).height(6.dp).background(MaterialTheme.colorScheme.primary))
-        }
-    }
+    BarRow(
+        label,
+        "$count · ${(share * 100).toInt()}%",
+        share.coerceIn(0.01f, 1f),
+        color,
+        Modifier.clickable(onClick = onClick).padding(start = if (indent) 14.dp else 0.dp, top = 4.dp, bottom = 4.dp)
+    )
 }
 
 @Composable
@@ -216,32 +235,34 @@ private fun DrillDialog(title: String, load: suspend () -> Result<List<NotNowLea
     var rows by remember { mutableStateOf<List<NotNowLead>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(title) { load().onSuccess { rows = it }.onFailure { error = it.message } }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                val list = rows
-                if (list == null && error == null) CircularProgressIndicator()
-                list?.forEach { l ->
-                    Column(Modifier.fillMaxWidth().clickable { onOpen(l.id) }.padding(vertical = 6.dp)) {
-                        Text(l.name, style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            listOfNotNull(localName(l.reason, l.reasonBn), l.subReason, l.competitor, l.assigned).joinToString(" · "),
-                            style = MaterialTheme.typography.bodySmall
+    AtSheet(
+        title = title,
+        onDismiss = onDismiss,
+        buttons = { Button(onClick = onDismiss) { Text(stringResource(S.string.common_ok)) } }
+    ) {
+        error?.let { Banner(it, At.colors.danger, icon = AtIcons.TriangleAlert) }
+        val list = rows
+        if (list == null && error == null) {
+            Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        }
+        if (!list.isNullOrEmpty()) {
+            RowGroup(
+                rows = list.map<NotNowLead, @Composable () -> Unit> { l ->
+                    {
+                        ListLine(
+                            title = l.name,
+                            sub = listOfNotNull(localName(l.reason, l.reasonBn), l.subReason, l.competitor, l.assigned).joinToString(" · "),
+                            leading = { Avatar(l.name, size = 36.dp, letters = 2) },
+                            onClick = { onOpen(l.id) }
                         )
                     }
                 }
-                if (list != null &&
-                    list.size >= 100
-                ) {
-                    Text(stringResource(S.string.nn_first_100), style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_ok)) } }
-    )
+            )
+        }
+        if (list != null && list.size >= 100) {
+            Text(stringResource(S.string.nn_first_100), style = At.type.bodySmall, color = At.colors.textMuted)
+        }
+    }
 }
 
 /** Settings → Not Now reasons and Competitors (§2.59 A, B). */
@@ -329,68 +350,86 @@ fun NotNowSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
         })
     }
 
-    Surface(Modifier.fillMaxSize()) {
-        Column(Modifier.safeDrawingPadding().fillMaxSize().verticalScroll(rememberScrollState())) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("←") }
-                Text(stringResource(S.string.nn_settings), style = MaterialTheme.typography.titleLarge)
-            }
-            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(S.string.nn_sub_required), modifier = Modifier.weight(1f))
-                    Switch(checked = flag("sub_reason_required", false), onCheckedChange = { setFlag("sub_reason_required", it) })
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(S.string.nn_competitor_required), modifier = Modifier.weight(1f))
-                    Switch(checked = flag("competitor_required", true), onCheckedChange = { setFlag("competitor_required", it) })
-                }
-                HorizontalDivider()
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(S.string.nn_reasons), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { editing = null to null }) { Text(stringResource(S.string.nn_add_reason)) }
-                }
-                val all = reasons
-                if (all == null) {
-                    CircularProgressIndicator()
-                } else {
-                    // inactive rows too, dimmed
-                    val mains = all.filter { it.parentId == null }.sortedBy { it.sortOrder }
-                    mains.forEach { r ->
-                        ReasonRow(r, sub = false, onClick = { editing = r to null })
-                        all.filter { it.parentId == r.id }.sortedBy { it.sortOrder }.forEach { s ->
-                            ReasonRow(s, sub = true, onClick = { editing = s to r.id })
+    val c = At.colors
+    Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
+        AtTopBar(stringResource(S.string.nn_settings), onBack = onBack)
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
+            RowGroup(
+                rows = listOf<@Composable () -> Unit>(
+                    {
+                        ListLine(stringResource(S.string.nn_sub_required), null) {
+                            Switch(checked = flag("sub_reason_required", false), onCheckedChange = { setFlag("sub_reason_required", it) })
                         }
-                        TextButton(onClick = { editing = null to r.id }, modifier = Modifier.padding(start = 24.dp)) {
-                            Text(stringResource(S.string.nn_add_sub))
+                    },
+                    {
+                        ListLine(stringResource(S.string.nn_competitor_required), null) {
+                            Switch(checked = flag("competitor_required", true), onCheckedChange = { setFlag("competitor_required", it) })
                         }
                     }
-                    if (notNowTree(all).isEmpty()) Text(stringResource(S.string.lost_no_reasons))
+                )
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CapText(stringResource(S.string.nn_reasons), Modifier.weight(1f))
+                LinkText(stringResource(S.string.nn_add_reason), onClick = { editing = null to null }, underline = false)
+            }
+            val all = reasons
+            if (all == null) {
+                Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            } else {
+                // inactive rows too, dimmed
+                val mains = all.filter { it.parentId == null }.sortedBy { it.sortOrder }
+                if (notNowTree(
+                        all
+                    ).isEmpty()
+                ) {
+                    Text(stringResource(S.string.lost_no_reasons), style = At.type.bodySmall, color = c.textMuted)
                 }
-                HorizontalDivider()
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(S.string.nn_competitors),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.weight(1f)
+                mains.forEach { r ->
+                    RowGroup(
+                        rows = buildList<@Composable () -> Unit> {
+                            add { ReasonRow(r, sub = false, onClick = { editing = r to null }) }
+                            all.filter { it.parentId == r.id }.sortedBy { it.sortOrder }.forEach { s ->
+                                add { ReasonRow(s, sub = true, onClick = { editing = s to r.id }) }
+                            }
+                            add {
+                                LinkText(
+                                    stringResource(S.string.nn_add_sub),
+                                    onClick = { editing = null to r.id },
+                                    modifier = Modifier.padding(start = 38.dp, top = 10.dp, bottom = 10.dp),
+                                    underline = false
+                                )
+                            }
+                        }
                     )
-                    TextButton(onClick = { addingCompetitor = true }) { Text(stringResource(S.string.nn_add_competitor)) }
                 }
-                if (competitors.isEmpty()) Text(stringResource(S.string.nn_no_competitors), style = MaterialTheme.typography.bodySmall)
-                competitors.forEach { c ->
-                    Column(Modifier.fillMaxWidth().clickable { editingCompetitor = c }.padding(vertical = 4.dp)) {
-                        Text(
-                            c.name + if (c.isActive) "" else " · " + stringResource(S.string.cal_off),
-                            style = MaterialTheme.typography.titleSmall
-                        )
-                        Text(
-                            listOfNotNull(stringResource(kindLabel(c.kind)), c.area).joinToString(" · "),
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                }
-                Text(stringResource(S.string.nn_typed_hint), style = MaterialTheme.typography.bodySmall)
             }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CapText(stringResource(S.string.nn_competitors), Modifier.weight(1f))
+                LinkText(stringResource(S.string.nn_add_competitor), onClick = { addingCompetitor = true }, underline = false)
+            }
+            if (competitors.isEmpty()) {
+                Text(stringResource(S.string.nn_no_competitors), style = At.type.bodySmall, color = c.textMuted)
+            } else {
+                RowGroup(
+                    rows = competitors.map<Competitor, @Composable () -> Unit> { comp ->
+                        {
+                            ListLine(
+                                title = comp.name,
+                                sub = listOfNotNull(stringResource(kindLabel(comp.kind)), comp.area).joinToString(" · "),
+                                onClick = { editingCompetitor = comp }
+                            ) {
+                                if (!comp.isActive) Pill(stringResource(S.string.cal_off), c.neutral)
+                                Icon(AtIcons.ChevronRight, contentDescription = null, tint = c.textFaint, modifier = Modifier.size(18.dp))
+                            }
+                        }
+                    }
+                )
+            }
+            Text(stringResource(S.string.nn_typed_hint), style = At.type.bodySmall, color = c.textMuted)
         }
     }
 }
@@ -405,16 +444,20 @@ private fun kindLabel(kind: String): Int = when (kind) {
 
 @Composable
 private fun ReasonRow(r: LookupItem, sub: Boolean, onClick: () -> Unit) {
-    val color = if (r.isActive) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
-    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(start = if (sub) 24.dp else 0.dp, top = 4.dp, bottom = 4.dp)) {
-        Text((if (sub) "› " else "") + r.displayName(), color = color, style = MaterialTheme.typography.titleSmall)
-        val bits = buildList {
-            if (!sub) add(stringResource(groupLabel(r.groupKey)))
-            if (r.asksCompetitor) add(stringResource(S.string.nn_asks_competitor))
-            if (r.noteRequired) add(stringResource(S.string.nn_note_required))
-            if (!r.isActive) add(stringResource(S.string.cal_off))
-        }
-        if (bits.isNotEmpty()) Text(bits.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = color)
+    val c = At.colors
+    val bits = buildList {
+        if (!sub) add(stringResource(groupLabel(r.groupKey)))
+        if (r.asksCompetitor) add(stringResource(S.string.nn_asks_competitor))
+        if (r.noteRequired) add(stringResource(S.string.nn_note_required))
+    }
+    ListLine(
+        title = r.displayName(),
+        sub = bits.joinToString(" · ").ifEmpty { null },
+        modifier = Modifier.padding(start = if (sub) 24.dp else 0.dp),
+        onClick = onClick
+    ) {
+        if (!r.isActive) Pill(stringResource(S.string.cal_off), c.neutral)
+        Icon(AtIcons.ChevronRight, contentDescription = null, tint = c.textFaint, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -446,52 +489,12 @@ private fun ReasonEditor(
             busy = false
         }
     }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (sub) S.string.nn_sub_title else S.string.nn_reason_title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(name, { name = it.take(60) }, label = { Text(stringResource(S.string.nn_name_en)) }, singleLine = true)
-                OutlinedTextField(nameBn, {
-                    nameBn = it.take(60)
-                }, label = { Text(stringResource(S.string.nn_name_bn)) }, singleLine = true)
-                if (!sub) {
-                    Text(stringResource(S.string.nn_group), style = MaterialTheme.typography.labelMedium)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        GROUPS.forEach { g ->
-                            FilterChip(selected = group == g, onClick = { group = g }, label = { Text(stringResource(groupLabel(g))) })
-                        }
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(S.string.nn_asks_competitor), modifier = Modifier.weight(1f))
-                        Switch(checked = asks, onCheckedChange = { asks = it })
-                    }
-                    Text(stringResource(S.string.nn_suggest), style = MaterialTheme.typography.labelMedium)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(selected = revive == null, onClick = {
-                            revive = null
-                        }, label = { Text(stringResource(S.string.lost_no)) })
-                        listOf(1 to S.string.lost_1m, 3 to S.string.lost_3m, 6 to S.string.lost_6m).forEach { (m, label) ->
-                            FilterChip(selected = revive == m, onClick = { revive = m }, label = { Text(stringResource(label)) })
-                        }
-                    }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(S.string.nn_note_required), modifier = Modifier.weight(1f))
-                    Switch(checked = note, onCheckedChange = { note = it })
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(S.string.cal_active), modifier = Modifier.weight(1f))
-                    Switch(checked = active, onCheckedChange = { active = it })
-                }
-                if (onDelete != null) {
-                    TextButton(enabled = !busy, onClick = { go(onDelete) }) { Text(stringResource(S.string.cal_delete)) }
-                }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = !busy && (name.isNotBlank() || nameBn.isNotBlank()), onClick = {
+    AtSheet(
+        title = stringResource(if (sub) S.string.nn_sub_title else S.string.nn_reason_title),
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
+            Button(enabled = !busy && (name.isNotBlank() || nameBn.isNotBlank()), onClick = {
                 val row = buildJsonObject {
                     put("name", name.trim().ifEmpty { nameBn.trim() })
                     put("name_bn", nameBn.trim().ifEmpty { null })
@@ -507,9 +510,54 @@ private fun ReasonEditor(
                 }
                 go { onSave(row) }
             }) { Text(stringResource(S.string.common_save)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
-    )
+        }
+    ) {
+        OutlinedTextField(name, {
+            name = it.take(60)
+        }, label = { Text(stringResource(S.string.nn_name_en)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(
+            nameBn,
+            {
+                nameBn = it.take(60)
+            },
+            label = { Text(stringResource(S.string.nn_name_bn)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        if (!sub) {
+            CapText(stringResource(S.string.nn_group))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                GROUPS.forEach { g ->
+                    FilterChip(selected = group == g, onClick = { group = g }, label = { Text(stringResource(groupLabel(g))) })
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(S.string.nn_asks_competitor), modifier = Modifier.weight(1f))
+                Switch(checked = asks, onCheckedChange = { asks = it })
+            }
+            CapText(stringResource(S.string.nn_suggest))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(selected = revive == null, onClick = {
+                    revive = null
+                }, label = { Text(stringResource(S.string.lost_no)) })
+                listOf(1 to S.string.lost_1m, 3 to S.string.lost_3m, 6 to S.string.lost_6m).forEach { (m, label) ->
+                    FilterChip(selected = revive == m, onClick = { revive = m }, label = { Text(stringResource(label)) })
+                }
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(S.string.nn_note_required), modifier = Modifier.weight(1f))
+            Switch(checked = note, onCheckedChange = { note = it })
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(S.string.cal_active), modifier = Modifier.weight(1f))
+            Switch(checked = active, onCheckedChange = { active = it })
+        }
+        if (onDelete != null) {
+            TextButton(enabled = !busy, onClick = { go(onDelete) }) { Text(stringResource(S.string.cal_delete)) }
+        }
+        error?.let { Text(it, color = At.colors.danger.fg) }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -537,43 +585,12 @@ private fun CompetitorEditor(
             busy = false
         }
     }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (item == null) S.string.nn_add_competitor else S.string.nn_competitor_title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(name, { name = it.take(80) }, label = { Text(stringResource(S.string.cal_name)) }, singleLine = true)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("school", "college", "coaching", "university", "other").forEach { k ->
-                        FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(stringResource(kindLabel(k))) })
-                    }
-                }
-                OutlinedTextField(area, { area = it.take(80) }, label = { Text(stringResource(S.string.nn_area)) }, singleLine = true)
-                if (item != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(S.string.cal_active), modifier = Modifier.weight(1f))
-                        Switch(checked = active, onCheckedChange = { active = it })
-                    }
-                    val others = all.filter { it.id != item.id }
-                    if (others.isNotEmpty()) {
-                        Text(stringResource(S.string.nn_merge_into), style = MaterialTheme.typography.labelMedium)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            others.forEach { o ->
-                                FilterChip(selected = mergeInto == o.id, onClick = {
-                                    mergeInto = if (mergeInto == o.id) null else o.id
-                                }, label = { Text(o.name) })
-                            }
-                        }
-                        mergeInto?.let { target ->
-                            TextButton(enabled = !busy, onClick = { go { onMerge(target) } }) { Text(stringResource(S.string.nn_merge)) }
-                        }
-                    }
-                }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = !busy && name.isNotBlank(), onClick = {
+    AtSheet(
+        title = stringResource(if (item == null) S.string.nn_add_competitor else S.string.nn_competitor_title),
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
+            Button(enabled = !busy && name.isNotBlank(), onClick = {
                 val row = buildJsonObject {
                     put("name", name.trim())
                     put("kind", kind)
@@ -582,7 +599,39 @@ private fun CompetitorEditor(
                 }
                 go { onSave(row) }
             }) { Text(stringResource(S.string.common_save)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
-    )
+        }
+    ) {
+        OutlinedTextField(name, {
+            name = it.take(80)
+        }, label = { Text(stringResource(S.string.cal_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("school", "college", "coaching", "university", "other").forEach { k ->
+                FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(stringResource(kindLabel(k))) })
+            }
+        }
+        OutlinedTextField(area, {
+            area = it.take(80)
+        }, label = { Text(stringResource(S.string.nn_area)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        if (item != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(S.string.cal_active), modifier = Modifier.weight(1f))
+                Switch(checked = active, onCheckedChange = { active = it })
+            }
+            val others = all.filter { it.id != item.id }
+            if (others.isNotEmpty()) {
+                CapText(stringResource(S.string.nn_merge_into))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    others.forEach { o ->
+                        FilterChip(selected = mergeInto == o.id, onClick = {
+                            mergeInto = if (mergeInto == o.id) null else o.id
+                        }, label = { Text(o.name) })
+                    }
+                }
+                mergeInto?.let { target ->
+                    TextButton(enabled = !busy, onClick = { go { onMerge(target) } }) { Text(stringResource(S.string.nn_merge)) }
+                }
+            }
+        }
+        error?.let { Text(it, color = At.colors.danger.fg) }
+    }
 }
