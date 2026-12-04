@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -285,7 +286,7 @@ private fun LostSection(lost: TeamLost, zone: ZoneId, onOpenLead: (String) -> Un
 // ---------------------------------------------------------------- the person page (§4.1 4.6)
 
 @Composable
-fun PersonActivityScreen(repo: LeadRepository, userId: String, zone: ZoneId, onBack: () -> Unit) {
+fun PersonActivityScreen(repo: LeadRepository, userId: String, zone: ZoneId, onCompare: (() -> Unit)? = null, onBack: () -> Unit) {
     var period by rememberSaveable { mutableStateOf("today") }
     var data by remember { mutableStateOf<PersonActivity?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -298,7 +299,9 @@ fun PersonActivityScreen(repo: LeadRepository, userId: String, zone: ZoneId, onB
     }
     val c = At.colors
     Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
-        AtTopBar(data?.name ?: stringResource(S.string.act_person), onBack = onBack)
+        AtTopBar(data?.name ?: stringResource(S.string.act_person), onBack = onBack) {
+            onCompare?.let { IconButton(onClick = it) { Icon(AtIcons.ChartColumn, stringResource(S.string.cmp_compare)) } }
+        }
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)

@@ -184,7 +184,20 @@ fun LeadsRoot(
                     onChanges = if (canSeeChanges) ({ push("changes") }) else null,
                     onBack = { pop() }
                 )
-                top.startsWith("person/") -> PersonActivityScreen(repo, top.removePrefix("person/"), zone, onBack = { pop() })
+                top.startsWith("person/") -> PersonActivityScreen(
+                    repo,
+                    top.removePrefix("person/"),
+                    zone,
+                    onCompare = { push("compare/" + top.removePrefix("person/")) },
+                    onBack = { pop() }
+                )
+                top == "compare" || top.startsWith("compare/") -> CompareScreen(
+                    repo,
+                    zone,
+                    prefillUser = top.removePrefix("compare").removePrefix("/").ifBlank { null },
+                    onOpenLead = { push("lead/$it") },
+                    onBack = { pop() }
+                )
                 top == "activitysettings" && canConfigCalendar -> ActivitySettingsScreen(repo, onBack = { pop() })
                 top == "reports" -> ReportsScreen(repo, zone, onOpen = { push(it) }, onBack = { pop() })
                 top == "reportsettings" && canConfigCalendar -> ReportSettingsScreen(repo, onBack = { pop() })

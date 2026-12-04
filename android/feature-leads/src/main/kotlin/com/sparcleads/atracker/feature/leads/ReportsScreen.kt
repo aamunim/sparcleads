@@ -22,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -99,9 +100,13 @@ fun ReportsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit, 
     var trend by remember { mutableStateOf<Trend?>(null) }
     var heat by remember { mutableStateOf<List<HeatCell>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    var canCompare by remember { mutableStateOf(false) }
     BackHandler(onBack = onBack)
     val (from, to) = reportPeriod(period, LocalDate.now(zone))
-    LaunchedEffect(Unit) { repo.reportsCfg().onSuccess { cfg = it }.onFailure { error = it.message } }
+    LaunchedEffect(Unit) {
+        repo.reportsCfg().onSuccess { cfg = it }.onFailure { error = it.message }
+        repo.canCompare().onSuccess { canCompare = it }
+    }
     LaunchedEffect(from, to, user) {
         report = null
         trend = null
@@ -115,7 +120,13 @@ fun ReportsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit, 
     }
     val c = At.colors
     Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
-        AtTopBar(stringResource(S.string.rep_title), onBack = onBack)
+        AtTopBar(stringResource(S.string.rep_title), onBack = onBack) {
+            if (canCompare) {
+                IconButton(onClick = { onOpen(if (user != null) "compare/$user" else "compare") }) {
+                    Icon(AtIcons.ChartColumn, stringResource(S.string.cmp_compare))
+                }
+            }
+        }
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)

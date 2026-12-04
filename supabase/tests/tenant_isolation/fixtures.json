@@ -413,6 +413,10 @@
       "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lead {tag}', '01711000001', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.admission_shares (institution_id, lead_id, user_id, share) select '{inst}', id, '{user}', 1 from l",
       "readable_by_member": false
     },
+    "saved_reports": {
+      "insert": "insert into public.saved_reports (institution_id, owner_id, name, config) values ('{inst}', '{user}', 'Fixture {tag}', '{}')",
+      "readable_by_member": false
+    },
     "credit_adjustments": {
       "insert": "insert into public.credit_adjustments (institution_id, user_id, points, reason, day) values ('{inst}', '{user}', 10, 'Fixture {tag}', current_date)",
       "readable_by_member": true

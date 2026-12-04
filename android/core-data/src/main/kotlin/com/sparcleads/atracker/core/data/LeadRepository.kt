@@ -22,6 +22,7 @@ import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.ChangeLine
 import com.sparcleads.atracker.core.model.CloseResult
 import com.sparcleads.atracker.core.model.CollectionReport
+import com.sparcleads.atracker.core.model.CompareResult
 import com.sparcleads.atracker.core.model.Competitor
 import com.sparcleads.atracker.core.model.ConcessionOption
 import com.sparcleads.atracker.core.model.ConcessionTypes
@@ -39,6 +40,7 @@ import com.sparcleads.atracker.core.model.DiscountQueue
 import com.sparcleads.atracker.core.model.DocTemplates
 import com.sparcleads.atracker.core.model.DrawCheck
 import com.sparcleads.atracker.core.model.DrawResult
+import com.sparcleads.atracker.core.model.Drill
 import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.DupGroups
 import com.sparcleads.atracker.core.model.DuplicateLead
@@ -93,6 +95,7 @@ import com.sparcleads.atracker.core.model.RestoreResult
 import com.sparcleads.atracker.core.model.RoleChoice
 import com.sparcleads.atracker.core.model.RoleList
 import com.sparcleads.atracker.core.model.SameNumberLead
+import com.sparcleads.atracker.core.model.SavedReport
 import com.sparcleads.atracker.core.model.Scorecard
 import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.ShareLead
@@ -1109,6 +1112,40 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_hidden", hidden)
         }
     )
+
+    // ---------------------------------------------------------------- comparative report (§4.8)
+
+    suspend fun canCompare(): Result<Boolean> = api.rpc("can_compare", buildJsonObject {})
+
+    suspend fun compareReport(config: JsonObject): Result<CompareResult> = api.rpc(
+        "compare_report",
+        buildJsonObject { put("p", config) }
+    )
+
+    suspend fun compareDrilldown(userId: String, metric: String, from: String, to: String, offset: Int = 0): Result<Drill> = api.rpc(
+        "compare_drilldown",
+        buildJsonObject {
+            put("p_user", userId)
+            put("p_metric", metric)
+            put("p_from", from)
+            put("p_to", to)
+            put("p_offset", offset)
+        }
+    )
+
+    suspend fun savedReports(): Result<List<SavedReport>> = api.rpc("saved_reports_list", buildJsonObject {})
+
+    suspend fun saveReport(id: String?, name: String, config: JsonObject, shared: Boolean): Result<String> = api.rpc(
+        "saved_report_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_name", name)
+            put("p_config", config)
+            put("p_shared", shared)
+        }
+    )
+
+    suspend fun deleteSavedReport(id: String): Result<Unit> = api.rpcUnit("saved_report_delete", buildJsonObject { put("p_id", id) })
 
     // ---------------------------------------------------------------- team activity (§4.1)
 
