@@ -368,6 +368,18 @@
     "external_applications": {
       "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000013', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.external_applications (institution_id, lead_id, portal) select '{inst}', l.id, 'board' from l",
       "readable_by_member": true
+    },
+    "approval_flows": {
+      "insert": "insert into public.approval_flows (institution_id, subject_kind, steps) values ('{inst}', 'refund', '[{\"mode\": \"any\", \"approvers\": [{\"type\": \"manager\"}]}]')",
+      "readable_by_member": true
+    },
+    "approval_requests": {
+      "insert": "insert into public.approval_requests (institution_id, flow_version, steps, timeout_hours, subject_kind, summary) values ('{inst}', 1, '[{\"mode\": \"any\", \"approvers\": [{\"type\": \"manager\"}]}]', 24, 'refund', 'Fx {tag}')",
+      "readable_by_member": true
+    },
+    "approval_decisions": {
+      "insert": "with r as (insert into public.approval_requests (institution_id, flow_version, steps, timeout_hours, subject_kind, summary) values ('{inst}', 1, '[{\"mode\": \"any\", \"approvers\": [{\"type\": \"manager\"}]}]', 24, 'refund', 'Fx {tag}') returning id) insert into public.approval_decisions (institution_id, request_id, step, decision) select '{inst}', r.id, 0, 'approve' from r",
+      "readable_by_member": true
     }
   }
 }
