@@ -90,6 +90,7 @@ object NoticeRoute {
         str("handover_id")?.let { return "handover/$it" }
         if (data["handover_ids"] is JsonArray || str("open") == "handovers") return "handovers"
         if (str("route") == "/discounts") return "discounts"
+        if (str("route") == "/approvals") return "approvals"
         str("lead_id")?.let { return "lead/$it" }
         return null
     }

@@ -290,8 +290,10 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
 
     fun cancelDiscount(discountId: String) = act(S.string.fee_discount_taken_back to "") { repo.cancelDiscount(discountId) }
 
-    fun setFinalFee(final: Double, reason: String, onDone: () -> Unit) =
-        act(S.string.fee_final_changed to "", onDone) { repo.setFinalFee(id, final, reason) }
+    fun setFinalFee(final: Double, reason: String, onDone: () -> Unit) = actWith(null, { pending: Boolean ->
+        _state.value = _state.value.copy(toast = (if (pending) S.string.appr_sent else S.string.fee_final_changed) to "")
+        onDone()
+    }) { repo.setFinalFee(id, final, reason) }
 
     fun applyCourseFeeList(onDone: () -> Unit) = act(S.string.fee_final_changed to "", onDone) { repo.applyCourseFeeList(id, null) }
 
@@ -649,6 +651,7 @@ fun LeadPageScreen(
                     PipelineCard(vm, state, lookups, zone)
                     GuardiansCard(vm, state, onOpenLead)
                     if (lead.deletedAt == null) SelectionCard(vm.repository, lead.id, lead.courseIds, zone) { vm.refresh() }
+                    LeadApprovalsCard(vm.repository, lead.id, state.detail, zone) { vm.refresh() }
                     ScoreRow(lead)
                     VisitCard(vm, state, lookups, zone)
                     PapersCard(vm, state, lookups, zone)

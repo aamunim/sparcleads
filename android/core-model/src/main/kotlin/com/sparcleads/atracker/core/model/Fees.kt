@@ -118,11 +118,22 @@ data class DiscountAnswer(
     val id: String,
     val status: String,
     val amount: Double = 0.0,
-    @SerialName("percent_after") val percentAfter: Double = 0.0
+    @SerialName("percent_after") val percentAfter: Double = 0.0,
+    /** set when the discount waits for an approval flow (§3.14) */
+    @SerialName("approval_request_id") val approvalRequestId: String? = null
 )
 
 @Serializable
-data class PaymentDone(val id: String, @SerialName("receipt_no") val receiptNo: String, val due: Double? = null)
+data class PaymentDone(
+    val id: String? = null,
+    @SerialName("receipt_no") val receiptNo: String? = null,
+    val due: Double? = null,
+    /** pending_approval when a refund waits for an approval flow (§3.14) */
+    val status: String? = null,
+    @SerialName("request_id") val requestId: String? = null
+) {
+    val pendingApproval get() = status == "pending_approval"
+}
 
 /** The text receipt (`payment_receipt`, §3.10 8.5). */
 @Serializable

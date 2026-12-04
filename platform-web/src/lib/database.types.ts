@@ -71,6 +71,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"admission_tests": {
+                  Row: {
+                    "academic_year_id": string | null,"capacity": number | null,"card_prefix": string,"centre": string | null,"course_id": string,"created_at": string,"created_by": string | null,"held_at": string | null,"id": string,"institution_id": string,"name": string,"public_token": string | null,"rooms": NonNullable<Json>,"status": string,"tie_rule": string,"total_marks": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "academic_year_id"?: string | null,"capacity"?: number | null,"card_prefix"?: string,"centre"?: string | null,"course_id": string,"created_at"?: string,"created_by"?: string | null,"held_at"?: string | null,"id"?: string,"institution_id": string,"name": string,"public_token"?: string | null,"rooms"?: NonNullable<Json>,"status"?: string,"tie_rule"?: string,"total_marks"?: number
+                  }
+                  Update: {
+                    "academic_year_id"?: string | null,"capacity"?: number | null,"card_prefix"?: string,"centre"?: string | null,"course_id"?: string,"created_at"?: string,"created_by"?: string | null,"held_at"?: string | null,"id"?: string,"institution_id"?: string,"name"?: string,"public_token"?: string | null,"rooms"?: NonNullable<Json>,"status"?: string,"tie_rule"?: string,"total_marks"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "admission_tests_academic_year_id_fkey"
+      columns: ["academic_year_id"]
+isOneToOne: false
+      referencedRelation: "academic_years"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "admission_tests_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "admission_tests_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"app_settings": {
                   Row: {
                     "institution_id": string,"key": string,"updated_at": string,"updated_by": string | null,"value": NonNullable<Json>,"version": number
@@ -95,6 +127,84 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "setting_definitions"
       referencedColumns: ["key"]
+    }
+                  ]
+                },"approval_decisions": {
+                  Row: {
+                    "approver_id": string | null,"comment": string | null,"decided_at": string,"decision": string,"id": string,"institution_id": string,"request_id": string,"step": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approver_id"?: string | null,"comment"?: string | null,"decided_at"?: string,"decision": string,"id"?: string,"institution_id": string,"request_id": string,"step": number
+                  }
+                  Update: {
+                    "approver_id"?: string | null,"comment"?: string | null,"decided_at"?: string,"decision"?: string,"id"?: string,"institution_id"?: string,"request_id"?: string,"step"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "approval_decisions_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "approval_decisions_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: false
+      referencedRelation: "approval_requests"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"approval_flows": {
+                  Row: {
+                    "active": boolean,"conditions": NonNullable<Json>,"id": string,"institution_id": string,"steps": NonNullable<Json>,"subject_kind": string,"timeout_hours": number,"updated_at": string,"updated_by": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"conditions"?: NonNullable<Json>,"id"?: string,"institution_id": string,"steps": NonNullable<Json>,"subject_kind": string,"timeout_hours"?: number,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                  }
+                  Update: {
+                    "active"?: boolean,"conditions"?: NonNullable<Json>,"id"?: string,"institution_id"?: string,"steps"?: NonNullable<Json>,"subject_kind"?: string,"timeout_hours"?: number,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "approval_flows_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"approval_requests": {
+                  Row: {
+                    "amount": number | null,"current_step": number,"decided_at": string | null,"decided_by": string | null,"escalated": boolean,"flow_id": string | null,"flow_version": number,"id": string,"institution_id": string,"lead_id": string | null,"payload": NonNullable<Json>,"percent": number | null,"requested_at": string,"requested_by": string | null,"status": string,"step_started_at": string,"steps": NonNullable<Json>,"subject_id": string | null,"subject_kind": string,"summary": string,"timeout_hours": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount"?: number | null,"current_step"?: number,"decided_at"?: string | null,"decided_by"?: string | null,"escalated"?: boolean,"flow_id"?: string | null,"flow_version": number,"id"?: string,"institution_id": string,"lead_id"?: string | null,"payload"?: NonNullable<Json>,"percent"?: number | null,"requested_at"?: string,"requested_by"?: string | null,"status"?: string,"step_started_at"?: string,"steps": NonNullable<Json>,"subject_id"?: string | null,"subject_kind": string,"summary": string,"timeout_hours": number
+                  }
+                  Update: {
+                    "amount"?: number | null,"current_step"?: number,"decided_at"?: string | null,"decided_by"?: string | null,"escalated"?: boolean,"flow_id"?: string | null,"flow_version"?: number,"id"?: string,"institution_id"?: string,"lead_id"?: string | null,"payload"?: NonNullable<Json>,"percent"?: number | null,"requested_at"?: string,"requested_by"?: string | null,"status"?: string,"step_started_at"?: string,"steps"?: NonNullable<Json>,"subject_id"?: string | null,"subject_kind"?: string,"summary"?: string,"timeout_hours"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "approval_requests_flow_id_fkey"
+      columns: ["flow_id"]
+isOneToOne: false
+      referencedRelation: "approval_flows"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "approval_requests_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "approval_requests_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
     }
                   ]
                 },"audit_log": {
@@ -634,6 +744,32 @@ isOneToOne: false
       columns: ["institution_id"]
 isOneToOne: false
       referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"external_applications": {
+                  Row: {
+                    "application_no": string | null,"applied_on": string | null,"choices": NonNullable<Json>,"confirmation_fee_paid": boolean,"created_at": string,"deadline_on": string | null,"id": string,"institution_id": string,"lead_id": string,"note": string | null,"portal": string,"portal_name": string | null,"result": string,"roll": string | null,"round": number,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application_no"?: string | null,"applied_on"?: string | null,"choices"?: NonNullable<Json>,"confirmation_fee_paid"?: boolean,"created_at"?: string,"deadline_on"?: string | null,"id"?: string,"institution_id": string,"lead_id": string,"note"?: string | null,"portal": string,"portal_name"?: string | null,"result"?: string,"roll"?: string | null,"round"?: number,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "application_no"?: string | null,"applied_on"?: string | null,"choices"?: NonNullable<Json>,"confirmation_fee_paid"?: boolean,"created_at"?: string,"deadline_on"?: string | null,"id"?: string,"institution_id"?: string,"lead_id"?: string,"note"?: string | null,"portal"?: string,"portal_name"?: string | null,"result"?: string,"roll"?: string | null,"round"?: number,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "external_applications_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "external_applications_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
       referencedColumns: ["id"]
     }
                   ]
@@ -1855,6 +1991,96 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"lotteries": {
+                  Row: {
+                    "academic_year_id": string | null,"closed_at": string | null,"confirm_by": string | null,"confirm_hours": number,"course_id": string,"created_at": string,"created_by": string | null,"id": string,"institution_id": string,"name": string,"public_token": string | null,"published_at": string | null,"published_by": string | null,"quotas": NonNullable<Json>,"seats": number,"source": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "academic_year_id"?: string | null,"closed_at"?: string | null,"confirm_by"?: string | null,"confirm_hours"?: number,"course_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id": string,"name": string,"public_token"?: string | null,"published_at"?: string | null,"published_by"?: string | null,"quotas"?: NonNullable<Json>,"seats": number,"source"?: string,"status"?: string
+                  }
+                  Update: {
+                    "academic_year_id"?: string | null,"closed_at"?: string | null,"confirm_by"?: string | null,"confirm_hours"?: number,"course_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id"?: string,"name"?: string,"public_token"?: string | null,"published_at"?: string | null,"published_by"?: string | null,"quotas"?: NonNullable<Json>,"seats"?: number,"source"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lotteries_academic_year_id_fkey"
+      columns: ["academic_year_id"]
+isOneToOne: false
+      referencedRelation: "academic_years"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lotteries_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lotteries_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lottery_draws": {
+                  Row: {
+                    "algorithm": string,"drawn_at": string,"drawn_by": string | null,"entries_hash": string,"id": string,"institution_id": string,"lottery_id": string,"reason": string | null,"result": NonNullable<Json>,"seed": string,"superseded_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "algorithm": string,"drawn_at"?: string,"drawn_by"?: string | null,"entries_hash": string,"id"?: string,"institution_id": string,"lottery_id": string,"reason"?: string | null,"result": NonNullable<Json>,"seed": string,"superseded_at"?: string | null
+                  }
+                  Update: {
+                    "algorithm"?: string,"drawn_at"?: string,"drawn_by"?: string | null,"entries_hash"?: string,"id"?: string,"institution_id"?: string,"lottery_id"?: string,"reason"?: string | null,"result"?: NonNullable<Json>,"seed"?: string,"superseded_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lottery_draws_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lottery_draws_lottery_id_fkey"
+      columns: ["lottery_id"]
+isOneToOne: false
+      referencedRelation: "lotteries"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lottery_entries": {
+                  Row: {
+                    "added_at": string,"added_by": string | null,"confirm_by": string | null,"decided_at": string | null,"draw_position": number | null,"id": string,"institution_id": string,"lead_id": string,"lottery_id": string,"quota": string | null,"result": string,"serial": string,"wait_no": number | null,"won_quota": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added_at"?: string,"added_by"?: string | null,"confirm_by"?: string | null,"decided_at"?: string | null,"draw_position"?: number | null,"id"?: string,"institution_id": string,"lead_id": string,"lottery_id": string,"quota"?: string | null,"result"?: string,"serial": string,"wait_no"?: number | null,"won_quota"?: string | null
+                  }
+                  Update: {
+                    "added_at"?: string,"added_by"?: string | null,"confirm_by"?: string | null,"decided_at"?: string | null,"draw_position"?: number | null,"id"?: string,"institution_id"?: string,"lead_id"?: string,"lottery_id"?: string,"quota"?: string | null,"result"?: string,"serial"?: string,"wait_no"?: number | null,"won_quota"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lottery_entries_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lottery_entries_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lottery_entries_lottery_id_fkey"
+      columns: ["lottery_id"]
+isOneToOne: false
+      referencedRelation: "lotteries"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"memberships": {
                   Row: {
                     "call_sync_required": boolean,"created_at": string,"deactivated_at": string | null,"deactivated_by": string | null,"id": string,"institution_id": string,"invited_by": string | null,"joined_at": string | null,"leaderboard_hidden": boolean,"request_note": string | null,"requested_at": string | null,"role_key": string,"scope": Json | null,"status": string,"team_lead_id": string | null,"updated_at": string,"user_id": string
@@ -1879,6 +2105,32 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "roles"
       referencedColumns: ["institution_id","key"]
+    }
+                  ]
+                },"merit_lists": {
+                  Row: {
+                    "cut_off": number | null,"id": string,"institution_id": string,"is_current": boolean,"list": NonNullable<Json>,"offer_until": string | null,"published_at": string,"published_by": string | null,"reason": string | null,"seats": number,"test_id": string,"waitlist": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cut_off"?: number | null,"id"?: string,"institution_id": string,"is_current"?: boolean,"list": NonNullable<Json>,"offer_until"?: string | null,"published_at"?: string,"published_by"?: string | null,"reason"?: string | null,"seats": number,"test_id": string,"waitlist"?: number
+                  }
+                  Update: {
+                    "cut_off"?: number | null,"id"?: string,"institution_id"?: string,"is_current"?: boolean,"list"?: NonNullable<Json>,"offer_until"?: string | null,"published_at"?: string,"published_by"?: string | null,"reason"?: string | null,"seats"?: number,"test_id"?: string,"waitlist"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "merit_lists_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "merit_lists_test_id_fkey"
+      columns: ["test_id"]
+isOneToOne: false
+      referencedRelation: "admission_tests"
+      referencedColumns: ["id"]
     }
                   ]
                 },"message_ledger": {
@@ -2507,6 +2759,38 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"test_marks": {
+                  Row: {
+                    "absent": boolean,"admit_card_no": string,"entered_at": string | null,"entered_by": string | null,"id": string,"institution_id": string,"lead_id": string,"marks": number | null,"room": string | null,"test_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "absent"?: boolean,"admit_card_no": string,"entered_at"?: string | null,"entered_by"?: string | null,"id"?: string,"institution_id": string,"lead_id": string,"marks"?: number | null,"room"?: string | null,"test_id": string
+                  }
+                  Update: {
+                    "absent"?: boolean,"admit_card_no"?: string,"entered_at"?: string | null,"entered_by"?: string | null,"id"?: string,"institution_id"?: string,"lead_id"?: string,"marks"?: number | null,"room"?: string | null,"test_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "test_marks_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "test_marks_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "test_marks_test_id_fkey"
+      columns: ["test_id"]
+isOneToOne: false
+      referencedRelation: "admission_tests"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"user_events": {
                   Row: {
                     "action": string,"actor_id": string | null,"at": string,"details": NonNullable<Json>,"id": number,"user_id": string
@@ -2701,6 +2985,24 @@ isOneToOne: false
                            },
 "apply_pack":
 { Args: { "p_level_key": string,"p_pack_id": string,"p_preview"?: boolean }; Returns: Json
+                           },
+"approval_cancel":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"approval_decide":
+{ Args: { "p_approve": boolean,"p_comment"?: string,"p_id": string }; Returns: Json
+                           },
+"approval_flow_save":
+{ Args: { "p": Json,"p_kind": string }; Returns: undefined
+                           },
+"approval_flows_list":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"approvals_inbox":
+{ Args: { "p_filter"?: string }; Returns: Json
+                           },
+"approvals_to_answer":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "archive_field":
 { Args: { "p_archived": boolean,"p_id": string }; Returns: undefined
@@ -2915,6 +3217,18 @@ isOneToOne: false
 "export_tables":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
                            },
+"external_app_delete":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"external_app_save":
+{ Args: { "p": Json,"p_id": string,"p_lead_id": string }; Returns: string
+                           },
+"external_apps_import":
+{ Args: { "p_dry"?: boolean,"p_portal": string,"p_rows": Json }; Returns: Json
+                           },
+"external_apps_list":
+{ Args: { "p_portal"?: string,"p_result"?: string }; Returns: Json
+                           },
 "fee_apply_course_list":
 { Args: { "p_lead_id": string,"p_reason"?: string }; Returns: Json
                            },
@@ -3029,6 +3343,9 @@ isOneToOne: false
 "is_platform_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"lead_approvals":
+{ Args: { "p_lead_id": string }; Returns: Json
+                           },
 "lead_calls":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
@@ -3057,6 +3374,9 @@ isOneToOne: false
 { Args: { "p_lead_id": string }; Returns: Json
                            },
 "lead_pipeline":
+{ Args: { "p_lead_id": string }; Returns: Json
+                           },
+"lead_selection":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
 "lead_share_info":
@@ -3098,6 +3418,39 @@ isOneToOne: false
 "lookup_save":
 { Args: { "p_id": string,"p_row": Json,"p_table": string }; Returns: string
                            },
+"lotteries_list":
+{ Args: { "p_year_id"?: string }; Returns: Json
+                           },
+"lottery_close":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"lottery_draw":
+{ Args: { "p_id": string,"p_reason"?: string }; Returns: Json
+                           },
+"lottery_entries_add":
+{ Args: { "p_id": string,"p_rows": Json }; Returns: number
+                           },
+"lottery_entry_remove":
+{ Args: { "p_entry_id": string }; Returns: undefined
+                           },
+"lottery_entry_set":
+{ Args: { "p_entry_id": string,"p_note"?: string,"p_result": string }; Returns: undefined
+                           },
+"lottery_get":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"lottery_import":
+{ Args: { "p": Json,"p_dry"?: boolean,"p_id": string }; Returns: Json
+                           },
+"lottery_publish":
+{ Args: { "p_id": string }; Returns: string
+                           },
+"lottery_save":
+{ Args: { "p": Json,"p_id": string }; Returns: string
+                           },
+"lottery_verify":
+{ Args: { "p_draw_id": string }; Returns: Json
+                           },
 "make_recovery_codes":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
                            },
@@ -3130,6 +3483,15 @@ isOneToOne: false
                            },
 "merge_preview":
 { Args: { "p_main": string,"p_others": (string)[] }; Returns: Json
+                           },
+"merit_preview":
+{ Args: { "p_cut_off": number,"p_seats": number,"p_test_id": string,"p_waitlist"?: number }; Returns: Json
+                           },
+"merit_publish":
+{ Args: { "p": Json,"p_reason"?: string,"p_test_id": string }; Returns: string
+                           },
+"merit_unpublish":
+{ Args: { "p_reason": string,"p_test_id": string }; Returns: undefined
                            },
 "mfa_satisfied":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -3294,6 +3656,9 @@ isOneToOne: false
                            },
 "public_form_info":
 { Args: { "p_form_key": string,"p_slug": string }; Returns: Json
+                           },
+"public_results":
+{ Args: { "p_token": string }; Returns: Json
                            },
 "public_submit":
 { Args: { "p_device_hash"?: string,"p_fields": Json,"p_form_token": string,"p_honeypot"?: string }; Returns: Json
@@ -3480,6 +3845,24 @@ isOneToOne: false
                            },
 "templates_list":
 { Args: { "p_channel"?: string,"p_lead_id"?: string }; Returns: Json
+                           },
+"test_candidate_remove":
+{ Args: { "p_lead_id": string,"p_test_id": string }; Returns: undefined
+                           },
+"test_candidates_add":
+{ Args: { "p_lead_ids": (string)[],"p_test_id": string }; Returns: number
+                           },
+"test_get":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"test_marks_save":
+{ Args: { "p_reason"?: string,"p_rows": Json,"p_test_id": string }; Returns: number
+                           },
+"test_save":
+{ Args: { "p": Json,"p_id": string }; Returns: string
+                           },
+"tests_list":
+{ Args: { "p_year_id"?: string }; Returns: Json
                            },
 "today_visits":
 { Args: Record<PropertyKey, never>; Returns: Json

@@ -6,6 +6,10 @@ import com.sparcleads.atracker.core.model.AdmissionForm
 import com.sparcleads.atracker.core.model.AdmissionPaper
 import com.sparcleads.atracker.core.model.AdmissionTest
 import com.sparcleads.atracker.core.model.AdmitResult
+import com.sparcleads.atracker.core.model.ApprovalAnswer
+import com.sparcleads.atracker.core.model.ApprovalFlows
+import com.sparcleads.atracker.core.model.ApprovalRequest
+import com.sparcleads.atracker.core.model.ApprovalsPage
 import com.sparcleads.atracker.core.model.BankHistory
 import com.sparcleads.atracker.core.model.BankImportResult
 import com.sparcleads.atracker.core.model.BankPullResult
@@ -840,12 +844,44 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     suspend fun discountsToAnswer(): Result<Int> = api.rpc("discounts_to_answer")
 
-    suspend fun setFinalFee(leadId: String, final: Double, reason: String): Result<Unit> = api.rpcUnit(
+    /** True when the change waits for an approval flow (§3.14). */
+    suspend fun setFinalFee(leadId: String, final: Double, reason: String): Result<Boolean> = api.rpc<JsonObject>(
         "set_final_fee",
         buildJsonObject {
             put("p_lead_id", leadId)
             put("p_final", final)
             put("p_reason", reason)
+        }
+    ).map { (it["status"] as? JsonPrimitive)?.contentOrNull == "pending_approval" }
+
+    // ---------------------------------------------------------------- approvals (§3.14)
+
+    suspend fun approvalsInbox(filter: String): Result<ApprovalsPage> =
+        api.rpc("approvals_inbox", buildJsonObject { put("p_filter", filter) })
+
+    suspend fun approvalsToAnswer(): Result<Int> = api.rpc("approvals_to_answer")
+
+    suspend fun approvalDecide(id: String, approve: Boolean, comment: String?): Result<ApprovalAnswer> = api.rpc(
+        "approval_decide",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_approve", approve)
+            put("p_comment", comment)
+        }
+    )
+
+    suspend fun approvalCancel(id: String): Result<Unit> = api.rpcUnit("approval_cancel", buildJsonObject { put("p_id", id) })
+
+    suspend fun leadApprovals(leadId: String): Result<List<ApprovalRequest>> =
+        api.rpc("lead_approvals", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun approvalFlows(): Result<ApprovalFlows> = api.rpc("approval_flows_list")
+
+    suspend fun saveApprovalFlow(kind: String, row: JsonObject): Result<Unit> = api.rpcUnit(
+        "approval_flow_save",
+        buildJsonObject {
+            put("p_kind", kind)
+            put("p", row)
         }
     )
 

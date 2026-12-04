@@ -447,6 +447,7 @@ fun AcademicYearsScreen(repo: LeadRepository, canClose: Boolean, onWaitlist: () 
     var actions by remember { mutableStateOf<AcademicYear?>(null) }
     var nextFrom by remember { mutableStateOf<AcademicYear?>(null) }
     var closing by remember { mutableStateOf<AcademicYear?>(null) }
+    var reopenAsked by remember { mutableStateOf(false) }
     LaunchedEffect(reload) {
         repo.academicYears().onSuccess { years = it }.onFailure { error = it.message }
     }
@@ -497,6 +498,7 @@ fun AcademicYearsScreen(repo: LeadRepository, canClose: Boolean, onWaitlist: () 
                 })
             )
             error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
+            if (reopenAsked) Banner(stringResource(S.string.appr_year_sent), c.warn, icon = AtIcons.ShieldCheck)
             Text(stringResource(S.string.years_hint), style = At.type.bodySmall, color = c.textMuted)
         }
         BottomActionBar {
@@ -538,7 +540,14 @@ fun AcademicYearsScreen(repo: LeadRepository, canClose: Boolean, onWaitlist: () 
         YearSheet(
             year = editing,
             canClose = canClose,
-            save = { row -> repo.saveAcademicYear(editing?.id, row).map { } },
+            save = { row ->
+                val was = editing
+                repo.saveAcademicYear(was?.id, row).map { id ->
+                    // Reopening a closed year may wait for an approval flow (§3.14): the year stays closed until then
+                    reopenAsked = was?.status == "closed" && (row["status"] as? JsonPrimitive)?.content != "closed" &&
+                        repo.academicYears().getOrNull()?.find { it.id == id }?.status == "closed"
+                }
+            },
             makeCurrent = { id -> repo.setCurrentYear(id) },
             onDone = {
                 adding = false

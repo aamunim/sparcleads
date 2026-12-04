@@ -265,19 +265,19 @@ internal fun FeeCard(vm: LeadPageViewModel, state: LeadPageState, zone: ZoneId) 
         "discount" -> DiscountSheet(f, n!!, busy, state.error, onSave = { row ->
             vm.requestDiscount(n.id, row) { r ->
                 sheet = null
-                answer = r.status
+                answer = if (r.approvalRequestId != null) "approval" else r.status
             }
         }, onDismiss = { sheet = null })
         "pay" -> PaymentSheet(f, (n!!.numbers.final - n.paid).coerceAtLeast(0.0), busy, state.error, onSave = { row ->
             vm.takePayment(row) { r ->
                 sheet = null
-                answer = "paid:" + r.receiptNo
+                answer = "paid:" + r.receiptNo.orEmpty()
             }
         }, onDismiss = { sheet = null })
         "refund" -> RefundSheet(f, busy, state.error, onSave = { row ->
             vm.refund(row) { r ->
                 sheet = null
-                answer = "refunded:" + r.receiptNo
+                answer = if (r.pendingApproval) "approval" else "refunded:" + r.receiptNo.orEmpty()
             }
         }, onDismiss = { sheet = null })
         "final" -> FinalFeeSheet(n!!, busy, state.error, onSave = { final, reason ->
@@ -333,6 +333,7 @@ internal fun FeeCard(vm: LeadPageViewModel, state: LeadPageState, zone: ZoneId) 
                 Text(
                     when {
                         a == "approved" -> stringResource(S.string.fee_discount_given)
+                        a == "approval" -> stringResource(S.string.appr_sent)
                         a == "pending" -> stringResource(S.string.fee_discount_asked)
                         a.startsWith("paid:") -> stringResource(S.string.fee_paid_done, a.removePrefix("paid:"))
                         else -> stringResource(S.string.fee_refund_done, a.removePrefix("refunded:"))
