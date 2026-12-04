@@ -569,7 +569,7 @@ private fun SavedDialog(repo: LeadRepository, onDismiss: () -> Unit, onOpen: (Sa
                         if (s.mine) {
                             IconButton(onClick = {
                                 scope.launch { repo.deleteSavedReport(s.id).onSuccess { reload++ }.onFailure { error = it.message } }
-                            }) { Icon(AtIcons.Trash, stringResource(S.string.cmp_delete), tint = c.textMuted) }
+                            }) { Icon(AtIcons.Trash2, stringResource(S.string.cmp_delete), tint = c.textMuted) }
                         }
                     }
                 }
