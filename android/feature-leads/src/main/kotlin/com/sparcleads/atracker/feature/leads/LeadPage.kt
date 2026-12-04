@@ -179,6 +179,32 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
     fun reopen(stageId: String?, note: String?, onDone: () -> Unit) =
         act(S.string.reopen_done to "", onDone) { repo.reopen(id, stageId, note?.ifBlank { null }) }
 
+    // --- admission (§3.3) ---
+
+    suspend fun admissionForm() = repo.admissionForm(id)
+
+    suspend fun admissionBatches(courseId: String) = repo.admissionBatches(courseId).getOrDefault(emptyList())
+
+    suspend fun previewStudentRef(courseId: String, batchId: String?, sectionId: String?) =
+        repo.previewStudentRef(courseId, batchId, sectionId).getOrNull()
+
+    fun admit(choice: AdmitChoice, onDone: (com.sparcleads.atracker.core.model.AdmitResult) -> Unit) {
+        if (_state.value.busy) return
+        _state.value = _state.value.copy(busy = true, error = null, toast = null)
+        viewModelScope.launch {
+            repo.markAdmitted(id, choice.courseId, choice.batchId, choice.sectionId, choice.admittedAt, choice.studentRef, choice.note)
+                .onSuccess { r ->
+                    _state.value = _state.value.copy(busy = false, toast = S.string.admit_done_toast to "")
+                    onDone(r)
+                    refresh()
+                }
+                .onFailure { e -> _state.value = _state.value.copy(busy = false, error = e.message) }
+        }
+    }
+
+    fun cancelAdmission(reason: String, note: String?, onDone: () -> Unit) =
+        act(S.string.cancel_done to "", onDone) { repo.cancelAdmission(id, reason, note) }
+
     fun setCourse(courseId: String) = act(S.string.pipe_course_changed to "") { repo.setPipelineCourse(id, courseId) }
 
     fun scheduleNextCall(dueAt: String, note: String?, onDone: () -> Unit) =

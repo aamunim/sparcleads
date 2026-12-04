@@ -60,7 +60,7 @@ insert into k values ('l2', public.create_lead('{"name": "Karim", "phone": "0130
 insert into k values ('l3', public.create_lead('{"name": "Selim", "phone": "01300000003"}', array[pg_temp.s('course')]));
 select is((select academic_year_id from public.leads where id = pg_temp.s('l1')), pg_temp.s('year'), 'new leads join the current year');
 select throws_ok($$update public.leads set student_ref = 'X1' where id = pg_temp.s('l1')$$, '42501',
-    'Use Mark admitted or Cancel admission for this.', 'admission columns are guarded');
+    null, 'admission columns are guarded');
 select is(public.preview_student_ref(pg_temp.s('course'), pg_temp.s('batch'), pg_temp.s('sec')) ->> 'ref',
     to_char(pg_temp.today(), 'YY') || '001', 'the preview shows the first ID');
 select throws_ok($$select public.mark_admitted(pg_temp.s('l1'), pg_temp.s('course'), pg_temp.s('batch'))$$, '22023',

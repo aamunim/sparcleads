@@ -1,0 +1,448 @@
+package com.sparcleads.atracker.feature.leads
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.AdmissionBatch
+import com.sparcleads.atracker.core.model.AdmissionForm
+import com.sparcleads.atracker.core.model.AdmissionInfo
+import com.sparcleads.atracker.core.model.AdmitResult
+import com.sparcleads.atracker.core.model.StudentRefPreview
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtButton
+import com.sparcleads.atracker.core.ui.AtCard
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtSheet
+import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.ButtonKind
+import com.sparcleads.atracker.core.ui.CapText
+import com.sparcleads.atracker.core.ui.FilterPill
+import com.sparcleads.atracker.core.ui.LinkText
+import com.sparcleads.atracker.core.ui.OutlinedButton
+import com.sparcleads.atracker.core.ui.OutlinedTextField
+import com.sparcleads.atracker.core.ui.Pill
+import com.sparcleads.atracker.core.ui.TextButton
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+
+/** What the Mark admitted sheet hands back. */
+data class AdmitChoice(
+    val courseId: String,
+    val batchId: String?,
+    val sectionId: String?,
+    val admittedAt: String?,
+    val studentRef: String?,
+    val note: String?
+)
+
+/**
+ * Mark admitted (§3.3 1.3, mockup #20): course (interested ★ first), batch with seats, section,
+ * the student ID (the next one shown, or typed), the admission day and a note.
+ */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Composable
+internal fun AdmitSheet(
+    leadName: String,
+    zone: ZoneId,
+    busy: Boolean,
+    error: String?,
+    loadForm: suspend () -> Result<AdmissionForm>,
+    loadBatches: suspend (String) -> List<AdmissionBatch>,
+    preview: suspend (String, String?, String?) -> StudentRefPreview?,
+    onSave: (AdmitChoice) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var form by remember { mutableStateOf<AdmissionForm?>(null) }
+    var loadError by remember { mutableStateOf<String?>(null) }
+    var course by remember { mutableStateOf<String?>(null) }
+    var batches by remember { mutableStateOf<List<AdmissionBatch>?>(null) }
+    var batch by remember { mutableStateOf<String?>(null) }
+    var section by remember { mutableStateOf<String?>(null) }
+    var next by remember { mutableStateOf<StudentRefPreview?>(null) }
+    var typing by remember { mutableStateOf(false) }
+    var ref by remember { mutableStateOf("") }
+    val today = remember { LocalDate.now(zone) }
+    var day by remember { mutableStateOf(today) }
+    var picking by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf("") }
+    var problem by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        loadForm().onSuccess { f ->
+            form = f
+            course = f.courses.singleOrNull { it.interested }?.id ?: f.courses.singleOrNull()?.id
+        }.onFailure { loadError = it.message }
+    }
+    LaunchedEffect(course) {
+        batches = null
+        batch = null
+        section = null
+        course?.let { c ->
+            val list = loadBatches(c)
+            batches = list
+            batch = list.singleOrNull { !it.full && it.status != "closed" }?.id
+        }
+    }
+    LaunchedEffect(course, batch, section) {
+        next = null
+        val c = course ?: return@LaunchedEffect
+        if (form?.idMode == "auto" && form?.keptRef == null) next = preview(c, batch, section)
+    }
+
+    val f = form
+    val chosenBatch = batches?.firstOrNull { it.id == batch }
+    val errCourse = stringResource(S.string.admit_err_course)
+    val errBatch = stringResource(S.string.admit_err_batch)
+    val errSection = stringResource(S.string.admit_err_section)
+    val errRef = stringResource(S.string.admit_err_ref)
+    val errFull = stringResource(S.string.admit_err_full)
+    AtSheet(
+        title = stringResource(S.string.admit_title),
+        subtitle = leadName + (f?.year?.let { " · " + it.name } ?: ""),
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
+            Button(enabled = !busy && f != null && f.canMark, onClick = {
+                val form0 = f ?: return@Button
+                val typedRef = ref.trim().takeIf { it.isNotEmpty() && (typing || form0.idMode == "manual") }
+                problem = when {
+                    course == null -> errCourse
+                    batch == null && form0.batchRequired -> errBatch
+                    chosenBatch != null && chosenBatch.sections.isNotEmpty() && section == null -> errSection
+                    chosenBatch != null && chosenBatch.full && !form0.allowOverbooking -> errFull
+                    form0.idMode == "manual" && form0.keptRef == null && typedRef == null -> errRef
+                    else -> null
+                }
+                if (problem == null) {
+                    val at = if (day == today) null else day.atTime(LocalTime.NOON).atZone(zone).toInstant().toString()
+                    onSave(AdmitChoice(course!!, batch, section, at, typedRef, note.trim().ifEmpty { null }))
+                }
+            }) { Text(stringResource(S.string.admit_button)) }
+        }
+    ) {
+        if (f == null) {
+            if (loadError != null) {
+                Text(loadError!!, color = At.colors.danger.fg)
+            } else {
+                CircularProgressIndicator(Modifier.size(24.dp))
+            }
+            return@AtSheet
+        }
+        if (!f.canMark) Banner(stringResource(S.string.admit_not_allowed), At.colors.warn, icon = AtIcons.Lock)
+        if (f.year?.status == "closed" || f.year?.status == "archived") {
+            Banner(stringResource(S.string.admit_year_closed, f.year!!.name), At.colors.warn, icon = AtIcons.TriangleAlert)
+        }
+
+        CapText(stringResource(S.string.admit_course))
+        if (f.courses.isEmpty()) Text(stringResource(S.string.admit_no_courses), color = At.colors.textMuted)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            f.courses.forEach { c ->
+                FilterPill(
+                    (if (c.interested) "★ " else "") + localName(c.name, c.nameBn),
+                    selected = course == c.id,
+                    onClick = { course = c.id }
+                )
+            }
+        }
+
+        val list = batches
+        if (course != null) {
+            CapText(stringResource(if (f.batchRequired) S.string.admit_batch_required else S.string.admit_batch))
+            when {
+                list == null -> CircularProgressIndicator(Modifier.size(20.dp))
+                list.isEmpty() -> Text(stringResource(S.string.admit_no_batches), style = At.type.bodySmall, color = At.colors.textMuted)
+                else -> FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (!f.batchRequired) {
+                        FilterPill(stringResource(S.string.admit_no_batch), selected = batch == null, onClick = {
+                            batch = null
+                            section = null
+                        })
+                    }
+                    list.forEach { b ->
+                        val tag = when {
+                            b.status == "closed" -> " · " + stringResource(S.string.admit_closed)
+                            b.full -> " · " + stringResource(S.string.admit_full)
+                            else -> ""
+                        }
+                        FilterPill(b.name + tag, selected = batch == b.id, onClick = {
+                            if (batch != b.id) {
+                                batch = b.id
+                                section = b.sections.singleOrNull()?.id
+                            }
+                        })
+                    }
+                }
+            }
+            chosenBatch?.let { b ->
+                if (b.sections.isNotEmpty()) {
+                    CapText(stringResource(S.string.admit_section))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        b.sections.forEach { s -> FilterPill(s.name, selected = section == s.id, onClick = { section = s.id }) }
+                    }
+                }
+                if (b.seatCapacity != null) {
+                    AtCard {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                CapText(stringResource(S.string.admit_seats))
+                                Text(stringResource(S.string.admit_seats_taken, b.name, b.taken, b.seatCapacity ?: 0), style = At.type.body)
+                            }
+                            Pill(
+                                if (b.full) stringResource(S.string.admit_full) else stringResource(S.string.admit_seats_left, b.left ?: 0),
+                                if (b.full) {
+                                    At.colors.danger
+                                } else if ((b.left ?: 0) <= 5) {
+                                    At.colors.warn
+                                } else {
+                                    At.colors.ok
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // the student ID (§3.5)
+        when {
+            f.keptRef != null -> IdCard(stringResource(S.string.admit_id_kept), f.keptRef!!)
+            f.idMode == "manual" -> {
+                CapText(stringResource(S.string.admit_id_required))
+                RefField(ref) { ref = it }
+            }
+            f.idMode == "auto" -> {
+                if (typing) {
+                    CapText(stringResource(S.string.admit_id))
+                    RefField(ref) { ref = it }
+                    LinkText(stringResource(S.string.admit_id_auto), onClick = {
+                        typing = false
+                        ref = ""
+                    })
+                } else {
+                    next?.let { p ->
+                        if (p.full) {
+                            Banner(p.message.orEmpty(), At.colors.danger, icon = AtIcons.TriangleAlert)
+                        } else {
+                            p.ref?.let { IdCard(stringResource(S.string.admit_id_next), it) }
+                        }
+                    }
+                    LinkText(stringResource(S.string.admit_id_type), onClick = { typing = true })
+                }
+            }
+        }
+
+        CapText(stringResource(S.string.admit_date))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterPill(stringResource(S.string.preset_today), selected = day == today, onClick = { day = today })
+            FilterPill(stringResource(S.string.admit_yesterday), selected = day == today.minusDays(1), onClick = {
+                day = today.minusDays(1)
+            })
+            FilterPill(
+                if (day.isBefore(today.minusDays(1))) day.toString() else stringResource(S.string.move_pick_date),
+                selected = day.isBefore(today.minusDays(1)),
+                onClick = { picking = true },
+                icon = AtIcons.Calendar
+            )
+        }
+        OutlinedTextField(
+            value = note,
+            onValueChange = { note = it.take(1000) },
+            label = { Text(stringResource(S.string.move_note_optional)) },
+            placeholder = { Text(stringResource(S.string.admit_note_hint)) },
+            minLines = 2,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Text(stringResource(S.string.admit_hint), style = At.type.bodySmall, color = At.colors.textMuted)
+        (problem ?: error)?.let { Text(it, color = At.colors.danger.fg) }
+    }
+    if (picking) {
+        val state = rememberDatePickerState(initialSelectedDateMillis = day.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
+        DatePickerDialog(
+            onDismissRequest = { picking = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    state.selectedDateMillis?.let { ms ->
+                        val d = Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate()
+                        if (!d.isAfter(today)) day = d
+                    }
+                    picking = false
+                }) { Text(stringResource(S.string.common_save)) }
+            },
+            dismissButton = { TextButton(onClick = { picking = false }) { Text(stringResource(S.string.common_cancel)) } }
+        ) { DatePicker(state = state) }
+    }
+}
+
+@Composable
+private fun RefField(value: String, onChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = { onChange(it.take(40)) },
+        placeholder = { Text(stringResource(S.string.admit_id_hint)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth()
+    )
+}
+
+@Composable
+private fun IdCard(label: String, ref: String) {
+    AtCard(color = At.colors.info.bg, border = null) {
+        CapText(label)
+        Text(ref, style = At.type.title, color = At.colors.info.fg)
+    }
+}
+
+/** After Mark admitted: the student ID and place, and seats left (§3.3 1.5). */
+@Composable
+internal fun AdmittedDialog(result: AdmitResult, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(AtIcons.GraduationCap, null, tint = At.colors.ok.fg) },
+        title = { Text(stringResource(S.string.admit_done_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                result.place?.let { Text(it, style = At.type.body) }
+                result.studentRef?.let { Text(stringResource(S.string.admit_done_id, it), style = At.type.name) }
+                result.seatsLeft?.let {
+                    Text(
+                        if (it == 0) stringResource(S.string.admit_done_full) else stringResource(S.string.admit_seats_left, it),
+                        style = At.type.bodySmall,
+                        color = if (it == 0) At.colors.warn.fg else At.colors.textMuted
+                    )
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_ok)) } }
+    )
+}
+
+/** The admitted (or cancelled) part of the pipeline card. */
+@Composable
+internal fun AdmissionBlock(a: AdmissionInfo, zone: ZoneId) {
+    val cancelled = a.admittedAt == null && a.cancelledAt != null
+    AtCard(color = if (cancelled) At.colors.neutral.bg else At.colors.ok.bg, border = null) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(
+                if (cancelled) AtIcons.Undo2 else AtIcons.GraduationCap,
+                null,
+                Modifier.size(20.dp),
+                tint = if (cancelled) At.colors.textMuted else At.colors.ok.fg
+            )
+            Text(a.place.ifEmpty { "—" }, style = At.type.name, modifier = Modifier.weight(1f))
+            a.studentRef?.let { Pill(it, At.colors.info) }
+        }
+        if (cancelled) {
+            Text(
+                listOfNotNull(LeadTime.day(a.cancelledAt, zone), a.cancelReason, a.cancelledBy).joinToString(" · "),
+                style = At.type.bodySmall,
+                color = At.colors.textBody
+            )
+            a.cancelNote?.let { Text("“$it”", style = At.type.bodySmall, color = At.colors.textMuted) }
+            a.studentRef?.let { Text(stringResource(S.string.cancel_id_kept_line), style = At.type.bodySmall, color = At.colors.textMuted) }
+        } else {
+            Text(
+                listOfNotNull(LeadTime.day(a.admittedAt, zone), a.by?.let { stringResource(S.string.pipe_by, it) }).joinToString(" · "),
+                style = At.type.bodySmall,
+                color = At.colors.textBody
+            )
+            a.note?.let { Text("“$it”", style = At.type.bodySmall, color = At.colors.textMuted) }
+        }
+    }
+}
+
+/** Cancel admission (§3.3 1.7, mockup #27): a reason is needed; the seat is freed, the ID stays. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun CancelAdmissionSheet(
+    leadName: String,
+    place: String,
+    busy: Boolean,
+    error: String?,
+    onSave: (String, String?) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val reasons = listOf(
+        stringResource(S.string.cancel_r_other_college),
+        stringResource(S.string.cancel_r_family),
+        stringResource(S.string.cancel_r_fee),
+        stringResource(S.string.cancel_r_mistake)
+    )
+    val otherLabel = stringResource(S.string.cancel_r_other)
+    var reason by remember { mutableStateOf<String?>(null) }
+    var note by remember { mutableStateOf("") }
+    var problem by remember { mutableStateOf<String?>(null) }
+    val errReason = stringResource(S.string.cancel_err_reason)
+    AtSheet(
+        title = stringResource(S.string.cancel_title),
+        subtitle = listOf(leadName, place).filter { it.isNotEmpty() }.joinToString(" · "),
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.cancel_keep)) }
+            Button(enabled = !busy, danger = true, onClick = {
+                val r = when (reason) {
+                    null -> null
+                    otherLabel -> note.trim().ifEmpty { null }
+                    else -> reason
+                }
+                problem = if (r == null) errReason else null
+                if (r != null) onSave(r, note.trim().ifEmpty { null }.takeIf { reason != otherLabel })
+            }) { Text(stringResource(S.string.cancel_title)) }
+        }
+    ) {
+        CapText(stringResource(S.string.cancel_why))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            (reasons + otherLabel).forEach { r -> FilterPill(r, selected = reason == r, onClick = { reason = r }) }
+        }
+        OutlinedTextField(
+            value = note,
+            onValueChange = { note = it.take(1000) },
+            label = {
+                Text(stringResource(if (reason == otherLabel) S.string.move_note_required else S.string.move_note_optional))
+            },
+            minLines = 2,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Banner(stringResource(S.string.cancel_hint), At.colors.warn, icon = AtIcons.Info)
+        (problem ?: error)?.let { Text(it, color = At.colors.danger.fg) }
+    }
+}
+
+/** The pipeline card's admission buttons. */
+@Composable
+internal fun AdmitButton(enabled: Boolean, onClick: () -> Unit) {
+    AtButton(
+        stringResource(S.string.admit_title),
+        onClick,
+        Modifier.fillMaxWidth(),
+        kind = ButtonKind.Ok,
+        icon = AtIcons.GraduationCap,
+        enabled = enabled
+    )
+}

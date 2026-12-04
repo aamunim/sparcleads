@@ -1,5 +1,9 @@
 package com.sparcleads.atracker.core.data
 
+import com.sparcleads.atracker.core.model.AcademicYear
+import com.sparcleads.atracker.core.model.AdmissionBatch
+import com.sparcleads.atracker.core.model.AdmissionForm
+import com.sparcleads.atracker.core.model.AdmitResult
 import com.sparcleads.atracker.core.model.BankHistory
 import com.sparcleads.atracker.core.model.BankImportResult
 import com.sparcleads.atracker.core.model.BankPullResult
@@ -41,6 +45,7 @@ import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.ShareLead
 import com.sparcleads.atracker.core.model.SharePerson
 import com.sparcleads.atracker.core.model.Stage
+import com.sparcleads.atracker.core.model.StudentRefPreview
 import com.sparcleads.atracker.core.model.TagItem
 import com.sparcleads.atracker.core.model.TaskDraft
 import com.sparcleads.atracker.core.model.TaskToggle
@@ -216,6 +221,75 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_lead_id", leadId)
             put("p_stage_id", stageId)
             put("p_note", note)
+        }
+    )
+
+    // --- admission (20261204000100_admission.sql) ---
+
+    suspend fun admissionForm(leadId: String): Result<AdmissionForm> =
+        api.rpc("admission_form", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun admissionBatches(courseId: String): Result<List<AdmissionBatch>> =
+        api.rpc("admission_batches", buildJsonObject { put("p_course_id", courseId) })
+
+    suspend fun previewStudentRef(courseId: String, batchId: String?, sectionId: String?): Result<StudentRefPreview> = api.rpc(
+        "preview_student_ref",
+        buildJsonObject {
+            put("p_course_id", courseId)
+            put("p_batch_id", batchId)
+            put("p_section_id", sectionId)
+        }
+    )
+
+    suspend fun markAdmitted(
+        leadId: String,
+        courseId: String,
+        batchId: String?,
+        sectionId: String?,
+        admittedAt: String?,
+        studentRef: String?,
+        note: String?
+    ): Result<AdmitResult> = api.rpc(
+        "mark_admitted",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_course_id", courseId)
+            put("p_batch_id", batchId)
+            put("p_admitted_at", admittedAt)
+            put("p_student_ref", studentRef)
+            put("p_note", note)
+            put("p_section_id", sectionId)
+        }
+    )
+
+    suspend fun cancelAdmission(leadId: String, reason: String, note: String?): Result<Unit> = api.rpcUnit(
+        "cancel_admission",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_reason", reason)
+            put("p_note", note)
+        }
+    )
+
+    suspend fun academicYears(): Result<List<AcademicYear>> = api.rpc("academic_years_list")
+
+    suspend fun saveAcademicYear(id: String?, row: JsonObject): Result<String> = api.rpc(
+        "academic_year_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_row", row)
+        }
+    )
+
+    suspend fun setCurrentYear(id: String): Result<Unit> = api.rpcUnit("academic_year_set_current", buildJsonObject { put("p_id", id) })
+
+    suspend fun saveSection(id: String?, batchId: String, name: String, active: Boolean): Result<String> = api.rpc(
+        "batch_section_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_batch_id", batchId)
+            put("p_name", name)
+            put("p_active", active)
         }
     )
 
