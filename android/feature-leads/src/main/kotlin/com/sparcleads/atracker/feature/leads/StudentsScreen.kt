@@ -112,6 +112,7 @@ fun StudentsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit,
                     "all" to stringResource(S.string.students_chip_all),
                     "mine" to stringResource(S.string.students_chip_mine),
                     "new_month" to stringResource(S.string.students_chip_new),
+                    "papers_missing" to stringResource(S.string.students_chip_papers),
                     "no_section" to stringResource(S.string.students_chip_no_section)
                 ).forEach { (k, label) -> FilterPill(label, selected = chip == k, onClick = { chip = k }) }
             }
@@ -163,7 +164,8 @@ fun StudentsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit,
                         "oldest" to stringResource(S.string.students_sort_oldest),
                         "name" to stringResource(S.string.students_sort_name),
                         "student_ref" to stringResource(S.string.students_sort_id),
-                        "next_call" to stringResource(S.string.students_sort_next_call)
+                        "next_call" to stringResource(S.string.students_sort_next_call),
+                        "papers" to stringResource(S.string.students_sort_papers)
                     ),
                     sort,
                     null
@@ -217,6 +219,7 @@ private fun StudentLine(s: StudentRow, zone: ZoneId, onClick: () -> Unit) {
     val sub = (place + listOfNotNull(LeadTime.day(s.admittedAt, zone)?.let { stringResource(S.string.students_admitted_on, it) }))
         .joinToString(" · ")
     ListLine(title = s.name, sub = sub, leading = { Avatar(s.name, size = 40.dp) }, onClick = onClick) {
+        if (s.papersMissing > 0) Pill("📄 " + s.papersMissing, At.colors.warn)
         s.studentRef?.let { Pill(it, At.colors.info) }
     }
 }

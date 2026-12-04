@@ -1,4 +1,4 @@
--- 3-B: the Students tab (§3.4 2.1–2.3) and its Home card (§3.4 2.5). Fees and papers join in 3-C / 3-D.
+-- 3-B: the Students tab (§3.4 2.1–2.3) and its Home card (§3.4 2.5), with papers (20261204000150). Fees join in 3-D.
 -- Decision D135.
 
 insert into public.setting_definitions (key, schema, default_value, description, write_permission) values
@@ -27,7 +27,7 @@ as $$
 $$;
 
 -- A page of admitted students the person may see.
--- p: {q, chip: all|mine|new_month|no_section, sort: newest|oldest|name|student_ref|next_call,
+-- p: {q, chip: all|mine|new_month|no_section|papers_missing, sort: newest|oldest|name|student_ref|next_call|papers,
 --     course_id, batch_id, year_id, offset, limit}
 create or replace function public.students_list(p jsonb default '{}')
 returns jsonb
@@ -66,6 +66,7 @@ begin
           and (v_year is null or l.academic_year_id = v_year)
           and (chip <> 'mine' or l.assigned_to = auth.uid())
           and (chip <> 'new_month' or l.admitted_at >= month_start)
+          and (chip <> 'papers_missing' or private.papers_missing(l.id) > 0)
           and (chip <> 'no_section' or (l.admitted_section_id is null
                and exists (select 1 from public.batch_sections x where x.batch_id = l.admitted_batch_id and x.is_active)))
           and (q is null or l.name ilike '%' || q || '%' or l.student_ref ilike '%' || q || '%'
@@ -79,6 +80,7 @@ begin
                 case when srt = 'name' then lower(s.name) end asc,
                 case when srt = 'student_ref' then lower(s.student_ref) end asc nulls last,
                 case when srt = 'next_call' then s.next_follow_up_at end asc nulls last,
+                case when srt = 'papers' then private.papers_missing(s.id) end desc,
                 s.admitted_at desc, s.id) as rn
         from s
     )
@@ -86,7 +88,7 @@ begin
                 'student_ref', n.student_ref, 'admitted_at', n.admitted_at,
                 'course', c.name, 'course_bn', c.name_bn, 'batch', b.name, 'section', sec.name,
                 'assigned_to', n.assigned_to, 'assigned_name', pr.full_name, 'rating', n.rating,
-                'next_follow_up_at', n.next_follow_up_at,
+                'next_follow_up_at', n.next_follow_up_at, 'papers_missing', private.papers_missing(n.id),
                 'starred', exists (select 1 from public.lead_stars st where st.lead_id = n.id and st.user_id = auth.uid()))
             order by n.rn), '[]'),
         max(n.total_n)::int
@@ -122,6 +124,7 @@ begin
             'students', count(*),
             'new_month', count(*) filter (where l.admitted_at >= month_start),
             'mine', count(*) filter (where l.assigned_to = auth.uid()),
+            'papers_missing', count(*) filter (where private.papers_missing(l.id) > 0),
             'no_section', count(*) filter (where l.admitted_section_id is null and exists (
                 select 1 from public.batch_sections x where x.batch_id = l.admitted_batch_id and x.is_active)))
     into out

@@ -849,6 +849,7 @@ begin
         'batch_required', coalesce((cfg ->> 'batch_required')::boolean, false),
         'allow_overbooking', coalesce((cfg ->> 'allow_overbooking')::boolean, false),
         'id_mode', coalesce(cfg -> 'student_id' ->> 'mode', 'auto'),
+        'papers_on_admit', coalesce(cfg ->> 'papers_on_admit', 'warn'),
         'kept_ref', l.student_ref,
         'year', (select jsonb_build_object('id', y.id, 'name', y.name, 'status', y.status)
                  from public.academic_years y where y.id = l.academic_year_id),
@@ -885,6 +886,7 @@ declare
     v_ref text := nullif(btrim(coalesce(p_student_ref, '')), '');
     v_note text := nullif(left(btrim(coalesce(p_note, '')), 1000), '');
     taken integer;
+    v_missing integer;
     won uuid := private.stage_of_kind(inst, 'won');
     place text;
     who uuid;
@@ -945,6 +947,14 @@ begin
             end if;
         elsif exists (select 1 from public.batch_sections x where x.batch_id = b.id and x.is_active) then
             raise exception 'Please choose a section.' using errcode = '22023';
+        end if;
+    end if;
+
+    -- the paper rule (§3.3 1.8): block while required papers are missing (papers: 20261204000150)
+    if coalesce(cfg ->> 'papers_on_admit', 'warn') = 'block' then
+        v_missing := private.papers_missing(l.id, c.id);
+        if v_missing > 0 then
+            raise exception '% required papers are missing. Tick them on the Papers card first.', v_missing using errcode = '55000';
         end if;
     end if;
 

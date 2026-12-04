@@ -255,6 +255,20 @@ fun AdmissionRulesScreen(repo: LeadRepository, lookups: Lookups, onBack: () -> U
                     }
                 }
             )
+            CapText(stringResource(S.string.papers_title))
+            RowGroup(
+                rows = listOf<@Composable () -> Unit>({
+                    Picker(
+                        stringResource(S.string.adm_papers_rule),
+                        listOf(
+                            "block" to stringResource(S.string.adm_papers_block),
+                            "warn" to stringResource(S.string.adm_papers_warn),
+                            "allow" to stringResource(S.string.adm_papers_allow)
+                        ),
+                        a.str("papers_on_admit") ?: "warn"
+                    ) { edit("papers_on_admit", JsonPrimitive(it)) }
+                })
+            )
             SectionsEditor(repo, lookups)
             error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
             if (saved) Banner(stringResource(S.string.asg_saved), c.ok, icon = AtIcons.CircleCheck)

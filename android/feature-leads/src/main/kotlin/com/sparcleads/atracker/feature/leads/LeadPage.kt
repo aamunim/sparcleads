@@ -87,6 +87,8 @@ data class LeadPageState(
     val notFound: Boolean = false,
     val error: String? = null,
     val pipeline: LeadPipeline = LeadPipeline(),
+    /** The Papers card (§3.7); null until loaded. */
+    val papers: com.sparcleads.atracker.core.model.LeadPapers? = null,
     /** A pipeline or next-call action is running. */
     val busy: Boolean = false,
     /** A short result line ("Moved to Interested."), as a string resource and its argument. */
@@ -136,6 +138,7 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
             repo.calls(id).onSuccess { c -> _state.value = _state.value.copy(calls = c) }
             repo.sameNumber(id).onSuccess { list -> _state.value = _state.value.copy(sameNumber = list) }
             repo.visits(id).onSuccess { v -> _state.value = _state.value.copy(visits = v) }
+            repo.leadPapers(id).onSuccess { p -> _state.value = _state.value.copy(papers = p) }
         }
     }
 
@@ -204,6 +207,33 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
 
     fun cancelAdmission(reason: String, note: String?, onDone: () -> Unit) =
         act(S.string.cancel_done to "", onDone) { repo.cancelAdmission(id, reason, note) }
+
+    // --- papers (§3.7) ---
+
+    fun setPaper(
+        paperId: String,
+        row: kotlinx.serialization.json.JsonObject,
+        onDone: (com.sparcleads.atracker.core.model.PaperResult) -> Unit
+    ) {
+        if (_state.value.busy) return
+        _state.value = _state.value.copy(busy = true, error = null, toast = null)
+        viewModelScope.launch {
+            repo.setLeadPaper(id, paperId, row)
+                .onSuccess { r ->
+                    _state.value = _state.value.copy(busy = false)
+                    onDone(r)
+                    refresh()
+                }
+                .onFailure { e -> _state.value = _state.value.copy(busy = false, error = e.message) }
+        }
+    }
+
+    fun paperReturned(paperId: String, returned: Boolean, onDone: () -> Unit) =
+        act(null, onDone) { repo.setPaperReturned(id, paperId, returned) }
+
+    fun paperFolder(keptAt: String?, onDone: () -> Unit) = act(null, onDone) { repo.setPaperFolder(id, keptAt) }
+
+    suspend fun paperPlaces(): List<String> = repo.paperPlaces().getOrDefault(emptyList())
 
     fun setCourse(courseId: String) = act(S.string.pipe_course_changed to "") { repo.setPipelineCourse(id, courseId) }
 
@@ -534,6 +564,7 @@ fun LeadPageScreen(
                     PipelineCard(vm, state, lookups, zone)
                     ScoreRow(lead)
                     VisitCard(vm, state, lookups, zone)
+                    PapersCard(vm, state, lookups, zone)
                     CallsCard(vm, state, lookups, zone, sheetRequest, onRequestHandled = { sheetRequest = null })
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(AtSpace.inCard), verticalArrangement = Arrangement.spacedBy(10.dp)) {

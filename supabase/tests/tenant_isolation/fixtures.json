@@ -288,6 +288,18 @@
     "admission_counters": {
       "insert": "insert into public.admission_counters (institution_id, scope, last_value) values ('{inst}', 'fixture_{tag}', 3)",
       "readable_by_member": false
+    },
+    "admission_papers": {
+      "insert": "insert into public.admission_papers (institution_id, name) values ('{inst}', 'Paper {tag}')",
+      "readable_by_member": true
+    },
+    "lead_papers": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000002', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id), p as (insert into public.admission_papers (institution_id, name) values ('{inst}', 'FxP {tag}') returning id) insert into public.lead_papers (institution_id, lead_id, paper_id, status, received_by) select '{inst}', l.id, p.id, 'received', null from l, p",
+      "readable_by_member": true
+    },
+    "lead_paper_folders": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000003', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_paper_folders (lead_id, institution_id, kept_at, updated_by) select l.id, '{inst}', 'Shelf {tag}', null from l",
+      "readable_by_member": true
     }
   }
 }

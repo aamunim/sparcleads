@@ -201,6 +201,7 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
             zone = zone,
             busy = state.busy,
             error = state.error,
+            papersMissing = state.papers?.missing ?: 0,
             loadForm = { vm.admissionForm() },
             loadBatches = { vm.admissionBatches(it) },
             preview = { c, b, s -> vm.previewStudentRef(c, b, s) },

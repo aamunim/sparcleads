@@ -3,6 +3,7 @@ package com.sparcleads.atracker.core.data
 import com.sparcleads.atracker.core.model.AcademicYear
 import com.sparcleads.atracker.core.model.AdmissionBatch
 import com.sparcleads.atracker.core.model.AdmissionForm
+import com.sparcleads.atracker.core.model.AdmissionPaper
 import com.sparcleads.atracker.core.model.AdmitResult
 import com.sparcleads.atracker.core.model.BankHistory
 import com.sparcleads.atracker.core.model.BankImportResult
@@ -27,6 +28,7 @@ import com.sparcleads.atracker.core.model.ImportChunk
 import com.sparcleads.atracker.core.model.LeadCalls
 import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadPage
+import com.sparcleads.atracker.core.model.LeadPapers
 import com.sparcleads.atracker.core.model.LeadPipeline
 import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.LeadVisits
@@ -38,6 +40,7 @@ import com.sparcleads.atracker.core.model.MoveResult
 import com.sparcleads.atracker.core.model.NotNowLead
 import com.sparcleads.atracker.core.model.NotNowReport
 import com.sparcleads.atracker.core.model.OfficeCalendar
+import com.sparcleads.atracker.core.model.PaperResult
 import com.sparcleads.atracker.core.model.RecentContact
 import com.sparcleads.atracker.core.model.RestoreResult
 import com.sparcleads.atracker.core.model.SameNumberLead
@@ -271,6 +274,58 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_reason", reason)
             put("p_note", note)
         }
+    )
+
+    // --- papers (20261204000150_papers.sql) ---
+
+    suspend fun leadPapers(leadId: String): Result<LeadPapers> = api.rpc("lead_papers", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun setLeadPaper(leadId: String, paperId: String, row: JsonObject): Result<PaperResult> = api.rpc(
+        "set_lead_paper",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_paper_id", paperId)
+            put("p_row", row)
+        }
+    )
+
+    suspend fun setPaperReturned(leadId: String, paperId: String, returned: Boolean): Result<Unit> = api.rpcUnit(
+        "set_paper_returned",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_paper_id", paperId)
+            put("p_returned", returned)
+        }
+    )
+
+    suspend fun setPaperFolder(leadId: String, keptAt: String?): Result<Unit> = api.rpcUnit(
+        "set_paper_folder",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_kept_at", keptAt)
+        }
+    )
+
+    suspend fun paperPlaces(): Result<List<String>> = api.rpc("paper_place_suggestions")
+
+    suspend fun admissionPapers(): Result<List<AdmissionPaper>> = api.guard {
+        api.supabase.postgrest.from("admission_papers").select { order("sort_order", Order.ASCENDING) }.decodeList<AdmissionPaper>()
+    }
+
+    suspend fun saveAdmissionPaper(id: String?, row: JsonObject): Result<String> = api.rpc(
+        "admission_paper_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_row", row)
+        }
+    )
+
+    /** "deleted", or "switched_off" when the paper was already ticked on a lead. */
+    suspend fun deleteAdmissionPaper(id: String): Result<String> = api.rpc("admission_paper_delete", buildJsonObject { put("p_id", id) })
+
+    suspend fun reorderAdmissionPapers(ids: List<String>): Result<Unit> = api.rpcUnit(
+        "admission_papers_reorder",
+        buildJsonObject { put("p_ids", JsonArray(ids.map { JsonPrimitive(it) })) }
     )
 
     // --- Students tab (20261204000200_students.sql) ---

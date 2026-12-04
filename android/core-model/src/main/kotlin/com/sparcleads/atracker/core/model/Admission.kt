@@ -34,6 +34,8 @@ data class AdmissionForm(
     @SerialName("allow_overbooking") val allowOverbooking: Boolean = false,
     /** auto, manual or off */
     @SerialName("id_mode") val idMode: String = "auto",
+    /** block, warn or allow (§3.3 1.8) */
+    @SerialName("papers_on_admit") val papersOnAdmit: String = "warn",
     @SerialName("kept_ref") val keptRef: String? = null,
     val year: YearRef? = null,
     val courses: List<AdmissionCourse> = emptyList()
@@ -109,6 +111,7 @@ data class StudentRow(
     val section: String? = null,
     @SerialName("assigned_name") val assignedName: String? = null,
     val rating: String? = null,
+    @SerialName("papers_missing") val papersMissing: Int = 0,
     val starred: Boolean = false
 )
 
@@ -132,6 +135,63 @@ data class StudentsSummary(
     @SerialName("new_month") val newMonth: Int = 0,
     val mine: Int = 0,
     @SerialName("no_section") val noSection: Int = 0,
+    @SerialName("papers_missing") val papersMissing: Int = 0,
     val seats: List<SeatLine> = emptyList(),
     val years: List<YearRef> = emptyList()
+)
+
+/** `lead_papers`: the Papers card (§3.7 5.2). */
+@Serializable
+data class LeadPapers(
+    @SerialName("kept_at") val keptAt: String? = null,
+    val required: Int = 0,
+    val received: Int = 0,
+    val missing: Int = 0,
+    @SerialName("can_edit") val canEdit: Boolean = false,
+    val papers: List<LeadPaper> = emptyList()
+)
+
+@Serializable
+data class LeadPaper(
+    val id: String,
+    val name: String,
+    @SerialName("name_bn") val nameBn: String? = null,
+    val description: String? = null,
+    @SerialName("is_required") val isRequired: Boolean = true,
+    /** false: no longer for this lead's course, but ticked before */
+    val applies: Boolean = true,
+    /** received, not_needed, or null (not received) */
+    val status: String? = null,
+    @SerialName("copy_type") val copyType: String? = null,
+    @SerialName("kept_at") val keptAt: String? = null,
+    val note: String? = null,
+    @SerialName("received_at") val receivedAt: String? = null,
+    @SerialName("received_by") val receivedBy: String? = null,
+    @SerialName("returned_at") val returnedAt: String? = null,
+    @SerialName("returned_by") val returnedBy: String? = null
+)
+
+/** `set_lead_paper`'s answer: what is still missing, and the Ready stage to offer. */
+@Serializable
+data class PaperResult(val missing: Int = 0, val ready: ReadyStage? = null)
+
+@Serializable
+data class ReadyStage(
+    val id: String,
+    val name: String,
+    @SerialName("name_bn") val nameBn: String? = null,
+    @SerialName("needs_more") val needsMore: Boolean = false
+)
+
+/** One row of Settings → Required papers. */
+@Serializable
+data class AdmissionPaper(
+    val id: String,
+    val name: String,
+    @SerialName("name_bn") val nameBn: String? = null,
+    val description: String? = null,
+    @SerialName("is_required") val isRequired: Boolean = true,
+    @SerialName("course_ids") val courseIds: List<String> = emptyList(),
+    @SerialName("sort_order") val sortOrder: Int = 0,
+    @SerialName("is_active") val isActive: Boolean = true
 )

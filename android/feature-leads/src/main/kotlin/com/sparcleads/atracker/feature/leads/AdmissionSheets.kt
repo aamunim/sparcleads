@@ -73,6 +73,7 @@ internal fun AdmitSheet(
     zone: ZoneId,
     busy: Boolean,
     error: String?,
+    papersMissing: Int,
     loadForm: suspend () -> Result<AdmissionForm>,
     loadBatches: suspend (String) -> List<AdmissionBatch>,
     preview: suspend (String, String?, String?) -> StudentRefPreview?,
@@ -158,6 +159,14 @@ internal fun AdmitSheet(
         if (!f.canMark) Banner(stringResource(S.string.admit_not_allowed), At.colors.warn, icon = AtIcons.Lock)
         if (f.year?.status == "closed" || f.year?.status == "archived") {
             Banner(stringResource(S.string.admit_year_closed, f.year!!.name), At.colors.warn, icon = AtIcons.TriangleAlert)
+        }
+
+        if (papersMissing > 0 && f.papersOnAdmit != "allow") {
+            Banner(
+                stringResource(if (f.papersOnAdmit == "block") S.string.admit_papers_block else S.string.admit_papers_warn, papersMissing),
+                if (f.papersOnAdmit == "block") At.colors.danger else At.colors.warn,
+                icon = AtIcons.FileText
+            )
         }
 
         CapText(stringResource(S.string.admit_course))
