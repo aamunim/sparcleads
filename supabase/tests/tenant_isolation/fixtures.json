@@ -380,6 +380,22 @@
     "approval_decisions": {
       "insert": "with r as (insert into public.approval_requests (institution_id, flow_version, steps, timeout_hours, subject_kind, summary) values ('{inst}', 1, '[{\"mode\": \"any\", \"approvers\": [{\"type\": \"manager\"}]}]', 24, 'refund', 'Fx {tag}') returning id) insert into public.approval_decisions (institution_id, request_id, step, decision) select '{inst}', r.id, 0, 'approve' from r",
       "readable_by_member": true
+    },
+    "number_patterns": {
+      "insert": "insert into public.number_patterns (institution_id, doc_type, pattern) values ('{inst}', 'offer_letter', 'F{tag}-{000}')",
+      "readable_by_member": true
+    },
+    "number_counters": {
+      "insert": "with np as (insert into public.number_patterns (institution_id, doc_type, pattern) values ('{inst}', 'offer_letter', 'F{tag}-{000}') returning id) insert into public.number_counters (institution_id, pattern_id, scope_key, last_value) select '{inst}', np.id, 'all', 3 from np",
+      "readable_by_member": false
+    },
+    "document_templates": {
+      "insert": "insert into public.document_templates (institution_id, doc_type, language, blocks) values ('{inst}', 'offer_letter', 'en', '[{\"type\": \"header\"}]')",
+      "readable_by_member": true
+    },
+    "issued_documents": {
+      "insert": "insert into public.issued_documents (institution_id, doc_type, number, verify_token) values ('{inst}', 'offer_letter', 'F{tag}', 'fixture-token-{tag}-' || md5(random()::text))",
+      "readable_by_member": true
     }
   }
 }
