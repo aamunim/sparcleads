@@ -272,6 +272,22 @@
     "competitors": {
       "insert": "insert into public.competitors (institution_id, name) values ('{inst}', 'Competitor {tag}')",
       "readable_by_member": true
+    },
+    "academic_years": {
+      "insert": "insert into public.academic_years (institution_id, name, start_date, end_date) values ('{inst}', 'Year {tag}', '2031-01-01', '2031-12-31')",
+      "readable_by_member": true
+    },
+    "batch_sections": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'FxS {tag}') returning id), b as (insert into public.batches (institution_id, course_id, name) select '{inst}', id, 'Batch' from c returning id) insert into public.batch_sections (institution_id, batch_id, name) select '{inst}', id, 'A' from b",
+      "readable_by_member": true
+    },
+    "student_id_rules": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'FxR {tag}') returning id) insert into public.student_id_rules (institution_id, course_id, kind, pattern) select '{inst}', id, 'pattern', 'R{0000}' from c",
+      "readable_by_member": true
+    },
+    "admission_counters": {
+      "insert": "insert into public.admission_counters (institution_id, scope, last_value) values ('{inst}', 'fixture_{tag}', 3)",
+      "readable_by_member": false
     }
   }
 }
