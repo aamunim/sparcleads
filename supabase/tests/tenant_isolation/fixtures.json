@@ -400,6 +400,10 @@
     "concession_types": {
       "insert": "insert into public.concession_types (institution_id, key, label_en, basis, value) values ('{inst}', 'fx_{tag}', 'Fixture {tag}', 'fixed', 100)",
       "readable_by_member": true
+    },
+    "payment_links": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) select '{inst}', 'Fixture {tag}', '0130000' || lpad((floor(random() * 9000) + 1000)::text, 4, '0'), id from public.pipeline_stages where institution_id = '{inst}' and key = 'new' returning id) insert into public.payment_links (institution_id, lead_id, head, amount, token, expires_at) select '{inst}', l.id, 'Admission fee', 100, 'fixture-{tag}-' || md5(random()::text), now() + interval '1 day' from l",
+      "readable_by_member": true
     }
   }
 }

@@ -475,6 +475,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"concession_types": {
+                  Row: {
+                    "active": boolean,"basis": string,"cap_percent": number | null,"course_ids": (string)[],"eligibility_note": string | null,"fee_name": string | null,"id": string,"institution_id": string,"key": string,"label_bn": string | null,"label_en": string,"max_amount": number | null,"paper_id": string | null,"sort_order": number,"stacking": string,"suggest": string | null,"updated_at": string,"valid_from": string | null,"valid_to": string | null,"value": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"basis": string,"cap_percent"?: number | null,"course_ids"?: (string)[],"eligibility_note"?: string | null,"fee_name"?: string | null,"id"?: string,"institution_id": string,"key": string,"label_bn"?: string | null,"label_en": string,"max_amount"?: number | null,"paper_id"?: string | null,"sort_order"?: number,"stacking"?: string,"suggest"?: string | null,"updated_at"?: string,"valid_from"?: string | null,"valid_to"?: string | null,"value": number
+                  }
+                  Update: {
+                    "active"?: boolean,"basis"?: string,"cap_percent"?: number | null,"course_ids"?: (string)[],"eligibility_note"?: string | null,"fee_name"?: string | null,"id"?: string,"institution_id"?: string,"key"?: string,"label_bn"?: string | null,"label_en"?: string,"max_amount"?: number | null,"paper_id"?: string | null,"sort_order"?: number,"stacking"?: string,"suggest"?: string | null,"updated_at"?: string,"valid_from"?: string | null,"valid_to"?: string | null,"value"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "concession_types_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "concession_types_paper_id_fkey"
+      columns: ["paper_id"]
+isOneToOne: false
+      referencedRelation: "admission_papers"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"config_packs": {
                   Row: {
                     "checksum": string,"json": NonNullable<Json>,"name_bn": string,"name_en": string,"pack_id": string,"published_at": string,"version": string
@@ -795,17 +821,23 @@ isOneToOne: false
                   ]
                 },"fee_discounts": {
                   Row: {
-                    "amount": number,"course_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"expires_at": string | null,"expiry_told": boolean,"fee_id": string | null,"fee_name": string | null,"id": string,"institution_id": string,"kind": string,"lead_id": string,"negotiation_id": string,"note": string | null,"percent_after": number,"reason": string | null,"requested_at": string,"requested_by": string | null,"status": string,"value": number
+                    "amount": number,"concession_type_id": string | null,"course_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"expires_at": string | null,"expiry_told": boolean,"fee_id": string | null,"fee_name": string | null,"id": string,"institution_id": string,"kind": string,"lead_id": string,"negotiation_id": string,"note": string | null,"percent_after": number,"reason": string | null,"requested_at": string,"requested_by": string | null,"status": string,"value": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"course_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"expires_at"?: string | null,"expiry_told"?: boolean,"fee_id"?: string | null,"fee_name"?: string | null,"id"?: string,"institution_id": string,"kind": string,"lead_id": string,"negotiation_id": string,"note"?: string | null,"percent_after": number,"reason"?: string | null,"requested_at"?: string,"requested_by"?: string | null,"status"?: string,"value": number
+                    "amount": number,"concession_type_id"?: string | null,"course_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"expires_at"?: string | null,"expiry_told"?: boolean,"fee_id"?: string | null,"fee_name"?: string | null,"id"?: string,"institution_id": string,"kind": string,"lead_id": string,"negotiation_id": string,"note"?: string | null,"percent_after": number,"reason"?: string | null,"requested_at"?: string,"requested_by"?: string | null,"status"?: string,"value": number
                   }
                   Update: {
-                    "amount"?: number,"course_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"expires_at"?: string | null,"expiry_told"?: boolean,"fee_id"?: string | null,"fee_name"?: string | null,"id"?: string,"institution_id"?: string,"kind"?: string,"lead_id"?: string,"negotiation_id"?: string,"note"?: string | null,"percent_after"?: number,"reason"?: string | null,"requested_at"?: string,"requested_by"?: string | null,"status"?: string,"value"?: number
+                    "amount"?: number,"concession_type_id"?: string | null,"course_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"expires_at"?: string | null,"expiry_told"?: boolean,"fee_id"?: string | null,"fee_name"?: string | null,"id"?: string,"institution_id"?: string,"kind"?: string,"lead_id"?: string,"negotiation_id"?: string,"note"?: string | null,"percent_after"?: number,"reason"?: string | null,"requested_at"?: string,"requested_by"?: string | null,"status"?: string,"value"?: number
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fee_discounts_concession_type_id_fkey"
+      columns: ["concession_type_id"]
+isOneToOne: false
+      referencedRelation: "concession_types"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "fee_discounts_course_id_fkey"
       columns: ["course_id"]
 isOneToOne: false
@@ -3243,6 +3275,18 @@ isOneToOne: false
 "competitor_save":
 { Args: { "p_id": string,"p_row": Json }; Returns: string
                            },
+"concession_type_delete":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"concession_type_save":
+{ Args: { "p": Json,"p_id": string }; Returns: string
+                           },
+"concession_types_list":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"concessions_for":
+{ Args: { "p_neg_id": string }; Returns: Json
+                           },
 "consent_get":
 { Args: { "p_kind": string,"p_value": string }; Returns: Json
                            },
@@ -3838,6 +3882,9 @@ isOneToOne: false
                            },
 "request_closing":
 { Args: { "p_name_confirm": string,"p_now"?: boolean }; Returns: Json
+                           },
+"request_concession":
+{ Args: { "p_neg_id": string,"p_note"?: string,"p_type_id": string }; Returns: Json
                            },
 "request_discount":
 { Args: { "p": Json,"p_neg_id": string }; Returns: Json

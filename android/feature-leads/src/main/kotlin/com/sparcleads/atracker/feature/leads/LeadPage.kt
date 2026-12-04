@@ -673,6 +673,9 @@ fun LeadPageScreen(
                             zone,
                             verifyBase
                         )
+                        PaymentLinksCard(vm.repository, lead.id, state.detail, zone, verifyBase?.removeSuffix("/v/")?.plus("/pay/")) {
+                            vm.refresh()
+                        }
                     }
                     WorkflowCard(vm, state, zone)
                     CallsCard(vm, state, lookups, zone, sheetRequest, onRequestHandled = { sheetRequest = null })

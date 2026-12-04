@@ -20,6 +20,7 @@ import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.ChangeLine
 import com.sparcleads.atracker.core.model.CloseResult
+import com.sparcleads.atracker.core.model.CollectionReport
 import com.sparcleads.atracker.core.model.Competitor
 import com.sparcleads.atracker.core.model.ConcessionOption
 import com.sparcleads.atracker.core.model.ConcessionTypes
@@ -49,6 +50,7 @@ import com.sparcleads.atracker.core.model.LeadFee
 import com.sparcleads.atracker.core.model.LeadGuardians
 import com.sparcleads.atracker.core.model.LeadPage
 import com.sparcleads.atracker.core.model.LeadPapers
+import com.sparcleads.atracker.core.model.LeadPaymentLinks
 import com.sparcleads.atracker.core.model.LeadPipeline
 import com.sparcleads.atracker.core.model.LeadSelection
 import com.sparcleads.atracker.core.model.LeadSort
@@ -70,6 +72,7 @@ import com.sparcleads.atracker.core.model.NumberPreview
 import com.sparcleads.atracker.core.model.OfficeCalendar
 import com.sparcleads.atracker.core.model.PaperResult
 import com.sparcleads.atracker.core.model.PaymentDone
+import com.sparcleads.atracker.core.model.PaymentLink
 import com.sparcleads.atracker.core.model.PortalImportResult
 import com.sparcleads.atracker.core.model.Receipt
 import com.sparcleads.atracker.core.model.RecentContact
@@ -933,6 +936,29 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_neg_id", negId)
             put("p_type_id", typeId)
             put("p_note", note)
+        }
+    )
+
+    // ---------------------------------------------------------------- payment links and collection (§3.18, §3.10 8.7)
+
+    suspend fun paymentLinks(leadId: String): Result<LeadPaymentLinks> =
+        api.rpc("lead_payment_links", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun createPaymentLink(leadId: String, amount: Double?): Result<PaymentLink> = api.rpc(
+        "payment_link_create",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_amount", amount)
+        }
+    )
+
+    suspend fun cancelPaymentLink(id: String): Result<Unit> = api.rpcUnit("payment_link_cancel", buildJsonObject { put("p_id", id) })
+
+    suspend fun collectionReport(from: String, to: String): Result<CollectionReport> = api.rpc(
+        "collection_report",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
         }
     )
 
