@@ -139,6 +139,7 @@ fun HomeScreen(
     // Home's numbers: calls due and today's campus visits, read again each time Home shows
     var studentsTab by remember(institutionId) { mutableStateOf(false) }
     var students by remember(institutionId) { mutableStateOf<StudentsSummary?>(null) }
+    var discounts by remember(institutionId) { mutableIntStateOf(0) }
     val onHome = tab == "home" && !leadsOpen && !callsOpen && leadStart == null && !inboxOpen && !hubOpen
     LaunchedEffect(institutionId, onHome) {
         if (onHome) {
@@ -146,6 +147,7 @@ fun HomeScreen(
             leads.todayVisits().onSuccess { visits = it }
             studentsTab = leads.canSeeStudents().getOrDefault(false)
             if (studentsTab) leads.studentsSummary(null).onSuccess { students = it }
+            leads.discountsToAnswer().onSuccess { discounts = it }
             callSyncOn = callSync.state().enabled
         }
     }
@@ -333,7 +335,10 @@ fun HomeScreen(
                         canBank = institution.writable && ("*" in perms || "bank.manage" in perms),
                         canSeeChanges =
                         "*" in perms || "leads.view_all" in perms || "settings.manage" in perms || "leads.view_team" in perms,
-                        canRestore = "*" in perms || "leads.delete" in perms
+                        canRestore = "*" in perms || "leads.delete" in perms,
+                        discounts = discounts.takeIf {
+                            it > 0 || "*" in perms || "discounts.approve" in perms || "discounts.approve_limited" in perms
+                        }
                     ),
                     onOpen = { key ->
                         when (key) {

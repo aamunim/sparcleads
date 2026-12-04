@@ -50,7 +50,9 @@ data class MoreData(
     val callSyncOn: Boolean,
     val canBank: Boolean,
     val canSeeChanges: Boolean,
-    val canRestore: Boolean
+    val canRestore: Boolean,
+    /** Discount requests the person could answer (§3.9 7.5); null hides the row. */
+    val discounts: Int? = null
 )
 
 /** More (mockup #8): quick tiles, then tools, reports and account rows. Keys are opened by [onOpen]. */
@@ -120,6 +122,18 @@ fun MoreScreen(data: MoreData, onOpen: (String) -> Unit, modifier: Modifier = Mo
                             onOpen("visits")
                         }
                     )
+                }
+                data.discounts?.let { n ->
+                    add {
+                        NavRow(
+                            stringResource(S.string.dq_title),
+                            subtitle = stringResource(S.string.more_discounts_sub),
+                            badge = n.takeIf { it > 0 }?.toString(),
+                            icon = AtIcons.Banknote,
+                            tone = c.warn,
+                            onClick = { onOpen("discounts") }
+                        )
+                    }
                 }
                 add {
                     NavRow(

@@ -74,7 +74,7 @@ private fun JsonObject.obj(key: String): JsonObject = this[key] as? JsonObject ?
 private fun JsonObject.plus(key: String, value: JsonElement) = JsonObject(this + (key to value))
 
 /** A who-rule as one of three simple choices: everyone, admins and Team Leads, admins only. */
-private fun whoKey(rule: JsonObject): String = when (rule.str("mode") ?: "all") {
+internal fun whoKey(rule: JsonObject): String = when (rule.str("mode") ?: "all") {
     "all" -> "all"
     "roles" -> {
         val roles = (rule["roles"] as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull }.orEmpty()
@@ -83,7 +83,7 @@ private fun whoKey(rule: JsonObject): String = when (rule.str("mode") ?: "all") 
     else -> "custom"
 }
 
-private fun whoRule(key: String): JsonObject = when (key) {
+internal fun whoRule(key: String): JsonObject = when (key) {
     "all" -> buildJsonObject { put("mode", "all") }
     "leads" -> JsonObject(
         mapOf(
@@ -107,14 +107,14 @@ internal fun samplePattern(pattern: String, year: Int): String {
 }
 
 @Composable
-private fun Toggle(title: String, checked: Boolean, hint: String? = null, onChange: (Boolean) -> Unit) {
+internal fun Toggle(title: String, checked: Boolean, hint: String? = null, onChange: (Boolean) -> Unit) {
     ListLine(title = title, sub = hint, onClick = { onChange(!checked) }) {
         Switch(checked = checked, onCheckedChange = onChange)
     }
 }
 
 @Composable
-private fun Picker(title: String, options: List<Pair<String, String>>, selected: String, onPick: (String) -> Unit) {
+internal fun Picker(title: String, options: List<Pair<String, String>>, selected: String, onPick: (String) -> Unit) {
     Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(title, style = At.type.body, color = At.colors.textBody)
         Segmented(options, selected = selected, onSelect = onPick)

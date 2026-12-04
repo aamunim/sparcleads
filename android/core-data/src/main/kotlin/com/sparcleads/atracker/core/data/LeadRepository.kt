@@ -15,7 +15,10 @@ import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.ChangeLine
 import com.sparcleads.atracker.core.model.Competitor
+import com.sparcleads.atracker.core.model.CourseFee
 import com.sparcleads.atracker.core.model.DeletedLead
+import com.sparcleads.atracker.core.model.DiscountAnswer
+import com.sparcleads.atracker.core.model.DiscountQueue
 import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.DupGroups
 import com.sparcleads.atracker.core.model.DuplicateLead
@@ -27,6 +30,7 @@ import com.sparcleads.atracker.core.model.ImportBatch
 import com.sparcleads.atracker.core.model.ImportChunk
 import com.sparcleads.atracker.core.model.LeadCalls
 import com.sparcleads.atracker.core.model.LeadDetail
+import com.sparcleads.atracker.core.model.LeadFee
 import com.sparcleads.atracker.core.model.LeadPage
 import com.sparcleads.atracker.core.model.LeadPapers
 import com.sparcleads.atracker.core.model.LeadPipeline
@@ -41,6 +45,8 @@ import com.sparcleads.atracker.core.model.NotNowLead
 import com.sparcleads.atracker.core.model.NotNowReport
 import com.sparcleads.atracker.core.model.OfficeCalendar
 import com.sparcleads.atracker.core.model.PaperResult
+import com.sparcleads.atracker.core.model.PaymentDone
+import com.sparcleads.atracker.core.model.Receipt
 import com.sparcleads.atracker.core.model.RecentContact
 import com.sparcleads.atracker.core.model.RestoreResult
 import com.sparcleads.atracker.core.model.SameNumberLead
@@ -507,6 +513,124 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_main", main)
             put("p_others", strings(others))
             put("p_fields", JsonObject(fields.mapValues { JsonPrimitive(it.value) }))
+        }
+    )
+
+    // --- fees (20261204000300_fees.sql, §3.9–3.10: admission-time money only) ---
+
+    suspend fun leadFee(leadId: String): Result<LeadFee> = api.rpc("lead_fee", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun startNegotiation(leadId: String, courseId: String): Result<String> = api.rpc(
+        "start_negotiation",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_course_id", courseId)
+        }
+    )
+
+    suspend fun addNegotiationEvent(negId: String, kind: String, amount: Double?, note: String?): Result<Unit> = api.rpcUnit(
+        "add_negotiation_event",
+        buildJsonObject {
+            put("p_neg_id", negId)
+            put("p_kind", kind)
+            put("p_amount", amount)
+            put("p_note", note)
+        }
+    )
+
+    suspend fun requestDiscount(negId: String, row: JsonObject): Result<DiscountAnswer> = api.rpc(
+        "request_discount",
+        buildJsonObject {
+            put("p_neg_id", negId)
+            put("p", row)
+        }
+    )
+
+    suspend fun decideDiscount(id: String, approve: Boolean, note: String?): Result<Unit> = api.rpcUnit(
+        "decide_discount",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_approve", approve)
+            put("p_note", note)
+        }
+    )
+
+    suspend fun cancelDiscount(id: String): Result<Unit> = api.rpcUnit("cancel_discount", buildJsonObject { put("p_id", id) })
+
+    suspend fun discountQueue(): Result<DiscountQueue> = api.rpc("discount_queue")
+
+    suspend fun discountsToAnswer(): Result<Int> = api.rpc("discounts_to_answer")
+
+    suspend fun setFinalFee(leadId: String, final: Double, reason: String): Result<Unit> = api.rpcUnit(
+        "set_final_fee",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_final", final)
+            put("p_reason", reason)
+        }
+    )
+
+    suspend fun applyCourseFeeList(leadId: String, reason: String?): Result<Unit> = api.rpcUnit(
+        "fee_apply_course_list",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_reason", reason)
+        }
+    )
+
+    suspend fun recordPayment(leadId: String, row: JsonObject): Result<PaymentDone> = api.rpc(
+        "record_payment",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p", row)
+        }
+    )
+
+    suspend fun voidPayment(id: String, reason: String): Result<Unit> = api.rpcUnit(
+        "void_payment",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_reason", reason)
+        }
+    )
+
+    suspend fun setCollegeReceipt(id: String, no: String?): Result<Unit> = api.rpcUnit(
+        "set_college_receipt",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_no", no)
+        }
+    )
+
+    suspend fun recordRefund(leadId: String, row: JsonObject): Result<PaymentDone> = api.rpc(
+        "record_refund",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p", row)
+        }
+    )
+
+    suspend fun paymentReceipt(id: String): Result<Receipt> = api.rpc("payment_receipt", buildJsonObject { put("p_id", id) })
+
+    suspend fun courseFees(): Result<List<CourseFee>> = api.guard {
+        api.supabase.postgrest.from("course_fees").select { order("sort_order", Order.ASCENDING) }.decodeList<CourseFee>()
+    }
+
+    /** Adds ([id] null) or changes a course fee line (`lookup_save('course_fees')`). */
+    suspend fun saveCourseFee(id: String?, row: JsonObject): Result<String> = api.rpc(
+        "lookup_save",
+        buildJsonObject {
+            put("p_table", "course_fees")
+            put("p_id", id)
+            put("p_row", row)
+        }
+    )
+
+    suspend fun deleteCourseFee(id: String): Result<Unit> = api.rpcUnit(
+        "lookup_delete",
+        buildJsonObject {
+            put("p_table", "course_fees")
+            put("p_id", id)
         }
     )
 

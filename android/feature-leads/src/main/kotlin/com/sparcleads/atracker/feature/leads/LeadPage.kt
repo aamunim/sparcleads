@@ -89,6 +89,8 @@ data class LeadPageState(
     val pipeline: LeadPipeline = LeadPipeline(),
     /** The Papers card (§3.7); null until loaded. */
     val papers: com.sparcleads.atracker.core.model.LeadPapers? = null,
+    /** The fee card (§3.9–3.10); null until loaded. */
+    val fee: com.sparcleads.atracker.core.model.LeadFee? = null,
     /** A pipeline or next-call action is running. */
     val busy: Boolean = false,
     /** A short result line ("Moved to Interested."), as a string resource and its argument. */
@@ -139,6 +141,7 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
             repo.sameNumber(id).onSuccess { list -> _state.value = _state.value.copy(sameNumber = list) }
             repo.visits(id).onSuccess { v -> _state.value = _state.value.copy(visits = v) }
             repo.leadPapers(id).onSuccess { p -> _state.value = _state.value.copy(papers = p) }
+            repo.leadFee(id).onSuccess { f -> _state.value = _state.value.copy(fee = f) }
         }
     }
 
@@ -234,6 +237,54 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
     fun paperFolder(keptAt: String?, onDone: () -> Unit) = act(null, onDone) { repo.setPaperFolder(id, keptAt) }
 
     suspend fun paperPlaces(): List<String> = repo.paperPlaces().getOrDefault(emptyList())
+
+    // --- fees (§3.9–3.10) ---
+
+    /** Like [act], handing the result to [onDone]. */
+    private fun <T> actWith(toast: Pair<Int, String>?, onDone: (T) -> Unit, block: suspend () -> Result<T>) {
+        if (_state.value.busy) return
+        _state.value = _state.value.copy(busy = true, error = null, toast = null)
+        viewModelScope.launch {
+            block()
+                .onSuccess { r ->
+                    _state.value = _state.value.copy(busy = false, toast = toast)
+                    onDone(r)
+                    refresh()
+                }
+                .onFailure { e -> _state.value = _state.value.copy(busy = false, error = e.message) }
+        }
+    }
+
+    fun startNegotiation(courseId: String) = act(null) { repo.startNegotiation(id, courseId) }
+
+    fun negotiationEvent(negId: String, kind: String, amount: Double?, note: String?, onDone: () -> Unit) =
+        act(null, onDone) { repo.addNegotiationEvent(negId, kind, amount, note) }
+
+    fun requestDiscount(
+        negId: String,
+        row: kotlinx.serialization.json.JsonObject,
+        onDone: (com.sparcleads.atracker.core.model.DiscountAnswer) -> Unit
+    ) = actWith(null, onDone) { repo.requestDiscount(negId, row) }
+
+    fun cancelDiscount(discountId: String) = act(S.string.fee_discount_taken_back to "") { repo.cancelDiscount(discountId) }
+
+    fun setFinalFee(final: Double, reason: String, onDone: () -> Unit) =
+        act(S.string.fee_final_changed to "", onDone) { repo.setFinalFee(id, final, reason) }
+
+    fun applyCourseFeeList(onDone: () -> Unit) = act(S.string.fee_final_changed to "", onDone) { repo.applyCourseFeeList(id, null) }
+
+    fun takePayment(row: kotlinx.serialization.json.JsonObject, onDone: (com.sparcleads.atracker.core.model.PaymentDone) -> Unit) =
+        actWith(null, onDone) { repo.recordPayment(id, row) }
+
+    fun refund(row: kotlinx.serialization.json.JsonObject, onDone: (com.sparcleads.atracker.core.model.PaymentDone) -> Unit) =
+        actWith(null, onDone) { repo.recordRefund(id, row) }
+
+    fun voidPayment(paymentId: String, reason: String, onDone: () -> Unit) =
+        act(S.string.fee_voided to "", onDone) { repo.voidPayment(paymentId, reason) }
+
+    fun collegeReceipt(paymentId: String, no: String?, onDone: () -> Unit) = act(null, onDone) { repo.setCollegeReceipt(paymentId, no) }
+
+    suspend fun receipt(paymentId: String) = repo.paymentReceipt(paymentId)
 
     fun setCourse(courseId: String) = act(S.string.pipe_course_changed to "") { repo.setPipelineCourse(id, courseId) }
 
@@ -565,6 +616,7 @@ fun LeadPageScreen(
                     ScoreRow(lead)
                     VisitCard(vm, state, lookups, zone)
                     PapersCard(vm, state, lookups, zone)
+                    FeeCard(vm, state, zone)
                     CallsCard(vm, state, lookups, zone, sheetRequest, onRequestHandled = { sheetRequest = null })
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(AtSpace.inCard), verticalArrangement = Arrangement.spacedBy(10.dp)) {

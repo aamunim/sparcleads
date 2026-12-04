@@ -631,6 +631,82 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"fee_discounts": {
+                  Row: {
+                    "amount": number,"course_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"expires_at": string | null,"expiry_told": boolean,"fee_id": string | null,"fee_name": string | null,"id": string,"institution_id": string,"kind": string,"lead_id": string,"negotiation_id": string,"note": string | null,"percent_after": number,"reason": string | null,"requested_at": string,"requested_by": string | null,"status": string,"value": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"course_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"expires_at"?: string | null,"expiry_told"?: boolean,"fee_id"?: string | null,"fee_name"?: string | null,"id"?: string,"institution_id": string,"kind": string,"lead_id": string,"negotiation_id": string,"note"?: string | null,"percent_after": number,"reason"?: string | null,"requested_at"?: string,"requested_by"?: string | null,"status"?: string,"value": number
+                  }
+                  Update: {
+                    "amount"?: number,"course_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"expires_at"?: string | null,"expiry_told"?: boolean,"fee_id"?: string | null,"fee_name"?: string | null,"id"?: string,"institution_id"?: string,"kind"?: string,"lead_id"?: string,"negotiation_id"?: string,"note"?: string | null,"percent_after"?: number,"reason"?: string | null,"requested_at"?: string,"requested_by"?: string | null,"status"?: string,"value"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fee_discounts_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fee_discounts_fee_id_fkey"
+      columns: ["fee_id"]
+isOneToOne: false
+      referencedRelation: "course_fees"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fee_discounts_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fee_discounts_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fee_discounts_negotiation_id_fkey"
+      columns: ["negotiation_id"]
+isOneToOne: false
+      referencedRelation: "lead_negotiations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"fee_payments": {
+                  Row: {
+                    "amount": number,"college_receipt_no": string | null,"course_id": string | null,"created_at": string,"id": string,"institution_id": string,"kind": string,"lead_id": string,"method": string,"note": string | null,"paid_at": string,"receipt_no": string,"received_by": string | null,"txn_id": string | null,"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"college_receipt_no"?: string | null,"course_id"?: string | null,"created_at"?: string,"id"?: string,"institution_id": string,"kind"?: string,"lead_id": string,"method": string,"note"?: string | null,"paid_at"?: string,"receipt_no": string,"received_by"?: string | null,"txn_id"?: string | null,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number,"college_receipt_no"?: string | null,"course_id"?: string | null,"created_at"?: string,"id"?: string,"institution_id"?: string,"kind"?: string,"lead_id"?: string,"method"?: string,"note"?: string | null,"paid_at"?: string,"receipt_no"?: string,"received_by"?: string | null,"txn_id"?: string | null,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fee_payments_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fee_payments_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fee_payments_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"follow_ups": {
                   Row: {
                     "call_id": string | null,"completed_at": string | null,"completed_by": string | null,"created_at": string,"created_by": string | null,"due_at": string,"id": string,"institution_id": string,"late_reminded_at": string | null,"lead_id": string,"note": string | null,"purpose": string | null,"reminded_at": string | null,"status": string
@@ -1241,6 +1317,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"lead_negotiations": {
+                  Row: {
+                    "course_id": string,"final_total": number | null,"id": string,"institution_id": string,"lead_id": string,"list_items": Json | null,"list_total": number | null,"locked_at": string | null,"started_at": string,"started_by": string | null,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "course_id": string,"final_total"?: number | null,"id"?: string,"institution_id": string,"lead_id": string,"list_items"?: Json | null,"list_total"?: number | null,"locked_at"?: string | null,"started_at"?: string,"started_by"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "course_id"?: string,"final_total"?: number | null,"id"?: string,"institution_id"?: string,"lead_id"?: string,"list_items"?: Json | null,"list_total"?: number | null,"locked_at"?: string | null,"started_at"?: string,"started_by"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_negotiations_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_negotiations_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_negotiations_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"lead_paper_folders": {
                   Row: {
                     "institution_id": string,"kept_at": string,"lead_id": string,"updated_at": string,"updated_by": string | null
@@ -1515,14 +1623,14 @@ isOneToOne: false
                   ]
                 },"leads": {
                   Row: {
-                    "academic_year_id": string | null,"admission_note": string | null,"admitted_at": string | null,"admitted_batch_id": string | null,"admitted_by": string | null,"admitted_course_id": string | null,"admitted_section_id": string | null,"alt_phone": string | null,"alt_phone_hash": string | null,"area": string | null,"assigned_to": string | null,"assignment_method": string | null,"banked_at": string | null,"branch_id": string | null,"call_attempts": number,"campaign_id": string | null,"cancel_note": string | null,"cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"closed_at": string | null,"course_ids": (string)[],"created_at": string,"created_by": string | null,"custom": NonNullable<Json>,"deleted_at": string | null,"deleted_by": string | null,"email": string | null,"extra_phone_hashes": (string)[],"extra_phones": (string)[],"extra_phones_text": string | null,"guardian_name": string | null,"guardian_phone": string | null,"guardian_relation": string | null,"id": string,"import_batch_id": string | null,"institution_id": string,"is_demo": boolean,"last_contacted_at": string | null,"lead_type_id": string | null,"lost_at": string | null,"lost_by": string | null,"lost_competitor_id": string | null,"lost_competitor_text": string | null,"lost_note": string | null,"lost_reason_id": string | null,"lost_sub_reason_id": string | null,"merged_at": string | null,"merged_into": string | null,"name": string,"next_follow_up_at": string | null,"notes": string | null,"phone": string | null,"phone_hash": string | null,"pipeline_course_id": string | null,"preferred_language": string | null,"rating": string | null,"referred_by": string | null,"request_id": string | null,"score": number | null,"score_at": string | null,"score_reasons": Json | null,"source_id": string | null,"stage_id": string,"student_ref": string | null,"unreachable_at": string | null,"updated_at": string,"version": number,"visit_at": string | null,"visit_status": string | null,"whatsapp_number": string | null,"whatsapp_username": string | null,"workplace": string | null,"workplace_key": string | null
+                    "academic_year_id": string | null,"admission_note": string | null,"admitted_at": string | null,"admitted_batch_id": string | null,"admitted_by": string | null,"admitted_course_id": string | null,"admitted_section_id": string | null,"alt_phone": string | null,"alt_phone_hash": string | null,"area": string | null,"assigned_to": string | null,"assignment_method": string | null,"banked_at": string | null,"branch_id": string | null,"call_attempts": number,"campaign_id": string | null,"cancel_note": string | null,"cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"closed_at": string | null,"course_ids": (string)[],"created_at": string,"created_by": string | null,"custom": NonNullable<Json>,"deleted_at": string | null,"deleted_by": string | null,"email": string | null,"extra_phone_hashes": (string)[],"extra_phones": (string)[],"extra_phones_text": string | null,"fee_discount": number | null,"fee_due": number | null,"fee_final": number | null,"fee_full": number | null,"fee_last_paid_at": string | null,"fee_paid": number,"fee_status": string | null,"fee_updated_at": string | null,"guardian_name": string | null,"guardian_phone": string | null,"guardian_relation": string | null,"id": string,"import_batch_id": string | null,"institution_id": string,"is_demo": boolean,"last_contacted_at": string | null,"lead_type_id": string | null,"lost_at": string | null,"lost_by": string | null,"lost_competitor_id": string | null,"lost_competitor_text": string | null,"lost_note": string | null,"lost_reason_id": string | null,"lost_sub_reason_id": string | null,"merged_at": string | null,"merged_into": string | null,"name": string,"next_follow_up_at": string | null,"notes": string | null,"phone": string | null,"phone_hash": string | null,"pipeline_course_id": string | null,"preferred_language": string | null,"rating": string | null,"referred_by": string | null,"request_id": string | null,"score": number | null,"score_at": string | null,"score_reasons": Json | null,"source_id": string | null,"stage_id": string,"student_ref": string | null,"unreachable_at": string | null,"updated_at": string,"version": number,"visit_at": string | null,"visit_status": string | null,"whatsapp_number": string | null,"whatsapp_username": string | null,"workplace": string | null,"workplace_key": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "academic_year_id"?: string | null,"admission_note"?: string | null,"admitted_at"?: string | null,"admitted_batch_id"?: string | null,"admitted_by"?: string | null,"admitted_course_id"?: string | null,"admitted_section_id"?: string | null,"alt_phone"?: string | null,"alt_phone_hash"?: string | null,"area"?: string | null,"assigned_to"?: string | null,"assignment_method"?: string | null,"banked_at"?: string | null,"branch_id"?: string | null,"call_attempts"?: number,"campaign_id"?: string | null,"cancel_note"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"closed_at"?: string | null,"course_ids"?: (string)[],"created_at"?: string,"created_by"?: string | null,"custom"?: NonNullable<Json>,"deleted_at"?: string | null,"deleted_by"?: string | null,"email"?: string | null,"extra_phone_hashes"?: (string)[],"extra_phones"?: (string)[],"extra_phones_text"?: string | null,"guardian_name"?: string | null,"guardian_phone"?: string | null,"guardian_relation"?: string | null,"id"?: string,"import_batch_id"?: string | null,"institution_id": string,"is_demo"?: boolean,"last_contacted_at"?: string | null,"lead_type_id"?: string | null,"lost_at"?: string | null,"lost_by"?: string | null,"lost_competitor_id"?: string | null,"lost_competitor_text"?: string | null,"lost_note"?: string | null,"lost_reason_id"?: string | null,"lost_sub_reason_id"?: string | null,"merged_at"?: string | null,"merged_into"?: string | null,"name": string,"next_follow_up_at"?: string | null,"notes"?: string | null,"phone"?: string | null,"phone_hash"?: string | null,"pipeline_course_id"?: string | null,"preferred_language"?: string | null,"rating"?: string | null,"referred_by"?: string | null,"request_id"?: string | null,"score"?: number | null,"score_at"?: string | null,"score_reasons"?: Json | null,"source_id"?: string | null,"stage_id": string,"student_ref"?: string | null,"unreachable_at"?: string | null,"updated_at"?: string,"version"?: number,"visit_at"?: string | null,"visit_status"?: string | null,"whatsapp_number"?: string | null,"whatsapp_username"?: string | null,"workplace"?: string | null,"workplace_key"?: never
+                    "academic_year_id"?: string | null,"admission_note"?: string | null,"admitted_at"?: string | null,"admitted_batch_id"?: string | null,"admitted_by"?: string | null,"admitted_course_id"?: string | null,"admitted_section_id"?: string | null,"alt_phone"?: string | null,"alt_phone_hash"?: string | null,"area"?: string | null,"assigned_to"?: string | null,"assignment_method"?: string | null,"banked_at"?: string | null,"branch_id"?: string | null,"call_attempts"?: number,"campaign_id"?: string | null,"cancel_note"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"closed_at"?: string | null,"course_ids"?: (string)[],"created_at"?: string,"created_by"?: string | null,"custom"?: NonNullable<Json>,"deleted_at"?: string | null,"deleted_by"?: string | null,"email"?: string | null,"extra_phone_hashes"?: (string)[],"extra_phones"?: (string)[],"extra_phones_text"?: string | null,"fee_discount"?: number | null,"fee_due"?: number | null,"fee_final"?: number | null,"fee_full"?: number | null,"fee_last_paid_at"?: string | null,"fee_paid"?: number,"fee_status"?: string | null,"fee_updated_at"?: string | null,"guardian_name"?: string | null,"guardian_phone"?: string | null,"guardian_relation"?: string | null,"id"?: string,"import_batch_id"?: string | null,"institution_id": string,"is_demo"?: boolean,"last_contacted_at"?: string | null,"lead_type_id"?: string | null,"lost_at"?: string | null,"lost_by"?: string | null,"lost_competitor_id"?: string | null,"lost_competitor_text"?: string | null,"lost_note"?: string | null,"lost_reason_id"?: string | null,"lost_sub_reason_id"?: string | null,"merged_at"?: string | null,"merged_into"?: string | null,"name": string,"next_follow_up_at"?: string | null,"notes"?: string | null,"phone"?: string | null,"phone_hash"?: string | null,"pipeline_course_id"?: string | null,"preferred_language"?: string | null,"rating"?: string | null,"referred_by"?: string | null,"request_id"?: string | null,"score"?: number | null,"score_at"?: string | null,"score_reasons"?: Json | null,"source_id"?: string | null,"stage_id": string,"student_ref"?: string | null,"unreachable_at"?: string | null,"updated_at"?: string,"version"?: number,"visit_at"?: string | null,"visit_status"?: string | null,"whatsapp_number"?: string | null,"whatsapp_username"?: string | null,"workplace"?: string | null,"workplace_key"?: never
                   }
                   Update: {
-                    "academic_year_id"?: string | null,"admission_note"?: string | null,"admitted_at"?: string | null,"admitted_batch_id"?: string | null,"admitted_by"?: string | null,"admitted_course_id"?: string | null,"admitted_section_id"?: string | null,"alt_phone"?: string | null,"alt_phone_hash"?: string | null,"area"?: string | null,"assigned_to"?: string | null,"assignment_method"?: string | null,"banked_at"?: string | null,"branch_id"?: string | null,"call_attempts"?: number,"campaign_id"?: string | null,"cancel_note"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"closed_at"?: string | null,"course_ids"?: (string)[],"created_at"?: string,"created_by"?: string | null,"custom"?: NonNullable<Json>,"deleted_at"?: string | null,"deleted_by"?: string | null,"email"?: string | null,"extra_phone_hashes"?: (string)[],"extra_phones"?: (string)[],"extra_phones_text"?: string | null,"guardian_name"?: string | null,"guardian_phone"?: string | null,"guardian_relation"?: string | null,"id"?: string,"import_batch_id"?: string | null,"institution_id"?: string,"is_demo"?: boolean,"last_contacted_at"?: string | null,"lead_type_id"?: string | null,"lost_at"?: string | null,"lost_by"?: string | null,"lost_competitor_id"?: string | null,"lost_competitor_text"?: string | null,"lost_note"?: string | null,"lost_reason_id"?: string | null,"lost_sub_reason_id"?: string | null,"merged_at"?: string | null,"merged_into"?: string | null,"name"?: string,"next_follow_up_at"?: string | null,"notes"?: string | null,"phone"?: string | null,"phone_hash"?: string | null,"pipeline_course_id"?: string | null,"preferred_language"?: string | null,"rating"?: string | null,"referred_by"?: string | null,"request_id"?: string | null,"score"?: number | null,"score_at"?: string | null,"score_reasons"?: Json | null,"source_id"?: string | null,"stage_id"?: string,"student_ref"?: string | null,"unreachable_at"?: string | null,"updated_at"?: string,"version"?: number,"visit_at"?: string | null,"visit_status"?: string | null,"whatsapp_number"?: string | null,"whatsapp_username"?: string | null,"workplace"?: string | null,"workplace_key"?: never
+                    "academic_year_id"?: string | null,"admission_note"?: string | null,"admitted_at"?: string | null,"admitted_batch_id"?: string | null,"admitted_by"?: string | null,"admitted_course_id"?: string | null,"admitted_section_id"?: string | null,"alt_phone"?: string | null,"alt_phone_hash"?: string | null,"area"?: string | null,"assigned_to"?: string | null,"assignment_method"?: string | null,"banked_at"?: string | null,"branch_id"?: string | null,"call_attempts"?: number,"campaign_id"?: string | null,"cancel_note"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"closed_at"?: string | null,"course_ids"?: (string)[],"created_at"?: string,"created_by"?: string | null,"custom"?: NonNullable<Json>,"deleted_at"?: string | null,"deleted_by"?: string | null,"email"?: string | null,"extra_phone_hashes"?: (string)[],"extra_phones"?: (string)[],"extra_phones_text"?: string | null,"fee_discount"?: number | null,"fee_due"?: number | null,"fee_final"?: number | null,"fee_full"?: number | null,"fee_last_paid_at"?: string | null,"fee_paid"?: number,"fee_status"?: string | null,"fee_updated_at"?: string | null,"guardian_name"?: string | null,"guardian_phone"?: string | null,"guardian_relation"?: string | null,"id"?: string,"import_batch_id"?: string | null,"institution_id"?: string,"is_demo"?: boolean,"last_contacted_at"?: string | null,"lead_type_id"?: string | null,"lost_at"?: string | null,"lost_by"?: string | null,"lost_competitor_id"?: string | null,"lost_competitor_text"?: string | null,"lost_note"?: string | null,"lost_reason_id"?: string | null,"lost_sub_reason_id"?: string | null,"merged_at"?: string | null,"merged_into"?: string | null,"name"?: string,"next_follow_up_at"?: string | null,"notes"?: string | null,"phone"?: string | null,"phone_hash"?: string | null,"pipeline_course_id"?: string | null,"preferred_language"?: string | null,"rating"?: string | null,"referred_by"?: string | null,"request_id"?: string | null,"score"?: number | null,"score_at"?: string | null,"score_reasons"?: Json | null,"source_id"?: string | null,"stage_id"?: string,"student_ref"?: string | null,"unreachable_at"?: string | null,"updated_at"?: string,"version"?: number,"visit_at"?: string | null,"visit_status"?: string | null,"whatsapp_number"?: string | null,"whatsapp_username"?: string | null,"workplace"?: string | null,"workplace_key"?: never
                   }
                   Relationships: [
                     {
@@ -1776,6 +1884,38 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"negotiation_events": {
+                  Row: {
+                    "amount": number | null,"created_at": string,"created_by": string | null,"id": string,"institution_id": string,"kind": string,"lead_id": string,"negotiation_id": string,"note": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount"?: number | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id": string,"kind": string,"lead_id": string,"negotiation_id": string,"note"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id"?: string,"kind"?: string,"lead_id"?: string,"negotiation_id"?: string,"note"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "negotiation_events_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "negotiation_events_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "negotiation_events_negotiation_id_fkey"
+      columns: ["negotiation_id"]
+isOneToOne: false
+      referencedRelation: "lead_negotiations"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"notification_kinds": {
                   Row: {
@@ -2058,6 +2198,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"receipt_counters": {
+                  Row: {
+                    "institution_id": string,"kind": string,"last": number,"year": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "institution_id": string,"kind": string,"last"?: number,"year": number
+                  }
+                  Update: {
+                    "institution_id"?: string,"kind"?: string,"last"?: number,"year"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "receipt_counters_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"roles": {
                   Row: {
@@ -2355,6 +2515,9 @@ isOneToOne: false
 "add_lead_phone":
 { Args: { "p_lead_id": string,"p_phone": string }; Returns: undefined
                            },
+"add_negotiation_event":
+{ Args: { "p_amount": number,"p_kind": string,"p_neg_id": string,"p_note"?: string }; Returns: undefined
+                           },
 "admission_batches":
 { Args: { "p_course_id": string }; Returns: Json
                            },
@@ -2469,7 +2632,16 @@ isOneToOne: false
 "can_sync_calls":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"can_take_payment":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "can_use_board":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"can_use_fees":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"can_void_payment":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "can_write":
@@ -2480,6 +2652,9 @@ isOneToOne: false
                            },
 "cancel_closing":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"cancel_discount":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "cancel_follow_up":
 { Args: { "p_lead_id": string }; Returns: undefined
@@ -2520,6 +2695,9 @@ isOneToOne: false
 "current_role_key":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"decide_discount":
+{ Args: { "p_approve": boolean,"p_id": string,"p_note"?: string }; Returns: undefined
+                           },
 "delete_call_log":
 { Args: { "p_call_id": string,"p_reason"?: string }; Returns: number
                            },
@@ -2534,6 +2712,12 @@ isOneToOne: false
                            },
 "deleted_leads":
 { Args: { "p_offset"?: number,"p_q"?: string }; Returns: Json
+                           },
+"discount_queue":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"discounts_to_answer":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "due_follow_ups":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_scope"?: string }; Returns: Json
@@ -2567,6 +2751,12 @@ isOneToOne: false
                            },
 "export_tables":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
+"fee_apply_course_list":
+{ Args: { "p_lead_id": string,"p_reason"?: string }; Returns: Json
+                           },
+"fees_on":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "find_leads_by_contact":
 { Args: { "p_exclude"?: string,"p_phone"?: string,"p_username"?: string,"p_whatsapp"?: string }; Returns: Json
@@ -2683,6 +2873,9 @@ isOneToOne: false
 { Args: { "p_ids": (string)[] }; Returns: undefined
                            },
 "lead_duplicates_of":
+{ Args: { "p_lead_id": string }; Returns: Json
+                           },
+"lead_fee":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
 "lead_get":
@@ -2877,6 +3070,9 @@ isOneToOne: false
 "paper_place_suggestions":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"payment_receipt":
+{ Args: { "p_id": string }; Returns: Json
+                           },
 "plan_visit":
 { Args: { "p_at": string,"p_lead_id": string,"p_note"?: string }; Returns: Json
                            },
@@ -2954,6 +3150,12 @@ isOneToOne: false
 "recent_contact":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
+"record_payment":
+{ Args: { "p": Json,"p_lead_id": string }; Returns: Json
+                           },
+"record_refund":
+{ Args: { "p": Json,"p_lead_id": string }; Returns: Json
+                           },
 "reopen_lead":
 { Args: { "p_lead_id": string,"p_note"?: string,"p_stage_id"?: string }; Returns: undefined
                            },
@@ -2968,6 +3170,9 @@ isOneToOne: false
                            },
 "request_closing":
 { Args: { "p_name_confirm": string,"p_now"?: boolean }; Returns: Json
+                           },
+"request_discount":
+{ Args: { "p": Json,"p_neg_id": string }; Returns: Json
                            },
 "reset_member_two_step":
 { Args: { "p_sign_out"?: boolean,"p_user_id": string }; Returns: undefined
@@ -3007,6 +3212,12 @@ isOneToOne: false
                            },
 "send_test_push":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"set_college_receipt":
+{ Args: { "p_id": string,"p_no": string }; Returns: undefined
+                           },
+"set_final_fee":
+{ Args: { "p_final": number,"p_lead_id": string,"p_reason": string }; Returns: Json
                            },
 "set_lead_paper":
 { Args: { "p_lead_id": string,"p_paper_id": string,"p_row": Json }; Returns: Json
@@ -3056,6 +3267,9 @@ isOneToOne: false
 "start_call_lock":
 { Args: { "p_channel"?: string,"p_force"?: boolean,"p_lead_id": string }; Returns: Json
                            },
+"start_negotiation":
+{ Args: { "p_course_id": string,"p_lead_id": string }; Returns: string
+                           },
 "student_id_rule_save":
 { Args: { "p_level": string,"p_row": Json,"p_target": string }; Returns: undefined
                            },
@@ -3100,6 +3314,9 @@ isOneToOne: false
                            },
 "use_recovery_code":
 { Args: { "p_code": string }; Returns: Json
+                           },
+"void_payment":
+{ Args: { "p_id": string,"p_reason": string }; Returns: undefined
                            },
 "whats_new_for":
 { Args: { "p_version_code": number }; Returns: Json
