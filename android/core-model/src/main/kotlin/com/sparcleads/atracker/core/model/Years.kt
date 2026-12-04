@@ -87,4 +87,4 @@ data class CloseResult(
 )
 
 @Serializable
-data class UndoResult(val back: Int = 0, val changed: Int = 0)
+data class YearUndoResult(val back: Int = 0, val changed: Int = 0)

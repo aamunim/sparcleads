@@ -67,6 +67,7 @@ import com.sparcleads.atracker.core.model.TemplateContext
 import com.sparcleads.atracker.core.model.TemplateList
 import com.sparcleads.atracker.core.model.TodayVisit
 import com.sparcleads.atracker.core.model.UndoResult
+import com.sparcleads.atracker.core.model.YearUndoResult
 import com.sparcleads.atracker.core.model.UpdateResult
 import com.sparcleads.atracker.core.model.VisitResult
 import com.sparcleads.atracker.core.model.WaLog
@@ -316,7 +317,7 @@ class LeadRepository(private val api: SupabaseRpc) {
         }
     )
 
-    suspend fun yearCloseUndo(closureId: String): Result<UndoResult> =
+    suspend fun yearCloseUndo(closureId: String): Result<YearUndoResult> =
         api.rpc("year_close_undo", buildJsonObject { put("p_closure_id", closureId) })
 
     suspend fun previewStudentRef(courseId: String, batchId: String?, sectionId: String?): Result<StudentRefPreview> = api.rpc(

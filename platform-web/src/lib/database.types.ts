@@ -145,17 +145,23 @@ isOneToOne: false
                   ]
                 },"batches": {
                   Row: {
-                    "class_time": string | null,"course_id": string,"id": string,"institution_id": string,"is_active": boolean,"name": string,"seat_capacity": number | null,"sort_order": number,"start_date": string | null,"status": string,"updated_at": string
+                    "academic_year_id": string | null,"class_time": string | null,"course_id": string,"id": string,"institution_id": string,"is_active": boolean,"name": string,"seat_capacity": number | null,"sort_order": number,"start_date": string | null,"status": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "class_time"?: string | null,"course_id": string,"id"?: string,"institution_id": string,"is_active"?: boolean,"name": string,"seat_capacity"?: number | null,"sort_order"?: number,"start_date"?: string | null,"status"?: string,"updated_at"?: string
+                    "academic_year_id"?: string | null,"class_time"?: string | null,"course_id": string,"id"?: string,"institution_id": string,"is_active"?: boolean,"name": string,"seat_capacity"?: number | null,"sort_order"?: number,"start_date"?: string | null,"status"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "class_time"?: string | null,"course_id"?: string,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"name"?: string,"seat_capacity"?: number | null,"sort_order"?: number,"start_date"?: string | null,"status"?: string,"updated_at"?: string
+                    "academic_year_id"?: string | null,"class_time"?: string | null,"course_id"?: string,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"name"?: string,"seat_capacity"?: number | null,"sort_order"?: number,"start_date"?: string | null,"status"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "batches_academic_year_id_fkey"
+      columns: ["academic_year_id"]
+isOneToOne: false
+      referencedRelation: "academic_years"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "batches_course_id_fkey"
       columns: ["course_id"]
 isOneToOne: false
@@ -2517,6 +2523,50 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"waitlist_entries": {
+                  Row: {
+                    "academic_year_id": string | null,"added_at": string,"added_by": string | null,"batch_id": string | null,"close_note": string | null,"closed_at": string | null,"closed_by": string | null,"course_id": string,"id": string,"institution_id": string,"lead_id": string,"note": string | null,"offer_expires_at": string | null,"offered_at": string | null,"priority": boolean,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "academic_year_id"?: string | null,"added_at"?: string,"added_by"?: string | null,"batch_id"?: string | null,"close_note"?: string | null,"closed_at"?: string | null,"closed_by"?: string | null,"course_id": string,"id"?: string,"institution_id": string,"lead_id": string,"note"?: string | null,"offer_expires_at"?: string | null,"offered_at"?: string | null,"priority"?: boolean,"status"?: string
+                  }
+                  Update: {
+                    "academic_year_id"?: string | null,"added_at"?: string,"added_by"?: string | null,"batch_id"?: string | null,"close_note"?: string | null,"closed_at"?: string | null,"closed_by"?: string | null,"course_id"?: string,"id"?: string,"institution_id"?: string,"lead_id"?: string,"note"?: string | null,"offer_expires_at"?: string | null,"offered_at"?: string | null,"priority"?: boolean,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "waitlist_entries_academic_year_id_fkey"
+      columns: ["academic_year_id"]
+isOneToOne: false
+      referencedRelation: "academic_years"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "waitlist_entries_batch_id_fkey"
+      columns: ["batch_id"]
+isOneToOne: false
+      referencedRelation: "batches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "waitlist_entries_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "waitlist_entries_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "waitlist_entries_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"whats_new": {
                   Row: {
                     "created_at": string,"items_bn": (string)[],"items_en": (string)[],"key": string,"min_version_code": number,"released_on": string,"title_bn": string,"title_en": string
@@ -2530,6 +2580,38 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"year_closures": {
+                  Row: {
+                    "academic_year_id": string,"closed_at": string,"closed_by": string | null,"id": string,"institution_id": string,"moves": NonNullable<Json>,"plan": NonNullable<Json>,"summary": NonNullable<Json>,"to_year_id": string | null,"undone_at": string | null,"undone_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "academic_year_id": string,"closed_at"?: string,"closed_by"?: string | null,"id"?: string,"institution_id": string,"moves"?: NonNullable<Json>,"plan": NonNullable<Json>,"summary"?: NonNullable<Json>,"to_year_id"?: string | null,"undone_at"?: string | null,"undone_by"?: string | null
+                  }
+                  Update: {
+                    "academic_year_id"?: string,"closed_at"?: string,"closed_by"?: string | null,"id"?: string,"institution_id"?: string,"moves"?: NonNullable<Json>,"plan"?: NonNullable<Json>,"summary"?: NonNullable<Json>,"to_year_id"?: string | null,"undone_at"?: string | null,"undone_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "year_closures_academic_year_id_fkey"
+      columns: ["academic_year_id"]
+isOneToOne: false
+      referencedRelation: "academic_years"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "year_closures_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "year_closures_to_year_id_fkey"
+      columns: ["to_year_id"]
+isOneToOne: false
+      referencedRelation: "academic_years"
+      referencedColumns: ["id"]
+    }
                   ]
                 }
           }
@@ -2571,7 +2653,7 @@ isOneToOne: false
 { Args: { "p_amount": number,"p_kind": string,"p_neg_id": string,"p_note"?: string }; Returns: undefined
                            },
 "admission_batches":
-{ Args: { "p_course_id": string }; Returns: Json
+{ Args: { "p_course_id": string,"p_year_id"?: string }; Returns: Json
                            },
 "admission_form":
 { Args: { "p_lead_id": string }; Returns: Json
@@ -2949,6 +3031,9 @@ isOneToOne: false
 { Args: { "p_assigned_to": string,"p_banked_at": string,"p_course_ids": (string)[],"p_created_by": string,"p_deleted_at": string,"p_institution_id": string,"p_merged_into": string }; Returns: boolean
                            },
 "lead_visits_of":
+{ Args: { "p_lead_id": string }; Returns: Json
+                           },
+"lead_waitlist":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
 "leads_list":
@@ -3382,6 +3467,15 @@ isOneToOne: false
 "void_payment":
 { Args: { "p_id": string,"p_reason": string }; Returns: undefined
                            },
+"waitlist_add":
+{ Args: { "p_batch_id"?: string,"p_course_id": string,"p_lead_id": string,"p_note"?: string }; Returns: Json
+                           },
+"waitlist_close":
+{ Args: { "p_id": string,"p_note"?: string,"p_status": string }; Returns: undefined
+                           },
+"waitlist_list":
+{ Args: { "p_course_id"?: string,"p_year_id"?: string }; Returns: Json
+                           },
 "whats_new_for":
 { Args: { "p_version_code": number }; Returns: Json
                            },
@@ -3408,6 +3502,21 @@ isOneToOne: false
                            },
 "workflow_use_preset":
 { Args: { "p_key": string }; Returns: undefined
+                           },
+"year_close":
+{ Args: { "p": Json,"p_id": string }; Returns: Json
+                           },
+"year_close_preview":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"year_close_undo":
+{ Args: { "p_closure_id": string }; Returns: Json
+                           },
+"year_create_next":
+{ Args: { "p": Json,"p_dry"?: boolean,"p_from": string }; Returns: Json
+                           },
+"year_open":
+{ Args: { "p_id": string,"p_make_current"?: boolean }; Returns: Json
                            }
           }
           Enums: {
