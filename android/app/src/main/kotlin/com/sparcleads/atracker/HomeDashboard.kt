@@ -198,10 +198,11 @@ fun HomeDashboard(
                     onAction = onLeaderboard
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val rank = cr.rank
                         Text(
                             when {
-                                cr.rank == 1 -> stringResource(S.string.home_rank_top, cr.total)
-                                cr.rank != null -> stringResource(S.string.home_rank_x, cr.rank, cr.of, cr.total)
+                                rank == 1 -> stringResource(S.string.home_rank_top, cr.total)
+                                rank != null -> stringResource(S.string.home_rank_x, rank, cr.of, cr.total)
                                 else -> stringResource(S.string.cr_credits_x, cr.total)
                             } + (cr.moved?.takeIf { it != 0 }?.let { if (it > 0) " ▲$it" else " ▼${-it}" } ?: ""),
                             style = At.type.name,
