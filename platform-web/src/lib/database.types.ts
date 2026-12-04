@@ -2475,6 +2475,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"payment_links": {
+                  Row: {
+                    "amount": number,"cancelled_at": string | null,"cancelled_by": string | null,"course_id": string | null,"created_at": string,"created_by": string | null,"expires_at": string,"gateway": string | null,"gateway_txn": string | null,"head": string,"id": string,"institution_id": string,"lead_id": string,"paid_amount": number | null,"paid_at": string | null,"payment_id": string | null,"status": string,"token": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"course_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"expires_at": string,"gateway"?: string | null,"gateway_txn"?: string | null,"head": string,"id"?: string,"institution_id": string,"lead_id": string,"paid_amount"?: number | null,"paid_at"?: string | null,"payment_id"?: string | null,"status"?: string,"token": string
+                  }
+                  Update: {
+                    "amount"?: number,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"course_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"expires_at"?: string,"gateway"?: string | null,"gateway_txn"?: string | null,"head"?: string,"id"?: string,"institution_id"?: string,"lead_id"?: string,"paid_amount"?: number | null,"paid_at"?: string | null,"payment_id"?: string | null,"status"?: string,"token"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_links_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payment_links_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payment_links_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payment_links_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "fee_payments"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"permissions": {
                   Row: {
                     "group_key": string,"key": string,"label_bn": string,"label_en": string,"owner_only": boolean,"platform_only": boolean
@@ -3269,6 +3307,9 @@ isOneToOne: false
 "change_log_people":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"collection_report":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
+                           },
 "competitor_merge":
 { Args: { "p_from": string,"p_into": string }; Returns: number
                            },
@@ -3536,6 +3577,9 @@ isOneToOne: false
 "lead_papers":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
+"lead_payment_links":
+{ Args: { "p_lead_id": string }; Returns: Json
+                           },
 "lead_pipeline":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
@@ -3778,6 +3822,15 @@ isOneToOne: false
                            },
 "paper_place_suggestions":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"payment_link_cancel":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"payment_link_create":
+{ Args: { "p_amount"?: number,"p_head"?: string,"p_lead_id": string }; Returns: Json
+                           },
+"payment_link_public":
+{ Args: { "p_token": string }; Returns: Json
                            },
 "payment_receipt":
 { Args: { "p_id": string }; Returns: Json
