@@ -340,6 +340,34 @@
     "lead_guardians": {
       "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000009', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_guardians (institution_id, lead_id, name, phone) select '{inst}', l.id, 'Guardian {tag}', '01711000010' from l",
       "readable_by_member": true
+    },
+    "lotteries": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'Fx course {tag}') returning id) insert into public.lotteries (institution_id, course_id, name, seats) select '{inst}', c.id, 'Fx lottery {tag}', 1 from c",
+      "readable_by_member": true
+    },
+    "lottery_entries": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'Fx course {tag}') returning id), lt as (insert into public.lotteries (institution_id, course_id, name, seats) select '{inst}', c.id, 'Fx lottery {tag}', 1 from c returning id), l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000011', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lottery_entries (institution_id, lottery_id, lead_id, serial) select '{inst}', lt.id, l.id, '1' from lt, l",
+      "readable_by_member": true
+    },
+    "lottery_draws": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'Fx course {tag}') returning id), lt as (insert into public.lotteries (institution_id, course_id, name, seats) select '{inst}', c.id, 'Fx lottery {tag}', 1 from c returning id) insert into public.lottery_draws (institution_id, lottery_id, seed, algorithm, entries_hash, result) select '{inst}', lt.id, 'fx', 'sha256-serial-v1', 'fx', '[]' from lt",
+      "readable_by_member": true
+    },
+    "admission_tests": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'Fx course {tag}') returning id) insert into public.admission_tests (institution_id, course_id, name) select '{inst}', c.id, 'Fx test {tag}' from c",
+      "readable_by_member": true
+    },
+    "test_marks": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'Fx course {tag}') returning id), t as (insert into public.admission_tests (institution_id, course_id, name) select '{inst}', c.id, 'Fx test {tag}' from c returning id), l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000012', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.test_marks (institution_id, test_id, lead_id, admit_card_no) select '{inst}', t.id, l.id, 'T0001' from t, l",
+      "readable_by_member": true
+    },
+    "merit_lists": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'Fx course {tag}') returning id), t as (insert into public.admission_tests (institution_id, course_id, name) select '{inst}', c.id, 'Fx test {tag}' from c returning id) insert into public.merit_lists (institution_id, test_id, seats, list) select '{inst}', t.id, 1, '[]' from t",
+      "readable_by_member": true
+    },
+    "external_applications": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01711000013', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.external_applications (institution_id, lead_id, portal) select '{inst}', l.id, 'board' from l",
+      "readable_by_member": true
     }
   }
 }

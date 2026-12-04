@@ -120,6 +120,8 @@ data class LeadPageState(
 
 /** The lead page (§2.8): the lead, its courses and the timeline; opening it marks it "recent". */
 class LeadPageViewModel(private val repo: LeadRepository, private var id: String, starred: Boolean) : ViewModel() {
+    /** For the cards that load their own data (lotteries, tests, portal applications). */
+    internal val repository: LeadRepository get() = repo
     private val _state = MutableStateFlow(LeadPageState(starred = starred))
     val state: StateFlow<LeadPageState> = _state.asStateFlow()
 
@@ -646,6 +648,7 @@ fun LeadPageScreen(
                     handovers(lead.id)
                     PipelineCard(vm, state, lookups, zone)
                     GuardiansCard(vm, state, onOpenLead)
+                    if (lead.deletedAt == null) SelectionCard(vm.repository, lead.id, lead.courseIds, zone) { vm.refresh() }
                     ScoreRow(lead)
                     VisitCard(vm, state, lookups, zone)
                     PapersCard(vm, state, lookups, zone)

@@ -52,6 +52,7 @@ private fun tileText(key: String): Pair<Int, Int> = when (key) {
     "papers" -> S.string.hub_papers_t to S.string.hub_papers_d
     "fees" -> S.string.hub_fees_t to S.string.hub_fees_d
     "workflow" -> S.string.hub_workflow_t to S.string.hub_workflow_d
+    "selection" -> S.string.hub_selection_t to S.string.hub_selection_d
     "list:pipeline_stages" -> S.string.hub_stages_t to S.string.hub_stages_d
     "list:lead_sources" -> S.string.hub_sources_t to S.string.hub_sources_d
     "notnow" -> S.string.hub_notnow_t to S.string.hub_notnow_d

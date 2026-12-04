@@ -37,7 +37,7 @@ import kotlinx.coroutines.delay
 /**
  * The leads area: list → lead page → add / edit (§2.4, §2.8, §2.10), and hand overs (§2.16).
  * A small back stack of "list", "lead/<id>", "leaddial/<id>", "edit/<id>", "edit/new",
- * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "discounts", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted" and "changes" entries, kept across rotation.
+ * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted" and "changes" entries, kept across rotation.
  */
 @Composable
 fun LeadsRoot(
@@ -58,6 +58,8 @@ fun LeadsRoot(
     canConfigCalendar: Boolean = false,
     canManageYears: Boolean = false,
     canCloseYears: Boolean = false,
+    /** https://<web host>/i/<slug>/results/ — the public results page; null when not set up. */
+    resultsBase: String? = null,
     start: String = "list",
     bottomBar: (@Composable () -> Unit)? = null,
     onExit: () -> Unit
@@ -195,6 +197,33 @@ fun LeadsRoot(
                     push("waitlist")
                 }, onBack = { pop() })
                 top == "waitlist" -> WaitlistScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
+                top == "selection" -> SelectionScreen(
+                    repo,
+                    listState.lookups,
+                    zone,
+                    onOpenLottery = { push("lottery/$it") },
+                    onOpenTest = { push("test/$it") },
+                    onOpenLead = { push("lead/$it") },
+                    onBack = { pop() }
+                )
+                top.startsWith("lottery/") -> LotteryScreen(
+                    repo,
+                    listState.lookups,
+                    top.removePrefix("lottery/"),
+                    zone,
+                    resultsBase,
+                    onOpenLead = { push("lead/$it") },
+                    onBack = { pop() }
+                )
+                top.startsWith("test/") -> TestScreen(
+                    repo,
+                    listState.lookups,
+                    top.removePrefix("test/"),
+                    zone,
+                    resultsBase,
+                    onOpenLead = { push("lead/$it") },
+                    onBack = { pop() }
+                )
                 top == "assignment" && canConfigAssignment -> AssignmentSettingsScreen(repo, onBack = { pop() })
                 top == "bank" && canBank -> BankScreen(repo, listState.lookups, onOpenLead = { push("lead/$it") }, onBack = { pop() })
                 top == "export" && canExport -> ExportScreen(repo, listState.lookups, zone, onBack = { pop() })

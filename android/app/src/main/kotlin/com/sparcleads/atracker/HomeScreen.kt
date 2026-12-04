@@ -233,6 +233,8 @@ fun HomeScreen(
             canConfigCalendar = status.bootstrap.institution.writable && ("*" in permissions || "settings.manage" in permissions),
             canManageYears = status.bootstrap.institution.writable && ("*" in permissions || "year.manage" in permissions),
             canCloseYears = "*" in permissions || "year.close" in permissions,
+            resultsBase = BuildConfig.WEB_HOST.takeIf { it.isNotEmpty() && it != "join.invalid" }
+                ?.let { "https://$it/i/${status.bootstrap.institution.slug}/results/" },
             canRestore = "*" in permissions || "leads.delete" in permissions,
             canSeeChanges = "*" in permissions || "leads.view_all" in permissions || "settings.manage" in permissions ||
                 "leads.view_team" in permissions,
