@@ -125,6 +125,7 @@ import com.sparcleads.atracker.core.model.TagItem
 import com.sparcleads.atracker.core.model.TaskDraft
 import com.sparcleads.atracker.core.model.TaskToggle
 import com.sparcleads.atracker.core.model.TeamActivity
+import com.sparcleads.atracker.core.model.TeamList
 import com.sparcleads.atracker.core.model.TeamLost
 import com.sparcleads.atracker.core.model.TemplateContext
 import com.sparcleads.atracker.core.model.TemplateList
@@ -1241,6 +1242,20 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_required", required)
         }
     )
+
+    // Teams (§4.8.1)
+
+    suspend fun teams(archived: Boolean = false): Result<TeamList> = api.rpc("teams_list", buildJsonObject { put("p_archived", archived) })
+
+    suspend fun teamSave(id: String?, p: JsonObject): Result<String> = api.rpc(
+        "team_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p", p)
+        }
+    )
+
+    suspend fun teamArchive(id: String): Result<Unit> = api.rpcUnit("team_archive", buildJsonObject { put("p_id", id) })
 
     // Email (§5.6)
 

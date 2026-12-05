@@ -54,6 +54,7 @@ import com.sparcleads.atracker.core.model.CompareRow
 import com.sparcleads.atracker.core.model.Csv
 import com.sparcleads.atracker.core.model.Drill
 import com.sparcleads.atracker.core.model.SavedReport
+import com.sparcleads.atracker.core.model.Team
 import com.sparcleads.atracker.core.model.TeamPerson
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtCard
@@ -127,6 +128,8 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
     var cfg by remember { mutableStateOf(CompareConfig(people = listOfNotNull(prefillUser))) }
     var allowed by remember { mutableStateOf<Boolean?>(null) }
     var people by remember { mutableStateOf<List<TeamPerson>>(emptyList()) }
+    var teams by remember { mutableStateOf<List<Team>>(emptyList()) }
+    var pickingTeam by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<CompareResult?>(null) }
     var running by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -144,6 +147,7 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
     LaunchedEffect(Unit) {
         repo.canCompare().onSuccess { allowed = it }.onFailure { error = it.message }
         repo.teamActivity(today.toString(), today.toString()).onSuccess { people = it.people }
+        repo.teams().onSuccess { teams = it.teams }
     }
     val names = cfg.names + people.associate { it.userId to it.name }
 
@@ -190,6 +194,18 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
                     })
                 }
                 FilterPill(stringResource(S.string.cmp_add_team), selected = false, icon = AtIcons.Users, onClick = { picking = "leader" })
+                if (teams.isNotEmpty()) {
+                    FilterPill(stringResource(S.string.cmp_add_dept), selected = false, icon = AtIcons.Users, onClick = {
+                        pickingTeam = true
+                    })
+                }
+            }
+            if (cfg.groups.any { it.kind == "team" }) {
+                Segmented(
+                    listOf("then" to stringResource(S.string.cmp_team_then), "current" to stringResource(S.string.cmp_team_now)),
+                    selected = cfg.teamHistory,
+                    onSelect = { cfg = cfg.copy(teamHistory = it) }
+                )
             }
             CapText(stringResource(S.string.cmp_period_a))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -277,6 +293,25 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
             }
             picking = null
         }
+    }
+    if (pickingTeam) {
+        AlertDialog(
+            onDismissRequest = { pickingTeam = false },
+            title = { Text(stringResource(S.string.cmp_add_dept)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    teams.forEach { t ->
+                        ListLine(t.name, t.leaderName, onClick = {
+                            if (cfg.groups.none { it.teamId == t.id }) {
+                                cfg = cfg.copy(groups = cfg.groups + CompareGroup(t.name, "team", teamId = t.id))
+                            }
+                            pickingTeam = false
+                        })
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { pickingTeam = false }) { Text(stringResource(S.string.common_close)) } }
+        )
     }
     if (saving) {
         SaveDialog(savedName, savedId != null, onDismiss = { saving = false }) { name, shared, asNew ->
@@ -427,6 +462,7 @@ private fun CompareTable(r: CompareResult, view: String, onCell: (CompareRow, St
                             val b = CompareMath.scaled(m, row.b[m], view, r.b)
                             val (text, good) = arrow(a, b, m in r.lower)
                             val rank = row.rankA?.get(m)
+                            val avg = row.avgA?.get(m)?.let { CompareMath.show(m, CompareMath.scaled(m, it, view, r.a)) }
                             Column(cell.clickable(enabled = row.userId != null) { onCell(row, m) }) {
                                 Text(
                                     CompareMath.show(m, a),
@@ -436,7 +472,7 @@ private fun CompareTable(r: CompareResult, view: String, onCell: (CompareRow, St
                                     modifier = Modifier.fillMaxWidth()
                                 )
                                 Text(
-                                    rank?.let { "#$it" } ?: " ",
+                                    rank?.let { "#$it" } ?: avg?.let { "⌀$it" } ?: " ",
                                     style = At.type.bodySmall,
                                     color = c.textMuted,
                                     textAlign = TextAlign.End,

@@ -571,6 +571,7 @@
     <string name="chg_whose">কার পরিবর্তন?</string>
     <string name="chg_yesterday">গতকাল</string>
     <string name="cmp_activities">কাজ</string>
+    <string name="cmp_add_dept">টিম</string>
     <string name="cmp_add_person">মানুষ যোগ করুন</string>
     <string name="cmp_add_team">টিম লিডারের টিম</string>
     <string name="cmp_compare">তুলনা…</string>
@@ -629,6 +630,8 @@
     <string name="cmp_shared">শেয়ার করা</string>
     <string name="cmp_summary_on">সারাংশ · %1$s</string>
     <string name="cmp_tap_hint">কারও সংখ্যায় চাপ দিলে তার পেছনের রেকর্ড দেখবেন। # মানে সময় A-তে অবস্থান।</string>
+    <string name="cmp_team_now">বর্তমান টিম</string>
+    <string name="cmp_team_then">তখনকার টিম</string>
     <string name="cmp_title">তুলনা</string>
     <string name="cmp_total">মোট</string>
     <string name="cmp_unequal">দুই সময় সমান নয়, তাই প্রতিদিনের হিসাব দেখানো হচ্ছে।</string>
@@ -1274,6 +1277,8 @@
     <string name="hub_stages_t">পাইপলাইনের ধাপ</string>
     <string name="hub_tags_d">স্কলারশিপ বা ভিআইপি-র মতো লেবেল</string>
     <string name="hub_tags_t">ট্যাগ</string>
+    <string name="hub_teams_d">রিপোর্টের জন্য টিম ও টিম লিডার</string>
+    <string name="hub_teams_t">টিম</string>
     <string name="hub_templates_d">হোয়াটসঅ্যাপ / এসএমএস টেমপ্লেট, কে ব্যবহার করবে</string>
     <string name="hub_templates_t">মেসেজ টেমপ্লেট</string>
     <string name="hub_types_d">শিক্ষার্থী, অভিভাবক, এজেন্ট…</string>
@@ -2325,6 +2330,20 @@
     <string name="tab_leads">লিড</string>
     <string name="tab_more">আরো</string>
     <string name="tab_students">শিক্ষার্থী</string>
+    <string name="teams_add">টিম যোগ করুন</string>
+    <string name="teams_archive">টিম আর্কাইভ করুন</string>
+    <string name="teams_archive_q">%1$s আর্কাইভ করবেন? সদস্যরা টিম থেকে বের হবেন; আগের রিপোর্টে টিমটি থাকবে।</string>
+    <string name="teams_edit">টিম বদলান</string>
+    <string name="teams_hint">প্রতিটি টিমে একজন টিম লিডার থাকেন। একজন একসময়ে একটিই টিমে থাকেন; আগের টিমের হিসাব রাখা হয়, তাই রিপোর্টে কাজ তখনকার টিমে গোনা যায়।</string>
+    <string name="teams_in_other">অন্য টিমে আছেন</string>
+    <string name="teams_leader">টিম লিডার</string>
+    <string name="teams_leader_x">লিডার: %1$s</string>
+    <string name="teams_members">সদস্য</string>
+    <string name="teams_members_x">%1$d জন</string>
+    <string name="teams_name">টিমের নাম</string>
+    <string name="teams_none">এখনো কোনো টিম নেই।</string>
+    <string name="teams_one_team">এখানে বাছাই করা কেউ তার আগের টিম ছেড়ে দেবেন।</string>
+    <string name="teams_title">টিম</string>
     <string name="tpl_all">সব</string>
     <string name="tpl_back">‹ টেমপ্লেট</string>
     <string name="tpl_button_title">হোয়াটসঅ্যাপ / এসএমএস বোতাম</string>

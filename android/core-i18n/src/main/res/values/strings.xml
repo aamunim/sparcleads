@@ -571,6 +571,7 @@
     <string name="chg_whose">Whose changes?</string>
     <string name="chg_yesterday">Yesterday</string>
     <string name="cmp_activities">Activities</string>
+    <string name="cmp_add_dept">Team</string>
     <string name="cmp_add_person">Add people</string>
     <string name="cmp_add_team">A Team Leader\'s team</string>
     <string name="cmp_compare">Compare…</string>
@@ -629,6 +630,8 @@
     <string name="cmp_shared">Shared</string>
     <string name="cmp_summary_on">Summary · %1$s</string>
     <string name="cmp_tap_hint">Tap a person\'s number to see the records behind it. # is the rank in Period A.</string>
+    <string name="cmp_team_now">Current team</string>
+    <string name="cmp_team_then">Team at the time</string>
     <string name="cmp_title">Compare</string>
     <string name="cmp_total">Total</string>
     <string name="cmp_unequal">The periods are not the same length, so per-day numbers are shown.</string>
@@ -1274,6 +1277,8 @@
     <string name="hub_stages_t">Pipeline stages</string>
     <string name="hub_tags_d">Labels like Scholarship or VIP</string>
     <string name="hub_tags_t">Tags</string>
+    <string name="hub_teams_d">Teams and Team Leaders for reports</string>
+    <string name="hub_teams_t">Teams</string>
     <string name="hub_templates_d">WhatsApp / SMS templates, who can use them</string>
     <string name="hub_templates_t">Message templates</string>
     <string name="hub_types_d">Student, guardian, agent…</string>
@@ -2325,6 +2330,20 @@
     <string name="tab_leads">Leads</string>
     <string name="tab_more">More</string>
     <string name="tab_students">Students</string>
+    <string name="teams_add">Add a team</string>
+    <string name="teams_archive">Archive team</string>
+    <string name="teams_archive_q">Archive %1$s? Its people leave the team; past reports keep it.</string>
+    <string name="teams_edit">Edit team</string>
+    <string name="teams_hint">Each team has one Team Leader. A person is in one team at a time; past teams are kept, so reports can count work for the team someone was in then.</string>
+    <string name="teams_in_other">In another team</string>
+    <string name="teams_leader">Team Leader</string>
+    <string name="teams_leader_x">Leader: %1$s</string>
+    <string name="teams_members">Members</string>
+    <string name="teams_members_x">%1$d people</string>
+    <string name="teams_name">Team name</string>
+    <string name="teams_none">No teams yet.</string>
+    <string name="teams_one_team">Someone picked here leaves their old team.</string>
+    <string name="teams_title">Teams</string>
     <string name="tpl_all">All</string>
     <string name="tpl_back">‹ Templates</string>
     <string name="tpl_button_title">THE WHATSAPP / SMS BUTTON</string>

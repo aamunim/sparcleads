@@ -30,7 +30,9 @@ data class CompareRow(
     @SerialName("rank_a") val rankA: Map<String, Int>? = null,
     @SerialName("rank_b") val rankB: Map<String, Int>? = null,
     @SerialName("overall_a") val overallA: Int? = null,
-    @SerialName("overall_b") val overallB: Int? = null
+    @SerialName("overall_b") val overallB: Int? = null,
+    @SerialName("avg_a") val avgA: Map<String, Double?>? = null,
+    @SerialName("avg_b") val avgB: Map<String, Double?>? = null
 ) {
     val isGroup get() = kind == "group"
 }
@@ -80,8 +82,8 @@ data class SavedReport(
     val mine: Boolean = true
 )
 
-/** A group row: everyone I may see, or a Team Leader with their team. */
-data class CompareGroup(val name: String, val kind: String, val leaderId: String? = null)
+/** A group row: everyone I may see, a Team Leader with their team, or a team (Settings → Teams). */
+data class CompareGroup(val name: String, val kind: String, val leaderId: String? = null, val teamId: String? = null)
 
 /** What the comparative report is asked for; periods are kept relative (preset keys) so saved reports stay current. */
 data class CompareConfig(
@@ -90,7 +92,9 @@ data class CompareConfig(
     val groups: List<CompareGroup> = emptyList(),
     val periodA: String = "thismonth",
     val periodB: String = "previous",
-    val metrics: List<String> = CompareMath.defaultMetrics
+    val metrics: List<String> = CompareMath.defaultMetrics,
+    /** "then": a person's work counts for the team they were in at the time; "current": for today's team. */
+    val teamHistory: String = "then"
 ) {
     /** The `compare_report` argument for today's dates. */
     fun request(today: LocalDate): JsonObject {
@@ -106,11 +110,13 @@ data class CompareConfig(
                             put("name", g.name)
                             put("kind", g.kind)
                             g.leaderId?.let { put("leader_id", it) }
+                            g.teamId?.let { put("team_id", it) }
                         }
                     }
                 )
             )
             put("metrics", JsonArray(metrics.map { JsonPrimitive(it) }))
+            put("team_history", teamHistory)
             put(
                 "a",
                 buildJsonObject {
@@ -140,6 +146,7 @@ data class CompareConfig(
                         put("name", g.name)
                         put("kind", g.kind)
                         g.leaderId?.let { put("leader_id", it) }
+                        g.teamId?.let { put("team_id", it) }
                     }
                 }
             )
@@ -147,6 +154,7 @@ data class CompareConfig(
         put("period_a", periodA)
         put("period_b", periodB)
         put("metrics", JsonArray(metrics.map { JsonPrimitive(it) }))
+        put("team_history", teamHistory)
     }
 
     companion object {
@@ -158,11 +166,17 @@ data class CompareConfig(
                 groups = (o["groups"] as? JsonArray)?.mapNotNull { e ->
                     val g = e.jsonObject
                     val kind = g["kind"]?.jsonPrimitive?.content ?: return@mapNotNull null
-                    CompareGroup(g["name"]?.jsonPrimitive?.content ?: "", kind, g["leader_id"]?.jsonPrimitive?.content)
+                    CompareGroup(
+                        g["name"]?.jsonPrimitive?.content ?: "",
+                        kind,
+                        g["leader_id"]?.jsonPrimitive?.content,
+                        g["team_id"]?.jsonPrimitive?.content
+                    )
                 } ?: emptyList(),
                 periodA = (o["period_a"] as? JsonPrimitive)?.content ?: "thismonth",
                 periodB = (o["period_b"] as? JsonPrimitive)?.content ?: "previous",
-                metrics = strings("metrics").ifEmpty { CompareMath.defaultMetrics }
+                metrics = strings("metrics").ifEmpty { CompareMath.defaultMetrics },
+                teamHistory = (o["team_history"] as? JsonPrimitive)?.content ?: "then"
             )
         }
     }
