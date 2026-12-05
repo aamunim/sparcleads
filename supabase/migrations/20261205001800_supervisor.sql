@@ -491,14 +491,13 @@ declare
     looked text[];
     n_new integer;
     n_fixed integer;
+    cands jsonb;
 begin
     select array_agg(k) into looked from jsonb_each(defs) d(k, v)
     where (p_heavy or not (v ->> 'heavy')::boolean) and not coalesce((v ->> 'ai')::boolean, false);
 
-    create temp table if not exists sup_c (rule text, key text, user_id uuid, lead_id uuid, lead_ids uuid[], info jsonb, day date)
-        on commit drop;
-    truncate sup_c;
-    insert into sup_c select * from private.sup_candidates(p_institution_id, p_heavy);
+    -- the candidates as one value (no temp table, so the linter can follow it)
+    select coalesce(jsonb_agg(to_jsonb(x)), '[]') into cands from private.sup_candidates(p_institution_id, p_heavy) x;
 
     -- snoozed whose time came → open
     update public.supervisor_findings set status = 'open', snooze_until = null, updated_at = now()
@@ -507,7 +506,7 @@ begin
     -- refresh what is still there (a lead handed to someone else takes its finding along)
     update public.supervisor_findings f set user_id = c.user_id, lead_id = c.lead_id, lead_ids = coalesce(c.lead_ids, '{}'),
         info = c.info, updated_at = now()
-    from sup_c c
+    from jsonb_to_recordset(cands) as c(rule text, key text, user_id uuid, lead_id uuid, lead_ids uuid[], info jsonb, day date)
     where f.institution_id = p_institution_id and f.key = c.key and f.status in ('open', 'snoozed')
       and (f.user_id is distinct from c.user_id or f.info <> c.info or f.lead_ids <> coalesce(c.lead_ids, '{}'));
 
@@ -515,7 +514,7 @@ begin
     with gone as (
         update public.supervisor_findings f set status = 'fixed', closed_at = now(), updated_at = now()
         where f.institution_id = p_institution_id and f.status in ('open', 'snoozed') and f.rule = any (looked)
-          and not exists (select 1 from sup_c c where c.key = f.key)
+          and not exists (select 1 from jsonb_to_recordset(cands) as c(rule text, key text, user_id uuid, lead_id uuid, lead_ids uuid[], info jsonb, day date) where c.key = f.key)
         returning 1)
     select count(*) into n_fixed from gone;
 
@@ -524,7 +523,7 @@ begin
         insert into public.supervisor_findings (institution_id, rule, key, user_id, lead_id, lead_ids, severity, audience, info, day)
         select p_institution_id, c.rule, c.key, c.user_id, c.lead_id, coalesce(c.lead_ids, '{}'), defs #>> array[c.rule, 'sev'],
                defs #>> array[c.rule, 'aud'], c.info, c.day
-        from sup_c c
+        from jsonb_to_recordset(cands) as c(rule text, key text, user_id uuid, lead_id uuid, lead_ids uuid[], info jsonb, day date)
         where not exists (select 1 from public.supervisor_findings f where f.institution_id = p_institution_id and f.key = c.key
                           and (f.status in ('open', 'snoozed')
                                or (f.status = 'done' and (f.marked_at at time zone tz)::date = today)
