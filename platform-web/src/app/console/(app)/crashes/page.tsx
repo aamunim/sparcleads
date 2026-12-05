@@ -1,0 +1,39 @@
+import Link from 'next/link';
+import { dhakaTime } from '@/lib/console';
+import { serverSupabase } from '@/lib/supabase/server';
+import { solveCrash } from '../support/actions';
+
+type Crash = {
+  id: string; name: string; message: string | null; stack: string | null; screen: string | null; versions: string[];
+  count: number; people: number; first_seen: string; last_seen: string; status: string; solved_version: string | null;
+};
+
+// Crash reports (§8.1): repeats counted on one row; a solved crash opens again on a new version.
+export default async function Crashes({ searchParams }: { searchParams: Promise<{ all?: string }> }) {
+  const { all } = await searchParams;
+  const supabase = await serverSupabase();
+  const { data, error } = await supabase!.rpc('crash_inbox', { p_show_solved: all === '1' });
+  if (error) return <main><p role="alert" className="error">{error.message}</p></main>;
+  const crashes = (data ?? []) as unknown as Crash[];
+  return (
+    <main className="wide">
+      <h1>Crash reports</h1>
+      <p>{all === '1' ? <Link href="/console/crashes">Show open only</Link> : <Link href="/console/crashes?all=1">Show solved too</Link>}</p>
+      {crashes.length === 0 && <p>No crashes 🎉</p>}
+      {crashes.map((c) => (
+        <details key={c.id}>
+          <summary>
+            {c.status === 'solved' ? '✅' : '🔴'} <strong>{c.name}</strong> {c.message ?? ''} · {c.count}× · {c.people} people · {c.screen ?? '—'} · versions {c.versions.join(', ')} · last {dhakaTime(c.last_seen)}
+          </summary>
+          <pre>{c.stack}</pre>
+          <p className="muted">First seen {dhakaTime(c.first_seen)}{c.solved_version ? ` · solved in ${c.solved_version}` : ''}</p>
+          <form action={solveCrash}>
+            <input type="hidden" name="id" value={c.id} />
+            <input type="hidden" name="solved" value={c.status === 'solved' ? 'false' : 'true'} />
+            <button type="submit">{c.status === 'solved' ? 'Open again' : 'Mark solved'}</button>
+          </form>
+        </details>
+      ))}
+    </main>
+  );
+}

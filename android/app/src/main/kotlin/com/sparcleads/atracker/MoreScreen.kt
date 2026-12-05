@@ -65,7 +65,9 @@ data class MoreData(
     val canSendSms: Boolean = false,
     /** Referrers and the referral inbox (§6.1 12.1). */
     val canSeeReferrals: Boolean = false,
-    val canSeeEvents: Boolean = false
+    val canSeeEvents: Boolean = false,
+    /** Messages from support I have not read (§8.1). */
+    val supportUnread: Int = 0
 )
 
 /** More (mockup #8): quick tiles, then tools, reports and account rows. Keys are opened by [onOpen]. */
@@ -408,6 +410,20 @@ fun MoreScreen(data: MoreData, onOpen: (String) -> Unit, modifier: Modifier = Mo
                         onClick = {
                             onOpen("language")
                         }
+                    )
+                },
+                {
+                    NavRow(
+                        stringResource(S.string.support_title),
+                        subtitle = stringResource(S.string.more_support_sub),
+                        icon = AtIcons.MessageCircle,
+                        tone = c.info,
+                        trailing = if (data.supportUnread > 0) {
+                            { Pill(if (data.supportUnread > 99) "99+" else "${data.supportUnread}", c.badge) }
+                        } else {
+                            null
+                        },
+                        onClick = { onOpen("support") }
                     )
                 },
                 {

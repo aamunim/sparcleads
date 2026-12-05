@@ -169,6 +169,8 @@ import com.sparcleads.atracker.core.model.SupRuleStat
 import com.sparcleads.atracker.core.model.SupTargets
 import com.sparcleads.atracker.core.model.SupTask
 import com.sparcleads.atracker.core.model.SupTipState
+import com.sparcleads.atracker.core.model.SupportChat
+import com.sparcleads.atracker.core.model.SupportFile
 import com.sparcleads.atracker.core.model.SyncHealth
 import com.sparcleads.atracker.core.model.TagItem
 import com.sparcleads.atracker.core.model.TaskDraft
@@ -1403,6 +1405,116 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_message", message)
             put("p_index", index)
             put("p_yes", yes)
+        }
+    )
+
+    // ---------------------------------------------------------------- Contact developer (§8.1, 20261206000100_support_chat.sql)
+
+    suspend fun supportChat(): Result<SupportChat> = api.rpc("chat_get", buildJsonObject {})
+
+    suspend fun supportUnread(): Result<Int> = api.rpc("chat_unread", buildJsonObject {})
+
+    suspend fun supportSend(
+        text: String,
+        files: List<SupportFile> = emptyList(),
+        replyTo: String? = null,
+        topicKind: String? = null,
+        info: Map<String, String> = emptyMap()
+    ): Result<String> = api.rpc(
+        "chat_send",
+        buildJsonObject {
+            put("p_body", text)
+            put(
+                "p_files",
+                buildJsonArray {
+                    files.forEach { f ->
+                        add(
+                            buildJsonObject {
+                                put("path", f.path)
+                                put("type", f.type)
+                            }
+                        )
+                    }
+                }
+            )
+            put("p_reply_to", replyTo)
+            put("p_topic_kind", topicKind)
+            put("p_info", buildJsonObject { info.forEach { (k, v) -> put(k, v) } })
+        }
+    )
+
+    suspend fun supportReact(message: String, emoji: String): Result<Unit> = api.rpcUnit(
+        "chat_react",
+        buildJsonObject {
+            put("p_message", message)
+            put("p_emoji", emoji)
+        }
+    )
+
+    suspend fun supportDelete(message: String): Result<Unit> = api.rpcUnit("chat_delete", buildJsonObject { put("p_message", message) })
+
+    suspend fun supportMarkRead(): Result<Unit> = api.rpcUnit("chat_mark_read", buildJsonObject {})
+
+    suspend fun supportTopicStatus(topic: String, status: String): Result<Unit> = api.rpcUnit(
+        "chat_topic_status",
+        buildJsonObject {
+            put("p_topic", topic)
+            put("p_status", status)
+        }
+    )
+
+    /** Puts a picture or voice note in the private `feedback` bucket under my folder; returns its path. */
+    suspend fun supportUpload(bytes: ByteArray, extension: String, contentType: String): Result<String> = api.guard {
+        val me = api.supabase.auth.currentUserOrNull()?.id ?: error("Sign in first.")
+        val path = "$me/${java.util.UUID.randomUUID()}.$extension"
+        storageCall("object/feedback/$path", "POST", bytes, contentType)
+        path
+    }
+
+    /** A file from the `feedback` bucket (pictures in the chat). */
+    suspend fun supportDownload(path: String): Result<ByteArray> = api.guard { storageCall("object/authenticated/feedback/$path", "GET") }
+
+    private suspend fun storageCall(rest: String, method: String, body: ByteArray? = null, contentType: String? = null): ByteArray =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val token = api.supabase.auth.currentAccessTokenOrNull() ?: error("Sign in first.")
+            val conn = java.net.URL("${api.supabase.supabaseUrl.let { if (it.startsWith("http")) it else "https://$it" }}/storage/v1/$rest")
+                .openConnection() as java.net.HttpURLConnection
+            try {
+                conn.requestMethod = method
+                conn.connectTimeout = 20_000
+                conn.readTimeout = 30_000
+                conn.setRequestProperty("Authorization", "Bearer $token")
+                conn.setRequestProperty("apikey", api.supabase.supabaseKey)
+                if (body != null) {
+                    conn.doOutput = true
+                    conn.setRequestProperty("Content-Type", contentType ?: "application/octet-stream")
+                    conn.outputStream.use { it.write(body) }
+                }
+                val code = conn.responseCode
+                if (code !in 200..299) error("The file could not be sent ($code).")
+                conn.inputStream.use { it.readBytes() }
+            } finally {
+                conn.disconnect()
+            }
+        }
+
+    /** A crash saved on an earlier run (§8.1 crash reports). */
+    suspend fun reportCrash(
+        name: String,
+        message: String?,
+        stack: String,
+        screen: String?,
+        version: String,
+        location: String
+    ): Result<Unit> = api.rpcUnit(
+        "report_crash",
+        buildJsonObject {
+            put("p_name", name)
+            put("p_message", message)
+            put("p_stack", stack)
+            put("p_screen", screen)
+            put("p_version", version)
+            put("p_location", location)
         }
     )
 

@@ -34,3 +34,30 @@ export function slugFromName(name: string): string {
 export function inviteUrl(origin: string, path: string): string {
   return new URL(path, origin).toString();
 }
+
+// Support inbox (§8.1)
+
+export const TOPIC_STATUS: Record<string, string> = {
+  new: '🆕 New',
+  seen: '👀 Seen',
+  working: '🔧 Working on it',
+  done: '✅ Solved',
+  wont: "❌ Won't do",
+};
+
+export const TOPIC_KIND: Record<string, string> = { bug: '🐞 Problem', idea: '💡 Idea', question: '❓ Question' };
+
+/** The arguments of chat_send for a support reply, or null when there is nothing to send. */
+export function supportReplyArgs(form: FormData): { p_chat_user: string; p_body: string; p_reply_to: string | null } | null {
+  const user = String(form.get('chat_user') ?? '').trim();
+  const body = String(form.get('body') ?? '').trim().slice(0, 4000);
+  if (!user || !body) return null;
+  const replyTo = String(form.get('reply_to') ?? '').trim();
+  return { p_chat_user: user, p_body: body, p_reply_to: replyTo || null };
+}
+
+/** Dhaka time for the inbox. */
+export function dhakaTime(iso: string | null | undefined): string {
+  if (!iso) return '';
+  return new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}

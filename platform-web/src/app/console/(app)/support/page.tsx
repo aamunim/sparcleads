@@ -1,0 +1,54 @@
+import Link from 'next/link';
+import { dhakaTime, TOPIC_KIND, TOPIC_STATUS } from '@/lib/console';
+import { serverSupabase } from '@/lib/supabase/server';
+
+type Row = { chat_user: string; name: string; institution: string | null; last_at: string; last: string | null; unread: number; open_topics: number };
+type Topic = { id: string; chat_user: string; name: string; kind: string; message: string; status: string; updated_at: string };
+
+// Support inbox (§8.1, §8.4): every person's chat, newest first, and the open topics.
+export default async function SupportInbox({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const { q } = await searchParams;
+  const supabase = await serverSupabase();
+  const [{ data: rows, error }, { data: topics }] = await Promise.all([
+    supabase!.rpc('chat_inbox', { p_search: q || null }),
+    supabase!.rpc('chat_open_topics'),
+  ]);
+  if (error) return <main><p role="alert" className="error">{error.message}</p></main>;
+  const chats = (rows ?? []) as Row[];
+  const open = (topics ?? []) as Topic[];
+  return (
+    <main className="wide">
+      <h1>Support</h1>
+      <form className="row">
+        <input name="q" defaultValue={q ?? ''} placeholder="Search by name" />
+        <button type="submit">Search</button>
+      </form>
+      <h2>Open topics ({open.length})</h2>
+      <ul>
+        {open.map((t) => (
+          <li key={t.id}>
+            <Link href={`/console/support/${t.chat_user}`}>{TOPIC_KIND[t.kind] ?? t.kind} · {t.name}</Link> · {TOPIC_STATUS[t.status] ?? t.status} · {t.message} <span className="muted">{dhakaTime(t.updated_at)}</span>
+          </li>
+        ))}
+        {open.length === 0 && <li>None</li>}
+      </ul>
+      <h2>Chats</h2>
+      <table>
+        <thead><tr><th>Person</th><th>Institution</th><th>Last message</th><th>Unread</th><th>Open topics</th><th>When</th></tr></thead>
+        <tbody>
+          {chats.map((r) => (
+            <tr key={r.chat_user}>
+              <td><Link href={`/console/support/${r.chat_user}`}>{r.name}</Link></td>
+              <td>{r.institution ?? '—'}</td>
+              <td>{r.last ?? ''}</td>
+              <td>{r.unread > 0 ? <strong>{r.unread}</strong> : 0}</td>
+              <td>{r.open_topics}</td>
+              <td className="muted">{dhakaTime(r.last_at)}</td>
+            </tr>
+          ))}
+          {chats.length === 0 && <tr><td colSpan={6}>No chats yet</td></tr>}
+        </tbody>
+      </table>
+    </main>
+  );
+}

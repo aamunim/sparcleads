@@ -99,6 +99,7 @@ object NoticeRoute {
         ) {
             return str("referrer_id")?.let { id -> "referrer/$id" + (str("thank")?.let { "?thank=$it" } ?: "") }
         }
+        if (str("route") == "/feedback") return "support"
         if (str("route") == "/supervisor") return "supervisor" + (str("tab")?.let { "?tab=$it" } ?: "")
         if (str("route") == "/builder") return str("report_id")?.let { "builder/$it" } ?: "builder"
         str("lead_id")?.let { return "lead/$it" }

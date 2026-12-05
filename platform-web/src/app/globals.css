@@ -35,3 +35,13 @@ button:disabled { opacity: 0.6; }
 .console nav a { color: var(--accent); font-weight: 600; }
 table { width: 100%; border-collapse: collapse; overflow-x: auto; display: block; }
 th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--muted); vertical-align: top; }
+
+/* Support inbox (§8.1) */
+.console .chat { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.console .msg { max-width: 70%; padding: 8px 12px; border-radius: 10px; background: rgba(127, 127, 127, 0.12); align-self: flex-start; }
+.console .msg.mine { background: rgba(37, 99, 235, 0.15); align-self: flex-end; }
+.console .msg p { margin: 2px 0; }
+.console .center { text-align: center; }
+.console form.inline { display: inline; margin-left: 8px; }
+.console form.inline button { margin-right: 4px; }
+.console pre { white-space: pre-wrap; font-size: 12px; }

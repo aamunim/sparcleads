@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canSuspend, inviteUrl, slugFromName, statusLabel } from './console';
+import { canSuspend, dhakaTime, inviteUrl, slugFromName, statusLabel, supportReplyArgs } from './console';
 import { SLUG } from './publicPath';
 
 describe('console rules', () => {
@@ -19,5 +19,22 @@ describe('console rules', () => {
 
   it('builds the invite link on this site', () => {
     expect(inviteUrl('https://app.example.com', '/join/abc')).toBe('https://app.example.com/join/abc');
+  });
+});
+
+describe('support reply', () => {
+  it('needs a person and some text', () => {
+    const f = new FormData();
+    f.set('chat_user', 'u1');
+    f.set('body', '   ');
+    expect(supportReplyArgs(f)).toBeNull();
+    f.set('body', ' Fixed in 1.5 ');
+    expect(supportReplyArgs(f)).toEqual({ p_chat_user: 'u1', p_body: 'Fixed in 1.5', p_reply_to: null });
+    f.set('reply_to', 'm1');
+    expect(supportReplyArgs(f)?.p_reply_to).toBe('m1');
+  });
+  it('shows Dhaka time', () => {
+    expect(dhakaTime('2026-12-05T18:30:00Z')).toContain('6 Dec');
+    expect(dhakaTime(null)).toBe('');
   });
 });

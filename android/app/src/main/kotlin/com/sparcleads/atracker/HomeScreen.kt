@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sparcleads.atracker.core.data.CallSync
+import com.sparcleads.atracker.core.data.CrashReporter
 import com.sparcleads.atracker.core.data.DraftStore
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.data.LocalePrefs
@@ -103,6 +104,7 @@ fun HomeScreen(
     var visits by remember { mutableStateOf<List<TodayVisit>?>(null) }
     var callSyncOn by remember { mutableStateOf(false) }
     var supervisorOn by remember { mutableStateOf(false) }
+    var supportUnread by remember { mutableStateOf(0) }
     LaunchedEffect(openLead) {
         if (openLead != null) {
             // a destination from a notice: "lead/<id>", "handover/<id>" or "handovers"
@@ -193,6 +195,7 @@ fun HomeScreen(
             canSms = leads.smsCanSend().getOrDefault(false)
             callSyncOn = callSync.state().enabled
             supervisorOn = leads.supervisorHome().getOrNull()?.on == true
+            supportUnread = leads.supportUnread().getOrDefault(0)
             leads.homeSummary().onSuccess { today = it }
             leads.creditStatus().onSuccess { credits = it.takeIf { c -> c.enabled } }
             // the "This month" card (§4.2 5.3), when the person may see reports and it is switched on
@@ -214,6 +217,7 @@ fun HomeScreen(
 
     LaunchedEffect(institutionId, allowed) {
         runCatching { Push.checkIn(context, notifications) }
+        CrashReporter.sendPending(context, leads)
         unread = notifications.unreadCounts().getOrNull()?.current ?: 0
         if (!allowed && !askedThisSession && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) showDisclosure = true
     }
@@ -418,6 +422,7 @@ fun HomeScreen(
                         canSwitch = status.canSwitch,
                         callSyncOn = callSyncOn,
                         supervisorOn = supervisorOn,
+                        supportUnread = supportUnread,
                         canBank = institution.writable && ("*" in perms || "bank.manage" in perms),
                         canSeeChanges =
                         "*" in perms || "leads.view_all" in perms || "settings.manage" in perms || "leads.view_team" in perms,
