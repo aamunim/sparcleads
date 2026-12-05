@@ -403,6 +403,7 @@
     <string name="bld_d_status">অবস্থা</string>
     <string name="bld_d_week">সপ্তাহ</string>
     <string name="bld_d_weekday">সপ্তাহের দিন</string>
+    <string name="bld_daily">প্রতিদিন</string>
     <string name="bld_empty">এই সময়ে কিছু নেই।</string>
     <string name="bld_filters">ফিল্টার</string>
     <string name="bld_filters_x">ফিল্টার (%1$d)</string>
@@ -418,6 +419,7 @@
     <string name="bld_m_rate_leads">ভর্তি %</string>
     <string name="bld_m_sum_calls">কথার মিনিট</string>
     <string name="bld_m_sum_money">মোট টাকা</string>
+    <string name="bld_me">আমি</string>
     <string name="bld_measure">কী মাপবে</string>
     <string name="bld_none">কিছু না</string>
     <string name="bld_other">অন্যান্য</string>
@@ -427,6 +429,14 @@
     <string name="bld_records">রেকর্ড</string>
     <string name="bld_records_x">%1$d টি রেকর্ড</string>
     <string name="bld_run">রিপোর্ট দেখাও</string>
+    <string name="bld_schedule">নির্ধারিত সময়ে পাঠাও</string>
+    <string name="bld_schedule_add">সময় যোগ করো</string>
+    <string name="bld_schedule_hour">কয়টায়</string>
+    <string name="bld_schedule_none">এখনো নির্ধারিত নয়।</string>
+    <string name="bld_schedule_note">প্রত্যেকে অ্যাপে যেমন দেখতেন তেমনই রিপোর্টটি নোটিশ হিসেবে পাবেন। ট্যাপ করলে রিপোর্ট খুলবে।</string>
+    <string name="bld_schedule_to">কাকে পাঠাবে</string>
+    <string name="bld_schedule_when">কখন</string>
+    <string name="bld_schedule_x">“%1$s” পাঠানো</string>
     <string name="bld_source">কী নিয়ে রিপোর্ট</string>
     <string name="bld_src_admissions">ভর্তি</string>
     <string name="bld_src_calls">কল</string>
@@ -435,9 +445,11 @@
     <string name="bld_src_payments">ভর্তির সময়ের টাকা</string>
     <string name="bld_then">এরপর ভাগ করো</string>
     <string name="bld_title">রিপোর্ট বিল্ডার</string>
+    <string name="bld_today">আজ</string>
     <string name="bld_total">মোট</string>
     <string name="bld_truncated">প্রথম ৫০০টি সারি দেখানো হচ্ছে।</string>
     <string name="bld_weekdays">সোম,মঙ্গল,বুধ,বৃহস্পতি,শুক্র,শনি,রবি</string>
+    <string name="bld_weekdays_sun">রবি,সোম,মঙ্গল,বুধ,বৃহস্পতি,শুক্র,শনি</string>
     <string name="bld_year_before">এক বছর আগে</string>
     <string name="board_empty">এখানে কোনো লিড নেই</string>
     <string name="board_load_error">লিড লোড হয়নি।</string>

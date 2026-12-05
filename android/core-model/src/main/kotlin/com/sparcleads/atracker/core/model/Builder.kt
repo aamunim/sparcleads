@@ -140,3 +140,22 @@ data class BuilderResult(
     val rows: List<BuilderRow> = emptyList(),
     val truncated: Boolean = false
 )
+
+/** A person who gets a scheduled report. */
+@Serializable
+data class ScheduleRecipient(@SerialName("user_id") val userId: String, val name: String = "")
+
+/** A saved builder report sent at an hour, daily or on one weekday (0 = Sunday … 6 = Saturday), `report_schedules`. */
+@Serializable
+data class ReportSchedule(
+    val id: String,
+    @SerialName("report_id") val reportId: String,
+    val report: String = "",
+    val frequency: String = "daily",
+    val weekday: Int? = null,
+    val hour: Int = 21,
+    val active: Boolean = true,
+    @SerialName("last_sent_at") val lastSentAt: String? = null,
+    val mine: Boolean = true,
+    val recipients: List<ScheduleRecipient> = emptyList()
+)

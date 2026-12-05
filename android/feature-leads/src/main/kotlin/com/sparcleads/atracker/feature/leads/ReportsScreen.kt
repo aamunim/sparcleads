@@ -78,6 +78,8 @@ import kotlinx.serialization.json.put
 
 /** This week (Saturday → today), This month, Last month, 30 days, This year (§4.2 5.3). */
 internal fun reportPeriod(key: String, today: LocalDate): Pair<LocalDate, LocalDate> = when (key) {
+    "today" -> today to today
+    "yesterday" -> today.minusDays(1) to today.minusDays(1)
     "week" -> today.with(TemporalAdjusters.previousOrSame(DayOfWeek.SATURDAY)) to today
     "lastmonth" -> today.minusMonths(1).withDayOfMonth(1).let { it to it.with(TemporalAdjusters.lastDayOfMonth()) }
     "30" -> today.minusDays(29) to today

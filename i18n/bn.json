@@ -2731,5 +2731,17 @@
   "rpx_csv": "সিএসভি",
   "rpx_csv_d": "অন্য সফটওয়্যারের জন্য সাধারণ টেক্সট",
   "bld_records": "রেকর্ড",
-  "bld_year_before": "এক বছর আগে"
+  "bld_year_before": "এক বছর আগে",
+  "bld_today": "আজ",
+  "bld_schedule": "নির্ধারিত সময়ে পাঠাও",
+  "bld_schedule_x": "“%1$s” পাঠানো",
+  "bld_schedule_none": "এখনো নির্ধারিত নয়।",
+  "bld_schedule_add": "সময় যোগ করো",
+  "bld_schedule_note": "প্রত্যেকে অ্যাপে যেমন দেখতেন তেমনই রিপোর্টটি নোটিশ হিসেবে পাবেন। ট্যাপ করলে রিপোর্ট খুলবে।",
+  "bld_schedule_when": "কখন",
+  "bld_schedule_hour": "কয়টায়",
+  "bld_schedule_to": "কাকে পাঠাবে",
+  "bld_daily": "প্রতিদিন",
+  "bld_me": "আমি",
+  "bld_weekdays_sun": "রবি,সোম,মঙ্গল,বুধ,বৃহস্পতি,শুক্র,শনি"
 }

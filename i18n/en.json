@@ -2731,5 +2731,17 @@
   "rpx_csv": "CSV",
   "rpx_csv_d": "Plain text for other software",
   "bld_records": "Records",
-  "bld_year_before": "a year before"
+  "bld_year_before": "a year before",
+  "bld_today": "Today",
+  "bld_schedule": "Send on a schedule",
+  "bld_schedule_x": "Send “%1$s”",
+  "bld_schedule_none": "Not scheduled yet.",
+  "bld_schedule_add": "Add a time",
+  "bld_schedule_note": "Each person gets the report as they would see it in the app, as a notice. Tap it to open the report.",
+  "bld_schedule_when": "When",
+  "bld_schedule_hour": "At",
+  "bld_schedule_to": "Send to",
+  "bld_daily": "Every day",
+  "bld_me": "Me",
+  "bld_weekdays_sun": "Sun,Mon,Tue,Wed,Thu,Fri,Sat"
 }

@@ -403,6 +403,7 @@
     <string name="bld_d_status">Status</string>
     <string name="bld_d_week">Week</string>
     <string name="bld_d_weekday">Day of week</string>
+    <string name="bld_daily">Every day</string>
     <string name="bld_empty">Nothing in this period.</string>
     <string name="bld_filters">Filters</string>
     <string name="bld_filters_x">Filters (%1$d)</string>
@@ -418,6 +419,7 @@
     <string name="bld_m_rate_leads">Admitted %</string>
     <string name="bld_m_sum_calls">Talk minutes</string>
     <string name="bld_m_sum_money">Total taka</string>
+    <string name="bld_me">Me</string>
     <string name="bld_measure">Measure</string>
     <string name="bld_none">None</string>
     <string name="bld_other">Other</string>
@@ -427,6 +429,14 @@
     <string name="bld_records">Records</string>
     <string name="bld_records_x">%1$d records</string>
     <string name="bld_run">Show report</string>
+    <string name="bld_schedule">Send on a schedule</string>
+    <string name="bld_schedule_add">Add a time</string>
+    <string name="bld_schedule_hour">At</string>
+    <string name="bld_schedule_none">Not scheduled yet.</string>
+    <string name="bld_schedule_note">Each person gets the report as they would see it in the app, as a notice. Tap it to open the report.</string>
+    <string name="bld_schedule_to">Send to</string>
+    <string name="bld_schedule_when">When</string>
+    <string name="bld_schedule_x">Send “%1$s”</string>
     <string name="bld_source">Report on</string>
     <string name="bld_src_admissions">Admissions</string>
     <string name="bld_src_calls">Calls</string>
@@ -435,9 +445,11 @@
     <string name="bld_src_payments">Money at admission</string>
     <string name="bld_then">Then by</string>
     <string name="bld_title">Report builder</string>
+    <string name="bld_today">Today</string>
     <string name="bld_total">Total</string>
     <string name="bld_truncated">Showing the first 500 rows.</string>
     <string name="bld_weekdays">Mon,Tue,Wed,Thu,Fri,Sat,Sun</string>
+    <string name="bld_weekdays_sun">Sun,Mon,Tue,Wed,Thu,Fri,Sat</string>
     <string name="bld_year_before">a year before</string>
     <string name="board_empty">No leads here</string>
     <string name="board_load_error">Could not load the leads.</string>

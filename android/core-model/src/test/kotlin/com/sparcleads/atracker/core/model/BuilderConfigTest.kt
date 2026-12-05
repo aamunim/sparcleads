@@ -29,6 +29,15 @@ class BuilderConfigTest {
     }
 
     @Test
+    fun scheduledReportNoticeOpensTheReport() {
+        val d = kotlinx.serialization.json.buildJsonObject {
+            put("route", kotlinx.serialization.json.JsonPrimitive("/builder"))
+            put("report_id", kotlinx.serialization.json.JsonPrimitive("r1"))
+        }
+        assertEquals("builder/r1", NoticeRoute.destination(d))
+    }
+
+    @Test
     fun chartsFitTheGrouping() {
         assertEquals(listOf("table", "bar", "line"), BuilderSpec.charts(listOf("month")))
         assertEquals(listOf("table", "heatmap"), BuilderSpec.charts(listOf("weekday", "hour")))

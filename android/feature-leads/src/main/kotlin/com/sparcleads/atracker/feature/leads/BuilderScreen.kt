@@ -136,7 +136,7 @@ internal fun builderValue(v: Double?, measure: String): String = when {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun BuilderScreen(repo: LeadRepository, zone: ZoneId, onBack: () -> Unit) {
+fun BuilderScreen(repo: LeadRepository, zone: ZoneId, openReportId: String? = null, onBack: () -> Unit) {
     var cfg by remember { mutableStateOf(BuilderConfig()) }
     var rcfg by remember { mutableStateOf<ReportsCfg?>(null) }
     var lookups by remember { mutableStateOf<Lookups?>(null) }
@@ -148,6 +148,7 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, onBack: () -> Unit) {
     var saving by remember { mutableStateOf(false) }
     var showSaved by remember { mutableStateOf(false) }
     var exporting by remember { mutableStateOf(false) }
+    var scheduling by remember { mutableStateOf(false) }
     var savedId by remember { mutableStateOf<String?>(null) }
     var savedName by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
@@ -170,9 +171,24 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, onBack: () -> Unit) {
         }
     }
 
+    LaunchedEffect(openReportId) {
+        val id = openReportId ?: return@LaunchedEffect
+        repo.savedReports().onSuccess { list ->
+            list.firstOrNull { it.id == id && it.kind == "builder" }?.let { s ->
+                cfg = BuilderConfig.fromJson(s.config)
+                savedId = if (s.mine) s.id else null
+                savedName = s.name
+                run()
+            }
+        }.onFailure { error = it.message }
+    }
+
     val c = At.colors
     Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
         AtTopBar(stringResource(S.string.bld_title), onBack = onBack) {
+            if (savedId != null) {
+                IconButton(onClick = { scheduling = true }) { Icon(AtIcons.Bell, stringResource(S.string.bld_schedule)) }
+            }
             IconButton(onClick = { showSaved = true }) { Icon(AtIcons.Bookmark, stringResource(S.string.cmp_saved)) }
             IconButton(onClick = { saving = true }) { Icon(AtIcons.Save, stringResource(S.string.cmp_save)) }
             if (result != null) {
@@ -229,6 +245,7 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, onBack: () -> Unit) {
             CapText(stringResource(S.string.bld_period))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(
+                    "today" to S.string.bld_today,
                     "week" to S.string.act_week,
                     "month" to S.string.act_month,
                     "lastmonth" to S.string.rep_last_month,
@@ -292,6 +309,9 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, onBack: () -> Unit) {
                     .onFailure { error = it.message }
             }
         }
+    }
+    savedId?.takeIf { scheduling }?.let { id ->
+        ScheduleDialog(repo, id, savedName, onDismiss = { scheduling = false })
     }
     result?.takeIf { exporting }?.let { r ->
         val context = LocalContext.current

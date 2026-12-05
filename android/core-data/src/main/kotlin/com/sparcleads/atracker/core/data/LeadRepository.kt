@@ -98,6 +98,7 @@ import com.sparcleads.atracker.core.model.PersonActivity
 import com.sparcleads.atracker.core.model.PortalImportResult
 import com.sparcleads.atracker.core.model.Receipt
 import com.sparcleads.atracker.core.model.RecentContact
+import com.sparcleads.atracker.core.model.ReportSchedule
 import com.sparcleads.atracker.core.model.ReportsCfg
 import com.sparcleads.atracker.core.model.RestoreResult
 import com.sparcleads.atracker.core.model.RoleChoice
@@ -147,6 +148,7 @@ import com.sparcleads.atracker.core.model.WfPreset
 import com.sparcleads.atracker.core.model.WorkflowCard
 import com.sparcleads.atracker.core.model.YearClosePreview
 import com.sparcleads.atracker.core.model.YearUndoResult
+import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
@@ -1364,6 +1366,42 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_shared", shared)
         }
     )
+
+    /** The signed-in person's id, or null when nobody is signed in. */
+    fun currentUserId(): String? = runCatching { api.supabase.auth.currentUserOrNull()?.id }.getOrNull()
+
+    suspend fun reportSchedules(reportId: String?): Result<List<ReportSchedule>> = api.rpc(
+        "report_schedules_list",
+        buildJsonObject { put("p_report_id", reportId) }
+    )
+
+    suspend fun reportScheduleSave(
+        id: String?,
+        reportId: String,
+        frequency: String,
+        weekday: Int?,
+        hour: Int,
+        recipients: List<String>,
+        active: Boolean = true
+    ): Result<String> = api.rpc(
+        "report_schedule_save",
+        buildJsonObject {
+            put("p_id", id)
+            put(
+                "p",
+                buildJsonObject {
+                    put("report_id", reportId)
+                    put("frequency", frequency)
+                    put("weekday", weekday)
+                    put("hour", hour)
+                    put("recipients", JsonArray(recipients.map { JsonPrimitive(it) }))
+                    put("active", active)
+                }
+            )
+        }
+    )
+
+    suspend fun reportScheduleDelete(id: String): Result<Unit> = api.rpcUnit("report_schedule_delete", buildJsonObject { put("p_id", id) })
 
     // ---------------------------------------------------------------- team activity (§4.1)
 
