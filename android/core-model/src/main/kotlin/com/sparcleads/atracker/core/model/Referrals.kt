@@ -352,3 +352,40 @@ enum class ReferrerColumn(val key: String, val aliases: List<String>) {
         )
     }
 }
+
+// ---------------------------------------------------------------------------
+// Referral links (§6.3, 6-B)
+// ---------------------------------------------------------------------------
+
+@Serializable
+data class LinkCourse(val id: String, val name: String, @SerialName("name_bn") val nameBn: String? = null)
+
+@Serializable
+data class ReferralLink(
+    val code: String,
+    val main: Boolean = false,
+    val courses: List<LinkCourse> = emptyList(),
+    @SerialName("show_info") val showInfo: Boolean = true,
+    @SerialName("hide_name") val hideName: Boolean = false,
+    @SerialName("was_main") val wasMain: Boolean = false,
+    val opens: Int = 0,
+    val forms: Int = 0,
+    val admitted: Int = 0
+)
+
+@Serializable
+data class ReferralLinks(val on: Boolean = true, val links: List<ReferralLink> = emptyList())
+
+@Serializable
+data class MadeLink(val code: String, val main: Boolean = false)
+
+/** Public page addresses: https://<web host>/i/<slug>/refer/<code>. */
+object ReferLink {
+    fun url(base: String, code: String): String = base.trimEnd('/') + "/" + code
+
+    /** The results base the app already knows (…/i/<slug>/results/) → the refer base. */
+    fun baseFromResults(resultsBase: String?): String? =
+        resultsBase?.takeIf { it.contains("/i/") }?.let { it.substringBeforeLast("/results").trimEnd('/') + "/refer/" }
+
+    fun firstName(name: String): String = name.trim().split(Regex("\\s+")).firstOrNull().orEmpty()
+}

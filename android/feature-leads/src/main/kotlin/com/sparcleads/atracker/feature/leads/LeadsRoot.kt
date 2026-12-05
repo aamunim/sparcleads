@@ -30,6 +30,7 @@ import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.DupLead
 import com.sparcleads.atracker.core.model.LeadDraft
+import com.sparcleads.atracker.core.model.ReferLink
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.ZoneId
 import kotlinx.coroutines.delay
@@ -264,6 +265,7 @@ fun LeadsRoot(
                     lookups = listState.lookups,
                     zone = zone,
                     onOpenLead = { push("lead/$it") },
+                    referBase = ReferLink.baseFromResults(resultsBase),
                     onBack = { pop() }
                 )
                 top == "referrals" -> ReferralInboxScreen(

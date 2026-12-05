@@ -83,6 +83,7 @@ import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.LotteriesPage
 import com.sparcleads.atracker.core.model.Lottery
 import com.sparcleads.atracker.core.model.LotteryImportResult
+import com.sparcleads.atracker.core.model.MadeLink
 import com.sparcleads.atracker.core.model.MergePreview
 import com.sparcleads.atracker.core.model.MeritPreview
 import com.sparcleads.atracker.core.model.MoveResult
@@ -104,6 +105,7 @@ import com.sparcleads.atracker.core.model.RecentContact
 import com.sparcleads.atracker.core.model.ReferralAccess
 import com.sparcleads.atracker.core.model.ReferralAddResult
 import com.sparcleads.atracker.core.model.ReferralInbox
+import com.sparcleads.atracker.core.model.ReferralLinks
 import com.sparcleads.atracker.core.model.ReferrerImportResult
 import com.sparcleads.atracker.core.model.ReferrerList
 import com.sparcleads.atracker.core.model.ReferrerPage
@@ -2278,6 +2280,27 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_drop", drop)
         }
     )
+
+    suspend fun referralLinks(referrerId: String): Result<ReferralLinks> = api.rpc(
+        "referral_links_of",
+        buildJsonObject { put("p_referrer", referrerId) }
+    )
+
+    suspend fun referralLinkMake(referrerId: String, courses: List<String>, showInfo: Boolean, hideName: Boolean): Result<MadeLink> =
+        api.rpc(
+            "referral_link_make",
+            buildJsonObject {
+                put("p_referrer", referrerId)
+                put(
+                    "p",
+                    buildJsonObject {
+                        put("courses", strings(courses))
+                        put("show_info", showInfo)
+                        put("hide_name", hideName)
+                    }
+                )
+            }
+        )
 
     private fun strings(values: List<String>) = buildJsonArray { values.forEach { add(JsonPrimitive(it)) } }
 

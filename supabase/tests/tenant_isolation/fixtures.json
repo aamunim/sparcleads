@@ -492,6 +492,14 @@
     "referrer_events": {
       "insert": "with r as (insert into public.referrers (institution_id, name, phone, course_name_old) values ('{inst}', 'Referrer {tag}', '01300000901', 'BA') returning id) insert into public.referrer_events (institution_id, referrer_id, kind) select '{inst}', r.id, 'note' from r",
       "readable_by_member": false
+    },
+    "referral_links": {
+      "insert": "with r as (insert into public.referrers (institution_id, name, phone, course_name_old) values ('{inst}', 'Referrer {tag}', '01300000901', 'BA') returning id) insert into public.referral_links (code, institution_id, referrer_id) select private.referral_link_code_new(), '{inst}', r.id from r",
+      "readable_by_member": false
+    },
+    "referral_link_opens": {
+      "insert": "with r as (insert into public.referrers (institution_id, name, phone, course_name_old) values ('{inst}', 'Referrer {tag}', '01300000901', 'BA') returning id) insert into public.referral_link_opens (code, day, institution_id, referrer_id, opens) select 'OPEN{tag}', current_date, '{inst}', r.id, 1 from r",
+      "readable_by_member": false
     }
   }
 }

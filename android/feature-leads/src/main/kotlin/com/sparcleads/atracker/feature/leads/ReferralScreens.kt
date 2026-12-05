@@ -475,7 +475,7 @@ fun ReferrerScreen(
     lookups: Lookups,
     zone: ZoneId,
     onOpenLead: (String) -> Unit,
-    onShareLink: ((ReferrerPage) -> Unit)? = null,
+    referBase: String? = null,
     onBack: () -> Unit
 ) {
     var data by remember { mutableStateOf<ReferrerPage?>(null) }
@@ -485,6 +485,7 @@ fun ReferrerScreen(
     var addingReferral by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     var paying by remember { mutableStateOf<RewardItem?>(null) }
+    var sharing by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf("") }
     var thanked by remember { mutableStateOf(thankLead == null) }
     val scope = rememberCoroutineScope()
@@ -574,11 +575,9 @@ fun ReferrerScreen(
                     Button(onClick = {
                         addingReferral = true
                     }, modifier = Modifier.weight(1f)) { Text(stringResource(S.string.ref_add_referral)) }
-                    onShareLink?.let { share ->
-                        OutlinedButton(onClick = {
-                            share(d)
-                        }, modifier = Modifier.weight(1f)) { Text(stringResource(S.string.ref_share_link)) }
-                    }
+                    OutlinedButton(onClick = {
+                        sharing = true
+                    }, modifier = Modifier.weight(1f)) { Text(stringResource(S.string.ref_share_link)) }
                 }
             }
             if (d.toThank.isNotEmpty()) {
@@ -672,6 +671,9 @@ fun ReferrerScreen(
                 }.onFailure { done(it.message) }
             }
         }
+    }
+    if (sharing) {
+        ShareReferLinkDialog(repo, d, lookups, referBase, onDismiss = { sharing = false })
     }
     if (addingReferral) {
         AddReferralDialog(repo, id, lookups) { added ->

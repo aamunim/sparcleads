@@ -74,4 +74,27 @@ class ReferralsTest {
         )
         assertEquals(listOf("1"), p.toThank.map { it.id })
     }
+
+    @Test
+    fun referLinksAreBuiltFromTheResultsBase() {
+        val base = ReferLink.baseFromResults("https://app.example.org/i/test-one/results/")
+        assertEquals("https://app.example.org/i/test-one/refer/", base)
+        assertEquals("https://app.example.org/i/test-one/refer/ABCD-EFGH", ReferLink.url(base!!, "ABCD-EFGH"))
+        assertEquals(null, ReferLink.baseFromResults(null))
+        assertEquals("Rahim", ReferLink.firstName("  Rahim Uddin "))
+    }
+
+    @Test
+    fun referralLinksParse() {
+        val json = Json { ignoreUnknownKeys = true }
+        val l = json.decodeFromString(
+            ReferralLinks.serializer(),
+            """{"on": true, "links": [{"code": "ABCDEFGH", "main": true, "opens": 3, "forms": 1, "admitted": 0},
+               {"code": "ABCD-EFGH", "courses": [{"id": "c", "name": "B.Ed"}], "show_info": false, "hide_name": true}]}"""
+        )
+        assertTrue(l.links[0].main)
+        assertEquals(3, l.links[0].opens)
+        assertTrue(l.links[1].hideName)
+        assertEquals("B.Ed", l.links[1].courses.single().name)
+    }
 }
