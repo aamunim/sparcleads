@@ -335,11 +335,11 @@ data class CompareTrend(
     val a: TrendPeriod = TrendPeriod(),
     val b: TrendPeriod = TrendPeriod(),
     val people: List<TrendPerson> = emptyList(),
-    val total: TrendTotals = TrendTotals(),
+    val total: CompareTrendTotals = CompareTrendTotals(),
     /** Phone calls of these people in Period A by ISO weekday (1 = Monday) and hour. */
     val hours: List<TrendHour> = emptyList(),
     val more: Boolean = false
 )
 
 @Serializable
-data class TrendTotals(val a: List<Double?>? = null, val b: List<Double?>? = null)
+data class CompareTrendTotals(val a: List<Double?>? = null, val b: List<Double?>? = null)
