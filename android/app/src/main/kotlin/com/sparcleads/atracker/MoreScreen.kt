@@ -62,7 +62,8 @@ data class MoreData(
     /** SMS is on and this person may send (§5.2 8.5). */
     val canSendSms: Boolean = false,
     /** Referrers and the referral inbox (§6.1 12.1). */
-    val canSeeReferrals: Boolean = false
+    val canSeeReferrals: Boolean = false,
+    val canSeeEvents: Boolean = false
 )
 
 /** More (mockup #8): quick tiles, then tools, reports and account rows. Keys are opened by [onOpen]. */
@@ -139,6 +140,16 @@ fun MoreScreen(data: MoreData, onOpen: (String) -> Unit, modifier: Modifier = Mo
                             icon = AtIcons.Handshake,
                             tone = c.ok,
                             onClick = { onOpen("referrers") }
+                        )
+                    }
+                }
+                if (data.canSeeEvents) {
+                    add {
+                        NavRow(
+                            stringResource(S.string.ev_more),
+                            icon = AtIcons.CalendarDays,
+                            tone = c.teal,
+                            onClick = { onOpen("events") }
                         )
                     }
                 }

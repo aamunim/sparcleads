@@ -39,7 +39,7 @@ import kotlinx.coroutines.delay
 /**
  * The leads area: list → lead page → add / edit (§2.4, §2.8, §2.10), and hand overs (§2.16).
  * A small back stack of "list", "lead/<id>", "leaddial/<id>", "edit/<id>", "edit/new",
- * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "collection", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted", "changes", "activity", "person/<id>", "activitysettings", "reports", "reportsettings", "contribution", "contrib/<id>", "contribperson/<id>", "scorecard", "leaderboard", "creditsettings", "templatereport", "compare", "smssettings", "sms", "smshistory", "smsbatch/<id>", "synchealth", "emailsettings", "teams", "builder", "builder/<report id>", "referrers", "referrer/<id>[?thank=<lead>]", "referrals", "referrerstop", "referrerimport", "referrerdups" and "referralsettings" entries, kept across rotation.
+ * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "collection", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted", "changes", "activity", "person/<id>", "activitysettings", "reports", "reportsettings", "contribution", "contrib/<id>", "contribperson/<id>", "scorecard", "leaderboard", "creditsettings", "templatereport", "compare", "smssettings", "sms", "smshistory", "smsbatch/<id>", "synchealth", "emailsettings", "teams", "builder", "builder/<report id>", "referrers", "referrer/<id>[?thank=<lead>]", "referrals", "referrerstop", "referrerimport", "referrerdups", "referralsettings", "events", "event/<id>", "eventedit/<id|new>" and "eventcapture/<id>" entries, kept across rotation.
  */
 @Composable
 fun LeadsRoot(
@@ -281,6 +281,34 @@ fun LeadsRoot(
                 top == "referrerimport" -> ReferrerImportScreen(repo, listState.lookups, onBack = { pop() })
                 top == "referrerdups" -> ReferrerDuplicatesScreen(repo, onBack = { pop() })
                 top == "referralsettings" && canConfigCalendar -> ReferralSettingsScreen(repo, listState.lookups, onBack = { pop() })
+                top == "events" -> EventsScreen(repo, zone, onOpen = {
+                    push("event/$it")
+                }, onNew = { push("eventedit/new") }, onBack = { pop() })
+                top.startsWith("event/") -> EventScreen(
+                    repo,
+                    top.removePrefix("event/"),
+                    zone,
+                    resultsBase,
+                    onEdit = { push("eventedit/" + top.removePrefix("event/")) },
+                    onCapture = { push("eventcapture/" + top.removePrefix("event/")) },
+                    onOpenLead = { push("lead/$it") },
+                    onBack = { pop() }
+                )
+                top.startsWith("eventedit/") -> EventEditScreen(
+                    repo,
+                    top.removePrefix("eventedit/").takeIf { it != "new" },
+                    listState.lookups,
+                    zone,
+                    onSaved = { replaceTop("event/$it") },
+                    onBack = { pop() }
+                )
+                top.startsWith("eventcapture/") -> EventCaptureScreen(
+                    repo,
+                    top.removePrefix("eventcapture/"),
+                    listState.lookups,
+                    onOpenLead = { push("lead/$it") },
+                    onBack = { pop() }
+                )
                 top == "sms" -> SmsCenterScreen(
                     repo,
                     zone,

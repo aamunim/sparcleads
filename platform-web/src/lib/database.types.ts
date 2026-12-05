@@ -3217,6 +3217,84 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"self_service_links": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"expires_at": string,"id": string,"institution_id": string,"last_opened_at": string | null,"lead_id": string,"opens": number,"otp_locked_until": string | null,"revoke_reason": string | null,"revoked_at": string | null,"revoked_by": string | null,"token_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"expires_at": string,"id"?: string,"institution_id": string,"last_opened_at"?: string | null,"lead_id": string,"opens"?: number,"otp_locked_until"?: string | null,"revoke_reason"?: string | null,"revoked_at"?: string | null,"revoked_by"?: string | null,"token_hash": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"expires_at"?: string,"id"?: string,"institution_id"?: string,"last_opened_at"?: string | null,"lead_id"?: string,"opens"?: number,"otp_locked_until"?: string | null,"revoke_reason"?: string | null,"revoked_at"?: string | null,"revoked_by"?: string | null,"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "self_service_links_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "self_service_links_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"self_service_otps": {
+                  Row: {
+                    "code_hash": string,"expires_at": string,"id": string,"institution_id": string,"link_id": string,"sent_at": string,"sent_to": string,"tries": number,"used_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code_hash": string,"expires_at": string,"id"?: string,"institution_id": string,"link_id": string,"sent_at"?: string,"sent_to": string,"tries"?: number,"used_at"?: string | null
+                  }
+                  Update: {
+                    "code_hash"?: string,"expires_at"?: string,"id"?: string,"institution_id"?: string,"link_id"?: string,"sent_at"?: string,"sent_to"?: string,"tries"?: number,"used_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "self_service_otps_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "self_service_otps_link_id_fkey"
+      columns: ["link_id"]
+isOneToOne: false
+      referencedRelation: "self_service_links"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"self_service_sessions": {
+                  Row: {
+                    "ended_at": string | null,"expires_at": string,"id": string,"institution_id": string,"link_id": string,"otp_verified_at": string,"phone_used": string | null,"session_hash": string,"user_agent": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ended_at"?: string | null,"expires_at": string,"id"?: string,"institution_id": string,"link_id": string,"otp_verified_at"?: string,"phone_used"?: string | null,"session_hash": string,"user_agent"?: string | null
+                  }
+                  Update: {
+                    "ended_at"?: string | null,"expires_at"?: string,"id"?: string,"institution_id"?: string,"link_id"?: string,"otp_verified_at"?: string,"phone_used"?: string | null,"session_hash"?: string,"user_agent"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "self_service_sessions_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "self_service_sessions_link_id_fkey"
+      columns: ["link_id"]
+isOneToOne: false
+      referencedRelation: "self_service_links"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"send_suppressions": {
                   Row: {
                     "channel": string,"contact_point_id": string,"created_at": string,"id": number,"institution_id": string,"reason": string,"source": string,"source_ref": string | null
@@ -4841,6 +4919,27 @@ isOneToOne: false
                            },
 "search_clean":
 { Args: { "p_text": string }; Returns: string
+                           },
+"self_info":
+{ Args: { "p_session"?: string,"p_token": string,"p_user_agent"?: string }; Returns: Json
+                           },
+"self_link_issue":
+{ Args: { "p_lead": string }; Returns: Json
+                           },
+"self_link_revoke":
+{ Args: { "p_lead": string }; Returns: undefined
+                           },
+"self_link_status":
+{ Args: { "p_lead": string }; Returns: Json
+                           },
+"self_request_otp":
+{ Args: { "p_target": string,"p_token": string }; Returns: Json
+                           },
+"self_sessions_end":
+{ Args: { "p_lead": string }; Returns: number
+                           },
+"self_verify_otp":
+{ Args: { "p_code": string,"p_token": string,"p_user_agent"?: string }; Returns: Json
                            },
 "send_sync_nudge":
 { Args: { "p_message"?: string,"p_user_ids": (string)[] }; Returns: Json

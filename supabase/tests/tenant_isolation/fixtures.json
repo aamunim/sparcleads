@@ -512,6 +512,18 @@
     "self_service_otps": {
       "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000951', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id), k as (insert into public.self_service_links (institution_id, lead_id, token_hash, expires_at) select '{inst}', l.id, 'hash-{tag}-' || gen_random_uuid(), now() + interval '1 day' from l returning id) insert into public.self_service_otps (institution_id, link_id, code_hash, sent_to, expires_at) select '{inst}', k.id, 'code', '013•••••951', now() + interval '5 minutes' from k",
       "readable_by_member": false
+    },
+    "events": {
+      "insert": "insert into public.events (institution_id, name, start_at, end_at, code) values ('{inst}', 'Fair {tag}', now(), now() + interval '1 hour', private.event_code_new())",
+      "readable_by_member": false
+    },
+    "event_staff": {
+      "insert": "with e as (insert into public.events (institution_id, name, start_at, end_at, code) values ('{inst}', 'Fair {tag}', now(), now() + interval '1 hour', private.event_code_new()) returning id) insert into public.event_staff (institution_id, event_id, user_id) select '{inst}', e.id, '{user}' from e",
+      "readable_by_member": false
+    },
+    "lead_events": {
+      "insert": "with e as (insert into public.events (institution_id, name, start_at, end_at, code) values ('{inst}', 'Fair {tag}', now(), now() + interval '1 hour', private.event_code_new()) returning id) , l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000961', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_events (institution_id, lead_id, event_id, channel, is_new) select '{inst}', l.id, e.id, 'staff', true from e, l",
+      "readable_by_member": false
     }
   }
 }

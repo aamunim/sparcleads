@@ -20,7 +20,9 @@ import com.sparcleads.atracker.core.model.BankSummary
 import com.sparcleads.atracker.core.model.BuilderResult
 import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.CallLock
+import com.sparcleads.atracker.core.model.CaptureResult
 import com.sparcleads.atracker.core.model.ChangeLine
+import com.sparcleads.atracker.core.model.ClosePlan
 import com.sparcleads.atracker.core.model.CloseResult
 import com.sparcleads.atracker.core.model.CollectionReport
 import com.sparcleads.atracker.core.model.CompareResult
@@ -50,6 +52,11 @@ import com.sparcleads.atracker.core.model.DuplicateLead
 import com.sparcleads.atracker.core.model.DuplicatePair
 import com.sparcleads.atracker.core.model.EmailAdmin
 import com.sparcleads.atracker.core.model.EmailState
+import com.sparcleads.atracker.core.model.EventDetail
+import com.sparcleads.atracker.core.model.EventLeadRow
+import com.sparcleads.atracker.core.model.EventReport
+import com.sparcleads.atracker.core.model.EventRow
+import com.sparcleads.atracker.core.model.EventsAccess
 import com.sparcleads.atracker.core.model.ExternalAppsPage
 import com.sparcleads.atracker.core.model.Handover
 import com.sparcleads.atracker.core.model.HandoverPerson
@@ -99,6 +106,7 @@ import com.sparcleads.atracker.core.model.PaperResult
 import com.sparcleads.atracker.core.model.PaymentDone
 import com.sparcleads.atracker.core.model.PaymentLink
 import com.sparcleads.atracker.core.model.PersonActivity
+import com.sparcleads.atracker.core.model.PhoneHint
 import com.sparcleads.atracker.core.model.PortalImportResult
 import com.sparcleads.atracker.core.model.Receipt
 import com.sparcleads.atracker.core.model.RecentContact
@@ -2321,6 +2329,50 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun selfLinkRevoke(leadId: String): Result<Unit> = api.rpcUnit("self_link_revoke", buildJsonObject { put("p_lead", leadId) })
 
     suspend fun selfSessionsEnd(leadId: String): Result<Int> = api.rpc("self_sessions_end", buildJsonObject { put("p_lead", leadId) })
+
+    suspend fun eventsAccess(): Result<EventsAccess> = api.rpc("events_access")
+
+    suspend fun events(tab: String): Result<List<EventRow>> = api.rpc("events_list", buildJsonObject { put("p_tab", tab) })
+
+    suspend fun event(id: String): Result<EventDetail> = api.rpc("event_get", buildJsonObject { put("p_id", id) })
+
+    suspend fun eventSave(id: String?, body: JsonObject): Result<String> = api.rpc(
+        "event_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p", body)
+        }
+    )
+
+    suspend fun eventDelete(id: String): Result<Unit> = api.rpcUnit("event_delete", buildJsonObject { put("p_id", id) })
+
+    suspend fun eventCapture(id: String, body: JsonObject): Result<CaptureResult> = api.rpc(
+        "event_capture",
+        buildJsonObject {
+            put("p_event", id)
+            put("p", body)
+        }
+    )
+
+    suspend fun eventPhoneHint(phone: String): Result<PhoneHint> = api.rpc("event_phone_hint", buildJsonObject { put("p_phone", phone) })
+
+    suspend fun eventLeads(id: String, offset: Int): Result<List<EventLeadRow>> = api.rpc(
+        "event_leads",
+        buildJsonObject {
+            put("p_event", id)
+            put("p_offset", offset)
+        }
+    )
+
+    suspend fun eventClose(id: String, preview: Boolean): Result<ClosePlan> = api.rpc(
+        "event_close",
+        buildJsonObject {
+            put("p_event", id)
+            put("p_preview", preview)
+        }
+    )
+
+    suspend fun eventReport(id: String): Result<EventReport> = api.rpc("event_report", buildJsonObject { put("p_event", id) })
 
     private fun strings(values: List<String>) = buildJsonArray { values.forEach { add(JsonPrimitive(it)) } }
 
