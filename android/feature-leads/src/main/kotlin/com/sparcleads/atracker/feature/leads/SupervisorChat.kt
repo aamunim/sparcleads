@@ -324,8 +324,9 @@ private fun Answer(
                     }
                     error?.let { Text(it, style = At.type.bodySmall, color = c.danger.fg) }
                     if (m.data.sources.isNotEmpty()) {
+                        val names = m.data.sources.map { sourceName(it) }
                         Text(
-                            stringResource(S.string.supchat_sources, m.data.sources.joinToString(", ") { sourceName(it) }),
+                            stringResource(S.string.supchat_sources, names.joinToString(", ")),
                             style = At.type.label,
                             color = c.textMuted
                         )

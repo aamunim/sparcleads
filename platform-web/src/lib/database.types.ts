@@ -149,6 +149,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"admission_targets": {
+                  Row: {
+                    "course_id": string,"institution_id": string,"month": string,"target": number,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "course_id": string,"institution_id": string,"month": string,"target": number,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "course_id"?: string,"institution_id"?: string,"month"?: string,"target"?: number,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "admission_targets_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "admission_targets_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"admission_tests": {
                   Row: {
                     "academic_year_id": string | null,"capacity": number | null,"card_prefix": string,"centre": string | null,"course_id": string,"created_at": string,"created_by": string | null,"held_at": string | null,"id": string,"institution_id": string,"name": string,"public_token": string | null,"rooms": NonNullable<Json>,"status": string,"tie_rule": string,"total_marks": number
@@ -2845,6 +2871,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"note_insights": {
+                  Row: {
+                    "created_at": string,"id": string,"institution_id": string,"interest": number | null,"job_id": string | null,"lead_id": string,"note_at": string,"objections": (string)[],"promise_on": string | null,"promise_text": string | null,"quality": string | null,"read_at": string | null,"source": string,"source_id": string,"status": string,"text_hash": string,"tip": string | null,"tries": number,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"institution_id": string,"interest"?: number | null,"job_id"?: string | null,"lead_id": string,"note_at": string,"objections"?: (string)[],"promise_on"?: string | null,"promise_text"?: string | null,"quality"?: string | null,"read_at"?: string | null,"source": string,"source_id": string,"status"?: string,"text_hash": string,"tip"?: string | null,"tries"?: number,"user_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"institution_id"?: string,"interest"?: number | null,"job_id"?: string | null,"lead_id"?: string,"note_at"?: string,"objections"?: (string)[],"promise_on"?: string | null,"promise_text"?: string | null,"quality"?: string | null,"read_at"?: string | null,"source"?: string,"source_id"?: string,"status"?: string,"text_hash"?: string,"tip"?: string | null,"tries"?: number,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "note_insights_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "note_insights_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"notification_kinds": {
                   Row: {
                     "group_key": string,"key": string,"module_key": string | null,"sort": number,"switchable": boolean,"title_bn": string,"title_en": string
@@ -3818,6 +3870,178 @@ isOneToOne: false
       columns: ["section_id"]
 isOneToOne: false
       referencedRelation: "batch_sections"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"supervisor_ai_jobs": {
+                  Row: {
+                    "ask_id": string | null,"created_at": string,"done_at": string | null,"due_at": string,"error": string | null,"id": string,"institution_id": string,"kind": string,"period": string | null,"reader": string | null,"requested_by": string | null,"started_at": string | null,"status": string,"subject": string | null,"tries": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ask_id"?: string | null,"created_at"?: string,"done_at"?: string | null,"due_at"?: string,"error"?: string | null,"id"?: string,"institution_id": string,"kind": string,"period"?: string | null,"reader"?: string | null,"requested_by"?: string | null,"started_at"?: string | null,"status"?: string,"subject"?: string | null,"tries"?: number
+                  }
+                  Update: {
+                    "ask_id"?: string | null,"created_at"?: string,"done_at"?: string | null,"due_at"?: string,"error"?: string | null,"id"?: string,"institution_id"?: string,"kind"?: string,"period"?: string | null,"reader"?: string | null,"requested_by"?: string | null,"started_at"?: string | null,"status"?: string,"subject"?: string | null,"tries"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "supervisor_ai_jobs_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"supervisor_ai_uses": {
+                  Row: {
+                    "day": string,"institution_id": string,"kind": string,"n": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day": string,"institution_id": string,"kind": string,"n"?: number,"user_id": string
+                  }
+                  Update: {
+                    "day"?: string,"institution_id"?: string,"kind"?: string,"n"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "supervisor_ai_uses_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"supervisor_asks": {
+                  Row: {
+                    "answer": Json | null,"created_at": string,"done_at": string | null,"error": string | null,"id": string,"institution_id": string,"model": string | null,"provider": string | null,"question": string,"status": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answer"?: Json | null,"created_at"?: string,"done_at"?: string | null,"error"?: string | null,"id"?: string,"institution_id": string,"model"?: string | null,"provider"?: string | null,"question": string,"status"?: string,"user_id": string
+                  }
+                  Update: {
+                    "answer"?: Json | null,"created_at"?: string,"done_at"?: string | null,"error"?: string | null,"id"?: string,"institution_id"?: string,"model"?: string | null,"provider"?: string | null,"question"?: string,"status"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "supervisor_asks_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"supervisor_chat_messages": {
+                  Row: {
+                    "body": string,"chat_id": string,"created_at": string,"data": NonNullable<Json>,"error": string | null,"id": string,"institution_id": string,"model": string | null,"provider": string | null,"role": string,"started_at": string | null,"status": string,"tries": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string,"chat_id": string,"created_at"?: string,"data"?: NonNullable<Json>,"error"?: string | null,"id"?: string,"institution_id": string,"model"?: string | null,"provider"?: string | null,"role": string,"started_at"?: string | null,"status"?: string,"tries"?: number
+                  }
+                  Update: {
+                    "body"?: string,"chat_id"?: string,"created_at"?: string,"data"?: NonNullable<Json>,"error"?: string | null,"id"?: string,"institution_id"?: string,"model"?: string | null,"provider"?: string | null,"role"?: string,"started_at"?: string | null,"status"?: string,"tries"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "supervisor_chat_messages_chat_id_fkey"
+      columns: ["chat_id"]
+isOneToOne: false
+      referencedRelation: "supervisor_chats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "supervisor_chat_messages_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"supervisor_chats": {
+                  Row: {
+                    "created_at": string,"id": string,"institution_id": string,"memory": string | null,"pinned": boolean,"title": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"institution_id": string,"memory"?: string | null,"pinned"?: boolean,"title"?: string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"institution_id"?: string,"memory"?: string | null,"pinned"?: boolean,"title"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "supervisor_chats_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"supervisor_findings": {
+                  Row: {
+                    "audience": string,"closed_at": string | null,"created_at": string,"day": string | null,"id": string,"info": NonNullable<Json>,"institution_id": string,"key": string,"lead_id": string | null,"lead_ids": (string)[],"marked_at": string | null,"marked_by": string | null,"rule": string,"severity": string,"snooze_until": string | null,"status": string,"updated_at": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "audience": string,"closed_at"?: string | null,"created_at"?: string,"day"?: string | null,"id"?: string,"info"?: NonNullable<Json>,"institution_id": string,"key": string,"lead_id"?: string | null,"lead_ids"?: (string)[],"marked_at"?: string | null,"marked_by"?: string | null,"rule": string,"severity": string,"snooze_until"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "audience"?: string,"closed_at"?: string | null,"created_at"?: string,"day"?: string | null,"id"?: string,"info"?: NonNullable<Json>,"institution_id"?: string,"key"?: string,"lead_id"?: string | null,"lead_ids"?: (string)[],"marked_at"?: string | null,"marked_by"?: string | null,"rule"?: string,"severity"?: string,"snooze_until"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "supervisor_findings_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "supervisor_findings_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"supervisor_reports": {
+                  Row: {
+                    "created_at": string,"data": NonNullable<Json>,"id": string,"institution_id": string,"kind": string,"model": string | null,"period": string,"provider": string | null,"reader": string | null,"subject": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"data"?: NonNullable<Json>,"id"?: string,"institution_id": string,"kind": string,"model"?: string | null,"period": string,"provider"?: string | null,"reader"?: string | null,"subject"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"data"?: NonNullable<Json>,"id"?: string,"institution_id"?: string,"kind"?: string,"model"?: string | null,"period"?: string,"provider"?: string | null,"reader"?: string | null,"subject"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "supervisor_reports_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"supervisor_runs": {
+                  Row: {
+                    "brief_day": string | null,"day_end_day": string | null,"institution_id": string,"last_fixed": number,"last_heavy": string | null,"last_new": number,"last_run": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brief_day"?: string | null,"day_end_day"?: string | null,"institution_id": string,"last_fixed"?: number,"last_heavy"?: string | null,"last_new"?: number,"last_run"?: string | null
+                  }
+                  Update: {
+                    "brief_day"?: string | null,"day_end_day"?: string | null,"institution_id"?: string,"last_fixed"?: number,"last_heavy"?: string | null,"last_new"?: number,"last_run"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "supervisor_runs_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: true
+      referencedRelation: "institutions"
       referencedColumns: ["id"]
     }
                   ]
@@ -5493,6 +5717,111 @@ isOneToOne: false
                            },
 "students_summary":
 { Args: { "p_year_id"?: string }; Returns: Json
+                           },
+"sup_ai_claim":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
+"sup_ai_fail":
+{ Args: { "p_error": string,"p_job_id": string,"p_retry"?: boolean }; Returns: undefined
+                           },
+"sup_ai_release":
+{ Args: { "p_error"?: string,"p_job_id": string }; Returns: undefined
+                           },
+"sup_ai_save":
+{ Args: { "p_answer": Json,"p_job_id": string,"p_model": string,"p_provider": string,"p_refs"?: Json }; Returns: undefined
+                           },
+"sup_can_see":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
+"sup_chat_claim":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
+"sup_chat_fail":
+{ Args: { "p_error": string,"p_message": string,"p_retry"?: boolean }; Returns: undefined
+                           },
+"sup_chat_read":
+{ Args: { "p_message": string,"p_reads": Json }; Returns: Json
+                           },
+"sup_chat_release":
+{ Args: { "p_error"?: string,"p_message": string }; Returns: undefined
+                           },
+"sup_chat_save":
+{ Args: { "p_answer": Json,"p_message": string,"p_model": string,"p_provider": string,"p_sources": Json }; Returns: undefined
+                           },
+"sup_is_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"sup_is_manager":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"supervisor_ask":
+{ Args: { "p_question": string }; Returns: string
+                           },
+"supervisor_asks_list":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
+"supervisor_chat_act":
+{ Args: { "p_index": number,"p_message": string,"p_yes": boolean }; Returns: Json
+                           },
+"supervisor_chat_edit":
+{ Args: { "p_chat": string,"p_delete"?: boolean,"p_pinned"?: boolean,"p_title"?: string }; Returns: undefined
+                           },
+"supervisor_chat_get":
+{ Args: { "p_chat": string }; Returns: Json
+                           },
+"supervisor_chat_list":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"supervisor_chat_send":
+{ Args: { "p_chat": string,"p_text": string }; Returns: Json
+                           },
+"supervisor_check_now":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"supervisor_coach":
+{ Args: { "p_make"?: boolean,"p_user": string }; Returns: Json
+                           },
+"supervisor_findings_list":
+{ Args: { "p_scope"?: string,"p_severity"?: string,"p_snoozed"?: boolean,"p_user"?: string }; Returns: Json
+                           },
+"supervisor_forecast":
+{ Args: { "p_month"?: string }; Returns: Json
+                           },
+"supervisor_home":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"supervisor_impact":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"supervisor_mark":
+{ Args: { "p_days"?: number,"p_ids": (string)[],"p_status": string }; Returns: number
+                           },
+"supervisor_objections":
+{ Args: { "p_days"?: number }; Returns: Json
+                           },
+"supervisor_reports_latest":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"supervisor_rule_stats":
+{ Args: { "p_days"?: number }; Returns: Json
+                           },
+"supervisor_setting":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"supervisor_targets":
+{ Args: { "p_month": string }; Returns: Json
+                           },
+"supervisor_targets_set":
+{ Args: { "p_items": Json,"p_month": string }; Returns: undefined
+                           },
+"supervisor_tasks":
+{ Args: { "p_limit"?: number,"p_user"?: string }; Returns: Json
+                           },
+"supervisor_team":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"supervisor_tip":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "switch_institution":
 { Args: { "p_institution_id": string }; Returns: Json
