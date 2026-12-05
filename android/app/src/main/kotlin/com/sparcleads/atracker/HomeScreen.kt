@@ -61,6 +61,7 @@ import com.sparcleads.atracker.core.ui.TextButton
 import com.sparcleads.atracker.feature.leads.ChanceTodayCard
 import com.sparcleads.atracker.feature.leads.LeadsRoot
 import com.sparcleads.atracker.feature.leads.SettingsListsScreen
+import com.sparcleads.atracker.feature.leads.SupervisorHomeCard
 import com.sparcleads.atracker.feature.notifications.InboxScreen
 import com.sparcleads.atracker.feature.notifications.InboxViewModel
 import java.time.LocalDate
@@ -101,6 +102,7 @@ fun HomeScreen(
     var due by remember { mutableStateOf<DueCalls?>(null) }
     var visits by remember { mutableStateOf<List<TodayVisit>?>(null) }
     var callSyncOn by remember { mutableStateOf(false) }
+    var supervisorOn by remember { mutableStateOf(false) }
     LaunchedEffect(openLead) {
         if (openLead != null) {
             // a destination from a notice: "lead/<id>", "handover/<id>" or "handovers"
@@ -190,6 +192,7 @@ fun HomeScreen(
             leads.approvalsToAnswer().onSuccess { approvals = it }
             canSms = leads.smsCanSend().getOrDefault(false)
             callSyncOn = callSync.state().enabled
+            supervisorOn = leads.supervisorHome().getOrNull()?.on == true
             leads.homeSummary().onSuccess { today = it }
             leads.creditStatus().onSuccess { credits = it.takeIf { c -> c.enabled } }
             // the "This month" card (§4.2 5.3), when the person may see reports and it is switched on
@@ -414,6 +417,7 @@ fun HomeScreen(
                         drafts = draftCount,
                         canSwitch = status.canSwitch,
                         callSyncOn = callSyncOn,
+                        supervisorOn = supervisorOn,
                         canBank = institution.writable && ("*" in perms || "bank.manage" in perms),
                         canSeeChanges =
                         "*" in perms || "leads.view_all" in perms || "settings.manage" in perms || "leads.view_team" in perms,
@@ -476,7 +480,10 @@ fun HomeScreen(
                     onReports = { leadStart = "reports" },
                     onActivity = { leadStart = "activity" },
                     onLeaderboard = { leadStart = "leaderboard" },
-                    aiToday = { ChanceTodayCard(leads, onOpen = { leadStart = "lead/$it" }) }
+                    aiToday = {
+                        SupervisorHomeCard(leads, onOpen = { leadStart = it }, onOpenLead = { leadStart = "lead/$it" })
+                        ChanceTodayCard(leads, onOpen = { leadStart = "lead/$it" })
+                    }
                 )
             }
         }

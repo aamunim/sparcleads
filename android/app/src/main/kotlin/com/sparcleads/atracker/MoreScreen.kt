@@ -59,6 +59,8 @@ data class MoreData(
     val canSeeActivity: Boolean = false,
     /** Admins and people who see every lead: Admission contribution (§4.3). */
     val canSeeContribution: Boolean = false,
+    /** The Supervisor module is on (§7.3). */
+    val supervisorOn: Boolean = false,
     /** SMS is on and this person may send (§5.2 8.5). */
     val canSendSms: Boolean = false,
     /** Referrers and the referral inbox (§6.1 12.1). */
@@ -267,6 +269,17 @@ fun MoreScreen(data: MoreData, onOpen: (String) -> Unit, modifier: Modifier = Mo
                         tone = c.info,
                         onClick = { onOpen("reports") }
                     )
+                }
+                if (data.supervisorOn) {
+                    add {
+                        NavRow(
+                            stringResource(S.string.sup_title),
+                            subtitle = stringResource(S.string.more_supervisor_sub),
+                            icon = AtIcons.ListChecks,
+                            tone = c.ai,
+                            onClick = { onOpen("supervisor") }
+                        )
+                    }
                 }
                 add {
                     NavRow(

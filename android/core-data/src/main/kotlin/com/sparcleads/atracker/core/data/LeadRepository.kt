@@ -151,6 +151,12 @@ import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.model.StudentRefPreview
 import com.sparcleads.atracker.core.model.StudentsPage
 import com.sparcleads.atracker.core.model.StudentsSummary
+import com.sparcleads.atracker.core.model.SupCheck
+import com.sparcleads.atracker.core.model.SupFinding
+import com.sparcleads.atracker.core.model.SupHome
+import com.sparcleads.atracker.core.model.SupPerson
+import com.sparcleads.atracker.core.model.SupRuleStat
+import com.sparcleads.atracker.core.model.SupTask
 import com.sparcleads.atracker.core.model.SyncHealth
 import com.sparcleads.atracker.core.model.TagItem
 import com.sparcleads.atracker.core.model.TaskDraft
@@ -1234,6 +1240,46 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun aiCreditQueueAll(): Result<Int> = api.rpc("ai_credit_queue_all", buildJsonObject {})
 
     suspend fun aiCreditOverview(): Result<CreditOverview> = api.rpc("ai_credit_overview", buildJsonObject {})
+
+    // ---------------------------------------------------------------- Supervisor (§7.3, 20261205001800_supervisor.sql)
+
+    suspend fun supervisorHome(): Result<SupHome> = api.rpc("supervisor_home", buildJsonObject {})
+
+    suspend fun supervisorSetting(): Result<JsonObject> = api.rpc("supervisor_setting", buildJsonObject {})
+
+    suspend fun supervisorFindings(scope: String, user: String? = null, severity: String? = null): Result<List<SupFinding>> = api.rpc(
+        "supervisor_findings_list",
+        buildJsonObject {
+            put("p_scope", scope)
+            put("p_user", user)
+            put("p_severity", severity)
+            put("p_snoozed", false)
+        }
+    )
+
+    suspend fun supervisorMark(ids: List<String>, status: String, days: Int = 1): Result<Int> = api.rpc(
+        "supervisor_mark",
+        buildJsonObject {
+            put("p_ids", JsonArray(ids.map { JsonPrimitive(it) }))
+            put("p_status", status)
+            put("p_days", days)
+        }
+    )
+
+    suspend fun supervisorCheckNow(): Result<SupCheck> = api.rpc("supervisor_check_now", buildJsonObject {})
+
+    suspend fun supervisorTasks(user: String? = null, limit: Int = 50): Result<List<SupTask>> = api.rpc(
+        "supervisor_tasks",
+        buildJsonObject {
+            put("p_user", user)
+            put("p_limit", limit)
+        }
+    )
+
+    suspend fun supervisorTeam(): Result<List<SupPerson>> = api.rpc("supervisor_team", buildJsonObject {})
+
+    suspend fun supervisorRuleStats(days: Int = 30): Result<List<SupRuleStat>> =
+        api.rpc("supervisor_rule_stats", buildJsonObject { put("p_days", days) })
 
     // ---------------------------------------------------------------- SMS (§5.2)
 

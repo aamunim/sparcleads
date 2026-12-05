@@ -556,6 +556,14 @@
     "admission_credit_answers": {
       "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000972', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.admission_credit_answers (lead_id, institution_id, provider) select id, '{inst}', 'claude' from l",
       "readable_by_member": false
+    },
+    "supervisor_findings": {
+      "insert": "insert into public.supervisor_findings (institution_id, rule, key, user_id, severity, audience) values ('{inst}', 'no_note', 'no_note:{tag}', '{user}', 'improve', 'own')",
+      "readable_by_member": true
+    },
+    "supervisor_runs": {
+      "insert": "insert into public.supervisor_runs (institution_id) values ('{inst}')",
+      "readable_by_member": false
     }
   }
 }
