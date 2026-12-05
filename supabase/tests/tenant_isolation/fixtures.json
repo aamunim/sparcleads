@@ -564,6 +564,30 @@
     "supervisor_runs": {
       "insert": "insert into public.supervisor_runs (institution_id) values ('{inst}')",
       "readable_by_member": false
+    },
+    "note_insights": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000973', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.note_insights (institution_id, source, source_id, lead_id, note_at, text_hash) select '{inst}', 'note', '{tag}', id, now(), 'h' from l",
+      "readable_by_member": false
+    },
+    "supervisor_ai_jobs": {
+      "insert": "insert into public.supervisor_ai_jobs (institution_id, kind) values ('{inst}', 'notes')",
+      "readable_by_member": false
+    },
+    "supervisor_reports": {
+      "insert": "insert into public.supervisor_reports (institution_id, kind, period) values ('{inst}', 'daily', current_date)",
+      "readable_by_member": false
+    },
+    "supervisor_asks": {
+      "insert": "insert into public.supervisor_asks (institution_id, user_id, question) values ('{inst}', '{user}', 'How is it going?')",
+      "readable_by_member": false
+    },
+    "supervisor_ai_uses": {
+      "insert": "insert into public.supervisor_ai_uses (institution_id, user_id, day, kind) values ('{inst}', '{user}', current_date, 'tip')",
+      "readable_by_member": false
+    },
+    "admission_targets": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'Fx {tag}') returning id) insert into public.admission_targets (institution_id, month, course_id, target) select '{inst}', date_trunc('month', now())::date, id, 10 from c",
+      "readable_by_member": false
     }
   }
 }
