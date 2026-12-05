@@ -28,7 +28,9 @@ select set_config('request.jwt.claims',
     '{"sub": "c0000000-0000-4000-8000-00000000000c", "session_id": "5e550000-0000-4000-8000-00000000000c", "role": "authenticated", "aal": "aal1"}', true);
 set local role authenticated;
 insert into k values ('lead', public.create_lead('{"name": "Rahim", "phone": "01711000001"}'));
-select public.schedule_follow_up(pg_temp.k('lead'), now() + interval '1 hour');
+-- within today in Dhaka, even close to midnight
+select public.schedule_follow_up(pg_temp.k('lead'), greatest(now() + interval '1 minute', least(now() + interval '1 hour',
+    (date_trunc('day', now() at time zone 'Asia/Dhaka') + interval '23 hours 59 minutes') at time zone 'Asia/Dhaka')));
 
 -- A connected call
 insert into k values ('c1', public.log_call(pg_temp.k('lead'), 'connected', 'Wants hostel', 120));

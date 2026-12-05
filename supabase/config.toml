@@ -52,5 +52,9 @@ verify_jwt = false
 [functions.export-worker]
 verify_jwt = false
 
+# Woken by private.ai_kick() (cron ai-tick and right after an action) with the shared secret header.
+[functions.ai-worker]
+verify_jwt = false
+
 [functions.sms-inbound]
 verify_jwt = false

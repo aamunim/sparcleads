@@ -6,6 +6,8 @@ import com.sparcleads.atracker.core.model.AdmissionForm
 import com.sparcleads.atracker.core.model.AdmissionPaper
 import com.sparcleads.atracker.core.model.AdmissionTest
 import com.sparcleads.atracker.core.model.AdmitResult
+import com.sparcleads.atracker.core.model.AiAdmin
+import com.sparcleads.atracker.core.model.AiCredit
 import com.sparcleads.atracker.core.model.AppTimeReport
 import com.sparcleads.atracker.core.model.ApprovalAnswer
 import com.sparcleads.atracker.core.model.ApprovalFlows
@@ -21,6 +23,8 @@ import com.sparcleads.atracker.core.model.BuilderResult
 import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.CaptureResult
+import com.sparcleads.atracker.core.model.ChanceCounts
+import com.sparcleads.atracker.core.model.ChanceToday
 import com.sparcleads.atracker.core.model.ChangeLine
 import com.sparcleads.atracker.core.model.ClosePlan
 import com.sparcleads.atracker.core.model.CloseResult
@@ -37,6 +41,7 @@ import com.sparcleads.atracker.core.model.ContribSummary
 import com.sparcleads.atracker.core.model.CourseAdmissionFee
 import com.sparcleads.atracker.core.model.CourseFee
 import com.sparcleads.atracker.core.model.CreditBreakdown
+import com.sparcleads.atracker.core.model.CreditOverview
 import com.sparcleads.atracker.core.model.CreditResult
 import com.sparcleads.atracker.core.model.CreditStatus
 import com.sparcleads.atracker.core.model.DeletedLead
@@ -68,6 +73,7 @@ import com.sparcleads.atracker.core.model.ImportBatch
 import com.sparcleads.atracker.core.model.ImportChunk
 import com.sparcleads.atracker.core.model.IssuedDocument
 import com.sparcleads.atracker.core.model.LeadCalls
+import com.sparcleads.atracker.core.model.LeadChance
 import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadDocuments
 import com.sparcleads.atracker.core.model.LeadEmails
@@ -145,6 +151,24 @@ import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.model.StudentRefPreview
 import com.sparcleads.atracker.core.model.StudentsPage
 import com.sparcleads.atracker.core.model.StudentsSummary
+import com.sparcleads.atracker.core.model.SupAsks
+import com.sparcleads.atracker.core.model.SupChat
+import com.sparcleads.atracker.core.model.SupChatList
+import com.sparcleads.atracker.core.model.SupChatSent
+import com.sparcleads.atracker.core.model.SupCheck
+import com.sparcleads.atracker.core.model.SupCoachState
+import com.sparcleads.atracker.core.model.SupFinding
+import com.sparcleads.atracker.core.model.SupForecast
+import com.sparcleads.atracker.core.model.SupHome
+import com.sparcleads.atracker.core.model.SupImpact
+import com.sparcleads.atracker.core.model.SupObjections
+import com.sparcleads.atracker.core.model.SupPerson
+import com.sparcleads.atracker.core.model.SupPlaybookItem
+import com.sparcleads.atracker.core.model.SupReports
+import com.sparcleads.atracker.core.model.SupRuleStat
+import com.sparcleads.atracker.core.model.SupTargets
+import com.sparcleads.atracker.core.model.SupTask
+import com.sparcleads.atracker.core.model.SupTipState
 import com.sparcleads.atracker.core.model.SyncHealth
 import com.sparcleads.atracker.core.model.TagItem
 import com.sparcleads.atracker.core.model.TaskDraft
@@ -195,7 +219,9 @@ data class LeadQuery(
     val stageIds: List<String> = emptyList(),
     val ratings: List<String> = emptyList(),
     val nextCall: String? = null,
-    val includeClosed: Boolean = false
+    val includeClosed: Boolean = false,
+    /** The "🔮 AI Hot" chip. */
+    val aiHot: Boolean = false
 )
 
 /** Leads (RPCs of 20261202000900_leads_core.sql and 20261202001000_leads_list.sql). */
@@ -216,6 +242,7 @@ class LeadRepository(private val api: SupabaseRpc) {
                     if (query.ratings.isNotEmpty()) put("ratings", strings(query.ratings))
                     query.nextCall?.let { put("next_call", it) }
                     if (query.includeClosed) put("closed", "include")
+                    if (query.aiHot) put("ai_levels", strings(listOf("hot")))
                 }
             )
         }
@@ -1156,6 +1183,226 @@ class LeadRepository(private val api: SupabaseRpc) {
         buildJsonObject {
             put("p_user", userId)
             put("p_hidden", hidden)
+        }
+    )
+
+    // ---------------------------------------------------------------- AI (§7, 20261205001500_ai_core.sql)
+
+    suspend fun aiGet(): Result<AiAdmin> = api.rpc("ai_get", buildJsonObject {})
+
+    suspend fun aiKeySet(provider: String, key: String): Result<Unit> = api.rpcUnit(
+        "ai_key_set",
+        buildJsonObject {
+            put("p_provider", provider)
+            put("p_key", key.trim())
+        }
+    )
+
+    suspend fun aiKeyRemove(provider: String): Result<Unit> = api.rpcUnit("ai_key_remove", buildJsonObject { put("p_provider", provider) })
+
+    suspend fun aiKeyTest(provider: String): Result<Unit> = api.rpcUnit("ai_key_test", buildJsonObject { put("p_provider", provider) })
+
+    // ---------------------------------------------------------------- AI chance (§7.1 6.4, 20261205001600_ai_chance.sql)
+
+    suspend fun aiChanceCanView(): Result<Boolean> = api.rpc("ai_chance_can_view", buildJsonObject {})
+
+    suspend fun aiChanceGet(leadId: String): Result<LeadChance> = api.rpc("ai_chance_get", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun aiChanceRequest(leadId: String, force: Boolean): Result<LeadChance> = api.rpc(
+        "ai_chance_request",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_force", force)
+        }
+    )
+
+    suspend fun aiChanceRequestMany(leadIds: List<String>, force: Boolean): Result<JsonObject> = api.rpc(
+        "ai_chance_request_many",
+        buildJsonObject {
+            put("p_lead_ids", strings(leadIds))
+            put("p_force", force)
+        }
+    )
+
+    suspend fun aiChanceToday(limit: Int = 5): Result<List<ChanceToday>> = api.rpc(
+        "ai_chance_today",
+        buildJsonObject {
+            put("p_limit", limit)
+        }
+    )
+
+    suspend fun aiChanceCounts(): Result<ChanceCounts> = api.rpc("ai_chance_counts", buildJsonObject {})
+
+    suspend fun aiChanceQueue(kind: String, now: Boolean): Result<Int> = api.rpc(
+        "ai_chance_queue",
+        buildJsonObject {
+            put("p_kind", kind)
+            put("p_now", now)
+        }
+    )
+
+    suspend fun aiChanceStop(): Result<Int> = api.rpc("ai_chance_stop", buildJsonObject {})
+
+    // ---------------------------------------------------------------- AI admission credit (§7.1 6.3, 20261205001700_ai_credit.sql)
+
+    suspend fun aiCreditGet(leadId: String): Result<AiCredit> = api.rpc("ai_credit_get", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun aiCreditRedo(leadId: String): Result<AiCredit> = api.rpc("ai_credit_redo", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun aiCreditQueueAll(): Result<Int> = api.rpc("ai_credit_queue_all", buildJsonObject {})
+
+    suspend fun aiCreditOverview(): Result<CreditOverview> = api.rpc("ai_credit_overview", buildJsonObject {})
+
+    // ---------------------------------------------------------------- Supervisor (§7.3, 20261205001800_supervisor.sql)
+
+    suspend fun supervisorHome(): Result<SupHome> = api.rpc("supervisor_home", buildJsonObject {})
+
+    suspend fun supervisorSetting(): Result<JsonObject> = api.rpc("supervisor_setting", buildJsonObject {})
+
+    suspend fun supervisorFindings(scope: String, user: String? = null, severity: String? = null): Result<List<SupFinding>> = api.rpc(
+        "supervisor_findings_list",
+        buildJsonObject {
+            put("p_scope", scope)
+            put("p_user", user)
+            put("p_severity", severity)
+            put("p_snoozed", false)
+        }
+    )
+
+    suspend fun supervisorMark(ids: List<String>, status: String, days: Int = 1): Result<Int> = api.rpc(
+        "supervisor_mark",
+        buildJsonObject {
+            put("p_ids", JsonArray(ids.map { JsonPrimitive(it) }))
+            put("p_status", status)
+            put("p_days", days)
+        }
+    )
+
+    suspend fun supervisorCheckNow(): Result<SupCheck> = api.rpc("supervisor_check_now", buildJsonObject {})
+
+    suspend fun supervisorTasks(user: String? = null, limit: Int = 50): Result<List<SupTask>> = api.rpc(
+        "supervisor_tasks",
+        buildJsonObject {
+            put("p_user", user)
+            put("p_limit", limit)
+        }
+    )
+
+    suspend fun supervisorTeam(): Result<List<SupPerson>> = api.rpc("supervisor_team", buildJsonObject {})
+
+    suspend fun supervisorRuleStats(days: Int = 30): Result<List<SupRuleStat>> =
+        api.rpc("supervisor_rule_stats", buildJsonObject { put("p_days", days) })
+
+    // ---------------------------------------------------------------- Supervisor AI (§7.3 7.6, 20261205001900_supervisor_ai.sql)
+
+    suspend fun supervisorReports(): Result<SupReports> = api.rpc("supervisor_reports_latest", buildJsonObject {})
+
+    suspend fun supervisorTip(): Result<SupTipState> = api.rpc("supervisor_tip", buildJsonObject {})
+
+    suspend fun supervisorCoach(user: String, make: Boolean): Result<SupCoachState> = api.rpc(
+        "supervisor_coach",
+        buildJsonObject {
+            put("p_user", user)
+            put("p_make", make)
+        }
+    )
+
+    suspend fun supervisorAsk(question: String): Result<String> = api.rpc("supervisor_ask", buildJsonObject { put("p_question", question) })
+
+    suspend fun supervisorAsks(limit: Int = 20): Result<SupAsks> = api.rpc(
+        "supervisor_asks_list",
+        buildJsonObject {
+            put("p_limit", limit)
+        }
+    )
+
+    suspend fun supervisorTargets(month: String?): Result<SupTargets> = api.rpc(
+        "supervisor_targets",
+        buildJsonObject {
+            put("p_month", month)
+        }
+    )
+
+    suspend fun supervisorTargetsSet(month: String, items: Map<String, Int>): Result<Unit> = api.rpcUnit(
+        "supervisor_targets_set",
+        buildJsonObject {
+            put("p_month", month)
+            put(
+                "p_items",
+                buildJsonArray {
+                    items.forEach { (course, target) ->
+                        add(
+                            buildJsonObject {
+                                put("course_id", course)
+                                put("target", target)
+                            }
+                        )
+                    }
+                }
+            )
+        }
+    )
+
+    suspend fun supervisorForecast(month: String? = null): Result<SupForecast> =
+        api.rpc("supervisor_forecast", buildJsonObject { put("p_month", month) })
+
+    suspend fun supervisorObjections(days: Int = 30): Result<SupObjections> =
+        api.rpc("supervisor_objections", buildJsonObject { put("p_days", days) })
+
+    suspend fun supervisorImpact(): Result<SupImpact> = api.rpc("supervisor_impact", buildJsonObject {})
+
+    /** The playbook setting (empty answers are left out by the caller). */
+    suspend fun supervisorPlaybookSave(items: List<SupPlaybookItem>, version: Int): Result<Unit> = setSetting(
+        "supervisor_playbook",
+        buildJsonObject {
+            put(
+                "items",
+                buildJsonArray {
+                    items.forEach { i ->
+                        add(
+                            buildJsonObject {
+                                put("kind", i.kind)
+                                put("answer", i.answer)
+                            }
+                        )
+                    }
+                }
+            )
+        },
+        version
+    )
+
+    // ---------------------------------------------------------------- Supervisor chat (§7.3 7.8, 20261205002000_supervisor_chat.sql)
+
+    suspend fun supervisorChatList(): Result<SupChatList> = api.rpc("supervisor_chat_list", buildJsonObject {})
+
+    suspend fun supervisorChatGet(id: String): Result<SupChat> = api.rpc("supervisor_chat_get", buildJsonObject { put("p_chat", id) })
+
+    suspend fun supervisorChatEdit(id: String, title: String? = null, pinned: Boolean? = null, delete: Boolean = false): Result<Unit> =
+        api.rpcUnit(
+            "supervisor_chat_edit",
+            buildJsonObject {
+                put("p_chat", id)
+                put("p_title", title)
+                put("p_pinned", pinned)
+                put("p_delete", delete)
+            }
+        )
+
+    suspend fun supervisorChatSend(chat: String?, text: String): Result<SupChatSent> = api.rpc(
+        "supervisor_chat_send",
+        buildJsonObject {
+            put("p_chat", chat)
+            put("p_text", text)
+        }
+    )
+
+    suspend fun supervisorChatAct(message: String, index: Int, yes: Boolean): Result<JsonObject> = api.rpc(
+        "supervisor_chat_act",
+        buildJsonObject {
+            put("p_message", message)
+            put("p_index", index)
+            put("p_yes", yes)
         }
     )
 

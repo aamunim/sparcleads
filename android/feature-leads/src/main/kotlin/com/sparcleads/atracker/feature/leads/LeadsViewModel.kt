@@ -22,10 +22,12 @@ data class LeadsState(
     val total: Int = 0,
     val lookups: Lookups = Lookups(),
     val loading: Boolean = true,
-    val error: Boolean = false
+    val error: Boolean = false,
+    /** This person may see the AI chance (module on and in "who sees"). */
+    val aiChance: Boolean = false
 ) {
     val endReached: Boolean get() = rows.size >= total
-    val filtered: Boolean get() = query.search.isNotBlank() || query.mine || query.starred || query.includeClosed
+    val filtered: Boolean get() = query.search.isNotBlank() || query.mine || query.starred || query.includeClosed || query.aiHot
 }
 
 /** The Leads tab (§2.4): search after 300 ms, sorts, My list, starred, pages of 30. */
@@ -36,6 +38,7 @@ class LeadsViewModel(private val repo: LeadRepository, private val me: String?) 
 
     init {
         viewModelScope.launch { repo.lookups().onSuccess { l -> _state.value = _state.value.copy(lookups = l) } }
+        viewModelScope.launch { repo.aiChanceCanView().onSuccess { v -> _state.value = _state.value.copy(aiChance = v) } }
         refresh()
     }
 
@@ -44,6 +47,7 @@ class LeadsViewModel(private val repo: LeadRepository, private val me: String?) 
     fun toggleMine() = change(_state.value.query.copy(mine = !_state.value.query.mine))
     fun toggleStarred() = change(_state.value.query.copy(starred = !_state.value.query.starred))
     fun toggleClosed() = change(_state.value.query.copy(includeClosed = !_state.value.query.includeClosed))
+    fun toggleAiHot() = change(_state.value.query.copy(aiHot = !_state.value.query.aiHot))
 
     /** Back first clears the search (§2.4.5); returns false when there was nothing to clear. */
     fun clearSearch(): Boolean {

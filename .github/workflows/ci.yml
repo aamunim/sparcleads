@@ -160,7 +160,7 @@ jobs:
       - run: deno lint
       - run: deno check */index.ts
       - name: Tests (no network)
-        run: deno test --deny-net
+        run: deno test --deny-net --allow-env
 
   web-check:
     needs: changes

@@ -524,6 +524,78 @@
     "lead_events": {
       "insert": "with e as (insert into public.events (institution_id, name, start_at, end_at, code) values ('{inst}', 'Fair {tag}', now(), now() + interval '1 hour', private.event_code_new()) returning id) , l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000961', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_events (institution_id, lead_id, event_id, channel, is_new) select '{inst}', l.id, e.id, 'staff', true from e, l",
       "readable_by_member": false
+    },
+    "ai_provider_status": {
+      "insert": "insert into public.ai_provider_status (institution_id, provider) values ('{inst}', 'claude')",
+      "readable_by_member": false
+    },
+    "ai_usage_daily": {
+      "insert": "insert into public.ai_usage_daily (institution_id, day, feature, provider, model) values ('{inst}', current_date, 'fx_{tag}', 'claude', 'claude-sonnet-5-5')",
+      "readable_by_member": false
+    },
+    "lead_chances": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000971', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_chances (lead_id, institution_id, status) select id, '{inst}', 'idle' from l",
+      "readable_by_member": false
+    },
+    "lead_chance_answers": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000971', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_chance_answers (lead_id, institution_id, provider, chance, level) select id, '{inst}', 'claude', 50, 'warm' from l",
+      "readable_by_member": false
+    },
+    "ai_chance_requests": {
+      "insert": "insert into public.ai_chance_requests (institution_id, user_id) values ('{inst}', '{user}')",
+      "readable_by_member": false
+    },
+    "ai_chance_runs": {
+      "insert": "insert into public.ai_chance_runs (institution_id, last_daily) values ('{inst}', current_date)",
+      "readable_by_member": false
+    },
+    "admission_credits": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000972', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.admission_credits (lead_id, institution_id, status) select id, '{inst}', 'done' from l",
+      "readable_by_member": false
+    },
+    "admission_credit_answers": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000972', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.admission_credit_answers (lead_id, institution_id, provider) select id, '{inst}', 'claude' from l",
+      "readable_by_member": false
+    },
+    "supervisor_findings": {
+      "insert": "insert into public.supervisor_findings (institution_id, rule, key, user_id, severity, audience) values ('{inst}', 'no_note', 'no_note:{tag}', '{user}', 'improve', 'own')",
+      "readable_by_member": true
+    },
+    "supervisor_runs": {
+      "insert": "insert into public.supervisor_runs (institution_id) values ('{inst}')",
+      "readable_by_member": false
+    },
+    "note_insights": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000973', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.note_insights (institution_id, source, source_id, lead_id, note_at, text_hash) select '{inst}', 'note', '{tag}', id, now(), 'h' from l",
+      "readable_by_member": false
+    },
+    "supervisor_ai_jobs": {
+      "insert": "insert into public.supervisor_ai_jobs (institution_id, kind) values ('{inst}', 'notes')",
+      "readable_by_member": false
+    },
+    "supervisor_reports": {
+      "insert": "insert into public.supervisor_reports (institution_id, kind, period) values ('{inst}', 'daily', current_date)",
+      "readable_by_member": false
+    },
+    "supervisor_asks": {
+      "insert": "insert into public.supervisor_asks (institution_id, user_id, question) values ('{inst}', '{user}', 'How is it going?')",
+      "readable_by_member": false
+    },
+    "supervisor_ai_uses": {
+      "insert": "insert into public.supervisor_ai_uses (institution_id, user_id, day, kind) values ('{inst}', '{user}', current_date, 'tip')",
+      "readable_by_member": false
+    },
+    "admission_targets": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'Fx {tag}') returning id) insert into public.admission_targets (institution_id, month, course_id, target) select '{inst}', date_trunc('month', now())::date, id, 10 from c",
+      "readable_by_member": false
+    },
+    "supervisor_chats": {
+      "insert": "insert into public.supervisor_chats (institution_id, user_id, title) values ('{inst}', '{user}', 'Hello')",
+      "readable_by_member": false
+    },
+    "supervisor_chat_messages": {
+      "insert": "with c as (insert into public.supervisor_chats (institution_id, user_id, title) values ('{inst}', '{user}', 'Hi') returning id) insert into public.supervisor_chat_messages (institution_id, chat_id, role, body) select '{inst}', c.id, 'user', 'Hi' from c",
+      "readable_by_member": false
     }
   }
 }

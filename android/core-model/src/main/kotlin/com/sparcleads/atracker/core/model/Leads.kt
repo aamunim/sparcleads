@@ -25,7 +25,10 @@ data class LeadRow(
     @SerialName("closed_at") val closedAt: String? = null,
     val version: Int = 1,
     val starred: Boolean = false,
-    val match: String? = null
+    val match: String? = null,
+    /** 🔮 AI chance (§7.1 6.4), only for people who may see it. */
+    @SerialName("ai_chance") val aiChance: Int? = null,
+    @SerialName("ai_level") val aiLevel: String? = null
 ) {
     /** What the card shows under the name: phone, else WhatsApp number or @username. */
     val contact: String? get() = phone ?: whatsappNumber ?: whatsappUsername?.let { "@$it" }
@@ -159,7 +162,15 @@ enum class LeadSort(val key: String) {
     NAME("name"),
     NOT_CONTACTED_LONGEST("not_contacted_longest"),
     RECENTLY_CONTACTED("recently_contacted"),
-    SCORE("score")
+    SCORE("score"),
+    AI_CHANCE("ai_chance"),
+    AI_CALL_FIRST("ai_call_first"),
+    AI_RISING("ai_rising"),
+    AI_FALLING("ai_falling"),
+    AI_LOWEST("ai_lowest");
+
+    /** The AI sorts, shown only to people who may see the AI chance. */
+    val ai: Boolean get() = key.startsWith("ai_")
 }
 
 /** What the Add / Edit lead form holds while typing (§2.10); also the body of a draft (§2.55). */
