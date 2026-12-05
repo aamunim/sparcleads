@@ -51,6 +51,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"admission_credit_answers": {
+                  Row: {
+                    "confidence": string | null,"decisive": string | null,"done_at": string,"institution_id": string,"lead_id": string,"model": string | null,"provider": string,"shares": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "confidence"?: string | null,"decisive"?: string | null,"done_at"?: string,"institution_id": string,"lead_id": string,"model"?: string | null,"provider": string,"shares"?: NonNullable<Json>
+                  }
+                  Update: {
+                    "confidence"?: string | null,"decisive"?: string | null,"done_at"?: string,"institution_id"?: string,"lead_id"?: string,"model"?: string | null,"provider"?: string,"shares"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "admission_credit_answers_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "admission_credit_answers_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"admission_credits": {
+                  Row: {
+                    "confidence": string | null,"decisive": string | null,"done_at": string | null,"due_at": string | null,"error": string | null,"institution_id": string,"lead_id": string,"model": string | null,"provider": string | null,"queue_kind": string | null,"requested_by": string | null,"side_note": string | null,"started_at": string | null,"status": string,"tries": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "confidence"?: string | null,"decisive"?: string | null,"done_at"?: string | null,"due_at"?: string | null,"error"?: string | null,"institution_id": string,"lead_id": string,"model"?: string | null,"provider"?: string | null,"queue_kind"?: string | null,"requested_by"?: string | null,"side_note"?: string | null,"started_at"?: string | null,"status"?: string,"tries"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "confidence"?: string | null,"decisive"?: string | null,"done_at"?: string | null,"due_at"?: string | null,"error"?: string | null,"institution_id"?: string,"lead_id"?: string,"model"?: string | null,"provider"?: string | null,"queue_kind"?: string | null,"requested_by"?: string | null,"side_note"?: string | null,"started_at"?: string | null,"status"?: string,"tries"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "admission_credits_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "admission_credits_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: true
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"admission_papers": {
                   Row: {
                     "course_ids": (string)[],"created_at": string,"description": string | null,"id": string,"institution_id": string,"is_active": boolean,"is_required": boolean,"name": string,"name_bn": string | null,"sort_order": number,"updated_at": string
@@ -4134,6 +4186,30 @@ isOneToOne: false
                            },
 "ai_chance_today":
 { Args: { "p_limit"?: number }; Returns: Json
+                           },
+"ai_credit_claim":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
+"ai_credit_fail":
+{ Args: { "p_error": string,"p_lead_id": string,"p_retry"?: boolean }; Returns: undefined
+                           },
+"ai_credit_get":
+{ Args: { "p_lead_id": string }; Returns: Json
+                           },
+"ai_credit_overview":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"ai_credit_queue_all":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"ai_credit_redo":
+{ Args: { "p_lead_id": string }; Returns: Json
+                           },
+"ai_credit_release":
+{ Args: { "p_error"?: string,"p_lead_id": string }; Returns: undefined
+                           },
+"ai_credit_save":
+{ Args: { "p_confidence": string,"p_counts"?: boolean,"p_decisive": string,"p_lead_id": string,"p_model": string,"p_provider": string,"p_shares": Json,"p_side_note"?: string }; Returns: undefined
                            },
 "ai_get":
 { Args: Record<PropertyKey, never>; Returns: Json
