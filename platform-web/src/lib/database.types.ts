@@ -129,6 +129,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"ai_provider_status": {
+                  Row: {
+                    "id": string,"institution_id": string,"key_hint": string | null,"key_set_at": string | null,"key_set_by": string | null,"last_error": string | null,"last_ok_at": string | null,"last_problem": string | null,"last_problem_at": string | null,"model_auto": string | null,"models": NonNullable<Json>,"paused_until": string | null,"provider": string,"test_at": string | null,"test_requested_at": string | null,"test_started_at": string | null,"test_state": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"institution_id": string,"key_hint"?: string | null,"key_set_at"?: string | null,"key_set_by"?: string | null,"last_error"?: string | null,"last_ok_at"?: string | null,"last_problem"?: string | null,"last_problem_at"?: string | null,"model_auto"?: string | null,"models"?: NonNullable<Json>,"paused_until"?: string | null,"provider": string,"test_at"?: string | null,"test_requested_at"?: string | null,"test_started_at"?: string | null,"test_state"?: string
+                  }
+                  Update: {
+                    "id"?: string,"institution_id"?: string,"key_hint"?: string | null,"key_set_at"?: string | null,"key_set_by"?: string | null,"last_error"?: string | null,"last_ok_at"?: string | null,"last_problem"?: string | null,"last_problem_at"?: string | null,"model_auto"?: string | null,"models"?: NonNullable<Json>,"paused_until"?: string | null,"provider"?: string,"test_at"?: string | null,"test_requested_at"?: string | null,"test_started_at"?: string | null,"test_state"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_provider_status_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ai_usage_daily": {
+                  Row: {
+                    "cache_read": number,"cache_write": number,"cost_usd": number,"day": string,"feature": string,"institution_id": string,"model": string,"provider": string,"runs": number,"tokens_in": number,"tokens_out": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cache_read"?: number,"cache_write"?: number,"cost_usd"?: number,"day": string,"feature": string,"institution_id": string,"model": string,"provider": string,"runs"?: number,"tokens_in"?: number,"tokens_out"?: number
+                  }
+                  Update: {
+                    "cache_read"?: number,"cache_write"?: number,"cost_usd"?: number,"day"?: string,"feature"?: string,"institution_id"?: string,"model"?: string,"provider"?: string,"runs"?: number,"tokens_in"?: number,"tokens_out"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_usage_daily_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"app_nudges": {
                   Row: {
                     "closed_at": string | null,"created_at": string,"created_by": string | null,"id": string,"institution_id": string,"kind": string,"message": string | null,"reason": string,"seen_at": string | null,"user_id": string
@@ -3966,6 +4006,33 @@ isOneToOne: false
                            },
 "admission_papers_reorder":
 { Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
+"ai_get":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"ai_key_remove":
+{ Args: { "p_provider": string }; Returns: undefined
+                           },
+"ai_key_set":
+{ Args: { "p_key": string,"p_provider": string }; Returns: Json
+                           },
+"ai_key_test":
+{ Args: { "p_provider": string }; Returns: Json
+                           },
+"ai_mask":
+{ Args: { "p_text": string }; Returns: string
+                           },
+"ai_worker_problem":
+{ Args: { "p_error": string,"p_institution_id": string,"p_pause_minutes"?: number,"p_problem": string,"p_provider": string }; Returns: undefined
+                           },
+"ai_worker_test_done":
+{ Args: { "p_error"?: string,"p_institution_id": string,"p_models"?: Json,"p_ok": boolean,"p_problem"?: string,"p_provider": string }; Returns: undefined
+                           },
+"ai_worker_tests_claim":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
+"ai_worker_usage":
+{ Args: { "p_cache_read"?: number,"p_cache_write"?: number,"p_feature": string,"p_in": number,"p_institution_id": string,"p_model": string,"p_out": number,"p_provider": string }; Returns: undefined
                            },
 "app_brand":
 { Args: { "p_institution_id": string }; Returns: Json
