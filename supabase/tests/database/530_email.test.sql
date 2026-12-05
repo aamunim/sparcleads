@@ -56,9 +56,9 @@ select pg_temp.as_user('a');
 select throws_ok($$select public.email_provider_save(null, '{"kind": "resend", "from_name": "Test One", "from_address": "not-an-address"}')$$,
     '22023', 'Type a valid From address.', 'the From address is checked');
 insert into k values ('p1', public.email_provider_save(null, '{"kind": "resend", "from_name": "Test One", "from_address": "Admission@Example.org",
-    "reply_to": "office@example.org", "api_key": "re_secret_abcd1234", "is_active": true}'));
+    "reply_to": "office@example.org", "api_key": "test-key-1234", "is_active": true}'));
 select is(public.email_admin_get() -> 'providers' -> 0 ->> 'key_hint', '••••1234', 'only a hint of the key');
-select ok(position('re_secret' in public.email_admin_get()::text) = 0, 'the key never leaves the server');
+select ok(position('test-key' in public.email_admin_get()::text) = 0, 'the key never leaves the server');
 select is(public.email_admin_get() -> 'providers' -> 0 ->> 'from_address', 'admission@example.org', 'the address is kept in lower case');
 
 -- off until switched on
@@ -79,7 +79,7 @@ select pg_temp.as_user('a');
 select is((select public.email_status(public.email_send_test()) ->> 'status'), 'sending', 'the test email is on its way');
 reset role;
 select is((select body ->> 'to' from webstub.requests order by id desc limit 1), '["asha@test.invalid"]', 'to the admin''s own address');
-select is((select headers ->> 'Authorization' from webstub.requests order by id desc limit 1), 'Bearer re_secret_abcd1234', 'the key goes to the service');
+select is((select headers ->> 'Authorization' from webstub.requests order by id desc limit 1), 'Bearer test-key-1234', 'the key goes to the service');
 set local role authenticated;
 
 -- a counsellor's lead

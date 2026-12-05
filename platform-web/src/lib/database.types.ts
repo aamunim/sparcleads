@@ -129,6 +129,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"app_nudges": {
+                  Row: {
+                    "closed_at": string | null,"created_at": string,"created_by": string | null,"id": string,"institution_id": string,"kind": string,"message": string | null,"reason": string,"seen_at": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id": string,"kind"?: string,"message"?: string | null,"reason": string,"seen_at"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "closed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id"?: string,"kind"?: string,"message"?: string | null,"reason"?: string,"seen_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "app_nudges_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"app_sessions": {
                   Row: {
                     "active_sec": number,"app_version": string | null,"device_key": string | null,"device_label": string | null,"ended": boolean,"id": string,"institution_id": string,"last_seen_at": string,"started_at": string,"user_id": string
@@ -451,14 +471,14 @@ isOneToOne: false
                   ]
                 },"call_sync_devices": {
                   Row: {
-                    "app_version": string | null,"device_id": string,"device_label": string | null,"directory_size": number | null,"enabled": boolean,"institution_id": string,"last_error": string | null,"last_sync_at": string | null,"permission": string | null,"updated_at": string,"user_id": string,"waiting": number | null
+                    "app_version": string | null,"device_id": string,"device_label": string | null,"directory_size": number | null,"enabled": boolean,"institution_id": string,"last_error": string | null,"last_sync_at": string | null,"permission": string | null,"sim_label": string | null,"updated_at": string,"user_id": string,"waiting": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "app_version"?: string | null,"device_id": string,"device_label"?: string | null,"directory_size"?: number | null,"enabled"?: boolean,"institution_id": string,"last_error"?: string | null,"last_sync_at"?: string | null,"permission"?: string | null,"updated_at"?: string,"user_id": string,"waiting"?: number | null
+                    "app_version"?: string | null,"device_id": string,"device_label"?: string | null,"directory_size"?: number | null,"enabled"?: boolean,"institution_id": string,"last_error"?: string | null,"last_sync_at"?: string | null,"permission"?: string | null,"sim_label"?: string | null,"updated_at"?: string,"user_id": string,"waiting"?: number | null
                   }
                   Update: {
-                    "app_version"?: string | null,"device_id"?: string,"device_label"?: string | null,"directory_size"?: number | null,"enabled"?: boolean,"institution_id"?: string,"last_error"?: string | null,"last_sync_at"?: string | null,"permission"?: string | null,"updated_at"?: string,"user_id"?: string,"waiting"?: number | null
+                    "app_version"?: string | null,"device_id"?: string,"device_label"?: string | null,"directory_size"?: number | null,"enabled"?: boolean,"institution_id"?: string,"last_error"?: string | null,"last_sync_at"?: string | null,"permission"?: string | null,"sim_label"?: string | null,"updated_at"?: string,"user_id"?: string,"waiting"?: number | null
                   }
                   Relationships: [
                     {
@@ -853,6 +873,90 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "document_templates_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"email_messages": {
+                  Row: {
+                    "body": string,"category": string,"cc_email": string | null,"created_at": string,"created_by": string | null,"done_at": string | null,"error": string | null,"http_status": number | null,"id": number,"institution_id": string,"is_test": boolean,"lead_id": string | null,"ledger_id": number | null,"not_before": string | null,"provider_id": string | null,"provider_message_id": string | null,"request_id": number | null,"response": string | null,"sent_at": string | null,"status": string,"subject": string,"template_id": string | null,"to_email": string,"tries": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"category"?: string,"cc_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"error"?: string | null,"http_status"?: number | null,"id"?: never,"institution_id": string,"is_test"?: boolean,"lead_id"?: string | null,"ledger_id"?: number | null,"not_before"?: string | null,"provider_id"?: string | null,"provider_message_id"?: string | null,"request_id"?: number | null,"response"?: string | null,"sent_at"?: string | null,"status"?: string,"subject": string,"template_id"?: string | null,"to_email": string,"tries"?: number
+                  }
+                  Update: {
+                    "body"?: string,"category"?: string,"cc_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"error"?: string | null,"http_status"?: number | null,"id"?: never,"institution_id"?: string,"is_test"?: boolean,"lead_id"?: string | null,"ledger_id"?: number | null,"not_before"?: string | null,"provider_id"?: string | null,"provider_message_id"?: string | null,"request_id"?: number | null,"response"?: string | null,"sent_at"?: string | null,"status"?: string,"subject"?: string,"template_id"?: string | null,"to_email"?: string,"tries"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_messages_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_messages_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_messages_ledger_id_fkey"
+      columns: ["ledger_id"]
+isOneToOne: false
+      referencedRelation: "message_ledger"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_messages_provider_id_fkey"
+      columns: ["provider_id"]
+isOneToOne: false
+      referencedRelation: "email_providers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_messages_template_id_fkey"
+      columns: ["template_id"]
+isOneToOne: false
+      referencedRelation: "message_templates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"email_providers": {
+                  Row: {
+                    "created_at": string,"from_address": string,"from_name": string,"id": string,"institution_id": string,"is_active": boolean,"key_hint": string | null,"kind": string,"reply_to": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"from_address": string,"from_name": string,"id"?: string,"institution_id": string,"is_active"?: boolean,"key_hint"?: string | null,"kind": string,"reply_to"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"from_address"?: string,"from_name"?: string,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"key_hint"?: string | null,"kind"?: string,"reply_to"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_providers_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"email_suppressions": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"email": string,"institution_id": string,"reason": string,"until": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"email": string,"institution_id": string,"reason": string,"until"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"email"?: string,"institution_id"?: string,"reason"?: string,"until"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_suppressions_institution_id_fkey"
       columns: ["institution_id"]
 isOneToOne: false
       referencedRelation: "institutions"
@@ -2357,14 +2461,14 @@ isOneToOne: false
                   ]
                 },"message_templates": {
                   Row: {
-                    "body": string,"category": string,"channels": (string)[],"course_ids": (string)[],"created_at": string,"id": string,"institution_id": string,"is_active": boolean,"is_shared": boolean,"lang": string,"last_used_at": string | null,"name": string,"owner_id": string | null,"sort_order": number,"updated_at": string,"use_count": number,"version": number
+                    "body": string,"category": string,"channels": (string)[],"course_ids": (string)[],"created_at": string,"id": string,"institution_id": string,"is_active": boolean,"is_shared": boolean,"lang": string,"last_used_at": string | null,"name": string,"owner_id": string | null,"sort_order": number,"subject": string | null,"updated_at": string,"use_count": number,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"category"?: string,"channels"?: (string)[],"course_ids"?: (string)[],"created_at"?: string,"id"?: string,"institution_id": string,"is_active"?: boolean,"is_shared"?: boolean,"lang"?: string,"last_used_at"?: string | null,"name": string,"owner_id"?: string | null,"sort_order"?: number,"updated_at"?: string,"use_count"?: number,"version"?: number
+                    "body": string,"category"?: string,"channels"?: (string)[],"course_ids"?: (string)[],"created_at"?: string,"id"?: string,"institution_id": string,"is_active"?: boolean,"is_shared"?: boolean,"lang"?: string,"last_used_at"?: string | null,"name": string,"owner_id"?: string | null,"sort_order"?: number,"subject"?: string | null,"updated_at"?: string,"use_count"?: number,"version"?: number
                   }
                   Update: {
-                    "body"?: string,"category"?: string,"channels"?: (string)[],"course_ids"?: (string)[],"created_at"?: string,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"is_shared"?: boolean,"lang"?: string,"last_used_at"?: string | null,"name"?: string,"owner_id"?: string | null,"sort_order"?: number,"updated_at"?: string,"use_count"?: number,"version"?: number
+                    "body"?: string,"category"?: string,"channels"?: (string)[],"course_ids"?: (string)[],"created_at"?: string,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"is_shared"?: boolean,"lang"?: string,"last_used_at"?: string | null,"name"?: string,"owner_id"?: string | null,"sort_order"?: number,"subject"?: string | null,"updated_at"?: string,"use_count"?: number,"version"?: number
                   }
                   Relationships: [
                     {
@@ -2961,6 +3065,142 @@ isOneToOne: false
       referencedColumns: ["key"]
     }
                   ]
+                },"sms_balance_cache": {
+                  Row: {
+                    "asked_at": string | null,"balance": number | null,"institution_id": string,"raw": string | null,"read_at": string | null,"request_id": number | null,"warned_on": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "asked_at"?: string | null,"balance"?: number | null,"institution_id": string,"raw"?: string | null,"read_at"?: string | null,"request_id"?: number | null,"warned_on"?: string | null
+                  }
+                  Update: {
+                    "asked_at"?: string | null,"balance"?: number | null,"institution_id"?: string,"raw"?: string | null,"read_at"?: string | null,"request_id"?: number | null,"warned_on"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sms_balance_cache_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: true
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sms_batches": {
+                  Row: {
+                    "audience": string,"created_at": string,"created_by": string | null,"done_at": string | null,"filter_label": string | null,"group_key": string | null,"id": string,"institution_id": string,"message": string,"name": string | null,"provider_id": string | null,"scheduled_at": string | null,"sender_kind": string,"sender_ref": string | null,"sender_text": string,"status": string,"total": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "audience": string,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"filter_label"?: string | null,"group_key"?: string | null,"id"?: string,"institution_id": string,"message": string,"name"?: string | null,"provider_id"?: string | null,"scheduled_at"?: string | null,"sender_kind": string,"sender_ref"?: string | null,"sender_text": string,"status"?: string,"total"?: number
+                  }
+                  Update: {
+                    "audience"?: string,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"filter_label"?: string | null,"group_key"?: string | null,"id"?: string,"institution_id"?: string,"message"?: string,"name"?: string | null,"provider_id"?: string | null,"scheduled_at"?: string | null,"sender_kind"?: string,"sender_ref"?: string | null,"sender_text"?: string,"status"?: string,"total"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sms_batches_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sms_batches_provider_id_fkey"
+      columns: ["provider_id"]
+isOneToOne: false
+      referencedRelation: "sms_providers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sms_batches_sender_ref_fkey"
+      columns: ["sender_ref"]
+isOneToOne: false
+      referencedRelation: "sms_senders"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sms_messages": {
+                  Row: {
+                    "batch_id": string,"body": string,"created_at": string,"done_at": string | null,"error": string | null,"http_status": number | null,"id": number,"institution_id": string,"lead_id": string | null,"ledger_id": number | null,"name": string | null,"not_before": string | null,"parts": number,"phone": string,"request_id": number | null,"response": string | null,"sent_at": string | null,"status": string,"tries": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "batch_id": string,"body": string,"created_at"?: string,"done_at"?: string | null,"error"?: string | null,"http_status"?: number | null,"id"?: never,"institution_id": string,"lead_id"?: string | null,"ledger_id"?: number | null,"name"?: string | null,"not_before"?: string | null,"parts"?: number,"phone": string,"request_id"?: number | null,"response"?: string | null,"sent_at"?: string | null,"status"?: string,"tries"?: number
+                  }
+                  Update: {
+                    "batch_id"?: string,"body"?: string,"created_at"?: string,"done_at"?: string | null,"error"?: string | null,"http_status"?: number | null,"id"?: never,"institution_id"?: string,"lead_id"?: string | null,"ledger_id"?: number | null,"name"?: string | null,"not_before"?: string | null,"parts"?: number,"phone"?: string,"request_id"?: number | null,"response"?: string | null,"sent_at"?: string | null,"status"?: string,"tries"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sms_messages_batch_id_fkey"
+      columns: ["batch_id"]
+isOneToOne: false
+      referencedRelation: "sms_batches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sms_messages_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sms_messages_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sms_messages_ledger_id_fkey"
+      columns: ["ledger_id"]
+isOneToOne: false
+      referencedRelation: "message_ledger"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sms_providers": {
+                  Row: {
+                    "balance_url": string | null,"created_at": string,"id": string,"institution_id": string,"is_active": boolean,"key_hint": string | null,"method": string,"name": string,"number_format": string,"send_url": string,"success_match": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "balance_url"?: string | null,"created_at"?: string,"id"?: string,"institution_id": string,"is_active"?: boolean,"key_hint"?: string | null,"method"?: string,"name": string,"number_format"?: string,"send_url": string,"success_match"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "balance_url"?: string | null,"created_at"?: string,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"key_hint"?: string | null,"method"?: string,"name"?: string,"number_format"?: string,"send_url"?: string,"success_match"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sms_providers_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sms_senders": {
+                  Row: {
+                    "created_at": string,"id": string,"institution_id": string,"is_active": boolean,"is_default": boolean,"kind": string,"label": string | null,"provider_id": string,"sender_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"institution_id": string,"is_active"?: boolean,"is_default"?: boolean,"kind"?: string,"label"?: string | null,"provider_id": string,"sender_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"is_default"?: boolean,"kind"?: string,"label"?: string | null,"provider_id"?: string,"sender_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sms_senders_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sms_senders_provider_id_fkey"
+      columns: ["provider_id"]
+isOneToOne: false
+      referencedRelation: "sms_providers"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"student_id_rules": {
                   Row: {
                     "batch_id": string | null,"course_id": string | null,"id": string,"institution_id": string,"kind": string,"pattern": string | null,"range_end": number | null,"range_start": number | null,"section_id": string | null,"updated_at": string
@@ -3379,6 +3619,9 @@ isOneToOne: false
 "call_heatmap":
 { Args: { "p_from": string,"p_to": string,"p_user"?: string }; Returns: Json
                            },
+"call_sync_health":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "can_cancel_admission":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -3568,6 +3811,30 @@ isOneToOne: false
 "due_follow_ups":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_scope"?: string }; Returns: Json
                            },
+"email_admin_get":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"email_can_send":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"email_provider_delete":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"email_provider_save":
+{ Args: { "p": Json,"p_id": string }; Returns: string
+                           },
+"email_send":
+{ Args: { "p": Json }; Returns: Json
+                           },
+"email_send_test":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"email_status":
+{ Args: { "p_id": number }; Returns: Json
+                           },
+"email_unsuppress":
+{ Args: { "p_email": string }; Returns: undefined
+                           },
 "end_call_lock":
 { Args: { "p_lead_id"?: string }; Returns: undefined
                            },
@@ -3624,6 +3891,9 @@ isOneToOne: false
                            },
 "forget_my_device":
 { Args: { "p_device_id": string }; Returns: undefined
+                           },
+"forget_sync_device":
+{ Args: { "p_device_id": string,"p_user": string }; Returns: undefined
                            },
 "form_entries":
 { Args: { "p_before"?: string,"p_tab"?: string }; Returns: Json
@@ -3748,6 +4018,9 @@ isOneToOne: false
 "lead_duplicates_of":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
+"lead_emails":
+{ Args: { "p_lead": string }; Returns: Json
+                           },
 "lead_fee":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
@@ -3774,6 +4047,18 @@ isOneToOne: false
                            },
 "lead_share_info":
 { Args: { "p_ids": (string)[] }; Returns: Json
+                           },
+"lead_sms_bad_numbers":
+{ Args: { "p": Json }; Returns: Json
+                           },
+"lead_sms_list":
+{ Args: { "p_lead": string }; Returns: Json
+                           },
+"lead_sms_preview":
+{ Args: { "p": Json }; Returns: Json
+                           },
+"lead_sms_send":
+{ Args: { "p": Json }; Returns: Json
                            },
 "lead_visible":
 { Args: { "p_assigned_to": string,"p_banked_at": string,"p_course_ids": (string)[],"p_created_by": string,"p_deleted_at": string,"p_institution_id": string,"p_merged_into": string }; Returns: boolean
@@ -3942,6 +4227,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"my_open_nudge":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "my_security_status":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -3981,6 +4269,9 @@ isOneToOne: false
                            },
 "not_now_report":
 { Args: { "p_by"?: string,"p_from": string,"p_to": string }; Returns: Json
+                           },
+"nudge_seen":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "number_pattern_save":
 { Args: { "p": Json,"p_doc_type": string }; Returns: undefined
@@ -4194,11 +4485,17 @@ isOneToOne: false
 "search_clean":
 { Args: { "p_text": string }; Returns: string
                            },
+"send_sync_nudge":
+{ Args: { "p_message"?: string,"p_user_ids": (string)[] }; Returns: Json
+                           },
 "send_test_push":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "set_admission_placement":
 { Args: { "p_batch_id": string,"p_course_id": string,"p_lead_id": string,"p_section_id"?: string }; Returns: Json
+                           },
+"set_call_sync_required":
+{ Args: { "p_required": boolean,"p_user": string }; Returns: undefined
                            },
 "set_college_receipt":
 { Args: { "p_id": string,"p_no": string }; Returns: undefined
@@ -4251,6 +4548,63 @@ isOneToOne: false
 "slug_available":
 { Args: { "p_slug": string }; Returns: boolean
                            },
+"sms_admin_get":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"sms_balance_ask":
+{ Args: { "p_force"?: boolean }; Returns: Json
+                           },
+"sms_balance_get":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"sms_batch_cancel":
+{ Args: { "p_batch": string }; Returns: number
+                           },
+"sms_batch_detail":
+{ Args: { "p_batch": string,"p_status"?: string }; Returns: Json
+                           },
+"sms_batch_lead_ids":
+{ Args: { "p_batch": string,"p_got": boolean }; Returns: (string)[]
+                           },
+"sms_batch_retry":
+{ Args: { "p_batch": string }; Returns: number
+                           },
+"sms_batches_list":
+{ Args: { "p_before"?: string,"p_limit"?: number }; Returns: Json
+                           },
+"sms_can_send":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"sms_check_now":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"sms_parts":
+{ Args: { "p_text": string }; Returns: number
+                           },
+"sms_provider_delete":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"sms_provider_remove_key":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"sms_provider_save":
+{ Args: { "p": Json,"p_id": string }; Returns: string
+                           },
+"sms_send_test":
+{ Args: { "p_message": string,"p_phone": string,"p_sender": string }; Returns: Json
+                           },
+"sms_sender_delete":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"sms_sender_save":
+{ Args: { "p": Json,"p_id": string }; Returns: string
+                           },
+"sms_senders_list":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"sms_test_result":
+{ Args: { "p_message": number }; Returns: Json
+                           },
 "staff_security":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -4290,8 +4644,14 @@ isOneToOne: false
 "template_delete":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"template_report":
+{ Args: { "p_from": string,"p_to": string,"p_user"?: string }; Returns: Json
+                           },
 "template_save":
 { Args: { "p_id": string,"p_row": Json,"p_version"?: number }; Returns: string
+                           },
+"template_set_subject":
+{ Args: { "p_id": string,"p_subject": string }; Returns: undefined
                            },
 "templates_list":
 { Args: { "p_channel"?: string,"p_lead_id"?: string }; Returns: Json
