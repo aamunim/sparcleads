@@ -129,6 +129,7 @@ fun SupervisorScreen(
     startTab: String?,
     onOpenLead: (String) -> Unit,
     onSettings: () -> Unit,
+    onChat: () -> Unit,
     onBack: () -> Unit
 ) {
     var home by remember { mutableStateOf<SupHome?>(null) }
@@ -174,6 +175,11 @@ fun SupervisorScreen(
                         Pill("🟠 " + stringResource(S.string.sup_sev_today) + " ${h.mine.today}", c.warn, bold = false)
                         Pill("🟢 " + stringResource(S.string.sup_sev_improve) + " ${h.mine.improve}", c.ok, bold = false)
                         h.team?.let { Pill("👥 " + stringResource(S.string.sup_in_team) + " ${it.total}", c.info, bold = false) }
+                    }
+                    if (h.admin && h.ai.on && h.ai.chat) {
+                        OutlinedButton(onClick = onChat, modifier = Modifier.fillMaxWidth()) {
+                            Text("🤖 " + stringResource(S.string.supchat_open))
+                        }
                     }
                     if (h.admin) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

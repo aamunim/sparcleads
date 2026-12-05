@@ -146,3 +146,77 @@ object SupAiText {
         items[k]?.trim()?.takeIf { it.isNotEmpty() }?.let { SupPlaybookItem(k, it.take(1500)) }
     }
 }
+
+// The Supervisor chat (§7.3 7.8), for Super Admins.
+
+@Serializable
+data class SupChatRow(
+    val id: String = "",
+    val title: String = "",
+    val pinned: Boolean = false,
+    @SerialName("updated_at") val updatedAt: String? = null,
+    val last: String? = null
+)
+
+@Serializable
+data class SupChatList(
+    val owner: Boolean = false,
+    val ready: Boolean = false,
+    val used: Int = 0,
+    val daily: Int = 0,
+    val chats: List<SupChatRow> = emptyList()
+)
+
+@Serializable
+data class SupChatLink(val type: String = "lead", val id: String = "", val name: String = "")
+
+@Serializable
+data class SupChatAction(
+    val type: String = "",
+    @SerialName("lead_id") val leadId: String? = null,
+    @SerialName("lead_name") val leadName: String? = null,
+    @SerialName("due_at") val dueAt: String? = null,
+    @SerialName("lead_ids") val leadIds: List<String> = emptyList(),
+    @SerialName("lead_names") val leadNames: List<String> = emptyList(),
+    val to: String? = null,
+    @SerialName("to_name") val toName: String? = null,
+    val note: String? = null,
+    val text: String? = null,
+    /** "yes" or "no" once decided. */
+    val state: String? = null
+)
+
+@Serializable
+data class SupChatData(
+    val sources: List<String> = emptyList(),
+    val links: List<SupChatLink> = emptyList(),
+    val actions: List<SupChatAction> = emptyList()
+)
+
+@Serializable
+data class SupChatMsg(
+    val id: String = "",
+    val role: String = "user",
+    val body: String = "",
+    val data: SupChatData = SupChatData(),
+    val status: String = "done",
+    val error: String? = null,
+    val provider: String? = null,
+    @SerialName("created_at") val createdAt: String? = null
+) {
+    val waiting: Boolean get() = status == "pending" || status == "working"
+}
+
+@Serializable
+data class SupChat(val id: String = "", val title: String = "", val pinned: Boolean = false, val messages: List<SupChatMsg> = emptyList()) {
+    val waiting: Boolean get() = messages.any { it.waiting }
+
+    /** The question an answer replies to (the user message just before it). */
+    fun questionFor(answerId: String): String? {
+        val i = messages.indexOfFirst { it.id == answerId }
+        return messages.take(i.coerceAtLeast(0)).lastOrNull { it.role == "user" }?.body
+    }
+}
+
+@Serializable
+data class SupChatSent(@SerialName("chat_id") val chatId: String = "", @SerialName("message_id") val messageId: String = "")

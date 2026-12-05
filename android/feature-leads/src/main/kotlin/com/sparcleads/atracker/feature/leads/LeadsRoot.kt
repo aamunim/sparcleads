@@ -39,7 +39,7 @@ import kotlinx.coroutines.delay
 /**
  * The leads area: list → lead page → add / edit (§2.4, §2.8, §2.10), and hand overs (§2.16).
  * A small back stack of "list", "lead/<id>", "leaddial/<id>", "edit/<id>", "edit/new",
- * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "collection", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted", "changes", "activity", "person/<id>", "activitysettings", "reports", "reportsettings", "contribution", "contrib/<id>", "contribperson/<id>", "scorecard", "leaderboard", "creditsettings", "templatereport", "compare", "smssettings", "sms", "smshistory", "smsbatch/<id>", "synchealth", "emailsettings", "teams", "builder", "builder/<report id>", "referrers", "referrer/<id>[?thank=<lead>]", "referrals", "referrerstop", "referrerimport", "referrerdups", "referralsettings", "events", "event/<id>", "eventedit/<id|new>", "eventcapture/<id>", "aisettings", "supervisor[?tab=<tab>]" and "supsettings" entries, kept across rotation.
+ * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "collection", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted", "changes", "activity", "person/<id>", "activitysettings", "reports", "reportsettings", "contribution", "contrib/<id>", "contribperson/<id>", "scorecard", "leaderboard", "creditsettings", "templatereport", "compare", "smssettings", "sms", "smshistory", "smsbatch/<id>", "synchealth", "emailsettings", "teams", "builder", "builder/<report id>", "referrers", "referrer/<id>[?thank=<lead>]", "referrals", "referrerstop", "referrerimport", "referrerdups", "referralsettings", "events", "event/<id>", "eventedit/<id|new>", "eventcapture/<id>", "aisettings", "supervisor[?tab=<tab>]", "supsettings", "supchat" and "supchat/<id|new>[?q=<question>]" entries, kept across rotation.
  */
 @Composable
 fun LeadsRoot(
@@ -255,9 +255,20 @@ fun LeadsRoot(
                     startTab = top.substringAfter("?tab=", "").ifEmpty { null },
                     onOpenLead = { push("lead/$it") },
                     onSettings = { push("supsettings") },
+                    onChat = { push("supchat") },
                     onBack = { pop() }
                 )
                 top == "supsettings" && canConfigCalendar -> SupervisorSettingsScreen(repo, onBack = { pop() })
+                top == "supchat" -> SupervisorChatListScreen(repo, onOpenChat = { push("supchat/$it") }, onBack = { pop() })
+                top.startsWith("supchat/") -> SupervisorChatScreen(
+                    repo,
+                    zone,
+                    chatId = top.removePrefix("supchat/").substringBefore("?"),
+                    first = top.substringAfter("?q=", "").ifEmpty { null }?.let { java.net.URLDecoder.decode(it, "UTF-8") },
+                    onOpenLead = { push("lead/$it") },
+                    onOpenPerson = { push("person/$it") },
+                    onBack = { pop() }
+                )
                 top == "teams" -> TeamsScreen(repo, onBack = { pop() })
                 top == "referrers" -> ReferrersScreen(
                     repo,

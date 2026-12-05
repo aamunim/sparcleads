@@ -72,4 +72,25 @@ class SupervisorAiTest {
         assertEquals("চাকরির পাশাপাশি পড়া যায়", p[1].answer)
         assertEquals(1500, SupAiText.cleanPlaybook(mapOf("fee" to "a".repeat(2000))).first().answer.length)
     }
+
+    @Test
+    fun chatParsesAndFindsTheQuestion() {
+        val ch = json.decodeFromString(
+            SupChat.serializer(),
+            """{"id": "c1", "title": "রহিম", "pinned": true, "messages": [
+                 {"id": "m1", "role": "user", "body": "রহিমের কী অবস্থা?"},
+                 {"id": "m2", "role": "assistant", "body": "কাল ফোন করুন।", "status": "done", "provider": "claude",
+                  "data": {"sources": ["lead"], "links": [{"type": "lead", "id": "l1", "name": "Rahim"}],
+                           "actions": [{"type": "follow_up", "lead_id": "l1", "lead_name": "Rahim", "due_at": "2026-12-07T04:00:00Z", "state": "yes"},
+                                       {"type": "hand_over", "lead_ids": ["l1"], "lead_names": ["Rahim"], "to": "u2", "to_name": "Bina"}]}},
+                 {"id": "m3", "role": "user", "body": "আর?"},
+                 {"id": "m4", "role": "assistant", "status": "working"}]}"""
+        )
+        assertEquals("রহিমের কী অবস্থা?", ch.questionFor("m2"))
+        assertEquals("আর?", ch.questionFor("m4"))
+        assertTrue(ch.waiting)
+        assertEquals("yes", ch.messages[1].data.actions[0].state)
+        assertNull(ch.messages[1].data.actions[1].state)
+        assertEquals(listOf("Rahim"), ch.messages[1].data.actions[1].leadNames)
+    }
 }

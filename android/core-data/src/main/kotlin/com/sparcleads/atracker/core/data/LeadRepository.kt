@@ -152,6 +152,9 @@ import com.sparcleads.atracker.core.model.StudentRefPreview
 import com.sparcleads.atracker.core.model.StudentsPage
 import com.sparcleads.atracker.core.model.StudentsSummary
 import com.sparcleads.atracker.core.model.SupAsks
+import com.sparcleads.atracker.core.model.SupChat
+import com.sparcleads.atracker.core.model.SupChatList
+import com.sparcleads.atracker.core.model.SupChatSent
 import com.sparcleads.atracker.core.model.SupCheck
 import com.sparcleads.atracker.core.model.SupCoachState
 import com.sparcleads.atracker.core.model.SupFinding
@@ -1367,6 +1370,40 @@ class LeadRepository(private val api: SupabaseRpc) {
             )
         },
         version
+    )
+
+    // ---------------------------------------------------------------- Supervisor chat (§7.3 7.8, 20261205002000_supervisor_chat.sql)
+
+    suspend fun supervisorChatList(): Result<SupChatList> = api.rpc("supervisor_chat_list", buildJsonObject {})
+
+    suspend fun supervisorChatGet(id: String): Result<SupChat> = api.rpc("supervisor_chat_get", buildJsonObject { put("p_chat", id) })
+
+    suspend fun supervisorChatEdit(id: String, title: String? = null, pinned: Boolean? = null, delete: Boolean = false): Result<Unit> =
+        api.rpcUnit(
+            "supervisor_chat_edit",
+            buildJsonObject {
+                put("p_chat", id)
+                put("p_title", title)
+                put("p_pinned", pinned)
+                put("p_delete", delete)
+            }
+        )
+
+    suspend fun supervisorChatSend(chat: String?, text: String): Result<SupChatSent> = api.rpc(
+        "supervisor_chat_send",
+        buildJsonObject {
+            put("p_chat", chat)
+            put("p_text", text)
+        }
+    )
+
+    suspend fun supervisorChatAct(message: String, index: Int, yes: Boolean): Result<JsonObject> = api.rpc(
+        "supervisor_chat_act",
+        buildJsonObject {
+            put("p_message", message)
+            put("p_index", index)
+            put("p_yes", yes)
+        }
     )
 
     // ---------------------------------------------------------------- SMS (§5.2)
