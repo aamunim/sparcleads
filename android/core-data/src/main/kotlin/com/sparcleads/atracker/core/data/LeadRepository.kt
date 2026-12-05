@@ -44,6 +44,8 @@ import com.sparcleads.atracker.core.model.Drill
 import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.DupGroups
 import com.sparcleads.atracker.core.model.DuplicateLead
+import com.sparcleads.atracker.core.model.EmailAdmin
+import com.sparcleads.atracker.core.model.EmailState
 import com.sparcleads.atracker.core.model.ExternalAppsPage
 import com.sparcleads.atracker.core.model.Handover
 import com.sparcleads.atracker.core.model.HandoverPerson
@@ -57,6 +59,7 @@ import com.sparcleads.atracker.core.model.IssuedDocument
 import com.sparcleads.atracker.core.model.LeadCalls
 import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadDocuments
+import com.sparcleads.atracker.core.model.LeadEmails
 import com.sparcleads.atracker.core.model.LeadFee
 import com.sparcleads.atracker.core.model.LeadGuardians
 import com.sparcleads.atracker.core.model.LeadPage
@@ -1236,6 +1239,40 @@ class LeadRepository(private val api: SupabaseRpc) {
         buildJsonObject {
             put("p_user", userId)
             put("p_required", required)
+        }
+    )
+
+    // Email (§5.6)
+
+    suspend fun emailCanSend(): Result<Boolean> = api.rpc("email_can_send", buildJsonObject {})
+
+    suspend fun emailAdmin(): Result<EmailAdmin> = api.rpc("email_admin_get", buildJsonObject {})
+
+    suspend fun emailProviderSave(id: String?, p: JsonObject): Result<String> = api.rpc(
+        "email_provider_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p", p)
+        }
+    )
+
+    suspend fun emailProviderDelete(id: String): Result<Unit> = api.rpcUnit("email_provider_delete", buildJsonObject { put("p_id", id) })
+
+    suspend fun emailUnsuppress(email: String): Result<Unit> = api.rpcUnit("email_unsuppress", buildJsonObject { put("p_email", email) })
+
+    suspend fun emailSendTest(): Result<Long> = api.rpc("email_send_test", buildJsonObject {})
+
+    suspend fun emailSend(p: JsonObject): Result<EmailState> = api.rpc("email_send", buildJsonObject { put("p", p) })
+
+    suspend fun emailStatus(id: Long): Result<EmailState> = api.rpc("email_status", buildJsonObject { put("p_id", id) })
+
+    suspend fun leadEmails(leadId: String): Result<LeadEmails> = api.rpc("lead_emails", buildJsonObject { put("p_lead", leadId) })
+
+    suspend fun templateSetSubject(id: String, subject: String?): Result<Unit> = api.rpcUnit(
+        "template_set_subject",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_subject", subject)
         }
     )
 

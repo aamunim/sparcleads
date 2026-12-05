@@ -1,0 +1,521 @@
+package com.sparcleads.atracker.feature.leads
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.sparcleads.atracker.core.data.LeadRepository
+import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.EmailAdmin
+import com.sparcleads.atracker.core.model.EmailProvider
+import com.sparcleads.atracker.core.model.Lead
+import com.sparcleads.atracker.core.model.MessageTemplate
+import com.sparcleads.atracker.core.model.TemplateContext
+import com.sparcleads.atracker.core.model.TemplateFill
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtCard
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.CapText
+import com.sparcleads.atracker.core.ui.FilterPill
+import com.sparcleads.atracker.core.ui.ListLine
+import com.sparcleads.atracker.core.ui.Pill
+import com.sparcleads.atracker.core.ui.RowGroup
+import com.sparcleads.atracker.core.ui.Segmented
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+/** Settings → Email (§5.6.2–5.6.3): on/off, the email account, the sender, the signature, a test email and stopped addresses. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun EmailSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
+    var data by remember { mutableStateOf<EmailAdmin?>(null) }
+    var cfg by remember { mutableStateOf<JsonObject?>(null) }
+    var version by remember { mutableIntStateOf(0) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var note by remember { mutableStateOf<String?>(null) }
+    var dirty by remember { mutableStateOf(false) }
+    var reload by remember { mutableIntStateOf(0) }
+    var editing by remember { mutableStateOf<EmailProvider?>(null) }
+    var adding by remember { mutableStateOf(false) }
+    var confirm by remember { mutableStateOf<Pair<String, suspend () -> Result<Unit>>?>(null) }
+    var testing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    BackHandler(onBack = onBack)
+    LaunchedEffect(reload) {
+        repo.emailAdmin().onSuccess { data = it }.onFailure { error = it.message }
+        if (cfg == null || !dirty) {
+            repo.settings().onSuccess { all ->
+                val (v, ver) = all["email"] ?: (JsonObject(emptyMap()) to 0)
+                cfg = v
+                version = ver
+                dirty = false
+            }
+        }
+    }
+    fun ask(q: String, run: suspend () -> Result<Unit>) {
+        confirm = q to run
+    }
+    fun act(block: suspend () -> Result<*>) {
+        error = null
+        note = null
+        scope.launch { block().onSuccess { reload++ }.onFailure { error = it.message } }
+    }
+    val sentText = stringResource(S.string.em_test_sent)
+    val c = At.colors
+    Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
+        AtTopBar(stringResource(S.string.em_set_title), onBack = onBack)
+        val d = data
+        val a = cfg
+        if (d == null || a == null) {
+            error?.let { Banner(it, c.danger, Modifier.padding(16.dp), icon = AtIcons.TriangleAlert) }
+                ?: Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            return@Column
+        }
+        fun bool(k: String, def: Boolean) = (a[k] as? JsonPrimitive)?.content?.toBooleanStrictOrNull() ?: def
+        fun int(k: String, def: Int) = (a[k] as? JsonPrimitive)?.content?.toIntOrNull() ?: def
+        fun edit(k: String, v: JsonElement) {
+            cfg = JsonObject(a + (k to v))
+            dirty = true
+        }
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (!d.moduleOn) Banner(stringResource(S.string.em_module_off), c.warn, icon = AtIcons.Info)
+            if (!d.pgNet) Banner(stringResource(S.string.sms_no_pgnet), c.danger, icon = AtIcons.TriangleAlert)
+            error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
+            note?.let { Banner(it, c.ok, icon = AtIcons.Check) }
+            val on = bool("enabled", false)
+            RowGroup(
+                rows = listOf(
+                    {
+                        ListLine(
+                            title = stringResource(S.string.em_on),
+                            sub = stringResource(if (on) S.string.em_on_d else S.string.em_off_d)
+                        ) { Switch(checked = on, onCheckedChange = { edit("enabled", JsonPrimitive(it)) }) }
+                    },
+                    {
+                        ListLine(title = stringResource(S.string.em_free_text), sub = stringResource(S.string.em_free_text_d)) {
+                            Switch(checked = bool("free_text", true), onCheckedChange = { edit("free_text", JsonPrimitive(it)) })
+                        }
+                    }
+                )
+            )
+            EmailNumberRow(stringResource(S.string.sms_per_minute), int("per_minute", 60), 1..300) { edit("per_minute", JsonPrimitive(it)) }
+            EmailNumberRow(stringResource(S.string.em_daily_cap), int("daily_cap", 500), 1..50000) { edit("daily_cap", JsonPrimitive(it)) }
+            Text(stringResource(S.string.em_sent_today, d.sentToday), style = At.type.bodySmall, color = c.textMuted)
+            var sig by remember(a) { mutableStateOf((a["signature"] as? JsonPrimitive)?.content.orEmpty()) }
+            OutlinedTextField(
+                sig,
+                {
+                    sig = it.take(1000)
+                    edit("signature", JsonPrimitive(sig))
+                },
+                label = { Text(stringResource(S.string.em_signature)) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp)
+            )
+            if (dirty) {
+                Button(onClick = {
+                    act {
+                        repo.setSetting("email", JsonObject(a), version).onSuccess {
+                            version += 1
+                            dirty = false
+                        }
+                    }
+                }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(S.string.common_save)) }
+            }
+
+            CapText(stringResource(S.string.em_accounts))
+            if (!d.unsubscribeLink) Text(stringResource(S.string.em_no_unsub), style = At.type.bodySmall, color = c.warn.fg)
+            d.providers.forEach { p ->
+                AtCard(Modifier.fillMaxWidth()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("${p.fromName} <${p.fromAddress}>", style = At.type.name, color = c.text, modifier = Modifier.weight(1f))
+                            if (p.isActive) Pill(stringResource(S.string.sms_in_use), c.ok)
+                        }
+                        Text(
+                            emailKindName(p.kind) + (p.replyTo?.let { " · " + stringResource(S.string.em_reply_to_x, it) } ?: ""),
+                            style = At.type.bodySmall,
+                            color = c.textMuted
+                        )
+                        Text(
+                            if (p.keySet) stringResource(S.string.sms_key_x, p.keyHint ?: "…") else stringResource(S.string.sms_no_key),
+                            style = At.type.bodySmall,
+                            color = if (p.keySet) c.textMuted else c.warn.fg
+                        )
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            FilterPill(stringResource(S.string.sms_edit), selected = false, icon = AtIcons.Pencil, onClick = {
+                                editing = p
+                            })
+                            FilterPill(
+                                stringResource(if (p.isActive) S.string.sms_stop_using else S.string.sms_use_this),
+                                selected = false,
+                                onClick = { act { repo.emailProviderSave(p.id, emailProviderJson(p, active = !p.isActive)) } }
+                            )
+                            val deleteQ = stringResource(S.string.em_delete_q, p.fromAddress)
+                            FilterPill(stringResource(S.string.sms_delete), selected = false, icon = AtIcons.Trash2, onClick = {
+                                ask(deleteQ) { repo.emailProviderDelete(p.id) }
+                            })
+                        }
+                    }
+                }
+            }
+            Button(onClick = { adding = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(S.string.em_add_account)) }
+            if (d.providers.any { it.isActive && it.keySet }) {
+                Button(enabled = !testing, onClick = {
+                    testing = true
+                    error = null
+                    note = null
+                    scope.launch {
+                        val id = repo.emailSendTest().getOrElse {
+                            error = it.message
+                            testing = false
+                            return@launch
+                        }
+                        var s = repo.emailStatus(id).getOrNull()
+                        var tries = 0
+                        while (s != null && !s.done && tries < 10) {
+                            delay(1500)
+                            s = repo.emailStatus(id).getOrNull()
+                            tries++
+                        }
+                        when (s?.status) {
+                            "sent" -> note = sentText
+                            null -> {}
+                            else -> error = s?.error ?: s?.status
+                        }
+                        testing = false
+                        reload++
+                    }
+                }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(S.string.em_test)) }
+            }
+
+            CapText(stringResource(S.string.em_stopped))
+            if (d.suppressed.isEmpty()) Text(stringResource(S.string.em_stopped_none), style = At.type.bodySmall, color = c.textMuted)
+            d.suppressed.forEach { s ->
+                ListLine(s.email, emailReason(s.reason)) {
+                    val q = stringResource(S.string.em_unstop_q, s.email)
+                    TextButton(onClick = { ask(q) { repo.emailUnsuppress(s.email) } }) {
+                        Text(stringResource(S.string.em_unstop))
+                    }
+                }
+            }
+        }
+    }
+
+    if (adding || editing != null) {
+        EmailProviderDialog(editing, onDismiss = {
+            adding = false
+            editing = null
+        }) { json ->
+            val id = editing?.id
+            adding = false
+            editing = null
+            act { repo.emailProviderSave(id, json) }
+        }
+    }
+    confirm?.let { (q, run) ->
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            text = { Text(q) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirm = null
+                    act { run() }
+                }) { Text(stringResource(S.string.sms_yes)) }
+            },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(S.string.common_close)) } }
+        )
+    }
+}
+
+private fun emailProviderJson(p: EmailProvider, active: Boolean): JsonObject = buildJsonObject {
+    put("kind", p.kind)
+    put("from_name", p.fromName)
+    put("from_address", p.fromAddress)
+    put("reply_to", p.replyTo)
+    put("is_active", active)
+}
+
+private fun emailKindName(kind: String) = when (kind) {
+    "sendgrid" -> "SendGrid"
+    "postmark" -> "Postmark"
+    else -> "Resend"
+}
+
+@Composable
+private fun emailReason(reason: String) = stringResource(
+    when (reason) {
+        "hard_bounce" -> S.string.em_r_bounce
+        "soft_bounce" -> S.string.em_r_soft
+        "complaint" -> S.string.em_r_spam
+        else -> S.string.em_r_manual
+    }
+)
+
+@Composable
+private fun EmailNumberRow(label: String, value: Int, range: IntRange, onChange: (Int) -> Unit) {
+    var text by remember(value) { mutableStateOf(value.toString()) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = At.type.body, modifier = Modifier.weight(1f))
+        OutlinedTextField(
+            text,
+            { v ->
+                text = v.filter { it.isDigit() }.take(6)
+                text.toIntOrNull()?.takeIf { it in range }?.let(onChange)
+            },
+            Modifier.width(110.dp),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+        )
+    }
+}
+
+@Composable
+private fun EmailProviderDialog(p: EmailProvider?, onDismiss: () -> Unit, onSave: (JsonObject) -> Unit) {
+    var kind by remember { mutableStateOf(p?.kind ?: "resend") }
+    var name by remember { mutableStateOf(p?.fromName ?: "") }
+    var from by remember { mutableStateOf(p?.fromAddress ?: "") }
+    var reply by remember { mutableStateOf(p?.replyTo ?: "") }
+    var key by remember { mutableStateOf("") }
+    var active by remember { mutableStateOf(p?.isActive ?: true) }
+    val c = At.colors
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(if (p == null) S.string.em_add_account else S.string.sms_edit)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Segmented(listOf("resend" to "Resend", "sendgrid" to "SendGrid", "postmark" to "Postmark"), selected = kind, onSelect = {
+                    kind = it
+                })
+                OutlinedTextField(name, { name = it.take(60) }, label = { Text(stringResource(S.string.em_from_name)) }, singleLine = true)
+                OutlinedTextField(
+                    from,
+                    { from = it.take(200) },
+                    label = { Text(stringResource(S.string.em_from_address)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+                )
+                Text(stringResource(S.string.em_from_hint), style = At.type.bodySmall, color = c.textMuted)
+                OutlinedTextField(
+                    reply,
+                    { reply = it.take(200) },
+                    label = { Text(stringResource(S.string.em_reply_to)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+                )
+                OutlinedTextField(
+                    key,
+                    { key = it.take(500) },
+                    label = { Text(stringResource(S.string.sms_p_key)) },
+                    placeholder = { Text(if (p?.keySet == true) stringResource(S.string.sms_p_key_saved, p.keyHint ?: "") else "") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true
+                )
+                Text(stringResource(S.string.sms_p_key_hint), style = At.type.bodySmall, color = c.textMuted)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(S.string.sms_in_use), style = At.type.body, modifier = Modifier.weight(1f))
+                    Switch(checked = active, onCheckedChange = { active = it })
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = name.isNotBlank() && from.isNotBlank(), onClick = {
+                onSave(
+                    buildJsonObject {
+                        put("kind", kind)
+                        put("from_name", name.trim())
+                        put("from_address", from.trim())
+                        put("reply_to", reply.trim())
+                        put("api_key", key.trim())
+                        put("is_active", active)
+                    }
+                )
+            }) { Text(stringResource(S.string.common_save)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_close)) } }
+    )
+}
+
+/** ✉ Email to one lead (§5.6.5): an email template or free text, a subject, a copy to me, then the status. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EmailSheet(repo: LeadRepository, lead: Lead, zone: ZoneId, onDismiss: () -> Unit, onSent: (String) -> Unit) {
+    val scope = rememberCoroutineScope()
+    var list by remember { mutableStateOf<List<MessageTemplate>?>(null) }
+    var ctx by remember { mutableStateOf<TemplateContext?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var picked by remember { mutableStateOf<MessageTemplate?>(null) }
+    var writing by remember { mutableStateOf(false) }
+    var to by remember { mutableStateOf(lead.email.orEmpty()) }
+    var subject by remember { mutableStateOf("") }
+    var body by remember { mutableStateOf("") }
+    var ccMe by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(lead.id) {
+        repo.templates("email", lead.id).onSuccess { list = it.templates }.onFailure { error = it.message }
+        repo.templateContext(lead.id).onSuccess { ctx = it }.onFailure { error = it.message }
+    }
+    val today = LocalDate.now(zone)
+    fun fill(t: MessageTemplate, text: String): String =
+        ctx?.let { c -> TemplateFill.fill(text, TemplateFill.values(c, t.lang == "bn", today)).text } ?: text
+    val sentText = stringResource(S.string.em_sent)
+    val queuedText = stringResource(S.string.em_queued)
+    val c = At.colors
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(
+            Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(stringResource(S.string.em_sheet_title, lead.name), style = At.type.title)
+            error?.let { Text(it, color = c.danger.fg) }
+            if (picked == null && !writing) {
+                val rows = list
+                when {
+                    rows == null || ctx == null -> if (error == null) CircularProgressIndicator(Modifier.padding(16.dp))
+                    else -> {
+                        if (rows.isEmpty()) Text(stringResource(S.string.em_no_templates), color = c.textMuted)
+                        rows.forEach { r ->
+                            Column(
+                                Modifier.fillMaxWidth().clickable {
+                                    picked = r
+                                    subject = fill(r, r.subject ?: r.name)
+                                    body = fill(r, r.body)
+                                }.padding(vertical = 6.dp)
+                            ) {
+                                Text(r.name, style = At.type.name)
+                                Text(
+                                    r.subject ?: fill(r, r.body),
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = At.type.bodySmall,
+                                    color = c.textMuted
+                                )
+                            }
+                            HorizontalDivider()
+                        }
+                        TextButton(onClick = { writing = true }) { Text(stringResource(S.string.em_write)) }
+                    }
+                }
+            } else {
+                TextButton(onClick = {
+                    picked = null
+                    writing = false
+                    status = null
+                }) { Text(stringResource(S.string.tpl_back)) }
+                OutlinedTextField(
+                    to,
+                    { to = it.take(200) },
+                    label = { Text(stringResource(S.string.em_to)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    subject,
+                    { subject = it.take(150) },
+                    label = { Text(stringResource(S.string.em_subject)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    body,
+                    { body = it.take(20000) },
+                    label = { Text(stringResource(S.string.em_body)) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 160.dp)
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = ccMe, onCheckedChange = { ccMe = it })
+                    Text(stringResource(S.string.em_cc_me))
+                }
+                status?.let { Text(it, color = c.textBody) }
+                Button(enabled = !busy && to.isNotBlank() && subject.isNotBlank() && body.isNotBlank(), onClick = {
+                    busy = true
+                    error = null
+                    scope.launch {
+                        val r = repo.emailSend(
+                            buildJsonObject {
+                                put("lead_id", lead.id)
+                                put("to", to.trim())
+                                put("subject", subject.trim())
+                                put("body", body.trim())
+                                put("cc_me", ccMe)
+                                picked?.let { put("template_id", it.id) }
+                            }
+                        ).getOrElse {
+                            error = it.message
+                            busy = false
+                            return@launch
+                        }
+                        status = queuedText
+                        var s = r
+                        var tries = 0
+                        while (!s.done && s.notBefore == null && tries < 40) {
+                            delay(3000)
+                            s = repo.emailStatus(r.id).getOrNull() ?: break
+                            tries++
+                        }
+                        busy = false
+                        when {
+                            s.status == "sent" -> onSent(sentText)
+                            s.done -> error = s.error ?: s.status
+                            else -> onSent(queuedText)
+                        }
+                    }
+                }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(S.string.em_send)) }
+            }
+        }
+    }
+}

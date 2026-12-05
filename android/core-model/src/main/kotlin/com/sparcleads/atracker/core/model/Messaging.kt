@@ -23,7 +23,8 @@ data class MessageTemplate(
     @SerialName("sort_order") val sortOrder: Int = 0,
     @SerialName("is_active") val isActive: Boolean = true,
     @SerialName("use_count") val useCount: Int = 0,
-    val version: Int = 1
+    val version: Int = 1,
+    val subject: String? = null
 )
 
 /** `templates_list`: the templates plus what the app needs to know about the settings. */

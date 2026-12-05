@@ -452,6 +452,18 @@
     "app_nudges": {
       "insert": "insert into public.app_nudges (institution_id, user_id, reason) values ('{inst}', '{user}', 'late')",
       "readable_by_member": false
+    },
+    "email_providers": {
+      "insert": "insert into public.email_providers (institution_id, kind, from_name, from_address) values ('{inst}', 'resend', 'Fixture {tag}', 'fixture@example.com')",
+      "readable_by_member": false
+    },
+    "email_messages": {
+      "insert": "insert into public.email_messages (institution_id, to_email, subject, body) values ('{inst}', 'fixture@example.com', 'Fixture {tag}', 'Fixture {tag}')",
+      "readable_by_member": false
+    },
+    "email_suppressions": {
+      "insert": "insert into public.email_suppressions (institution_id, email, reason) values ('{inst}', 'fixture-{tag}@example.com', 'manual')",
+      "readable_by_member": false
     }
   }
 }

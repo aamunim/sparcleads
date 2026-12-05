@@ -162,6 +162,7 @@ private fun TemplateRow(t: MessageTemplate, editable: Boolean, onEdit: () -> Uni
     val by = when {
         t.channels.containsAll(listOf("whatsapp", "sms")) -> stringResource(S.string.tpl_by_both)
         "sms" in t.channels -> stringResource(S.string.tpl_by_sms)
+        "email" in t.channels -> stringResource(S.string.tpl_by_email)
         else -> stringResource(S.string.tpl_by_wa)
     }
     Row(
@@ -305,6 +306,7 @@ private fun TemplateEditor(
     var name by remember { mutableStateOf(t.name) }
     var body by remember { mutableStateOf(TextFieldValue(t.body)) }
     var channels by remember { mutableStateOf(t.channels.toSet()) }
+    var subject by remember { mutableStateOf(t.subject.orEmpty()) }
     var lang by remember { mutableStateOf(t.lang) }
     var category by remember { mutableStateOf(t.category) }
     var courses by remember { mutableStateOf(t.courseIds.toSet()) }
@@ -386,10 +388,20 @@ private fun TemplateEditor(
                     listOf(
                         setOf("whatsapp", "sms") to S.string.tpl_by_both,
                         setOf("whatsapp") to S.string.tpl_by_wa,
-                        setOf("sms") to S.string.tpl_by_sms
+                        setOf("sms") to S.string.tpl_by_sms,
+                        setOf("email") to S.string.tpl_by_email
                     ).forEach { (set, label) ->
                         FilterChip(selected = channels == set, onClick = { channels = set }, label = { Text(stringResource(label)) })
                     }
+                }
+                if ("email" in channels) {
+                    OutlinedTextField(
+                        subject,
+                        { subject = it.take(150) },
+                        label = { Text(stringResource(S.string.em_subject)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(selected = lang == "bn", onClick = { lang = "bn" }, label = { Text("বাংলা") })
@@ -447,7 +459,12 @@ private fun TemplateEditor(
                     }
                     scope.launch {
                         repo.templateSave(t.id.ifEmpty { null }, row, if (isNew) null else t.version)
-                            .onSuccess { onDone() }.onFailure { error = it.message }
+                            .onSuccess { id ->
+                                if ("email" in channels && subject.trim() != t.subject.orEmpty()) {
+                                    repo.templateSetSubject(id, subject.trim().ifEmpty { null }).onFailure { error = it.message }
+                                }
+                                if (error == null) onDone()
+                            }.onFailure { error = it.message }
                         busy = false
                     }
                 }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(S.string.tpl_save)) }
