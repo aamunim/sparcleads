@@ -404,6 +404,30 @@
     "payment_links": {
       "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) select '{inst}', 'Fixture {tag}', '0130000' || lpad((floor(random() * 9000) + 1000)::text, 4, '0'), id from public.pipeline_stages where institution_id = '{inst}' and key = 'new' returning id) insert into public.payment_links (institution_id, lead_id, head, amount, token, expires_at) select '{inst}', l.id, 'Admission fee', 100, 'fixture-{tag}-' || md5(random()::text), now() + interval '1 day' from l",
       "readable_by_member": true
+    },
+    "app_sessions": {
+      "insert": "insert into public.app_sessions (id, institution_id, user_id, started_at, last_seen_at, active_sec) values (gen_random_uuid(), '{inst}', '{user}', now(), now(), 60)",
+      "readable_by_member": true
+    },
+    "admission_shares": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lead {tag}', '01711000001', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.admission_shares (institution_id, lead_id, user_id, share) select '{inst}', id, '{user}', 1 from l",
+      "readable_by_member": false
+    },
+    "saved_reports": {
+      "insert": "insert into public.saved_reports (institution_id, owner_id, name, config) values ('{inst}', '{user}', 'Fixture {tag}', '{}')",
+      "readable_by_member": false
+    },
+    "credit_adjustments": {
+      "insert": "insert into public.credit_adjustments (institution_id, user_id, points, reason, day) values ('{inst}', '{user}', 10, 'Fixture {tag}', current_date)",
+      "readable_by_member": true
+    },
+    "credit_winners": {
+      "insert": "insert into public.credit_winners (institution_id, week_start, user_id, total) values ('{inst}', current_date, '{user}', 10)",
+      "readable_by_member": true
+    },
+    "credit_cache": {
+      "insert": "insert into public.credit_cache (institution_id, key, data) values ('{inst}', 'fixture-{tag}', '[]')",
+      "readable_by_member": false
     }
   }
 }

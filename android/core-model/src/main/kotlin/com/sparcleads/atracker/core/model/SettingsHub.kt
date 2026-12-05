@@ -27,6 +27,7 @@ object SettingsHub {
         HubTile("documents", "admissions", listOf("settings.manage"), needsWrite = true),
         HubTile("concessions", "admissions", listOf("settings.manage"), needsWrite = true),
         HubTile("collection", "data", listOf("payments.manage")),
+        HubTile("reportsettings", "data", listOf("settings.manage"), needsWrite = true),
         HubTile("selection", "admissions", listOf("lottery.manage", "tests.manage", "tests.marks_entry", "portal.manage")),
         HubTile("list:pipeline_stages", "leads", listOf("settings.manage"), needsWrite = true),
         HubTile("list:lead_sources", "leads", listOf("settings.manage"), needsWrite = true),
@@ -38,6 +39,9 @@ object SettingsHub {
         HubTile("import", "data", listOf("import.run"), needsWrite = true),
         HubTile("export", "data", listOf("leads.export")),
         HubTile("assignment", "team", listOf("config.assignment"), needsWrite = true),
+        HubTile("activity", "team", listOf("settings.manage", "leads.view_all", "leads.view_team")),
+        HubTile("activitysettings", "team", listOf("settings.manage"), needsWrite = true),
+        HubTile("creditsettings", "team", listOf("settings.manage"), needsWrite = true),
         HubTile("callsync", "team")
     )
 

@@ -71,6 +71,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"admission_shares": {
+                  Row: {
+                    "id": string,"institution_id": string,"lead_id": string,"method": string,"reason": string | null,"set_at": string,"set_by": string | null,"share": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"institution_id": string,"lead_id": string,"method"?: string,"reason"?: string | null,"set_at"?: string,"set_by"?: string | null,"share": number,"user_id": string
+                  }
+                  Update: {
+                    "id"?: string,"institution_id"?: string,"lead_id"?: string,"method"?: string,"reason"?: string | null,"set_at"?: string,"set_by"?: string | null,"share"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "admission_shares_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "admission_shares_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"admission_tests": {
                   Row: {
                     "academic_year_id": string | null,"capacity": number | null,"card_prefix": string,"centre": string | null,"course_id": string,"created_at": string,"created_by": string | null,"held_at": string | null,"id": string,"institution_id": string,"name": string,"public_token": string | null,"rooms": NonNullable<Json>,"status": string,"tie_rule": string,"total_marks": number
@@ -97,6 +123,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "admission_tests_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"app_sessions": {
+                  Row: {
+                    "active_sec": number,"app_version": string | null,"device_key": string | null,"device_label": string | null,"ended": boolean,"id": string,"institution_id": string,"last_seen_at": string,"started_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active_sec"?: number,"app_version"?: string | null,"device_key"?: string | null,"device_label"?: string | null,"ended"?: boolean,"id": string,"institution_id": string,"last_seen_at": string,"started_at": string,"user_id": string
+                  }
+                  Update: {
+                    "active_sec"?: number,"app_version"?: string | null,"device_key"?: string | null,"device_label"?: string | null,"ended"?: boolean,"id"?: string,"institution_id"?: string,"last_seen_at"?: string,"started_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "app_sessions_institution_id_fkey"
       columns: ["institution_id"]
 isOneToOne: false
       referencedRelation: "institutions"
@@ -682,6 +728,66 @@ isOneToOne: false
       columns: ["level_id"]
 isOneToOne: false
       referencedRelation: "institution_levels"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"credit_adjustments": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"day": string,"id": string,"institution_id": string,"points": number,"reason": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"day": string,"id"?: string,"institution_id": string,"points": number,"reason": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"day"?: string,"id"?: string,"institution_id"?: string,"points"?: number,"reason"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "credit_adjustments_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"credit_cache": {
+                  Row: {
+                    "data": NonNullable<Json>,"institution_id": string,"key": string,"made_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "data": NonNullable<Json>,"institution_id": string,"key": string,"made_at"?: string
+                  }
+                  Update: {
+                    "data"?: NonNullable<Json>,"institution_id"?: string,"key"?: string,"made_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "credit_cache_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"credit_winners": {
+                  Row: {
+                    "institution_id": string,"total": number,"user_id": string,"week_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "institution_id": string,"total": number,"user_id": string,"week_start": string
+                  }
+                  Update: {
+                    "institution_id"?: string,"total"?: number,"user_id"?: string,"week_start"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "credit_winners_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
       referencedColumns: ["id"]
     }
                   ]
@@ -2769,6 +2875,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"saved_reports": {
+                  Row: {
+                    "config": NonNullable<Json>,"created_at": string,"id": string,"institution_id": string,"kind": string,"name": string,"owner_id": string,"shared": boolean,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "config": NonNullable<Json>,"created_at"?: string,"id"?: string,"institution_id": string,"kind"?: string,"name": string,"owner_id": string,"shared"?: boolean,"updated_at"?: string
+                  }
+                  Update: {
+                    "config"?: NonNullable<Json>,"created_at"?: string,"id"?: string,"institution_id"?: string,"kind"?: string,"name"?: string,"owner_id"?: string,"shared"?: boolean,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "saved_reports_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"send_suppressions": {
                   Row: {
                     "channel": string,"contact_point_id": string,"created_at": string,"id": number,"institution_id": string,"reason": string,"source": string,"source_ref": string | null
@@ -3250,7 +3376,13 @@ isOneToOne: false
 "bulk_tags":
 { Args: { "p_add"?: (string)[],"p_ids": (string)[],"p_remove"?: (string)[] }; Returns: Json
                            },
+"call_heatmap":
+{ Args: { "p_from": string,"p_to": string,"p_user"?: string }; Returns: Json
+                           },
 "can_cancel_admission":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"can_compare":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "can_edit_lead":
@@ -3263,6 +3395,15 @@ isOneToOne: false
 { Args: { "p_at"?: string,"p_channel": string,"p_class": string,"p_kind": string,"p_value": string }; Returns: Json
                            },
 "can_officer":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"can_see_activity":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
+"can_see_contribution":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"can_see_reports":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "can_see_students":
@@ -3310,6 +3451,18 @@ isOneToOne: false
 "collection_report":
 { Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
+"compare_can":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
+"compare_drilldown":
+{ Args: { "p_from": string,"p_metric": string,"p_offset"?: number,"p_to": string,"p_user": string }; Returns: Json
+                           },
+"compare_money":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"compare_report":
+{ Args: { "p": Json }; Returns: Json
+                           },
 "competitor_merge":
 { Args: { "p_from": string,"p_into": string }; Returns: number
                            },
@@ -3334,6 +3487,21 @@ isOneToOne: false
 "consent_record":
 { Args: { "p_action": string,"p_channels": (string)[],"p_kind": string,"p_method": string,"p_note"?: string,"p_value": string }; Returns: Json
                            },
+"contrib_person":
+{ Args: { "p_from": string,"p_to": string,"p_user": string }; Returns: Json
+                           },
+"contrib_set_manual":
+{ Args: { "p_lead": string,"p_shares": Json }; Returns: Json
+                           },
+"contrib_student":
+{ Args: { "p_lead": string }; Returns: Json
+                           },
+"contrib_students":
+{ Args: { "p_course"?: string,"p_from": string,"p_search"?: string,"p_to": string,"p_user"?: string }; Returns: Json
+                           },
+"contrib_summary":
+{ Args: { "p_course"?: string,"p_from": string,"p_to": string }; Returns: Json
+                           },
 "create_institution":
 { Args: { "p_accept_terms_version": string,"p_name": string,"p_name_bn"?: string,"p_phone": string,"p_slug": string }; Returns: Json
                            },
@@ -3343,11 +3511,23 @@ isOneToOne: false
 "create_lead":
 { Args: { "p_course_ids"?: (string)[],"p_request_id"?: string,"p_row": Json,"p_tag_ids"?: (string)[] }; Returns: string
                            },
+"credit_adjust":
+{ Args: { "p_points": number,"p_reason": string,"p_user": string }; Returns: undefined
+                           },
+"credit_breakdown":
+{ Args: { "p_from": string,"p_to": string,"p_user": string }; Returns: Json
+                           },
+"credit_status":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "current_institution_id":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "current_role_key":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"dashboard_trend":
+{ Args: { "p_from": string,"p_to": string,"p_user"?: string }; Returns: Json
                            },
 "decide_discount":
 { Args: { "p_approve": boolean,"p_id": string,"p_note"?: string }; Returns: undefined
@@ -3511,6 +3691,9 @@ isOneToOne: false
 "holiday_save":
 { Args: { "p_id": string,"p_row": Json }; Returns: Json
                            },
+"home_summary":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "import_history":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -3583,6 +3766,9 @@ isOneToOne: false
 "lead_pipeline":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
+"lead_report":
+{ Args: { "p_course"?: string,"p_from": string,"p_to": string,"p_user"?: string }; Returns: Json
+                           },
 "lead_selection":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
@@ -3597,6 +3783,15 @@ isOneToOne: false
                            },
 "lead_waitlist":
 { Args: { "p_lead_id": string }; Returns: Json
+                           },
+"leaderboard":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
+                           },
+"leaderboard_hide":
+{ Args: { "p_hidden": boolean,"p_user": string }; Returns: undefined
+                           },
+"leads_added":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
 "leads_list":
 { Args: { "p"?: Json }; Returns: Json
@@ -3927,11 +4122,20 @@ isOneToOne: false
 "report_app_session":
 { Args: { "p_app_version"?: string,"p_device_key": string,"p_label": string,"p_platform"?: string }; Returns: Json
                            },
+"report_app_time":
+{ Args: { "p": Json }; Returns: Json
+                           },
 "report_not_me":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "report_sync_status":
 { Args: { "p_device_id": string,"p_status": Json }; Returns: undefined
+                           },
+"reports_cfg":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"reports_team_view":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "request_closing":
 { Args: { "p_name_confirm": string,"p_now"?: boolean }; Returns: Json
@@ -3972,8 +4176,20 @@ isOneToOne: false
 "saved_filter_save":
 { Args: { "p_filters": Json,"p_id": string,"p_name": string,"p_shared"?: boolean }; Returns: string
                            },
+"saved_report_delete":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"saved_report_save":
+{ Args: { "p_config": Json,"p_id": string,"p_name": string,"p_shared"?: boolean }; Returns: string
+                           },
+"saved_reports_list":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "schedule_follow_up":
 { Args: { "p_due_at": string,"p_lead_id": string,"p_note"?: string }; Returns: string
+                           },
+"scorecard":
+{ Args: { "p_day"?: string }; Returns: Json
                            },
 "search_clean":
 { Args: { "p_text": string }; Returns: string
@@ -4062,6 +4278,12 @@ isOneToOne: false
 "sync_phone_calls":
 { Args: { "p_calls": Json,"p_device_id": string }; Returns: Json
                            },
+"team_activity":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
+                           },
+"team_lost":
+{ Args: { "p_from": string,"p_limit"?: number,"p_to": string }; Returns: Json
+                           },
 "template_context":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
@@ -4109,6 +4331,9 @@ isOneToOne: false
                            },
 "use_recovery_code":
 { Args: { "p_code": string }; Returns: Json
+                           },
+"user_activity_detail":
+{ Args: { "p_from": string,"p_to": string,"p_user": string }; Returns: Json
                            },
 "verify_document":
 { Args: { "p_token": string }; Returns: Json

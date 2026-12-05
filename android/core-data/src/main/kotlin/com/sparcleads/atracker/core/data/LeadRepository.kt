@@ -6,6 +6,7 @@ import com.sparcleads.atracker.core.model.AdmissionForm
 import com.sparcleads.atracker.core.model.AdmissionPaper
 import com.sparcleads.atracker.core.model.AdmissionTest
 import com.sparcleads.atracker.core.model.AdmitResult
+import com.sparcleads.atracker.core.model.AppTimeReport
 import com.sparcleads.atracker.core.model.ApprovalAnswer
 import com.sparcleads.atracker.core.model.ApprovalFlows
 import com.sparcleads.atracker.core.model.ApprovalRequest
@@ -21,17 +22,25 @@ import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.ChangeLine
 import com.sparcleads.atracker.core.model.CloseResult
 import com.sparcleads.atracker.core.model.CollectionReport
+import com.sparcleads.atracker.core.model.CompareResult
 import com.sparcleads.atracker.core.model.Competitor
 import com.sparcleads.atracker.core.model.ConcessionOption
 import com.sparcleads.atracker.core.model.ConcessionTypes
+import com.sparcleads.atracker.core.model.ContribPerson
+import com.sparcleads.atracker.core.model.ContribStudent
+import com.sparcleads.atracker.core.model.ContribStudentRow
+import com.sparcleads.atracker.core.model.ContribSummary
 import com.sparcleads.atracker.core.model.CourseAdmissionFee
 import com.sparcleads.atracker.core.model.CourseFee
+import com.sparcleads.atracker.core.model.CreditBreakdown
+import com.sparcleads.atracker.core.model.CreditStatus
 import com.sparcleads.atracker.core.model.DeletedLead
 import com.sparcleads.atracker.core.model.DiscountAnswer
 import com.sparcleads.atracker.core.model.DiscountQueue
 import com.sparcleads.atracker.core.model.DocTemplates
 import com.sparcleads.atracker.core.model.DrawCheck
 import com.sparcleads.atracker.core.model.DrawResult
+import com.sparcleads.atracker.core.model.Drill
 import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.DupGroups
 import com.sparcleads.atracker.core.model.DuplicateLead
@@ -39,7 +48,9 @@ import com.sparcleads.atracker.core.model.ExternalAppsPage
 import com.sparcleads.atracker.core.model.Handover
 import com.sparcleads.atracker.core.model.HandoverPerson
 import com.sparcleads.atracker.core.model.HandoverResult
+import com.sparcleads.atracker.core.model.HeatCell
 import com.sparcleads.atracker.core.model.HolidaySaved
+import com.sparcleads.atracker.core.model.HomeSummary
 import com.sparcleads.atracker.core.model.ImportBatch
 import com.sparcleads.atracker.core.model.ImportChunk
 import com.sparcleads.atracker.core.model.IssuedDocument
@@ -52,9 +63,11 @@ import com.sparcleads.atracker.core.model.LeadPage
 import com.sparcleads.atracker.core.model.LeadPapers
 import com.sparcleads.atracker.core.model.LeadPaymentLinks
 import com.sparcleads.atracker.core.model.LeadPipeline
+import com.sparcleads.atracker.core.model.LeadReport
 import com.sparcleads.atracker.core.model.LeadSelection
 import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.LeadVisits
+import com.sparcleads.atracker.core.model.Leaderboard
 import com.sparcleads.atracker.core.model.ListItem
 import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.Lookups
@@ -73,14 +86,21 @@ import com.sparcleads.atracker.core.model.OfficeCalendar
 import com.sparcleads.atracker.core.model.PaperResult
 import com.sparcleads.atracker.core.model.PaymentDone
 import com.sparcleads.atracker.core.model.PaymentLink
+import com.sparcleads.atracker.core.model.PersonActivity
 import com.sparcleads.atracker.core.model.PortalImportResult
 import com.sparcleads.atracker.core.model.Receipt
 import com.sparcleads.atracker.core.model.RecentContact
+import com.sparcleads.atracker.core.model.ReportsCfg
 import com.sparcleads.atracker.core.model.RestoreResult
+import com.sparcleads.atracker.core.model.RoleChoice
+import com.sparcleads.atracker.core.model.RoleList
 import com.sparcleads.atracker.core.model.SameNumberLead
+import com.sparcleads.atracker.core.model.SavedReport
+import com.sparcleads.atracker.core.model.Scorecard
 import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.ShareLead
 import com.sparcleads.atracker.core.model.SharePerson
+import com.sparcleads.atracker.core.model.Shares
 import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.model.StudentRefPreview
 import com.sparcleads.atracker.core.model.StudentsPage
@@ -88,10 +108,13 @@ import com.sparcleads.atracker.core.model.StudentsSummary
 import com.sparcleads.atracker.core.model.TagItem
 import com.sparcleads.atracker.core.model.TaskDraft
 import com.sparcleads.atracker.core.model.TaskToggle
+import com.sparcleads.atracker.core.model.TeamActivity
+import com.sparcleads.atracker.core.model.TeamLost
 import com.sparcleads.atracker.core.model.TemplateContext
 import com.sparcleads.atracker.core.model.TemplateList
 import com.sparcleads.atracker.core.model.TestsPage
 import com.sparcleads.atracker.core.model.TodayVisit
+import com.sparcleads.atracker.core.model.Trend
 import com.sparcleads.atracker.core.model.UndoResult
 import com.sparcleads.atracker.core.model.UpdateResult
 import com.sparcleads.atracker.core.model.VisitResult
@@ -957,6 +980,215 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun collectionReport(from: String, to: String): Result<CollectionReport> = api.rpc(
         "collection_report",
         buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+        }
+    )
+
+    // ---------------------------------------------------------------- Home numbers and Reports (§4.2)
+
+    suspend fun homeSummary(): Result<HomeSummary> = api.rpc("home_summary", buildJsonObject {})
+
+    suspend fun reportsCfg(): Result<ReportsCfg> = api.rpc("reports_cfg", buildJsonObject {})
+
+    /** The institution's roles (Settings → Reports "Only some roles"). */
+    suspend fun roleChoices(): Result<List<RoleChoice>> = api.rpc<RoleList>("members_list", buildJsonObject {}).map { it.roles }
+
+    suspend fun leadReport(from: String, to: String, user: String? = null, course: String? = null): Result<LeadReport> = api.rpc(
+        "lead_report",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_user", user)
+            put("p_course", course)
+        }
+    )
+
+    suspend fun callHeatmap(from: String, to: String, user: String? = null): Result<List<HeatCell>> = api.rpc(
+        "call_heatmap",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_user", user)
+        }
+    )
+
+    suspend fun dashboardTrend(from: String, to: String, user: String? = null): Result<Trend> = api.rpc(
+        "dashboard_trend",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_user", user)
+        }
+    )
+
+    // ---------------------------------------------------------------- admission contribution and scorecard (§4.3–4.4)
+
+    suspend fun contribSummary(from: String, to: String): Result<ContribSummary> = api.rpc(
+        "contrib_summary",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+        }
+    )
+
+    suspend fun contribStudents(from: String, to: String, search: String?, user: String?): Result<List<ContribStudentRow>> = api.rpc(
+        "contrib_students",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_search", search)
+            put("p_user", user)
+        }
+    )
+
+    suspend fun contribStudent(leadId: String): Result<ContribStudent> =
+        api.rpc("contrib_student", buildJsonObject { put("p_lead", leadId) })
+
+    suspend fun contribPerson(userId: String, from: String, to: String): Result<ContribPerson> = api.rpc(
+        "contrib_person",
+        buildJsonObject {
+            put("p_user", userId)
+            put("p_from", from)
+            put("p_to", to)
+        }
+    )
+
+    /** Shares by hand: user id → whole percent (adding up to 100); empty goes back to worked out. */
+    suspend fun contribSetManual(leadId: String, percents: Map<String, Int>): Result<Shares> = api.rpc(
+        "contrib_set_manual",
+        buildJsonObject {
+            put("p_lead", leadId)
+            put(
+                "p_shares",
+                JsonArray(
+                    percents.filterValues { it > 0 }.map { (u, pc) ->
+                        buildJsonObject {
+                            put("user_id", u)
+                            put("percent", pc)
+                        }
+                    }
+                )
+            )
+        }
+    )
+
+    suspend fun scorecard(day: String?): Result<Scorecard> = api.rpc("scorecard", buildJsonObject { put("p_day", day) })
+
+    // ---------------------------------------------------------------- credits and leaderboard (§4.5)
+
+    suspend fun leaderboard(from: String, to: String): Result<Leaderboard> = api.rpc(
+        "leaderboard",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+        }
+    )
+
+    suspend fun creditBreakdown(userId: String, from: String, to: String): Result<CreditBreakdown> = api.rpc(
+        "credit_breakdown",
+        buildJsonObject {
+            put("p_user", userId)
+            put("p_from", from)
+            put("p_to", to)
+        }
+    )
+
+    suspend fun creditStatus(): Result<CreditStatus> = api.rpc("credit_status", buildJsonObject {})
+
+    suspend fun creditAdjust(userId: String, points: Int, reason: String): Result<Unit> = api.rpcUnit(
+        "credit_adjust",
+        buildJsonObject {
+            put("p_user", userId)
+            put("p_points", points)
+            put("p_reason", reason)
+        }
+    )
+
+    suspend fun leaderboardHide(userId: String, hidden: Boolean): Result<Unit> = api.rpcUnit(
+        "leaderboard_hide",
+        buildJsonObject {
+            put("p_user", userId)
+            put("p_hidden", hidden)
+        }
+    )
+
+    // ---------------------------------------------------------------- comparative report (§4.8)
+
+    suspend fun canCompare(): Result<Boolean> = api.rpc("can_compare", buildJsonObject {})
+
+    suspend fun compareReport(config: JsonObject): Result<CompareResult> = api.rpc(
+        "compare_report",
+        buildJsonObject { put("p", config) }
+    )
+
+    suspend fun compareDrilldown(userId: String, metric: String, from: String, to: String, offset: Int = 0): Result<Drill> = api.rpc(
+        "compare_drilldown",
+        buildJsonObject {
+            put("p_user", userId)
+            put("p_metric", metric)
+            put("p_from", from)
+            put("p_to", to)
+            put("p_offset", offset)
+        }
+    )
+
+    suspend fun savedReports(): Result<List<SavedReport>> = api.rpc("saved_reports_list", buildJsonObject {})
+
+    suspend fun saveReport(id: String?, name: String, config: JsonObject, shared: Boolean): Result<String> = api.rpc(
+        "saved_report_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_name", name)
+            put("p_config", config)
+            put("p_shared", shared)
+        }
+    )
+
+    suspend fun deleteSavedReport(id: String): Result<Unit> = api.rpcUnit("saved_report_delete", buildJsonObject { put("p_id", id) })
+
+    // ---------------------------------------------------------------- team activity (§4.1)
+
+    /** Reports one app session; returns the idle minutes the institution set (or null when not counted). */
+    suspend fun reportAppTime(r: AppTimeReport, deviceLabel: String, appVersion: String): Result<Int?> = api.rpc<JsonObject>(
+        "report_app_time",
+        buildJsonObject {
+            put(
+                "p",
+                buildJsonObject {
+                    put("id", r.id)
+                    put("started_at", java.time.Instant.ofEpochMilli(r.startedAt).toString())
+                    put("last_seen_at", java.time.Instant.ofEpochMilli(r.lastSeenAt).toString())
+                    put("active_sec", r.activeSec)
+                    put("ended", r.ended)
+                    put("device_label", deviceLabel)
+                    put("app_version", appVersion)
+                }
+            )
+        }
+    ).map { o -> (o["idle_minutes"] as? JsonPrimitive)?.content?.toIntOrNull() }
+
+    suspend fun teamActivity(from: String, to: String): Result<TeamActivity> = api.rpc(
+        "team_activity",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+        }
+    )
+
+    suspend fun teamLost(from: String, to: String): Result<TeamLost> = api.rpc(
+        "team_lost",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_limit", 300)
+        }
+    )
+
+    suspend fun personActivity(userId: String, from: String, to: String): Result<PersonActivity> = api.rpc(
+        "user_activity_detail",
+        buildJsonObject {
+            put("p_user", userId)
             put("p_from", from)
             put("p_to", to)
         }

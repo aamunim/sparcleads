@@ -34,9 +34,12 @@ import com.sparcleads.atracker.core.data.SecurityRepository
 import com.sparcleads.atracker.core.data.TenantRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BootStatus
+import com.sparcleads.atracker.core.model.CreditStatus
 import com.sparcleads.atracker.core.model.DueCall
 import com.sparcleads.atracker.core.model.DueCalls
+import com.sparcleads.atracker.core.model.HomeSummary
 import com.sparcleads.atracker.core.model.NoticeRoute
+import com.sparcleads.atracker.core.model.ReportSummary
 import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.StudentsSummary
 import com.sparcleads.atracker.core.model.TodayVisit
@@ -128,6 +131,8 @@ fun HomeScreen(
         security.reportSession(label, info.versionName ?: "").onSuccess { revoked -> if (revoked) onSignOut() }
     }
 
+    TrackAppTime(institutionId, leads)
+
     // Call log sync runs on every app open while it is on (§5.3 automatic sync)
     LaunchedEffect(institutionId) {
         if (callSync.state().enabled) {
@@ -141,6 +146,9 @@ fun HomeScreen(
     var students by remember(institutionId) { mutableStateOf<StudentsSummary?>(null) }
     var discounts by remember(institutionId) { mutableIntStateOf(0) }
     var approvals by remember(institutionId) { mutableIntStateOf(0) }
+    var today by remember(institutionId) { mutableStateOf<HomeSummary?>(null) }
+    var month by remember(institutionId) { mutableStateOf<ReportSummary?>(null) }
+    var credits by remember(institutionId) { mutableStateOf<CreditStatus?>(null) }
     val onHome = tab == "home" && !leadsOpen && !callsOpen && leadStart == null && !inboxOpen && !hubOpen
     LaunchedEffect(institutionId, onHome) {
         if (onHome) {
@@ -151,6 +159,17 @@ fun HomeScreen(
             leads.discountsToAnswer().onSuccess { discounts = it }
             leads.approvalsToAnswer().onSuccess { approvals = it }
             callSyncOn = callSync.state().enabled
+            leads.homeSummary().onSuccess { today = it }
+            leads.creditStatus().onSuccess { credits = it.takeIf { c -> c.enabled } }
+            // the "This month" card (§4.2 5.3), when the person may see reports and it is switched on
+            val cfg = leads.reportsCfg().getOrNull()
+            if (cfg != null && cfg.canSee && cfg.homeCard) {
+                val zone = runCatching { ZoneId.of(status.bootstrap.institution.timeZone) }.getOrDefault(ZoneId.of("Asia/Dhaka"))
+                val d = LocalDate.now(zone)
+                leads.leadReport(d.withDayOfMonth(1).toString(), d.toString()).onSuccess { month = it.summary }
+            } else {
+                month = null
+            }
         }
     }
 
@@ -343,7 +362,11 @@ fun HomeScreen(
                         discounts = discounts.takeIf {
                             it > 0 || "*" in perms || "discounts.approve" in perms || "discounts.approve_limited" in perms
                         },
-                        approvals = approvals
+                        approvals = approvals,
+                        canSeeActivity = "*" in perms || "settings.manage" in perms || "leads.view_all" in perms ||
+                            "leads.view_team" in perms,
+                        canSeeContribution = "*" in perms || "settings.manage" in perms || "leads.view_all" in perms ||
+                            "reports.view_all" in perms
                     ),
                     onOpen = { key ->
                         when (key) {
@@ -373,7 +396,10 @@ fun HomeScreen(
                         visits = visits?.map { v -> homeVisit(v, zone) },
                         calls = due?.rows?.map { d -> homeCall(d, zone) },
                         canAdd = institution.writable && ("*" in perms || "leads.create" in perms),
-                        students = students?.takeIf { studentsTab }?.let { HomeStudents(it.students, it.newMonth, it.noSection) }
+                        students = students?.takeIf { studentsTab }?.let { HomeStudents(it.students, it.newMonth, it.noSection) },
+                        today = today,
+                        month = month,
+                        credits = credits
                     ),
                     onBell = { inboxOpen = true },
                     onOpenLead = { leadStart = "lead/$it" },
@@ -382,7 +408,10 @@ fun HomeScreen(
                     onSetup = { hubOpen = true },
                     onDrafts = { leadStart = "drafts" },
                     onAdd = { leadStart = "edit/new" },
-                    onStudents = { tab = "students" }
+                    onStudents = { tab = "students" },
+                    onReports = { leadStart = "reports" },
+                    onActivity = { leadStart = "activity" },
+                    onLeaderboard = { leadStart = "leaderboard" }
                 )
             }
         }

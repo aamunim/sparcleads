@@ -29,6 +29,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.ActivityText
+import com.sparcleads.atracker.core.model.CreditStatus
+import com.sparcleads.atracker.core.model.HomeSummary
+import com.sparcleads.atracker.core.model.ReportMath
+import com.sparcleads.atracker.core.model.ReportSummary
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtFab
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -62,7 +67,13 @@ data class HomeData(
     val visits: List<HomeVisit>?,
     val calls: List<HomeCall>?,
     val canAdd: Boolean,
-    val students: HomeStudents? = null
+    val students: HomeStudents? = null,
+    /** TodayStats (§4.2 5.1); null until loaded. */
+    val today: HomeSummary? = null,
+    /** The "This month" card; null when reports are not open to the person or the card is off. */
+    val month: ReportSummary? = null,
+    /** RankCard and the streak (§4.5 11.2); null while credits are off. */
+    val credits: CreditStatus? = null
 )
 
 /** The Students card (§3.4 2.5): students, new this month, without a section. */
@@ -80,7 +91,10 @@ fun HomeDashboard(
     onDrafts: () -> Unit,
     onAdd: () -> Unit,
     modifier: Modifier = Modifier,
-    onStudents: () -> Unit = {}
+    onStudents: () -> Unit = {},
+    onReports: () -> Unit = {},
+    onActivity: () -> Unit = {},
+    onLeaderboard: () -> Unit = {}
 ) {
     val c = At.colors
     Box(modifier.fillMaxSize().background(c.background)) {
@@ -123,7 +137,8 @@ fun HomeDashboard(
                 Banner(stringResource(S.string.home_read_only_banner, data.institution), c.danger, icon = AtIcons.TriangleAlert)
             }
 
-            SectionCard(stringResource(S.string.home_today_you)) {
+            val today = data.today
+            SectionCard(stringResource(if (today?.scope == "team") S.string.home_today_team else S.string.home_today_you)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StatTile(
                         data.callsDue?.toString() ?: "–",
@@ -146,8 +161,59 @@ fun HomeDashboard(
                         onClick = onVisits
                     )
                 }
+                if (today != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        StatTile(
+                            ActivityText.duration(today.talkSec),
+                            stringResource(S.string.home_tile_call_time, today.answered),
+                            Modifier.weight(1f),
+                            onClick = if (today.scope == "team") onActivity else null
+                        )
+                        StatTile(today.leadsToday.toString(), stringResource(S.string.home_tile_new_leads), Modifier.weight(1f))
+                        val taken = today.takenToday
+                        if (taken != null) {
+                            StatTile(
+                                ReportMath.shortTaka(taken),
+                                stringResource(S.string.home_tile_taken),
+                                Modifier.weight(1f),
+                                onClick = onStudents
+                            )
+                        } else {
+                            StatTile(
+                                today.admittedToday.toString(),
+                                stringResource(S.string.act_admitted),
+                                Modifier.weight(1f),
+                                valueColor = c.ok.fg,
+                                onClick = onStudents
+                            )
+                        }
+                    }
+                }
             }
 
+            data.credits?.let { cr ->
+                SectionCard(
+                    stringResource(S.string.home_my_place),
+                    action = stringResource(S.string.home_see_all),
+                    onAction = onLeaderboard
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val rank = cr.rank
+                        Text(
+                            when {
+                                rank == 1 -> stringResource(S.string.home_rank_top, cr.total)
+                                rank != null -> stringResource(S.string.home_rank_x, rank, cr.of, cr.total)
+                                else -> stringResource(S.string.cr_credits_x, cr.total)
+                            } + (cr.moved?.takeIf { it != 0 }?.let { if (it > 0) " ▲$it" else " ▼${-it}" } ?: ""),
+                            style = At.type.name,
+                            color = c.text,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (cr.streak > 0) Pill("🔥 ${cr.streak}", c.warn)
+                        cr.level?.let { Pill(it.icon + " " + it.name, c.info, bold = false) }
+                    }
+                }
+            }
             data.setup?.let { (done, total) ->
                 if (total > 0 && done < total) {
                     Banner(
@@ -206,6 +272,27 @@ fun HomeDashboard(
                             valueColor = if (st.noSection > 0) c.warn.fg else c.text,
                             onClick = onStudents
                         )
+                    }
+                }
+            }
+
+            data.month?.let { m ->
+                SectionCard(
+                    stringResource(S.string.home_this_month),
+                    action = stringResource(S.string.home_open_reports),
+                    onAction = onReports
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        StatTile(m.new.toString(), stringResource(S.string.rep_new_leads), Modifier.weight(1f), onClick = onReports)
+                        StatTile(
+                            m.admitted.toString(),
+                            stringResource(S.string.act_admitted),
+                            Modifier.weight(1f),
+                            valueColor = c.ok.fg,
+                            onClick = onReports
+                        )
+                        StatTile("${m.conversion}%", stringResource(S.string.rep_conversion), Modifier.weight(1f), onClick = onReports)
+                        StatTile(m.notNow.toString(), stringResource(S.string.act_not_now), Modifier.weight(1f), onClick = onReports)
                     }
                 }
             }
