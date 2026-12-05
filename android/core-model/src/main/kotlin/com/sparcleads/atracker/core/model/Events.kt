@@ -157,10 +157,10 @@ data class SharePlanRow(@SerialName("user_id") val userId: String, val name: Str
 data class ClosePlan(val plan: List<SharePlanRow> = emptyList(), val closed: Boolean = false)
 
 @Serializable
-data class CountRow(val name: String? = null, @SerialName("name_bn") val nameBn: String? = null, val n: Int = 0)
+data class EventCountRow(val name: String? = null, @SerialName("name_bn") val nameBn: String? = null, val n: Int = 0)
 
 @Serializable
-data class HourRow(val hour: Int, val n: Int = 0)
+data class EventHourRow(val hour: Int, val n: Int = 0)
 
 @Serializable
 data class EventFunnel(val contacted: Int = 0, val admitted: Int = 0, @SerialName("not_now") val notNow: Int = 0)
@@ -171,9 +171,9 @@ data class EventReport(
     val new: Int = 0,
     @SerialName("met_again") val metAgain: Int = 0,
     val qr: Int = 0,
-    @SerialName("by_staff") val byStaff: List<CountRow> = emptyList(),
-    @SerialName("by_course") val byCourse: List<CountRow> = emptyList(),
-    @SerialName("by_hour") val byHour: List<HourRow> = emptyList(),
+    @SerialName("by_staff") val byStaff: List<EventCountRow> = emptyList(),
+    @SerialName("by_course") val byCourse: List<EventCountRow> = emptyList(),
+    @SerialName("by_hour") val byHour: List<EventHourRow> = emptyList(),
     @SerialName("by_rating") val byRating: Map<String, Int> = emptyMap(),
     val funnel: EventFunnel = EventFunnel(),
     @SerialName("met_again_admitted") val metAgainAdmitted: Int = 0,
