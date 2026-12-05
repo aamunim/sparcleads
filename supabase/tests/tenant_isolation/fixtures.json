@@ -620,6 +620,14 @@
     "api_keys": {
       "insert": "insert into public.api_keys (id, institution_id, name, prefix) values ('{uuid}', '{inst}', 'Key {tag}', 'atk_{tag}')",
       "readable_by_member": true
+    },
+    "invoices": {
+      "insert": "insert into public.invoices (id, institution_id, number) values ('{uuid}', '{inst}', 'INV-T-{tag}')",
+      "readable_by_member": true
+    },
+    "billing_payments": {
+      "insert": "with i as (insert into public.invoices (institution_id, number) values ('{inst}', 'INV-P-{tag}') returning id) insert into public.billing_payments (id, institution_id, invoice_id, method, amount) select '{uuid}', '{inst}', i.id, 'bank', 100 from i",
+      "readable_by_member": true
     }
   }
 }

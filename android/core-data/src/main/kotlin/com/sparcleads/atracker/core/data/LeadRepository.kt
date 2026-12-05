@@ -20,6 +20,8 @@ import com.sparcleads.atracker.core.model.BankPullResult
 import com.sparcleads.atracker.core.model.BankReturnResult
 import com.sparcleads.atracker.core.model.BankRow
 import com.sparcleads.atracker.core.model.BankSummary
+import com.sparcleads.atracker.core.model.BillingQuote
+import com.sparcleads.atracker.core.model.BillingStatus
 import com.sparcleads.atracker.core.model.BuilderResult
 import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.CallLock
@@ -75,6 +77,7 @@ import com.sparcleads.atracker.core.model.ImportBatch
 import com.sparcleads.atracker.core.model.ImportChunk
 import com.sparcleads.atracker.core.model.IntegrationText
 import com.sparcleads.atracker.core.model.Integrations
+import com.sparcleads.atracker.core.model.Invoice
 import com.sparcleads.atracker.core.model.IssuedDocument
 import com.sparcleads.atracker.core.model.LeadCalls
 import com.sparcleads.atracker.core.model.LeadChance
@@ -1457,6 +1460,27 @@ class LeadRepository(private val api: SupabaseRpc) {
     )
 
     suspend fun supportGrantEnd(id: String): Result<Unit> = api.rpcUnit("support_grant_end", buildJsonObject { put("p_id", id) })
+
+    // Billing (§8.5, 20261206000600_billing.sql)
+    suspend fun billingStatus(): Result<BillingStatus> = api.rpc("billing_status", buildJsonObject {})
+
+    suspend fun billingQuote(plan: String, period: String, coupon: String?): Result<BillingQuote> = api.rpc(
+        "billing_quote",
+        buildJsonObject {
+            put("p_plan", plan)
+            put("p_period", period)
+            put("p_coupon", coupon?.takeIf { it.isNotBlank() })
+        }
+    )
+
+    suspend fun billingCheckout(plan: String, period: String, coupon: String?): Result<Invoice> = api.rpc(
+        "billing_checkout",
+        buildJsonObject {
+            put("p_plan", plan)
+            put("p_period", period)
+            put("p_coupon", coupon?.takeIf { it.isNotBlank() })
+        }
+    )
 
     // Settings → Integrations (§8.3)
     suspend fun integrations(): Result<Integrations> = api.rpc("integrations_get", buildJsonObject {})

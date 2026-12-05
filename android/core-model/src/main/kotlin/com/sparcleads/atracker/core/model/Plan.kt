@@ -69,3 +69,84 @@ data class SupportBanner(
     val by: String? = null,
     @SerialName("can_end") val canEnd: Boolean = false
 )
+
+// Billing (§8.5, 8-F): the institution's invoices, the plans it can buy and a price quote.
+
+@Serializable
+data class Invoice(
+    val id: String = "",
+    val number: String = "",
+    /** subscription or renewal. */
+    val kind: String = "subscription",
+    val period: String = "monthly",
+    @SerialName("period_start") val periodStart: String? = null,
+    @SerialName("period_end") val periodEnd: String? = null,
+    val subtotal: Double = 0.0,
+    val discount: Double = 0.0,
+    @SerialName("vat_amount") val vatAmount: Double = 0.0,
+    val total: Double = 0.0,
+    /** open, paid or void. */
+    val status: String = "open",
+    @SerialName("due_at") val dueAt: String? = null,
+    @SerialName("paid_at") val paidAt: String? = null,
+    @SerialName("created_at") val createdAt: String? = null,
+    val plan: String? = null,
+    @SerialName("pay_path") val payPath: String? = null
+) {
+    /** The public page to pay it on, or null when it can't be paid or there is no web host. */
+    fun payUrl(webBase: String?): String? = if (status == "open" && payPath != null &&
+        webBase != null
+    ) {
+        webBase.trimEnd('/') + payPath
+    } else {
+        null
+    }
+}
+
+@Serializable
+data class BillingPlan(
+    val key: String = "",
+    @SerialName("name_en") val nameEn: String = "",
+    @SerialName("name_bn") val nameBn: String = "",
+    val monthly: Double? = null,
+    val yearly: Double? = null
+) {
+    fun name(bangla: Boolean): String = if (bangla && nameBn.isNotBlank()) nameBn else nameEn
+}
+
+@Serializable
+data class BillingPayment(
+    val id: String = "",
+    val invoice: String = "",
+    val method: String = "",
+    val amount: Double = 0.0,
+    val status: String = "",
+    val reference: String? = null,
+    val at: String? = null
+)
+
+@Serializable
+data class BillingStatus(
+    val status: String = "active",
+    @SerialName("paid_until") val paidUntil: String? = null,
+    @SerialName("trial_ends_at") val trialEndsAt: String? = null,
+    @SerialName("can_manage") val canManage: Boolean = false,
+    val invoices: List<Invoice> = emptyList(),
+    val payments: List<BillingPayment> = emptyList(),
+    val plans: List<BillingPlan> = emptyList()
+) {
+    val openInvoices: List<Invoice> get() = invoices.filter { it.status == "open" }
+}
+
+@Serializable
+data class CouponInfo(val code: String = "", val text: String = "")
+
+@Serializable
+data class BillingQuote(
+    val subtotal: Double = 0.0,
+    val discount: Double = 0.0,
+    @SerialName("vat_rate") val vatRate: Double = 0.0,
+    @SerialName("vat_amount") val vatAmount: Double = 0.0,
+    val total: Double = 0.0,
+    val coupon: CouponInfo? = null
+)

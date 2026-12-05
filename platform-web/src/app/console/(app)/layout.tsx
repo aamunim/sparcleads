@@ -30,6 +30,7 @@ export default async function ConsoleLayout({ children }: { children: ReactNode 
         <Link href="/console/new">Create institution</Link>
         <Link href="/console/packs">Packs</Link>
         <Link href="/console/plans">Plans</Link>
+        <Link href="/console/billing">Billing</Link>
         <Link href="/console/flags">Flags</Link>
         <Link href="/console/support">Support</Link>
         <Link href="/console/crashes">Crashes</Link>

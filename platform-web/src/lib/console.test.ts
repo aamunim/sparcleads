@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   announcementFromForm,
+  couponFromForm,
   auditArgs,
   auditCsv,
   canSuspend,
@@ -87,5 +88,15 @@ describe('announcements and audit', () => {
     });
     const csv = auditCsv([{ at: 't', actor: 'Sumi', action: 'plan.set', institution: 'A, B', reason: null, after: { k: 1 } }]);
     expect(csv.split('\n')[1]).toBe('t,Sumi,plan.set,"A, B",,"{""k"":1}"');
+  });
+});
+
+describe('couponFromForm', () => {
+  it('turns the form into the saved coupon', () => {
+    const f: Record<string, string> = { code: ' welcome20 ', kind: 'percent', value: '20', months: '', plans: 'starter, growth', valid_to: '2026-12-31', active: 'on' };
+    expect(couponFromForm((k) => f[k] ?? null)).toEqual({
+      code: 'WELCOME20', kind: 'percent', value: 20, months: null, plans: ['starter', 'growth'],
+      valid_to: '2026-12-31T23:59:59+06:00', max_total: null, new_only: false, active: true,
+    });
   });
 });

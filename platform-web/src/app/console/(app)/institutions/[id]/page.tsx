@@ -3,6 +3,7 @@ import { serverSupabase } from '@/lib/supabase/server';
 import { SuspendForm } from './SuspendForm';
 import { savePack } from '../../packs/actions';
 import { setPlan } from '../../plans/actions';
+import { adjustBilling } from '../../billing/actions';
 import { requestSupport } from './support/actions';
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ pack?: string; msg?: string }> };
@@ -15,7 +16,7 @@ type Usage = {
 };
 
 type Detail = {
-  institution: { id: string; name: string; slug: string; status: string; created_at: string };
+  institution: { id: string; name: string; slug: string; status: string; created_at: string; paid_until?: string | null; trial_ends_at?: string | null };
   account_owner: { email: string; full_name: string | null } | null;
   members_by_role: Record<string, number>;
   pending_invites: { id: string; method: string; target: string | null; role_key: string; expires_at: string }[];
@@ -85,6 +86,21 @@ export default async function InstitutionPage({ params, searchParams }: Props) {
         <label>Renews<input type="date" name="renews_at" /></label>
         <input name="reason" required minLength={3} placeholder="Reason" />
         <button type="submit">Set plan</button>
+      </form>
+      <h2>Billing</h2>
+      <p className="muted">
+        Paid until {dhakaTime(d.institution.paid_until) || '—'} · trial ends {dhakaTime(d.institution.trial_ends_at) || '—'} ·{' '}
+        <a href="/console/billing">Invoices</a>
+      </p>
+      <form action={adjustBilling} className="row">
+        <input type="hidden" name="institution" value={d.institution.id} />
+        <select name="kind" defaultValue="extend_trial">
+          <option value="extend_trial">Extend trial</option>
+          <option value="extend_period">Extend paid period</option>
+        </select>
+        <label>Days<input type="number" name="days" min={1} max={365} required defaultValue={7} /></label>
+        <input name="reason" required minLength={3} placeholder="Reason" />
+        <button type="submit">Adjust</button>
       </form>
       <h2>Feature flags here</h2>
       <p className="muted">

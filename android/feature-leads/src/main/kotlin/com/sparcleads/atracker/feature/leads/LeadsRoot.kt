@@ -264,7 +264,7 @@ fun LeadsRoot(
                 top == "supsettings" && canConfigCalendar -> SupervisorSettingsScreen(repo, onBack = { pop() })
                 top == "confighistory" && canConfigCalendar -> ConfigHistoryScreen(repo, zone, onBack = { pop() })
                 top == "integrations" && canConfigCalendar -> IntegrationsScreen(repo, zone, onBack = { pop() })
-                top == "plan" -> PlanScreen(repo, zone, onBack = { pop() })
+                top == "plan" -> PlanScreen(repo, zone, resultsBase?.substringBefore("/i/"), onBack = { pop() })
                 top == "supportaccess" -> SupportAccessScreen(repo, zone, onBack = { pop() })
                 top == "support" -> SupportChatScreen(
                     repo,

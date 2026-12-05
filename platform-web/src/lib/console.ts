@@ -148,3 +148,23 @@ export function auditArgs(q: { action?: string; inst?: string; from?: string; to
     p_limit: limit,
   };
 }
+
+/** The coupon form to platform_coupon_save's jsonb (§8.5, D215). Dates are the end of that day in Dhaka. */
+export function couponFromForm(get: (k: string) => string | null): Record<string, unknown> {
+  const num = (k: string) => {
+    const v = (get(k) ?? '').trim();
+    return v === '' ? null : Number(v);
+  };
+  const until = (get('valid_to') ?? '').trim();
+  return {
+    code: (get('code') ?? '').trim().toUpperCase(),
+    kind: get('kind') === 'fixed' ? 'fixed' : 'percent',
+    value: num('value'),
+    months: num('months'),
+    plans: (get('plans') ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+    valid_to: until ? `${until}T23:59:59+06:00` : null,
+    max_total: num('max_total'),
+    new_only: get('new_only') === 'on',
+    active: get('active') === 'on',
+  };
+}
