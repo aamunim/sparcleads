@@ -17,6 +17,7 @@ import com.sparcleads.atracker.core.model.BankPullResult
 import com.sparcleads.atracker.core.model.BankReturnResult
 import com.sparcleads.atracker.core.model.BankRow
 import com.sparcleads.atracker.core.model.BankSummary
+import com.sparcleads.atracker.core.model.BuilderResult
 import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.ChangeLine
@@ -1337,6 +1338,23 @@ class LeadRepository(private val api: SupabaseRpc) {
     )
 
     suspend fun deleteSavedReport(id: String): Result<Unit> = api.rpcUnit("saved_report_delete", buildJsonObject { put("p_id", id) })
+
+    // ---------------------------------------------------------------- report builder (§4.7)
+
+    suspend fun builderReport(request: JsonObject): Result<BuilderResult> = api.rpc(
+        "builder_report",
+        buildJsonObject { put("p", request) }
+    )
+
+    suspend fun builderSave(id: String?, name: String, config: JsonObject, shared: Boolean): Result<String> = api.rpc(
+        "builder_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_name", name)
+            put("p_config", config)
+            put("p_shared", shared)
+        }
+    )
 
     // ---------------------------------------------------------------- team activity (§4.1)
 

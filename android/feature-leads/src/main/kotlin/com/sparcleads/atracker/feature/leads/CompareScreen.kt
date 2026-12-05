@@ -258,8 +258,9 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
             val r = result ?: return@Column
             if (r.hidden > 0) Banner(stringResource(S.string.cmp_hidden_x, r.hidden), c.info, icon = AtIcons.EyeOff)
             if (r.unfiltered.isNotEmpty()) {
+                val names = r.unfiltered.map { compareMetricName(it) }
                 Text(
-                    stringResource(S.string.cmp_unfiltered_x, r.unfiltered.joinToString { compareMetricName(it) }),
+                    stringResource(S.string.cmp_unfiltered_x, names.joinToString()),
                     style = At.type.bodySmall,
                     color = c.warn.fg
                 )
@@ -593,7 +594,7 @@ private fun PeoplePicker(
 }
 
 @Composable
-private fun SaveDialog(name0: String, existing: Boolean, onDismiss: () -> Unit, onSave: (String, Boolean, Boolean) -> Unit) {
+internal fun SaveDialog(name0: String, existing: Boolean, onDismiss: () -> Unit, onSave: (String, Boolean, Boolean) -> Unit) {
     var name by remember { mutableStateOf(name0) }
     var shared by remember { mutableStateOf(false) }
     AlertDialog(
@@ -631,12 +632,12 @@ private fun SaveDialog(name0: String, existing: Boolean, onDismiss: () -> Unit, 
 }
 
 @Composable
-private fun SavedDialog(repo: LeadRepository, onDismiss: () -> Unit, onOpen: (SavedReport) -> Unit) {
+internal fun SavedDialog(repo: LeadRepository, onDismiss: () -> Unit, kind: String = "compare", onOpen: (SavedReport) -> Unit) {
     var list by remember { mutableStateOf<List<SavedReport>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(reload) { repo.savedReports().onSuccess { list = it }.onFailure { error = it.message } }
+    LaunchedEffect(reload) { repo.savedReports().onSuccess { list = it.filter { s -> s.kind == kind } }.onFailure { error = it.message } }
     val c = At.colors
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -667,7 +668,7 @@ private fun SavedDialog(repo: LeadRepository, onDismiss: () -> Unit, onOpen: (Sa
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FilterSection(title: String, items: List<LookupItem>, chosen: List<String>, set: (List<String>) -> Unit) {
+internal fun FilterSection(title: String, items: List<LookupItem>, chosen: List<String>, set: (List<String>) -> Unit) {
     if (items.isEmpty()) return
     CapText(title)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

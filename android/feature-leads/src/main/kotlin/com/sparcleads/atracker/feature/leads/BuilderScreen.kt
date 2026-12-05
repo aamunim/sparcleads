@@ -1,0 +1,349 @@
+package com.sparcleads.atracker.feature.leads
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.sparcleads.atracker.core.data.LeadRepository
+import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.BuilderConfig
+import com.sparcleads.atracker.core.model.BuilderResult
+import com.sparcleads.atracker.core.model.BuilderRow
+import com.sparcleads.atracker.core.model.BuilderSpec
+import com.sparcleads.atracker.core.model.LookupItem
+import com.sparcleads.atracker.core.model.Lookups
+import com.sparcleads.atracker.core.model.ReportsCfg
+import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtCard
+import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.Button
+import com.sparcleads.atracker.core.ui.CapText
+import com.sparcleads.atracker.core.ui.FilterPill
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlin.math.abs
+import kotlinx.coroutines.launch
+
+@Composable
+private fun builderSourceName(key: String): String = stringResource(
+    when (key) {
+        "admissions" -> S.string.bld_src_admissions
+        "payments" -> S.string.bld_src_payments
+        "calls" -> S.string.bld_src_calls
+        "followups" -> S.string.bld_src_followups
+        else -> S.string.bld_src_leads
+    }
+)
+
+@Composable
+internal fun builderMeasureName(source: String, key: String): String = stringResource(
+    when (key) {
+        "rate" -> when (source) {
+            "calls" -> S.string.bld_m_rate_calls
+            "followups" -> S.string.bld_m_rate_followups
+            else -> S.string.bld_m_rate_leads
+        }
+        "sum" -> if (source == "calls") S.string.bld_m_sum_calls else S.string.bld_m_sum_money
+        "avg" -> if (source == "calls") S.string.bld_m_avg_calls else S.string.bld_m_avg_money
+        "median_days" -> S.string.bld_m_median_days
+        "avg_days" -> if (source == "followups") S.string.bld_m_avg_days_late else S.string.bld_m_avg_days
+        else -> S.string.bld_m_count
+    }
+)
+
+@Composable
+private fun builderDimName(source: String, key: String): String = stringResource(
+    when (key) {
+        "stage" -> S.string.bld_d_stage
+        "course" -> S.string.bld_d_course
+        "source" -> S.string.bld_d_source
+        "campaign" -> S.string.bld_d_campaign
+        "branch" -> S.string.bld_d_branch
+        "person" -> S.string.bld_d_person
+        "detail" -> when (source) {
+            "calls" -> S.string.bld_d_outcome
+            "payments" -> S.string.bld_d_method
+            else -> S.string.bld_d_status
+        }
+        "day" -> S.string.bld_d_day
+        "week" -> S.string.bld_d_week
+        "month" -> S.string.bld_d_month
+        "weekday" -> S.string.bld_d_weekday
+        else -> S.string.bld_d_hour
+    }
+)
+
+/** What a key reads as: a list name from the server, or the key itself for times and outcomes. */
+@Composable
+internal fun builderKeyName(dim: String?, key: String?, label: com.sparcleads.atracker.core.model.BuilderLabel?): String {
+    val bangla = LocalConfiguration.current.locales[0].language == "bn"
+    if (key == null) return "—"
+    if (dim == "weekday") {
+        val names = stringResource(S.string.bld_weekdays).split(",")
+        return names.getOrNull((key.toIntOrNull() ?: 1) - 1) ?: key
+    }
+    if (dim == "hour") return "$key:00"
+    return label?.display(bangla) ?: key
+}
+
+internal fun builderValue(v: Double?, measure: String): String = when {
+    v == null -> "—"
+    measure == "rate" -> "%.1f%%".format(v)
+    measure in setOf("median_days", "avg_days") -> "%.1f".format(v)
+    v == Math.floor(v) && abs(v) < 1e15 -> "%,d".format(v.toLong())
+    else -> "%,.2f".format(v)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun BuilderScreen(repo: LeadRepository, zone: ZoneId, onBack: () -> Unit) {
+    var cfg by remember { mutableStateOf(BuilderConfig()) }
+    var rcfg by remember { mutableStateOf<ReportsCfg?>(null) }
+    var lookups by remember { mutableStateOf<Lookups?>(null) }
+    var branches by remember { mutableStateOf<List<LookupItem>>(emptyList()) }
+    var result by remember { mutableStateOf<BuilderResult?>(null) }
+    var running by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var filtering by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
+    var showSaved by remember { mutableStateOf(false) }
+    var savedId by remember { mutableStateOf<String?>(null) }
+    var savedName by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    BackHandler(onBack = onBack)
+    LaunchedEffect(Unit) {
+        repo.reportsCfg().onSuccess { rcfg = it }.onFailure { error = it.message }
+        repo.lookups().onSuccess { lookups = it }
+        repo.branches().onSuccess { branches = it.filter { b -> b.isActive } }
+    }
+
+    fun run() {
+        val (from, to) = reportPeriod(cfg.period, LocalDate.now(zone))
+        running = true
+        error = null
+        scope.launch {
+            repo.builderReport(cfg.request(from.toString(), to.toString()))
+                .onSuccess { result = it }
+                .onFailure { error = it.message }
+            running = false
+        }
+    }
+
+    val c = At.colors
+    Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
+        AtTopBar(stringResource(S.string.bld_title), onBack = onBack) {
+            IconButton(onClick = { showSaved = true }) { Icon(AtIcons.Bookmark, stringResource(S.string.cmp_saved)) }
+            IconButton(onClick = { saving = true }) { Icon(AtIcons.Save, stringResource(S.string.cmp_save)) }
+        }
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (rcfg?.canSee == false) {
+                Banner(stringResource(S.string.rep_no_access), c.warn, icon = AtIcons.TriangleAlert)
+                return@Column
+            }
+            CapText(stringResource(S.string.bld_source))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                BuilderSpec.sources.filter { it != "payments" || rcfg?.money == true }.forEach { s ->
+                    FilterPill(builderSourceName(s), selected = cfg.source == s, onClick = {
+                        cfg = cfg.withSource(s)
+                        result = null
+                    })
+                }
+            }
+            CapText(stringResource(S.string.bld_measure))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                BuilderSpec.measures(cfg.source).forEach { m ->
+                    FilterPill(builderMeasureName(cfg.source, m), selected = cfg.measure == m, onClick = { cfg = cfg.copy(measure = m) })
+                }
+            }
+            CapText(stringResource(S.string.bld_group))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterPill(stringResource(S.string.bld_none), selected = cfg.groupBy.isEmpty(), onClick = {
+                    cfg = cfg.copy(groupBy = emptyList())
+                })
+                BuilderSpec.dims(cfg.source).forEach { d ->
+                    FilterPill(builderDimName(cfg.source, d), selected = cfg.groupBy.firstOrNull() == d, onClick = {
+                        cfg = cfg.copy(groupBy = listOf(d) + cfg.groupBy.drop(1).filter { it != d })
+                    })
+                }
+            }
+            if (cfg.groupBy.isNotEmpty()) {
+                CapText(stringResource(S.string.bld_then))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterPill(stringResource(S.string.bld_none), selected = cfg.groupBy.size < 2, onClick = {
+                        cfg = cfg.copy(groupBy = cfg.groupBy.take(1))
+                    })
+                    BuilderSpec.dims(cfg.source).filter { it != cfg.groupBy.first() }.forEach { d ->
+                        FilterPill(builderDimName(cfg.source, d), selected = cfg.groupBy.getOrNull(1) == d, onClick = {
+                            cfg = cfg.copy(groupBy = listOf(cfg.groupBy.first(), d))
+                        })
+                    }
+                }
+            }
+            CapText(stringResource(S.string.bld_period))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(
+                    "week" to S.string.act_week,
+                    "month" to S.string.act_month,
+                    "lastmonth" to S.string.rep_last_month,
+                    "30" to S.string.rep_30_days,
+                    "year" to S.string.rep_this_year
+                ).forEach { (k, t) -> FilterPill(stringResource(t), selected = cfg.period == k, onClick = { cfg = cfg.copy(period = k) }) }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(S.string.bld_prev_year), style = At.type.body, modifier = Modifier.weight(1f))
+                Switch(checked = cfg.prevYear, onCheckedChange = { cfg = cfg.copy(prevYear = it) })
+            }
+            FilterPill(
+                if (cfg.filterCount > 0) stringResource(S.string.bld_filters_x, cfg.filterCount) else stringResource(S.string.bld_filters),
+                selected = cfg.filterCount > 0,
+                icon = AtIcons.Filter,
+                onClick = { filtering = true }
+            )
+            Button(onClick = { run() }, enabled = !running, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(S.string.bld_run))
+            }
+            error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
+            if (running) {
+                Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            }
+            result?.let { BuilderTable(it) }
+        }
+    }
+    if (filtering) {
+        AlertDialog(
+            onDismissRequest = { filtering = false },
+            title = { Text(stringResource(S.string.bld_filters)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val l = lookups
+                    FilterSection(stringResource(S.string.bld_d_course), l?.courses.orEmpty(), cfg.courseIds) {
+                        cfg = cfg.copy(courseIds = it)
+                    }
+                    FilterSection(stringResource(S.string.bld_d_source), l?.sources.orEmpty(), cfg.sourceIds) {
+                        cfg = cfg.copy(sourceIds = it)
+                    }
+                    FilterSection(stringResource(S.string.bld_d_branch), branches, cfg.branchIds) { cfg = cfg.copy(branchIds = it) }
+                    FilterSection(
+                        stringResource(S.string.bld_d_stage),
+                        l?.stages.orEmpty().filter { it.isActive }.map { LookupItem(it.id, it.name, it.nameBn) },
+                        cfg.stageIds
+                    ) { cfg = cfg.copy(stageIds = it) }
+                }
+            },
+            confirmButton = { TextButton(onClick = { filtering = false }) { Text(stringResource(S.string.common_close)) } }
+        )
+    }
+    if (saving) {
+        SaveDialog(savedName, savedId != null, onDismiss = { saving = false }) { name, shared, asNew ->
+            scope.launch {
+                repo.builderSave(if (asNew) null else savedId, name, cfg.toJson(), shared)
+                    .onSuccess {
+                        savedId = it
+                        savedName = name
+                        saving = false
+                    }
+                    .onFailure { error = it.message }
+            }
+        }
+    }
+    if (showSaved) {
+        SavedDialog(repo, onDismiss = { showSaved = false }, kind = "builder") { s ->
+            cfg = BuilderConfig.fromJson(s.config)
+            savedId = if (s.mine) s.id else null
+            savedName = s.name
+            showSaved = false
+            run()
+        }
+    }
+}
+
+@Composable
+private fun BuilderTable(r: BuilderResult) {
+    val c = At.colors
+    val d1 = r.groupBy.getOrNull(0)
+    val d2 = r.groupBy.getOrNull(1)
+    AtCard {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(S.string.bld_total), style = At.type.label, color = c.textMuted)
+            Text(builderValue(r.total.v, r.measure), style = At.type.title)
+            Text(stringResource(S.string.bld_records_x, r.total.n), style = At.type.bodySmall, color = c.textMuted)
+            if (r.prevYear) {
+                Text(
+                    stringResource(S.string.bld_prev_x, builderValue(r.total.pv, r.measure), r.total.pn ?: 0),
+                    style = At.type.bodySmall,
+                    color = c.textMuted
+                )
+            }
+        }
+    }
+    if (d1 == null) return
+    if (r.rows.isEmpty()) {
+        Text(stringResource(S.string.bld_empty), color = c.textMuted)
+        return
+    }
+    if (r.truncated) Banner(stringResource(S.string.bld_truncated), c.info, icon = AtIcons.Info)
+    val max = r.rows.maxOf { abs(it.v ?: 0.0) }.takeIf { it > 0 } ?: 1.0
+    AtCard {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            r.rows.forEach { row -> BuilderLine(row, d1, d2, r.measure, r.prevYear, max) }
+        }
+    }
+}
+
+@Composable
+private fun BuilderLine(row: BuilderRow, d1: String, d2: String?, measure: String, prev: Boolean, max: Double) {
+    val c = At.colors
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(builderKeyName(d1, row.k1, row.l1), style = At.type.body)
+                if (d2 != null) Text(builderKeyName(d2, row.k2, row.l2), style = At.type.bodySmall, color = c.textMuted)
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Text(builderValue(row.v, measure), style = At.type.label)
+                if (prev) Text(builderValue(row.pv, measure), style = At.type.bodySmall, color = c.textMuted)
+            }
+        }
+        val frac = (abs(row.v ?: 0.0) / max).toFloat().coerceIn(0f, 1f)
+        Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(c.divider)) {
+            Box(Modifier.fillMaxWidth(frac).height(6.dp).clip(RoundedCornerShape(3.dp)).background(c.primary))
+        }
+    }
+}

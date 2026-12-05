@@ -121,6 +121,9 @@ fun ReportsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit, 
     val c = At.colors
     Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
         AtTopBar(stringResource(S.string.rep_title), onBack = onBack) {
+            if (cfg?.canSee == true) {
+                IconButton(onClick = { onOpen("builder") }) { Icon(AtIcons.SlidersHorizontal, stringResource(S.string.bld_title)) }
+            }
             if (canCompare) {
                 IconButton(onClick = { onOpen(if (user != null) "compare/$user" else "compare") }) {
                     Icon(AtIcons.ChartColumn, stringResource(S.string.cmp_compare))
