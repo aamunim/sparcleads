@@ -532,7 +532,7 @@ fun ReferrerScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
-            if (d.deleted) Banner(stringResource(S.string.ref_deleted), c.warn, icon = AtIcons.Trash)
+            if (d.deleted) Banner(stringResource(S.string.ref_deleted), c.warn, icon = AtIcons.Trash2)
             AtCard(Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
@@ -863,7 +863,7 @@ fun ReferralInboxScreen(
                 Banner(
                     stringResource(S.string.ref_rejected_x, u.name),
                     c.info,
-                    icon = AtIcons.Undo,
+                    icon = AtIcons.Undo2,
                     action = stringResource(S.string.ref_undo),
                     onAction = {
                         undo = null
