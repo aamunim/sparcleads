@@ -6,6 +6,7 @@ import { AiError, type Problem, shortError } from './ai.ts';
 import { claudeTest } from './claude.ts';
 import { geminiTest } from './gemini.ts';
 import { runChances } from './chance.ts';
+import { runChats } from './chat.ts';
 import { runCredits } from './credit.ts';
 import { runSupervisor } from './supervisor.ts';
 import { type Deps, type Provider, rpc } from './core.ts';
@@ -52,6 +53,7 @@ async function runTests(deps: Deps): Promise<number> {
 /** The jobs, in order. Each returns how many items it handled; a round with nothing done ends the run. */
 export const JOBS: ((deps: Deps) => Promise<number>)[] = [
   runTests,
+  runChats,
   runChances,
   runCredits,
   runSupervisor,
