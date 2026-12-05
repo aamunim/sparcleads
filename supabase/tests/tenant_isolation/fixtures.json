@@ -476,6 +476,22 @@
     "report_schedules": {
       "insert": "with r as (insert into public.saved_reports (institution_id, owner_id, kind, name, config) values ('{inst}', '{user}', 'builder', 'Fixture sched {tag}', '{}') returning id) insert into public.report_schedules (institution_id, owner_id, report_id, frequency, hour, recipients) select '{inst}', '{user}', r.id, 'daily', 21, array['{user}'::uuid] from r",
       "readable_by_member": false
+    },
+    "referrers": {
+      "insert": "insert into public.referrers (institution_id, name, phone, course_name_old) values ('{inst}', 'Referrer {tag}', '01300000901', 'BA')",
+      "readable_by_member": false
+    },
+    "referrals": {
+      "insert": "with r as (insert into public.referrers (institution_id, name, phone, course_name_old) values ('{inst}', 'Referrer {tag}', '01300000901', 'BA') returning id) insert into public.referrals (institution_id, referrer_id, name, phone) select '{inst}', r.id, 'Friend {tag}', '01300000902' from r",
+      "readable_by_member": false
+    },
+    "referral_rewards": {
+      "insert": "with r as (insert into public.referrers (institution_id, name, phone, course_name_old) values ('{inst}', 'Referrer {tag}', '01300000901', 'BA') returning id) insert into public.referral_rewards (institution_id, referrer_id, kind, tier_at, amount) select '{inst}', r.id, 'bonus', 3, 1000 from r",
+      "readable_by_member": false
+    },
+    "referrer_events": {
+      "insert": "with r as (insert into public.referrers (institution_id, name, phone, course_name_old) values ('{inst}', 'Referrer {tag}', '01300000901', 'BA') returning id) insert into public.referrer_events (institution_id, referrer_id, kind) select '{inst}', r.id, 'note' from r",
+      "readable_by_member": false
     }
   }
 }

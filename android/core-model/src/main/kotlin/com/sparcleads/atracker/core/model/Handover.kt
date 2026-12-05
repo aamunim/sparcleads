@@ -93,6 +93,12 @@ object NoticeRoute {
         if (str("route") == "/approvals") return "approvals"
         if (str("route") == "/scorecard") return "scorecard"
         if (str("route") == "/leaderboard") return "leaderboard"
+        if (str("route") == "/referrals") return "referrals"
+        if (str("route") ==
+            "/referrer"
+        ) {
+            return str("referrer_id")?.let { id -> "referrer/$id" + (str("thank")?.let { "?thank=$it" } ?: "") }
+        }
         if (str("route") == "/builder") return str("report_id")?.let { "builder/$it" } ?: "builder"
         str("lead_id")?.let { return "lead/$it" }
         return null

@@ -60,7 +60,9 @@ data class MoreData(
     /** Admins and people who see every lead: Admission contribution (§4.3). */
     val canSeeContribution: Boolean = false,
     /** SMS is on and this person may send (§5.2 8.5). */
-    val canSendSms: Boolean = false
+    val canSendSms: Boolean = false,
+    /** Referrers and the referral inbox (§6.1 12.1). */
+    val canSeeReferrals: Boolean = false
 )
 
 /** More (mockup #8): quick tiles, then tools, reports and account rows. Keys are opened by [onOpen]. */
@@ -126,6 +128,17 @@ fun MoreScreen(data: MoreData, onOpen: (String) -> Unit, modifier: Modifier = Mo
                             icon = AtIcons.RefreshCw,
                             tone = c.teal,
                             onClick = { onOpen("synchealth") }
+                        )
+                    }
+                }
+                if (data.canSeeReferrals) {
+                    add {
+                        NavRow(
+                            stringResource(S.string.ref_title),
+                            subtitle = stringResource(S.string.ref_more_sub),
+                            icon = AtIcons.Handshake,
+                            tone = c.ok,
+                            onClick = { onOpen("referrers") }
                         )
                     }
                 }

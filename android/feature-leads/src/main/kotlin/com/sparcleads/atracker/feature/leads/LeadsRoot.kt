@@ -37,7 +37,7 @@ import kotlinx.coroutines.delay
 /**
  * The leads area: list → lead page → add / edit (§2.4, §2.8, §2.10), and hand overs (§2.16).
  * A small back stack of "list", "lead/<id>", "leaddial/<id>", "edit/<id>", "edit/new",
- * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "collection", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted", "changes", "activity", "person/<id>", "activitysettings", "reports", "reportsettings", "contribution", "contrib/<id>", "contribperson/<id>", "scorecard", "leaderboard", "creditsettings", "templatereport", "compare", "smssettings", "sms", "smshistory", "smsbatch/<id>", "synchealth", "emailsettings", "teams", "builder" and "builder/<report id>" entries, kept across rotation.
+ * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "collection", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted", "changes", "activity", "person/<id>", "activitysettings", "reports", "reportsettings", "contribution", "contrib/<id>", "contribperson/<id>", "scorecard", "leaderboard", "creditsettings", "templatereport", "compare", "smssettings", "sms", "smshistory", "smsbatch/<id>", "synchealth", "emailsettings", "teams", "builder", "builder/<report id>", "referrers", "referrer/<id>[?thank=<lead>]", "referrals", "referrerstop", "referrerimport", "referrerdups" and "referralsettings" entries, kept across rotation.
  */
 @Composable
 fun LeadsRoot(
@@ -247,6 +247,37 @@ fun LeadsRoot(
                 top == "smssettings" && canConfigCalendar -> SmsSettingsScreen(repo, onHistory = { push("smshistory") }, onBack = { pop() })
                 top == "emailsettings" && canConfigCalendar -> EmailSettingsScreen(repo, onBack = { pop() })
                 top == "teams" -> TeamsScreen(repo, onBack = { pop() })
+                top == "referrers" -> ReferrersScreen(
+                    repo,
+                    listState.lookups,
+                    onOpen = { push("referrer/$it") },
+                    onInbox = { push("referrals") },
+                    onTop = { push("referrerstop") },
+                    onImport = { push("referrerimport") },
+                    onDuplicates = { push("referrerdups") },
+                    onBack = { pop() }
+                )
+                top.startsWith("referrer/") -> ReferrerScreen(
+                    repo,
+                    top.removePrefix("referrer/").substringBefore("?"),
+                    thankLead = top.substringAfter("?thank=", "").ifBlank { null },
+                    lookups = listState.lookups,
+                    zone = zone,
+                    onOpenLead = { push("lead/$it") },
+                    onBack = { pop() }
+                )
+                top == "referrals" -> ReferralInboxScreen(
+                    repo,
+                    listState.lookups,
+                    zone,
+                    onOpenLead = { push("lead/$it") },
+                    onOpenReferrer = { push("referrer/$it") },
+                    onBack = { pop() }
+                )
+                top == "referrerstop" -> TopReferrersScreen(repo, zone, onOpen = { push("referrer/$it") }, onBack = { pop() })
+                top == "referrerimport" -> ReferrerImportScreen(repo, listState.lookups, onBack = { pop() })
+                top == "referrerdups" -> ReferrerDuplicatesScreen(repo, onBack = { pop() })
+                top == "referralsettings" && canConfigCalendar -> ReferralSettingsScreen(repo, listState.lookups, onBack = { pop() })
                 top == "sms" -> SmsCenterScreen(
                     repo,
                     zone,
@@ -394,6 +425,7 @@ fun LeadsRoot(
                         canBank = canBank,
                         autoDial = top.startsWith("leaddial/"),
                         handovers = { leadId -> LeadHandoverCard(repo, leadId, zone, onOpen = { push("handover/$it") }) },
+                        referrer = { leadId -> LeadReferrerLine(repo, leadId, onOpenReferrer = { push("referrer/$it") }) },
                         contact = { l, leading ->
                             ContactBar(repo, l, zone, "$institutionId:${me.orEmpty()}", onLogged = { page.refresh() }, leading = leading)
                         },

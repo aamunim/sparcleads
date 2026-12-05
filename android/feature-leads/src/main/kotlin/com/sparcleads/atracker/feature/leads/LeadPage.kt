@@ -499,6 +499,7 @@ fun LeadPageScreen(
     canBank: Boolean = false,
     autoDial: Boolean = false,
     handovers: @Composable (leadId: String) -> Unit = {},
+    referrer: @Composable (leadId: String) -> Unit = {},
     contact: @Composable (lead: Lead, leading: @Composable () -> Unit) -> Unit = { _, leading -> leading() },
     onOpenLead: (String) -> Unit = {},
     verifyBase: String? = null
@@ -658,6 +659,7 @@ fun LeadPageScreen(
                     handovers(lead.id)
                     PipelineCard(vm, state, lookups, zone)
                     GuardiansCard(vm, state, onOpenLead)
+                    if (lead.deletedAt == null) referrer(lead.id)
                     if (lead.deletedAt == null) SelectionCard(vm.repository, lead.id, lead.courseIds, zone) { vm.refresh() }
                     LeadApprovalsCard(vm.repository, lead.id, state.detail, zone) { vm.refresh() }
                     ScoreRow(lead)
