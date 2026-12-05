@@ -500,6 +500,18 @@
     "referral_link_opens": {
       "insert": "with r as (insert into public.referrers (institution_id, name, phone, course_name_old) values ('{inst}', 'Referrer {tag}', '01300000901', 'BA') returning id) insert into public.referral_link_opens (code, day, institution_id, referrer_id, opens) select 'OPEN{tag}', current_date, '{inst}', r.id, 1 from r",
       "readable_by_member": false
+    },
+    "self_service_links": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000951', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.self_service_links (institution_id, lead_id, token_hash, expires_at) select '{inst}', l.id, 'hash-{tag}-' || gen_random_uuid(), now() + interval '1 day' from l",
+      "readable_by_member": false
+    },
+    "self_service_sessions": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000951', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id), k as (insert into public.self_service_links (institution_id, lead_id, token_hash, expires_at) select '{inst}', l.id, 'hash-{tag}-' || gen_random_uuid(), now() + interval '1 day' from l returning id) insert into public.self_service_sessions (institution_id, link_id, session_hash, expires_at) select '{inst}', k.id, 'sess-{tag}-' || gen_random_uuid(), now() + interval '1 day' from k",
+      "readable_by_member": false
+    },
+    "self_service_otps": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000951', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id), k as (insert into public.self_service_links (institution_id, lead_id, token_hash, expires_at) select '{inst}', l.id, 'hash-{tag}-' || gen_random_uuid(), now() + interval '1 day' from l returning id) insert into public.self_service_otps (institution_id, link_id, code_hash, sent_to, expires_at) select '{inst}', k.id, 'code', '013•••••951', now() + interval '5 minutes' from k",
+      "readable_by_member": false
     }
   }
 }

@@ -31,6 +31,7 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.DupLead
 import com.sparcleads.atracker.core.model.LeadDraft
 import com.sparcleads.atracker.core.model.ReferLink
+import com.sparcleads.atracker.core.model.SelfLink
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.ZoneId
 import kotlinx.coroutines.delay
@@ -427,7 +428,10 @@ fun LeadsRoot(
                         canBank = canBank,
                         autoDial = top.startsWith("leaddial/"),
                         handovers = { leadId -> LeadHandoverCard(repo, leadId, zone, onOpen = { push("handover/$it") }) },
-                        referrer = { leadId -> LeadReferrerLine(repo, leadId, onOpenReferrer = { push("referrer/$it") }) },
+                        referrer = { leadId ->
+                            LeadReferrerLine(repo, leadId, onOpenReferrer = { push("referrer/$it") })
+                            SelfServiceCard(repo, leadId, zone, SelfLink.base(resultsBase))
+                        },
                         contact = { l, leading ->
                             ContactBar(repo, l, zone, "$institutionId:${me.orEmpty()}", onLogged = { page.refresh() }, leading = leading)
                         },

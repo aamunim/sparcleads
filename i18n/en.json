@@ -2950,5 +2950,21 @@
   "rl_old_main": "Main link of a merged referrer",
   "rl_hidden": "name hidden",
   "rl_stats": "Opened %1$d · forms %2$d · admitted %3$d",
-  "rl_tap_copy": "Tap a link to copy it."
+  "rl_tap_copy": "Tap a link to copy it.",
+  "ss_title": "🔗 Self-service",
+  "ss_none": "No link sent. The applicant can follow the application, see the papers and pay with it.",
+  "ss_active_x": "Active · expires %1$s",
+  "ss_opened_x": "Last opened %1$s · %2$d opens",
+  "ss_never_opened": "Not opened yet",
+  "ss_send": "Send link",
+  "ss_new": "New link",
+  "ss_new_q": "Make a new link? The old one stops working.",
+  "ss_revoke": "Revoke",
+  "ss_revoke_q": "Stop this link? The applicant will see \"This link is no longer active\".",
+  "ss_once": "Copy or share it now: the link is shown only this once.",
+  "ss_message": "Your admission application: see what is left, your papers and payment here: %1$s",
+  "ss_sessions": "Unlocked browsers",
+  "ss_session_x": "%1$s · %2$s",
+  "ss_end_sessions": "End all sessions",
+  "ss_no_web": "This app has no web address set, so the link cannot be shown."
 }

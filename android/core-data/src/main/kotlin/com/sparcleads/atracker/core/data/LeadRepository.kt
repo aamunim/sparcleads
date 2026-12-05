@@ -118,6 +118,8 @@ import com.sparcleads.atracker.core.model.RoleList
 import com.sparcleads.atracker.core.model.SameNumberLead
 import com.sparcleads.atracker.core.model.SavedReport
 import com.sparcleads.atracker.core.model.Scorecard
+import com.sparcleads.atracker.core.model.SelfLinkIssued
+import com.sparcleads.atracker.core.model.SelfLinkStatus
 import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.ShareLead
 import com.sparcleads.atracker.core.model.SharePerson
@@ -2301,6 +2303,24 @@ class LeadRepository(private val api: SupabaseRpc) {
                 )
             }
         )
+
+    suspend fun selfLinkStatus(leadId: String): Result<SelfLinkStatus> = api.rpc(
+        "self_link_status",
+        buildJsonObject {
+            put("p_lead", leadId)
+        }
+    )
+
+    suspend fun selfLinkIssue(leadId: String): Result<SelfLinkIssued> = api.rpc(
+        "self_link_issue",
+        buildJsonObject {
+            put("p_lead", leadId)
+        }
+    )
+
+    suspend fun selfLinkRevoke(leadId: String): Result<Unit> = api.rpcUnit("self_link_revoke", buildJsonObject { put("p_lead", leadId) })
+
+    suspend fun selfSessionsEnd(leadId: String): Result<Int> = api.rpc("self_sessions_end", buildJsonObject { put("p_lead", leadId) })
 
     private fun strings(values: List<String>) = buildJsonArray { values.forEach { add(JsonPrimitive(it)) } }
 
