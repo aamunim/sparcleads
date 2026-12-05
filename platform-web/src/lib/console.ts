@@ -61,3 +61,35 @@ export function dhakaTime(iso: string | null | undefined): string {
   if (!iso) return '';
   return new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
+
+/** The plan meters the database knows (private.plan_meters, §8.2 item 4). */
+export const PLAN_METERS = ['members', 'open_leads', 'branches', 'levels', 'sms_month'] as const;
+
+/** Plan form fields max_<meter> and mode_<meter> to the limits object; an empty max means no limit. */
+export function planLimitsFromForm(
+  get: (k: string) => string | null,
+  meters: readonly string[] = PLAN_METERS,
+): Record<string, { max: number | null; mode: 'hard' | 'soft' }> {
+  const out: Record<string, { max: number | null; mode: 'hard' | 'soft' }> = {};
+  for (const m of meters) {
+    const raw = (get(`max_${m}`) ?? '').trim();
+    const max = /^\d{1,9}$/.test(raw) ? Number(raw) : null;
+    out[m] = { max, mode: get(`mode_${m}`) === 'hard' ? 'hard' : 'soft' };
+  }
+  return out;
+}
+
+/** "leads, sms" to a module list; empty text means every module (null). */
+export function modulesFromText(text: string): string[] | null {
+  const list = text.split(',').map((m) => m.trim()).filter(Boolean);
+  return list.length === 0 ? null : list;
+}
+
+/** A support grant's state as a label (§8.4.6). */
+export const GRANT_STATE: Record<string, string> = {
+  requested: 'Waiting for the Super Admin',
+  active: 'Active',
+  denied: 'Denied',
+  ended: 'Ended',
+  expired: 'Expired',
+};

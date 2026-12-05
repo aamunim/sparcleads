@@ -105,6 +105,8 @@ fun HomeScreen(
     var callSyncOn by remember { mutableStateOf(false) }
     var supervisorOn by remember { mutableStateOf(false) }
     var supportUnread by remember { mutableStateOf(0) }
+    var supportBanner by remember { mutableStateOf<com.sparcleads.atracker.core.model.SupportBanner?>(null) }
+    var planWarn by remember { mutableStateOf(false) }
     LaunchedEffect(openLead) {
         if (openLead != null) {
             // a destination from a notice: "lead/<id>", "handover/<id>" or "handovers"
@@ -196,6 +198,8 @@ fun HomeScreen(
             callSyncOn = callSync.state().enabled
             supervisorOn = leads.supervisorHome().getOrNull()?.on == true
             supportUnread = leads.supportUnread().getOrDefault(0)
+            supportBanner = leads.supportBanner().getOrNull()
+            planWarn = leads.planStatus().getOrNull()?.meters?.any { it.level == "full" } == true
             leads.homeSummary().onSuccess { today = it }
             leads.creditStatus().onSuccess { credits = it.takeIf { c -> c.enabled } }
             // the "This month" card (§4.2 5.3), when the person may see reports and it is switched on
@@ -401,7 +405,27 @@ fun HomeScreen(
     }
     val role = roleLabel(status.bootstrap.roleKey)
     Column(Modifier.fillMaxSize()) {
+        supportBanner?.let { b ->
+            Banner(
+                stringResource(
+                    if (b.access == "fix") S.string.sa_banner_fix else S.string.sa_banner_view,
+                    b.by ?: "—"
+                ),
+                At.colors.danger,
+                Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
+                    .clickable(enabled = b.canEnd) { leadStart = "supportaccess" },
+                icon = AtIcons.ShieldCheck
+            )
+        }
         if (tab == "home") {
+            if (planWarn) {
+                Banner(
+                    stringResource(S.string.plan_warn),
+                    At.colors.warn,
+                    Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp).clickable { leadStart = "plan" },
+                    icon = AtIcons.TriangleAlert
+                )
+            }
             nudge?.nudge?.let { n ->
                 Banner(
                     stringResource(nudgeTitle(n.reason)),
@@ -423,6 +447,8 @@ fun HomeScreen(
                         callSyncOn = callSyncOn,
                         supervisorOn = supervisorOn,
                         supportUnread = supportUnread,
+                        canSeePlan = "*" in perms || "settings.manage" in perms || "billing.view" in perms,
+                        isOwner = status.bootstrap.roleKey == "owner",
                         canBank = institution.writable && ("*" in perms || "bank.manage" in perms),
                         canSeeChanges =
                         "*" in perms || "leads.view_all" in perms || "settings.manage" in perms || "leads.view_team" in perms,

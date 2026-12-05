@@ -67,7 +67,11 @@ data class MoreData(
     val canSeeReferrals: Boolean = false,
     val canSeeEvents: Boolean = false,
     /** Messages from support I have not read (§8.1). */
-    val supportUnread: Int = 0
+    val supportUnread: Int = 0,
+    /** billing.view or settings.manage: the Plan and usage row (§8.5.2). */
+    val canSeePlan: Boolean = false,
+    /** The Super Admin answers support access requests (§8.4.6). */
+    val isOwner: Boolean = false
 )
 
 /** More (mockup #8): quick tiles, then tools, reports and account rows. Keys are opened by [onOpen]. */
@@ -348,6 +352,28 @@ fun MoreScreen(data: MoreData, onOpen: (String) -> Unit, modifier: Modifier = Mo
                             onOpen("whatsapp")
                         }
                     )
+                }
+                if (data.canSeePlan) {
+                    add {
+                        NavRow(
+                            stringResource(S.string.plan_title),
+                            subtitle = stringResource(S.string.more_plan_sub),
+                            icon = AtIcons.ChartColumn,
+                            tone = c.info,
+                            onClick = { onOpen("plan") }
+                        )
+                    }
+                }
+                if (data.isOwner) {
+                    add {
+                        NavRow(
+                            stringResource(S.string.sa_title),
+                            subtitle = stringResource(S.string.more_sa_sub),
+                            icon = AtIcons.ShieldCheck,
+                            tone = c.warn,
+                            onClick = { onOpen("supportaccess") }
+                        )
+                    }
                 }
                 if (data.canSeeChanges) {
                     add {

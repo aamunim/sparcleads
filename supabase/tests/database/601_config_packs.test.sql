@@ -50,7 +50,8 @@ select is((public.platform_pack_save('11111111-1111-4111-8111-111111111111', 'Co
     'Saving the same name again is the next version');
 select is((public.platform_packs_list() #>> '{packs,0,source}'), 'Test One', 'The list names where a pack came from');
 reset role;
-select is((select json #>> '{parts,templates,0,course_ids,0}' from public.platform_packs where version = 1), 'BBA',
+select is((select e #>> '{course_ids,0}' from public.platform_packs p, jsonb_array_elements(p.json #> '{parts,templates}') e
+           where p.version = 1 and e ->> 'name' = 'Welcome BBA'), 'BBA',
     'Courses are written by name');
 select ok((select not (json::text like '%a0000000-0000-4000-8000-00000000000a%') from public.platform_packs where version = 1),
     'No people in a pack');
@@ -59,7 +60,7 @@ select pg_temp.as_user('f');
 
 insert into t values ('preview', public.platform_pack_preview((select (v ->> 'id')::uuid from t where name = 'pack'),
     '22222222-2222-4222-8222-222222222222'));
-select is((select v #>> '{templates,added,0}' from t where name = 'preview'), 'Welcome BBA · bn', 'The preview shows rows to add');
+select ok((select (v::jsonb -> 'templates' -> 'added') ? 'Welcome BBA · bn' from t where name = 'preview'), 'The preview shows rows to add');
 select is((select v #>> '{stages,changed,0,key}' from t where name = 'preview'), 'contacted', 'and rows that differ');
 select is((select v #>> '{stages,changed,0,fields,0}' from t where name = 'preview'), 'name', 'with the fields');
 select throws_ok($$select public.platform_pack_apply((select (v ->> 'id')::uuid from t where name = 'pack'),

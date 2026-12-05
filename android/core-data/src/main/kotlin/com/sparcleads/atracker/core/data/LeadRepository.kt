@@ -115,6 +115,7 @@ import com.sparcleads.atracker.core.model.PaymentDone
 import com.sparcleads.atracker.core.model.PaymentLink
 import com.sparcleads.atracker.core.model.PersonActivity
 import com.sparcleads.atracker.core.model.PhoneHint
+import com.sparcleads.atracker.core.model.PlanStatus
 import com.sparcleads.atracker.core.model.PortalImportResult
 import com.sparcleads.atracker.core.model.Receipt
 import com.sparcleads.atracker.core.model.RecentContact
@@ -171,8 +172,10 @@ import com.sparcleads.atracker.core.model.SupRuleStat
 import com.sparcleads.atracker.core.model.SupTargets
 import com.sparcleads.atracker.core.model.SupTask
 import com.sparcleads.atracker.core.model.SupTipState
+import com.sparcleads.atracker.core.model.SupportBanner
 import com.sparcleads.atracker.core.model.SupportChat
 import com.sparcleads.atracker.core.model.SupportFile
+import com.sparcleads.atracker.core.model.SupportGrant
 import com.sparcleads.atracker.core.model.SyncHealth
 import com.sparcleads.atracker.core.model.TagItem
 import com.sparcleads.atracker.core.model.TaskDraft
@@ -1431,6 +1434,27 @@ class LeadRepository(private val api: SupabaseRpc) {
         "sandbox_promote",
         buildJsonObject { put("p_parts", buildJsonArray { parts.forEach { add(JsonPrimitive(it)) } }) }
     )
+
+    // ---------------------------------------------------------------- Plan, flags and support access (§8.2, 20261206000300_plans_flags_support.sql)
+
+    suspend fun planStatus(): Result<PlanStatus> = api.rpc("plan_status", buildJsonObject {})
+
+    suspend fun featureFlags(): Result<Map<String, Boolean>> = api.rpc("my_feature_flags", buildJsonObject {})
+
+    suspend fun supportGrants(): Result<List<SupportGrant>> = api.rpc("support_grants_list", buildJsonObject {})
+
+    suspend fun supportGrantAnswer(id: String, allow: Boolean): Result<SupportGrant> = api.rpc(
+        "support_grant_answer",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_allow", allow)
+        }
+    )
+
+    suspend fun supportGrantEnd(id: String): Result<Unit> = api.rpcUnit("support_grant_end", buildJsonObject { put("p_id", id) })
+
+    /** Null when platform support is not in the institution. */
+    suspend fun supportBanner(): Result<SupportBanner?> = api.rpc("support_banner", buildJsonObject {})
 
     // ---------------------------------------------------------------- Contact developer (§8.1, 20261206000100_support_chat.sql)
 
