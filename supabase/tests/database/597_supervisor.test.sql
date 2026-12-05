@@ -34,9 +34,11 @@ grant all on t to authenticated;
 create function pg_temp.stage(p text) returns uuid language sql as $$
     select id from public.pipeline_stages where institution_id = '11111111-1111-4111-8111-111111111111' and key = p $$;
 
--- the setting is clamped: a bad save can never stop the supervisor
+-- the setting is clamped: a bad stored value (as an older version could have saved) never stops the supervisor
+set local session_replication_role = replica;
 insert into public.app_settings (institution_id, key, value) values ('11111111-1111-4111-8111-111111111111', 'supervisor',
     '{"start_hour": 30, "end_hour": 2, "off_days": [5, 9, "x"], "rules": {"followup_late": {"hours": 999}, "stuck": {"on": "maybe"}}}');
+set local session_replication_role = origin;
 select is((select jsonb_build_array(s -> 'start_hour', s -> 'end_hour', s -> 'off_days', s #> '{rules,followup_late,hours}',
                                     s #> '{rules,stuck,on}', s #> '{rules,new_lead,minutes}')
            from (select private.supervisor_setting('11111111-1111-4111-8111-111111111111') s) x),
