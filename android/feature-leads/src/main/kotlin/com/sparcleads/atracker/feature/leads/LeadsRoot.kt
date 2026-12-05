@@ -37,7 +37,7 @@ import kotlinx.coroutines.delay
 /**
  * The leads area: list → lead page → add / edit (§2.4, §2.8, §2.10), and hand overs (§2.16).
  * A small back stack of "list", "lead/<id>", "leaddial/<id>", "edit/<id>", "edit/new",
- * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "collection", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted", "changes", "activity", "person/<id>", "activitysettings", "reports", "reportsettings", "contribution", "contrib/<id>", "contribperson/<id>", "scorecard", "leaderboard" and "creditsettings" entries, kept across rotation.
+ * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "collection", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted", "changes", "activity", "person/<id>", "activitysettings", "reports", "reportsettings", "contribution", "contrib/<id>", "contribperson/<id>", "scorecard", "leaderboard", "creditsettings", "templatereport", "compare" and "smssettings" entries, kept across rotation.
  */
 @Composable
 fun LeadsRoot(
@@ -225,6 +225,7 @@ fun LeadsRoot(
                 top == "scorecard" -> ScorecardScreen(repo, zone, onBack = { pop() })
                 top == "leaderboard" -> LeaderboardScreen(repo, me, zone, onBack = { pop() })
                 top == "creditsettings" && canConfigCalendar -> CreditSettingsScreen(repo, onBack = { pop() })
+                top == "smssettings" && canConfigCalendar -> SmsSettingsScreen(repo, onBack = { pop() })
                 top == "templatereport" -> TemplateReportScreen(repo, zone, onBack = { pop() })
                 top == "whatsapp" -> WhatsAppScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
                 top == "templates" -> TemplatesScreen(repo, listState.lookups, onBack = { pop() })

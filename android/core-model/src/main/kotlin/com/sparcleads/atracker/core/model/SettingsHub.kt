@@ -35,6 +35,7 @@ object SettingsHub {
         HubTile("list:tags", "leads", listOf("settings.manage"), needsWrite = true),
         HubTile("list:lead_types", "leads", listOf("settings.manage"), needsWrite = true),
         HubTile("templates", "leads", listOf("settings.manage", "config.templates")),
+        HubTile("smssettings", "leads", listOf("settings.manage"), needsWrite = true),
         HubTile("calendar", "office", listOf("settings.manage"), needsWrite = true),
         HubTile("import", "data", listOf("import.run"), needsWrite = true),
         HubTile("export", "data", listOf("leads.export")),

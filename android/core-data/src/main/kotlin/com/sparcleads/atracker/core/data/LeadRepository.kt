@@ -101,6 +101,11 @@ import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.ShareLead
 import com.sparcleads.atracker.core.model.SharePerson
 import com.sparcleads.atracker.core.model.Shares
+import com.sparcleads.atracker.core.model.SmsAdmin
+import com.sparcleads.atracker.core.model.SmsBalance
+import com.sparcleads.atracker.core.model.SmsSender
+import com.sparcleads.atracker.core.model.SmsTestResult
+import com.sparcleads.atracker.core.model.SmsTestSent
 import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.model.StudentRefPreview
 import com.sparcleads.atracker.core.model.StudentsPage
@@ -1113,6 +1118,56 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_hidden", hidden)
         }
     )
+
+    // ---------------------------------------------------------------- SMS (§5.2)
+
+    suspend fun smsCanSend(): Result<Boolean> = api.rpc("sms_can_send", buildJsonObject {})
+
+    suspend fun smsAdmin(): Result<SmsAdmin> = api.rpc("sms_admin_get", buildJsonObject {})
+
+    suspend fun smsProviderSave(id: String?, p: JsonObject): Result<String> = api.rpc(
+        "sms_provider_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p", p)
+        }
+    )
+
+    suspend fun smsProviderRemoveKey(id: String): Result<Unit> = api.rpcUnit("sms_provider_remove_key", buildJsonObject { put("p_id", id) })
+
+    suspend fun smsProviderDelete(id: String): Result<Unit> = api.rpcUnit("sms_provider_delete", buildJsonObject { put("p_id", id) })
+
+    suspend fun smsSenderSave(id: String?, p: JsonObject): Result<String> = api.rpc(
+        "sms_sender_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p", p)
+        }
+    )
+
+    suspend fun smsSenderDelete(id: String): Result<Unit> = api.rpcUnit("sms_sender_delete", buildJsonObject { put("p_id", id) })
+
+    suspend fun smsSenders(): Result<List<SmsSender>> = api.rpc("sms_senders_list", buildJsonObject {})
+
+    suspend fun smsSendTest(phone: String, message: String, sender: String): Result<SmsTestSent> = api.rpc(
+        "sms_send_test",
+        buildJsonObject {
+            put("p_phone", phone)
+            put("p_message", message)
+            put("p_sender", sender)
+        }
+    )
+
+    suspend fun smsTestResult(messageId: Long): Result<SmsTestResult> = api.rpc(
+        "sms_test_result",
+        buildJsonObject { put("p_message", messageId) }
+    )
+
+    suspend fun smsBalanceAsk(force: Boolean): Result<SmsBalance> = api.rpc("sms_balance_ask", buildJsonObject { put("p_force", force) })
+
+    suspend fun smsBalance(): Result<SmsBalance> = api.rpc("sms_balance_get", buildJsonObject {})
+
+    suspend fun smsCheckNow(): Result<Unit> = api.rpcUnit("sms_check_now", buildJsonObject {})
 
     // ---------------------------------------------------------------- comparative report (§4.8)
 
