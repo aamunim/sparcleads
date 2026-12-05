@@ -66,6 +66,12 @@ select pg_temp.as_user('c');
 select ok(not public.sms_can_send(), 'a counsellor may not');
 
 -- without pg_net the test SMS fails with a clear reason
+-- this server can't make web requests
+reset role;
+create or replace function private.web_ready() returns boolean language sql stable set search_path = '' as $$ select false $$;
+create or replace function private.web_request(p_method text, p_url text, p_timeout_ms integer) returns bigint
+language sql set search_path = '' as $$ select null::bigint $$;
+set local role authenticated;
 select pg_temp.as_user('a');
 create temp table t1 as select public.sms_send_test('01300000981', 'Hello', pg_temp.s('s1')) as v;
 select is(public.sms_test_result((select (v ->> 'message_id')::bigint from t1)) ->> 'error',
@@ -73,28 +79,29 @@ select is(public.sms_test_result((select (v ->> 'message_id')::bigint from t1)) 
 
 -- a stand-in for pg_net
 reset role;
-create schema net;
-create table net._http_response (id bigint primary key, status_code integer, content text, error_msg text, timed_out boolean);
-create table net.requests (id bigserial primary key, url text);
-create function net.http_get(url text, params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds integer default 5000)
-returns bigint language sql as $$ insert into net.requests (url) values (url) returning id $$;
-create function net.http_post(url text, body jsonb default '{}', params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds integer default 5000)
-returns bigint language sql as $$ insert into net.requests (url) values (url) returning id $$;
-grant usage on schema net to authenticated;
+create schema webstub;
+create table webstub.requests (id bigserial primary key, url text);
+create table webstub.answers (id bigint primary key, status_code integer, content text, error_msg text, timed_out boolean);
+create or replace function private.web_ready() returns boolean language sql stable set search_path = '' as $$ select true $$;
+create or replace function private.web_request(p_method text, p_url text, p_timeout_ms integer) returns bigint
+language sql security definer set search_path = '' as $$ insert into webstub.requests (url) values (p_url) returning id $$;
+create or replace function private.web_answer(p_id bigint)
+returns table (status_code integer, content text, error_msg text, timed_out boolean)
+language sql security definer set search_path = '' as $$ select status_code, content, error_msg, timed_out from webstub.answers where id = p_id $$;
 set local role authenticated;
 
 create temp table t2 as select public.sms_send_test('01300000982', 'হ্যালো ok', pg_temp.s('s1')) as v;
 reset role;
-select is((select url from net.requests order by id desc limit 1),
+select is((select url from webstub.requests order by id desc limit 1),
     'https://sms.example/send?key=secret-key-1234&from=SPARC&to=8801300000982&text=%E0%A6%B9%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%B2%E0%A7%8B%20ok',
     'values are encoded and the number formatted');
-insert into net._http_response values ((select max(id) from net.requests), 200, 'SENT 1', null, false);
+insert into webstub.answers values ((select max(id) from webstub.requests), 200, 'SENT 1', null, false);
 set local role authenticated;
 select is(public.sms_test_result((select (v ->> 'message_id')::bigint from t2)) ->> 'status', 'sent', 'the answer says sent');
 
 create temp table t3 as select public.sms_send_test('01300000983', 'Hi', pg_temp.s('s1')) as v;
 reset role;
-insert into net._http_response values ((select max(id) from net.requests), 401, 'unauthorised', null, false);
+insert into webstub.answers values ((select max(id) from webstub.requests), 401, 'unauthorised', null, false);
 set local role authenticated;
 select is(public.sms_test_result((select (v ->> 'message_id')::bigint from t3)) ->> 'error',
     'The SMS company did not accept the API key (or this server''s IP). Check the key.', 'a refused key is explained');
@@ -102,7 +109,7 @@ select is(public.sms_test_result((select (v ->> 'message_id')::bigint from t3)) 
 -- balance
 select ok((public.sms_balance_ask(true) ->> 'waiting')::boolean, 'asked for the balance');
 reset role;
-insert into net._http_response values ((select max(id) from net.requests), 200, '{"Balance": "4820.50"}', null, false);
+insert into webstub.answers values ((select max(id) from webstub.requests), 200, '{"Balance": "4820.50"}', null, false);
 set local role authenticated;
 select is((public.sms_balance_get() ->> 'balance')::numeric, 4820.50, 'the number is read from the answer');
 

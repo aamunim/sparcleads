@@ -130,6 +130,56 @@ alter table public.sms_balance_cache enable row level security;
 revoke all on public.sms_balance_cache from anon, authenticated;
 
 -- ---------------------------------------------------------------------------
+-- Web requests through pg_net, in one place (tests put a stand-in here)
+-- ---------------------------------------------------------------------------
+
+create or replace function private.web_ready()
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+    select to_regprocedure('net.http_get(text,jsonb,jsonb,integer)') is not null
+$$;
+
+-- Starts a request; null when this server can't make web requests.
+create or replace function private.web_request(p_method text, p_url text, p_timeout_ms integer)
+returns bigint
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+    rid bigint;
+begin
+    if not private.web_ready() then
+        return null;
+    end if;
+    if p_method = 'POST' then
+        execute 'select net.http_post(url := $1, body := ''{}''::jsonb, timeout_milliseconds := $2)' into rid using p_url, p_timeout_ms;
+    else
+        execute 'select net.http_get(url := $1, timeout_milliseconds := $2)' into rid using p_url, p_timeout_ms;
+    end if;
+    return rid;
+end
+$$;
+
+-- The answer to a request, once it has come.
+create or replace function private.web_answer(p_id bigint)
+returns table (status_code integer, content text, error_msg text, timed_out boolean)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+    if to_regclass('net._http_response') is null then
+        return;
+    end if;
+    return query execute 'select status_code, content, error_msg, timed_out from net._http_response where id = $1' using p_id;
+end
+$$;
+
+-- ---------------------------------------------------------------------------
 -- Helpers
 -- ---------------------------------------------------------------------------
 
@@ -247,7 +297,7 @@ begin
     return jsonb_build_object(
         'settings', private.sms_cfg(inst),
         'module_on', private.module_enabled(inst, 'sms'),
-        'pg_net', to_regprocedure('net.http_get(text,jsonb,jsonb,integer)') is not null,
+        'pg_net', private.web_ready(),
         'providers', coalesce((
             select jsonb_agg(jsonb_build_object('id', p.id, 'name', p.name, 'send_url', p.send_url, 'method', p.method,
                     'balance_url', p.balance_url, 'number_format', p.number_format, 'success_match', p.success_match,
@@ -465,22 +515,20 @@ declare
     problem text;
     n integer := 0;
 begin
-    if to_regclass('net._http_response') is not null then
-        for m in select s.id, s.request_id, p.success_match from public.sms_messages s
-                 left join public.sms_batches b on b.id = s.batch_id left join public.sms_providers p on p.id = b.provider_id
-                 where s.status = 'sending' and s.request_id is not null loop
-            execute 'select status_code, content, error_msg, timed_out from net._http_response where id = $1' into r using m.request_id;
-            if r is null then
-                continue;
-            end if;
-            problem := private.sms_problem(r.status_code, r.content, r.error_msg, r.timed_out, m.success_match);
-            update public.sms_messages set status = case when problem is null then 'sent' else 'failed' end,
-                http_status = r.status_code, response = left(regexp_replace(coalesce(r.content, ''), '\s+', ' ', 'g'), 1000),
-                error = problem, sent_at = case when problem is null then now() end, done_at = now()
-            where id = m.id;
-            n := n + 1;
-        end loop;
-    end if;
+    for m in select s.id, s.request_id, p.success_match from public.sms_messages s
+             left join public.sms_batches b on b.id = s.batch_id left join public.sms_providers p on p.id = b.provider_id
+             where s.status = 'sending' and s.request_id is not null loop
+        select * into r from private.web_answer(m.request_id) a;
+        if not found then
+            continue;
+        end if;
+        problem := private.sms_problem(r.status_code, r.content, r.error_msg, r.timed_out, m.success_match);
+        update public.sms_messages set status = case when problem is null then 'sent' else 'failed' end,
+            http_status = r.status_code, response = left(regexp_replace(coalesce(r.content, ''), '\s+', ' ', 'g'), 1000),
+            error = problem, sent_at = case when problem is null then now() end, done_at = now()
+        where id = m.id;
+        n := n + 1;
+    end loop;
     -- done_at holds the time it was handed to the SMS company
     update public.sms_messages set status = 'failed', error = 'No answer from the SMS company.', done_at = now()
     where status = 'sending' and done_at < now() - interval '15 minutes';
@@ -518,16 +566,12 @@ begin
         '{sender_id}', private.url_encode(m.sender_text)),
         '{number}', private.url_encode(private.sms_number(m.phone, prov.number_format))),
         '{message}', private.url_encode(m.body));
-    if to_regprocedure('net.http_get(text,jsonb,jsonb,integer)') is null then
+    rid := private.web_request(prov.method, url, 20000);
+    if rid is null then
         update public.sms_messages set status = 'failed', tries = tries + 1, done_at = now(),
             error = 'This server can''t make web requests (pg_net is off).'
         where id = m.id;
         return;
-    end if;
-    if prov.method = 'POST' then
-        execute 'select net.http_post(url := $1, body := ''{}''::jsonb, timeout_milliseconds := 20000)' into rid using url;
-    else
-        execute 'select net.http_get(url := $1, timeout_milliseconds := 20000)' into rid using url;
     end if;
     update public.sms_messages set status = 'sending', request_id = rid, tries = tries + 1, done_at = now() where id = m.id;
 end
@@ -722,11 +766,8 @@ begin
     if not coalesce(p_force, false) and c.asked_at > now() - interval '10 seconds' then
         return public.sms_balance_get();
     end if;
-    if to_regprocedure('net.http_get(text,jsonb,jsonb,integer)') is not null then
-        select api_key into v_key from private.sms_provider_keys where provider_id = prov.id;
-        execute 'select net.http_get(url := $1, timeout_milliseconds := 15000)' into rid
-            using replace(prov.balance_url, '{api_key}', private.url_encode(v_key));
-    end if;
+    select api_key into v_key from private.sms_provider_keys where provider_id = prov.id;
+    rid := private.web_request('GET', replace(prov.balance_url, '{api_key}', private.url_encode(v_key)), 15000);
     insert into public.sms_balance_cache (institution_id, request_id, asked_at) values (inst, rid, now())
     on conflict (institution_id) do update set request_id = excluded.request_id, asked_at = excluded.asked_at;
     return public.sms_balance_get();
@@ -756,9 +797,9 @@ begin
         return jsonb_build_object('available', false, 'provider', prov.name);
     end if;
     select * into c from public.sms_balance_cache where institution_id = inst;
-    if c.request_id is not null and (c.read_at is null or c.read_at < c.asked_at) and to_regclass('net._http_response') is not null then
-        execute 'select status_code, content from net._http_response where id = $1' into r using c.request_id;
-        if r is not null then
+    if c.request_id is not null and (c.read_at is null or c.read_at < c.asked_at) then
+        select * into r from private.web_answer(c.request_id) a;
+        if found then
             begin
                 num := coalesce((select (e.value #>> '{}')::numeric from jsonb_each(r.content::jsonb) e where lower(e.key) = 'balance'), null);
             exception when others then
