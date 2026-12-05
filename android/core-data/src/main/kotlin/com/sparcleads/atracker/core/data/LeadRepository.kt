@@ -24,6 +24,7 @@ import com.sparcleads.atracker.core.model.ChangeLine
 import com.sparcleads.atracker.core.model.CloseResult
 import com.sparcleads.atracker.core.model.CollectionReport
 import com.sparcleads.atracker.core.model.CompareResult
+import com.sparcleads.atracker.core.model.CompareTrend
 import com.sparcleads.atracker.core.model.Competitor
 import com.sparcleads.atracker.core.model.ConcessionOption
 import com.sparcleads.atracker.core.model.ConcessionTypes
@@ -1299,6 +1300,14 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun compareReport(config: JsonObject): Result<CompareResult> = api.rpc(
         "compare_report",
         buildJsonObject { put("p", config) }
+    )
+
+    suspend fun compareTrend(config: JsonObject, metric: String): Result<CompareTrend> = api.rpc(
+        "compare_trend",
+        buildJsonObject {
+            put("p", config)
+            put("p_metric", metric)
+        }
     )
 
     suspend fun compareDrilldown(

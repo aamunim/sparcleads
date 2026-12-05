@@ -310,3 +310,36 @@ object CompareMath {
         return header to rows
     }
 }
+
+/** One activity per bucket for the comparative report's charts (`compare_trend`, §4.8.5). */
+@Serializable
+data class TrendPeriod(val from: String = "", val to: String = "", val buckets: List<String> = emptyList())
+
+@Serializable
+data class TrendPerson(
+    @SerialName("user_id") val userId: String,
+    val name: String = "",
+    val a: List<Double?> = emptyList(),
+    val b: List<Double?> = emptyList()
+)
+
+@Serializable
+data class TrendHour(val dow: Int, val hour: Int, val n: Int = 0)
+
+@Serializable
+data class CompareTrend(
+    val metric: String = "",
+    val lower: Boolean = false,
+    /** 1 = a bucket per day, 7 = per week. */
+    val step: Int = 1,
+    val a: TrendPeriod = TrendPeriod(),
+    val b: TrendPeriod = TrendPeriod(),
+    val people: List<TrendPerson> = emptyList(),
+    val total: TrendTotals = TrendTotals(),
+    /** Phone calls of these people in Period A by ISO weekday (1 = Monday) and hour. */
+    val hours: List<TrendHour> = emptyList(),
+    val more: Boolean = false
+)
+
+@Serializable
+data class TrendTotals(val a: List<Double?>? = null, val b: List<Double?>? = null)

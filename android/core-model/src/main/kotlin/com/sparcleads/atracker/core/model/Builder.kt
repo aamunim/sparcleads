@@ -25,6 +25,14 @@ object BuilderSpec {
         listOf("day", "week", "month", "weekday", "hour")
 
     val timeDims = setOf("day", "week", "month", "weekday", "hour")
+
+    /** The charts that fit a result grouped by [groupBy]: a line needs time first; two groups make a heatmap. */
+    fun charts(groupBy: List<String>): List<String> = when {
+        groupBy.isEmpty() -> listOf("table")
+        groupBy.size == 2 -> listOf("table", "heatmap")
+        groupBy.first() in timeDims -> listOf("table", "bar", "line")
+        else -> listOf("table", "bar", "pie", "funnel")
+    }
 }
 
 /** A builder report as chosen on screen; saved as `saved_reports.config` (kind "builder"). */
@@ -34,6 +42,7 @@ data class BuilderConfig(
     val groupBy: List<String> = listOf("course"),
     val period: String = "month",
     val prevYear: Boolean = false,
+    val chart: String = "table",
     val courseIds: List<String> = emptyList(),
     val sourceIds: List<String> = emptyList(),
     val branchIds: List<String> = emptyList(),
@@ -74,6 +83,7 @@ data class BuilderConfig(
         put("group_by", JsonArray(groupBy.map { JsonPrimitive(it) }))
         put("period", period)
         put("prev_year", prevYear)
+        put("chart", chart)
         put("filters", filters())
     }
 
@@ -87,6 +97,7 @@ data class BuilderConfig(
                 period = str("period") ?: "month",
                 prevYear = str("prev_year") == "true",
                 measure = str("measure") ?: "count",
+                chart = str("chart") ?: "table",
                 groupBy = strings(o["group_by"]).take(2),
                 courseIds = strings(f?.get("course_ids")),
                 sourceIds = strings(f?.get("source_ids")),

@@ -21,10 +21,17 @@ class BuilderConfigTest {
             groupBy = listOf("course", "month"),
             period = "year",
             prevYear = true,
+            chart = "line",
             courseIds = listOf("c1"),
             stageIds = listOf("s1")
         )
         assertEquals(c, BuilderConfig.fromJson(c.toJson()))
+    }
+
+    @Test
+    fun chartsFitTheGrouping() {
+        assertEquals(listOf("table", "bar", "line"), BuilderSpec.charts(listOf("month")))
+        assertEquals(listOf("table", "heatmap"), BuilderSpec.charts(listOf("weekday", "hour")))
     }
 
     @Test

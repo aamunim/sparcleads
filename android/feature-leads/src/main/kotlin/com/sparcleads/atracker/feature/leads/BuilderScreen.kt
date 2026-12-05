@@ -50,9 +50,14 @@ import com.sparcleads.atracker.core.ui.AtCard
 import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.BarRows
 import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.CapText
+import com.sparcleads.atracker.core.ui.Donut
 import com.sparcleads.atracker.core.ui.FilterPill
+import com.sparcleads.atracker.core.ui.FunnelBars
+import com.sparcleads.atracker.core.ui.HeatGrid
+import com.sparcleads.atracker.core.ui.LineChart
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.abs
@@ -243,7 +248,7 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, onBack: () -> Unit) {
             if (running) {
                 Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             }
-            result?.let { BuilderTable(it) }
+            result?.let { BuilderTable(it, cfg.chart) { ch -> cfg = cfg.copy(chart = ch) } }
         }
     }
     if (filtering) {
@@ -294,8 +299,9 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, onBack: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun BuilderTable(r: BuilderResult) {
+private fun BuilderTable(r: BuilderResult, chart: String, onChart: (String) -> Unit) {
     val c = At.colors
     val d1 = r.groupBy.getOrNull(0)
     val d2 = r.groupBy.getOrNull(1)
@@ -319,13 +325,51 @@ private fun BuilderTable(r: BuilderResult) {
         return
     }
     if (r.truncated) Banner(stringResource(S.string.bld_truncated), c.info, icon = AtIcons.Info)
-    val max = r.rows.maxOf { abs(it.v ?: 0.0) }.takeIf { it > 0 } ?: 1.0
+    val charts = BuilderSpec.charts(r.groupBy)
+    val shown = if (chart in charts) chart else "table"
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        charts.forEach { ch -> FilterPill(builderChartName(ch), selected = shown == ch, onClick = { onChart(ch) }) }
+    }
+    val fmt: (Double?) -> String = { builderValue(it, r.measure) }
+    val names = r.rows.map { builderKeyName(d1, it.k1, it.l1) }
+    if (r.prevYear && shown != "table") {
+        Text(stringResource(S.string.bld_chart_legend), style = At.type.bodySmall, color = c.textMuted)
+    }
     AtCard {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            r.rows.forEach { row -> BuilderLine(row, d1, d2, r.measure, r.prevYear, max) }
+        when (shown) {
+            "bar" -> BarRows(r.rows.mapIndexed { i, x -> Triple(names[i], x.v, x.pv) }, showB = r.prevYear, format = fmt)
+            "line" -> LineChart(names, r.rows.map { it.v }, if (r.prevYear) r.rows.map { it.pv } else null, format = fmt)
+            "pie" -> Donut(r.rows.mapIndexed { i, x -> names[i] to (x.v ?: 0.0) }, stringResource(S.string.bld_other), format = fmt)
+            "funnel" -> FunnelBars(r.rows.mapIndexed { i, x -> names[i] to (x.v ?: 0.0) }, format = fmt)
+            "heatmap" -> {
+                val rowKeys = r.rows.map { it.k1 }.distinct()
+                val colKeys = r.rows.map { it.k2 }.distinct().let { k -> if (d2 in BuilderSpec.timeDims) k.sortedBy { it } else k }
+                val cells = r.rows.associateBy { it.k1 to it.k2 }
+                val rowNames = rowKeys.map { k -> builderKeyName(d1, k, r.rows.first { it.k1 == k }.l1) }
+                val colNames = colKeys.map { k -> builderKeyName(d2, k, r.rows.first { it.k2 == k }.l2) }
+                HeatGrid(rowNames, colNames, { ri, ci -> cells[rowKeys[ri] to colKeys[ci]]?.v }, format = fmt)
+            }
+            else -> {
+                val max = r.rows.maxOf { abs(it.v ?: 0.0) }.takeIf { it > 0 } ?: 1.0
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    r.rows.forEach { row -> BuilderLine(row, d1, d2, r.measure, r.prevYear, max) }
+                }
+            }
         }
     }
 }
+
+@Composable
+private fun builderChartName(key: String): String = stringResource(
+    when (key) {
+        "bar" -> S.string.bld_c_bar
+        "line" -> S.string.bld_c_line
+        "pie" -> S.string.bld_c_pie
+        "funnel" -> S.string.bld_c_funnel
+        "heatmap" -> S.string.bld_c_heatmap
+        else -> S.string.bld_c_table
+    }
+)
 
 @Composable
 private fun BuilderLine(row: BuilderRow, d1: String, d2: String?, measure: String, prev: Boolean, max: Double) {

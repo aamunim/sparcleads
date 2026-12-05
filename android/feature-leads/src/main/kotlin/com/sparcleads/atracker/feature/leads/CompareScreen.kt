@@ -284,6 +284,7 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
             Movers(r)
             CompareTable(r, view) { row, m -> if (row.userId != null) drill = Triple(row, m, r.a) }
             Text(stringResource(S.string.cmp_tap_hint), style = At.type.bodySmall, color = c.textMuted)
+            CompareCharts(repo, r, cfg.request(today))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { saving = true }, modifier = Modifier.weight(1f)) { Text(stringResource(S.string.cmp_save)) }
                 val labels = CompareMath.allMetrics.associateWith { compareMetricName(it) }
