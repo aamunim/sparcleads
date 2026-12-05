@@ -448,6 +448,10 @@
     "credit_cache": {
       "insert": "insert into public.credit_cache (institution_id, key, data) values ('{inst}', 'fixture-{tag}', '[]')",
       "readable_by_member": false
+    },
+    "app_nudges": {
+      "insert": "insert into public.app_nudges (institution_id, user_id, reason) values ('{inst}', '{user}', 'late')",
+      "readable_by_member": false
     }
   }
 }

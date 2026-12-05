@@ -118,6 +118,17 @@ fun MoreScreen(data: MoreData, onOpen: (String) -> Unit, modifier: Modifier = Mo
         CapText(stringResource(S.string.more_leads_tools), Modifier.padding(start = 4.dp, top = 4.dp))
         RowGroup(
             rows = buildList {
+                if (data.canSeeActivity) {
+                    add {
+                        NavRow(
+                            stringResource(S.string.sh_title),
+                            subtitle = stringResource(S.string.sh_more_sub),
+                            icon = AtIcons.RefreshCw,
+                            tone = c.teal,
+                            onClick = { onOpen("synchealth") }
+                        )
+                    }
+                }
                 if (data.canSendSms) {
                     add {
                         NavRow(

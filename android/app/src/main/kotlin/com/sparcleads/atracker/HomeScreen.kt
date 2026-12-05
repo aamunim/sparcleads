@@ -6,10 +6,15 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sparcleads.atracker.core.data.CallSync
 import com.sparcleads.atracker.core.data.DraftStore
@@ -39,12 +45,17 @@ import com.sparcleads.atracker.core.model.DueCall
 import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.HomeSummary
 import com.sparcleads.atracker.core.model.NoticeRoute
+import com.sparcleads.atracker.core.model.OpenNudge
 import com.sparcleads.atracker.core.model.ReportSummary
 import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.StudentsSummary
+import com.sparcleads.atracker.core.model.SyncNudge
 import com.sparcleads.atracker.core.model.TodayVisit
+import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtBottomBar
 import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.NavTab
 import com.sparcleads.atracker.core.ui.TextButton
 import com.sparcleads.atracker.feature.leads.LeadsRoot
@@ -150,7 +161,24 @@ fun HomeScreen(
     var today by remember(institutionId) { mutableStateOf<HomeSummary?>(null) }
     var month by remember(institutionId) { mutableStateOf<ReportSummary?>(null) }
     var credits by remember(institutionId) { mutableStateOf<CreditStatus?>(null) }
-    val onHome = tab == "home" && !leadsOpen && !callsOpen && leadStart == null && !inboxOpen && !hubOpen
+    var nudge by remember(institutionId) { mutableStateOf<OpenNudge?>(null) }
+    var nudgeDialog by remember { mutableStateOf<SyncNudge?>(null) }
+    var syncReady by remember { mutableStateOf(true) }
+    var syncCheck by remember { mutableIntStateOf(0) }
+    val onHome = tab == "home" && !leadsOpen && !callsOpen && leadStart == null && !inboxOpen && !hubOpen && !callSyncOpen
+    // call sync reminders and "Sync required" (§5.3 5.9)
+    LaunchedEffect(institutionId, onHome, syncCheck) {
+        if (onHome) {
+            leads.myOpenNudge().onSuccess { n ->
+                nudge = n
+                n.nudge?.takeIf { !it.seen }?.let {
+                    nudgeDialog = it
+                    leads.nudgeSeen(it.id)
+                }
+            }
+            syncReady = callSync.permissionGranted() && callSync.state().enabled
+        }
+    }
     LaunchedEffect(institutionId, onHome) {
         if (onHome) {
             leads.dueCalls(all = false).onSuccess { due = it }
@@ -236,6 +264,24 @@ fun HomeScreen(
     if (callSyncOpen) {
         CallSyncScreen(callSync, onBack = { callSyncOpen = false })
         return
+    }
+    if (nudge?.required == true && !syncReady) {
+        SyncRequiredScreen(onSetUp = { callSyncOpen = true }, onCheck = { syncCheck++ }, onSignOut = onSignOut)
+        return
+    }
+    nudgeDialog?.let { n ->
+        AlertDialog(
+            onDismissRequest = { nudgeDialog = null },
+            title = { Text(stringResource(nudgeTitle(n.reason))) },
+            text = { Text(n.message ?: stringResource(S.string.sh_nudge_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    nudgeDialog = null
+                    callSyncOpen = true
+                }) { Text(stringResource(S.string.sh_set_up_now)) }
+            },
+            dismissButton = { TextButton(onClick = { nudgeDialog = null }) { Text(stringResource(S.string.sh_later)) } }
+        )
     }
 
     val permissions = status.bootstrap.permissions
@@ -347,6 +393,16 @@ fun HomeScreen(
     }
     val role = roleLabel(status.bootstrap.roleKey)
     Column(Modifier.fillMaxSize()) {
+        if (tab == "home") {
+            nudge?.nudge?.let { n ->
+                Banner(
+                    stringResource(nudgeTitle(n.reason)),
+                    At.colors.warn,
+                    Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp).clickable { callSyncOpen = true },
+                    icon = AtIcons.PhoneCall
+                )
+            }
+        }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (tab == "more") {
                 MoreScreen(
@@ -485,4 +541,28 @@ private fun homeVisit(v: TodayVisit, zone: ZoneId): HomeVisit {
         v.note,
         v.late
     )
+}
+
+private fun nudgeTitle(reason: String) = when (reason) {
+    "sync_off" -> S.string.sh_n_sync_off
+    "permission_off" -> S.string.sh_n_permission
+    "error" -> S.string.sh_n_error
+    "late" -> S.string.sh_n_late
+    else -> S.string.sh_n_turn_on
+}
+
+/** While an Owner has made call sync required and it is not on, the app shows only this (§5.3 5.9). */
+@Composable
+private fun SyncRequiredScreen(onSetUp: () -> Unit, onCheck: () -> Unit, onSignOut: () -> Unit) {
+    val c = At.colors
+    Column(
+        Modifier.fillMaxSize().background(c.background).safeDrawingPadding().padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(stringResource(S.string.sh_n_turn_on), style = At.type.title, color = c.text)
+        Text(stringResource(S.string.sh_required_body), style = At.type.body, color = c.textBody)
+        Button(onClick = onSetUp, modifier = Modifier.fillMaxWidth()) { Text(stringResource(S.string.sh_set_up_now)) }
+        TextButton(onClick = onCheck) { Text(stringResource(S.string.sh_check_again)) }
+        TextButton(onClick = onSignOut) { Text(stringResource(S.string.sh_sign_out)) }
+    }
 }

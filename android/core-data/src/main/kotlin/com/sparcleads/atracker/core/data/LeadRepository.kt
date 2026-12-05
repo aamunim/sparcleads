@@ -81,9 +81,11 @@ import com.sparcleads.atracker.core.model.MoveResult
 import com.sparcleads.atracker.core.model.NextYearPlan
 import com.sparcleads.atracker.core.model.NotNowLead
 import com.sparcleads.atracker.core.model.NotNowReport
+import com.sparcleads.atracker.core.model.NudgeResult
 import com.sparcleads.atracker.core.model.NumberPatterns
 import com.sparcleads.atracker.core.model.NumberPreview
 import com.sparcleads.atracker.core.model.OfficeCalendar
+import com.sparcleads.atracker.core.model.OpenNudge
 import com.sparcleads.atracker.core.model.PaperResult
 import com.sparcleads.atracker.core.model.PaymentDone
 import com.sparcleads.atracker.core.model.PaymentLink
@@ -115,6 +117,7 @@ import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.model.StudentRefPreview
 import com.sparcleads.atracker.core.model.StudentsPage
 import com.sparcleads.atracker.core.model.StudentsSummary
+import com.sparcleads.atracker.core.model.SyncHealth
 import com.sparcleads.atracker.core.model.TagItem
 import com.sparcleads.atracker.core.model.TaskDraft
 import com.sparcleads.atracker.core.model.TaskToggle
@@ -1203,6 +1206,38 @@ class LeadRepository(private val api: SupabaseRpc) {
     )
 
     suspend fun leadSms(leadId: String): Result<List<LeadSms>> = api.rpc("lead_sms_list", buildJsonObject { put("p_lead", leadId) })
+
+    // ---------------------------------------------------------------- call sync health (§5.3 5.8–5.9)
+
+    suspend fun syncHealth(): Result<SyncHealth> = api.rpc("call_sync_health", buildJsonObject {})
+
+    suspend fun sendSyncNudge(userIds: List<String>, message: String?): Result<NudgeResult> = api.rpc(
+        "send_sync_nudge",
+        buildJsonObject {
+            put("p_user_ids", strings(userIds))
+            put("p_message", message)
+        }
+    )
+
+    suspend fun forgetSyncDevice(userId: String, deviceId: String): Result<Unit> = api.rpcUnit(
+        "forget_sync_device",
+        buildJsonObject {
+            put("p_user", userId)
+            put("p_device_id", deviceId)
+        }
+    )
+
+    suspend fun myOpenNudge(): Result<OpenNudge> = api.rpc("my_open_nudge", buildJsonObject {})
+
+    suspend fun nudgeSeen(id: String): Result<Unit> = api.rpcUnit("nudge_seen", buildJsonObject { put("p_id", id) })
+
+    suspend fun setCallSyncRequired(userId: String, required: Boolean): Result<Unit> = api.rpcUnit(
+        "set_call_sync_required",
+        buildJsonObject {
+            put("p_user", userId)
+            put("p_required", required)
+        }
+    )
 
     // ---------------------------------------------------------------- comparative report (§4.8)
 
