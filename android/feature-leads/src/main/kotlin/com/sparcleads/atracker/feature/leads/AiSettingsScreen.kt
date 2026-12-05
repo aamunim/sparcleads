@@ -259,8 +259,9 @@ private fun ProviderCard(
             p.lastOkAt?.let {
                 Text(stringResource(S.string.ai_last_ok, LeadTime.dayTime(it, zone) ?: it), style = At.type.bodySmall, color = c.textMuted)
             }
-            if (p.lastProblem != null && p.state != "ready") {
-                Text(problemText(p.lastProblem), style = At.type.bodySmall, color = c.danger.fg)
+            val problem = p.lastProblem
+            if (problem != null && p.state != "ready") {
+                Text(problemText(problem), style = At.type.bodySmall, color = c.danger.fg)
                 p.lastError?.let { Text(it, style = At.type.bodySmall, color = c.textFaint, maxLines = 3) }
             }
             if (editing) {

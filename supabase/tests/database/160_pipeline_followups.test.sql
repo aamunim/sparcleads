@@ -55,7 +55,8 @@ select is((select note from public.lead_stage_history where lead_id = pg_temp.s(
     'Wants the lab', 'with its note');
 
 -- Follow-ups by hand
-select ok(public.schedule_follow_up(pg_temp.s('lead'), now() + interval '3 hours', 'Call after class') is not null, 'a next call is set');
+-- a minute from now, so it is still today in Dhaka at any hour of the run
+select ok(public.schedule_follow_up(pg_temp.s('lead'), now() + interval '1 minute', 'Call after class') is not null, 'a next call is set');
 select is((select count(*)::int from public.follow_ups where lead_id = pg_temp.s('lead') and status = 'rescheduled'), 2,
     'the old one is marked rescheduled');
 select throws_ok($$select public.schedule_follow_up(pg_temp.s('lead'), now() + interval '3 years')$$, '22023', null, 'within 2 years');

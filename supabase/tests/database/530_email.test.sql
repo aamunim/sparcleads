@@ -13,6 +13,12 @@ insert into public.memberships (institution_id, user_id, role_key) values
 insert into public.session_context (session_id, user_id, institution_id) values
     ('5e550000-0000-4000-8000-00000000000a', 'a0000000-0000-4000-8000-00000000000a', '11111111-1111-4111-8111-111111111111'),
     ('5e550000-0000-4000-8000-00000000000c', 'c0000000-0000-4000-8000-00000000000c', '11111111-1111-4111-8111-111111111111');
+-- sending hours all day, so the test does not depend on the hour it runs at
+insert into public.app_settings (institution_id, key, value)
+select '11111111-1111-4111-8111-111111111111', 'messaging_policy',
+    jsonb_set(jsonb_set(d.default_value, '{transactional_window}', coalesce(d.default_value -> 'transactional_window', '{}') || '{"start": "00:00", "end": "23:59"}'),
+              '{promo_window}', coalesce(d.default_value -> 'promo_window', '{}') || '{"start": "00:00", "end": "23:59"}')
+from public.setting_definitions d where d.key = 'messaging_policy';
 
 create temp table k (name text primary key, id uuid);
 grant all on k to authenticated;
