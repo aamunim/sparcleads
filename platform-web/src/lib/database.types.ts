@@ -2945,6 +2945,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"referral_link_opens": {
+                  Row: {
+                    "code": string,"day": string,"institution_id": string,"last_at": string,"opens": number,"referrer_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"day": string,"institution_id": string,"last_at"?: string,"opens"?: number,"referrer_id": string
+                  }
+                  Update: {
+                    "code"?: string,"day"?: string,"institution_id"?: string,"last_at"?: string,"opens"?: number,"referrer_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "referral_link_opens_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "referral_link_opens_referrer_id_fkey"
+      columns: ["referrer_id"]
+isOneToOne: false
+      referencedRelation: "referrers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"referral_links": {
+                  Row: {
+                    "code": string,"course_ids": (string)[],"created_at": string,"created_by": string | null,"hide_name": boolean,"institution_id": string,"referrer_id": string,"show_info": boolean,"was_main": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"course_ids"?: (string)[],"created_at"?: string,"created_by"?: string | null,"hide_name"?: boolean,"institution_id": string,"referrer_id": string,"show_info"?: boolean,"was_main"?: boolean
+                  }
+                  Update: {
+                    "code"?: string,"course_ids"?: (string)[],"created_at"?: string,"created_by"?: string | null,"hide_name"?: boolean,"institution_id"?: string,"referrer_id"?: string,"show_info"?: boolean,"was_main"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "referral_links_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "referral_links_referrer_id_fkey"
+      columns: ["referrer_id"]
+isOneToOne: false
+      referencedRelation: "referrers"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"referral_rewards": {
                   Row: {
                     "amount": number,"course_id": string | null,"created_at": string,"flagged": string | null,"id": string,"institution_id": string,"kind": string,"lead_id": string | null,"method": string | null,"note": string | null,"paid_at": string | null,"paid_by": string | null,"referrer_id": string,"status": string,"tier_at": number | null
@@ -4596,7 +4648,10 @@ isOneToOne: false
 { Args: { "p_batch_id"?: string,"p_course_id": string,"p_section_id"?: string }; Returns: Json
                            },
 "public_form_info":
-{ Args: { "p_form_key": string,"p_slug": string }; Returns: Json
+{ Args: { "p_form_key": string,"p_ref"?: string,"p_slug": string }; Returns: Json
+                           },
+"public_refer_open":
+{ Args: { "p_code": string,"p_slug": string }; Returns: undefined
                            },
 "public_results":
 { Args: { "p_token": string }; Returns: Json
@@ -4648,6 +4703,12 @@ isOneToOne: false
                            },
 "referral_inbox":
 { Args: { "p_offset"?: number,"p_tab"?: string }; Returns: Json
+                           },
+"referral_link_make":
+{ Args: { "p": Json,"p_referrer": string }; Returns: Json
+                           },
+"referral_links_of":
+{ Args: { "p_referrer": string }; Returns: Json
                            },
 "referral_reject":
 { Args: { "p_id": string,"p_reason": string,"p_undo"?: boolean }; Returns: undefined
