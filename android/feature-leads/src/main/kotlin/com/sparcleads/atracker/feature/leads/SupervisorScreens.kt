@@ -61,6 +61,9 @@ internal fun findingTitle(f: SupFinding): String {
         "hot_idle" -> stringResource(S.string.sup_r_hot_idle, name, f.num("days"))
         "stuck" -> stringResource(S.string.sup_r_stuck, f.num("count"), f.num("days"))
         "no_note" -> stringResource(S.string.sup_r_no_note, f.num("count"))
+        "promise" -> stringResource(S.string.sup_r_promise, name, f.text("text") ?: "")
+        "interest_down" -> stringResource(S.string.sup_r_interest_down, f.num("count"))
+        "thin_notes" -> stringResource(S.string.sup_r_thin_notes, f.num("count"), f.num("total"))
         "fee_due" -> stringResource(S.string.sup_r_fee_due, name, f.num("due"))
         "no_calls" -> stringResource(S.string.sup_r_no_calls, SupText.hour(f.num("hour").toIntOrNull() ?: 12))
         "short_calls" -> stringResource(S.string.sup_r_short_calls, f.num("count"), f.num("seconds"))
@@ -159,7 +162,9 @@ fun SupervisorScreen(
                 EmptyState(stringResource(S.string.sup_off), body = stringResource(S.string.sup_off_d))
                 return@Column
             }
-            if (tab == "team" && !h.manager) tab = "today"
+            val aiOn = h.ai.on
+            if ((tab == "team" || tab == "reports") && !h.manager) tab = "today"
+            if (tab == "ask" && !(aiOn && h.ai.ask)) tab = "today"
             // hero
             AtCard(Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -187,16 +192,22 @@ fun SupervisorScreen(
                     }
                 }
             }
-            Segmented(
-                buildList {
-                    add("today" to "📋 " + stringResource(S.string.sup_tab_today))
-                    add("issues" to "⚠️ " + stringResource(S.string.sup_tab_issues))
-                    if (h.manager) add("team" to "👥 " + stringResource(S.string.sup_tab_team))
-                },
-                tab,
-                { tab = it }
-            )
-            if (h.manager && tab != "team") {
+            // up to five tabs: pills that wrap on a narrow phone
+            val tabs = buildList {
+                add("today" to "📋 " + stringResource(S.string.sup_tab_today))
+                add("issues" to "⚠️ " + stringResource(S.string.sup_tab_issues))
+                if (h.manager) add("team" to "👥 " + stringResource(S.string.sup_tab_team))
+                if (h.manager) add("reports" to "📊 " + stringResource(S.string.supai_tab_reports))
+                if (aiOn && h.ai.ask) add("ask" to "💬 " + stringResource(S.string.supai_tab_ask))
+            }
+            if (tabs.size <= 3) {
+                Segmented(tabs, tab, { tab = it })
+            } else {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    tabs.forEach { (k, label) -> FilterPill(label, tab == k, { tab = k }) }
+                }
+            }
+            if (h.manager && (tab == "today" || tab == "issues")) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterPill(stringResource(S.string.sup_me), person == null, { person = null })
                     if (tab == "issues") FilterPill(stringResource(S.string.sup_whole_team), person == "*", { person = "*" })
@@ -205,14 +216,19 @@ fun SupervisorScreen(
             }
             when (tab) {
                 "issues" -> IssuesTab(repo, person, reload, onOpenLead, onChanged = { reload++ })
-                "team" -> TeamTab(team, onTasks = {
+                "reports" -> ReportsTab(repo, h.admin)
+                "ask" -> AskTab(repo)
+                "team" -> TeamTab(repo, team, aiOn, onTasks = {
                     person = it
                     tab = "today"
                 }, onIssues = {
                     person = it
                     tab = "issues"
                 })
-                else -> TodayTab(repo, zone, person?.takeIf { it != "*" }, reload, onOpenLead)
+                else -> {
+                    if (aiOn && person == null) SupTipCard(repo)
+                    TodayTab(repo, zone, person?.takeIf { it != "*" }, reload, onOpenLead)
+                }
             }
         }
     }
@@ -362,6 +378,9 @@ private fun IssuesTab(repo: LeadRepository, person: String?, reload: Int, onOpen
                         modifier = Modifier.clickable { onOpenLead(f.leadId!!) }
                     )
                 }
+                if (f.rule == "promise" && f.leadId != null) {
+                    PromiseFollowUp(repo, f.leadId!!, f.text("text"), onDone = { mark(f, "done") })
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     TextButton(onClick = { mark(f, "done") }) { Text("✅ " + stringResource(S.string.sup_done)) }
                     TextButton(onClick = { mark(f, "snoozed", 1) }) { Text("⏳ " + stringResource(S.string.sup_snooze)) }
@@ -373,8 +392,9 @@ private fun IssuesTab(repo: LeadRepository, person: String?, reload: Int, onOpen
 }
 
 @Composable
-private fun TeamTab(team: List<SupPerson>, onTasks: (String) -> Unit, onIssues: (String) -> Unit) {
+private fun TeamTab(repo: LeadRepository, team: List<SupPerson>, aiOn: Boolean, onTasks: (String) -> Unit, onIssues: (String) -> Unit) {
     val c = At.colors
+    var coach by rememberSaveable { mutableStateOf<String?>(null) }
     if (team.isEmpty()) {
         EmptyState(stringResource(S.string.sup_team_empty))
         return
@@ -399,7 +419,13 @@ private fun TeamTab(team: List<SupPerson>, onTasks: (String) -> Unit, onIssues: 
                     TextButton(onClick = {
                         onIssues(p.userId)
                     }) { Text("⚠️ " + stringResource(S.string.sup_issues_n, p.findings.toString())) }
+                    if (aiOn && !p.me) {
+                        TextButton(onClick = { coach = if (coach == p.userId) null else p.userId }) {
+                            Text("🧑‍🏫 " + stringResource(S.string.supai_coach))
+                        }
+                    }
                 }
+                if (coach == p.userId) CoachPart(repo, p.userId)
             }
         }
     }

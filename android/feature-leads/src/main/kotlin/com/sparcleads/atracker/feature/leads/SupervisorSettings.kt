@@ -63,8 +63,16 @@ fun SupervisorSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     LaunchedEffect(Unit) {
         // the clamped value shows every field; the stored one gives the version to save against
-        repo.supervisorSetting().onSuccess { cfg = it }.onFailure { error = it.message }
-        repo.settings().onSuccess { all -> version = all["supervisor"]?.second ?: 0 }
+        val clamped = repo.supervisorSetting().onFailure { error = it.message }.getOrNull()
+        repo.settings().onSuccess { all ->
+            version = all["supervisor"]?.second ?: 0
+            // the AI's mode, model and effort are kept as stored (the clamped value leaves them out)
+            val rawAi = all["supervisor"]?.first?.get("ai") as? JsonObject
+            if (clamped != null) {
+                val ai = (clamped["ai"] as? JsonObject).orEmpty() + rawAi.orEmpty().filterKeys { it in listOf("mode", "model", "effort") }
+                cfg = JsonObject(clamped + ("ai" to JsonObject(ai)))
+            }
+        }.onFailure { if (clamped != null) cfg = clamped }
         repo.supervisorRuleStats(30).onSuccess { stats = it }
     }
     val c = At.colors
@@ -169,6 +177,36 @@ fun SupervisorSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
                         }, onPlus = {
                             editAi("notes_daily", JsonPrimitive((notes + 50).coerceAtMost(2000)))
                         })
+                        Text(stringResource(S.string.sup_ai_mode), style = At.type.label, color = c.textMuted)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            val mode = prim(ai, "mode") ?: "claude"
+                            listOf(
+                                "claude" to S.string.sup_ai_mode_claude,
+                                "gemini" to S.string.sup_ai_mode_gemini,
+                                "gemini_then_claude" to S.string.sup_ai_mode_both,
+                                "compare" to S.string.sup_ai_mode_compare
+                            ).forEach { (k, label) ->
+                                FilterPill(stringResource(label), mode == k, { editAi("mode", JsonPrimitive(k)) })
+                            }
+                        }
+                        Text(stringResource(S.string.sup_ai_model), style = At.type.label, color = c.textMuted)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            val model = prim(ai, "model") ?: "claude-sonnet-5-5"
+                            listOf(
+                                "claude-sonnet-5-5" to S.string.sup_ai_model_better,
+                                "claude-haiku-5-5" to S.string.sup_ai_model_cheaper
+                            ).forEach { (k, label) ->
+                                FilterPill(stringResource(label), model == k, { editAi("model", JsonPrimitive(k)) })
+                            }
+                        }
+                        if (bool(ai, "reports")) {
+                            val wd = num(ai, "weekly_day", 6.0).toInt()
+                            Stepper(stringResource(S.string.sup_ai_weekly_day), weekdayName(wd), onMinus = {
+                                editAi("weekly_day", JsonPrimitive((wd + 6) % 7))
+                            }, onPlus = {
+                                editAi("weekly_day", JsonPrimitive((wd + 1) % 7))
+                            })
+                        }
                         listOf(
                             "reports" to S.string.sup_ai_reports,
                             "coach" to S.string.sup_ai_coach,
@@ -274,9 +312,16 @@ private fun ruleName(rule: String): String = stringResource(
         "unassigned" -> S.string.sup_rule_unassigned
         "discount_wait" -> S.string.sup_rule_discount_wait
         "bank_return" -> S.string.sup_rule_bank_return
+        "promise" -> S.string.sup_rule_promise
+        "interest_down" -> S.string.sup_rule_interest_down
+        "thin_notes" -> S.string.sup_rule_thin_notes
         else -> S.string.sup_rule_bank_pull
     }
 )
+
+/** 0 = Sunday … 6 = Saturday, in the phone's language. */
+internal fun weekdayName(d: Int): String =
+    java.time.DayOfWeek.of(if (d == 0) 7 else d).getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
 
 @Composable
 private fun fieldName(f: String): String = stringResource(
@@ -290,6 +335,7 @@ private fun fieldName(f: String): String = stringResource(
         "count" -> S.string.sup_f_count
         "ratio" -> S.string.sup_f_ratio
         "min" -> S.string.sup_f_min
+        "notes" -> S.string.sup_f_notes
         else -> S.string.sup_f_leads
     }
 )

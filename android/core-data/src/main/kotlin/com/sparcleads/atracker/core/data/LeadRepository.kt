@@ -151,12 +151,21 @@ import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.model.StudentRefPreview
 import com.sparcleads.atracker.core.model.StudentsPage
 import com.sparcleads.atracker.core.model.StudentsSummary
+import com.sparcleads.atracker.core.model.SupAsks
 import com.sparcleads.atracker.core.model.SupCheck
+import com.sparcleads.atracker.core.model.SupCoachState
 import com.sparcleads.atracker.core.model.SupFinding
+import com.sparcleads.atracker.core.model.SupForecast
 import com.sparcleads.atracker.core.model.SupHome
+import com.sparcleads.atracker.core.model.SupImpact
+import com.sparcleads.atracker.core.model.SupObjections
 import com.sparcleads.atracker.core.model.SupPerson
+import com.sparcleads.atracker.core.model.SupPlaybookItem
+import com.sparcleads.atracker.core.model.SupReports
 import com.sparcleads.atracker.core.model.SupRuleStat
+import com.sparcleads.atracker.core.model.SupTargets
 import com.sparcleads.atracker.core.model.SupTask
+import com.sparcleads.atracker.core.model.SupTipState
 import com.sparcleads.atracker.core.model.SyncHealth
 import com.sparcleads.atracker.core.model.TagItem
 import com.sparcleads.atracker.core.model.TaskDraft
@@ -1280,6 +1289,85 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     suspend fun supervisorRuleStats(days: Int = 30): Result<List<SupRuleStat>> =
         api.rpc("supervisor_rule_stats", buildJsonObject { put("p_days", days) })
+
+    // ---------------------------------------------------------------- Supervisor AI (§7.3 7.6, 20261205001900_supervisor_ai.sql)
+
+    suspend fun supervisorReports(): Result<SupReports> = api.rpc("supervisor_reports_latest", buildJsonObject {})
+
+    suspend fun supervisorTip(): Result<SupTipState> = api.rpc("supervisor_tip", buildJsonObject {})
+
+    suspend fun supervisorCoach(user: String, make: Boolean): Result<SupCoachState> = api.rpc(
+        "supervisor_coach",
+        buildJsonObject {
+            put("p_user", user)
+            put("p_make", make)
+        }
+    )
+
+    suspend fun supervisorAsk(question: String): Result<String> = api.rpc("supervisor_ask", buildJsonObject { put("p_question", question) })
+
+    suspend fun supervisorAsks(limit: Int = 20): Result<SupAsks> = api.rpc(
+        "supervisor_asks_list",
+        buildJsonObject {
+            put("p_limit", limit)
+        }
+    )
+
+    suspend fun supervisorTargets(month: String?): Result<SupTargets> = api.rpc(
+        "supervisor_targets",
+        buildJsonObject {
+            put("p_month", month)
+        }
+    )
+
+    suspend fun supervisorTargetsSet(month: String, items: Map<String, Int>): Result<Unit> = api.rpcUnit(
+        "supervisor_targets_set",
+        buildJsonObject {
+            put("p_month", month)
+            put(
+                "p_items",
+                buildJsonArray {
+                    items.forEach { (course, target) ->
+                        add(
+                            buildJsonObject {
+                                put("course_id", course)
+                                put("target", target)
+                            }
+                        )
+                    }
+                }
+            )
+        }
+    )
+
+    suspend fun supervisorForecast(month: String? = null): Result<SupForecast> =
+        api.rpc("supervisor_forecast", buildJsonObject { put("p_month", month) })
+
+    suspend fun supervisorObjections(days: Int = 30): Result<SupObjections> =
+        api.rpc("supervisor_objections", buildJsonObject { put("p_days", days) })
+
+    suspend fun supervisorImpact(): Result<SupImpact> = api.rpc("supervisor_impact", buildJsonObject {})
+
+    /** The playbook setting (empty answers are left out by the caller). */
+    suspend fun supervisorPlaybookSave(items: List<SupPlaybookItem>, version: Int): Result<Unit> = setSetting(
+        "supervisor_playbook",
+        buildJsonObject {
+            put(
+                "items",
+                buildJsonArray {
+                    items.forEach { i ->
+                        add(
+                            buildJsonObject {
+                                put("kind", i.kind)
+                                put("answer", i.answer)
+                            }
+                        )
+                    }
+                }
+            )
+        },
+        version
+    )
 
     // ---------------------------------------------------------------- SMS (§5.2)
 
