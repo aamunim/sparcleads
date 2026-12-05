@@ -608,6 +608,18 @@
     "support_grants": {
       "insert": "insert into public.support_grants (id, institution_id, purpose) values ('{uuid}', '{inst}', 'Check {tag}')",
       "readable_by_member": true
+    },
+    "webhooks": {
+      "insert": "insert into public.webhooks (id, institution_id, name, url, events) values ('{uuid}', '{inst}', 'Hook {tag}', 'https://hooks.example.org/{tag}', '{lead.created}')",
+      "readable_by_member": true
+    },
+    "webhook_deliveries": {
+      "insert": "with w as (insert into public.webhooks (institution_id, name, url, events) values ('{inst}', 'Hook {tag}', 'https://hooks.example.org/{tag}', '{lead.created}') returning id) insert into public.webhook_deliveries (id, institution_id, webhook_id, event, payload) select '{uuid}', '{inst}', w.id, 'lead.created', '{}' from w",
+      "readable_by_member": true
+    },
+    "api_keys": {
+      "insert": "insert into public.api_keys (id, institution_id, name, prefix) values ('{uuid}', '{inst}', 'Key {tag}', 'atk_{tag}')",
+      "readable_by_member": true
     }
   }
 }

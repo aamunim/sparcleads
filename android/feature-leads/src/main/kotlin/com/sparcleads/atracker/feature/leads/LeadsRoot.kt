@@ -40,7 +40,7 @@ import kotlinx.coroutines.delay
 /**
  * The leads area: list → lead page → add / edit (§2.4, §2.8, §2.10), and hand overs (§2.16).
  * A small back stack of "list", "lead/<id>", "leaddial/<id>", "edit/<id>", "edit/new",
- * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "collection", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted", "changes", "activity", "person/<id>", "activitysettings", "reports", "reportsettings", "contribution", "contrib/<id>", "contribperson/<id>", "scorecard", "leaderboard", "creditsettings", "templatereport", "compare", "smssettings", "sms", "smshistory", "smsbatch/<id>", "synchealth", "emailsettings", "teams", "builder", "builder/<report id>", "referrers", "referrer/<id>[?thank=<lead>]", "referrals", "referrerstop", "referrerimport", "referrerdups", "referralsettings", "events", "event/<id>", "eventedit/<id|new>", "eventcapture/<id>", "aisettings", "supervisor[?tab=<tab>]", "supsettings", "supchat", "supchat/<id|new>[?q=<question>]", "support" and "confighistory" entries, kept across rotation.
+ * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "collection", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted", "changes", "activity", "person/<id>", "activitysettings", "reports", "reportsettings", "contribution", "contrib/<id>", "contribperson/<id>", "scorecard", "leaderboard", "creditsettings", "templatereport", "compare", "smssettings", "sms", "smshistory", "smsbatch/<id>", "synchealth", "emailsettings", "teams", "builder", "builder/<report id>", "referrers", "referrer/<id>[?thank=<lead>]", "referrals", "referrerstop", "referrerimport", "referrerdups", "referralsettings", "events", "event/<id>", "eventedit/<id|new>", "eventcapture/<id>", "aisettings", "supervisor[?tab=<tab>]", "supsettings", "supchat", "supchat/<id|new>[?q=<question>]", "support", "confighistory", "plan", "supportaccess" and "integrations" entries, kept across rotation.
  */
 @Composable
 fun LeadsRoot(
@@ -263,6 +263,7 @@ fun LeadsRoot(
                 )
                 top == "supsettings" && canConfigCalendar -> SupervisorSettingsScreen(repo, onBack = { pop() })
                 top == "confighistory" && canConfigCalendar -> ConfigHistoryScreen(repo, zone, onBack = { pop() })
+                top == "integrations" && canConfigCalendar -> IntegrationsScreen(repo, zone, onBack = { pop() })
                 top == "plan" -> PlanScreen(repo, zone, onBack = { pop() })
                 top == "supportaccess" -> SupportAccessScreen(repo, zone, onBack = { pop() })
                 top == "support" -> SupportChatScreen(

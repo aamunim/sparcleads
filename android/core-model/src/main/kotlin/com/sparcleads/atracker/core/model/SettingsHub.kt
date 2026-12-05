@@ -44,6 +44,7 @@ object SettingsHub {
         HubTile("import", "data", listOf("import.run"), needsWrite = true),
         HubTile("export", "data", listOf("leads.export")),
         HubTile("confighistory", "data", listOf("settings.manage")),
+        HubTile("integrations", "data", listOf("settings.manage")),
         HubTile("assignment", "team", listOf("config.assignment"), needsWrite = true),
         HubTile("activity", "team", listOf("settings.manage", "leads.view_all", "leads.view_team")),
         HubTile("teams", "team", listOf("users.manage")),

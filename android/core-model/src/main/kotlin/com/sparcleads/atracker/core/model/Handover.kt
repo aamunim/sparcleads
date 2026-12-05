@@ -102,6 +102,7 @@ object NoticeRoute {
         if (str("route") == "/feedback") return "support"
         if (str("route") == "/plan") return "plan"
         if (str("route") == "/support-access") return "supportaccess"
+        if (str("route") == "/integrations") return "integrations"
         if (str("route") == "/supervisor") return "supervisor" + (str("tab")?.let { "?tab=$it" } ?: "")
         if (str("route") == "/builder") return str("report_id")?.let { "builder/$it" } ?: "builder"
         str("lead_id")?.let { return "lead/$it" }

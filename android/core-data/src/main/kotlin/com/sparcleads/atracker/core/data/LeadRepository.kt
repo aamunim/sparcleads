@@ -72,6 +72,8 @@ import com.sparcleads.atracker.core.model.HolidaySaved
 import com.sparcleads.atracker.core.model.HomeSummary
 import com.sparcleads.atracker.core.model.ImportBatch
 import com.sparcleads.atracker.core.model.ImportChunk
+import com.sparcleads.atracker.core.model.IntegrationText
+import com.sparcleads.atracker.core.model.Integrations
 import com.sparcleads.atracker.core.model.IssuedDocument
 import com.sparcleads.atracker.core.model.LeadCalls
 import com.sparcleads.atracker.core.model.LeadChance
@@ -141,6 +143,7 @@ import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.ShareLead
 import com.sparcleads.atracker.core.model.SharePerson
 import com.sparcleads.atracker.core.model.Shares
+import com.sparcleads.atracker.core.model.ShownOnce
 import com.sparcleads.atracker.core.model.SmsAdmin
 import com.sparcleads.atracker.core.model.SmsBadNumber
 import com.sparcleads.atracker.core.model.SmsBalance
@@ -198,6 +201,7 @@ import com.sparcleads.atracker.core.model.WaLog
 import com.sparcleads.atracker.core.model.WaReport
 import com.sparcleads.atracker.core.model.WaitlistEntry
 import com.sparcleads.atracker.core.model.WaitlistPage
+import com.sparcleads.atracker.core.model.WebhookDelivery
 import com.sparcleads.atracker.core.model.WfBulk
 import com.sparcleads.atracker.core.model.WfPreset
 import com.sparcleads.atracker.core.model.WorkflowCard
@@ -1452,6 +1456,54 @@ class LeadRepository(private val api: SupabaseRpc) {
     )
 
     suspend fun supportGrantEnd(id: String): Result<Unit> = api.rpcUnit("support_grant_end", buildJsonObject { put("p_id", id) })
+
+    // Settings → Integrations (§8.3)
+    suspend fun integrations(): Result<Integrations> = api.rpc("integrations_get", buildJsonObject {})
+
+    suspend fun webhookSave(id: String?, name: String, url: String, events: List<String>, active: Boolean): Result<ShownOnce> = api.rpc(
+        "webhook_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_name", name)
+            put("p_url", url)
+            put("p_events", JsonArray(events.map { JsonPrimitive(it) }))
+            put("p_active", active)
+        }
+    )
+
+    suspend fun webhookRotate(id: String): Result<ShownOnce> = api.rpc("webhook_rotate", buildJsonObject { put("p_id", id) })
+
+    suspend fun webhookDelete(id: String): Result<Unit> = api.rpcUnit("webhook_delete", buildJsonObject { put("p_id", id) })
+
+    suspend fun webhookTest(id: String): Result<Unit> = api.rpcUnit("webhook_test", buildJsonObject { put("p_id", id) })
+
+    suspend fun webhookDeliveries(id: String): Result<List<WebhookDelivery>> = api.rpc(
+        "webhook_deliveries_list",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_limit", 50)
+        }
+    )
+
+    suspend fun webhookRedeliver(deliveryId: String): Result<Unit> = api.rpcUnit(
+        "webhook_redeliver",
+        buildJsonObject {
+            put("p_delivery", deliveryId)
+        }
+    )
+
+    suspend fun apiKeyCreate(name: String, sourceKey: String?): Result<ShownOnce> = api.rpc(
+        "api_key_create",
+        buildJsonObject {
+            put("p_name", name)
+            put("p_source_key", sourceKey)
+        }
+    )
+
+    suspend fun apiKeyRevoke(id: String): Result<Unit> = api.rpcUnit("api_key_revoke", buildJsonObject { put("p_id", id) })
+
+    /** Where the lead API lives for this app's project. */
+    fun leadApiUrl(): String = IntegrationText.apiUrl(api.supabase.supabaseUrl)
 
     /** Null when platform support is not in the institution. */
     suspend fun supportBanner(): Result<SupportBanner?> = api.rpc("support_banner", buildJsonObject {})
