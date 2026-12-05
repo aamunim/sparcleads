@@ -68,7 +68,7 @@ import kotlinx.serialization.json.put
 /** Settings → SMS (§5.2 8.2): on/off, speed, who may send, SMS companies and sender IDs, a test SMS and the balance. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SmsSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
+fun SmsSettingsScreen(repo: LeadRepository, onHistory: () -> Unit, onBack: () -> Unit) {
     var data by remember { mutableStateOf<SmsAdmin?>(null) }
     var cfg by remember { mutableStateOf<JsonObject?>(null) }
     var version by remember { mutableIntStateOf(0) }
@@ -234,6 +234,7 @@ fun SmsSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
                 }
             }
             Button(onClick = { newProvider = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(S.string.sms_add_company)) }
+            TextButton(onClick = onHistory) { Text(stringResource(S.string.sms_sent_so_far)) }
 
             val active = d.providers.firstOrNull { it.isActive }
             if (active != null) {

@@ -65,6 +65,7 @@ import com.sparcleads.atracker.core.model.LeadPaymentLinks
 import com.sparcleads.atracker.core.model.LeadPipeline
 import com.sparcleads.atracker.core.model.LeadReport
 import com.sparcleads.atracker.core.model.LeadSelection
+import com.sparcleads.atracker.core.model.LeadSms
 import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.LeadVisits
 import com.sparcleads.atracker.core.model.Leaderboard
@@ -102,7 +103,11 @@ import com.sparcleads.atracker.core.model.ShareLead
 import com.sparcleads.atracker.core.model.SharePerson
 import com.sparcleads.atracker.core.model.Shares
 import com.sparcleads.atracker.core.model.SmsAdmin
+import com.sparcleads.atracker.core.model.SmsBadNumber
 import com.sparcleads.atracker.core.model.SmsBalance
+import com.sparcleads.atracker.core.model.SmsBatch
+import com.sparcleads.atracker.core.model.SmsPreview
+import com.sparcleads.atracker.core.model.SmsSendResult
 import com.sparcleads.atracker.core.model.SmsSender
 import com.sparcleads.atracker.core.model.SmsTestResult
 import com.sparcleads.atracker.core.model.SmsTestSent
@@ -1168,6 +1173,36 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun smsBalance(): Result<SmsBalance> = api.rpc("sms_balance_get", buildJsonObject {})
 
     suspend fun smsCheckNow(): Result<Unit> = api.rpcUnit("sms_check_now", buildJsonObject {})
+
+    suspend fun smsPreview(p: JsonObject): Result<SmsPreview> = api.rpc("lead_sms_preview", buildJsonObject { put("p", p) })
+
+    suspend fun smsBadNumbers(p: JsonObject): Result<List<SmsBadNumber>> = api.rpc("lead_sms_bad_numbers", buildJsonObject { put("p", p) })
+
+    suspend fun smsSend(p: JsonObject): Result<SmsSendResult> = api.rpc("lead_sms_send", buildJsonObject { put("p", p) })
+
+    suspend fun smsBatches(): Result<List<SmsBatch>> = api.rpc("sms_batches_list", buildJsonObject { put("p_limit", 100) })
+
+    suspend fun smsBatch(id: String, status: String?): Result<SmsBatch> = api.rpc(
+        "sms_batch_detail",
+        buildJsonObject {
+            put("p_batch", id)
+            put("p_status", status)
+        }
+    )
+
+    suspend fun smsBatchCancel(id: String): Result<Int> = api.rpc("sms_batch_cancel", buildJsonObject { put("p_batch", id) })
+
+    suspend fun smsBatchRetry(id: String): Result<Int> = api.rpc("sms_batch_retry", buildJsonObject { put("p_batch", id) })
+
+    suspend fun smsBatchLeadIds(id: String, got: Boolean): Result<List<String>> = api.rpc(
+        "sms_batch_lead_ids",
+        buildJsonObject {
+            put("p_batch", id)
+            put("p_got", got)
+        }
+    )
+
+    suspend fun leadSms(leadId: String): Result<List<LeadSms>> = api.rpc("lead_sms_list", buildJsonObject { put("p_lead", leadId) })
 
     // ---------------------------------------------------------------- comparative report (§4.8)
 

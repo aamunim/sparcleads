@@ -37,7 +37,7 @@ import kotlinx.coroutines.delay
 /**
  * The leads area: list → lead page → add / edit (§2.4, §2.8, §2.10), and hand overs (§2.16).
  * A small back stack of "list", "lead/<id>", "leaddial/<id>", "edit/<id>", "edit/new",
- * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "collection", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted", "changes", "activity", "person/<id>", "activitysettings", "reports", "reportsettings", "contribution", "contrib/<id>", "contribperson/<id>", "scorecard", "leaderboard", "creditsettings", "templatereport", "compare" and "smssettings" entries, kept across rotation.
+ * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "collection", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted", "changes", "activity", "person/<id>", "activitysettings", "reports", "reportsettings", "contribution", "contrib/<id>", "contribperson/<id>", "scorecard", "leaderboard", "creditsettings", "templatereport", "compare", "smssettings", "sms", "smshistory" and "smsbatch/<id>" entries, kept across rotation.
  */
 @Composable
 fun LeadsRoot(
@@ -72,8 +72,12 @@ fun LeadsRoot(
     var giveName by rememberSaveable { mutableStateOf("") }
     // the marked leads given to someone from the list (kept in memory)
     var giveIds by remember { mutableStateOf<List<String>>(emptyList()) }
+    // marked leads handed to the SMS Center (kept in memory)
+    var smsDraft by remember { mutableStateOf<SmsDraft?>(null) }
+    var canSms by remember { mutableStateOf(false) }
     val context = LocalContext.current
     LaunchedEffect(institutionId) { boardAllowed = repo.canUseBoard().getOrDefault(false) }
+    LaunchedEffect(institutionId) { canSms = repo.smsCanSend().getOrDefault(false) }
     val zone = runCatching { ZoneId.of(timeZone) }.getOrDefault(ZoneId.of("Asia/Dhaka"))
     // unsaved Add lead forms of this user in this institution (§2.55)
     val draftHook = remember(me, institutionId) { me?.let { DraftHook(DraftStore(context), it, institutionId) } }
@@ -128,6 +132,15 @@ fun LeadsRoot(
                                     giveName = context.getString(S.string.share_n_leads, ids.size)
                                     clear()
                                     push("givemany")
+                                }
+                            } else {
+                                null
+                            },
+                            onSms = if (canSms) {
+                                {
+                                    smsDraft = SmsDraft(ids, context.getString(S.string.share_n_leads, ids.size))
+                                    clear()
+                                    push("sms")
                                 }
                             } else {
                                 null
@@ -225,7 +238,30 @@ fun LeadsRoot(
                 top == "scorecard" -> ScorecardScreen(repo, zone, onBack = { pop() })
                 top == "leaderboard" -> LeaderboardScreen(repo, me, zone, onBack = { pop() })
                 top == "creditsettings" && canConfigCalendar -> CreditSettingsScreen(repo, onBack = { pop() })
-                top == "smssettings" && canConfigCalendar -> SmsSettingsScreen(repo, onBack = { pop() })
+                top == "smssettings" && canConfigCalendar -> SmsSettingsScreen(repo, onHistory = { push("smshistory") }, onBack = { pop() })
+                top == "sms" -> SmsCenterScreen(
+                    repo,
+                    zone,
+                    draft = smsDraft,
+                    onHistory = { push("smshistory") },
+                    onOpenBatch = {
+                        smsDraft = null
+                        replaceTop("smsbatch/$it")
+                    },
+                    onOpenLead = { push("lead/$it") },
+                    onBack = {
+                        smsDraft = null
+                        pop()
+                    }
+                )
+                top == "smshistory" -> SmsHistoryScreen(repo, zone, onOpen = { push("smsbatch/$it") }, onBack = { pop() })
+                top.startsWith("smsbatch/") -> SmsBatchScreen(
+                    repo,
+                    zone,
+                    top.removePrefix("smsbatch/"),
+                    onOpenLead = { push("lead/$it") },
+                    onBack = { pop() }
+                )
                 top == "templatereport" -> TemplateReportScreen(repo, zone, onBack = { pop() })
                 top == "whatsapp" -> WhatsAppScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
                 top == "templates" -> TemplatesScreen(repo, listState.lookups, onBack = { pop() })

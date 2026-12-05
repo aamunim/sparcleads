@@ -146,6 +146,7 @@ fun HomeScreen(
     var students by remember(institutionId) { mutableStateOf<StudentsSummary?>(null) }
     var discounts by remember(institutionId) { mutableIntStateOf(0) }
     var approvals by remember(institutionId) { mutableIntStateOf(0) }
+    var canSms by remember(institutionId) { mutableStateOf(false) }
     var today by remember(institutionId) { mutableStateOf<HomeSummary?>(null) }
     var month by remember(institutionId) { mutableStateOf<ReportSummary?>(null) }
     var credits by remember(institutionId) { mutableStateOf<CreditStatus?>(null) }
@@ -158,6 +159,7 @@ fun HomeScreen(
             if (studentsTab) leads.studentsSummary(null).onSuccess { students = it }
             leads.discountsToAnswer().onSuccess { discounts = it }
             leads.approvalsToAnswer().onSuccess { approvals = it }
+            canSms = leads.smsCanSend().getOrDefault(false)
             callSyncOn = callSync.state().enabled
             leads.homeSummary().onSuccess { today = it }
             leads.creditStatus().onSuccess { credits = it.takeIf { c -> c.enabled } }
@@ -363,6 +365,7 @@ fun HomeScreen(
                             it > 0 || "*" in perms || "discounts.approve" in perms || "discounts.approve_limited" in perms
                         },
                         approvals = approvals,
+                        canSendSms = canSms,
                         canSeeActivity = "*" in perms || "settings.manage" in perms || "leads.view_all" in perms ||
                             "leads.view_team" in perms,
                         canSeeContribution = "*" in perms || "settings.manage" in perms || "leads.view_all" in perms ||

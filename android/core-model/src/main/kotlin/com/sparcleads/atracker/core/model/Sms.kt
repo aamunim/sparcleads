@@ -79,3 +79,106 @@ object SmsLength {
         }
     }
 }
+
+/** One person who will get the SMS (`lead_sms_preview` names). */
+@Serializable
+data class SmsName(
+    @SerialName("lead_id") val leadId: String,
+    val name: String = "",
+    val phone: String = "",
+    val alt: Boolean = false,
+    val before: Boolean = false
+)
+
+@Serializable
+data class SmsFirst(@SerialName("lead_id") val leadId: String, val name: String = "", val phone: String = "", val body: String? = null)
+
+/** Counts for the SMS Center (`lead_sms_preview`, §5.2 8.4). */
+@Serializable
+data class SmsPreview(
+    val selected: Int = 0,
+    val visible: Int = 0,
+    @SerialName("other_group") val otherGroup: Int = 0,
+    @SerialName("no_number") val noNumber: Int = 0,
+    @SerialName("same_number") val sameNumber: Int = 0,
+    @SerialName("alt_used") val altUsed: Int = 0,
+    @SerialName("got_sms_before") val gotBefore: Int = 0,
+    val stopped: Int = 0,
+    @SerialName("will_get") val willGet: Int = 0,
+    val capped: Boolean = false,
+    val limit: Int = 5000,
+    val parts: Int = 0,
+    val first: SmsFirst? = null,
+    val names: List<SmsName> = emptyList()
+)
+
+@Serializable
+data class SmsBadNumber(
+    val id: String,
+    val name: String = "",
+    val phone: String? = null,
+    @SerialName("alt_phone") val altPhone: String? = null,
+    val why: String = ""
+)
+
+@Serializable
+data class SmsSendResult(
+    @SerialName("batch_id") val batchId: String,
+    val queued: Int = 0,
+    val parts: Int = 0,
+    val skipped: Int = 0,
+    @SerialName("scheduled_at") val scheduledAt: String? = null
+)
+
+@Serializable
+data class SmsRow(
+    val id: Long,
+    @SerialName("lead_id") val leadId: String? = null,
+    val name: String? = null,
+    val phone: String = "",
+    val status: String = "queued",
+    val parts: Int = 1,
+    val error: String? = null,
+    val at: String? = null,
+    @SerialName("not_before") val notBefore: String? = null
+)
+
+/** One send in the SMS history (§5.2 8.7). */
+@Serializable
+data class SmsBatch(
+    val id: String,
+    val audience: String = "leads",
+    val group: String? = null,
+    val name: String? = null,
+    @SerialName("filter_label") val filterLabel: String? = null,
+    val message: String = "",
+    val sender: String = "",
+    @SerialName("sender_kind") val senderKind: String = "masking",
+    val total: Int = 0,
+    val status: String = "sending",
+    @SerialName("scheduled_at") val scheduledAt: String? = null,
+    @SerialName("created_at") val createdAt: String = "",
+    val by: String? = null,
+    val sent: Int = 0,
+    val failed: Int = 0,
+    val waiting: Int = 0,
+    val cancelled: Int = 0,
+    @SerialName("parts_sent") val partsSent: Int = 0,
+    val rows: List<SmsRow> = emptyList()
+)
+
+@Serializable
+data class LeadSms(
+    val id: Long,
+    @SerialName("batch_id") val batchId: String,
+    val body: String = "",
+    val status: String = "",
+    val sender: String = "",
+    val at: String? = null,
+    val by: String? = null
+)
+
+/** The fields a lead SMS may use (§5.2 8.4). */
+object SmsFields {
+    val all = listOf("{first_name}", "{name}", "{course}", "{stage}", "{student_id}", "{fee_due}", "{owner}", "{owner_phone}")
+}
