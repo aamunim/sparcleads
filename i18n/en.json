@@ -2722,5 +2722,14 @@
   "cmp_ch_by_day": "Per day, A dark and B light, lined up by day",
   "cmp_ch_by_week": "Per week, A dark and B light, lined up by week",
   "cmp_ch_first20": "Showing the first 20 people.",
-  "cmp_ch_hours_note": "Phone calls of these people in Period A."
+  "cmp_ch_hours_note": "Phone calls of these people in Period A.",
+  "rpx_title": "Export",
+  "rpx_xlsx": "Excel (.xlsx)",
+  "rpx_xlsx_d": "A sheet you can sort and add up",
+  "rpx_pdf": "PDF",
+  "rpx_pdf_d": "A printable page, A4 landscape",
+  "rpx_csv": "CSV",
+  "rpx_csv_d": "Plain text for other software",
+  "bld_records": "Records",
+  "bld_year_before": "a year before"
 }

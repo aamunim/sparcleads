@@ -1,6 +1,5 @@
 package com.sparcleads.atracker.feature.leads
 
-import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -42,7 +41,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.CompareConfig
@@ -51,7 +49,6 @@ import com.sparcleads.atracker.core.model.CompareMath
 import com.sparcleads.atracker.core.model.ComparePeriod
 import com.sparcleads.atracker.core.model.CompareResult
 import com.sparcleads.atracker.core.model.CompareRow
-import com.sparcleads.atracker.core.model.Csv
 import com.sparcleads.atracker.core.model.Drill
 import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.Lookups
@@ -68,12 +65,9 @@ import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.FilterPill
 import com.sparcleads.atracker.core.ui.ListLine
 import com.sparcleads.atracker.core.ui.Segmented
-import java.io.File
 import java.time.LocalDate
 import java.time.ZoneId
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 
 @Composable
@@ -143,6 +137,7 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
     var picking by remember { mutableStateOf<String?>(null) } // "person" or "leader"
     var saving by remember { mutableStateOf(false) }
     var showSaved by remember { mutableStateOf(false) }
+    var exporting by remember { mutableStateOf(false) }
     var savedId by remember { mutableStateOf<String?>(null) }
     var savedName by remember { mutableStateOf("") }
     var drill by remember { mutableStateOf<Triple<CompareRow, String, ComparePeriod>?>(null) }
@@ -287,25 +282,7 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
             CompareCharts(repo, r, cfg.request(today))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { saving = true }, modifier = Modifier.weight(1f)) { Text(stringResource(S.string.cmp_save)) }
-                val labels = CompareMath.allMetrics.associateWith { compareMetricName(it) }
-                Button(onClick = {
-                    scope.launch {
-                        val (header, rows) = CompareMath.csv(r) { labels[it] ?: it }
-                        val file = withContext(Dispatchers.IO) {
-                            val dir = File(context.cacheDir, "exports").apply { mkdirs() }
-                            dir.listFiles()?.forEach { it.delete() }
-                            File(dir, "compare-${r.a.from}-${r.b.from}.csv").apply { writeText(Csv.write(header, rows), Charsets.UTF_8) }
-                        }
-                        val uri = FileProvider.getUriForFile(context, context.packageName + ".files", file)
-                        val send = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/csv"
-                            putExtra(Intent.EXTRA_STREAM, uri)
-                            putExtra(Intent.EXTRA_SUBJECT, file.name)
-                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        }
-                        context.startActivity(Intent.createChooser(send, context.getString(S.string.exp_share)))
-                    }
-                }, modifier = Modifier.weight(1f)) { Text(stringResource(S.string.cmp_export)) }
+                Button(onClick = { exporting = true }, modifier = Modifier.weight(1f)) { Text(stringResource(S.string.cmp_export)) }
             }
         }
     }
@@ -375,6 +352,24 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
                         saving = false
                     }
                     .onFailure { error = it.message }
+            }
+        }
+    }
+    if (exporting) {
+        val r = result
+        val labels = CompareMath.allMetrics.associateWith { compareMetricName(it) }
+        val title = savedName.ifBlank { stringResource(S.string.cmp_title) }
+        val sub = r?.let {
+            stringResource(S.string.cmp_periods, it.a.from, it.a.to, it.a.days, it.a.workDays, it.b.from, it.b.to, it.b.days, it.b.workDays)
+        }.orEmpty()
+        ExportDialog(onDismiss = { exporting = false }) { format ->
+            exporting = false
+            if (r != null) {
+                scope.launch {
+                    val (header, rows) = CompareMath.csv(r) { labels[it] ?: it }
+                    val table = ReportTable(title, sub, header, rows.map { row -> row.map { v -> v?.toDoubleOrNull() ?: v } })
+                    ReportExport.share(context, table, "compare-${r.a.from}-${r.b.from}", format)
+                }
             }
         }
     }

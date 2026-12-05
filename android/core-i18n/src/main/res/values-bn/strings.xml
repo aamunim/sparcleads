@@ -424,6 +424,7 @@
     <string name="bld_period">সময়</string>
     <string name="bld_prev_x">এক বছর আগে: %1$s (%2$d টি রেকর্ড)</string>
     <string name="bld_prev_year">এক বছর আগের একই সময়ও দেখাও</string>
+    <string name="bld_records">রেকর্ড</string>
     <string name="bld_records_x">%1$d টি রেকর্ড</string>
     <string name="bld_run">রিপোর্ট দেখাও</string>
     <string name="bld_source">কী নিয়ে রিপোর্ট</string>
@@ -437,6 +438,7 @@
     <string name="bld_total">মোট</string>
     <string name="bld_truncated">প্রথম ৫০০টি সারি দেখানো হচ্ছে।</string>
     <string name="bld_weekdays">সোম,মঙ্গল,বুধ,বৃহস্পতি,শুক্র,শনি,রবি</string>
+    <string name="bld_year_before">এক বছর আগে</string>
     <string name="board_empty">এখানে কোনো লিড নেই</string>
     <string name="board_load_error">লিড লোড হয়নি।</string>
     <string name="board_more">+ আরও %1$dটি</string>
@@ -1953,6 +1955,13 @@
     <string name="rp_title">প্রয়োজনীয় কাগজপত্র</string>
     <string name="rp_up">উপরে</string>
     <string name="rp_which_courses">কোন কোর্সের জন্য</string>
+    <string name="rpx_csv">সিএসভি</string>
+    <string name="rpx_csv_d">অন্য সফটওয়্যারের জন্য সাধারণ টেক্সট</string>
+    <string name="rpx_pdf">পিডিএফ</string>
+    <string name="rpx_pdf_d">প্রিন্ট করার মতো পাতা, A4 আড়াআড়ি</string>
+    <string name="rpx_title">এক্সপোর্ট</string>
+    <string name="rpx_xlsx">এক্সেল (.xlsx)</string>
+    <string name="rpx_xlsx_d">সাজানো ও যোগ করা যায় এমন শিট</string>
     <string name="sc_earlier">আগের সপ্তাহ</string>
     <string name="sc_empty">এই সপ্তাহে কিছু হয়নি।</string>
     <string name="sc_first_call">প্রথম কল %1$s পরে</string>

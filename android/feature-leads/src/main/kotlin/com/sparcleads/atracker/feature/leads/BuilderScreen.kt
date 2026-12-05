@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadRepository
@@ -146,6 +147,7 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, onBack: () -> Unit) {
     var filtering by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var showSaved by remember { mutableStateOf(false) }
+    var exporting by remember { mutableStateOf(false) }
     var savedId by remember { mutableStateOf<String?>(null) }
     var savedName by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
@@ -173,6 +175,9 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, onBack: () -> Unit) {
         AtTopBar(stringResource(S.string.bld_title), onBack = onBack) {
             IconButton(onClick = { showSaved = true }) { Icon(AtIcons.Bookmark, stringResource(S.string.cmp_saved)) }
             IconButton(onClick = { saving = true }) { Icon(AtIcons.Save, stringResource(S.string.cmp_save)) }
+            if (result != null) {
+                IconButton(onClick = { exporting = true }) { Icon(AtIcons.Download, stringResource(S.string.rpx_title)) }
+            }
         }
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
@@ -288,6 +293,14 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, onBack: () -> Unit) {
             }
         }
     }
+    result?.takeIf { exporting }?.let { r ->
+        val context = LocalContext.current
+        val table = builderTable(r, savedName.ifBlank { stringResource(S.string.bld_title) })
+        ExportDialog(onDismiss = { exporting = false }) { format ->
+            exporting = false
+            scope.launch { ReportExport.share(context, table, "report-${r.source}-${r.from}", format) }
+        }
+    }
     if (showSaved) {
         SavedDialog(repo, onDismiss = { showSaved = false }, kind = "builder") { s ->
             cfg = BuilderConfig.fromJson(s.config)
@@ -357,6 +370,35 @@ private fun BuilderTable(r: BuilderResult, chart: String, onChart: (String) -> U
             }
         }
     }
+}
+
+/** The result as a table: the group names, the measure, the records, and the year before when asked. */
+@Composable
+private fun builderTable(r: BuilderResult, title: String): ReportTable {
+    val d1 = r.groupBy.getOrNull(0)
+    val d2 = r.groupBy.getOrNull(1)
+    val measure = builderMeasureName(r.source, r.measure)
+    val records = stringResource(S.string.bld_records)
+    val before = stringResource(S.string.bld_year_before)
+    val header = listOfNotNull(d1?.let { builderDimName(r.source, it) }, d2?.let { builderDimName(r.source, it) }, measure, records) +
+        (if (r.prevYear) listOf("$measure · $before", "$records · $before") else emptyList())
+    fun tail(v: Double?, n: Int?, pv: Double?, pn: Int?): List<Any?> =
+        listOf<Any?>(v, n) + (if (r.prevYear) listOf(pv, pn) else emptyList())
+    val rows = r.rows.map { x ->
+        listOfNotNull<Any>(
+            d1?.let { builderKeyName(it, x.k1, x.l1) },
+            d2?.let { builderKeyName(it, x.k2, x.l2) }
+        ) + tail(x.v, x.n, x.pv, x.pn)
+    }
+    val totalLabel = stringResource(S.string.bld_total)
+    val total: List<Any?> = when {
+        d1 == null -> emptyList()
+        d2 == null -> listOf(totalLabel)
+        else -> listOf(totalLabel, "")
+    } + tail(r.total.v, r.total.n, r.total.pv, r.total.pn)
+    val sub = builderSourceName(r.source) + " · " + r.from + " – " + r.to +
+        (if (r.prevYear) " · " + stringResource(S.string.bld_prev_year) else "")
+    return ReportTable(title, sub, header, rows + listOf(total))
 }
 
 @Composable

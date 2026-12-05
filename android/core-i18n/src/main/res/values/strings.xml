@@ -424,6 +424,7 @@
     <string name="bld_period">Period</string>
     <string name="bld_prev_x">A year before: %1$s (%2$d records)</string>
     <string name="bld_prev_year">Show the same period a year before</string>
+    <string name="bld_records">Records</string>
     <string name="bld_records_x">%1$d records</string>
     <string name="bld_run">Show report</string>
     <string name="bld_source">Report on</string>
@@ -437,6 +438,7 @@
     <string name="bld_total">Total</string>
     <string name="bld_truncated">Showing the first 500 rows.</string>
     <string name="bld_weekdays">Mon,Tue,Wed,Thu,Fri,Sat,Sun</string>
+    <string name="bld_year_before">a year before</string>
     <string name="board_empty">No leads here</string>
     <string name="board_load_error">Could not load the leads.</string>
     <string name="board_more">+ %1$d more</string>
@@ -1953,6 +1955,13 @@
     <string name="rp_title">Required papers</string>
     <string name="rp_up">Move up</string>
     <string name="rp_which_courses">For which courses</string>
+    <string name="rpx_csv">CSV</string>
+    <string name="rpx_csv_d">Plain text for other software</string>
+    <string name="rpx_pdf">PDF</string>
+    <string name="rpx_pdf_d">A printable page, A4 landscape</string>
+    <string name="rpx_title">Export</string>
+    <string name="rpx_xlsx">Excel (.xlsx)</string>
+    <string name="rpx_xlsx_d">A sheet you can sort and add up</string>
     <string name="sc_earlier">Earlier week</string>
     <string name="sc_empty">Nothing happened in this week.</string>
     <string name="sc_first_call">First call after %1$s</string>
