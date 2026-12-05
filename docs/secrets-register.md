@@ -109,7 +109,7 @@ Supabase Dashboard → Edge Functions → Secrets, or `supabase secrets set NAME
 | Staging | Production | Name | What it is | When | Owner | Next rotation |
 |---|---|---|---|---|---|---|
 | [ ] | [ ] | `FCM_SERVICE_ACCOUNT_JSON` | Sending push via FCM HTTP v1 | S1 | | yearly |
-| [ ] | [ ] | `PUSH_SEND_SECRET` | Random 32+ bytes. The database sends it when it wakes the `push-send` function; the same value goes into Vault as `push_send_secret` (below) | S1 | | yearly (set both places together) |
+| [ ] | [ ] | `PUSH_SEND_SECRET` | Random 32+ bytes. The database sends it when it wakes the `push-send` function (and, as header `x-ai-secret`, the `ai-worker` function, D204); the same value goes into Vault as `push_send_secret` (below) | S1 | | yearly (set both places together) |
 | [ ] | [ ] | `OTP_CODE_PEPPER` | Random 32+ bytes; pepper for hashing OTP, 2FA and form-verification codes | S1 | | yearly (old codes expire within minutes) |
 | [ ] | [ ] | `TENANT_SECRETS_KEK` | Key-encryption key for institution secrets in the database (skip if Supabase Vault is used) | S1 | | yearly, with re-encryption job |
 | [ ] | [ ] | `PLATFORM_EMAIL_API_KEY` (or `PLATFORM_SMTP_HOST`, `PLATFORM_SMTP_PORT`, `PLATFORM_SMTP_USER`, `PLATFORM_SMTP_PASSWORD`) | Platform email sender: invites, email 2FA codes, security alerts, export ready, deletion certificates | S1 | | yearly |

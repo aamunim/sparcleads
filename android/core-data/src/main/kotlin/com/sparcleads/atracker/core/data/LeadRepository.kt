@@ -6,6 +6,7 @@ import com.sparcleads.atracker.core.model.AdmissionForm
 import com.sparcleads.atracker.core.model.AdmissionPaper
 import com.sparcleads.atracker.core.model.AdmissionTest
 import com.sparcleads.atracker.core.model.AdmitResult
+import com.sparcleads.atracker.core.model.AiAdmin
 import com.sparcleads.atracker.core.model.AppTimeReport
 import com.sparcleads.atracker.core.model.ApprovalAnswer
 import com.sparcleads.atracker.core.model.ApprovalFlows
@@ -1158,6 +1159,22 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_hidden", hidden)
         }
     )
+
+    // ---------------------------------------------------------------- AI (§7, 20261205001500_ai_core.sql)
+
+    suspend fun aiGet(): Result<AiAdmin> = api.rpc("ai_get", buildJsonObject {})
+
+    suspend fun aiKeySet(provider: String, key: String): Result<Unit> = api.rpcUnit(
+        "ai_key_set",
+        buildJsonObject {
+            put("p_provider", provider)
+            put("p_key", key.trim())
+        }
+    )
+
+    suspend fun aiKeyRemove(provider: String): Result<Unit> = api.rpcUnit("ai_key_remove", buildJsonObject { put("p_provider", provider) })
+
+    suspend fun aiKeyTest(provider: String): Result<Unit> = api.rpcUnit("ai_key_test", buildJsonObject { put("p_provider", provider) })
 
     // ---------------------------------------------------------------- SMS (§5.2)
 
