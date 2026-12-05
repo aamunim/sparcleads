@@ -112,6 +112,7 @@ import com.sparcleads.atracker.core.model.TeamActivity
 import com.sparcleads.atracker.core.model.TeamLost
 import com.sparcleads.atracker.core.model.TemplateContext
 import com.sparcleads.atracker.core.model.TemplateList
+import com.sparcleads.atracker.core.model.TemplateReport
 import com.sparcleads.atracker.core.model.TestsPage
 import com.sparcleads.atracker.core.model.TodayVisit
 import com.sparcleads.atracker.core.model.Trend
@@ -1713,6 +1714,14 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_to", to)
             put("p_kind", kind)
             put("p_before", before)
+        }
+    )
+
+    suspend fun templateReport(from: String, to: String): Result<TemplateReport> = api.rpc(
+        "template_report",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
         }
     )
 

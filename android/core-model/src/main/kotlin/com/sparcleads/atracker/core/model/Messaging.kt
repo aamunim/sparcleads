@@ -60,8 +60,24 @@ data class TemplateValues(
     val address: String? = null,
     @SerialName("map_link") val mapLink: String? = null,
     @SerialName("office_phone") val officePhone: String? = null,
-    @SerialName("time_zone") val timeZone: String? = null
+    @SerialName("time_zone") val timeZone: String? = null,
+    val batch: String? = null,
+    @SerialName("batch_start") val batchStart: String? = null,
+    @SerialName("fee_items") val feeItems: List<FeeLine> = emptyList(),
+    @SerialName("full_fee") val fullFee: Double? = null,
+    val discount: Double? = null,
+    @SerialName("final_fee") val finalFee: Double? = null,
+    val paid: Double? = null,
+    @SerialName("fee_due") val feeDue: Double? = null,
+    @SerialName("papers_missing") val papersMissing: List<String> = emptyList(),
+    @SerialName("papers_missing_en") val papersMissingEn: List<String> = emptyList(),
+    @SerialName("student_id") val studentId: String? = null,
+    val section: String? = null
 )
+
+/** One line of the fee list for {fee}. */
+@Serializable
+data class FeeLine(val name: String = "", val amount: Double = 0.0)
 
 @Serializable
 data class ConsentGate(val allow: Boolean = true, val reason: String? = null)
@@ -136,7 +152,7 @@ object MessageDates {
 object TemplateFill {
     /** Every detail the editor offers; `institution_name` and `counsellor_name` are aliases. */
     val KEYS = listOf(
-        "first_name", "name", "course", "batch", "batch_start", "fee", "full_fee", "discount", "final_fee", "fee_due",
+        "first_name", "name", "course", "batch", "batch_start", "fee", "full_fee", "discount", "final_fee", "paid", "fee_due",
         "visit_time", "next_call", "papers_missing", "student_id", "section", "my_name", "my_phone",
         "institute", "address", "map_link", "office_phone", "today"
     )
@@ -153,6 +169,18 @@ object TemplateFill {
             "course" to if (bangla) v.courseBn ?: v.course else v.course,
             "visit_time" to MessageDates.dateTime(v.visitAt, zone, bangla),
             "next_call" to MessageDates.dateTime(v.nextCallAt, zone, bangla),
+            "batch" to v.batch,
+            "batch_start" to v.batchStart?.let { d -> runCatching { MessageDates.day(LocalDate.parse(d), bangla) }.getOrNull() },
+            "fee" to feeList(v.feeItems, bangla),
+            "full_fee" to v.fullFee?.let { taka(it, bangla) },
+            "discount" to v.discount?.takeIf { it > 0 }?.let { taka(it, bangla) },
+            "final_fee" to v.finalFee?.let { taka(it, bangla) },
+            "paid" to v.paid?.let { taka(it, bangla) },
+            "fee_due" to v.feeDue?.let { taka(it, bangla) },
+            "papers_missing" to (if (bangla) v.papersMissing else v.papersMissingEn).takeIf { it.isNotEmpty() }
+                ?.joinToString("\n") { "• $it" },
+            "student_id" to v.studentId,
+            "section" to v.section,
             "my_name" to v.myName,
             "my_phone" to v.myPhone,
             "institute" to v.institute,
@@ -161,6 +189,20 @@ object TemplateFill {
             "office_phone" to v.officePhone,
             "today" to MessageDates.day(today, bangla)
         )
+    }
+
+    /** "৳5,000" (Bangla digits in Bangla). */
+    fun taka(v: Double, bangla: Boolean): String = "৳" + DocumentText.money(v).let { if (bangla) MessageDates.bnDigits(it) else it }
+
+    /** "• Admission: ৳5,000" lines, then the total when there is more than one line. */
+    fun feeList(items: List<FeeLine>, bangla: Boolean): String? {
+        if (items.isEmpty()) return null
+        val lines = items.map { "• ${it.name}: ${taka(it.amount, bangla)}" }
+        return if (items.size > 1) {
+            (lines + ((if (bangla) "মোট: " else "Total: ") + taka(items.sumOf { it.amount }, bangla))).joinToString("\n")
+        } else {
+            lines.single()
+        }
     }
 
     /**
@@ -338,4 +380,49 @@ data class WaReport(
     val totals: WaTotals = WaTotals(),
     val people: List<WaPerson> = emptyList(),
     @SerialName("sees_others") val seesOthers: Boolean = false
+)
+
+/** The template report (`template_report`, §5.1 7.6). */
+@Serializable
+data class TemplateTotals(
+    val sent: Int = 0,
+    val whatsapp: Int = 0,
+    val sms: Int = 0,
+    val leads: Int = 0,
+    val edited: Int = 0,
+    val replied: Int = 0,
+    val moved: Int = 0,
+    val admitted: Int = 0
+)
+
+@Serializable
+data class TemplateUse(
+    @SerialName("template_id") val templateId: String,
+    val name: String = "",
+    val personal: Boolean = false,
+    val sent: Int = 0,
+    val leads: Int = 0,
+    val edited: Int = 0,
+    val replied: Int = 0,
+    val moved: Int = 0,
+    val admitted: Int = 0
+)
+
+@Serializable
+data class TemplatePersonUse(
+    @SerialName("user_id") val userId: String,
+    @SerialName("full_name") val fullName: String? = null,
+    val sent: Int = 0,
+    val top: String? = null
+)
+
+@Serializable
+data class TemplateUnused(@SerialName("template_id") val templateId: String, val name: String = "")
+
+@Serializable
+data class TemplateReport(
+    val totals: TemplateTotals = TemplateTotals(),
+    val templates: List<TemplateUse> = emptyList(),
+    val people: List<TemplatePersonUse> = emptyList(),
+    val unused: List<TemplateUnused> = emptyList()
 )

@@ -70,7 +70,7 @@ import kotlinx.serialization.json.put
 private val SAMPLE = mapOf(
     "first_name" to "Rahim", "name" to "Rahim Uddin", "course" to "B.Ed", "batch" to "Jan 2027", "batch_start" to "5 Jan 2027",
     "fee" to "• Admission: ৳5,000\n• Course: ৳45,000", "full_fee" to "৳50,000", "discount" to "৳5,000", "final_fee" to "৳45,000",
-    "fee_due" to "৳10,000", "visit_time" to "5 Jan 2027, 11:00 AM", "next_call" to "4 Jan 2027, 3:00 PM",
+    "paid" to "৳35,000", "fee_due" to "৳10,000", "visit_time" to "5 Jan 2027, 11:00 AM", "next_call" to "4 Jan 2027, 3:00 PM",
     "papers_missing" to "• SSC certificate\n• Photos (4)", "student_id" to "BED-27-014", "section" to "A",
     "my_name" to "Asha", "my_phone" to "01711000000", "institute" to "Sparc Institute", "address" to "House 12, Road 5, Dhanmondi",
     "map_link" to "https://maps.app/xyz", "office_phone" to "09600000000", "today" to "28 Nov 2026"

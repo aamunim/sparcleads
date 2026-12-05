@@ -2402,5 +2402,20 @@
   "cmp_done": "Done",
   "cmp_no_access": "You may not compare people. An admin can allow it in Settings → Roles.",
   "cmp_records_x": "%1$d records, %2$s – %3$s",
-  "cmp_more": "Showing the newest 100."
+  "cmp_more": "Showing the newest 100.",
+  "trp_title": "📝 Message templates",
+  "trp_empty": "No templates sent in this period.",
+  "trp_sent": "Sent",
+  "trp_leads": "Leads",
+  "trp_replied": "Replied",
+  "trp_moved": "Moved on",
+  "trp_admitted": "Admitted",
+  "trp_edited": "Edited",
+  "trp_split": "WhatsApp %1$d · SMS %2$d. Replied, moved on and admitted count the 7 days after a send.",
+  "trp_by_template": "By template",
+  "trp_personal": "personal",
+  "trp_line": "%1$d sent · %2$d leads · %3$d replied · %4$d moved on · %5$d admitted",
+  "trp_by_person": "By person",
+  "trp_person_line": "%1$d sent · most used: %2$s",
+  "trp_unused": "Shared templates nobody sent"
 }

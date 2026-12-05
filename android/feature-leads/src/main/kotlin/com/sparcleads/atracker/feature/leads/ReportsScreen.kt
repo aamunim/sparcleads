@@ -275,6 +275,7 @@ private fun OverviewTab(r: LeadReport, trend: Trend?, cfg: ReportsCfg, onOpen: (
     RowGroup(
         rows = buildList {
             add { ListLine(title = stringResource(S.string.rep_open_whatsapp), sub = null, onClick = { onOpen("whatsapp") }) { Chev() } }
+            add { ListLine(title = stringResource(S.string.trp_title), sub = null, onClick = { onOpen("templatereport") }) { Chev() } }
             if (cfg.money) {
                 add {
                     ListLine(title = stringResource(S.string.rep_open_collection), sub = null, onClick = {

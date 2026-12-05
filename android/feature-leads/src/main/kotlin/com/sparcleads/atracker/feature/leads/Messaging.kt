@@ -223,7 +223,7 @@ private fun keyLabel(key: String) = when (key) {
     "name" -> S.string.tpl_v_name
     "course" -> S.string.tpl_v_course
     "batch", "batch_start" -> S.string.tpl_v_batch
-    "fee", "full_fee", "discount", "final_fee", "fee_due" -> S.string.tpl_v_fee
+    "fee", "full_fee", "discount", "final_fee", "paid", "fee_due" -> S.string.tpl_v_fee
     "visit_time" -> S.string.tpl_v_visit_time
     "next_call" -> S.string.tpl_v_next_call
     "papers_missing" -> S.string.tpl_v_papers

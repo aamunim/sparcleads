@@ -35,6 +35,28 @@ class MessagingTest {
     }
 
     @Test
+    fun admissionDetails() {
+        val ctx = TemplateContext(
+            lead = ContextLead("1", "Rahim Uddin"),
+            values = TemplateValues(
+                feeItems = listOf(FeeLine("Admission", 5000.0), FeeLine("Form", 500.0)),
+                feeDue = 1500.0,
+                papersMissing = listOf("মার্কশিট"),
+                papersMissingEn = listOf("Marksheet"),
+                batchStart = "2027-01-05"
+            )
+        )
+        val en = TemplateFill.values(ctx, false, LocalDate.of(2026, 11, 28))
+        assertEquals("• Admission: ৳5,000\n• Form: ৳500\nTotal: ৳5,500", en["fee"])
+        assertEquals("৳1,500", en["fee_due"])
+        assertEquals("• Marksheet", en["papers_missing"])
+        assertEquals("5 Jan 2027", en["batch_start"])
+        val bn = TemplateFill.values(ctx, true, LocalDate.of(2026, 11, 28))
+        assertEquals("৳১,৫০০", bn["fee_due"])
+        assertEquals("• মার্কশিট", bn["papers_missing"])
+    }
+
+    @Test
     fun whatsAppDigitsAndLink() {
         assertEquals("8801711000001", WhatsAppLink.digits("01711000001"))
         assertEquals("447700900123", WhatsAppLink.digits("+447700900123"))

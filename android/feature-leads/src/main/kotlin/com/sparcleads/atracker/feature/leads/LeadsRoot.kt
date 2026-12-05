@@ -225,6 +225,7 @@ fun LeadsRoot(
                 top == "scorecard" -> ScorecardScreen(repo, zone, onBack = { pop() })
                 top == "leaderboard" -> LeaderboardScreen(repo, me, zone, onBack = { pop() })
                 top == "creditsettings" && canConfigCalendar -> CreditSettingsScreen(repo, onBack = { pop() })
+                top == "templatereport" -> TemplateReportScreen(repo, zone, onBack = { pop() })
                 top == "whatsapp" -> WhatsAppScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
                 top == "templates" -> TemplatesScreen(repo, listState.lookups, onBack = { pop() })
                 top == "notnow" -> NotNowReportScreen(
