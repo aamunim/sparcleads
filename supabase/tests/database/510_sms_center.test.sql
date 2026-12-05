@@ -1,7 +1,7 @@
 -- SMS Center: sending to leads through the consent gate, and the history (§5.2 8.3–8.5, 8.7).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(20);
 insert into auth.users (id, email) values
     ('a0000000-0000-4000-8000-00000000000a', 'asha@test.invalid'),
     ('c0000000-0000-4000-8000-00000000000c', 'kamal@test.invalid'),
