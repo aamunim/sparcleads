@@ -425,7 +425,11 @@ fun HomeScreen(
                         canSeeActivity = "*" in perms || "settings.manage" in perms || "leads.view_all" in perms ||
                             "leads.view_team" in perms,
                         canSeeContribution = "*" in perms || "settings.manage" in perms || "leads.view_all" in perms ||
-                            "reports.view_all" in perms
+                            "reports.view_all" in perms,
+                        canSeeReferrals = "*" in perms || "settings.manage" in perms || "referrals.view" in perms ||
+                            "referrals.manage" in perms,
+                        canSeeEvents = "*" in perms || "settings.manage" in perms || "events.manage" in perms ||
+                            "events.capture" in perms || "events.report" in perms
                     ),
                     onOpen = { key ->
                         when (key) {

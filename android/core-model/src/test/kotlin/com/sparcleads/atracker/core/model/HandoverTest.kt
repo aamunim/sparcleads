@@ -17,6 +17,8 @@ class HandoverTest {
         assertEquals("lead/l1", dest("""{"lead_id": "l1"}"""))
         assertEquals("discounts", dest("""{"lead_id": "l1", "route": "/discounts"}"""))
         assertEquals("approvals", dest("""{"lead_id": "l1", "route": "/approvals"}"""))
+        assertEquals("referrals", dest("""{"route": "/referrals"}"""))
+        assertEquals("referrer/r1?thank=l1", dest("""{"route": "/referrer", "referrer_id": "r1", "thank": "l1"}"""))
         assertNull(dest("""{}"""))
         assertEquals("handover/h2", NoticeRoute.fromPayload("""{"handover_id": "h2"}"""))
         assertNull(NoticeRoute.fromPayload("not json"))

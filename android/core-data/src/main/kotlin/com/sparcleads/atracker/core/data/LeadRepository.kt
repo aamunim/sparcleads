@@ -20,7 +20,9 @@ import com.sparcleads.atracker.core.model.BankSummary
 import com.sparcleads.atracker.core.model.BuilderResult
 import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.CallLock
+import com.sparcleads.atracker.core.model.CaptureResult
 import com.sparcleads.atracker.core.model.ChangeLine
+import com.sparcleads.atracker.core.model.ClosePlan
 import com.sparcleads.atracker.core.model.CloseResult
 import com.sparcleads.atracker.core.model.CollectionReport
 import com.sparcleads.atracker.core.model.CompareResult
@@ -35,6 +37,7 @@ import com.sparcleads.atracker.core.model.ContribSummary
 import com.sparcleads.atracker.core.model.CourseAdmissionFee
 import com.sparcleads.atracker.core.model.CourseFee
 import com.sparcleads.atracker.core.model.CreditBreakdown
+import com.sparcleads.atracker.core.model.CreditResult
 import com.sparcleads.atracker.core.model.CreditStatus
 import com.sparcleads.atracker.core.model.DeletedLead
 import com.sparcleads.atracker.core.model.DiscountAnswer
@@ -46,8 +49,14 @@ import com.sparcleads.atracker.core.model.Drill
 import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.DupGroups
 import com.sparcleads.atracker.core.model.DuplicateLead
+import com.sparcleads.atracker.core.model.DuplicatePair
 import com.sparcleads.atracker.core.model.EmailAdmin
 import com.sparcleads.atracker.core.model.EmailState
+import com.sparcleads.atracker.core.model.EventDetail
+import com.sparcleads.atracker.core.model.EventLeadRow
+import com.sparcleads.atracker.core.model.EventReport
+import com.sparcleads.atracker.core.model.EventRow
+import com.sparcleads.atracker.core.model.EventsAccess
 import com.sparcleads.atracker.core.model.ExternalAppsPage
 import com.sparcleads.atracker.core.model.Handover
 import com.sparcleads.atracker.core.model.HandoverPerson
@@ -68,6 +77,7 @@ import com.sparcleads.atracker.core.model.LeadPage
 import com.sparcleads.atracker.core.model.LeadPapers
 import com.sparcleads.atracker.core.model.LeadPaymentLinks
 import com.sparcleads.atracker.core.model.LeadPipeline
+import com.sparcleads.atracker.core.model.LeadReferrer
 import com.sparcleads.atracker.core.model.LeadReport
 import com.sparcleads.atracker.core.model.LeadSelection
 import com.sparcleads.atracker.core.model.LeadSms
@@ -80,6 +90,7 @@ import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.LotteriesPage
 import com.sparcleads.atracker.core.model.Lottery
 import com.sparcleads.atracker.core.model.LotteryImportResult
+import com.sparcleads.atracker.core.model.MadeLink
 import com.sparcleads.atracker.core.model.MergePreview
 import com.sparcleads.atracker.core.model.MeritPreview
 import com.sparcleads.atracker.core.model.MoveResult
@@ -95,9 +106,18 @@ import com.sparcleads.atracker.core.model.PaperResult
 import com.sparcleads.atracker.core.model.PaymentDone
 import com.sparcleads.atracker.core.model.PaymentLink
 import com.sparcleads.atracker.core.model.PersonActivity
+import com.sparcleads.atracker.core.model.PhoneHint
 import com.sparcleads.atracker.core.model.PortalImportResult
 import com.sparcleads.atracker.core.model.Receipt
 import com.sparcleads.atracker.core.model.RecentContact
+import com.sparcleads.atracker.core.model.ReferralAccess
+import com.sparcleads.atracker.core.model.ReferralAddResult
+import com.sparcleads.atracker.core.model.ReferralInbox
+import com.sparcleads.atracker.core.model.ReferralLinks
+import com.sparcleads.atracker.core.model.ReferrerImportResult
+import com.sparcleads.atracker.core.model.ReferrerList
+import com.sparcleads.atracker.core.model.ReferrerPage
+import com.sparcleads.atracker.core.model.ReferrerPick
 import com.sparcleads.atracker.core.model.ReportSchedule
 import com.sparcleads.atracker.core.model.ReportsCfg
 import com.sparcleads.atracker.core.model.RestoreResult
@@ -106,6 +126,8 @@ import com.sparcleads.atracker.core.model.RoleList
 import com.sparcleads.atracker.core.model.SameNumberLead
 import com.sparcleads.atracker.core.model.SavedReport
 import com.sparcleads.atracker.core.model.Scorecard
+import com.sparcleads.atracker.core.model.SelfLinkIssued
+import com.sparcleads.atracker.core.model.SelfLinkStatus
 import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.ShareLead
 import com.sparcleads.atracker.core.model.SharePerson
@@ -134,7 +156,9 @@ import com.sparcleads.atracker.core.model.TemplateContext
 import com.sparcleads.atracker.core.model.TemplateList
 import com.sparcleads.atracker.core.model.TemplateReport
 import com.sparcleads.atracker.core.model.TestsPage
+import com.sparcleads.atracker.core.model.ThanksText
 import com.sparcleads.atracker.core.model.TodayVisit
+import com.sparcleads.atracker.core.model.TopReferrer
 import com.sparcleads.atracker.core.model.Trend
 import com.sparcleads.atracker.core.model.UndoResult
 import com.sparcleads.atracker.core.model.UpdateResult
@@ -2111,6 +2135,244 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_fields", strings(fields))
         }
     )
+
+    // --- Referrals (§6.1–6.2) ---
+
+    suspend fun referralsAccess(): Result<ReferralAccess> = api.rpc("referrals_access")
+
+    suspend fun referrers(q: String, chip: String, sort: String, offset: Int): Result<ReferrerList> = api.rpc(
+        "referrers_list",
+        buildJsonObject {
+            put(
+                "p",
+                buildJsonObject {
+                    put("q", q)
+                    put("chip", chip)
+                    put("sort", sort)
+                    put("offset", offset)
+                }
+            )
+        }
+    )
+
+    suspend fun referrer(id: String): Result<ReferrerPage> = api.rpc("referrer_get", buildJsonObject { put("p_id", id) })
+
+    suspend fun referrerSave(id: String?, p: JsonObject): Result<String> = api.rpc(
+        "referrer_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p", p)
+        }
+    )
+
+    suspend fun referrerDelete(ids: List<String>, restore: Boolean = false): Result<Int> = api.rpc(
+        "referrer_delete",
+        buildJsonObject {
+            put("p_ids", strings(ids))
+            put("p_restore", restore)
+        }
+    )
+
+    suspend fun referrerNote(id: String, body: String): Result<Unit> = api.rpcUnit(
+        "referrer_note",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_body", body)
+        }
+    )
+
+    suspend fun referrersFind(q: String): Result<List<ReferrerPick>> = api.rpc("referrers_find", buildJsonObject { put("p_q", q) })
+
+    suspend fun referralAdd(referrerId: String, p: JsonObject): Result<ReferralAddResult> = api.rpc(
+        "referral_add",
+        buildJsonObject {
+            put("p_referrer_id", referrerId)
+            put("p", p)
+        }
+    )
+
+    suspend fun referralInbox(tab: String, offset: Int = 0): Result<ReferralInbox> = api.rpc(
+        "referral_inbox",
+        buildJsonObject {
+            put("p_tab", tab)
+            put("p_offset", offset)
+        }
+    )
+
+    suspend fun referralImport(id: String, courseIds: List<String>, assignTo: String?): Result<String> = api.rpc(
+        "referral_import",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_course_ids", strings(courseIds))
+            put("p_assign_to", assignTo)
+        }
+    )
+
+    suspend fun referralCredit(id: String, replace: Boolean = false): Result<CreditResult> = api.rpc(
+        "referral_credit",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_replace", replace)
+        }
+    )
+
+    suspend fun referralReject(id: String, reason: String?, undo: Boolean = false): Result<Unit> = api.rpcUnit(
+        "referral_reject",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_reason", reason)
+            put("p_undo", undo)
+        }
+    )
+
+    suspend fun leadReferrer(leadId: String): Result<LeadReferrer?> = api.rpc("lead_referrer", buildJsonObject { put("p_lead", leadId) })
+
+    suspend fun setLeadReferrer(leadId: String, referrerId: String?): Result<Unit> = api.rpcUnit(
+        "set_lead_referrer",
+        buildJsonObject {
+            put("p_lead", leadId)
+            put("p_referrer", referrerId)
+        }
+    )
+
+    suspend fun rewardSet(id: String, status: String, method: String? = null, note: String? = null): Result<Unit> = api.rpcUnit(
+        "referral_reward_set",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_status", status)
+            put("p_method", method)
+            put("p_note", note)
+        }
+    )
+
+    suspend fun referrerThanks(referrerId: String, leadId: String, mark: Boolean): Result<ThanksText> = api.rpc(
+        "referrer_thanks",
+        buildJsonObject {
+            put("p_referrer", referrerId)
+            put("p_lead", leadId)
+            put("p_mark", mark)
+        }
+    )
+
+    suspend fun referrersTop(from: String?, to: String?): Result<List<TopReferrer>> = api.rpc(
+        "referrers_top",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_limit", 100)
+        }
+    )
+
+    suspend fun referrersFromAdmitted(yearId: String, courseId: String?, preview: Boolean): Result<JsonObject> = api.rpc(
+        "referrers_from_admitted",
+        buildJsonObject {
+            put("p_year_id", yearId)
+            put("p_course_id", courseId)
+            put("p_preview", preview)
+        }
+    )
+
+    suspend fun referrersImport(rows: JsonArray, courseId: String?, update: Boolean): Result<ReferrerImportResult> = api.rpc(
+        "referrers_import",
+        buildJsonObject {
+            put("p_rows", rows)
+            put("p_course_id", courseId)
+            put("p_update", update)
+        }
+    )
+
+    suspend fun referrerDuplicates(): Result<List<DuplicatePair>> = api.rpc("referrer_duplicates")
+
+    suspend fun referrerMerge(keep: String, drop: String): Result<Unit> = api.rpcUnit(
+        "referrer_merge",
+        buildJsonObject {
+            put("p_keep", keep)
+            put("p_drop", drop)
+        }
+    )
+
+    suspend fun referralLinks(referrerId: String): Result<ReferralLinks> = api.rpc(
+        "referral_links_of",
+        buildJsonObject { put("p_referrer", referrerId) }
+    )
+
+    suspend fun referralLinkMake(referrerId: String, courses: List<String>, showInfo: Boolean, hideName: Boolean): Result<MadeLink> =
+        api.rpc(
+            "referral_link_make",
+            buildJsonObject {
+                put("p_referrer", referrerId)
+                put(
+                    "p",
+                    buildJsonObject {
+                        put("courses", strings(courses))
+                        put("show_info", showInfo)
+                        put("hide_name", hideName)
+                    }
+                )
+            }
+        )
+
+    suspend fun selfLinkStatus(leadId: String): Result<SelfLinkStatus> = api.rpc(
+        "self_link_status",
+        buildJsonObject {
+            put("p_lead", leadId)
+        }
+    )
+
+    suspend fun selfLinkIssue(leadId: String): Result<SelfLinkIssued> = api.rpc(
+        "self_link_issue",
+        buildJsonObject {
+            put("p_lead", leadId)
+        }
+    )
+
+    suspend fun selfLinkRevoke(leadId: String): Result<Unit> = api.rpcUnit("self_link_revoke", buildJsonObject { put("p_lead", leadId) })
+
+    suspend fun selfSessionsEnd(leadId: String): Result<Int> = api.rpc("self_sessions_end", buildJsonObject { put("p_lead", leadId) })
+
+    suspend fun eventsAccess(): Result<EventsAccess> = api.rpc("events_access")
+
+    suspend fun events(tab: String): Result<List<EventRow>> = api.rpc("events_list", buildJsonObject { put("p_tab", tab) })
+
+    suspend fun event(id: String): Result<EventDetail> = api.rpc("event_get", buildJsonObject { put("p_id", id) })
+
+    suspend fun eventSave(id: String?, body: JsonObject): Result<String> = api.rpc(
+        "event_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p", body)
+        }
+    )
+
+    suspend fun eventDelete(id: String): Result<Unit> = api.rpcUnit("event_delete", buildJsonObject { put("p_id", id) })
+
+    suspend fun eventCapture(id: String, body: JsonObject): Result<CaptureResult> = api.rpc(
+        "event_capture",
+        buildJsonObject {
+            put("p_event", id)
+            put("p", body)
+        }
+    )
+
+    suspend fun eventPhoneHint(phone: String): Result<PhoneHint> = api.rpc("event_phone_hint", buildJsonObject { put("p_phone", phone) })
+
+    suspend fun eventLeads(id: String, offset: Int): Result<List<EventLeadRow>> = api.rpc(
+        "event_leads",
+        buildJsonObject {
+            put("p_event", id)
+            put("p_offset", offset)
+        }
+    )
+
+    suspend fun eventClose(id: String, preview: Boolean): Result<ClosePlan> = api.rpc(
+        "event_close",
+        buildJsonObject {
+            put("p_event", id)
+            put("p_preview", preview)
+        }
+    )
+
+    suspend fun eventReport(id: String): Result<EventReport> = api.rpc("event_report", buildJsonObject { put("p_event", id) })
 
     private fun strings(values: List<String>) = buildJsonArray { values.forEach { add(JsonPrimitive(it)) } }
 

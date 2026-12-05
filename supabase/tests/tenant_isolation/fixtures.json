@@ -476,6 +476,54 @@
     "report_schedules": {
       "insert": "with r as (insert into public.saved_reports (institution_id, owner_id, kind, name, config) values ('{inst}', '{user}', 'builder', 'Fixture sched {tag}', '{}') returning id) insert into public.report_schedules (institution_id, owner_id, report_id, frequency, hour, recipients) select '{inst}', '{user}', r.id, 'daily', 21, array['{user}'::uuid] from r",
       "readable_by_member": false
+    },
+    "referrers": {
+      "insert": "insert into public.referrers (institution_id, name, phone, course_name_old) values ('{inst}', 'Referrer {tag}', '01300000901', 'BA')",
+      "readable_by_member": false
+    },
+    "referrals": {
+      "insert": "with r as (insert into public.referrers (institution_id, name, phone, course_name_old) values ('{inst}', 'Referrer {tag}', '01300000901', 'BA') returning id) insert into public.referrals (institution_id, referrer_id, name, phone) select '{inst}', r.id, 'Friend {tag}', '01300000902' from r",
+      "readable_by_member": false
+    },
+    "referral_rewards": {
+      "insert": "with r as (insert into public.referrers (institution_id, name, phone, course_name_old) values ('{inst}', 'Referrer {tag}', '01300000901', 'BA') returning id) insert into public.referral_rewards (institution_id, referrer_id, kind, tier_at, amount) select '{inst}', r.id, 'bonus', 3, 1000 from r",
+      "readable_by_member": false
+    },
+    "referrer_events": {
+      "insert": "with r as (insert into public.referrers (institution_id, name, phone, course_name_old) values ('{inst}', 'Referrer {tag}', '01300000901', 'BA') returning id) insert into public.referrer_events (institution_id, referrer_id, kind) select '{inst}', r.id, 'note' from r",
+      "readable_by_member": false
+    },
+    "referral_links": {
+      "insert": "with r as (insert into public.referrers (institution_id, name, phone, course_name_old) values ('{inst}', 'Referrer {tag}', '01300000901', 'BA') returning id) insert into public.referral_links (code, institution_id, referrer_id) select private.referral_link_code_new(), '{inst}', r.id from r",
+      "readable_by_member": false
+    },
+    "referral_link_opens": {
+      "insert": "with r as (insert into public.referrers (institution_id, name, phone, course_name_old) values ('{inst}', 'Referrer {tag}', '01300000901', 'BA') returning id) insert into public.referral_link_opens (code, day, institution_id, referrer_id, opens) select 'OPEN{tag}', current_date, '{inst}', r.id, 1 from r",
+      "readable_by_member": false
+    },
+    "self_service_links": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000951', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.self_service_links (institution_id, lead_id, token_hash, expires_at) select '{inst}', l.id, 'hash-{tag}-' || gen_random_uuid(), now() + interval '1 day' from l",
+      "readable_by_member": false
+    },
+    "self_service_sessions": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000951', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id), k as (insert into public.self_service_links (institution_id, lead_id, token_hash, expires_at) select '{inst}', l.id, 'hash-{tag}-' || gen_random_uuid(), now() + interval '1 day' from l returning id) insert into public.self_service_sessions (institution_id, link_id, session_hash, expires_at) select '{inst}', k.id, 'sess-{tag}-' || gen_random_uuid(), now() + interval '1 day' from k",
+      "readable_by_member": false
+    },
+    "self_service_otps": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000951', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id), k as (insert into public.self_service_links (institution_id, lead_id, token_hash, expires_at) select '{inst}', l.id, 'hash-{tag}-' || gen_random_uuid(), now() + interval '1 day' from l returning id) insert into public.self_service_otps (institution_id, link_id, code_hash, sent_to, expires_at) select '{inst}', k.id, 'code', '013•••••951', now() + interval '5 minutes' from k",
+      "readable_by_member": false
+    },
+    "events": {
+      "insert": "insert into public.events (institution_id, name, start_at, end_at, code) values ('{inst}', 'Fair {tag}', now(), now() + interval '1 hour', private.event_code_new())",
+      "readable_by_member": false
+    },
+    "event_staff": {
+      "insert": "with e as (insert into public.events (institution_id, name, start_at, end_at, code) values ('{inst}', 'Fair {tag}', now(), now() + interval '1 hour', private.event_code_new()) returning id) insert into public.event_staff (institution_id, event_id, user_id) select '{inst}', e.id, '{user}' from e",
+      "readable_by_member": false
+    },
+    "lead_events": {
+      "insert": "with e as (insert into public.events (institution_id, name, start_at, end_at, code) values ('{inst}', 'Fair {tag}', now(), now() + interval '1 hour', private.event_code_new()) returning id) , l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000961', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_events (institution_id, lead_id, event_id, channel, is_new) select '{inst}', l.id, e.id, 'staff', true from e, l",
+      "readable_by_member": false
     }
   }
 }
