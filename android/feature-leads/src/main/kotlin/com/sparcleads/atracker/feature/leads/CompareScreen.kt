@@ -53,6 +53,8 @@ import com.sparcleads.atracker.core.model.CompareResult
 import com.sparcleads.atracker.core.model.CompareRow
 import com.sparcleads.atracker.core.model.Csv
 import com.sparcleads.atracker.core.model.Drill
+import com.sparcleads.atracker.core.model.LookupItem
+import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.SavedReport
 import com.sparcleads.atracker.core.model.Team
 import com.sparcleads.atracker.core.model.TeamPerson
@@ -72,6 +74,7 @@ import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
 
 @Composable
 internal fun compareMetricName(key: String): String = stringResource(
@@ -130,6 +133,9 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
     var people by remember { mutableStateOf<List<TeamPerson>>(emptyList()) }
     var teams by remember { mutableStateOf<List<Team>>(emptyList()) }
     var pickingTeam by remember { mutableStateOf(false) }
+    var lookups by remember { mutableStateOf<Lookups?>(null) }
+    var branches by remember { mutableStateOf<List<LookupItem>>(emptyList()) }
+    var filtering by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<CompareResult?>(null) }
     var running by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -148,6 +154,8 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
         repo.canCompare().onSuccess { allowed = it }.onFailure { error = it.message }
         repo.teamActivity(today.toString(), today.toString()).onSuccess { people = it.people }
         repo.teams().onSuccess { teams = it.teams }
+        repo.lookups().onSuccess { lookups = it }
+        repo.branches().onSuccess { branches = it.filter { b -> b.isActive } }
     }
     val names = cfg.names + people.associate { it.userId to it.name }
 
@@ -228,6 +236,16 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
                     })
                 }
             }
+            FilterPill(
+                if (cfg.filterCount == 0) {
+                    stringResource(S.string.cmp_filters)
+                } else {
+                    stringResource(S.string.cmp_filters_x, cfg.filterCount)
+                },
+                selected = cfg.filterCount > 0,
+                icon = AtIcons.Filter,
+                onClick = { filtering = true }
+            )
             Button(
                 onClick = { run() },
                 enabled = !running && cfg.metrics.isNotEmpty() && (cfg.people.isNotEmpty() || cfg.groups.isNotEmpty()),
@@ -239,6 +257,13 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
             }
             val r = result ?: return@Column
             if (r.hidden > 0) Banner(stringResource(S.string.cmp_hidden_x, r.hidden), c.info, icon = AtIcons.EyeOff)
+            if (r.unfiltered.isNotEmpty()) {
+                Text(
+                    stringResource(S.string.cmp_unfiltered_x, r.unfiltered.joinToString { compareMetricName(it) }),
+                    style = At.type.bodySmall,
+                    color = c.warn.fg
+                )
+            }
             Text(
                 stringResource(S.string.cmp_periods, r.a.from, r.a.to, r.a.days, r.a.workDays, r.b.from, r.b.to, r.b.days, r.b.workDays),
                 style = At.type.bodySmall,
@@ -294,6 +319,31 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
             picking = null
         }
     }
+    if (filtering) {
+        val l = lookups
+        AlertDialog(
+            onDismissRequest = { filtering = false },
+            title = { Text(stringResource(S.string.cmp_filters)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(S.string.cmp_filters_hint), style = At.type.bodySmall, color = c.textMuted)
+                    FilterSection(stringResource(S.string.cmp_f_course), l?.courses.orEmpty().filter { it.isActive }, cfg.courseIds) {
+                        cfg = cfg.copy(courseIds = it)
+                    }
+                    FilterSection(stringResource(S.string.cmp_f_source), l?.sources.orEmpty().filter { it.isActive }, cfg.sourceIds) {
+                        cfg = cfg.copy(sourceIds = it)
+                    }
+                    FilterSection(stringResource(S.string.cmp_f_branch), branches, cfg.branchIds) { cfg = cfg.copy(branchIds = it) }
+                }
+            },
+            confirmButton = { TextButton(onClick = { filtering = false }) { Text(stringResource(S.string.cmp_done)) } },
+            dismissButton = {
+                TextButton(onClick = {
+                    cfg = cfg.copy(courseIds = emptyList(), sourceIds = emptyList(), branchIds = emptyList())
+                }) { Text(stringResource(S.string.cmp_f_clear)) }
+            }
+        )
+    }
     if (pickingTeam) {
         AlertDialog(
             onDismissRequest = { pickingTeam = false },
@@ -336,7 +386,7 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
         }
     }
     drill?.let { (row, m, p) ->
-        DrillDialog(repo, row, m, p, onDismiss = { drill = null }) {
+        DrillDialog(repo, row, m, p, cfg.filters(), onDismiss = { drill = null }) {
             drill = null
             onOpenLead(it)
         }
@@ -615,19 +665,35 @@ private fun SavedDialog(repo: LeadRepository, onDismiss: () -> Unit, onOpen: (Sa
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FilterSection(title: String, items: List<LookupItem>, chosen: List<String>, set: (List<String>) -> Unit) {
+    if (items.isEmpty()) return
+    CapText(title)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        items.forEach { x ->
+            val on = x.id in chosen
+            FilterPill(x.displayName(), selected = on, onClick = { set(if (on) chosen - x.id else chosen + x.id) })
+        }
+    }
+}
+
 @Composable
 private fun DrillDialog(
     repo: LeadRepository,
     row: CompareRow,
     metric: String,
     p: ComparePeriod,
+    filters: JsonObject,
     onDismiss: () -> Unit,
     onLead: (String) -> Unit
 ) {
     var data by remember { mutableStateOf<Drill?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(row.userId, metric) {
-        repo.compareDrilldown(row.userId ?: return@LaunchedEffect, metric, p.from, p.to).onSuccess { data = it }.onFailure {
+        repo.compareDrilldown(row.userId ?: return@LaunchedEffect, metric, p.from, p.to, filters = filters).onSuccess {
+            data = it
+        }.onFailure {
             error =
                 it.message
         }

@@ -1300,7 +1300,14 @@ class LeadRepository(private val api: SupabaseRpc) {
         buildJsonObject { put("p", config) }
     )
 
-    suspend fun compareDrilldown(userId: String, metric: String, from: String, to: String, offset: Int = 0): Result<Drill> = api.rpc(
+    suspend fun compareDrilldown(
+        userId: String,
+        metric: String,
+        from: String,
+        to: String,
+        offset: Int = 0,
+        filters: JsonObject? = null
+    ): Result<Drill> = api.rpc(
         "compare_drilldown",
         buildJsonObject {
             put("p_user", userId)
@@ -1308,8 +1315,14 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_from", from)
             put("p_to", to)
             put("p_offset", offset)
+            put("p_filters", filters ?: JsonObject(emptyMap()))
         }
     )
+
+    /** The institution's branches (for report filters). */
+    suspend fun branches(): Result<List<LookupItem>> = api.guard {
+        api.supabase.postgrest.from("branches").select { order("name", Order.ASCENDING) }.decodeList<LookupItem>()
+    }
 
     suspend fun savedReports(): Result<List<SavedReport>> = api.rpc("saved_reports_list", buildJsonObject {})
 

@@ -580,6 +580,13 @@
     <string name="cmp_down">Dropped most: %1$s</string>
     <string name="cmp_everyone">Whole team</string>
     <string name="cmp_export">Export CSV</string>
+    <string name="cmp_f_branch">Branch</string>
+    <string name="cmp_f_clear">Clear</string>
+    <string name="cmp_f_course">Course</string>
+    <string name="cmp_f_source">Lead source</string>
+    <string name="cmp_filters">Filters</string>
+    <string name="cmp_filters_hint">Count only work on leads of these courses, sources and branches. Both periods use the same filters.</string>
+    <string name="cmp_filters_x">Filters (%1$d)</string>
     <string name="cmp_hidden_x">%1$d people are left out because you may not see their work.</string>
     <string name="cmp_m_active_days">Active days</string>
     <string name="cmp_m_admitted">Admissions</string>
@@ -635,6 +642,7 @@
     <string name="cmp_title">Compare</string>
     <string name="cmp_total">Total</string>
     <string name="cmp_unequal">The periods are not the same length, so per-day numbers are shown.</string>
+    <string name="cmp_unfiltered_x">Not narrowed by the filters (not about a lead): %1$s</string>
     <string name="cmp_up">Most improved: %1$s</string>
     <string name="cmp_view_day">Per day</string>
     <string name="cmp_view_total">Total</string>

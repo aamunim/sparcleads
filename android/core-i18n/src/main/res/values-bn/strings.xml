@@ -580,6 +580,13 @@
     <string name="cmp_down">সবচেয়ে কমেছে: %1$s</string>
     <string name="cmp_everyone">পুরো টিম</string>
     <string name="cmp_export">CSV এক্সপোর্ট</string>
+    <string name="cmp_f_branch">ব্রাঞ্চ</string>
+    <string name="cmp_f_clear">মুছুন</string>
+    <string name="cmp_f_course">কোর্স</string>
+    <string name="cmp_f_source">লিডের সোর্স</string>
+    <string name="cmp_filters">ফিল্টার</string>
+    <string name="cmp_filters_hint">শুধু এই কোর্স, সোর্স ও ব্রাঞ্চের লিডের কাজ গোনা হবে। দুই সময়েই একই ফিল্টার।</string>
+    <string name="cmp_filters_x">ফিল্টার (%1$d)</string>
     <string name="cmp_hidden_x">%1$d জনকে বাদ রাখা হয়েছে, কারণ তাদের কাজ আপনি দেখতে পারেন না।</string>
     <string name="cmp_m_active_days">সক্রিয় দিন</string>
     <string name="cmp_m_admitted">ভর্তি</string>
@@ -635,6 +642,7 @@
     <string name="cmp_title">তুলনা</string>
     <string name="cmp_total">মোট</string>
     <string name="cmp_unequal">দুই সময় সমান নয়, তাই প্রতিদিনের হিসাব দেখানো হচ্ছে।</string>
+    <string name="cmp_unfiltered_x">ফিল্টারে বদলায় না (লিডের কাজ নয়): %1$s</string>
     <string name="cmp_up">সবচেয়ে উন্নতি: %1$s</string>
     <string name="cmp_view_day">প্রতিদিন</string>
     <string name="cmp_view_total">মোট</string>

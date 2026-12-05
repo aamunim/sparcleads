@@ -2648,5 +2648,13 @@
   "hub_teams_d": "Teams and Team Leaders for reports",
   "cmp_add_dept": "Team",
   "cmp_team_then": "Team at the time",
-  "cmp_team_now": "Current team"
+  "cmp_team_now": "Current team",
+  "cmp_filters": "Filters",
+  "cmp_filters_x": "Filters (%1$d)",
+  "cmp_filters_hint": "Count only work on leads of these courses, sources and branches. Both periods use the same filters.",
+  "cmp_f_course": "Course",
+  "cmp_f_source": "Lead source",
+  "cmp_f_branch": "Branch",
+  "cmp_f_clear": "Clear",
+  "cmp_unfiltered_x": "Not narrowed by the filters (not about a lead): %1$s"
 }
