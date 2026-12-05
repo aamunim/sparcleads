@@ -1,6 +1,5 @@
 package com.sparcleads.atracker.feature.leads
 
-import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -42,7 +41,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.CompareConfig
@@ -51,9 +49,11 @@ import com.sparcleads.atracker.core.model.CompareMath
 import com.sparcleads.atracker.core.model.ComparePeriod
 import com.sparcleads.atracker.core.model.CompareResult
 import com.sparcleads.atracker.core.model.CompareRow
-import com.sparcleads.atracker.core.model.Csv
 import com.sparcleads.atracker.core.model.Drill
+import com.sparcleads.atracker.core.model.LookupItem
+import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.SavedReport
+import com.sparcleads.atracker.core.model.Team
 import com.sparcleads.atracker.core.model.TeamPerson
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtCard
@@ -65,12 +65,10 @@ import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.FilterPill
 import com.sparcleads.atracker.core.ui.ListLine
 import com.sparcleads.atracker.core.ui.Segmented
-import java.io.File
 import java.time.LocalDate
 import java.time.ZoneId
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
 
 @Composable
 internal fun compareMetricName(key: String): String = stringResource(
@@ -127,6 +125,11 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
     var cfg by remember { mutableStateOf(CompareConfig(people = listOfNotNull(prefillUser))) }
     var allowed by remember { mutableStateOf<Boolean?>(null) }
     var people by remember { mutableStateOf<List<TeamPerson>>(emptyList()) }
+    var teams by remember { mutableStateOf<List<Team>>(emptyList()) }
+    var pickingTeam by remember { mutableStateOf(false) }
+    var lookups by remember { mutableStateOf<Lookups?>(null) }
+    var branches by remember { mutableStateOf<List<LookupItem>>(emptyList()) }
+    var filtering by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<CompareResult?>(null) }
     var running by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -134,6 +137,7 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
     var picking by remember { mutableStateOf<String?>(null) } // "person" or "leader"
     var saving by remember { mutableStateOf(false) }
     var showSaved by remember { mutableStateOf(false) }
+    var exporting by remember { mutableStateOf(false) }
     var savedId by remember { mutableStateOf<String?>(null) }
     var savedName by remember { mutableStateOf("") }
     var drill by remember { mutableStateOf<Triple<CompareRow, String, ComparePeriod>?>(null) }
@@ -144,6 +148,9 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
     LaunchedEffect(Unit) {
         repo.canCompare().onSuccess { allowed = it }.onFailure { error = it.message }
         repo.teamActivity(today.toString(), today.toString()).onSuccess { people = it.people }
+        repo.teams().onSuccess { teams = it.teams }
+        repo.lookups().onSuccess { lookups = it }
+        repo.branches().onSuccess { branches = it.filter { b -> b.isActive } }
     }
     val names = cfg.names + people.associate { it.userId to it.name }
 
@@ -190,6 +197,18 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
                     })
                 }
                 FilterPill(stringResource(S.string.cmp_add_team), selected = false, icon = AtIcons.Users, onClick = { picking = "leader" })
+                if (teams.isNotEmpty()) {
+                    FilterPill(stringResource(S.string.cmp_add_dept), selected = false, icon = AtIcons.Users, onClick = {
+                        pickingTeam = true
+                    })
+                }
+            }
+            if (cfg.groups.any { it.kind == "team" }) {
+                Segmented(
+                    listOf("then" to stringResource(S.string.cmp_team_then), "current" to stringResource(S.string.cmp_team_now)),
+                    selected = cfg.teamHistory,
+                    onSelect = { cfg = cfg.copy(teamHistory = it) }
+                )
             }
             CapText(stringResource(S.string.cmp_period_a))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -212,6 +231,16 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
                     })
                 }
             }
+            FilterPill(
+                if (cfg.filterCount == 0) {
+                    stringResource(S.string.cmp_filters)
+                } else {
+                    stringResource(S.string.cmp_filters_x, cfg.filterCount)
+                },
+                selected = cfg.filterCount > 0,
+                icon = AtIcons.Filter,
+                onClick = { filtering = true }
+            )
             Button(
                 onClick = { run() },
                 enabled = !running && cfg.metrics.isNotEmpty() && (cfg.people.isNotEmpty() || cfg.groups.isNotEmpty()),
@@ -223,6 +252,14 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
             }
             val r = result ?: return@Column
             if (r.hidden > 0) Banner(stringResource(S.string.cmp_hidden_x, r.hidden), c.info, icon = AtIcons.EyeOff)
+            if (r.unfiltered.isNotEmpty()) {
+                val names = r.unfiltered.map { compareMetricName(it) }
+                Text(
+                    stringResource(S.string.cmp_unfiltered_x, names.joinToString()),
+                    style = At.type.bodySmall,
+                    color = c.warn.fg
+                )
+            }
             Text(
                 stringResource(S.string.cmp_periods, r.a.from, r.a.to, r.a.days, r.a.workDays, r.b.from, r.b.to, r.b.days, r.b.workDays),
                 style = At.type.bodySmall,
@@ -242,27 +279,10 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
             Movers(r)
             CompareTable(r, view) { row, m -> if (row.userId != null) drill = Triple(row, m, r.a) }
             Text(stringResource(S.string.cmp_tap_hint), style = At.type.bodySmall, color = c.textMuted)
+            CompareCharts(repo, r, cfg.request(today))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { saving = true }, modifier = Modifier.weight(1f)) { Text(stringResource(S.string.cmp_save)) }
-                val labels = CompareMath.allMetrics.associateWith { compareMetricName(it) }
-                Button(onClick = {
-                    scope.launch {
-                        val (header, rows) = CompareMath.csv(r) { labels[it] ?: it }
-                        val file = withContext(Dispatchers.IO) {
-                            val dir = File(context.cacheDir, "exports").apply { mkdirs() }
-                            dir.listFiles()?.forEach { it.delete() }
-                            File(dir, "compare-${r.a.from}-${r.b.from}.csv").apply { writeText(Csv.write(header, rows), Charsets.UTF_8) }
-                        }
-                        val uri = FileProvider.getUriForFile(context, context.packageName + ".files", file)
-                        val send = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/csv"
-                            putExtra(Intent.EXTRA_STREAM, uri)
-                            putExtra(Intent.EXTRA_SUBJECT, file.name)
-                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        }
-                        context.startActivity(Intent.createChooser(send, context.getString(S.string.exp_share)))
-                    }
-                }, modifier = Modifier.weight(1f)) { Text(stringResource(S.string.cmp_export)) }
+                Button(onClick = { exporting = true }, modifier = Modifier.weight(1f)) { Text(stringResource(S.string.cmp_export)) }
             }
         }
     }
@@ -278,6 +298,50 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
             picking = null
         }
     }
+    if (filtering) {
+        val l = lookups
+        AlertDialog(
+            onDismissRequest = { filtering = false },
+            title = { Text(stringResource(S.string.cmp_filters)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(S.string.cmp_filters_hint), style = At.type.bodySmall, color = c.textMuted)
+                    FilterSection(stringResource(S.string.cmp_f_course), l?.courses.orEmpty().filter { it.isActive }, cfg.courseIds) {
+                        cfg = cfg.copy(courseIds = it)
+                    }
+                    FilterSection(stringResource(S.string.cmp_f_source), l?.sources.orEmpty().filter { it.isActive }, cfg.sourceIds) {
+                        cfg = cfg.copy(sourceIds = it)
+                    }
+                    FilterSection(stringResource(S.string.cmp_f_branch), branches, cfg.branchIds) { cfg = cfg.copy(branchIds = it) }
+                }
+            },
+            confirmButton = { TextButton(onClick = { filtering = false }) { Text(stringResource(S.string.cmp_done)) } },
+            dismissButton = {
+                TextButton(onClick = {
+                    cfg = cfg.copy(courseIds = emptyList(), sourceIds = emptyList(), branchIds = emptyList())
+                }) { Text(stringResource(S.string.cmp_f_clear)) }
+            }
+        )
+    }
+    if (pickingTeam) {
+        AlertDialog(
+            onDismissRequest = { pickingTeam = false },
+            title = { Text(stringResource(S.string.cmp_add_dept)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    teams.forEach { t ->
+                        ListLine(t.name, t.leaderName, onClick = {
+                            if (cfg.groups.none { it.teamId == t.id }) {
+                                cfg = cfg.copy(groups = cfg.groups + CompareGroup(t.name, "team", teamId = t.id))
+                            }
+                            pickingTeam = false
+                        })
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { pickingTeam = false }) { Text(stringResource(S.string.common_close)) } }
+        )
+    }
     if (saving) {
         SaveDialog(savedName, savedId != null, onDismiss = { saving = false }) { name, shared, asNew ->
             scope.launch {
@@ -291,6 +355,24 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
             }
         }
     }
+    if (exporting) {
+        val r = result
+        val labels = CompareMath.allMetrics.associateWith { compareMetricName(it) }
+        val title = savedName.ifBlank { stringResource(S.string.cmp_title) }
+        val sub = r?.let {
+            stringResource(S.string.cmp_periods, it.a.from, it.a.to, it.a.days, it.a.workDays, it.b.from, it.b.to, it.b.days, it.b.workDays)
+        }.orEmpty()
+        ExportDialog(onDismiss = { exporting = false }) { format ->
+            exporting = false
+            if (r != null) {
+                scope.launch {
+                    val (header, rows) = CompareMath.csv(r) { labels[it] ?: it }
+                    val table = ReportTable(title, sub, header, rows.map { row -> row.map { v -> v?.toDoubleOrNull() ?: v } })
+                    ReportExport.share(context, table, "compare-${r.a.from}-${r.b.from}", format)
+                }
+            }
+        }
+    }
     if (showSaved) {
         SavedDialog(repo, onDismiss = { showSaved = false }) { s ->
             cfg = CompareConfig.fromJson(s.config)
@@ -301,7 +383,7 @@ fun CompareScreen(repo: LeadRepository, zone: ZoneId, prefillUser: String?, onOp
         }
     }
     drill?.let { (row, m, p) ->
-        DrillDialog(repo, row, m, p, onDismiss = { drill = null }) {
+        DrillDialog(repo, row, m, p, cfg.filters(), onDismiss = { drill = null }) {
             drill = null
             onOpenLead(it)
         }
@@ -427,6 +509,7 @@ private fun CompareTable(r: CompareResult, view: String, onCell: (CompareRow, St
                             val b = CompareMath.scaled(m, row.b[m], view, r.b)
                             val (text, good) = arrow(a, b, m in r.lower)
                             val rank = row.rankA?.get(m)
+                            val avg = row.avgA?.get(m)?.let { CompareMath.show(m, CompareMath.scaled(m, it, view, r.a)) }
                             Column(cell.clickable(enabled = row.userId != null) { onCell(row, m) }) {
                                 Text(
                                     CompareMath.show(m, a),
@@ -436,7 +519,7 @@ private fun CompareTable(r: CompareResult, view: String, onCell: (CompareRow, St
                                     modifier = Modifier.fillMaxWidth()
                                 )
                                 Text(
-                                    rank?.let { "#$it" } ?: " ",
+                                    rank?.let { "#$it" } ?: avg?.let { "⌀$it" } ?: " ",
                                     style = At.type.bodySmall,
                                     color = c.textMuted,
                                     textAlign = TextAlign.End,
@@ -507,7 +590,7 @@ private fun PeoplePicker(
 }
 
 @Composable
-private fun SaveDialog(name0: String, existing: Boolean, onDismiss: () -> Unit, onSave: (String, Boolean, Boolean) -> Unit) {
+internal fun SaveDialog(name0: String, existing: Boolean, onDismiss: () -> Unit, onSave: (String, Boolean, Boolean) -> Unit) {
     var name by remember { mutableStateOf(name0) }
     var shared by remember { mutableStateOf(false) }
     AlertDialog(
@@ -545,12 +628,12 @@ private fun SaveDialog(name0: String, existing: Boolean, onDismiss: () -> Unit, 
 }
 
 @Composable
-private fun SavedDialog(repo: LeadRepository, onDismiss: () -> Unit, onOpen: (SavedReport) -> Unit) {
+internal fun SavedDialog(repo: LeadRepository, onDismiss: () -> Unit, kind: String = "compare", onOpen: (SavedReport) -> Unit) {
     var list by remember { mutableStateOf<List<SavedReport>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(reload) { repo.savedReports().onSuccess { list = it }.onFailure { error = it.message } }
+    LaunchedEffect(reload) { repo.savedReports().onSuccess { list = it.filter { s -> s.kind == kind } }.onFailure { error = it.message } }
     val c = At.colors
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -579,19 +662,35 @@ private fun SavedDialog(repo: LeadRepository, onDismiss: () -> Unit, onOpen: (Sa
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun FilterSection(title: String, items: List<LookupItem>, chosen: List<String>, set: (List<String>) -> Unit) {
+    if (items.isEmpty()) return
+    CapText(title)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        items.forEach { x ->
+            val on = x.id in chosen
+            FilterPill(x.displayName(), selected = on, onClick = { set(if (on) chosen - x.id else chosen + x.id) })
+        }
+    }
+}
+
 @Composable
 private fun DrillDialog(
     repo: LeadRepository,
     row: CompareRow,
     metric: String,
     p: ComparePeriod,
+    filters: JsonObject,
     onDismiss: () -> Unit,
     onLead: (String) -> Unit
 ) {
     var data by remember { mutableStateOf<Drill?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(row.userId, metric) {
-        repo.compareDrilldown(row.userId ?: return@LaunchedEffect, metric, p.from, p.to).onSuccess { data = it }.onFailure {
+        repo.compareDrilldown(row.userId ?: return@LaunchedEffect, metric, p.from, p.to, filters = filters).onSuccess {
+            data = it
+        }.onFailure {
             error =
                 it.message
         }

@@ -2939,6 +2939,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"report_schedules": {
+                  Row: {
+                    "active": boolean,"created_at": string,"frequency": string,"hour": number,"id": string,"institution_id": string,"last_key": string | null,"last_sent_at": string | null,"owner_id": string,"recipients": (string)[],"report_id": string,"weekday": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"created_at"?: string,"frequency": string,"hour": number,"id"?: string,"institution_id": string,"last_key"?: string | null,"last_sent_at"?: string | null,"owner_id": string,"recipients": (string)[],"report_id": string,"weekday"?: number | null
+                  }
+                  Update: {
+                    "active"?: boolean,"created_at"?: string,"frequency"?: string,"hour"?: number,"id"?: string,"institution_id"?: string,"last_key"?: string | null,"last_sent_at"?: string | null,"owner_id"?: string,"recipients"?: (string)[],"report_id"?: string,"weekday"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "report_schedules_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "report_schedules_report_id_fkey"
+      columns: ["report_id"]
+isOneToOne: false
+      referencedRelation: "saved_reports"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"roles": {
                   Row: {
                     "acts_as": string,"created_at": string,"description": string | null,"id": string,"institution_id": string,"is_system": boolean,"key": string,"name_bn": string,"name_en": string,"permissions": (string)[],"rank": number,"updated_at": string
@@ -3253,6 +3279,58 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "tags_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"team_members": {
+                  Row: {
+                    "id": number,"institution_id": string,"team_id": string,"user_id": string,"valid_from": string,"valid_to": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: never,"institution_id": string,"team_id": string,"user_id": string,"valid_from"?: string,"valid_to"?: string | null
+                  }
+                  Update: {
+                    "id"?: never,"institution_id"?: string,"team_id"?: string,"user_id"?: string,"valid_from"?: string,"valid_to"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "team_members_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "team_members_team_id_fkey"
+      columns: ["team_id"]
+isOneToOne: false
+      referencedRelation: "teams"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"teams": {
+                  Row: {
+                    "archived_at": string | null,"branch_id": string | null,"created_at": string,"id": string,"institution_id": string,"leader_id": string,"name": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"branch_id"?: string | null,"created_at"?: string,"id"?: string,"institution_id": string,"leader_id": string,"name": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"branch_id"?: string | null,"created_at"?: string,"id"?: string,"institution_id"?: string,"leader_id"?: string,"name"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "teams_branch_id_fkey"
+      columns: ["branch_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "teams_institution_id_fkey"
       columns: ["institution_id"]
 isOneToOne: false
       referencedRelation: "institutions"
@@ -3604,6 +3682,12 @@ isOneToOne: false
 "boot_info":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"builder_report":
+{ Args: { "p": Json }; Returns: Json
+                           },
+"builder_save":
+{ Args: { "p_config": Json,"p_id": string,"p_name": string,"p_shared"?: boolean }; Returns: string
+                           },
 "bulk_mark_lost":
 { Args: { "p_competitor_id"?: string,"p_competitor_text"?: string,"p_ids": (string)[],"p_note"?: string,"p_reason_id": string,"p_sub_reason_id"?: string }; Returns: Json
                            },
@@ -3698,13 +3782,16 @@ isOneToOne: false
 { Args: { "p_user": string }; Returns: boolean
                            },
 "compare_drilldown":
-{ Args: { "p_from": string,"p_metric": string,"p_offset"?: number,"p_to": string,"p_user": string }; Returns: Json
+{ Args: { "p_filters"?: Json,"p_from": string,"p_metric": string,"p_offset"?: number,"p_to": string,"p_user": string }; Returns: Json
                            },
 "compare_money":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "compare_report":
 { Args: { "p": Json }; Returns: Json
+                           },
+"compare_trend":
+{ Args: { "p": Json,"p_metric": string }; Returns: Json
                            },
 "competitor_merge":
 { Args: { "p_from": string,"p_into": string }; Returns: number
@@ -4419,6 +4506,15 @@ isOneToOne: false
 "report_not_me":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"report_schedule_delete":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"report_schedule_save":
+{ Args: { "p": Json,"p_id": string }; Returns: string
+                           },
+"report_schedules_list":
+{ Args: { "p_report_id"?: string }; Returns: Json
+                           },
 "report_sync_status":
 { Args: { "p_device_id": string,"p_status": Json }; Returns: undefined
                            },
@@ -4635,8 +4731,17 @@ isOneToOne: false
 "team_activity":
 { Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
+"team_archive":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "team_lost":
 { Args: { "p_from": string,"p_limit"?: number,"p_to": string }; Returns: Json
+                           },
+"team_save":
+{ Args: { "p": Json,"p_id": string }; Returns: string
+                           },
+"teams_list":
+{ Args: { "p_archived"?: boolean }; Returns: Json
                            },
 "template_context":
 { Args: { "p_lead_id": string }; Returns: Json

@@ -1,0 +1,161 @@
+package com.sparcleads.atracker.core.model
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+/** What the Report Builder (`builder_report`, §4.7) can count, and what each source can measure and group by. */
+object BuilderSpec {
+    val sources = listOf("leads", "admissions", "payments", "calls", "followups")
+
+    fun measures(source: String): List<String> = when (source) {
+        "leads" -> listOf("count", "rate", "median_days")
+        "admissions" -> listOf("count", "median_days", "avg_days")
+        "payments" -> listOf("count", "sum", "avg")
+        "calls" -> listOf("count", "rate", "sum", "avg")
+        else -> listOf("count", "rate", "avg_days")
+    }
+
+    fun dims(source: String): List<String> = listOf("stage", "course", "source", "campaign", "branch", "person") +
+        (if (source in listOf("payments", "calls", "followups")) listOf("detail") else emptyList()) +
+        listOf("day", "week", "month", "weekday", "hour")
+
+    val timeDims = setOf("day", "week", "month", "weekday", "hour")
+
+    /** The charts that fit a result grouped by [groupBy]: a line needs time first; two groups make a heatmap. */
+    fun charts(groupBy: List<String>): List<String> = when {
+        groupBy.isEmpty() -> listOf("table")
+        groupBy.size == 2 -> listOf("table", "heatmap")
+        groupBy.first() in timeDims -> listOf("table", "bar", "line")
+        else -> listOf("table", "bar", "pie", "funnel")
+    }
+}
+
+/** A builder report as chosen on screen; saved as `saved_reports.config` (kind "builder"). */
+data class BuilderConfig(
+    val source: String = "leads",
+    val measure: String = "count",
+    val groupBy: List<String> = listOf("course"),
+    val period: String = "month",
+    val prevYear: Boolean = false,
+    val chart: String = "table",
+    val courseIds: List<String> = emptyList(),
+    val sourceIds: List<String> = emptyList(),
+    val branchIds: List<String> = emptyList(),
+    val stageIds: List<String> = emptyList()
+) {
+    val filterCount get() = courseIds.size + sourceIds.size + branchIds.size + stageIds.size
+
+    /** Changing the source keeps only what still fits it. */
+    fun withSource(s: String): BuilderConfig = copy(
+        source = s,
+        measure = if (measure in BuilderSpec.measures(s)) measure else "count",
+        groupBy = groupBy.filter { it in BuilderSpec.dims(s) }
+    )
+
+    private fun filters(): JsonObject = buildJsonObject {
+        fun arr(k: String, v: List<String>) {
+            if (v.isNotEmpty()) put(k, JsonArray(v.map { JsonPrimitive(it) }))
+        }
+        arr("course_ids", courseIds)
+        arr("source_ids", sourceIds)
+        arr("branch_ids", branchIds)
+        arr("stage_ids", stageIds)
+    }
+
+    fun request(from: String, to: String): JsonObject = buildJsonObject {
+        put("source", source)
+        put("measure", measure)
+        put("group_by", JsonArray(groupBy.map { JsonPrimitive(it) }))
+        put("from", from)
+        put("to", to)
+        put("prev_year", prevYear)
+        put("filters", filters())
+    }
+
+    fun toJson(): JsonObject = buildJsonObject {
+        put("source", source)
+        put("measure", measure)
+        put("group_by", JsonArray(groupBy.map { JsonPrimitive(it) }))
+        put("period", period)
+        put("prev_year", prevYear)
+        put("chart", chart)
+        put("filters", filters())
+    }
+
+    companion object {
+        fun fromJson(o: JsonObject): BuilderConfig {
+            fun str(k: String) = (o[k] as? JsonPrimitive)?.content
+            fun strings(a: Any?) = (a as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content } ?: emptyList()
+            val f = o["filters"] as? JsonObject
+            val source = str("source")?.takeIf { it in BuilderSpec.sources } ?: "leads"
+            return BuilderConfig(
+                period = str("period") ?: "month",
+                prevYear = str("prev_year") == "true",
+                measure = str("measure") ?: "count",
+                chart = str("chart") ?: "table",
+                groupBy = strings(o["group_by"]).take(2),
+                courseIds = strings(f?.get("course_ids")),
+                sourceIds = strings(f?.get("source_ids")),
+                branchIds = strings(f?.get("branch_ids")),
+                stageIds = strings(f?.get("stage_ids"))
+            ).withSource(source)
+        }
+    }
+}
+
+@Serializable
+data class BuilderLabel(val name: String = "—", @SerialName("name_bn") val nameBn: String? = null) {
+    fun display(bangla: Boolean) = if (bangla && !nameBn.isNullOrBlank()) nameBn else name
+}
+
+@Serializable
+data class BuilderRow(
+    val k1: String? = null,
+    val l1: BuilderLabel? = null,
+    val k2: String? = null,
+    val l2: BuilderLabel? = null,
+    val n: Int = 0,
+    val v: Double? = null,
+    val pn: Int? = null,
+    val pv: Double? = null
+)
+
+@Serializable
+data class BuilderTotal(val n: Int = 0, val v: Double? = null, val pn: Int? = null, val pv: Double? = null)
+
+@Serializable
+data class BuilderResult(
+    val source: String = "leads",
+    val measure: String = "count",
+    @SerialName("group_by") val groupBy: List<String> = emptyList(),
+    val from: String = "",
+    val to: String = "",
+    @SerialName("prev_year") val prevYear: Boolean = false,
+    val total: BuilderTotal = BuilderTotal(),
+    val rows: List<BuilderRow> = emptyList(),
+    val truncated: Boolean = false
+)
+
+/** A person who gets a scheduled report. */
+@Serializable
+data class ScheduleRecipient(@SerialName("user_id") val userId: String, val name: String = "")
+
+/** A saved builder report sent at an hour, daily or on one weekday (0 = Sunday … 6 = Saturday), `report_schedules`. */
+@Serializable
+data class ReportSchedule(
+    val id: String,
+    @SerialName("report_id") val reportId: String,
+    val report: String = "",
+    val frequency: String = "daily",
+    val weekday: Int? = null,
+    val hour: Int = 21,
+    val active: Boolean = true,
+    @SerialName("last_sent_at") val lastSentAt: String? = null,
+    val mine: Boolean = true,
+    val recipients: List<ScheduleRecipient> = emptyList()
+)

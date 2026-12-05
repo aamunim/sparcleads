@@ -60,4 +60,19 @@ class CompareMathTest {
         val req = cfg.request(today)
         assertEquals("\"2026-02-01\"", req["a"]!!.toString().substringAfter("\"from\":").substringBefore(","))
     }
+
+    @Test
+    fun teamsAndFiltersAreSaved() {
+        val cfg = CompareConfig(
+            groups = listOf(CompareGroup("North", "team", teamId = "t1")),
+            teamHistory = "current",
+            courseIds = listOf("c1"),
+            branchIds = listOf("b1")
+        )
+        assertEquals(cfg, CompareConfig.fromJson(cfg.toJson()))
+        assertEquals(2, cfg.filterCount)
+        val req = cfg.request(LocalDate.of(2026, 3, 15))
+        assertEquals("\"current\"", req["team_history"].toString())
+        assertEquals("{\"course_ids\":[\"c1\"],\"branch_ids\":[\"b1\"]}", req["filters"].toString())
+    }
 }

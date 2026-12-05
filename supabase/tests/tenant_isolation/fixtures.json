@@ -464,6 +464,18 @@
     "email_suppressions": {
       "insert": "insert into public.email_suppressions (institution_id, email, reason) values ('{inst}', 'fixture-{tag}@example.com', 'manual')",
       "readable_by_member": false
+    },
+    "teams": {
+      "insert": "insert into public.teams (institution_id, name, leader_id) values ('{inst}', 'Fixture {tag}', '{user}')",
+      "readable_by_member": true
+    },
+    "team_members": {
+      "insert": "with t as (insert into public.teams (institution_id, name, leader_id) values ('{inst}', 'Fixture team {tag}', '{user}') returning id) insert into public.team_members (institution_id, team_id, user_id) select '{inst}', t.id, '{user}' from t",
+      "readable_by_member": true
+    },
+    "report_schedules": {
+      "insert": "with r as (insert into public.saved_reports (institution_id, owner_id, kind, name, config) values ('{inst}', '{user}', 'builder', 'Fixture sched {tag}', '{}') returning id) insert into public.report_schedules (institution_id, owner_id, report_id, frequency, hour, recipients) select '{inst}', '{user}', r.id, 'daily', 21, array['{user}'::uuid] from r",
+      "readable_by_member": false
     }
   }
 }

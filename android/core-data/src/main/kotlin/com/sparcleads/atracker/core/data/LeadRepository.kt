@@ -17,12 +17,14 @@ import com.sparcleads.atracker.core.model.BankPullResult
 import com.sparcleads.atracker.core.model.BankReturnResult
 import com.sparcleads.atracker.core.model.BankRow
 import com.sparcleads.atracker.core.model.BankSummary
+import com.sparcleads.atracker.core.model.BuilderResult
 import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.ChangeLine
 import com.sparcleads.atracker.core.model.CloseResult
 import com.sparcleads.atracker.core.model.CollectionReport
 import com.sparcleads.atracker.core.model.CompareResult
+import com.sparcleads.atracker.core.model.CompareTrend
 import com.sparcleads.atracker.core.model.Competitor
 import com.sparcleads.atracker.core.model.ConcessionOption
 import com.sparcleads.atracker.core.model.ConcessionTypes
@@ -96,6 +98,7 @@ import com.sparcleads.atracker.core.model.PersonActivity
 import com.sparcleads.atracker.core.model.PortalImportResult
 import com.sparcleads.atracker.core.model.Receipt
 import com.sparcleads.atracker.core.model.RecentContact
+import com.sparcleads.atracker.core.model.ReportSchedule
 import com.sparcleads.atracker.core.model.ReportsCfg
 import com.sparcleads.atracker.core.model.RestoreResult
 import com.sparcleads.atracker.core.model.RoleChoice
@@ -125,6 +128,7 @@ import com.sparcleads.atracker.core.model.TagItem
 import com.sparcleads.atracker.core.model.TaskDraft
 import com.sparcleads.atracker.core.model.TaskToggle
 import com.sparcleads.atracker.core.model.TeamActivity
+import com.sparcleads.atracker.core.model.TeamList
 import com.sparcleads.atracker.core.model.TeamLost
 import com.sparcleads.atracker.core.model.TemplateContext
 import com.sparcleads.atracker.core.model.TemplateList
@@ -144,6 +148,7 @@ import com.sparcleads.atracker.core.model.WfPreset
 import com.sparcleads.atracker.core.model.WorkflowCard
 import com.sparcleads.atracker.core.model.YearClosePreview
 import com.sparcleads.atracker.core.model.YearUndoResult
+import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
@@ -1242,6 +1247,20 @@ class LeadRepository(private val api: SupabaseRpc) {
         }
     )
 
+    // Teams (§4.8.1)
+
+    suspend fun teams(archived: Boolean = false): Result<TeamList> = api.rpc("teams_list", buildJsonObject { put("p_archived", archived) })
+
+    suspend fun teamSave(id: String?, p: JsonObject): Result<String> = api.rpc(
+        "team_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p", p)
+        }
+    )
+
+    suspend fun teamArchive(id: String): Result<Unit> = api.rpcUnit("team_archive", buildJsonObject { put("p_id", id) })
+
     // Email (§5.6)
 
     suspend fun emailCanSend(): Result<Boolean> = api.rpc("email_can_send", buildJsonObject {})
@@ -1285,7 +1304,22 @@ class LeadRepository(private val api: SupabaseRpc) {
         buildJsonObject { put("p", config) }
     )
 
-    suspend fun compareDrilldown(userId: String, metric: String, from: String, to: String, offset: Int = 0): Result<Drill> = api.rpc(
+    suspend fun compareTrend(config: JsonObject, metric: String): Result<CompareTrend> = api.rpc(
+        "compare_trend",
+        buildJsonObject {
+            put("p", config)
+            put("p_metric", metric)
+        }
+    )
+
+    suspend fun compareDrilldown(
+        userId: String,
+        metric: String,
+        from: String,
+        to: String,
+        offset: Int = 0,
+        filters: JsonObject? = null
+    ): Result<Drill> = api.rpc(
         "compare_drilldown",
         buildJsonObject {
             put("p_user", userId)
@@ -1293,8 +1327,14 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_from", from)
             put("p_to", to)
             put("p_offset", offset)
+            put("p_filters", filters ?: JsonObject(emptyMap()))
         }
     )
+
+    /** The institution's branches (for report filters). */
+    suspend fun branches(): Result<List<LookupItem>> = api.guard {
+        api.supabase.postgrest.from("branches").select { order("name", Order.ASCENDING) }.decodeList<LookupItem>()
+    }
 
     suspend fun savedReports(): Result<List<SavedReport>> = api.rpc("saved_reports_list", buildJsonObject {})
 
@@ -1309,6 +1349,59 @@ class LeadRepository(private val api: SupabaseRpc) {
     )
 
     suspend fun deleteSavedReport(id: String): Result<Unit> = api.rpcUnit("saved_report_delete", buildJsonObject { put("p_id", id) })
+
+    // ---------------------------------------------------------------- report builder (§4.7)
+
+    suspend fun builderReport(request: JsonObject): Result<BuilderResult> = api.rpc(
+        "builder_report",
+        buildJsonObject { put("p", request) }
+    )
+
+    suspend fun builderSave(id: String?, name: String, config: JsonObject, shared: Boolean): Result<String> = api.rpc(
+        "builder_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_name", name)
+            put("p_config", config)
+            put("p_shared", shared)
+        }
+    )
+
+    /** The signed-in person's id, or null when nobody is signed in. */
+    fun currentUserId(): String? = runCatching { api.supabase.auth.currentUserOrNull()?.id }.getOrNull()
+
+    suspend fun reportSchedules(reportId: String?): Result<List<ReportSchedule>> = api.rpc(
+        "report_schedules_list",
+        buildJsonObject { put("p_report_id", reportId) }
+    )
+
+    suspend fun reportScheduleSave(
+        id: String?,
+        reportId: String,
+        frequency: String,
+        weekday: Int?,
+        hour: Int,
+        recipients: List<String>,
+        active: Boolean = true
+    ): Result<String> = api.rpc(
+        "report_schedule_save",
+        buildJsonObject {
+            put("p_id", id)
+            put(
+                "p",
+                buildJsonObject {
+                    put("report_id", reportId)
+                    put("frequency", frequency)
+                    put("weekday", weekday)
+                    put("hour", hour)
+                    put("recipients", JsonArray(recipients.map { JsonPrimitive(it) }))
+                    put("active", active)
+                }
+            )
+        }
+    )
+
+    suspend fun reportScheduleDelete(id: String): Result<Unit> = api.rpcUnit("report_schedule_delete", buildJsonObject { put("p_id", id) })
 
     // ---------------------------------------------------------------- team activity (§4.1)
 

@@ -30,7 +30,9 @@ data class CompareRow(
     @SerialName("rank_a") val rankA: Map<String, Int>? = null,
     @SerialName("rank_b") val rankB: Map<String, Int>? = null,
     @SerialName("overall_a") val overallA: Int? = null,
-    @SerialName("overall_b") val overallB: Int? = null
+    @SerialName("overall_b") val overallB: Int? = null,
+    @SerialName("avg_a") val avgA: Map<String, Double?>? = null,
+    @SerialName("avg_b") val avgB: Map<String, Double?>? = null
 ) {
     val isGroup get() = kind == "group"
 }
@@ -53,7 +55,9 @@ data class CompareResult(
     val rows: List<CompareRow> = emptyList(),
     val total: CompareTotals = CompareTotals(),
     val up: List<CompareMover> = emptyList(),
-    val down: List<CompareMover> = emptyList()
+    val down: List<CompareMover> = emptyList(),
+    /** Activities the lead filters do not narrow (app time, active days). */
+    val unfiltered: List<String> = emptyList()
 ) {
     val unequal get() = a.days != b.days || a.workDays != b.workDays
 }
@@ -80,8 +84,8 @@ data class SavedReport(
     val mine: Boolean = true
 )
 
-/** A group row: everyone I may see, or a Team Leader with their team. */
-data class CompareGroup(val name: String, val kind: String, val leaderId: String? = null)
+/** A group row: everyone I may see, a Team Leader with their team, or a team (Settings → Teams). */
+data class CompareGroup(val name: String, val kind: String, val leaderId: String? = null, val teamId: String? = null)
 
 /** What the comparative report is asked for; periods are kept relative (preset keys) so saved reports stay current. */
 data class CompareConfig(
@@ -90,8 +94,23 @@ data class CompareConfig(
     val groups: List<CompareGroup> = emptyList(),
     val periodA: String = "thismonth",
     val periodB: String = "previous",
-    val metrics: List<String> = CompareMath.defaultMetrics
+    val metrics: List<String> = CompareMath.defaultMetrics,
+    /** "then": a person's work counts for the team they were in at the time; "current": for today's team. */
+    val teamHistory: String = "then",
+    /** Lead filters (§4.8.1 4): only work on leads of these courses, sources and branches. */
+    val courseIds: List<String> = emptyList(),
+    val sourceIds: List<String> = emptyList(),
+    val branchIds: List<String> = emptyList()
 ) {
+    val filterCount get() = courseIds.size + sourceIds.size + branchIds.size
+
+    /** The `filters` argument of `compare_report` and `compare_drilldown`. */
+    fun filters(): JsonObject = buildJsonObject {
+        if (courseIds.isNotEmpty()) put("course_ids", JsonArray(courseIds.map { JsonPrimitive(it) }))
+        if (sourceIds.isNotEmpty()) put("source_ids", JsonArray(sourceIds.map { JsonPrimitive(it) }))
+        if (branchIds.isNotEmpty()) put("branch_ids", JsonArray(branchIds.map { JsonPrimitive(it) }))
+    }
+
     /** The `compare_report` argument for today's dates. */
     fun request(today: LocalDate): JsonObject {
         val (a0, a1) = CompareMath.period(periodA, today)
@@ -106,11 +125,14 @@ data class CompareConfig(
                             put("name", g.name)
                             put("kind", g.kind)
                             g.leaderId?.let { put("leader_id", it) }
+                            g.teamId?.let { put("team_id", it) }
                         }
                     }
                 )
             )
             put("metrics", JsonArray(metrics.map { JsonPrimitive(it) }))
+            put("team_history", teamHistory)
+            put("filters", filters())
             put(
                 "a",
                 buildJsonObject {
@@ -140,6 +162,7 @@ data class CompareConfig(
                         put("name", g.name)
                         put("kind", g.kind)
                         g.leaderId?.let { put("leader_id", it) }
+                        g.teamId?.let { put("team_id", it) }
                     }
                 }
             )
@@ -147,9 +170,14 @@ data class CompareConfig(
         put("period_a", periodA)
         put("period_b", periodB)
         put("metrics", JsonArray(metrics.map { JsonPrimitive(it) }))
+        put("team_history", teamHistory)
+        put("filters", filters())
     }
 
     companion object {
+        private fun sub(o: JsonObject, k: String) =
+            ((o["filters"] as? JsonObject)?.get(k) as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content } ?: emptyList()
+
         fun fromJson(o: JsonObject): CompareConfig {
             fun strings(k: String) = (o[k] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content } ?: emptyList()
             return CompareConfig(
@@ -158,11 +186,20 @@ data class CompareConfig(
                 groups = (o["groups"] as? JsonArray)?.mapNotNull { e ->
                     val g = e.jsonObject
                     val kind = g["kind"]?.jsonPrimitive?.content ?: return@mapNotNull null
-                    CompareGroup(g["name"]?.jsonPrimitive?.content ?: "", kind, g["leader_id"]?.jsonPrimitive?.content)
+                    CompareGroup(
+                        g["name"]?.jsonPrimitive?.content ?: "",
+                        kind,
+                        g["leader_id"]?.jsonPrimitive?.content,
+                        g["team_id"]?.jsonPrimitive?.content
+                    )
                 } ?: emptyList(),
                 periodA = (o["period_a"] as? JsonPrimitive)?.content ?: "thismonth",
                 periodB = (o["period_b"] as? JsonPrimitive)?.content ?: "previous",
-                metrics = strings("metrics").ifEmpty { CompareMath.defaultMetrics }
+                metrics = strings("metrics").ifEmpty { CompareMath.defaultMetrics },
+                teamHistory = (o["team_history"] as? JsonPrimitive)?.content ?: "then",
+                courseIds = sub(o, "course_ids"),
+                sourceIds = sub(o, "source_ids"),
+                branchIds = sub(o, "branch_ids")
             )
         }
     }
@@ -273,3 +310,36 @@ object CompareMath {
         return header to rows
     }
 }
+
+/** One activity per bucket for the comparative report's charts (`compare_trend`, §4.8.5). */
+@Serializable
+data class TrendPeriod(val from: String = "", val to: String = "", val buckets: List<String> = emptyList())
+
+@Serializable
+data class TrendPerson(
+    @SerialName("user_id") val userId: String,
+    val name: String = "",
+    val a: List<Double?> = emptyList(),
+    val b: List<Double?> = emptyList()
+)
+
+@Serializable
+data class TrendHour(val dow: Int, val hour: Int, val n: Int = 0)
+
+@Serializable
+data class CompareTrend(
+    val metric: String = "",
+    val lower: Boolean = false,
+    /** 1 = a bucket per day, 7 = per week. */
+    val step: Int = 1,
+    val a: TrendPeriod = TrendPeriod(),
+    val b: TrendPeriod = TrendPeriod(),
+    val people: List<TrendPerson> = emptyList(),
+    val total: CompareTrendTotals = CompareTrendTotals(),
+    /** Phone calls of these people in Period A by ISO weekday (1 = Monday) and hour. */
+    val hours: List<TrendHour> = emptyList(),
+    val more: Boolean = false
+)
+
+@Serializable
+data class CompareTrendTotals(val a: List<Double?>? = null, val b: List<Double?>? = null)

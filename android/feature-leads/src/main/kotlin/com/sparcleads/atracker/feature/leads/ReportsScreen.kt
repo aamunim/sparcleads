@@ -78,6 +78,8 @@ import kotlinx.serialization.json.put
 
 /** This week (Saturday → today), This month, Last month, 30 days, This year (§4.2 5.3). */
 internal fun reportPeriod(key: String, today: LocalDate): Pair<LocalDate, LocalDate> = when (key) {
+    "today" -> today to today
+    "yesterday" -> today.minusDays(1) to today.minusDays(1)
     "week" -> today.with(TemporalAdjusters.previousOrSame(DayOfWeek.SATURDAY)) to today
     "lastmonth" -> today.minusMonths(1).withDayOfMonth(1).let { it to it.with(TemporalAdjusters.lastDayOfMonth()) }
     "30" -> today.minusDays(29) to today
@@ -121,6 +123,9 @@ fun ReportsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit, 
     val c = At.colors
     Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
         AtTopBar(stringResource(S.string.rep_title), onBack = onBack) {
+            if (cfg?.canSee == true) {
+                IconButton(onClick = { onOpen("builder") }) { Icon(AtIcons.SlidersHorizontal, stringResource(S.string.bld_title)) }
+            }
             if (canCompare) {
                 IconButton(onClick = { onOpen(if (user != null) "compare/$user" else "compare") }) {
                     Icon(AtIcons.ChartColumn, stringResource(S.string.cmp_compare))
