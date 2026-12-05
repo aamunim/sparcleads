@@ -3527,5 +3527,6 @@
   "int_log_title": "ডেলিভারি · %1$s",
   "int_log_empty": "এখনও কিছু পাঠানো হয়নি",
   "int_log_line": "%1$s · %2$d বার চেষ্টা",
-  "int_redeliver": "আবার পাঠান"
+  "int_redeliver": "আবার পাঠান",
+  "ann_dismiss": "সরান"
 }

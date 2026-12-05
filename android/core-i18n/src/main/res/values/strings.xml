@@ -231,6 +231,7 @@
     <string name="ai_test">Test</string>
     <string name="ai_testing">Testing…</string>
     <string name="ai_title">AI</string>
+    <string name="ann_dismiss">Dismiss</string>
     <string name="app_name">Admission Tracker</string>
     <string name="appr_add_step">Add a step</string>
     <string name="appr_approve">Approve</string>

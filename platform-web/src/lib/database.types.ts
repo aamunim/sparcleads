@@ -287,6 +287,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"api_keys": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"institution_id": string,"last_used_at": string | null,"name": string,"prefix": string,"revoked_at": string | null,"revoked_by": string | null,"scopes": (string)[],"source_id": string | null,"use_count": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id": string,"last_used_at"?: string | null,"name": string,"prefix": string,"revoked_at"?: string | null,"revoked_by"?: string | null,"scopes"?: (string)[],"source_id"?: string | null,"use_count"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id"?: string,"last_used_at"?: string | null,"name"?: string,"prefix"?: string,"revoked_at"?: string | null,"revoked_by"?: string | null,"scopes"?: (string)[],"source_id"?: string | null,"use_count"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "api_keys_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "api_keys_source_id_fkey"
+      columns: ["source_id"]
+isOneToOne: false
+      referencedRelation: "lead_sources"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"app_nudges": {
                   Row: {
                     "closed_at": string | null,"created_at": string,"created_by": string | null,"id": string,"institution_id": string,"kind": string,"message": string | null,"reason": string,"seen_at": string | null,"user_id": string
@@ -4521,6 +4547,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"webhook_deliveries": {
+                  Row: {
+                    "attempts": number,"created_at": string,"done_at": string | null,"event": string,"id": string,"institution_id": string,"next_at": string,"payload": NonNullable<Json>,"request_id": number | null,"response_code": number | null,"response_text": string | null,"sent_at": string | null,"status": string,"webhook_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"created_at"?: string,"done_at"?: string | null,"event": string,"id"?: string,"institution_id": string,"next_at"?: string,"payload": NonNullable<Json>,"request_id"?: number | null,"response_code"?: number | null,"response_text"?: string | null,"sent_at"?: string | null,"status"?: string,"webhook_id": string
+                  }
+                  Update: {
+                    "attempts"?: number,"created_at"?: string,"done_at"?: string | null,"event"?: string,"id"?: string,"institution_id"?: string,"next_at"?: string,"payload"?: NonNullable<Json>,"request_id"?: number | null,"response_code"?: number | null,"response_text"?: string | null,"sent_at"?: string | null,"status"?: string,"webhook_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "webhook_deliveries_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "webhook_deliveries_webhook_id_fkey"
+      columns: ["webhook_id"]
+isOneToOne: false
+      referencedRelation: "webhooks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"webhooks": {
+                  Row: {
+                    "active": boolean,"created_at": string,"created_by": string | null,"disabled_reason": string | null,"events": (string)[],"fail_streak": number,"id": string,"institution_id": string,"last_error": string | null,"last_ok_at": string | null,"name": string,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"created_at"?: string,"created_by"?: string | null,"disabled_reason"?: string | null,"events": (string)[],"fail_streak"?: number,"id"?: string,"institution_id": string,"last_error"?: string | null,"last_ok_at"?: string | null,"name": string,"url": string
+                  }
+                  Update: {
+                    "active"?: boolean,"created_at"?: string,"created_by"?: string | null,"disabled_reason"?: string | null,"events"?: (string)[],"fail_streak"?: number,"id"?: string,"institution_id"?: string,"last_error"?: string | null,"last_ok_at"?: string | null,"name"?: string,"url"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "webhooks_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"whats_new": {
                   Row: {
                     "created_at": string,"items_bn": (string)[],"items_en": (string)[],"key": string,"min_version_code": number,"released_on": string,"title_bn": string,"title_en": string
@@ -4707,6 +4779,15 @@ isOneToOne: false
                            },
 "ai_worker_usage":
 { Args: { "p_cache_read"?: number,"p_cache_write"?: number,"p_feature": string,"p_in": number,"p_institution_id": string,"p_model": string,"p_out": number,"p_provider": string }; Returns: undefined
+                           },
+"api_key_create":
+{ Args: { "p_name": string,"p_source_key"?: string }; Returns: Json
+                           },
+"api_key_revoke":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"api_lead_create":
+{ Args: { "p_key": string,"p_lead": Json }; Returns: Json
                            },
 "app_brand":
 { Args: { "p_institution_id": string }; Returns: Json
@@ -5259,6 +5340,9 @@ isOneToOne: false
                            },
 "institution_writable":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"integrations_get":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "invitation_preview":
 { Args: { "p_code"?: string,"p_token"?: string }; Returns: Json
@@ -6281,6 +6365,24 @@ isOneToOne: false
                            },
 "waitlist_list":
 { Args: { "p_course_id"?: string,"p_year_id"?: string }; Returns: Json
+                           },
+"webhook_delete":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"webhook_deliveries_list":
+{ Args: { "p_id": string,"p_limit"?: number }; Returns: Json
+                           },
+"webhook_redeliver":
+{ Args: { "p_delivery": string }; Returns: string
+                           },
+"webhook_rotate":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"webhook_save":
+{ Args: { "p_active"?: boolean,"p_events": (string)[],"p_id": string,"p_name": string,"p_url": string }; Returns: Json
+                           },
+"webhook_test":
+{ Args: { "p_id": string }; Returns: string
                            },
 "whats_new_for":
 { Args: { "p_version_code": number }; Returns: Json

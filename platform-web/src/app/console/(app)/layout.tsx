@@ -25,6 +25,7 @@ export default async function ConsoleLayout({ children }: { children: ReactNode 
   return (
     <div className="console">
       <nav>
+        <Link href="/console/dashboard">Dashboard</Link>
         <Link href="/console">Institutions</Link>
         <Link href="/console/new">Create institution</Link>
         <Link href="/console/packs">Packs</Link>
@@ -32,6 +33,9 @@ export default async function ConsoleLayout({ children }: { children: ReactNode 
         <Link href="/console/flags">Flags</Link>
         <Link href="/console/support">Support</Link>
         <Link href="/console/crashes">Crashes</Link>
+        <Link href="/console/announcements">Announcements</Link>
+        <Link href="/console/audit">Audit log</Link>
+        <Link href="/console/admins">Admins</Link>
         <span className="muted">{user.email} · {me.role}</span>
       </nav>
       {children}

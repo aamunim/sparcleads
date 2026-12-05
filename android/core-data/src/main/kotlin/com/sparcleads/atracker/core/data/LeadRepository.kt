@@ -8,6 +8,7 @@ import com.sparcleads.atracker.core.model.AdmissionTest
 import com.sparcleads.atracker.core.model.AdmitResult
 import com.sparcleads.atracker.core.model.AiAdmin
 import com.sparcleads.atracker.core.model.AiCredit
+import com.sparcleads.atracker.core.model.Announcement
 import com.sparcleads.atracker.core.model.AppTimeReport
 import com.sparcleads.atracker.core.model.ApprovalAnswer
 import com.sparcleads.atracker.core.model.ApprovalFlows
@@ -1504,6 +1505,12 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     /** Where the lead API lives for this app's project. */
     fun leadApiUrl(): String = IntegrationText.apiUrl(api.supabase.supabaseUrl)
+
+    // Platform announcements (§8.4.7)
+    suspend fun announcements(appVersion: String?): Result<List<Announcement>> =
+        api.rpc("my_announcements", buildJsonObject { put("p_app_version", appVersion) })
+
+    suspend fun announcementDismiss(id: String): Result<Unit> = api.rpcUnit("announcement_dismiss", buildJsonObject { put("p_id", id) })
 
     /** Null when platform support is not in the institution. */
     suspend fun supportBanner(): Result<SupportBanner?> = api.rpc("support_banner", buildJsonObject {})

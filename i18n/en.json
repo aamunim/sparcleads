@@ -3527,5 +3527,6 @@
   "int_log_title": "Deliveries · %1$s",
   "int_log_empty": "Nothing sent yet",
   "int_log_line": "%1$s · %2$d tries",
-  "int_redeliver": "Send again"
+  "int_redeliver": "Send again",
+  "ann_dismiss": "Dismiss"
 }

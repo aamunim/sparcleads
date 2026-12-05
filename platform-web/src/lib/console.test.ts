@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  announcementFromForm,
+  auditArgs,
+  auditCsv,
   canSuspend,
+  dhakaLocalToIso,
   dhakaTime,
   inviteUrl,
   modulesFromText,
@@ -59,5 +63,29 @@ describe('plan form', () => {
   it('treats an empty module list as all modules', () => {
     expect(modulesFromText(' ')).toBeNull();
     expect(modulesFromText('leads, sms,')).toEqual(['leads', 'sms']);
+  });
+});
+
+describe('announcements and audit', () => {
+  it('reads the announcement form', () => {
+    const f: Record<string, string[]> = {
+      title_en: [' Hi '], title_bn: ['হাই'], severity: [''], plans: ['trial', ''], roles: ['owner'],
+      institutions: ['11111111-1111-4111-8111-111111111111 nope'], starts_at: ['2026-12-06T09:30'], push: ['on'],
+    };
+    const a = announcementFromForm((k) => f[k] ?? []);
+    expect(a.title_en).toBe('Hi');
+    expect(a.severity).toBe('info');
+    expect(a.push).toBe(true);
+    expect(a.starts_at).toBe('2026-12-06T09:30:00+06:00');
+    expect(a.ends_at).toBeNull();
+    expect(a.audience).toEqual({ plans: ['trial'], statuses: [], roles: ['owner'], institutions: ['11111111-1111-4111-8111-111111111111'], below_version: '' });
+    expect(dhakaLocalToIso('soon')).toBeNull();
+  });
+  it('builds audit filters and CSV', () => {
+    expect(auditArgs({ action: 'plan.', from: '2026-12-01', to: 'x', before: '12' })).toEqual({
+      p_action: 'plan.', p_institution: undefined, p_from: '2026-12-01', p_to: undefined, p_before: 12, p_limit: 50,
+    });
+    const csv = auditCsv([{ at: 't', actor: 'Sumi', action: 'plan.set', institution: 'A, B', reason: null, after: { k: 1 } }]);
+    expect(csv.split('\n')[1]).toBe('t,Sumi,plan.set,"A, B",,"{""k"":1}"');
   });
 });

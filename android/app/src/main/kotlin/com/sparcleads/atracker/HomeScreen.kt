@@ -23,8 +23,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -70,6 +72,7 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.launch
 
 /** Home until the Stage 4 Home screen: opens the leads, the inbox and the language screen. */
 @Composable
@@ -107,6 +110,8 @@ fun HomeScreen(
     var supportUnread by remember { mutableStateOf(0) }
     var supportBanner by remember { mutableStateOf<com.sparcleads.atracker.core.model.SupportBanner?>(null) }
     var planWarn by remember { mutableStateOf(false) }
+    var announcements by remember { mutableStateOf<List<com.sparcleads.atracker.core.model.Announcement>>(emptyList()) }
+    val annScope = rememberCoroutineScope()
     LaunchedEffect(openLead) {
         if (openLead != null) {
             // a destination from a notice: "lead/<id>", "handover/<id>" or "handovers"
@@ -200,6 +205,9 @@ fun HomeScreen(
             supportUnread = leads.supportUnread().getOrDefault(0)
             supportBanner = leads.supportBanner().getOrNull()
             planWarn = leads.planStatus().getOrNull()?.meters?.any { it.level == "full" } == true
+            announcements = leads.announcements(
+                runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
+            ).getOrDefault(emptyList())
             leads.homeSummary().onSuccess { today = it }
             leads.creditStatus().onSuccess { credits = it.takeIf { c -> c.enabled } }
             // the "This month" card (§4.2 5.3), when the person may see reports and it is switched on
@@ -418,6 +426,35 @@ fun HomeScreen(
             )
         }
         if (tab == "home") {
+            val bangla = java.util.Locale.getDefault().language == "bn"
+            announcements.forEach { a ->
+                Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
+                    Banner(
+                        a.body(bangla),
+                        when (a.severity) {
+                            "critical" -> At.colors.danger
+                            "warning" -> At.colors.warn
+                            else -> At.colors.info
+                        },
+                        icon = if (a.severity == "info") AtIcons.Info else AtIcons.TriangleAlert,
+                        title = a.title(bangla),
+                        action = a.buttonLabel?.takeIf { a.appRoute != null || a.webUrl != null },
+                        onAction = {
+                            a.appRoute?.let { leadStart = it }
+                                ?: a.webUrl?.let { url -> context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
+                        }
+                    )
+                    if (a.canDismiss) {
+                        TextButton(
+                            onClick = {
+                                announcements = announcements - a
+                                annScope.launch { leads.announcementDismiss(a.id) }
+                            },
+                            modifier = Modifier.align(Alignment.End)
+                        ) { Text(stringResource(S.string.ann_dismiss)) }
+                    }
+                }
+            }
             if (planWarn) {
                 Banner(
                     stringResource(S.string.plan_warn),

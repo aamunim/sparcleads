@@ -231,6 +231,7 @@
     <string name="ai_test">পরীক্ষা</string>
     <string name="ai_testing">পরীক্ষা চলছে…</string>
     <string name="ai_title">এআই</string>
+    <string name="ann_dismiss">সরান</string>
     <string name="app_name">অ্যাডমিশন ট্র্যাকার</string>
     <string name="appr_add_step">ধাপ যোগ করুন</string>
     <string name="appr_approve">অনুমোদন দিন</string>

@@ -110,8 +110,9 @@ export default async function InstitutionPage({ params, searchParams }: Props) {
         </select>
         <select name="role" defaultValue="admin">
           <option value="admin">as Admin</option>
-          <option value="team_lead">as Team Lead</option>
-          <option value="counselor">as Counselor</option>
+          <option value="manager">as Manager</option>
+          <option value="counsellor">as Counsellor</option>
+          <option value="viewer">as Viewer</option>
         </select>
         <select name="hours" defaultValue="4">
           <option value="1">1 hour</option>

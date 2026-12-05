@@ -45,3 +45,11 @@ th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--muted); 
 .console form.inline { display: inline; margin-left: 8px; }
 .console form.inline button { margin-right: 4px; }
 .console pre { white-space: pre-wrap; font-size: 12px; }
+
+/* Console dashboard (§8.4.2) */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.tile { border: 1px solid var(--muted); border-radius: 8px; padding: 10px; }
+.tile strong { font-size: 1.4rem; display: block; }
+.bars { display: flex; align-items: flex-end; gap: 2px; height: 120px; border-bottom: 1px solid var(--muted); }
+.bars > div { flex: 1; min-height: 1px; background: var(--accent); border-radius: 2px 2px 0 0; }
+.banner { border-left: 4px solid #d97706; padding: 8px 12px; background: rgba(217, 119, 6, 0.08); }
