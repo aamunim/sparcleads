@@ -413,6 +413,26 @@
       "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lead {tag}', '01711000001', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.admission_shares (institution_id, lead_id, user_id, share) select '{inst}', id, '{user}', 1 from l",
       "readable_by_member": false
     },
+    "sms_providers": {
+      "insert": "insert into public.sms_providers (institution_id, name, send_url) values ('{inst}', 'Fixture {tag}', 'https://sms.example/s?to={number}&m={message}')",
+      "readable_by_member": false
+    },
+    "sms_senders": {
+      "insert": "with p as (insert into public.sms_providers (institution_id, name, send_url) values ('{inst}', 'Fixture {tag}', 'https://sms.example/s?to={number}&m={message}') returning id) insert into public.sms_senders (institution_id, provider_id, sender_id) select '{inst}', p.id, 'FIX{tag}' from p",
+      "readable_by_member": false
+    },
+    "sms_batches": {
+      "insert": "insert into public.sms_batches (institution_id, audience, message, sender_text, sender_kind) values ('{inst}', 'test', 'Fixture {tag}', 'FIX', 'masking')",
+      "readable_by_member": false
+    },
+    "sms_messages": {
+      "insert": "with b as (insert into public.sms_batches (institution_id, audience, message, sender_text, sender_kind) values ('{inst}', 'test', 'Fixture {tag}', 'FIX', 'masking') returning id) insert into public.sms_messages (institution_id, batch_id, phone, body) select '{inst}', b.id, '01300000977', 'Fixture {tag}' from b",
+      "readable_by_member": false
+    },
+    "sms_balance_cache": {
+      "insert": "insert into public.sms_balance_cache (institution_id, balance) values ('{inst}', 10)",
+      "readable_by_member": false
+    },
     "saved_reports": {
       "insert": "insert into public.saved_reports (institution_id, owner_id, name, config) values ('{inst}', '{user}', 'Fixture {tag}', '{}')",
       "readable_by_member": false
@@ -427,6 +447,22 @@
     },
     "credit_cache": {
       "insert": "insert into public.credit_cache (institution_id, key, data) values ('{inst}', 'fixture-{tag}', '[]')",
+      "readable_by_member": false
+    },
+    "app_nudges": {
+      "insert": "insert into public.app_nudges (institution_id, user_id, reason) values ('{inst}', '{user}', 'late')",
+      "readable_by_member": false
+    },
+    "email_providers": {
+      "insert": "insert into public.email_providers (institution_id, kind, from_name, from_address) values ('{inst}', 'resend', 'Fixture {tag}', 'fixture@example.com')",
+      "readable_by_member": false
+    },
+    "email_messages": {
+      "insert": "insert into public.email_messages (institution_id, to_email, subject, body) values ('{inst}', 'fixture@example.com', 'Fixture {tag}', 'Fixture {tag}')",
+      "readable_by_member": false
+    },
+    "email_suppressions": {
+      "insert": "insert into public.email_suppressions (institution_id, email, reason) values ('{inst}', 'fixture-{tag}@example.com', 'manual')",
       "readable_by_member": false
     }
   }

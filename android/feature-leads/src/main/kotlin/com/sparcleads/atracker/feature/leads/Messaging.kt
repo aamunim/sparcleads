@@ -150,7 +150,12 @@ fun ContactBar(
     var sheet by remember { mutableStateOf<String?>(null) }
     var sharing by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(lead.id) { info = repo.templates(channel = "none", leadId = lead.id).getOrNull() }
+    var canEmail by remember { mutableStateOf(false) }
+    var emailing by remember { mutableStateOf(false) }
+    LaunchedEffect(lead.id) {
+        info = repo.templates(channel = "none", leadId = lead.id).getOrNull()
+        canEmail = repo.emailCanSend().getOrDefault(false)
+    }
     val canUse = info?.let { it.enabled && it.canUse } ?: false
     val tapSheet = info?.tap != "long_press"
     val hasWa = lead.whatsappNumber != null || lead.phone != null || lead.whatsappUsername != null
@@ -158,6 +163,13 @@ fun ContactBar(
     sheet?.let { channel ->
         TemplateSheet(repo, lead, channel, zone, onDismiss = { sheet = null }, onSent = { text ->
             sheet = null
+            message = text
+            onLogged()
+        })
+    }
+    if (emailing) {
+        EmailSheet(repo, lead, zone, onDismiss = { emailing = false }, onSent = { text ->
+            emailing = false
             message = text
             onLogged()
         })
@@ -202,6 +214,15 @@ fun ContactBar(
                     onLongClick = { if (canUse) sheet = "sms" }
                 )
             }
+            if (canEmail && lead.deletedAt == null) {
+                ActionCircle(
+                    AtIcons.Mail,
+                    stringResource(S.string.em_button),
+                    onClick = { emailing = true },
+                    container = c.surface,
+                    tint = c.primary
+                )
+            }
             ActionCircle(AtIcons.Share2, stringResource(S.string.share_button), onClick = {
                 sharing = true
             }, container = c.surface, tint = c.text)
@@ -223,7 +244,7 @@ private fun keyLabel(key: String) = when (key) {
     "name" -> S.string.tpl_v_name
     "course" -> S.string.tpl_v_course
     "batch", "batch_start" -> S.string.tpl_v_batch
-    "fee", "full_fee", "discount", "final_fee", "fee_due" -> S.string.tpl_v_fee
+    "fee", "full_fee", "discount", "final_fee", "paid", "fee_due" -> S.string.tpl_v_fee
     "visit_time" -> S.string.tpl_v_visit_time
     "next_call" -> S.string.tpl_v_next_call
     "papers_missing" -> S.string.tpl_v_papers

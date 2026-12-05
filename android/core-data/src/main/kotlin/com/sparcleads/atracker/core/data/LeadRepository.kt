@@ -44,6 +44,8 @@ import com.sparcleads.atracker.core.model.Drill
 import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.DupGroups
 import com.sparcleads.atracker.core.model.DuplicateLead
+import com.sparcleads.atracker.core.model.EmailAdmin
+import com.sparcleads.atracker.core.model.EmailState
 import com.sparcleads.atracker.core.model.ExternalAppsPage
 import com.sparcleads.atracker.core.model.Handover
 import com.sparcleads.atracker.core.model.HandoverPerson
@@ -57,6 +59,7 @@ import com.sparcleads.atracker.core.model.IssuedDocument
 import com.sparcleads.atracker.core.model.LeadCalls
 import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadDocuments
+import com.sparcleads.atracker.core.model.LeadEmails
 import com.sparcleads.atracker.core.model.LeadFee
 import com.sparcleads.atracker.core.model.LeadGuardians
 import com.sparcleads.atracker.core.model.LeadPage
@@ -65,6 +68,7 @@ import com.sparcleads.atracker.core.model.LeadPaymentLinks
 import com.sparcleads.atracker.core.model.LeadPipeline
 import com.sparcleads.atracker.core.model.LeadReport
 import com.sparcleads.atracker.core.model.LeadSelection
+import com.sparcleads.atracker.core.model.LeadSms
 import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.LeadVisits
 import com.sparcleads.atracker.core.model.Leaderboard
@@ -80,9 +84,11 @@ import com.sparcleads.atracker.core.model.MoveResult
 import com.sparcleads.atracker.core.model.NextYearPlan
 import com.sparcleads.atracker.core.model.NotNowLead
 import com.sparcleads.atracker.core.model.NotNowReport
+import com.sparcleads.atracker.core.model.NudgeResult
 import com.sparcleads.atracker.core.model.NumberPatterns
 import com.sparcleads.atracker.core.model.NumberPreview
 import com.sparcleads.atracker.core.model.OfficeCalendar
+import com.sparcleads.atracker.core.model.OpenNudge
 import com.sparcleads.atracker.core.model.PaperResult
 import com.sparcleads.atracker.core.model.PaymentDone
 import com.sparcleads.atracker.core.model.PaymentLink
@@ -101,10 +107,20 @@ import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.ShareLead
 import com.sparcleads.atracker.core.model.SharePerson
 import com.sparcleads.atracker.core.model.Shares
+import com.sparcleads.atracker.core.model.SmsAdmin
+import com.sparcleads.atracker.core.model.SmsBadNumber
+import com.sparcleads.atracker.core.model.SmsBalance
+import com.sparcleads.atracker.core.model.SmsBatch
+import com.sparcleads.atracker.core.model.SmsPreview
+import com.sparcleads.atracker.core.model.SmsSendResult
+import com.sparcleads.atracker.core.model.SmsSender
+import com.sparcleads.atracker.core.model.SmsTestResult
+import com.sparcleads.atracker.core.model.SmsTestSent
 import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.model.StudentRefPreview
 import com.sparcleads.atracker.core.model.StudentsPage
 import com.sparcleads.atracker.core.model.StudentsSummary
+import com.sparcleads.atracker.core.model.SyncHealth
 import com.sparcleads.atracker.core.model.TagItem
 import com.sparcleads.atracker.core.model.TaskDraft
 import com.sparcleads.atracker.core.model.TaskToggle
@@ -112,6 +128,7 @@ import com.sparcleads.atracker.core.model.TeamActivity
 import com.sparcleads.atracker.core.model.TeamLost
 import com.sparcleads.atracker.core.model.TemplateContext
 import com.sparcleads.atracker.core.model.TemplateList
+import com.sparcleads.atracker.core.model.TemplateReport
 import com.sparcleads.atracker.core.model.TestsPage
 import com.sparcleads.atracker.core.model.TodayVisit
 import com.sparcleads.atracker.core.model.Trend
@@ -1113,6 +1130,152 @@ class LeadRepository(private val api: SupabaseRpc) {
         }
     )
 
+    // ---------------------------------------------------------------- SMS (§5.2)
+
+    suspend fun smsCanSend(): Result<Boolean> = api.rpc("sms_can_send", buildJsonObject {})
+
+    suspend fun smsAdmin(): Result<SmsAdmin> = api.rpc("sms_admin_get", buildJsonObject {})
+
+    suspend fun smsProviderSave(id: String?, p: JsonObject): Result<String> = api.rpc(
+        "sms_provider_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p", p)
+        }
+    )
+
+    suspend fun smsProviderRemoveKey(id: String): Result<Unit> = api.rpcUnit("sms_provider_remove_key", buildJsonObject { put("p_id", id) })
+
+    suspend fun smsProviderDelete(id: String): Result<Unit> = api.rpcUnit("sms_provider_delete", buildJsonObject { put("p_id", id) })
+
+    suspend fun smsSenderSave(id: String?, p: JsonObject): Result<String> = api.rpc(
+        "sms_sender_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p", p)
+        }
+    )
+
+    suspend fun smsSenderDelete(id: String): Result<Unit> = api.rpcUnit("sms_sender_delete", buildJsonObject { put("p_id", id) })
+
+    suspend fun smsSenders(): Result<List<SmsSender>> = api.rpc("sms_senders_list", buildJsonObject {})
+
+    suspend fun smsSendTest(phone: String, message: String, sender: String): Result<SmsTestSent> = api.rpc(
+        "sms_send_test",
+        buildJsonObject {
+            put("p_phone", phone)
+            put("p_message", message)
+            put("p_sender", sender)
+        }
+    )
+
+    suspend fun smsTestResult(messageId: Long): Result<SmsTestResult> = api.rpc(
+        "sms_test_result",
+        buildJsonObject { put("p_message", messageId) }
+    )
+
+    suspend fun smsBalanceAsk(force: Boolean): Result<SmsBalance> = api.rpc("sms_balance_ask", buildJsonObject { put("p_force", force) })
+
+    suspend fun smsBalance(): Result<SmsBalance> = api.rpc("sms_balance_get", buildJsonObject {})
+
+    suspend fun smsCheckNow(): Result<Unit> = api.rpcUnit("sms_check_now", buildJsonObject {})
+
+    suspend fun smsPreview(p: JsonObject): Result<SmsPreview> = api.rpc("lead_sms_preview", buildJsonObject { put("p", p) })
+
+    suspend fun smsBadNumbers(p: JsonObject): Result<List<SmsBadNumber>> = api.rpc("lead_sms_bad_numbers", buildJsonObject { put("p", p) })
+
+    suspend fun smsSend(p: JsonObject): Result<SmsSendResult> = api.rpc("lead_sms_send", buildJsonObject { put("p", p) })
+
+    suspend fun smsBatches(): Result<List<SmsBatch>> = api.rpc("sms_batches_list", buildJsonObject { put("p_limit", 100) })
+
+    suspend fun smsBatch(id: String, status: String?): Result<SmsBatch> = api.rpc(
+        "sms_batch_detail",
+        buildJsonObject {
+            put("p_batch", id)
+            put("p_status", status)
+        }
+    )
+
+    suspend fun smsBatchCancel(id: String): Result<Int> = api.rpc("sms_batch_cancel", buildJsonObject { put("p_batch", id) })
+
+    suspend fun smsBatchRetry(id: String): Result<Int> = api.rpc("sms_batch_retry", buildJsonObject { put("p_batch", id) })
+
+    suspend fun smsBatchLeadIds(id: String, got: Boolean): Result<List<String>> = api.rpc(
+        "sms_batch_lead_ids",
+        buildJsonObject {
+            put("p_batch", id)
+            put("p_got", got)
+        }
+    )
+
+    suspend fun leadSms(leadId: String): Result<List<LeadSms>> = api.rpc("lead_sms_list", buildJsonObject { put("p_lead", leadId) })
+
+    // ---------------------------------------------------------------- call sync health (§5.3 5.8–5.9)
+
+    suspend fun syncHealth(): Result<SyncHealth> = api.rpc("call_sync_health", buildJsonObject {})
+
+    suspend fun sendSyncNudge(userIds: List<String>, message: String?): Result<NudgeResult> = api.rpc(
+        "send_sync_nudge",
+        buildJsonObject {
+            put("p_user_ids", strings(userIds))
+            put("p_message", message)
+        }
+    )
+
+    suspend fun forgetSyncDevice(userId: String, deviceId: String): Result<Unit> = api.rpcUnit(
+        "forget_sync_device",
+        buildJsonObject {
+            put("p_user", userId)
+            put("p_device_id", deviceId)
+        }
+    )
+
+    suspend fun myOpenNudge(): Result<OpenNudge> = api.rpc("my_open_nudge", buildJsonObject {})
+
+    suspend fun nudgeSeen(id: String): Result<Unit> = api.rpcUnit("nudge_seen", buildJsonObject { put("p_id", id) })
+
+    suspend fun setCallSyncRequired(userId: String, required: Boolean): Result<Unit> = api.rpcUnit(
+        "set_call_sync_required",
+        buildJsonObject {
+            put("p_user", userId)
+            put("p_required", required)
+        }
+    )
+
+    // Email (§5.6)
+
+    suspend fun emailCanSend(): Result<Boolean> = api.rpc("email_can_send", buildJsonObject {})
+
+    suspend fun emailAdmin(): Result<EmailAdmin> = api.rpc("email_admin_get", buildJsonObject {})
+
+    suspend fun emailProviderSave(id: String?, p: JsonObject): Result<String> = api.rpc(
+        "email_provider_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p", p)
+        }
+    )
+
+    suspend fun emailProviderDelete(id: String): Result<Unit> = api.rpcUnit("email_provider_delete", buildJsonObject { put("p_id", id) })
+
+    suspend fun emailUnsuppress(email: String): Result<Unit> = api.rpcUnit("email_unsuppress", buildJsonObject { put("p_email", email) })
+
+    suspend fun emailSendTest(): Result<Long> = api.rpc("email_send_test", buildJsonObject {})
+
+    suspend fun emailSend(p: JsonObject): Result<EmailState> = api.rpc("email_send", buildJsonObject { put("p", p) })
+
+    suspend fun emailStatus(id: Long): Result<EmailState> = api.rpc("email_status", buildJsonObject { put("p_id", id) })
+
+    suspend fun leadEmails(leadId: String): Result<LeadEmails> = api.rpc("lead_emails", buildJsonObject { put("p_lead", leadId) })
+
+    suspend fun templateSetSubject(id: String, subject: String?): Result<Unit> = api.rpcUnit(
+        "template_set_subject",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_subject", subject)
+        }
+    )
+
     // ---------------------------------------------------------------- comparative report (§4.8)
 
     suspend fun canCompare(): Result<Boolean> = api.rpc("can_compare", buildJsonObject {})
@@ -1713,6 +1876,14 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_to", to)
             put("p_kind", kind)
             put("p_before", before)
+        }
+    )
+
+    suspend fun templateReport(from: String, to: String): Result<TemplateReport> = api.rpc(
+        "template_report",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
         }
     )
 

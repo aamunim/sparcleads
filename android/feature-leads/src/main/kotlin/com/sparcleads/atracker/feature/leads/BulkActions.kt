@@ -81,6 +81,7 @@ fun BulkBar(
     prefsKey: String,
     canDelete: Boolean,
     onGive: (() -> Unit)?,
+    onSms: (() -> Unit)? = null,
     onDone: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -226,6 +227,7 @@ fun BulkBar(
             OutlinedButton(onClick = { dialog = BulkDialog.TAGS }) { Text(stringResource(S.string.bulk_tags)) }
             OutlinedButton(onClick = { dialog = BulkDialog.STAGE }) { Text(stringResource(S.string.bulk_stage)) }
             onGive?.let { OutlinedButton(onClick = it) { Text(stringResource(S.string.ho_give_to)) } }
+            onSms?.let { OutlinedButton(onClick = it) { Text(stringResource(S.string.smsc_bulk)) } }
             OutlinedButton(onClick = {
                 if (ids.size > 50) onDone(context.getString(S.string.bulk_share_max)) else sharing = true
             }) { Text(stringResource(S.string.share_button)) }

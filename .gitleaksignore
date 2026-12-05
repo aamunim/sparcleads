@@ -1,0 +1,2 @@
+# Dummy key in the email pgTAP test (commit 87d648a); replaced by a plain dummy in the next commit.
+87d648a2c2bd03d27a95452734845650c646b476:supabase/tests/database/530_email.test.sql:generic-api-key:59

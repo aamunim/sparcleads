@@ -34,6 +34,8 @@ internal fun problemText(p: LeadForm.Problem) = when (p) {
 
 internal fun activityLabel(action: String) = when (action) {
     "created" -> S.string.act_created
+    "sms_sent" -> S.string.act_sms_sent
+    "email_sent" -> S.string.act_email_sent
     "stage" -> S.string.act_stage
     "rating" -> S.string.act_rating
     "assigned" -> S.string.act_assigned

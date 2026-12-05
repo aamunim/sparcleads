@@ -70,7 +70,7 @@ import kotlinx.serialization.json.put
 private val SAMPLE = mapOf(
     "first_name" to "Rahim", "name" to "Rahim Uddin", "course" to "B.Ed", "batch" to "Jan 2027", "batch_start" to "5 Jan 2027",
     "fee" to "• Admission: ৳5,000\n• Course: ৳45,000", "full_fee" to "৳50,000", "discount" to "৳5,000", "final_fee" to "৳45,000",
-    "fee_due" to "৳10,000", "visit_time" to "5 Jan 2027, 11:00 AM", "next_call" to "4 Jan 2027, 3:00 PM",
+    "paid" to "৳35,000", "fee_due" to "৳10,000", "visit_time" to "5 Jan 2027, 11:00 AM", "next_call" to "4 Jan 2027, 3:00 PM",
     "papers_missing" to "• SSC certificate\n• Photos (4)", "student_id" to "BED-27-014", "section" to "A",
     "my_name" to "Asha", "my_phone" to "01711000000", "institute" to "Sparc Institute", "address" to "House 12, Road 5, Dhanmondi",
     "map_link" to "https://maps.app/xyz", "office_phone" to "09600000000", "today" to "28 Nov 2026"
@@ -162,6 +162,7 @@ private fun TemplateRow(t: MessageTemplate, editable: Boolean, onEdit: () -> Uni
     val by = when {
         t.channels.containsAll(listOf("whatsapp", "sms")) -> stringResource(S.string.tpl_by_both)
         "sms" in t.channels -> stringResource(S.string.tpl_by_sms)
+        "email" in t.channels -> stringResource(S.string.tpl_by_email)
         else -> stringResource(S.string.tpl_by_wa)
     }
     Row(
@@ -305,6 +306,7 @@ private fun TemplateEditor(
     var name by remember { mutableStateOf(t.name) }
     var body by remember { mutableStateOf(TextFieldValue(t.body)) }
     var channels by remember { mutableStateOf(t.channels.toSet()) }
+    var subject by remember { mutableStateOf(t.subject.orEmpty()) }
     var lang by remember { mutableStateOf(t.lang) }
     var category by remember { mutableStateOf(t.category) }
     var courses by remember { mutableStateOf(t.courseIds.toSet()) }
@@ -386,10 +388,20 @@ private fun TemplateEditor(
                     listOf(
                         setOf("whatsapp", "sms") to S.string.tpl_by_both,
                         setOf("whatsapp") to S.string.tpl_by_wa,
-                        setOf("sms") to S.string.tpl_by_sms
+                        setOf("sms") to S.string.tpl_by_sms,
+                        setOf("email") to S.string.tpl_by_email
                     ).forEach { (set, label) ->
                         FilterChip(selected = channels == set, onClick = { channels = set }, label = { Text(stringResource(label)) })
                     }
+                }
+                if ("email" in channels) {
+                    OutlinedTextField(
+                        subject,
+                        { subject = it.take(150) },
+                        label = { Text(stringResource(S.string.em_subject)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(selected = lang == "bn", onClick = { lang = "bn" }, label = { Text("বাংলা") })
@@ -447,7 +459,12 @@ private fun TemplateEditor(
                     }
                     scope.launch {
                         repo.templateSave(t.id.ifEmpty { null }, row, if (isNew) null else t.version)
-                            .onSuccess { onDone() }.onFailure { error = it.message }
+                            .onSuccess { id ->
+                                if ("email" in channels && subject.trim() != t.subject.orEmpty()) {
+                                    repo.templateSetSubject(id, subject.trim().ifEmpty { null }).onFailure { error = it.message }
+                                }
+                                if (error == null) onDone()
+                            }.onFailure { error = it.message }
                         busy = false
                     }
                 }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(S.string.tpl_save)) }
