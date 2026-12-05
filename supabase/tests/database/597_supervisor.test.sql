@@ -2,7 +2,7 @@
 -- marking, today's tasks, the Home card, the brief, the day-end summary and the tick.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(26);
+select plan(27);
 
 insert into auth.users (id, email) values
     ('a0000000-0000-4000-8000-00000000000a', 'asha@test.invalid'),
