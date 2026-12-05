@@ -548,6 +548,14 @@
     "ai_chance_runs": {
       "insert": "insert into public.ai_chance_runs (institution_id, last_daily) values ('{inst}', current_date)",
       "readable_by_member": false
+    },
+    "admission_credits": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000972', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.admission_credits (lead_id, institution_id, status) select id, '{inst}', 'done' from l",
+      "readable_by_member": false
+    },
+    "admission_credit_answers": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000972', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.admission_credit_answers (lead_id, institution_id, provider) select id, '{inst}', 'claude' from l",
+      "readable_by_member": false
     }
   }
 }

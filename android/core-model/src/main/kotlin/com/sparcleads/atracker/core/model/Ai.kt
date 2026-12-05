@@ -188,3 +188,64 @@ object ChanceLevels {
     /** Estimated cost of [count] looks, e.g. "~$1.50"; "" when free. */
     fun cost(count: Int, avg: Double): String = if (avg <= 0.0) "" else "~$" + String.format(java.util.Locale.ENGLISH, "%.2f", count * avg)
 }
+
+// ---------------------------------------------------------------- AI admission credit (§7.1 6.3)
+
+@Serializable
+data class CreditShare(
+    @SerialName("user_id") val userId: String = "",
+    val name: String = "—",
+    val share: Int = 0,
+    val reason: String? = null
+)
+
+@Serializable
+data class CreditAnswer(
+    val provider: String = "claude",
+    val decisive: String? = null,
+    val confidence: String? = null,
+    val model: String? = null,
+    @SerialName("done_at") val doneAt: String? = null,
+    val shares: List<CreditShare> = emptyList()
+)
+
+/** The AI part of a student's contribution page (`ai_credit_get`). */
+@Serializable
+data class AiCredit(
+    val ready: Boolean = false,
+    @SerialName("can_redo") val canRedo: Boolean = false,
+    val status: String = "none",
+    val queued: Boolean = false,
+    val decisive: String? = null,
+    val confidence: String? = null,
+    val provider: String? = null,
+    val model: String? = null,
+    @SerialName("done_at") val doneAt: String? = null,
+    val error: String? = null,
+    @SerialName("side_note") val sideNote: String? = null,
+    val manual: Boolean = false,
+    val answers: List<CreditAnswer> = emptyList()
+)
+
+/** Settings → AI → Admission credit numbers (`ai_credit_overview`). */
+@Serializable
+data class CreditOverview(
+    val ready: Boolean = false,
+    val pending: Int = 0,
+    val done: Int = 0,
+    val failed: Int = 0,
+    val manual: Int = 0,
+    @SerialName("not_queued") val notQueued: Int = 0,
+    @SerialName("last_error") val lastError: String? = null,
+    val month: ChanceMonth = ChanceMonth(),
+    @SerialName("budget_ok") val budgetOk: Boolean = true
+)
+
+object CreditText {
+    fun confidenceIcon(c: String?): String = when (c) {
+        "high" -> "●●●"
+        "medium" -> "●●○"
+        "low" -> "●○○"
+        else -> ""
+    }
+}

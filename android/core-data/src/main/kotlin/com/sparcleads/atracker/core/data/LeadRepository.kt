@@ -7,6 +7,7 @@ import com.sparcleads.atracker.core.model.AdmissionPaper
 import com.sparcleads.atracker.core.model.AdmissionTest
 import com.sparcleads.atracker.core.model.AdmitResult
 import com.sparcleads.atracker.core.model.AiAdmin
+import com.sparcleads.atracker.core.model.AiCredit
 import com.sparcleads.atracker.core.model.AppTimeReport
 import com.sparcleads.atracker.core.model.ApprovalAnswer
 import com.sparcleads.atracker.core.model.ApprovalFlows
@@ -40,6 +41,7 @@ import com.sparcleads.atracker.core.model.ContribSummary
 import com.sparcleads.atracker.core.model.CourseAdmissionFee
 import com.sparcleads.atracker.core.model.CourseFee
 import com.sparcleads.atracker.core.model.CreditBreakdown
+import com.sparcleads.atracker.core.model.CreditOverview
 import com.sparcleads.atracker.core.model.CreditResult
 import com.sparcleads.atracker.core.model.CreditStatus
 import com.sparcleads.atracker.core.model.DeletedLead
@@ -1222,6 +1224,16 @@ class LeadRepository(private val api: SupabaseRpc) {
     )
 
     suspend fun aiChanceStop(): Result<Int> = api.rpc("ai_chance_stop", buildJsonObject {})
+
+    // ---------------------------------------------------------------- AI admission credit (§7.1 6.3, 20261205001700_ai_credit.sql)
+
+    suspend fun aiCreditGet(leadId: String): Result<AiCredit> = api.rpc("ai_credit_get", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun aiCreditRedo(leadId: String): Result<AiCredit> = api.rpc("ai_credit_redo", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun aiCreditQueueAll(): Result<Int> = api.rpc("ai_credit_queue_all", buildJsonObject {})
+
+    suspend fun aiCreditOverview(): Result<CreditOverview> = api.rpc("ai_credit_overview", buildJsonObject {})
 
     // ---------------------------------------------------------------- SMS (§5.2)
 

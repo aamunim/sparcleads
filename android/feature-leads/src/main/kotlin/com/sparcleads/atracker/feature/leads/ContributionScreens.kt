@@ -233,6 +233,7 @@ fun ContributionScreen(repo: LeadRepository, zone: ZoneId, onStudent: (String) -
                                 )
                             }
                             if (r.method == "manual") Pill(stringResource(S.string.con_set_by_hand), c.info, bold = false)
+                            if (r.method == "ai") Pill("✨ AI", c.info, bold = false)
                         }
                         ShareBar(r.shares)
                         Text(
@@ -292,7 +293,13 @@ fun ContributionStudentScreen(repo: LeadRepository, leadId: String, zone: ZoneId
             }
             error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
             SectionCard(
-                stringResource(if (d.shares.method == "manual") S.string.con_shares_by_hand else S.string.con_shares_worked_out),
+                stringResource(
+                    when (d.shares.method) {
+                        "manual" -> S.string.con_shares_by_hand
+                        "ai" -> S.string.credit_shares_by_ai
+                        else -> S.string.con_shares_worked_out
+                    }
+                ),
                 action = if (d.canSet) stringResource(S.string.con_set_by_hand) else null,
                 onAction = { editing = true }
             ) {
@@ -320,6 +327,7 @@ fun ContributionStudentScreen(repo: LeadRepository, leadId: String, zone: ZoneId
                     }) { Text(stringResource(S.string.con_work_out_again)) }
                 }
             }
+            AiCreditPart(repo, d.leadId, onChanged = { reload++ })
             SectionCard(stringResource(S.string.con_who_did_what)) {
                 if (d.timeline.isEmpty()) Text(stringResource(S.string.rep_nothing), style = At.type.bodySmall, color = c.textMuted)
                 d.timeline.forEach { e ->

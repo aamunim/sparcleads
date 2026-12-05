@@ -206,6 +206,7 @@ fun AiSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
                 modifier = Modifier.fillMaxWidth()
             ) { Text(stringResource(S.string.common_save)) }
             ChanceSettingsSection(repo)
+            CreditSettingsSection(repo)
         }
     }
     confirm?.let { (q, run) ->

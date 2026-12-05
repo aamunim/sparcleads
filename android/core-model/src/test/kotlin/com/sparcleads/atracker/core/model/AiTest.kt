@@ -56,4 +56,23 @@ class AiTest {
         assertTrue(LeadSort.AI_CHANCE.ai)
         assertFalse(LeadSort.SCORE.ai)
     }
+
+    @Test
+    fun creditParses() {
+        val cr = Json { ignoreUnknownKeys = true }.decodeFromString(
+            AiCredit.serializer(),
+            """{"ready": true, "can_redo": true, "status": "done", "queued": false, "decisive": "The fee talk",
+               "confidence": "high", "provider": "claude", "manual": false,
+               "answers": [{"provider": "claude", "shares": [{"user_id": "u1", "name": "Kamal", "share": 70, "reason": "Fee"}]},
+                           {"provider": "gemini", "shares": [{"user_id": "u2", "name": "Dipu", "share": 100}]}]}"""
+        )
+        assertTrue(cr.canRedo)
+        assertEquals(70, cr.answers.first().shares.first().share)
+        assertEquals("●●●", CreditText.confidenceIcon(cr.confidence))
+        val o = Json { ignoreUnknownKeys = true }.decodeFromString(
+            CreditOverview.serializer(),
+            """{"ready": true, "not_queued": 12, "month": {"runs": 3, "cost": 0.05}, "budget_ok": true}"""
+        )
+        assertEquals(12, o.notQueued)
+    }
 }
