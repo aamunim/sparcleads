@@ -34,6 +34,7 @@ import com.sparcleads.atracker.core.model.CompareTrend
 import com.sparcleads.atracker.core.model.Competitor
 import com.sparcleads.atracker.core.model.ConcessionOption
 import com.sparcleads.atracker.core.model.ConcessionTypes
+import com.sparcleads.atracker.core.model.ConfigVersionRow
 import com.sparcleads.atracker.core.model.ContribPerson
 import com.sparcleads.atracker.core.model.ContribStudent
 import com.sparcleads.atracker.core.model.ContribStudentRow
@@ -108,6 +109,7 @@ import com.sparcleads.atracker.core.model.NumberPatterns
 import com.sparcleads.atracker.core.model.NumberPreview
 import com.sparcleads.atracker.core.model.OfficeCalendar
 import com.sparcleads.atracker.core.model.OpenNudge
+import com.sparcleads.atracker.core.model.PackPartDiff
 import com.sparcleads.atracker.core.model.PaperResult
 import com.sparcleads.atracker.core.model.PaymentDone
 import com.sparcleads.atracker.core.model.PaymentLink
@@ -1406,6 +1408,28 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_index", index)
             put("p_yes", yes)
         }
+    )
+
+    // ---------------------------------------------------------------- Config history and practice promote (§8.2, 20261206000200_config_packs.sql)
+
+    suspend fun configHistory(kind: String? = null, before: String? = null): Result<List<ConfigVersionRow>> = api.rpc(
+        "config_history",
+        buildJsonObject {
+            put("p_kind", kind)
+            put("p_limit", 50)
+            put("p_before", before)
+        }
+    )
+
+    suspend fun configVersion(id: String): Result<JsonObject> = api.rpc("config_version_get", buildJsonObject { put("p_id", id) })
+
+    suspend fun configRollback(id: String): Result<JsonObject> = api.rpc("config_rollback", buildJsonObject { put("p_id", id) })
+
+    suspend fun sandboxPreview(): Result<Map<String, PackPartDiff>> = api.rpc("sandbox_promote_preview", buildJsonObject {})
+
+    suspend fun sandboxPromote(parts: List<String>): Result<JsonObject> = api.rpc(
+        "sandbox_promote",
+        buildJsonObject { put("p_parts", buildJsonArray { parts.forEach { add(JsonPrimitive(it)) } }) }
     )
 
     // ---------------------------------------------------------------- Contact developer (§8.1, 20261206000100_support_chat.sql)

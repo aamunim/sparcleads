@@ -1,8 +1,9 @@
 import { canSuspend, statusLabel } from '@/lib/console';
 import { serverSupabase } from '@/lib/supabase/server';
 import { SuspendForm } from './SuspendForm';
+import { savePack } from '../../packs/actions';
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ pack?: string }> };
 
 type Detail = {
   institution: { id: string; name: string; slug: string; status: string; created_at: string };
@@ -13,8 +14,9 @@ type Detail = {
 };
 
 // Institution detail (§8.4.4, Overview and Members tabs): counts and names only, never lead data.
-export default async function InstitutionPage({ params }: Props) {
+export default async function InstitutionPage({ params, searchParams }: Props) {
   const { id } = await params;
+  const { pack } = await searchParams;
   const supabase = await serverSupabase();
   const { data, error } = await supabase!.rpc('platform_institution_detail', { p_id: id });
   if (error) return <main><p role="alert" className="error">{error.message}</p></main>;
@@ -44,6 +46,14 @@ export default async function InstitutionPage({ params }: Props) {
           <SuspendForm id={d.institution.id} suspended={status === 'suspended'} />
         </>
       )}
+      <h2>Save setup as a pack</h2>
+      {pack && <p role="status">{pack}</p>}
+      <form action={savePack} className="stack">
+        <input type="hidden" name="institution" value={d.institution.id} />
+        <label>Pack name<input name="name" required maxLength={80} placeholder="Private university (Dhaka)" /></label>
+        <label>Note<input name="note" maxLength={500} /></label>
+        <button type="submit">Save pack</button>
+      </form>
       <h2>History</h2>
       <ul>
         {d.history.map((h, i) => (
