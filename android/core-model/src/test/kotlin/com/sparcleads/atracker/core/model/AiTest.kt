@@ -34,4 +34,26 @@ class AiTest {
         assertEquals(listOf("gemini-2.5-flash"), a.gemini.models)
         assertEquals(50.0, a.budget, 0.0)
     }
+
+    @Test
+    fun chanceParsesAndLevels() {
+        val ch = Json { ignoreUnknownKeys = true }.decodeFromString(
+            LeadChance.serializer(),
+            """{"status": "done", "queued": false, "chance": 64, "level": "hot", "prev_chance": 50,
+               "objections": [{"kind": "fee", "detail": "Too high"}], "actions": [{"action": "Send fee details", "why": "Fee doubt"}],
+               "script": [{"situation": "Fee", "lines": ["We have instalments"]}],
+               "answers": [{"provider": "claude", "chance": 64, "level": "hot", "summary": "Keen"},
+                           {"provider": "gemini", "chance": 40, "level": "warm"}], "ready": true}"""
+        )
+        assertEquals(14, ch.change)
+        assertEquals("fee", ch.objections.first().kind)
+        assertEquals(2, ch.answers.size)
+        assertEquals("hot", ChanceLevels.of(60))
+        assertEquals("warm", ChanceLevels.of(30))
+        assertEquals("cold", ChanceLevels.of(29))
+        assertEquals("", ChanceLevels.cost(100, 0.0))
+        assertEquals("~$3.00", ChanceLevels.cost(100, 0.03))
+        assertTrue(LeadSort.AI_CHANCE.ai)
+        assertFalse(LeadSort.SCORE.ai)
+    }
 }

@@ -532,6 +532,22 @@
     "ai_usage_daily": {
       "insert": "insert into public.ai_usage_daily (institution_id, day, feature, provider, model) values ('{inst}', current_date, 'fx_{tag}', 'claude', 'claude-sonnet-5-5')",
       "readable_by_member": false
+    },
+    "lead_chances": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000971', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_chances (lead_id, institution_id, status) select id, '{inst}', 'idle' from l",
+      "readable_by_member": false
+    },
+    "lead_chance_answers": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000971', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_chance_answers (lead_id, institution_id, provider, chance, level) select id, '{inst}', 'claude', 50, 'warm' from l",
+      "readable_by_member": false
+    },
+    "ai_chance_requests": {
+      "insert": "insert into public.ai_chance_requests (institution_id, user_id) values ('{inst}', '{user}')",
+      "readable_by_member": false
+    },
+    "ai_chance_runs": {
+      "insert": "insert into public.ai_chance_runs (institution_id, last_daily) values ('{inst}', current_date)",
+      "readable_by_member": false
     }
   }
 }

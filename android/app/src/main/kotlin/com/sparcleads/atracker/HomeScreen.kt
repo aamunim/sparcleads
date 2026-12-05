@@ -58,6 +58,7 @@ import com.sparcleads.atracker.core.ui.Banner
 import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.NavTab
 import com.sparcleads.atracker.core.ui.TextButton
+import com.sparcleads.atracker.feature.leads.ChanceTodayCard
 import com.sparcleads.atracker.feature.leads.LeadsRoot
 import com.sparcleads.atracker.feature.leads.SettingsListsScreen
 import com.sparcleads.atracker.feature.notifications.InboxScreen
@@ -474,7 +475,8 @@ fun HomeScreen(
                     onStudents = { tab = "students" },
                     onReports = { leadStart = "reports" },
                     onActivity = { leadStart = "activity" },
-                    onLeaderboard = { leadStart = "leaderboard" }
+                    onLeaderboard = { leadStart = "leaderboard" },
+                    aiToday = { ChanceTodayCard(leads, onOpen = { leadStart = "lead/$it" }) }
                 )
             }
         }

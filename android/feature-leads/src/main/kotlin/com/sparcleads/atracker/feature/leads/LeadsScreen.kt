@@ -82,6 +82,7 @@ class LeadsActions(
     val toggleMine: () -> Unit = {},
     val toggleStarred: () -> Unit = {},
     val toggleClosed: () -> Unit = {},
+    val toggleAiHot: () -> Unit = {},
     val refresh: () -> Unit = {},
     val star: (LeadRow) -> Unit = {},
     val loadMore: () -> Unit = {},
@@ -112,6 +113,7 @@ fun LeadsScreen(
             toggleMine = vm::toggleMine,
             toggleStarred = vm::toggleStarred,
             toggleClosed = vm::toggleClosed,
+            toggleAiHot = vm::toggleAiHot,
             refresh = vm::refresh,
             star = vm::star,
             loadMore = vm::loadMore,
@@ -175,7 +177,7 @@ fun LeadsContent(
             title = { Text(stringResource(S.string.leads_sort_title), style = At.type.heading) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LeadSort.entries.forEach { s ->
+                    LeadSort.entries.filter { !it.ai || state.aiChance }.forEach { s ->
                         OptionTile(stringResource(sortLabel(s)), c.primary, s == state.query.sort, onClick = {
                             actions.sort(s)
                             sortOpen = false
@@ -247,6 +249,7 @@ fun LeadsContent(
                     FilterPill(stringResource(S.string.leads_my_list), state.query.mine, actions.toggleMine)
                     FilterPill(stringResource(S.string.leads_starred), state.query.starred, actions.toggleStarred, icon = AtIcons.Star)
                     FilterPill(stringResource(S.string.leads_closed_too), state.query.includeClosed, actions.toggleClosed)
+                    if (state.aiChance) FilterPill(stringResource(S.string.chance_ai_hot), state.query.aiHot, actions.toggleAiHot)
                 }
             }
             HorizontalDivider(color = c.outline)
@@ -414,7 +417,10 @@ private fun LeadCard(
             }
             val chips = buildList {
                 matchLabel(row.match)?.let { add(stringResource(it) to c.info) }
-                if (!closed) {
+                if (!closed && row.aiChance != null) {
+                    // the AI chance replaces the rule-based score when there is one
+                    add("🔮 ${row.aiChance}%" to chanceTone(row.aiLevel))
+                } else if (!closed) {
                     ScoreBand.of(row.score)?.let { band ->
                         add(stringResource(scoreBandLabel(band)) + (row.score?.let { " · $it%" } ?: "") to c.ai)
                     }
@@ -481,6 +487,11 @@ internal fun sortLabel(sort: LeadSort) = when (sort) {
     LeadSort.NOT_CONTACTED_LONGEST -> S.string.sort_not_contacted_longest
     LeadSort.RECENTLY_CONTACTED -> S.string.sort_recently_contacted
     LeadSort.SCORE -> S.string.sort_score
+    LeadSort.AI_CHANCE -> S.string.sort_ai_chance
+    LeadSort.AI_CALL_FIRST -> S.string.sort_ai_call_first
+    LeadSort.AI_RISING -> S.string.sort_ai_rising
+    LeadSort.AI_FALLING -> S.string.sort_ai_falling
+    LeadSort.AI_LOWEST -> S.string.sort_ai_lowest
 }
 
 internal fun groupLabel(group: NextCallGroup) = when (group) {

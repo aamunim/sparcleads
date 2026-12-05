@@ -22,6 +22,8 @@ import com.sparcleads.atracker.core.model.BuilderResult
 import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.CaptureResult
+import com.sparcleads.atracker.core.model.ChanceCounts
+import com.sparcleads.atracker.core.model.ChanceToday
 import com.sparcleads.atracker.core.model.ChangeLine
 import com.sparcleads.atracker.core.model.ClosePlan
 import com.sparcleads.atracker.core.model.CloseResult
@@ -69,6 +71,7 @@ import com.sparcleads.atracker.core.model.ImportBatch
 import com.sparcleads.atracker.core.model.ImportChunk
 import com.sparcleads.atracker.core.model.IssuedDocument
 import com.sparcleads.atracker.core.model.LeadCalls
+import com.sparcleads.atracker.core.model.LeadChance
 import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadDocuments
 import com.sparcleads.atracker.core.model.LeadEmails
@@ -196,7 +199,9 @@ data class LeadQuery(
     val stageIds: List<String> = emptyList(),
     val ratings: List<String> = emptyList(),
     val nextCall: String? = null,
-    val includeClosed: Boolean = false
+    val includeClosed: Boolean = false,
+    /** The "🔮 AI Hot" chip. */
+    val aiHot: Boolean = false
 )
 
 /** Leads (RPCs of 20261202000900_leads_core.sql and 20261202001000_leads_list.sql). */
@@ -217,6 +222,7 @@ class LeadRepository(private val api: SupabaseRpc) {
                     if (query.ratings.isNotEmpty()) put("ratings", strings(query.ratings))
                     query.nextCall?.let { put("next_call", it) }
                     if (query.includeClosed) put("closed", "include")
+                    if (query.aiHot) put("ai_levels", strings(listOf("hot")))
                 }
             )
         }
@@ -1175,6 +1181,47 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun aiKeyRemove(provider: String): Result<Unit> = api.rpcUnit("ai_key_remove", buildJsonObject { put("p_provider", provider) })
 
     suspend fun aiKeyTest(provider: String): Result<Unit> = api.rpcUnit("ai_key_test", buildJsonObject { put("p_provider", provider) })
+
+    // ---------------------------------------------------------------- AI chance (§7.1 6.4, 20261205001600_ai_chance.sql)
+
+    suspend fun aiChanceCanView(): Result<Boolean> = api.rpc("ai_chance_can_view", buildJsonObject {})
+
+    suspend fun aiChanceGet(leadId: String): Result<LeadChance> = api.rpc("ai_chance_get", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun aiChanceRequest(leadId: String, force: Boolean): Result<LeadChance> = api.rpc(
+        "ai_chance_request",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_force", force)
+        }
+    )
+
+    suspend fun aiChanceRequestMany(leadIds: List<String>, force: Boolean): Result<JsonObject> = api.rpc(
+        "ai_chance_request_many",
+        buildJsonObject {
+            put("p_lead_ids", strings(leadIds))
+            put("p_force", force)
+        }
+    )
+
+    suspend fun aiChanceToday(limit: Int = 5): Result<List<ChanceToday>> = api.rpc(
+        "ai_chance_today",
+        buildJsonObject {
+            put("p_limit", limit)
+        }
+    )
+
+    suspend fun aiChanceCounts(): Result<ChanceCounts> = api.rpc("ai_chance_counts", buildJsonObject {})
+
+    suspend fun aiChanceQueue(kind: String, now: Boolean): Result<Int> = api.rpc(
+        "ai_chance_queue",
+        buildJsonObject {
+            put("p_kind", kind)
+            put("p_now", now)
+        }
+    )
+
+    suspend fun aiChanceStop(): Result<Int> = api.rpc("ai_chance_stop", buildJsonObject {})
 
     // ---------------------------------------------------------------- SMS (§5.2)
 

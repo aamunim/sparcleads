@@ -66,3 +66,125 @@ object AiKeys {
     /** The budget choices in dollars; 0 means no limit. */
     val budgets = listOf(20, 50, 80, 150, 300, 0)
 }
+
+/** An objection the AI heard (§7.1 6.4): fee, family, distance, time, other_college, job, doubt, documents, other. */
+@Serializable
+data class ChanceObjection(val kind: String = "other", val detail: String = "")
+
+@Serializable
+data class ChanceAction(val action: String = "", val why: String = "")
+
+/** "💬 What to say": a situation with short Bangla lines. */
+@Serializable
+data class ChanceScript(val situation: String = "", val lines: List<String> = emptyList())
+
+/** One AI's answer, as kept per provider (compare tabs, §7.2). */
+@Serializable
+data class ChanceAnswer(
+    val provider: String = "claude",
+    val chance: Int = 0,
+    val level: String = "cold",
+    val model: String? = null,
+    @SerialName("done_at") val doneAt: String? = null,
+    val summary: String? = null,
+    val good: List<String> = emptyList(),
+    val risks: List<String> = emptyList(),
+    val objections: List<ChanceObjection> = emptyList(),
+    val actions: List<ChanceAction> = emptyList(),
+    val script: List<ChanceScript> = emptyList(),
+    @SerialName("best_time") val bestTime: String? = null,
+    @SerialName("next_call_days") val nextCallDays: Int? = null,
+    @SerialName("next_call_why") val nextCallWhy: String? = null
+)
+
+/** The lead page's chance card (`ai_chance_get` / `ai_chance_request`). */
+@Serializable
+data class LeadChance(
+    val status: String = "idle",
+    val queued: Boolean = false,
+    val chance: Int? = null,
+    val level: String? = null,
+    @SerialName("prev_chance") val prevChance: Int? = null,
+    val summary: String? = null,
+    val good: List<String> = emptyList(),
+    val risks: List<String> = emptyList(),
+    val objections: List<ChanceObjection> = emptyList(),
+    val actions: List<ChanceAction> = emptyList(),
+    val script: List<ChanceScript> = emptyList(),
+    @SerialName("best_time") val bestTime: String? = null,
+    @SerialName("next_call_days") val nextCallDays: Int? = null,
+    @SerialName("next_call_why") val nextCallWhy: String? = null,
+    val provider: String? = null,
+    val model: String? = null,
+    @SerialName("done_at") val doneAt: String? = null,
+    val error: String? = null,
+    @SerialName("side_note") val sideNote: String? = null,
+    @SerialName("today_same") val todaySame: Boolean = false,
+    val answers: List<ChanceAnswer> = emptyList(),
+    val ready: Boolean = false,
+    /** Only in the answer of a request: false when it was not asked (already looked at today, nothing new). */
+    val asked: Boolean? = null
+) {
+    /** Change from the previous chance, e.g. +8 or -5; null when there was none. */
+    val change: Int? get() = if (chance != null && prevChance != null) chance - prevChance else null
+}
+
+/** A row of Home "Call these first" (`ai_chance_today`). */
+@Serializable
+data class ChanceToday(
+    @SerialName("lead_id") val leadId: String,
+    val name: String = "",
+    val phone: String? = null,
+    @SerialName("whatsapp_number") val whatsappNumber: String? = null,
+    val chance: Int = 0,
+    val level: String = "warm",
+    val action: String? = null,
+    @SerialName("best_time") val bestTime: String? = null
+)
+
+@Serializable
+data class ChanceMonth(val runs: Long = 0, val cost: Double = 0.0)
+
+@Serializable
+data class ChanceLevelCount(val admitted: Int = 0, val lost: Int = 0)
+
+/** Settings → AI → Chance of admission numbers (`ai_chance_counts`). */
+@Serializable
+data class ChanceCounts(
+    val ready: Boolean = false,
+    val open: Int = 0,
+    val never: Int = 0,
+    val changed: Int = 0,
+    val older: Int = 0,
+    val today: Int = 0,
+    @SerialName("older_days") val olderDays: Int = 15,
+    val waiting: Int = 0,
+    val working: Int = 0,
+    val done: Int = 0,
+    val failed: Int = 0,
+    @SerialName("done_today") val doneToday: Int = 0,
+    @SerialName("auto_today") val autoToday: Int = 0,
+    @SerialName("last_error") val lastError: String? = null,
+    @SerialName("avg_cost") val avgCost: Double = 0.03,
+    val month: ChanceMonth = ChanceMonth(),
+    @SerialName("budget_ok") val budgetOk: Boolean = true,
+    val accuracy: Map<String, ChanceLevelCount> = emptyMap()
+)
+
+object ChanceLevels {
+    /** hot ≥ 60, warm ≥ 30, cold below (the server's rule). */
+    fun of(chance: Int): String = when {
+        chance >= 60 -> "hot"
+        chance >= 30 -> "warm"
+        else -> "cold"
+    }
+
+    fun icon(level: String?): String = when (level) {
+        "hot" -> "🔥"
+        "warm" -> "🌤"
+        else -> "❄️"
+    }
+
+    /** Estimated cost of [count] looks, e.g. "~$1.50"; "" when free. */
+    fun cost(count: Int, avg: Double): String = if (avg <= 0.0) "" else "~$" + String.format(java.util.Locale.ENGLISH, "%.2f", count * avg)
+}

@@ -94,7 +94,9 @@ fun HomeDashboard(
     onStudents: () -> Unit = {},
     onReports: () -> Unit = {},
     onActivity: () -> Unit = {},
-    onLeaderboard: () -> Unit = {}
+    onLeaderboard: () -> Unit = {},
+    /** 🔮 "Call these first" (§7.1 6.4), shown under the next calls when the AI chance is on. */
+    aiToday: (@Composable () -> Unit)? = null
 ) {
     val c = At.colors
     Box(modifier.fillMaxSize().background(c.background)) {
@@ -249,6 +251,7 @@ fun HomeDashboard(
                     CallRow(call, onOpen = { onOpenLead(call.leadId) })
                 }
             }
+            aiToday?.invoke()
 
             data.students?.let { st ->
                 SectionCard(
