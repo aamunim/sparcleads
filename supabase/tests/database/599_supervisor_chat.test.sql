@@ -2,7 +2,7 @@
 -- (only real links and actions), actions once with yes/no, retry without a copy, rename / pin / delete.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(28);
+select plan(29);
 
 insert into auth.users (id, email) values
     ('a0000000-0000-4000-8000-00000000000a', 'asha@test.invalid'),
