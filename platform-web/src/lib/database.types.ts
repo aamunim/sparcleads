@@ -129,6 +129,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"ai_chance_requests": {
+                  Row: {
+                    "created_at": string,"id": number,"institution_id": string,"leads": number,"many": boolean,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: never,"institution_id": string,"leads"?: number,"many"?: boolean,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: never,"institution_id"?: string,"leads"?: number,"many"?: boolean,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_chance_requests_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ai_chance_runs": {
+                  Row: {
+                    "institution_id": string,"last_daily": string | null,"last_daily_at": string | null,"last_daily_queued": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "institution_id": string,"last_daily"?: string | null,"last_daily_at"?: string | null,"last_daily_queued"?: number
+                  }
+                  Update: {
+                    "institution_id"?: string,"last_daily"?: string | null,"last_daily_at"?: string | null,"last_daily_queued"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_chance_runs_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: true
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"ai_provider_status": {
                   Row: {
                     "id": string,"institution_id": string,"key_hint": string | null,"key_set_at": string | null,"key_set_by": string | null,"last_error": string | null,"last_ok_at": string | null,"last_problem": string | null,"last_problem_at": string | null,"model_auto": string | null,"models": NonNullable<Json>,"paused_until": string | null,"provider": string,"test_at": string | null,"test_requested_at": string | null,"test_started_at": string | null,"test_state": string
@@ -1718,6 +1758,58 @@ isOneToOne: false
       columns: ["institution_id"]
 isOneToOne: false
       referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lead_chance_answers": {
+                  Row: {
+                    "answer": NonNullable<Json>,"chance": number,"done_at": string,"institution_id": string,"lead_id": string,"level": string,"model": string | null,"provider": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answer"?: NonNullable<Json>,"chance": number,"done_at"?: string,"institution_id": string,"lead_id": string,"level": string,"model"?: string | null,"provider": string
+                  }
+                  Update: {
+                    "answer"?: NonNullable<Json>,"chance"?: number,"done_at"?: string,"institution_id"?: string,"lead_id"?: string,"level"?: string,"model"?: string | null,"provider"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_chance_answers_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_chance_answers_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lead_chances": {
+                  Row: {
+                    "actions": NonNullable<Json>,"best_time": string | null,"chance": number | null,"done_at": string | null,"due_at": string | null,"error": string | null,"good": NonNullable<Json>,"institution_id": string,"last_kind": string | null,"lead_id": string,"level": string | null,"level_rank": number | null,"model": string | null,"next_call_days": number | null,"next_call_why": string | null,"objections": NonNullable<Json>,"prev_chance": number | null,"provider": string | null,"queue_kind": string | null,"requested_by": string | null,"risks": NonNullable<Json>,"script": NonNullable<Json>,"side_note": string | null,"stale": boolean,"started_at": string | null,"status": string,"summary": string | null,"tries": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actions"?: NonNullable<Json>,"best_time"?: string | null,"chance"?: number | null,"done_at"?: string | null,"due_at"?: string | null,"error"?: string | null,"good"?: NonNullable<Json>,"institution_id": string,"last_kind"?: string | null,"lead_id": string,"level"?: string | null,"level_rank"?: never,"model"?: string | null,"next_call_days"?: number | null,"next_call_why"?: string | null,"objections"?: NonNullable<Json>,"prev_chance"?: number | null,"provider"?: string | null,"queue_kind"?: string | null,"requested_by"?: string | null,"risks"?: NonNullable<Json>,"script"?: NonNullable<Json>,"side_note"?: string | null,"stale"?: boolean,"started_at"?: string | null,"status"?: string,"summary"?: string | null,"tries"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "actions"?: NonNullable<Json>,"best_time"?: string | null,"chance"?: number | null,"done_at"?: string | null,"due_at"?: string | null,"error"?: string | null,"good"?: NonNullable<Json>,"institution_id"?: string,"last_kind"?: string | null,"lead_id"?: string,"level"?: string | null,"level_rank"?: never,"model"?: string | null,"next_call_days"?: number | null,"next_call_why"?: string | null,"objections"?: NonNullable<Json>,"prev_chance"?: number | null,"provider"?: string | null,"queue_kind"?: string | null,"requested_by"?: string | null,"risks"?: NonNullable<Json>,"script"?: NonNullable<Json>,"side_note"?: string | null,"stale"?: boolean,"started_at"?: string | null,"status"?: string,"summary"?: string | null,"tries"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_chances_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_chances_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: true
+      referencedRelation: "leads"
       referencedColumns: ["id"]
     }
                   ]
@@ -4006,6 +4098,42 @@ isOneToOne: false
                            },
 "admission_papers_reorder":
 { Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
+"ai_chance_can_view":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"ai_chance_claim":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
+"ai_chance_counts":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"ai_chance_fail":
+{ Args: { "p_error": string,"p_lead_id": string,"p_retry"?: boolean }; Returns: undefined
+                           },
+"ai_chance_get":
+{ Args: { "p_lead_id": string }; Returns: Json
+                           },
+"ai_chance_queue":
+{ Args: { "p_kind": string,"p_now"?: boolean,"p_older_days"?: number }; Returns: number
+                           },
+"ai_chance_release":
+{ Args: { "p_error"?: string,"p_lead_id": string }; Returns: undefined
+                           },
+"ai_chance_request":
+{ Args: { "p_force"?: boolean,"p_lead_id": string }; Returns: Json
+                           },
+"ai_chance_request_many":
+{ Args: { "p_force"?: boolean,"p_lead_ids": (string)[] }; Returns: Json
+                           },
+"ai_chance_save":
+{ Args: { "p_answer": Json,"p_counts"?: boolean,"p_lead_id": string,"p_model": string,"p_provider": string,"p_side_note"?: string }; Returns: undefined
+                           },
+"ai_chance_stop":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"ai_chance_today":
+{ Args: { "p_limit"?: number }; Returns: Json
                            },
 "ai_get":
 { Args: Record<PropertyKey, never>; Returns: Json
