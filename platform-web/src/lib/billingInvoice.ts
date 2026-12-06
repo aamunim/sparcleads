@@ -26,6 +26,8 @@ export type BillingInvoice = {
   gateways: unknown[];
   bank?: string | null;
   pending: boolean;
+  slips?: number;
+  vat_text?: string | null;
 };
 
 /** Gateway names the platform turned on; anything not a short name is ignored. */
@@ -80,4 +82,23 @@ export async function fetchBillingInvoice(
   } catch {
     return null;
   }
+}
+
+/** Where a deposit slip goes: billing-slips/<token>/slip-<time>.<ext>; null for a file the page won't take. */
+export const SLIP_TYPES: Record<string, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "application/pdf": "pdf",
+};
+export const SLIP_MAX_BYTES = 5 * 1024 * 1024;
+export function slipPath(
+  token: string,
+  type: string,
+  size: number,
+  now = Date.now(),
+): string | null {
+  const ext = SLIP_TYPES[type];
+  if (!ext || size <= 0 || size > SLIP_MAX_BYTES) return null;
+  return `${token}/slip-${now}.${ext}`;
 }

@@ -1,0 +1,62 @@
+'use server';
+
+import { redirect } from 'next/navigation';
+import { serverSupabase } from '@/lib/supabase/server';
+
+// Four-eyes delete (§8.4.5): one admin asks, another approves within 48 hours.
+export async function requestDelete(form: FormData): Promise<void> {
+  const supabase = await serverSupabase();
+  const inst = String(form.get('institution') ?? '');
+  let msg = 'Delete request sent. Another platform admin has to approve it within 48 hours.';
+  if (supabase) {
+    const { error } = await supabase.rpc('platform_delete_request', {
+      p_institution: inst,
+      p_name_confirm: String(form.get('name_confirm') ?? ''),
+      p_reason: String(form.get('reason') ?? ''),
+    });
+    if (error) msg = error.message;
+  }
+  redirect(`/console/institutions/${inst}?msg=${encodeURIComponent(msg)}`);
+}
+
+export async function decideDelete(form: FormData): Promise<void> {
+  const supabase = await serverSupabase();
+  const approve = form.get('decision') === 'approve';
+  let msg = approve ? 'Deleted. The certificate is in the audit log.' : 'Request closed.';
+  if (supabase) {
+    const { error } = await supabase.rpc('platform_delete_decide', {
+      p_request: String(form.get('request') ?? ''),
+      p_approve: approve,
+      p_note: String(form.get('note') ?? '') || undefined,
+    });
+    if (error) msg = error.message;
+  }
+  redirect(`/console/deletions?msg=${encodeURIComponent(msg)}`);
+}
+
+// Break-glass (§8.4.6): one hour of support access without the owner's yes, when a Platform owner has turned it on.
+export async function breakGlass(form: FormData): Promise<void> {
+  const supabase = await serverSupabase();
+  const inst = String(form.get('institution') ?? '');
+  let msg = 'Emergency access is open for one hour. The owners have been told.';
+  if (supabase) {
+    const { error } = await supabase.rpc('platform_break_glass', {
+      p_institution: inst,
+      p_access: String(form.get('access') ?? 'view'),
+      p_reason: String(form.get('reason') ?? ''),
+    });
+    if (error) msg = error.message;
+  }
+  redirect(`/console/institutions/${inst}?msg=${encodeURIComponent(msg)}`);
+}
+
+export async function setBreakGlass(form: FormData): Promise<void> {
+  const supabase = await serverSupabase();
+  const on = form.get('on') === 'true';
+  let msg = on ? 'Break-glass is on.' : 'Break-glass is off.';
+  if (supabase) {
+    const { error } = await supabase.rpc('platform_break_glass_set', { p_on: on, p_reason: String(form.get('reason') ?? '') });
+    if (error) msg = error.message;
+  }
+  redirect(`/console/settings?msg=${encodeURIComponent(msg)}`);
+}

@@ -91,7 +91,9 @@ data class Invoice(
     @SerialName("paid_at") val paidAt: String? = null,
     @SerialName("created_at") val createdAt: String? = null,
     val plan: String? = null,
-    @SerialName("pay_path") val payPath: String? = null
+    @SerialName("pay_path") val payPath: String? = null,
+    @SerialName("page_path") val pagePath: String? = null,
+    @SerialName("slip_sent") val slipSent: Boolean = false
 ) {
     /** The public page to pay it on, or null when it can't be paid or there is no web host. */
     fun payUrl(webBase: String?): String? = if (status == "open" && payPath != null &&
@@ -101,6 +103,9 @@ data class Invoice(
     } else {
         null
     }
+
+    /** The invoice's own page (to view, print or send a slip), or null when there is no web host. */
+    fun pageUrl(webBase: String?): String? = if (pagePath != null && webBase != null) webBase.trimEnd('/') + pagePath else null
 }
 
 @Serializable
@@ -131,11 +136,31 @@ data class BillingStatus(
     @SerialName("paid_until") val paidUntil: String? = null,
     @SerialName("trial_ends_at") val trialEndsAt: String? = null,
     @SerialName("can_manage") val canManage: Boolean = false,
+    val subscription: BillingSubscription? = null,
     val invoices: List<Invoice> = emptyList(),
     val payments: List<BillingPayment> = emptyList(),
     val plans: List<BillingPlan> = emptyList()
 ) {
     val openInvoices: List<Invoice> get() = invoices.filter { it.status == "open" }
+}
+
+/** The plan being paid for, whether it renews, and a change waiting for the end of the paid period (§8.5.3). */
+@Serializable
+data class BillingSubscription(
+    val plan: String = "",
+    @SerialName("name_en") val nameEn: String = "",
+    @SerialName("name_bn") val nameBn: String = "",
+    val period: String = "monthly",
+    @SerialName("auto_renew") val autoRenew: Boolean = true,
+    @SerialName("next_plan") val nextPlan: String? = null,
+    @SerialName("next_name_en") val nextNameEn: String? = null,
+    @SerialName("next_name_bn") val nextNameBn: String? = null,
+    @SerialName("next_period") val nextPeriod: String? = null,
+    @SerialName("next_at") val nextAt: String? = null
+) {
+    fun name(bangla: Boolean): String = if (bangla && nameBn.isNotBlank()) nameBn else nameEn
+
+    fun nextName(bangla: Boolean): String? = if (bangla && !nextNameBn.isNullOrBlank()) nextNameBn else nextNameEn
 }
 
 @Serializable
@@ -148,5 +173,44 @@ data class BillingQuote(
     @SerialName("vat_rate") val vatRate: Double = 0.0,
     @SerialName("vat_amount") val vatAmount: Double = 0.0,
     val total: Double = 0.0,
-    val coupon: CouponInfo? = null
+    val coupon: CouponInfo? = null,
+    /** new, renew, upgrade (pay the difference now) or scheduled (starts at the end of the paid period). */
+    val mode: String = "new",
+    @SerialName("effective_at") val effectiveAt: String? = null,
+    @SerialName("days_left") val daysLeft: Int? = null
+) {
+    val scheduled: Boolean get() = mode == "scheduled"
+}
+
+/** More → Plan and usage → Credits (§8.5.6): SMS and AI balances and the packs to buy more. */
+@Serializable
+data class CreditWallet(
+    val kind: String = "",
+    val balance: Int = 0,
+    /** The balance at the last top-up or monthly refill; the low alert is a share of this. */
+    val reference: Int = 0,
+    @SerialName("next_expiry") val nextExpiry: String? = null,
+    val included: Int? = null
+) {
+    /** 0..1 of the last refill still left, for the bar. */
+    fun left(): Float = if (reference <= 0) 0f else (balance.toFloat() / reference).coerceIn(0f, 1f)
+}
+
+@Serializable
+data class CreditPack(
+    val key: String = "",
+    val kind: String = "",
+    val credits: Int = 0,
+    val price: Double = 0.0,
+    @SerialName("name_en") val nameEn: String = "",
+    @SerialName("name_bn") val nameBn: String = ""
+) {
+    fun name(bangla: Boolean): String = if (bangla && nameBn.isNotBlank()) nameBn else nameEn
+}
+
+@Serializable
+data class CreditWallets(
+    val wallets: List<CreditWallet> = emptyList(),
+    val packs: List<CreditPack> = emptyList(),
+    @SerialName("can_manage") val canManage: Boolean = false
 )

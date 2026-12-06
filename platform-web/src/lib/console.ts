@@ -164,7 +164,87 @@ export function couponFromForm(get: (k: string) => string | null): Record<string
     plans: (get('plans') ?? '').split(',').map((s) => s.trim()).filter(Boolean),
     valid_to: until ? `${until}T23:59:59+06:00` : null,
     max_total: num('max_total'),
+    max_per_institution: num('max_per_institution'),
     new_only: get('new_only') === 'on',
     active: get('active') === 'on',
   };
+}
+
+/** Institutions list query string to platform_institutions_list's jsonb (§8.4.3). Unknown values are dropped. */
+export const LIST_SORTS = ['created', 'name', 'status', 'health', 'last_activity'] as const;
+export function institutionListArgs(q: Record<string, string | undefined>, size = 50): Record<string, unknown> {
+  const date = (v?: string) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
+  const word = (v?: string) => (v && /^[a-z_]{1,30}$/.test(v) ? v : undefined);
+  const out: Record<string, unknown> = {
+    q: q.q?.trim() || undefined,
+    status: word(q.status),
+    plan: word(q.plan),
+    type: word(q.type),
+    created_from: date(q.from),
+    created_to: date(q.to),
+    trial_ending: q.trial === '1' || undefined,
+    web: q.web === '1' || undefined,
+    health_below: q.health && /^\d{1,3}$/.test(q.health) ? Number(q.health) : undefined,
+    sort: (LIST_SORTS as readonly string[]).includes(q.sort ?? '') ? q.sort : 'created',
+    desc: q.desc === '1' || undefined,
+    page: q.page && /^\d{1,4}$/.test(q.page) ? Math.max(1, Number(q.page)) : 1,
+    size,
+  };
+  return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined));
+}
+
+type Meter = { used: number; max: number | null } | null;
+export type InstitutionRow = {
+  id: string; short_id: string; name: string; status: string; types: string[]; plan: { key: string; name: string } | null;
+  owner: string | null; members: Meter; open_leads: Meter; sms_month: number; ai_month: number; last_activity: string | null;
+  created_at: string; health: number;
+};
+
+export function meterText(m: Meter): string {
+  if (!m) return '—';
+  return m.max == null ? `${m.used}` : `${m.used} / ${m.max}`;
+}
+
+/** The list as CSV (§8.4.3 Export list). */
+export function institutionsCsv(rows: InstitutionRow[]): string {
+  const q = (v: unknown) => {
+    const s = v == null ? '' : String(v);
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const head = 'id,name,types,plan,status,owner,members,open_leads,sms_month,ai_month,last_activity,created_at,health';
+  return [head, ...rows.map((r) => [r.id, r.name, r.types.join(' '), r.plan?.key, r.status, r.owner, meterText(r.members),
+    meterText(r.open_leads), r.sms_month, r.ai_month, r.last_activity, r.created_at, r.health].map(q).join(','))].join('\n');
+}
+
+/** The settings form to platform_settings_save's jsonb: only fields present in the form are sent (§8.5.10). */
+export const DAY_SETTINGS = ['trial_days', 'trial_grace_days', 'grace_days', 'read_only_days', 'pending_deletion_days', 'past_due_days'] as const;
+export function settingsFromForm(get: (k: string) => string | null, group: 'billing' | 'app'): Record<string, unknown> {
+  const num = (k: string) => {
+    const v = (get(k) ?? '').trim();
+    return v === '' ? undefined : Number(v);
+  };
+  const out: Record<string, unknown> = {};
+  if (group === 'billing') {
+    out.billing = {
+      vat_pct: num('vat_pct') ?? 0,
+      vat_text: get('vat_text') ?? '',
+      seller: { name: get('seller_name') ?? '', address: get('seller_address') ?? '', bin: get('seller_bin') ?? '',
+        email: get('seller_email') ?? '', phone: get('seller_phone') ?? '' },
+      bank: get('bank') ?? '',
+      gateways: ['bkash', 'nagad', 'sslcommerz'].filter((g) => get(`gw_${g}`) === 'on'),
+    };
+    for (const k of [...DAY_SETTINGS, 'credit_expiry_months', 'low_balance_pct']) {
+      const v = num(k);
+      if (v !== undefined) out[k] = v;
+    }
+    if (get('proration')) out.proration = get('proration');
+    if (get('duplicate_payment')) out.duplicate_payment = get('duplicate_payment');
+  } else {
+    out.self_serve_signup = get('self_serve_signup') === 'on';
+    for (const k of ['max_institutions_per_person', 'min_supported_version_code', 'min_push_version_code']) {
+      const v = num(k);
+      if (v !== undefined) out[k] = v;
+    }
+  }
+  return out;
 }

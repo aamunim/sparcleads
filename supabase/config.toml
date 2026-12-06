@@ -61,3 +61,11 @@ verify_jwt = false
 
 [functions.lead-api]
 verify_jwt = false
+
+# The public billing page posts here (no signed-in user); it checks the invoice token itself.
+[functions.billing-pay]
+verify_jwt = false
+
+# Payment gateways send the payer back here; the result is confirmed with the gateway, never trusted.
+[functions.billing-webhook]
+verify_jwt = false

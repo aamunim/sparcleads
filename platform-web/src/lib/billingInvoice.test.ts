@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { dhakaDay, fetchBillingInvoice, gatewayNames } from "./billingInvoice";
+import {
+  dhakaDay,
+  fetchBillingInvoice,
+  gatewayNames,
+  slipPath,
+} from "./billingInvoice";
 
 const TOKEN = "b".repeat(43);
 
@@ -31,5 +36,13 @@ describe("billing page helpers", () => {
     expect(fetcher.mock.calls[0][0]).toBe(
       "https://x.supabase.co/rest/v1/rpc/billing_page",
     );
+  });
+});
+
+describe("slipPath", () => {
+  it("takes images and PDFs up to 5 MB", () => {
+    expect(slipPath("t", "image/jpeg", 1000, 5)).toBe("t/slip-5.jpg");
+    expect(slipPath("t", "application/pdf", 6 * 1024 * 1024, 5)).toBeNull();
+    expect(slipPath("t", "text/html", 10, 5)).toBeNull();
   });
 });

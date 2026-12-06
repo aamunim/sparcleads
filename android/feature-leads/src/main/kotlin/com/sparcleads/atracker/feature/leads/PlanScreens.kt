@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,6 +34,7 @@ import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BillingQuote
 import com.sparcleads.atracker.core.model.BillingStatus
+import com.sparcleads.atracker.core.model.CreditWallets
 import com.sparcleads.atracker.core.model.Invoice
 import com.sparcleads.atracker.core.model.PlanMeter
 import com.sparcleads.atracker.core.model.PlanStatus
@@ -51,6 +53,7 @@ import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.OutlinedTextField
 import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.Segmented
+import com.sparcleads.atracker.core.ui.TextButton
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -110,7 +113,85 @@ fun PlanScreen(repo: LeadRepository, zone: ZoneId, webBase: String? = null, onBa
             if (p.warnings.isNotEmpty()) Banner(stringResource(S.string.plan_warn), c.warn, icon = AtIcons.TriangleAlert)
             CapText(stringResource(S.string.plan_usage))
             p.meters.forEach { m -> MeterRow(m) }
+            CreditsSection(repo, zone, webBase)
             BillingSection(repo, zone, webBase)
+        }
+    }
+}
+
+/** SMS and AI credit balances and buying a top-up pack (§8.5.6). A pack makes an invoice paid like any other. */
+@Composable
+private fun CreditsSection(repo: LeadRepository, zone: ZoneId, webBase: String?) {
+    var credits by remember { mutableStateOf<CreditWallets?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { repo.creditsStatus().onSuccess { credits = it }.onFailure { credits = null } }
+    val cs = credits ?: return
+    val c = At.colors
+    val bangla = Locale.getDefault().language == "bn"
+    val fmt = remember { DateTimeFormatter.ofPattern("d MMM yyyy") }
+    CapText(stringResource(S.string.credit_title))
+    error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
+    cs.wallets.forEach { w ->
+        AtCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(if (w.kind == "ai") S.string.credit_ai else S.string.credit_sms),
+                        style = At.type.name,
+                        color = c.text,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text("%,d".format(w.balance), style = At.type.heading, color = if (w.balance <= 0) c.danger.fg else c.text)
+                }
+                if (w.reference > 0) LinearProgressIndicator(progress = { w.left() }, modifier = Modifier.fillMaxWidth())
+                w.included?.takeIf { it > 0 }?.let {
+                    Text(stringResource(S.string.credit_included, "%,d".format(it)), style = At.type.bodySmall, color = c.textMuted)
+                }
+                SupportText.instant(w.nextExpiry)?.let {
+                    Text(
+                        stringResource(S.string.credit_expires, it.atZone(zone).format(fmt)),
+                        style = At.type.bodySmall,
+                        color = c.textMuted
+                    )
+                }
+            }
+        }
+    }
+    if (cs.canManage && cs.packs.isNotEmpty()) {
+        CapText(stringResource(S.string.credit_buy))
+        cs.packs.forEach { p ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(p.name(bangla), style = At.type.label, color = c.text)
+                    Text(
+                        stringResource(if (p.kind == "ai") S.string.credit_pack_ai else S.string.credit_pack_sms, "%,d".format(p.credits)),
+                        style = At.type.bodySmall,
+                        color = c.textMuted
+                    )
+                }
+                OutlinedButton(onClick = {
+                    busy = true
+                    error = null
+                    scope.launch {
+                        repo.creditTopupCheckout(p.key).onSuccess { inv ->
+                            val url = inv.payUrl(webBase)
+                            if (url != null) {
+                                try {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                } catch (_: ActivityNotFoundException) {
+                                    error = url
+                                }
+                            }
+                        }.onFailure { error = it.message }
+                        busy = false
+                    }
+                }, enabled = !busy) { Text("৳" + "%,.0f".format(p.price)) }
+            }
         }
     }
 }
@@ -125,6 +206,7 @@ private fun BillingSection(repo: LeadRepository, zone: ZoneId, webBase: String?)
     val b = billing ?: return
     val c = At.colors
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val fmt = remember { DateTimeFormatter.ofPattern("d MMM yyyy") }
     fun open(url: String) {
         try {
@@ -135,6 +217,44 @@ private fun BillingSection(repo: LeadRepository, zone: ZoneId, webBase: String?)
     }
     CapText(stringResource(S.string.bill_title))
     error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
+    b.subscription?.takeIf { b.status == "active" }?.let { sub ->
+        val bangla = Locale.getDefault().language == "bn"
+        AtCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(S.string.bill_auto_renew), style = At.type.name, color = c.text)
+                        Text(
+                            stringResource(if (sub.autoRenew) S.string.bill_auto_renew_on else S.string.bill_auto_renew_off),
+                            style = At.type.bodySmall,
+                            color = c.textMuted
+                        )
+                    }
+                    Switch(checked = sub.autoRenew, enabled = b.canManage, onCheckedChange = { on ->
+                        scope.launch { repo.billingAutoRenew(on).onSuccess { tick++ }.onFailure { error = it.message } }
+                    })
+                }
+                val next = sub.nextName(bangla)
+                val at = SupportText.instant(sub.nextAt)
+                if (next != null && at != null) {
+                    Text(
+                        stringResource(
+                            S.string.bill_change_on,
+                            next + " · " + stringResource(if (sub.nextPeriod == "yearly") S.string.bill_yearly else S.string.bill_monthly),
+                            at.atZone(zone).format(fmt)
+                        ),
+                        style = At.type.body,
+                        color = c.info.fg
+                    )
+                    if (b.canManage) {
+                        TextButton(onClick = {
+                            scope.launch { repo.billingPlanScheduleCancel().onSuccess { tick++ }.onFailure { error = it.message } }
+                        }) { Text(stringResource(S.string.bill_change_cancel)) }
+                    }
+                }
+            }
+        }
+    }
     b.openInvoices.forEach { i ->
         AtCard(Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -147,6 +267,7 @@ private fun BillingSection(repo: LeadRepository, zone: ZoneId, webBase: String?)
                     Text(stringResource(S.string.bill_due_on, it.atZone(zone).format(fmt)), style = At.type.bodySmall, color = c.textMuted)
                 }
                 val url = i.payUrl(webBase)
+                if (i.slipSent) Text(stringResource(S.string.bill_slip_sent), style = At.type.bodySmall, color = c.info.fg)
                 if (url != null) {
                     Button(onClick = { open(url) }) { Text(stringResource(S.string.bill_pay)) }
                 } else {
@@ -156,10 +277,10 @@ private fun BillingSection(repo: LeadRepository, zone: ZoneId, webBase: String?)
         }
     }
     if (b.canManage && b.plans.isNotEmpty()) {
-        Checkout(repo, b, onMade = { inv ->
+        Checkout(repo, b, zone, onMade = { inv ->
             tick++
             inv.payUrl(webBase)?.let { open(it) }
-        })
+        }, onScheduled = { tick++ })
     } else if (!b.canManage) {
         Text(stringResource(S.string.plan_change_hint), style = At.type.bodySmall, color = c.textMuted)
     }
@@ -174,6 +295,7 @@ private fun BillingSection(repo: LeadRepository, zone: ZoneId, webBase: String?)
                         Text(it.atZone(zone).format(fmt), style = At.type.bodySmall, color = c.textMuted)
                     }
                 }
+                i.pageUrl(webBase)?.let { url -> TextButton(onClick = { open(url) }) { Text(stringResource(S.string.bill_view)) } }
                 Text("৳" + "%,.0f".format(i.total), style = At.type.label, color = c.text)
                 Pill(
                     stringResource(if (i.status == "paid") S.string.bill_paid else S.string.bill_void),
@@ -186,7 +308,7 @@ private fun BillingSection(repo: LeadRepository, zone: ZoneId, webBase: String?)
 }
 
 @Composable
-private fun Checkout(repo: LeadRepository, b: BillingStatus, onMade: (Invoice) -> Unit) {
+private fun Checkout(repo: LeadRepository, b: BillingStatus, zone: ZoneId, onMade: (Invoice) -> Unit, onScheduled: () -> Unit) {
     val c = At.colors
     val bangla = Locale.getDefault().language == "bn"
     val scope = rememberCoroutineScope()
@@ -197,6 +319,7 @@ private fun Checkout(repo: LeadRepository, b: BillingStatus, onMade: (Invoice) -
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     val chosen = b.plans.firstOrNull { it.key == plan }
+    val fmt = remember { DateTimeFormatter.ofPattern("d MMM yyyy") }
     LaunchedEffect(plan, period) {
         quote = null
         repo.billingQuote(plan, period, null).onSuccess { quote = it }
@@ -243,6 +366,18 @@ private fun Checkout(repo: LeadRepository, b: BillingStatus, onMade: (Invoice) -
                         color = c.textMuted
                     )
                 }
+                if (q.mode == "upgrade" && q.daysLeft != null) {
+                    Text(stringResource(S.string.bill_upgrade_days, q.daysLeft.toString()), style = At.type.bodySmall, color = c.info.fg)
+                }
+                if (q.scheduled) {
+                    SupportText.instant(q.effectiveAt)?.let {
+                        Text(
+                            stringResource(S.string.bill_starts_on, it.atZone(zone).format(fmt)),
+                            style = At.type.bodySmall,
+                            color = c.info.fg
+                        )
+                    }
+                }
                 Text(stringResource(S.string.bill_amount, "%,.0f".format(q.total)), style = At.type.heading, color = c.text)
             }
             error?.let { Text(it, style = At.type.bodySmall, color = c.danger.fg) }
@@ -252,12 +387,16 @@ private fun Checkout(repo: LeadRepository, b: BillingStatus, onMade: (Invoice) -
                     busy = true
                     error = null
                     scope.launch {
-                        repo.billingCheckout(plan, period, coupon).onSuccess(onMade).onFailure { error = it.message }
+                        if (quote?.scheduled == true) {
+                            repo.billingPlanSchedule(plan, period).onSuccess { onScheduled() }.onFailure { error = it.message }
+                        } else {
+                            repo.billingCheckout(plan, period, coupon).onSuccess(onMade).onFailure { error = it.message }
+                        }
                         busy = false
                     }
                 },
                 enabled = !busy && price != null
-            ) { Text(stringResource(S.string.bill_checkout)) }
+            ) { Text(stringResource(if (quote?.scheduled == true) S.string.bill_schedule else S.string.bill_checkout)) }
         }
     }
 }

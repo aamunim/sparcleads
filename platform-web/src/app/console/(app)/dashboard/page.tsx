@@ -10,7 +10,18 @@ type Dash = {
   daily: { day: string; institutions: number; leads: number }[];
 };
 
+type Revenue = {
+  collected: number;
+  refunded: number;
+  written_off: number;
+  open: { count: number; total: number; overdue: number; overdue_total: number };
+  past_due: number;
+  mrr_then: number | null;
+  daily: { day: string; mrr: number; collected: number; refunded: number; paying: number; new: number; staff_active: number }[];
+};
+
 const RANGES = [7, 30, 90];
+const taka = (n: number) => Math.round(Number(n) || 0).toLocaleString('en-IN');
 
 // Dashboard (§8.4.2): counts only, live. Dhaka days.
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
@@ -20,6 +31,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const { data, error } = await supabase!.rpc('platform_dashboard', { p_days: n });
   if (error) return <main><p role="alert" className="error">{error.message} <a href={`/console/dashboard?days=${n}`}>Retry</a></p></main>;
   const d = data as unknown as Dash;
+  // Money needs billing or institutions.read; without it the tiles are left out.
+  const { data: rv } = await supabase!.rpc('platform_revenue', { p_days: n });
+  const rev = rv as unknown as Revenue | null;
+  const maxPaid = Math.max(1, ...(rev?.daily ?? []).map((x) => Number(x.collected)));
   const max = Math.max(1, ...d.daily.map((x) => x.leads));
   const tile = (label: string, value: number | string, href?: string) => (
     <div className="tile" key={label}>
@@ -43,8 +58,27 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <h2>Revenue</h2>
       <div className="tiles">
         {tile('MRR (৳)', d.revenue.mrr.toLocaleString('en-IN'))}
+        {rev?.mrr_then != null && tile(`MRR ${d.days} days ago (৳)`, taka(rev.mrr_then))}
         {tile('Paying institutions', d.revenue.paying)}
+        {rev && tile(`Collected in ${d.days} days (৳)`, taka(rev.collected), '/console/billing?status=paid')}
+        {rev && tile(`Refunded (৳)`, taka(rev.refunded))}
+        {rev && tile(`Written off (৳)`, taka(rev.written_off))}
+        {rev && tile(`Open invoices (${rev.open.count})`, `৳${taka(rev.open.total)}`, '/console/billing?status=open')}
+        {rev && tile(`Overdue (${rev.open.overdue})`, `৳${taka(rev.open.overdue_total)}`, '/console/billing?status=open')}
+        {rev && tile('Past due institutions', rev.past_due, '/console?status=past_due')}
       </div>
+      {rev && rev.daily.length > 0 && (
+        <>
+          <h3>Collected per day</h3>
+          <div className="bars" role="img" aria-label="Money collected per day">
+            {rev.daily.map((x) => (
+              <div key={x.day} title={`${x.day}: ৳${taka(x.collected)} collected, MRR ৳${taka(x.mrr)}, ${x.paying} paying`}
+                style={{ height: `${Math.round((Number(x.collected) / maxPaid) * 100)}%` }} />
+            ))}
+          </div>
+          <p className="muted">From the nightly stats (02:35 Dhaka); today shows tomorrow.</p>
+        </>
+      )}
       <h2>Usage</h2>
       <div className="tiles">
         {tile('Staff today', d.usage.dau)}
