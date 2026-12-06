@@ -10,7 +10,7 @@ import { addNote, adjustCredits } from '../actions';
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ pack?: string; msg?: string }> };
 
 type Usage = {
-  plan: { key: string; name: string; version: number; period: string; renews_at: string | null } | null;
+  plan: { key: string; name: string; version: number; period: string; renews_at: string | null; auto_renew?: boolean; next?: string | null; next_at?: string | null } | null;
   meters: { meter: string; used: number; max: number | null; mode: string; level: string }[];
   flags: Record<string, boolean>;
   grants: { id: string; purpose: string; access: string; state: string; requested_by: string | null; requested_at: string; ends_at: string | null }[];
@@ -96,7 +96,7 @@ export default async function InstitutionPage({ params, searchParams }: Props) {
       )}
       {msg && <p role="status">{msg}</p>}
       <h2>Plan and usage</h2>
-      <p>{usage?.plan ? `${usage.plan.name} v${usage.plan.version} · ${usage.plan.period}${usage.plan.renews_at ? ` · renews ${dhakaTime(usage.plan.renews_at)}` : ''}` : 'No plan (no limits)'}</p>
+      <p>{usage?.plan ? `${usage.plan.name} v${usage.plan.version} · ${usage.plan.period}${usage.plan.renews_at ? ` · renews ${dhakaTime(usage.plan.renews_at)}` : ''}${usage.plan.auto_renew === false ? ' · auto-renew off' : ''}${usage.plan.next ? ` · changes to ${usage.plan.next} on ${dhakaTime(usage.plan.next_at)}` : ''}` : 'No plan (no limits)'}</p>
       <table>
         <thead><tr><th>Meter</th><th>Used</th><th>Limit</th></tr></thead>
         <tbody>

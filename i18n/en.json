@@ -3554,5 +3554,13 @@
   "credit_expires": "Some credits expire on %1$s",
   "credit_buy": "Buy more credits",
   "credit_pack_sms": "%1$s SMS credits",
-  "credit_pack_ai": "%1$s AI credits"
+  "credit_pack_ai": "%1$s AI credits",
+  "bill_auto_renew": "Auto-renew",
+  "bill_auto_renew_on": "A renewal invoice comes 7 days before the paid period ends",
+  "bill_auto_renew_off": "The plan ends with the paid period",
+  "bill_change_on": "Changes to %1$s on %2$s",
+  "bill_change_cancel": "Keep the current plan",
+  "bill_upgrade_days": "You pay the difference for the %1$s days left; the plan changes as soon as it is paid",
+  "bill_starts_on": "Starts on %1$s, when the paid period ends",
+  "bill_schedule": "Schedule the change"
 }

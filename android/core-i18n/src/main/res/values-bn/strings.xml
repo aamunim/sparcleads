@@ -428,7 +428,12 @@
     <string name="bank_title_home">লিড ব্যাংক</string>
     <string name="bill_amount">৳%1$s</string>
     <string name="bill_apply">দিন</string>
+    <string name="bill_auto_renew">স্বয়ংক্রিয় নবায়ন</string>
+    <string name="bill_auto_renew_off">পরিশোধিত মেয়াদের সাথে প্ল্যান শেষ হবে</string>
+    <string name="bill_auto_renew_on">মেয়াদ শেষের ৭ দিন আগে নবায়নের ইনভয়েস আসবে</string>
     <string name="bill_buy">প্ল্যান কিনুন বা বদলান</string>
+    <string name="bill_change_cancel">বর্তমান প্ল্যানই রাখুন</string>
+    <string name="bill_change_on">%2$s তারিখে %1$s-এ বদলাবে</string>
     <string name="bill_checkout">ইনভয়েস বানিয়ে টাকা দিন</string>
     <string name="bill_coupon">কুপন কোড</string>
     <string name="bill_discount">ছাড় ৳%1$s</string>
@@ -439,8 +444,11 @@
     <string name="bill_no_web">কম্পিউটার থেকে পেমেন্ট পেজ খুলুন, বা টাকা দিতে আমাদের সাথে যোগাযোগ করুন।</string>
     <string name="bill_paid">পরিশোধিত</string>
     <string name="bill_pay">এখন টাকা দিন</string>
+    <string name="bill_schedule">পরিবর্তন নির্ধারণ করুন</string>
     <string name="bill_slip_sent">স্লিপ পাঠানো হয়েছে · নিশ্চিত করার অপেক্ষায়</string>
+    <string name="bill_starts_on">%1$s তারিখে, পরিশোধিত মেয়াদ শেষে শুরু হবে</string>
     <string name="bill_title">বিলিং</string>
+    <string name="bill_upgrade_days">বাকি %1$s দিনের পার্থক্য দিতে হবে; পরিশোধ হলেই প্ল্যান বদলাবে</string>
     <string name="bill_vat">ভ্যাট %1$s%% ৳%2$s</string>
     <string name="bill_view">দেখুন</string>
     <string name="bill_void">বাতিল</string>

@@ -48,6 +48,7 @@ import com.sparcleads.atracker.core.model.CreditBreakdown
 import com.sparcleads.atracker.core.model.CreditOverview
 import com.sparcleads.atracker.core.model.CreditResult
 import com.sparcleads.atracker.core.model.CreditStatus
+import com.sparcleads.atracker.core.model.CreditWallets
 import com.sparcleads.atracker.core.model.DeletedLead
 import com.sparcleads.atracker.core.model.DiscountAnswer
 import com.sparcleads.atracker.core.model.DiscountQueue
@@ -1482,7 +1483,19 @@ class LeadRepository(private val api: SupabaseRpc) {
         }
     )
 
-    suspend fun creditsStatus(): Result<CreditStatus> = api.rpc("credits_status", buildJsonObject {})
+    suspend fun billingPlanSchedule(plan: String, period: String): Result<Unit> = api.rpcUnit(
+        "billing_plan_schedule",
+        buildJsonObject {
+            put("p_plan", plan)
+            put("p_period", period)
+        }
+    )
+
+    suspend fun billingPlanScheduleCancel(): Result<Unit> = api.rpcUnit("billing_plan_schedule_cancel", buildJsonObject {})
+
+    suspend fun billingAutoRenew(on: Boolean): Result<Unit> = api.rpcUnit("billing_auto_renew", buildJsonObject { put("p_on", on) })
+
+    suspend fun creditsStatus(): Result<CreditWallets> = api.rpc("credits_status", buildJsonObject {})
 
     suspend fun creditTopupCheckout(pack: String): Result<Invoice> = api.rpc(
         "credit_topup_checkout",

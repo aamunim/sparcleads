@@ -136,11 +136,31 @@ data class BillingStatus(
     @SerialName("paid_until") val paidUntil: String? = null,
     @SerialName("trial_ends_at") val trialEndsAt: String? = null,
     @SerialName("can_manage") val canManage: Boolean = false,
+    val subscription: BillingSubscription? = null,
     val invoices: List<Invoice> = emptyList(),
     val payments: List<BillingPayment> = emptyList(),
     val plans: List<BillingPlan> = emptyList()
 ) {
     val openInvoices: List<Invoice> get() = invoices.filter { it.status == "open" }
+}
+
+/** The plan being paid for, whether it renews, and a change waiting for the end of the paid period (§8.5.3). */
+@Serializable
+data class BillingSubscription(
+    val plan: String = "",
+    @SerialName("name_en") val nameEn: String = "",
+    @SerialName("name_bn") val nameBn: String = "",
+    val period: String = "monthly",
+    @SerialName("auto_renew") val autoRenew: Boolean = true,
+    @SerialName("next_plan") val nextPlan: String? = null,
+    @SerialName("next_name_en") val nextNameEn: String? = null,
+    @SerialName("next_name_bn") val nextNameBn: String? = null,
+    @SerialName("next_period") val nextPeriod: String? = null,
+    @SerialName("next_at") val nextAt: String? = null
+) {
+    fun name(bangla: Boolean): String = if (bangla && nameBn.isNotBlank()) nameBn else nameEn
+
+    fun nextName(bangla: Boolean): String? = if (bangla && !nextNameBn.isNullOrBlank()) nextNameBn else nextNameEn
 }
 
 @Serializable
@@ -153,8 +173,14 @@ data class BillingQuote(
     @SerialName("vat_rate") val vatRate: Double = 0.0,
     @SerialName("vat_amount") val vatAmount: Double = 0.0,
     val total: Double = 0.0,
-    val coupon: CouponInfo? = null
-)
+    val coupon: CouponInfo? = null,
+    /** new, renew, upgrade (pay the difference now) or scheduled (starts at the end of the paid period). */
+    val mode: String = "new",
+    @SerialName("effective_at") val effectiveAt: String? = null,
+    @SerialName("days_left") val daysLeft: Int? = null
+) {
+    val scheduled: Boolean get() = mode == "scheduled"
+}
 
 /** More → Plan and usage → Credits (§8.5.6): SMS and AI balances and the packs to buy more. */
 @Serializable
@@ -183,7 +209,7 @@ data class CreditPack(
 }
 
 @Serializable
-data class CreditStatus(
+data class CreditWallets(
     val wallets: List<CreditWallet> = emptyList(),
     val packs: List<CreditPack> = emptyList(),
     @SerialName("can_manage") val canManage: Boolean = false

@@ -32,4 +32,12 @@ class BillingTest {
         assertEquals(0f, CreditWallet(balance = 5, reference = 0).left())
         assertEquals(1f, CreditWallet(balance = 150, reference = 100).left())
     }
+
+    @Test
+    fun aScheduledChangeHasItsPlanName() {
+        val s = BillingSubscription(nameEn = "Growth", nextNameEn = "Starter", nextNameBn = "স্টার্টার")
+        assertEquals("স্টার্টার", s.nextName(true))
+        assertEquals("Starter", s.nextName(false))
+        assertEquals(true, BillingQuote(mode = "scheduled").scheduled)
+    }
 }

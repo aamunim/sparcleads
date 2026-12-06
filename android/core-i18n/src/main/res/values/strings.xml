@@ -428,7 +428,12 @@
     <string name="bank_title_home">Lead Bank</string>
     <string name="bill_amount">৳%1$s</string>
     <string name="bill_apply">Apply</string>
+    <string name="bill_auto_renew">Auto-renew</string>
+    <string name="bill_auto_renew_off">The plan ends with the paid period</string>
+    <string name="bill_auto_renew_on">A renewal invoice comes 7 days before the paid period ends</string>
     <string name="bill_buy">Buy or change the plan</string>
+    <string name="bill_change_cancel">Keep the current plan</string>
+    <string name="bill_change_on">Changes to %1$s on %2$s</string>
     <string name="bill_checkout">Make invoice and pay</string>
     <string name="bill_coupon">Coupon code</string>
     <string name="bill_discount">Discount ৳%1$s</string>
@@ -439,8 +444,11 @@
     <string name="bill_no_web">Open the payment page from a computer, or contact us to pay.</string>
     <string name="bill_paid">Paid</string>
     <string name="bill_pay">Pay now</string>
+    <string name="bill_schedule">Schedule the change</string>
     <string name="bill_slip_sent">Slip sent · waiting for confirmation</string>
+    <string name="bill_starts_on">Starts on %1$s, when the paid period ends</string>
     <string name="bill_title">Billing</string>
+    <string name="bill_upgrade_days">You pay the difference for the %1$s days left; the plan changes as soon as it is paid</string>
     <string name="bill_vat">VAT %1$s%% ৳%2$s</string>
     <string name="bill_view">View</string>
     <string name="bill_void">Cancelled</string>
