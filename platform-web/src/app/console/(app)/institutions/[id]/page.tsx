@@ -1,11 +1,22 @@
-import { canSuspend, statusLabel } from '@/lib/console';
+import { GRANT_STATE, canSuspend, dhakaTime, statusLabel } from '@/lib/console';
 import { serverSupabase } from '@/lib/supabase/server';
 import { SuspendForm } from './SuspendForm';
+import { savePack } from '../../packs/actions';
+import { setPlan } from '../../plans/actions';
+import { adjustBilling } from '../../billing/actions';
+import { requestSupport } from './support/actions';
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ pack?: string; msg?: string }> };
+
+type Usage = {
+  plan: { key: string; name: string; version: number; period: string; renews_at: string | null } | null;
+  meters: { meter: string; used: number; max: number | null; mode: string; level: string }[];
+  flags: Record<string, boolean>;
+  grants: { id: string; purpose: string; access: string; state: string; requested_by: string | null; requested_at: string; ends_at: string | null }[];
+};
 
 type Detail = {
-  institution: { id: string; name: string; slug: string; status: string; created_at: string };
+  institution: { id: string; name: string; slug: string; status: string; created_at: string; paid_until?: string | null; trial_ends_at?: string | null };
   account_owner: { email: string; full_name: string | null } | null;
   members_by_role: Record<string, number>;
   pending_invites: { id: string; method: string; target: string | null; role_key: string; expires_at: string }[];
@@ -13,12 +24,17 @@ type Detail = {
 };
 
 // Institution detail (§8.4.4, Overview and Members tabs): counts and names only, never lead data.
-export default async function InstitutionPage({ params }: Props) {
+export default async function InstitutionPage({ params, searchParams }: Props) {
   const { id } = await params;
+  const { pack, msg } = await searchParams;
   const supabase = await serverSupabase();
   const { data, error } = await supabase!.rpc('platform_institution_detail', { p_id: id });
   if (error) return <main><p role="alert" className="error">{error.message}</p></main>;
   const d = data as Detail;
+  const { data: u } = await supabase!.rpc('platform_institution_usage', { p_institution: id });
+  const usage = u as unknown as Usage | null;
+  const { data: pl } = await supabase!.rpc('platform_plans');
+  const plans = (pl ?? []) as unknown as { key: string; name_en: string; version: number }[];
   const status = d.institution.status;
   return (
     <main className="wide">
@@ -44,6 +60,91 @@ export default async function InstitutionPage({ params }: Props) {
           <SuspendForm id={d.institution.id} suspended={status === 'suspended'} />
         </>
       )}
+      {msg && <p role="status">{msg}</p>}
+      <h2>Plan and usage</h2>
+      <p>{usage?.plan ? `${usage.plan.name} v${usage.plan.version} · ${usage.plan.period}${usage.plan.renews_at ? ` · renews ${dhakaTime(usage.plan.renews_at)}` : ''}` : 'No plan (no limits)'}</p>
+      <table>
+        <thead><tr><th>Meter</th><th>Used</th><th>Limit</th></tr></thead>
+        <tbody>
+          {(usage?.meters ?? []).map((m) => (
+            <tr key={m.meter} className={m.level === 'full' ? 'error' : undefined}>
+              <td>{m.meter}</td><td>{m.used}</td><td>{m.max ?? '∞'}{m.max != null ? ` (${m.mode})` : ''}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <form action={setPlan} className="row">
+        <input type="hidden" name="institution" value={d.institution.id} />
+        <select name="plan" required defaultValue={usage?.plan?.key ?? ''}>
+          <option value="">Plan…</option>
+          {plans.map((p) => <option key={p.key} value={p.key}>{p.name_en} v{p.version}</option>)}
+        </select>
+        <select name="period" defaultValue={usage?.plan?.period ?? 'monthly'}>
+          <option value="monthly">monthly</option>
+          <option value="yearly">yearly</option>
+        </select>
+        <label>Renews<input type="date" name="renews_at" /></label>
+        <input name="reason" required minLength={3} placeholder="Reason" />
+        <button type="submit">Set plan</button>
+      </form>
+      <h2>Billing</h2>
+      <p className="muted">
+        Paid until {dhakaTime(d.institution.paid_until) || '—'} · trial ends {dhakaTime(d.institution.trial_ends_at) || '—'} ·{' '}
+        <a href="/console/billing">Invoices</a>
+      </p>
+      <form action={adjustBilling} className="row">
+        <input type="hidden" name="institution" value={d.institution.id} />
+        <select name="kind" defaultValue="extend_trial">
+          <option value="extend_trial">Extend trial</option>
+          <option value="extend_period">Extend paid period</option>
+        </select>
+        <label>Days<input type="number" name="days" min={1} max={365} required defaultValue={7} /></label>
+        <input name="reason" required minLength={3} placeholder="Reason" />
+        <button type="submit">Adjust</button>
+      </form>
+      <h2>Feature flags here</h2>
+      <p className="muted">
+        {Object.entries(usage?.flags ?? {}).map(([k, on]) => `${k}: ${on ? 'on' : 'off'}`).join(' · ') || 'No flags'} · <a href="/console/flags">Change</a>
+      </p>
+      <h2>Support access</h2>
+      <ul>
+        {(usage?.grants ?? []).map((g) => (
+          <li key={g.id}>
+            {dhakaTime(g.requested_at)} · {g.requested_by ?? '—'} · {g.access} · {GRANT_STATE[g.state] ?? g.state}
+            {g.state === 'active' && <> · until {dhakaTime(g.ends_at)} · <a href={`/console/institutions/${d.institution.id}/support`}>Open</a></>}
+            <div className="muted">{g.purpose}</div>
+          </li>
+        ))}
+        {(usage?.grants ?? []).length === 0 && <li>No requests yet</li>}
+      </ul>
+      <form action={requestSupport} className="stack">
+        <input type="hidden" name="institution" value={d.institution.id} />
+        <label>Why you need access<input name="purpose" required minLength={5} maxLength={300} placeholder="Fix the stage names they asked about" /></label>
+        <select name="access" defaultValue="view">
+          <option value="view">See only</option>
+          <option value="fix">See and fix</option>
+        </select>
+        <select name="role" defaultValue="admin">
+          <option value="admin">as Admin</option>
+          <option value="manager">as Manager</option>
+          <option value="counsellor">as Counsellor</option>
+          <option value="viewer">as Viewer</option>
+        </select>
+        <select name="hours" defaultValue="4">
+          <option value="1">1 hour</option>
+          <option value="4">4 hours</option>
+          <option value="24">24 hours</option>
+        </select>
+        <button type="submit">Ask the Super Admin</button>
+      </form>
+      <h2>Save setup as a pack</h2>
+      {pack && <p role="status">{pack}</p>}
+      <form action={savePack} className="stack">
+        <input type="hidden" name="institution" value={d.institution.id} />
+        <label>Pack name<input name="name" required maxLength={80} placeholder="Private university (Dhaka)" /></label>
+        <label>Note<input name="note" maxLength={500} /></label>
+        <button type="submit">Save pack</button>
+      </form>
       <h2>History</h2>
       <ul>
         {d.history.map((h, i) => (

@@ -23,8 +23,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -32,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sparcleads.atracker.core.data.CallSync
+import com.sparcleads.atracker.core.data.CrashReporter
 import com.sparcleads.atracker.core.data.DraftStore
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.data.LocalePrefs
@@ -69,6 +72,7 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.launch
 
 /** Home until the Stage 4 Home screen: opens the leads, the inbox and the language screen. */
 @Composable
@@ -103,6 +107,11 @@ fun HomeScreen(
     var visits by remember { mutableStateOf<List<TodayVisit>?>(null) }
     var callSyncOn by remember { mutableStateOf(false) }
     var supervisorOn by remember { mutableStateOf(false) }
+    var supportUnread by remember { mutableStateOf(0) }
+    var supportBanner by remember { mutableStateOf<com.sparcleads.atracker.core.model.SupportBanner?>(null) }
+    var planWarn by remember { mutableStateOf(false) }
+    var announcements by remember { mutableStateOf<List<com.sparcleads.atracker.core.model.Announcement>>(emptyList()) }
+    val annScope = rememberCoroutineScope()
     LaunchedEffect(openLead) {
         if (openLead != null) {
             // a destination from a notice: "lead/<id>", "handover/<id>" or "handovers"
@@ -193,6 +202,12 @@ fun HomeScreen(
             canSms = leads.smsCanSend().getOrDefault(false)
             callSyncOn = callSync.state().enabled
             supervisorOn = leads.supervisorHome().getOrNull()?.on == true
+            supportUnread = leads.supportUnread().getOrDefault(0)
+            supportBanner = leads.supportBanner().getOrNull()
+            planWarn = leads.planStatus().getOrNull()?.meters?.any { it.level == "full" } == true
+            announcements = leads.announcements(
+                runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
+            ).getOrDefault(emptyList())
             leads.homeSummary().onSuccess { today = it }
             leads.creditStatus().onSuccess { credits = it.takeIf { c -> c.enabled } }
             // the "This month" card (§4.2 5.3), when the person may see reports and it is switched on
@@ -214,6 +229,7 @@ fun HomeScreen(
 
     LaunchedEffect(institutionId, allowed) {
         runCatching { Push.checkIn(context, notifications) }
+        CrashReporter.sendPending(context, leads)
         unread = notifications.unreadCounts().getOrNull()?.current ?: 0
         if (!allowed && !askedThisSession && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) showDisclosure = true
     }
@@ -397,7 +413,56 @@ fun HomeScreen(
     }
     val role = roleLabel(status.bootstrap.roleKey)
     Column(Modifier.fillMaxSize()) {
+        supportBanner?.let { b ->
+            Banner(
+                stringResource(
+                    if (b.access == "fix") S.string.sa_banner_fix else S.string.sa_banner_view,
+                    b.by ?: "—"
+                ),
+                At.colors.danger,
+                Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
+                    .clickable(enabled = b.canEnd) { leadStart = "supportaccess" },
+                icon = AtIcons.ShieldCheck
+            )
+        }
         if (tab == "home") {
+            val bangla = java.util.Locale.getDefault().language == "bn"
+            announcements.forEach { a ->
+                Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
+                    Banner(
+                        a.body(bangla),
+                        when (a.severity) {
+                            "critical" -> At.colors.danger
+                            "warning" -> At.colors.warn
+                            else -> At.colors.info
+                        },
+                        icon = if (a.severity == "info") AtIcons.Info else AtIcons.TriangleAlert,
+                        title = a.title(bangla),
+                        action = a.buttonLabel?.takeIf { a.appRoute != null || a.webUrl != null },
+                        onAction = {
+                            a.appRoute?.let { leadStart = it }
+                                ?: a.webUrl?.let { url -> context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
+                        }
+                    )
+                    if (a.canDismiss) {
+                        TextButton(
+                            onClick = {
+                                announcements = announcements - a
+                                annScope.launch { leads.announcementDismiss(a.id) }
+                            },
+                            modifier = Modifier.align(Alignment.End)
+                        ) { Text(stringResource(S.string.ann_dismiss)) }
+                    }
+                }
+            }
+            if (planWarn) {
+                Banner(
+                    stringResource(S.string.plan_warn),
+                    At.colors.warn,
+                    Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp).clickable { leadStart = "plan" },
+                    icon = AtIcons.TriangleAlert
+                )
+            }
             nudge?.nudge?.let { n ->
                 Banner(
                     stringResource(nudgeTitle(n.reason)),
@@ -418,6 +483,9 @@ fun HomeScreen(
                         canSwitch = status.canSwitch,
                         callSyncOn = callSyncOn,
                         supervisorOn = supervisorOn,
+                        supportUnread = supportUnread,
+                        canSeePlan = "*" in perms || "settings.manage" in perms || "billing.view" in perms,
+                        isOwner = status.bootstrap.roleKey == "owner",
                         canBank = institution.writable && ("*" in perms || "bank.manage" in perms),
                         canSeeChanges =
                         "*" in perms || "leads.view_all" in perms || "settings.manage" in perms || "leads.view_team" in perms,

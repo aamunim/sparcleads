@@ -1,0 +1,33 @@
+'use server';
+
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import { serverSupabase } from '@/lib/supabase/server';
+
+// Platform admins (§8.4.10): add or change by email, remove. They enrol TOTP at their first sign-in.
+
+export async function setAdmin(form: FormData): Promise<void> {
+  const supabase = await serverSupabase();
+  let msg = 'Saved. They set up two-step sign-in the first time they open the console.';
+  if (supabase) {
+    const { error } = await supabase.rpc('platform_admin_set', {
+      p_email: String(form.get('email') ?? ''),
+      p_role: String(form.get('role') ?? 'read_only'),
+      p_name: String(form.get('name') ?? '') || undefined,
+    });
+    if (error) msg = error.message;
+  }
+  revalidatePath('/console/admins');
+  redirect(`/console/admins?msg=${encodeURIComponent(msg)}`);
+}
+
+export async function removeAdmin(form: FormData): Promise<void> {
+  const supabase = await serverSupabase();
+  let msg = 'Removed.';
+  if (supabase) {
+    const { error } = await supabase.rpc('platform_admin_remove', { p_user: String(form.get('user') ?? '') });
+    if (error) msg = error.message;
+  }
+  revalidatePath('/console/admins');
+  redirect(`/console/admins?msg=${encodeURIComponent(msg)}`);
+}

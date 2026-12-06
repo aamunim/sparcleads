@@ -1,0 +1,21 @@
+package com.sparcleads.atracker.core.model
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class BillingTest {
+    @Test
+    fun payUrlNeedsAnOpenInvoiceAndAHost() {
+        val i = Invoice(status = "open", payPath = "/billing/abc")
+        assertEquals("https://app.example.org/billing/abc", i.payUrl("https://app.example.org/"))
+        assertNull(i.payUrl(null))
+        assertNull(i.copy(status = "paid").payUrl("https://app.example.org"))
+    }
+
+    @Test
+    fun openInvoicesOnly() {
+        val s = BillingStatus(invoices = listOf(Invoice(id = "1"), Invoice(id = "2", status = "paid")))
+        assertEquals(listOf("1"), s.openInvoices.map { it.id })
+    }
+}

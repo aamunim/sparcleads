@@ -596,6 +596,38 @@
     "supervisor_chat_messages": {
       "insert": "with c as (insert into public.supervisor_chats (institution_id, user_id, title) values ('{inst}', '{user}', 'Hi') returning id) insert into public.supervisor_chat_messages (institution_id, chat_id, role, body) select '{inst}', c.id, 'user', 'Hi' from c",
       "readable_by_member": false
+    },
+    "subscriptions": {
+      "insert": "insert into public.subscriptions (institution_id, plan_version_id) select '{inst}', v.id from public.plan_versions v join public.plans p on p.id = v.plan_id where p.key = 'pro' order by v.version desc limit 1",
+      "readable_by_member": true
+    },
+    "plan_limit_notices": {
+      "insert": "insert into public.plan_limit_notices (institution_id, meter, level, month) values ('{inst}', '{tag}', 80, '2026-12-01')",
+      "readable_by_member": true
+    },
+    "support_grants": {
+      "insert": "insert into public.support_grants (id, institution_id, purpose) values ('{uuid}', '{inst}', 'Check {tag}')",
+      "readable_by_member": true
+    },
+    "webhooks": {
+      "insert": "insert into public.webhooks (id, institution_id, name, url, events) values ('{uuid}', '{inst}', 'Hook {tag}', 'https://hooks.example.org/{tag}', '{lead.created}')",
+      "readable_by_member": true
+    },
+    "webhook_deliveries": {
+      "insert": "with w as (insert into public.webhooks (institution_id, name, url, events) values ('{inst}', 'Hook {tag}', 'https://hooks.example.org/{tag}', '{lead.created}') returning id) insert into public.webhook_deliveries (id, institution_id, webhook_id, event, payload) select '{uuid}', '{inst}', w.id, 'lead.created', '{}' from w",
+      "readable_by_member": true
+    },
+    "api_keys": {
+      "insert": "insert into public.api_keys (id, institution_id, name, prefix) values ('{uuid}', '{inst}', 'Key {tag}', 'atk_{tag}')",
+      "readable_by_member": true
+    },
+    "invoices": {
+      "insert": "insert into public.invoices (id, institution_id, number) values ('{uuid}', '{inst}', 'INV-T-{tag}')",
+      "readable_by_member": true
+    },
+    "billing_payments": {
+      "insert": "with i as (insert into public.invoices (institution_id, number) values ('{inst}', 'INV-P-{tag}') returning id) insert into public.billing_payments (id, institution_id, invoice_id, method, amount) select '{uuid}', '{inst}', i.id, 'bank', 100 from i",
+      "readable_by_member": true
     }
   }
 }

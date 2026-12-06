@@ -8,6 +8,7 @@ import com.sparcleads.atracker.core.model.AdmissionTest
 import com.sparcleads.atracker.core.model.AdmitResult
 import com.sparcleads.atracker.core.model.AiAdmin
 import com.sparcleads.atracker.core.model.AiCredit
+import com.sparcleads.atracker.core.model.Announcement
 import com.sparcleads.atracker.core.model.AppTimeReport
 import com.sparcleads.atracker.core.model.ApprovalAnswer
 import com.sparcleads.atracker.core.model.ApprovalFlows
@@ -19,6 +20,8 @@ import com.sparcleads.atracker.core.model.BankPullResult
 import com.sparcleads.atracker.core.model.BankReturnResult
 import com.sparcleads.atracker.core.model.BankRow
 import com.sparcleads.atracker.core.model.BankSummary
+import com.sparcleads.atracker.core.model.BillingQuote
+import com.sparcleads.atracker.core.model.BillingStatus
 import com.sparcleads.atracker.core.model.BuilderResult
 import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.CallLock
@@ -34,6 +37,7 @@ import com.sparcleads.atracker.core.model.CompareTrend
 import com.sparcleads.atracker.core.model.Competitor
 import com.sparcleads.atracker.core.model.ConcessionOption
 import com.sparcleads.atracker.core.model.ConcessionTypes
+import com.sparcleads.atracker.core.model.ConfigVersionRow
 import com.sparcleads.atracker.core.model.ContribPerson
 import com.sparcleads.atracker.core.model.ContribStudent
 import com.sparcleads.atracker.core.model.ContribStudentRow
@@ -71,6 +75,9 @@ import com.sparcleads.atracker.core.model.HolidaySaved
 import com.sparcleads.atracker.core.model.HomeSummary
 import com.sparcleads.atracker.core.model.ImportBatch
 import com.sparcleads.atracker.core.model.ImportChunk
+import com.sparcleads.atracker.core.model.IntegrationText
+import com.sparcleads.atracker.core.model.Integrations
+import com.sparcleads.atracker.core.model.Invoice
 import com.sparcleads.atracker.core.model.IssuedDocument
 import com.sparcleads.atracker.core.model.LeadCalls
 import com.sparcleads.atracker.core.model.LeadChance
@@ -108,11 +115,13 @@ import com.sparcleads.atracker.core.model.NumberPatterns
 import com.sparcleads.atracker.core.model.NumberPreview
 import com.sparcleads.atracker.core.model.OfficeCalendar
 import com.sparcleads.atracker.core.model.OpenNudge
+import com.sparcleads.atracker.core.model.PackPartDiff
 import com.sparcleads.atracker.core.model.PaperResult
 import com.sparcleads.atracker.core.model.PaymentDone
 import com.sparcleads.atracker.core.model.PaymentLink
 import com.sparcleads.atracker.core.model.PersonActivity
 import com.sparcleads.atracker.core.model.PhoneHint
+import com.sparcleads.atracker.core.model.PlanStatus
 import com.sparcleads.atracker.core.model.PortalImportResult
 import com.sparcleads.atracker.core.model.Receipt
 import com.sparcleads.atracker.core.model.RecentContact
@@ -138,6 +147,7 @@ import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.ShareLead
 import com.sparcleads.atracker.core.model.SharePerson
 import com.sparcleads.atracker.core.model.Shares
+import com.sparcleads.atracker.core.model.ShownOnce
 import com.sparcleads.atracker.core.model.SmsAdmin
 import com.sparcleads.atracker.core.model.SmsBadNumber
 import com.sparcleads.atracker.core.model.SmsBalance
@@ -169,6 +179,10 @@ import com.sparcleads.atracker.core.model.SupRuleStat
 import com.sparcleads.atracker.core.model.SupTargets
 import com.sparcleads.atracker.core.model.SupTask
 import com.sparcleads.atracker.core.model.SupTipState
+import com.sparcleads.atracker.core.model.SupportBanner
+import com.sparcleads.atracker.core.model.SupportChat
+import com.sparcleads.atracker.core.model.SupportFile
+import com.sparcleads.atracker.core.model.SupportGrant
 import com.sparcleads.atracker.core.model.SyncHealth
 import com.sparcleads.atracker.core.model.TagItem
 import com.sparcleads.atracker.core.model.TaskDraft
@@ -191,6 +205,7 @@ import com.sparcleads.atracker.core.model.WaLog
 import com.sparcleads.atracker.core.model.WaReport
 import com.sparcleads.atracker.core.model.WaitlistEntry
 import com.sparcleads.atracker.core.model.WaitlistPage
+import com.sparcleads.atracker.core.model.WebhookDelivery
 import com.sparcleads.atracker.core.model.WfBulk
 import com.sparcleads.atracker.core.model.WfPreset
 import com.sparcleads.atracker.core.model.WorkflowCard
@@ -1403,6 +1418,234 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_message", message)
             put("p_index", index)
             put("p_yes", yes)
+        }
+    )
+
+    // ---------------------------------------------------------------- Config history and practice promote (§8.2, 20261206000200_config_packs.sql)
+
+    suspend fun configHistory(kind: String? = null, before: String? = null): Result<List<ConfigVersionRow>> = api.rpc(
+        "config_history",
+        buildJsonObject {
+            put("p_kind", kind)
+            put("p_limit", 50)
+            put("p_before", before)
+        }
+    )
+
+    suspend fun configVersion(id: String): Result<JsonObject> = api.rpc("config_version_get", buildJsonObject { put("p_id", id) })
+
+    suspend fun configRollback(id: String): Result<JsonObject> = api.rpc("config_rollback", buildJsonObject { put("p_id", id) })
+
+    suspend fun sandboxPreview(): Result<Map<String, PackPartDiff>> = api.rpc("sandbox_promote_preview", buildJsonObject {})
+
+    suspend fun sandboxPromote(parts: List<String>): Result<JsonObject> = api.rpc(
+        "sandbox_promote",
+        buildJsonObject { put("p_parts", buildJsonArray { parts.forEach { add(JsonPrimitive(it)) } }) }
+    )
+
+    // ---------------------------------------------------------------- Plan, flags and support access (§8.2, 20261206000300_plans_flags_support.sql)
+
+    suspend fun planStatus(): Result<PlanStatus> = api.rpc("plan_status", buildJsonObject {})
+
+    suspend fun featureFlags(): Result<Map<String, Boolean>> = api.rpc("my_feature_flags", buildJsonObject {})
+
+    suspend fun supportGrants(): Result<List<SupportGrant>> = api.rpc("support_grants_list", buildJsonObject {})
+
+    suspend fun supportGrantAnswer(id: String, allow: Boolean): Result<SupportGrant> = api.rpc(
+        "support_grant_answer",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_allow", allow)
+        }
+    )
+
+    suspend fun supportGrantEnd(id: String): Result<Unit> = api.rpcUnit("support_grant_end", buildJsonObject { put("p_id", id) })
+
+    // Billing (§8.5, 20261206000600_billing.sql)
+    suspend fun billingStatus(): Result<BillingStatus> = api.rpc("billing_status", buildJsonObject {})
+
+    suspend fun billingQuote(plan: String, period: String, coupon: String?): Result<BillingQuote> = api.rpc(
+        "billing_quote",
+        buildJsonObject {
+            put("p_plan", plan)
+            put("p_period", period)
+            put("p_coupon", coupon?.takeIf { it.isNotBlank() })
+        }
+    )
+
+    suspend fun billingCheckout(plan: String, period: String, coupon: String?): Result<Invoice> = api.rpc(
+        "billing_checkout",
+        buildJsonObject {
+            put("p_plan", plan)
+            put("p_period", period)
+            put("p_coupon", coupon?.takeIf { it.isNotBlank() })
+        }
+    )
+
+    // Settings → Integrations (§8.3)
+    suspend fun integrations(): Result<Integrations> = api.rpc("integrations_get", buildJsonObject {})
+
+    suspend fun webhookSave(id: String?, name: String, url: String, events: List<String>, active: Boolean): Result<ShownOnce> = api.rpc(
+        "webhook_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_name", name)
+            put("p_url", url)
+            put("p_events", JsonArray(events.map { JsonPrimitive(it) }))
+            put("p_active", active)
+        }
+    )
+
+    suspend fun webhookRotate(id: String): Result<ShownOnce> = api.rpc("webhook_rotate", buildJsonObject { put("p_id", id) })
+
+    suspend fun webhookDelete(id: String): Result<Unit> = api.rpcUnit("webhook_delete", buildJsonObject { put("p_id", id) })
+
+    suspend fun webhookTest(id: String): Result<Unit> = api.rpcUnit("webhook_test", buildJsonObject { put("p_id", id) })
+
+    suspend fun webhookDeliveries(id: String): Result<List<WebhookDelivery>> = api.rpc(
+        "webhook_deliveries_list",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_limit", 50)
+        }
+    )
+
+    suspend fun webhookRedeliver(deliveryId: String): Result<Unit> = api.rpcUnit(
+        "webhook_redeliver",
+        buildJsonObject {
+            put("p_delivery", deliveryId)
+        }
+    )
+
+    suspend fun apiKeyCreate(name: String, sourceKey: String?): Result<ShownOnce> = api.rpc(
+        "api_key_create",
+        buildJsonObject {
+            put("p_name", name)
+            put("p_source_key", sourceKey)
+        }
+    )
+
+    suspend fun apiKeyRevoke(id: String): Result<Unit> = api.rpcUnit("api_key_revoke", buildJsonObject { put("p_id", id) })
+
+    /** Where the lead API lives for this app's project. */
+    fun leadApiUrl(): String = IntegrationText.apiUrl(api.supabase.supabaseUrl)
+
+    // Platform announcements (§8.4.7)
+    suspend fun announcements(appVersion: String?): Result<List<Announcement>> =
+        api.rpc("my_announcements", buildJsonObject { put("p_app_version", appVersion) })
+
+    suspend fun announcementDismiss(id: String): Result<Unit> = api.rpcUnit("announcement_dismiss", buildJsonObject { put("p_id", id) })
+
+    /** Null when platform support is not in the institution. */
+    suspend fun supportBanner(): Result<SupportBanner?> = api.rpc("support_banner", buildJsonObject {})
+
+    // ---------------------------------------------------------------- Contact developer (§8.1, 20261206000100_support_chat.sql)
+
+    suspend fun supportChat(): Result<SupportChat> = api.rpc("chat_get", buildJsonObject {})
+
+    suspend fun supportUnread(): Result<Int> = api.rpc("chat_unread", buildJsonObject {})
+
+    suspend fun supportSend(
+        text: String,
+        files: List<SupportFile> = emptyList(),
+        replyTo: String? = null,
+        topicKind: String? = null,
+        info: Map<String, String> = emptyMap()
+    ): Result<String> = api.rpc(
+        "chat_send",
+        buildJsonObject {
+            put("p_body", text)
+            put(
+                "p_files",
+                buildJsonArray {
+                    files.forEach { f ->
+                        add(
+                            buildJsonObject {
+                                put("path", f.path)
+                                put("type", f.type)
+                            }
+                        )
+                    }
+                }
+            )
+            put("p_reply_to", replyTo)
+            put("p_topic_kind", topicKind)
+            put("p_info", buildJsonObject { info.forEach { (k, v) -> put(k, v) } })
+        }
+    )
+
+    suspend fun supportReact(message: String, emoji: String): Result<Unit> = api.rpcUnit(
+        "chat_react",
+        buildJsonObject {
+            put("p_message", message)
+            put("p_emoji", emoji)
+        }
+    )
+
+    suspend fun supportDelete(message: String): Result<Unit> = api.rpcUnit("chat_delete", buildJsonObject { put("p_message", message) })
+
+    suspend fun supportMarkRead(): Result<Unit> = api.rpcUnit("chat_mark_read", buildJsonObject {})
+
+    suspend fun supportTopicStatus(topic: String, status: String): Result<Unit> = api.rpcUnit(
+        "chat_topic_status",
+        buildJsonObject {
+            put("p_topic", topic)
+            put("p_status", status)
+        }
+    )
+
+    /** Puts a picture or voice note in the private `feedback` bucket under my folder; returns its path. */
+    suspend fun supportUpload(bytes: ByteArray, extension: String, contentType: String): Result<String> = api.guard {
+        val me = api.supabase.auth.currentUserOrNull()?.id ?: error("Sign in first.")
+        val path = "$me/${java.util.UUID.randomUUID()}.$extension"
+        storageCall("object/feedback/$path", "POST", bytes, contentType)
+        path
+    }
+
+    /** A file from the `feedback` bucket (pictures in the chat). */
+    suspend fun supportDownload(path: String): Result<ByteArray> = api.guard { storageCall("object/authenticated/feedback/$path", "GET") }
+
+    private suspend fun storageCall(rest: String, method: String, body: ByteArray? = null, contentType: String? = null): ByteArray =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val token = api.supabase.auth.currentAccessTokenOrNull() ?: error("Sign in first.")
+            val conn = java.net.URL("${api.supabase.supabaseUrl.let { if (it.startsWith("http")) it else "https://$it" }}/storage/v1/$rest")
+                .openConnection() as java.net.HttpURLConnection
+            try {
+                conn.requestMethod = method
+                conn.connectTimeout = 20_000
+                conn.readTimeout = 30_000
+                conn.setRequestProperty("Authorization", "Bearer $token")
+                conn.setRequestProperty("apikey", api.supabase.supabaseKey)
+                if (body != null) {
+                    conn.doOutput = true
+                    conn.setRequestProperty("Content-Type", contentType ?: "application/octet-stream")
+                    conn.outputStream.use { it.write(body) }
+                }
+                val code = conn.responseCode
+                if (code !in 200..299) error("The file could not be sent ($code).")
+                conn.inputStream.use { it.readBytes() }
+            } finally {
+                conn.disconnect()
+            }
+        }
+
+    /** A crash saved on an earlier run (§8.1 crash reports). */
+    suspend fun reportCrash(
+        name: String,
+        message: String?,
+        stack: String,
+        screen: String?,
+        version: String,
+        location: String
+    ): Result<Unit> = api.rpcUnit(
+        "report_crash",
+        buildJsonObject {
+            put("p_name", name)
+            put("p_message", message)
+            put("p_stack", stack)
+            put("p_screen", screen)
+            put("p_version", version)
+            put("p_location", location)
         }
     )
 

@@ -1,0 +1,43 @@
+'use server';
+
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import { serverSupabase } from '@/lib/supabase/server';
+
+// Feature flags (§8.2 item 5): off / some (percent) / all, per-institution overrides, and a kill switch that wins.
+
+export async function saveFlag(form: FormData): Promise<void> {
+  const supabase = await serverSupabase();
+  let msg = 'Saved.';
+  if (supabase) {
+    const { error } = await supabase.rpc('platform_flag_save', {
+      p_key: String(form.get('key') ?? '').trim(),
+      p_description: String(form.get('description') ?? ''),
+      p_state: String(form.get('state') ?? 'off'),
+      p_percent: Number(form.get('percent') ?? 0) || 0,
+      p_killed: form.get('killed') === 'on',
+      p_reason: String(form.get('reason') ?? ''),
+    });
+    if (error) msg = error.message;
+  }
+  revalidatePath('/console/flags');
+  redirect(`/console/flags?msg=${encodeURIComponent(msg)}`);
+}
+
+export async function targetFlag(form: FormData): Promise<void> {
+  const supabase = await serverSupabase();
+  const back = String(form.get('back') ?? '/console/flags');
+  let msg = 'Saved.';
+  if (supabase) {
+    const enabled = String(form.get('enabled') ?? '');
+    const { error } = await supabase.rpc('platform_flag_target', {
+      p_key: String(form.get('key') ?? ''),
+      p_institution: String(form.get('institution') ?? ''),
+      p_enabled: (enabled === '' ? null : enabled === 'on') as boolean,
+      p_reason: String(form.get('reason') ?? ''),
+    });
+    if (error) msg = error.message;
+  }
+  revalidatePath('/console/flags');
+  redirect(`${back.startsWith('/console/') ? back : '/console/flags'}?msg=${encodeURIComponent(msg)}`);
+}

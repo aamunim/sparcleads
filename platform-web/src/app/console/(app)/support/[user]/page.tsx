@@ -1,0 +1,95 @@
+import Link from 'next/link';
+import { dhakaTime, TOPIC_KIND, TOPIC_STATUS } from '@/lib/console';
+import { serverSupabase } from '@/lib/supabase/server';
+import { sendReply, setTopicStatus } from '../actions';
+
+type Msg = {
+  id: string; from_support: boolean; kind: string; body: string; topic_id: string | null; reply_to: string | null;
+  files: { path: string; type: string }[]; reactions: Record<string, string[]>; deleted: boolean; created_at: string;
+};
+type Topic = { id: string; kind: string; message: string; status: string };
+type Chat = {
+  chat_user: string; name: string; seen_up_to: string | null; messages: Msg[]; topics: Topic[];
+  person: { phone: string | null; email: string | null; info: Record<string, string> | null; institutions: { name: string; role: string }[] } | null;
+};
+
+// One person's chat (§8.1): read it, answer (a reply to a topic joins it), and set each topic's status.
+export default async function SupportChat({ params, searchParams }: { params: Promise<{ user: string }>; searchParams: Promise<{ reply?: string }> }) {
+  const { user } = await params;
+  const { reply } = await searchParams;
+  const supabase = await serverSupabase();
+  const { data, error } = await supabase!.rpc('chat_get', { p_chat_user: user, p_limit: 300 });
+  if (error) return <main><p role="alert" className="error">{error.message}</p></main>;
+  const chat = data as unknown as Chat;
+  await supabase!.rpc('chat_mark_read', { p_chat_user: user });
+  const paths = chat.messages.flatMap((m) => m.files.map((f) => f.path));
+  const urls: Record<string, string> = {};
+  if (paths.length > 0) {
+    const { data: signed } = await supabase!.storage.from('feedback').createSignedUrls(paths, 600);
+    (signed ?? []).forEach((s) => { if (s.path && s.signedUrl) urls[s.path] = s.signedUrl; });
+  }
+  const byId = new Map(chat.messages.map((m) => [m.id, m]));
+  const replying = reply ? byId.get(reply) : undefined;
+  const topicOf = (id: string | null) => chat.topics.find((t) => t.id === id);
+  return (
+    <main className="wide">
+      <p><Link href="/console/support">← Support</Link></p>
+      <h1>{chat.name}</h1>
+      <p className="muted">
+        {[chat.person?.phone, chat.person?.email].filter(Boolean).join(' · ')}
+        {chat.person?.institutions.map((i) => ` · ${i.name} (${i.role})`).join('')}
+      </p>
+      {chat.person?.info && <p className="muted">Device: {Object.entries(chat.person.info).map(([k, v]) => `${k} ${v}`).join(' · ')}</p>}
+      <h2>Topics</h2>
+      <ul>
+        {chat.topics.map((t) => (
+          <li key={t.id}>
+            {TOPIC_KIND[t.kind] ?? t.kind} · {t.message} · <strong>{TOPIC_STATUS[t.status] ?? t.status}</strong>
+            <form action={setTopicStatus} className="inline">
+              <input type="hidden" name="chat_user" value={user} />
+              <input type="hidden" name="topic" value={t.id} />
+              {['seen', 'working', 'done', 'wont'].filter((s) => s !== t.status).map((s) => (
+                <button key={s} type="submit" name="status" value={s}>{TOPIC_STATUS[s]}</button>
+              ))}
+            </form>
+          </li>
+        ))}
+        {chat.topics.length === 0 && <li>None</li>}
+      </ul>
+      <h2>Chat</h2>
+      <div className="chat">
+        {chat.messages.map((m) => {
+          const t = topicOf(m.topic_id);
+          if (m.kind === 'status') return <p key={m.id} className="muted center">{m.body} · {dhakaTime(m.created_at)}</p>;
+          const quoted = m.reply_to ? byId.get(m.reply_to) : undefined;
+          return (
+            <div key={m.id} className={m.from_support ? 'msg mine' : 'msg'}>
+              {m.kind === 'topic' && t && <p><strong>{TOPIC_KIND[t.kind]}</strong> · {TOPIC_STATUS[t.status]}</p>}
+              {quoted && <p className="muted">↩ {quoted.body.slice(0, 80) || '📷'}</p>}
+              {m.deleted ? <p className="muted">Message deleted</p> : <p>{m.body}</p>}
+              {m.files.filter((f) => urls[f.path]).map((f) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <a key={f.path} href={urls[f.path]} target="_blank" rel="noreferrer"><img src={urls[f.path]} alt="" width={160} /></a>
+              ))}
+              <p className="muted">
+                {Object.entries(m.reactions).map(([e, who]) => `${e}${who.length > 1 ? who.length : ''}`).join(' ')} {dhakaTime(m.created_at)}
+                {!m.deleted && <> · <Link href={`?reply=${m.id}`}>Reply</Link></>}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+      <form action={sendReply} className="stack">
+        <input type="hidden" name="chat_user" value={user} />
+        {replying && (
+          <p className="muted">
+            Replying to: {replying.body.slice(0, 80) || '📷'} <Link href={`/console/support/${user}`}>✕</Link>
+            <input type="hidden" name="reply_to" value={replying.id} />
+          </p>
+        )}
+        <textarea name="body" required maxLength={4000} rows={3} placeholder="Write a reply" />
+        <button type="submit">Send</button>
+      </form>
+    </main>
+  );
+}

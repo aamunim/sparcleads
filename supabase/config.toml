@@ -58,3 +58,6 @@ verify_jwt = false
 
 [functions.sms-inbound]
 verify_jwt = false
+
+[functions.lead-api]
+verify_jwt = false
