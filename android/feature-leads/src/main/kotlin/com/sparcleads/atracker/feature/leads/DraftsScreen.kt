@@ -134,7 +134,7 @@ private fun DraftCard(d: LeadDraft, zone: ZoneId, onOpen: () -> Unit, onCall: ()
                             }
                         ),
                         stringResource(S.string.phn_times, d.calls).takeIf { d.calls > 1 },
-                        LeadTime.dayTime(Instant.ofEpochMilli(d.callAt).toString(), zone)
+                        LeadTime.dayTime(Instant.ofEpochMilli(d.callAt ?: 0L).toString(), zone)
                     ).joinToString(" · ")
                     f.name.isNotBlank() -> f.phone
                     else -> ""
@@ -162,7 +162,7 @@ private fun DraftCard(d: LeadDraft, zone: ZoneId, onOpen: () -> Unit, onCall: ()
                 color = c.textFaint,
                 modifier = Modifier.weight(1f)
             )
-            CircleIconButton(AtIcons.Trash, stringResource(S.string.draft_discard), onDiscard)
+            CircleIconButton(AtIcons.Trash2, stringResource(S.string.draft_discard), onDiscard)
             if (d.origin != LeadDraft.ORIGIN_FORM && f.phone.isNotBlank()) {
                 PillLink(stringResource(S.string.draft_call), onCall, tone = c.ok, chevron = false)
             }
