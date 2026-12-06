@@ -94,4 +94,20 @@ class HomeShots {
     }
 
     @Test fun settings() = shot("settings") { SettingsHubScreen(listOf("*"), true, {}, {}) }
+
+    @Test fun moreDark() = shot("more-dark", dark = true) {
+        Shell("more") {
+            MoreScreen(
+                MoreData(
+                    "Greenfield College", "Counsellor", 12, 2,
+                    canSwitch = true, callSyncOn = true, canBank = true, canSeeChanges = true, canRestore = true
+                ),
+                {}
+            )
+        }
+    }
+
+    @Test fun appearance() = shot("appearance") { AppearanceScreen("system", {}, {}) }
+
+    @Test fun appearanceDark() = shot("appearance-dark", dark = true) { AppearanceScreen("dark", {}, {}) }
 }

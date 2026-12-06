@@ -39,6 +39,7 @@ import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtSearchField
+import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Avatar
 import com.sparcleads.atracker.core.ui.Banner
 import com.sparcleads.atracker.core.ui.ButtonKind
@@ -99,11 +100,12 @@ fun StudentsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit,
 
     val c = At.colors
     Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding()) {
-        Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(S.string.students_title), style = At.type.title, color = c.text)
-                Text(stringResource(S.string.students_count, total), style = At.type.bodySmall, color = c.textMuted)
-            }
+        AtTopBar(
+            stringResource(S.string.students_title),
+            onBack = if (showBack) onBack else null,
+            backLabel = stringResource(S.string.auth_back),
+            subtitle = stringResource(S.string.students_count, total)
+        ) {
             summary?.years?.takeIf { it.size > 1 }?.let { ys ->
                 ChoiceButton("", ys.map { it.id to it.name }, year, stringResource(S.string.students_all_years)) { y ->
                     year = y

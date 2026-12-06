@@ -3,6 +3,7 @@ package com.sparcleads.atracker
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -15,10 +16,13 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.sparcleads.atracker.core.data.DraftStore
 import com.sparcleads.atracker.core.data.LocalePrefs
+import com.sparcleads.atracker.core.data.ThemePrefs
 import com.sparcleads.atracker.core.model.NoticeRoute
 import com.sparcleads.atracker.feature.auth.AuthRoot
 import com.sparcleads.atracker.feature.auth.BootViewModel
+import com.sparcleads.atracker.feature.auth.DARK_WINDOW
 import com.sparcleads.atracker.feature.auth.InviteLinks
+import com.sparcleads.atracker.feature.auth.LIGHT_WINDOW
 import io.github.jan.supabase.auth.handleDeeplinks
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -42,6 +46,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // the chosen theme's background from the first frame, so there is no light flash in dark mode (D223)
+        window.setBackgroundDrawable(ColorDrawable(if (ThemePrefs.isDark(this)) DARK_WINDOW else LIGHT_WINDOW))
         enableEdgeToEdge()
         handleLink(intent)
         setContent {

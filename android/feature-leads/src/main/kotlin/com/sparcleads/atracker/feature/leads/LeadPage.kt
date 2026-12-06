@@ -9,12 +9,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -62,8 +60,8 @@ import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtShape
 import com.sparcleads.atracker.core.ui.AtSpace
+import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Avatar
-import com.sparcleads.atracker.core.ui.BackButton
 import com.sparcleads.atracker.core.ui.Banner
 import com.sparcleads.atracker.core.ui.BottomActionBar
 import com.sparcleads.atracker.core.ui.ButtonKind
@@ -525,12 +523,11 @@ fun LeadPageScreen(
     val d = state.detail
     val lead = d?.lead
     Column(Modifier.fillMaxSize().background(c.background)) {
-        Row(
-            Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
+        AtTopBar(
+            lead?.name.orEmpty(),
+            onBack = onBack,
+            backLabel = stringResource(S.string.auth_back)
         ) {
-            BackButton(onBack)
-            Spacer(Modifier.weight(1f))
             if (lead != null) {
                 IconAction(
                     AtIcons.Star,
