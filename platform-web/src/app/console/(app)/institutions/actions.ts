@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { serverSupabase } from '@/lib/supabase/server';
+import { institutionBack } from '@/lib/consoleUi';
 
 // Bulk "Extend trial" on the list (§8.4.3) and internal notes (§8.4.4). Each institution is audited on its own.
 export async function bulkExtendTrial(form: FormData): Promise<void> {
@@ -30,7 +31,7 @@ export async function addNote(form: FormData): Promise<void> {
     const { error } = await supabase.rpc('platform_note_add', { p_institution: inst, p_body: String(form.get('body') ?? '') });
     if (error) msg = error.message;
   }
-  redirect(`/console/institutions/${inst}?msg=${encodeURIComponent(msg)}`);
+  redirect(institutionBack(inst, form, msg));
 }
 
 // Credit adjustment (§8.5.6): a positive number adds credits, a negative one takes them away. Audited with the reason.
@@ -47,5 +48,5 @@ export async function adjustCredits(form: FormData): Promise<void> {
     });
     if (error) msg = error.message;
   }
-  redirect(`/console/institutions/${inst}?msg=${encodeURIComponent(msg)}`);
+  redirect(institutionBack(inst, form, msg));
 }

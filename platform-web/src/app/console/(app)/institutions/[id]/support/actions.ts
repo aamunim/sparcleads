@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { serverSupabase } from '@/lib/supabase/server';
+import { institutionBack } from '@/lib/consoleUi';
 
 // Support mode (§8.2 item 6, §8.4.6): ask the Super Admin for time-limited access, then look or fix with a reason.
 
@@ -19,7 +20,7 @@ export async function requestSupport(form: FormData): Promise<void> {
     });
     if (error) msg = error.message;
   }
-  redirect(`/console/institutions/${inst}?msg=${encodeURIComponent(msg)}`);
+  redirect(institutionBack(inst, form, msg));
 }
 
 export async function supportFix(form: FormData): Promise<void> {
