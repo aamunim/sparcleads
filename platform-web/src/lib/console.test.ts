@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   announcementFromForm,
   couponFromForm,
+  institutionListArgs,
+  institutionsCsv,
+  settingsFromForm,
   auditArgs,
   auditCsv,
   canSuspend,
@@ -98,5 +101,31 @@ describe('couponFromForm', () => {
       code: 'WELCOME20', kind: 'percent', value: 20, months: null, plans: ['starter', 'growth'],
       valid_to: '2026-12-31T23:59:59+06:00', max_total: null, new_only: false, active: true,
     });
+  });
+});
+
+describe('institution list helpers', () => {
+  it('keeps only valid filters', () => {
+    expect(institutionListArgs({ q: ' abc ', status: 'trial', from: '2026-12-01', to: 'x', trial: '1', sort: 'evil', page: '2' })).toEqual({
+      q: 'abc', status: 'trial', created_from: '2026-12-01', trial_ending: true, sort: 'created', page: 2, size: 50,
+    });
+  });
+
+  it('writes CSV with meters', () => {
+    const csv = institutionsCsv([{ id: '1', short_id: '1', name: 'A, B', status: 'trial', types: ['college'], plan: null, owner: null,
+      members: { used: 2, max: 5 }, open_leads: { used: 3, max: null }, sms_month: 0, ai_month: 0, last_activity: null,
+      created_at: '2026-12-01', health: 70 }]);
+    expect(csv.split('\n')[1]).toBe('1,"A, B",college,,trial,,2 / 5,3,0,0,,2026-12-01,70');
+  });
+});
+
+describe('settingsFromForm', () => {
+  it('builds the billing group', () => {
+    const f: Record<string, string> = { vat_pct: '15', seller_name: 'P', bank: 'B', gw_bkash: 'on', trial_days: '14', proration: 'none' };
+    const s = settingsFromForm((k) => f[k] ?? null, 'billing');
+    expect((s.billing as { gateways: string[] }).gateways).toEqual(['bkash']);
+    expect(s.trial_days).toBe(14);
+    expect(s.proration).toBe('none');
+    expect(s.self_serve_signup).toBeUndefined();
   });
 });

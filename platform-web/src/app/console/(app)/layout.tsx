@@ -22,6 +22,7 @@ export default async function ConsoleLayout({ children }: { children: ReactNode 
       </main>
     );
   }
+  const { data: unread } = await supabase.rpc('platform_support_unread');
   return (
     <div className="console">
       <nav>
@@ -32,11 +33,12 @@ export default async function ConsoleLayout({ children }: { children: ReactNode 
         <Link href="/console/plans">Plans</Link>
         <Link href="/console/billing">Billing</Link>
         <Link href="/console/flags">Flags</Link>
-        <Link href="/console/support">Support</Link>
+        <Link href="/console/support">Support{unread ? ` (${unread})` : ''}</Link>
         <Link href="/console/crashes">Crashes</Link>
         <Link href="/console/announcements">Announcements</Link>
         <Link href="/console/audit">Audit log</Link>
         <Link href="/console/admins">Admins</Link>
+        <Link href="/console/settings">Settings</Link>
         <span className="muted">{user.email} · {me.role}</span>
       </nav>
       {children}

@@ -5,6 +5,7 @@ import { savePack } from '../../packs/actions';
 import { setPlan } from '../../plans/actions';
 import { adjustBilling } from '../../billing/actions';
 import { requestSupport } from './support/actions';
+import { addNote } from '../actions';
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ pack?: string; msg?: string }> };
 
@@ -23,6 +24,12 @@ type Detail = {
   history: { action: string; at: string; reason: string | null; by: string | null }[];
 };
 
+type Overview = {
+  row: { health: number; types: string[]; owner: string | null } | null;
+  notes: { id: string; body: string; at: string; by: string | null }[];
+  status_history: { at: string; from: string | null; to: string; reason: string | null; by_platform: boolean; by: string | null }[];
+};
+
 // Institution detail (§8.4.4, Overview and Members tabs): counts and names only, never lead data.
 export default async function InstitutionPage({ params, searchParams }: Props) {
   const { id } = await params;
@@ -35,13 +42,33 @@ export default async function InstitutionPage({ params, searchParams }: Props) {
   const usage = u as unknown as Usage | null;
   const { data: pl } = await supabase!.rpc('platform_plans');
   const plans = (pl ?? []) as unknown as { key: string; name_en: string; version: number }[];
+  const { data: ov } = await supabase!.rpc('platform_institution_overview', { p_institution: id });
+  const overview = ov as unknown as Overview | null;
   const status = d.institution.status;
   return (
     <main className="wide">
       <h1>{d.institution.name}</h1>
       <p className="muted">{d.institution.slug} · {statusLabel(status)}</p>
+      {overview?.row && <p className="muted">Health {overview.row.health} · {overview.row.types.join(', ') || 'no type yet'}</p>}
       <h2>Account owner</h2>
       <p>{d.account_owner ? `${d.account_owner.full_name ?? ''} ${d.account_owner.email}` : 'Not joined yet'}</p>
+      <h2>Status history</h2>
+      <ul>
+        {(overview?.status_history ?? []).map((h, i) => (
+          <li key={i}>{dhakaTime(h.at)} · {statusLabel(h.from ?? '')} → {statusLabel(h.to)}{h.reason ? ` · ${h.reason}` : ''}{h.by ? ` · ${h.by}` : h.by_platform ? ' · platform' : ' · system'}</li>
+        ))}
+        {(overview?.status_history ?? []).length === 0 && <li>No changes yet</li>}
+      </ul>
+      <h2>Internal notes</h2>
+      <p className="muted">Platform staff only; the institution never sees these.</p>
+      <ul>
+        {(overview?.notes ?? []).map((n) => <li key={n.id}>{dhakaTime(n.at)} · {n.by ?? '—'}: {n.body}</li>)}
+      </ul>
+      <form action={addNote} className="row">
+        <input type="hidden" name="institution" value={d.institution.id} />
+        <textarea name="body" required maxLength={2000} rows={2} placeholder="Add a note" />
+        <button type="submit">Add note</button>
+      </form>
       <h2>Members</h2>
       <ul>
         {Object.entries(d.members_by_role).map(([role, n]) => <li key={role}>{role}: {n}</li>)}
