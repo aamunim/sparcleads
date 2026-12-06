@@ -30,6 +30,7 @@ internal fun problemText(p: LeadForm.Problem) = when (p) {
     LeadForm.Problem.GUARDIAN_PHONE_INVALID -> S.string.lead_err_phone
     LeadForm.Problem.EMAIL_INVALID -> S.string.lead_err_email
     LeadForm.Problem.NOTES_TOO_LONG -> S.string.lead_err_notes
+    LeadForm.Problem.INTRO_TOO_LONG -> S.string.lead_err_intro
 }
 
 internal fun activityLabel(action: String) = when (action) {

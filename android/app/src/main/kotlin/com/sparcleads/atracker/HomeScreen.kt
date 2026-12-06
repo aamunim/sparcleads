@@ -39,6 +39,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sparcleads.atracker.core.data.CallSync
 import com.sparcleads.atracker.core.data.CrashReporter
 import com.sparcleads.atracker.core.data.DraftStore
+import com.sparcleads.atracker.core.data.HomeCache
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.data.LocalePrefs
 import com.sparcleads.atracker.core.data.NotificationRepository
@@ -50,6 +51,7 @@ import com.sparcleads.atracker.core.model.BootStatus
 import com.sparcleads.atracker.core.model.CreditStatus
 import com.sparcleads.atracker.core.model.DueCall
 import com.sparcleads.atracker.core.model.DueCalls
+import com.sparcleads.atracker.core.model.HomeSnapshot
 import com.sparcleads.atracker.core.model.HomeSummary
 import com.sparcleads.atracker.core.model.NoticeRoute
 import com.sparcleads.atracker.core.model.OpenNudge
@@ -198,6 +200,29 @@ fun HomeScreen(
             syncReady = callSync.permissionGranted() && callSync.state().enabled
         }
     }
+    // Home opens with what it showed last time on this phone, then refreshes (D224)
+    val homeCache = remember { HomeCache(homeContext) }
+    var refreshedAt by remember(institutionId) { mutableStateOf<Long?>(null) }
+    var fromCache by remember(institutionId) { mutableStateOf(false) }
+    LaunchedEffect(institutionId, me) {
+        val snap = me?.let { homeCache.read(it, institutionId) } ?: return@LaunchedEffect
+        if (refreshedAt != null) return@LaunchedEffect
+        if (due == null) due = snap.due
+        if (visits == null) visits = snap.visits
+        if (students == null) {
+            studentsTab = snap.studentsTab
+            students = snap.students
+        }
+        if (discounts == 0) discounts = snap.discounts
+        if (approvals == 0) approvals = snap.approvals
+        if (!canSms) canSms = snap.canSms
+        if (today == null) today = snap.today
+        if (month == null) month = snap.month
+        if (credits == null) credits = snap.credits
+        if (!supervisorOn) supervisorOn = snap.supervisorOn
+        if (unread == 0) unread = snap.unread
+        fromCache = true
+    }
     // Every Home card loads at the same time and shows as soon as its own answer comes (D223);
     // one after the other this was about 15 round trips before the last card filled in.
     LaunchedEffect(institutionId, onHome) {
@@ -235,6 +260,28 @@ fun HomeScreen(
                     month = null
                 }
             }
+        }
+        refreshedAt = System.currentTimeMillis()
+        me?.let { id ->
+            homeCache.write(
+                id,
+                institutionId,
+                HomeSnapshot(
+                    savedAt = refreshedAt ?: 0L,
+                    due = due,
+                    visits = visits,
+                    studentsTab = studentsTab,
+                    students = students,
+                    discounts = discounts,
+                    approvals = approvals,
+                    canSms = canSms,
+                    today = today,
+                    month = month,
+                    credits = credits,
+                    supervisorOn = supervisorOn,
+                    unread = unread
+                )
+            )
         }
     }
 
@@ -564,7 +611,13 @@ fun HomeScreen(
                         students = students?.takeIf { studentsTab }?.let { HomeStudents(it.students, it.newMonth, it.noSection) },
                         today = today,
                         month = month,
-                        credits = credits
+                        credits = credits,
+                        loading = refreshedAt == null && !fromCache,
+                        freshness = when {
+                            refreshedAt != null -> stringResource(S.string.home_fresh_now)
+                            fromCache -> stringResource(S.string.home_fresh_cached)
+                            else -> null
+                        }
                     ),
                     onBell = { inboxOpen = true },
                     onOpenLead = { leadStart = "lead/$it" },

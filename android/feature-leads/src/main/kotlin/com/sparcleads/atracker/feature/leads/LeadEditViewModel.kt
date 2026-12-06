@@ -45,6 +45,20 @@ data class LeadEditState(
     val sourceLocked: Boolean get() = original?.sourceId != null
 }
 
+/** What the Add / edit lead form needs (D224); the view model, or a fixed one in screenshot tests. */
+interface LeadEditor {
+    val state: StateFlow<LeadEditState>
+    fun edit(change: (LeadForm) -> LeadForm)
+    fun flushDraft(): Boolean
+    fun discardDraft(): LeadDraft?
+    fun dropOtherDraft(id: String)
+    fun pasteNumbers(text: String): Int
+    fun saveAnyway()
+    fun addNumberTo(duplicate: DuplicateLead, onOpen: (String) -> Unit)
+    fun save(next: Boolean, onSaved: (String) -> Unit, onNext: () -> Unit)
+    fun reload()
+}
+
 /**
  * Add or edit a lead (§2.10). The duplicate check runs 500 ms after the number stops changing;
  * a retried save never makes two leads (request id); an edit sends the version it loaded.
@@ -55,9 +69,10 @@ class LeadEditViewModel(
     presetPhone: String?,
     private val drafts: DraftHook? = null,
     continueDraft: String? = null
-) : ViewModel() {
+) : ViewModel(),
+    LeadEditor {
     private val _state = MutableStateFlow(LeadEditState(form = LeadForm(phone = presetPhone.orEmpty()), loading = leadId != null))
-    val state: StateFlow<LeadEditState> = _state.asStateFlow()
+    override val state: StateFlow<LeadEditState> = _state.asStateFlow()
     private var dupJob: Job? = null
     private var draftJob: Job? = null
     private var requestId = UUID.randomUUID().toString()
@@ -110,7 +125,7 @@ class LeadEditViewModel(
         }
     }
 
-    fun edit(change: (LeadForm) -> LeadForm) {
+    override fun edit(change: (LeadForm) -> LeadForm) {
         val before = _state.value.form
         val after = change(before)
         _state.value = _state.value.copy(form = after, error = null)
@@ -150,7 +165,7 @@ class LeadEditViewModel(
      * Writes the draft now (leaving the screen, the app going to the background). Answers whether
      * a draft is kept, for the "Saved as draft" message.
      */
-    fun flushDraft(): Boolean {
+    override fun flushDraft(): Boolean {
         val d = drafts ?: return false
         if (!draftsOn || discarded) return false
         draftJob?.cancel()
@@ -160,7 +175,7 @@ class LeadEditViewModel(
     }
 
     /** The Discard button: no draft is left behind; [undo] puts it back (the caller shows Undo). */
-    fun discardDraft(): LeadDraft? {
+    override fun discardDraft(): LeadDraft? {
         val d = drafts ?: return null
         discarded = true
         draftJob?.cancel()
@@ -174,7 +189,7 @@ class LeadEditViewModel(
     }
 
     /** "Discard" on the banner of another draft. */
-    fun dropOtherDraft(id: String) {
+    override fun dropOtherDraft(id: String) {
         val d = drafts ?: return
         d.store.remove(d.userId, d.institutionId, id)
         _state.value = _state.value.copy(otherDrafts = _state.value.otherDrafts.filter { it.id != id })
@@ -187,12 +202,43 @@ class LeadEditViewModel(
         draftId = UUID.randomUUID().toString()
     }
 
-    fun saveAnyway() {
+    /**
+     * "Paste" on the import card (D224): the Bangladesh mobiles in [text] fill the empty number
+     * slots (own, guardian, other) in that order. Answers how many slots were filled.
+     */
+    override fun pasteNumbers(text: String): Int {
+        val found = PASTE_NUMBER.findAll(BdMobile.toAsciiDigits(text)).mapNotNull {
+            BdMobile.normalize(it.value)
+        }.distinct().toMutableList()
+        if (found.isEmpty()) return 0
+        var n = 0
+        edit { f ->
+            var g = f
+            if (g.phone.isBlank() && found.isNotEmpty()) g = g.copy(phone = found.removeAt(0)).also { n++ }
+            if (g.guardianPhone.isBlank() && found.isNotEmpty()) g = g.copy(guardianPhone = found.removeAt(0)).also { n++ }
+            if (g.altPhone.isBlank() && found.isNotEmpty()) g = g.copy(altPhone = found.removeAt(0)).also { n++ }
+            g
+        }
+        return n
+    }
+
+    /** A number picked on Import numbers fills this form: its number, name and intro (D224). */
+    fun applyPick(pick: LeadDraft) {
+        edit { f ->
+            f.copy(
+                phone = f.phone.ifBlank { pick.form.phone },
+                name = f.name.ifBlank { pick.form.name },
+                phoneIntro = f.phoneIntro.ifBlank { pick.form.phoneIntro }
+            )
+        }
+    }
+
+    override fun saveAnyway() {
         _state.value = _state.value.copy(saveAnyway = true)
     }
 
     /** "➕ Add number": the number goes to that lead, which then opens. */
-    fun addNumberTo(duplicate: DuplicateLead, onOpen: (String) -> Unit) {
+    override fun addNumberTo(duplicate: DuplicateLead, onOpen: (String) -> Unit) {
         val phone = BdMobile.normalize(_state.value.form.phone) ?: return
         viewModelScope.launch {
             repo.addPhone(duplicate.id, phone)
@@ -202,7 +248,7 @@ class LeadEditViewModel(
     }
 
     /** Saves; [next] keeps source and courses and clears the rest ("Save & next"). */
-    fun save(next: Boolean, onSaved: (String) -> Unit, onNext: () -> Unit) {
+    override fun save(next: Boolean, onSaved: (String) -> Unit, onNext: () -> Unit) {
         val s = _state.value
         if (s.saving) return
         if (s.problems.isNotEmpty()) {
@@ -256,11 +302,13 @@ class LeadEditViewModel(
     }
 
     /** After a conflict: load their version and edit again. */
-    fun reload() {
+    override fun reload() {
         leadId?.let { load(it) }
     }
 
     companion object {
+        private val PASTE_NUMBER = Regex("(?:\\+?88)?01[3-9](?:[ -]?[0-9]){8}")
+
         fun factory(repo: LeadRepository, leadId: String?, presetPhone: String?, drafts: DraftHook? = null, continueDraft: String? = null) =
             viewModelFactory { initializer { LeadEditViewModel(repo, leadId, presetPhone, drafts, continueDraft) } }
     }

@@ -46,7 +46,8 @@ class HomeShots {
             HomeCall("2", "Sumaiya Akter", "CSE · father will decide", "11:30 AM", false, "warm"),
             HomeCall("3", "Rafiq Islam", "EEE · Not called yet", "2:00 PM", false, null)
         ),
-        canAdd = true
+        canAdd = true,
+        freshness = "Updated just now"
     )
 
     @Composable
@@ -73,6 +74,21 @@ class HomeShots {
     @Test fun home() = shot("home") { Shell("home") { HomeDashboard(data, {}, {}, {}, {}, {}, {}, {}) } }
 
     @Test fun homeDark() = shot("home-dark", dark = true) { Shell("home") { HomeDashboard(data, {}, {}, {}, {}, {}, {}, {}) } }
+
+    @Test fun homeLoading() = shot("home-loading") {
+        Shell("home") {
+            HomeDashboard(
+                data.copy(calls = null, visits = null, callsDue = null, overdue = null, loading = true, freshness = null),
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {}
+            )
+        }
+    }
 
     @Test fun homeEmpty() = shot("home-empty") {
         Shell("home") {

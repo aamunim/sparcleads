@@ -15,6 +15,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.sparcleads.atracker.core.data.DraftStore
+import com.sparcleads.atracker.core.data.HomeCache
 import com.sparcleads.atracker.core.data.LocalePrefs
 import com.sparcleads.atracker.core.data.ThemePrefs
 import com.sparcleads.atracker.core.model.NoticeRoute
@@ -68,6 +69,7 @@ class MainActivity : ComponentActivity() {
                     onSignOut = {
                         // drafts never outlive the session (§2.55 item 8)
                         runCatching { DraftStore(this).clearAll() }
+                        runCatching { HomeCache(this).clearAll() }
                         onSignOut()
                     },
                     onLanguageSaved = { language, digits ->

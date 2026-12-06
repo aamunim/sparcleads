@@ -1,5 +1,10 @@
 package com.sparcleads.atracker.core.ui
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -49,6 +54,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -123,9 +129,92 @@ fun SectionCard(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (icon != null) Icon(icon, null, Modifier.size(16.dp), tint = titleColor)
             CapText(title, Modifier.weight(1f), titleColor)
-            if (action != null && onAction != null) LinkText(action, onAction)
+            if (action != null && onAction != null) PillLink(action, onAction)
         }
         content()
+    }
+}
+
+/**
+ * A soft pill with a chevron for "See all" / "Open" style links (D224); [filled] for the main
+ * action of a banner. At least 36 dp tall with a 48 dp touch target.
+ */
+@Composable
+fun PillLink(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    filled: Boolean = false,
+    tone: Tone = At.colors.info,
+    chevron: Boolean = true
+) {
+    val c = At.colors
+    val bg = if (filled) (if (tone == c.info) c.primary else tone.fg) else tone.bg
+    val fg = if (filled) (if (tone == c.info) c.onPrimary else tone.bg) else tone.fg
+    Row(
+        modifier
+            .heightIn(min = 36.dp)
+            .clip(CircleShape)
+            .background(bg)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(start = 14.dp, end = if (chevron) 10.dp else 14.dp, top = 7.dp, bottom = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(text, style = At.type.label.copy(fontSize = 13.5.sp), color = fg, maxLines = 1)
+        if (chevron) Icon(AtIcons.ChevronRight, null, Modifier.size(16.dp), tint = fg)
+    }
+}
+
+/** A full-width "See 16 more calls ›" line at the foot of a card (D224). */
+@Composable
+fun MoreLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = At.colors
+    Column(modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(c.outline))
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 44.dp)
+                .clip(AtShape.control)
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(top = 8.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(text, style = At.type.label.copy(fontSize = 14.sp), color = c.primary)
+            Icon(AtIcons.ChevronRight, null, Modifier.size(16.dp), tint = c.primary)
+        }
+    }
+}
+
+/** A grey placeholder bar that gently pulses while its content loads (D224). */
+@Composable
+fun SkeletonBar(modifier: Modifier = Modifier, width: Dp? = null, height: Dp = 14.dp) {
+    val c = At.colors
+    val pulse = rememberInfiniteTransition(label = "skeleton")
+    val pulseAlpha by pulse.animateFloat(
+        initialValue = 0.55f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(800), RepeatMode.Reverse),
+        label = "alpha"
+    )
+    Box(
+        modifier
+            .let { if (width != null) it.width(width) else it.fillMaxWidth() }
+            .height(height)
+            .graphicsLayer { alpha = pulseAlpha }
+            .clip(RoundedCornerShape(height / 2))
+            .background(c.surfaceMuted)
+    )
+}
+
+/** A card-shaped placeholder: a caption and [lines] pulsing bars. */
+@Composable
+fun SkeletonCard(modifier: Modifier = Modifier, lines: Int = 3) {
+    AtCard(modifier) {
+        SkeletonBar(width = 96.dp, height = 12.dp)
+        repeat(lines) { i -> SkeletonBar(Modifier.fillMaxWidth(if (i % 2 == 0) 1f else 0.7f), height = 18.dp) }
     }
 }
 
@@ -615,17 +704,7 @@ fun Banner(
                 )
             }
         }
-        if (action != null && onAction != null) {
-            Text(
-                action,
-                Modifier
-                    .clip(AtShape.control)
-                    .clickable(role = Role.Button, onClick = onAction)
-                    .padding(horizontal = 6.dp, vertical = 8.dp),
-                style = At.type.label.copy(fontSize = 14.sp),
-                color = tone.fg
-            )
-        }
+        if (action != null && onAction != null) PillLink(action, onAction, filled = true, tone = tone)
     }
 }
 

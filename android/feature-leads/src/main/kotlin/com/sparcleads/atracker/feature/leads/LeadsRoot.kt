@@ -40,7 +40,7 @@ import kotlinx.coroutines.delay
 /**
  * The leads area: list → lead page → add / edit (§2.4, §2.8, §2.10), and hand overs (§2.16).
  * A small back stack of "list", "lead/<id>", "leaddial/<id>", "edit/<id>", "edit/new",
- * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "collection", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "deleted", "changes", "activity", "person/<id>", "activitysettings", "reports", "reportsettings", "contribution", "contrib/<id>", "contribperson/<id>", "scorecard", "leaderboard", "creditsettings", "templatereport", "compare", "smssettings", "sms", "smshistory", "smsbatch/<id>", "synchealth", "emailsettings", "teams", "builder", "builder/<report id>", "referrers", "referrer/<id>[?thank=<lead>]", "referrals", "referrerstop", "referrerimport", "referrerdups", "referralsettings", "events", "event/<id>", "eventedit/<id|new>", "eventcapture/<id>", "aisettings", "supervisor[?tab=<tab>]", "supsettings", "supchat", "supchat/<id|new>[?q=<question>]", "support", "confighistory", "plan", "supportaccess" and "integrations" entries, kept across rotation.
+ * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "collection", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "importnums/<calls|contacts>", "deleted", "changes", "activity", "person/<id>", "activitysettings", "reports", "reportsettings", "contribution", "contrib/<id>", "contribperson/<id>", "scorecard", "leaderboard", "creditsettings", "templatereport", "compare", "smssettings", "sms", "smshistory", "smsbatch/<id>", "synchealth", "emailsettings", "teams", "builder", "builder/<report id>", "referrers", "referrer/<id>[?thank=<lead>]", "referrals", "referrerstop", "referrerimport", "referrerdups", "referralsettings", "events", "event/<id>", "eventedit/<id|new>", "eventcapture/<id>", "aisettings", "supervisor[?tab=<tab>]", "supsettings", "supchat", "supchat/<id|new>[?q=<question>]", "support", "confighistory", "plan", "supportaccess" and "integrations" entries, kept across rotation.
  */
 @Composable
 fun LeadsRoot(
@@ -86,6 +86,8 @@ fun LeadsRoot(
     val draftHook = remember(me, institutionId) { me?.let { DraftHook(DraftStore(context), it, institutionId) } }
     LaunchedEffect(draftHook) { draftHook?.let { h -> runCatching { h.store.keepOnly(h.userId, h.institutionId) } } }
     var undoDraft by remember { mutableStateOf<LeadDraft?>(null) }
+    // a number picked on Import numbers for the Add lead form under it (D224)
+    var formPick by remember { mutableStateOf<LeadDraft?>(null) }
     LaunchedEffect(institutionId) { refreshOfficeDays(repo, zone) }
     fun push(entry: String) {
         stack = stack + entry
@@ -511,8 +513,50 @@ fun LeadsRoot(
                     zone = zone,
                     onContinue = { push("draft/$it") },
                     onDiscarded = { undoDraft = it },
-                    onBack = { pop() }
+                    onBack = { pop() },
+                    onImport = if (canAdd) {
+                        { push("importnums/calls") }
+                    } else {
+                        null
+                    }
                 )
+                top.startsWith("importnums/") -> {
+                    val below = stack.getOrNull(stack.size - 2).orEmpty()
+                    val fromForm = below == "edit/new" || below.startsWith("draft/")
+                    fun keep(picks: List<LeadDraft>) {
+                        draftHook?.let { h -> runCatching { h.store.addNumbers(h.userId, h.institutionId, picks) } }
+                    }
+                    ImportNumbersScreen(
+                        repo = repo,
+                        zone = zone,
+                        startTab = top.removePrefix("importnums/"),
+                        onBack = { pop() },
+                        onOpenLead = { push("lead/$it") },
+                        onDrafts = { picks ->
+                            keep(picks)
+                            Toast.makeText(context, context.getString(S.string.phn_kept, picks.size), Toast.LENGTH_SHORT).show()
+                            pop()
+                        },
+                        onMakeLeads = { picks ->
+                            val first = picks.firstOrNull()
+                            if (fromForm && first != null) {
+                                // the first fills the open form; the rest wait in the drafts
+                                formPick = first
+                                keep(picks.drop(1))
+                                pop()
+                            } else if (first != null) {
+                                keep(picks)
+                                val id = draftHook?.let { h ->
+                                    h.store.list(h.userId, h.institutionId).firstOrNull { it.form.phone == first.form.phone }?.id
+                                }
+                                if (id != null) replaceTop("draft/$id") else pop()
+                            }
+                            if (picks.size > 1) {
+                                Toast.makeText(context, context.getString(S.string.phn_rest_kept, picks.size - 1), Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    )
+                }
                 top.startsWith("edit/") || top.startsWith("draft/") -> {
                     val draftId = top.removePrefix("draft/").takeIf { top.startsWith("draft/") }
                     val id = top.removePrefix("edit/").takeIf { draftId == null && it != "new" }
@@ -520,9 +564,24 @@ fun LeadsRoot(
                         key = "edit-$top-${stack.size}",
                         factory = LeadEditViewModel.factory(repo, id, null, draftHook, draftId)
                     )
+                    formPick?.let { pick ->
+                        LaunchedEffect(pick) {
+                            if (edit.state.value.form.phone.isBlank()) {
+                                edit.applyPick(pick)
+                            } else {
+                                draftHook?.let { h -> runCatching { h.store.addNumbers(h.userId, h.institutionId, listOf(pick)) } }
+                            }
+                            formPick = null
+                        }
+                    }
                     LeadEditScreen(
                         vm = edit,
                         isNew = id == null,
+                        onImport = if (id == null) {
+                            { tab -> push("importnums/$tab") }
+                        } else {
+                            null
+                        },
                         onSaved = { saved ->
                             list.refresh()
                             // "Save lead" replaces the form with the new lead's page; an edit goes back

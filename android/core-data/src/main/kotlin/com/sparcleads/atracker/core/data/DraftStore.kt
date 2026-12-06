@@ -53,6 +53,12 @@ class DraftStore(context: Context) {
         write(userId, institutionId, (listOf(draft) + rest).sortedByDescending { it.updatedAt }.take(LeadDrafts.MAX))
     }
 
+    /** Numbers picked from the call log or the phonebook, kept as drafts (D224). */
+    @Synchronized
+    fun addNumbers(userId: String, institutionId: String, picked: List<LeadDraft>, now: Long = System.currentTimeMillis()) {
+        write(userId, institutionId, LeadDrafts.addNumbers(list(userId, institutionId, now), picked, now))
+    }
+
     @Synchronized
     fun remove(userId: String, institutionId: String, id: String) {
         write(userId, institutionId, list(userId, institutionId).filter { it.id != id })
