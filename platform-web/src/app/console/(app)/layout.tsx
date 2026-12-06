@@ -37,6 +37,7 @@ export default async function ConsoleLayout({ children }: { children: ReactNode 
         <Link href="/console/crashes">Crashes</Link>
         <Link href="/console/announcements">Announcements</Link>
         <Link href="/console/audit">Audit log</Link>
+        <Link href="/console/deletions">Deletions</Link>
         <Link href="/console/admins">Admins</Link>
         <Link href="/console/settings">Settings</Link>
         <span className="muted">{user.email} · {me.role}</span>

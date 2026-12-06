@@ -6,6 +6,7 @@ import { setPlan } from '../../plans/actions';
 import { adjustBilling } from '../../billing/actions';
 import { requestSupport } from './support/actions';
 import { addNote, adjustCredits } from '../actions';
+import { breakGlass, requestDelete } from '../../deletions/actions';
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ pack?: string; msg?: string }> };
 
@@ -51,6 +52,8 @@ export default async function InstitutionPage({ params, searchParams }: Props) {
   const overview = ov as unknown as Overview | null;
   const { data: cr } = await supabase!.rpc('platform_institution_credits', { p_institution: id });
   const credits = cr as unknown as Credits | null;
+  const { data: bgData } = await supabase!.rpc('platform_break_glass_status');
+  const bg = bgData as unknown as { enabled: boolean; can_use: boolean } | null;
   const status = d.institution.status;
   return (
     <main className="wide">
@@ -203,6 +206,19 @@ export default async function InstitutionPage({ params, searchParams }: Props) {
         </select>
         <button type="submit">Ask the Super Admin</button>
       </form>
+      {bg?.enabled && bg.can_use && (
+        <form action={breakGlass} className="stack">
+          <h3>Break-glass</h3>
+          <p className="muted">Opens access for one hour at once, without the Super Admin&apos;s yes. They are told at once and it is audited.</p>
+          <input type="hidden" name="institution" value={d.institution.id} />
+          <label>Emergency reason<input name="reason" required minLength={10} maxLength={300} /></label>
+          <select name="access" defaultValue="view">
+            <option value="view">See only</option>
+            <option value="fix">See and fix</option>
+          </select>
+          <button type="submit" className="danger">Open emergency access</button>
+        </form>
+      )}
       <h2>Save setup as a pack</h2>
       {pack && <p role="status">{pack}</p>}
       <form action={savePack} className="stack">
@@ -211,6 +227,21 @@ export default async function InstitutionPage({ params, searchParams }: Props) {
         <label>Note<input name="note" maxLength={500} /></label>
         <button type="submit">Save pack</button>
       </form>
+      {status !== 'deleted' && status !== 'deleting' && (
+        <>
+          <h2>Delete now</h2>
+          <p className="muted">
+            Needs a second platform admin to approve on <a href="/console/deletions">Deletions</a> within 48 hours. Everything is deleted
+            at once; offer the owner an export first.
+          </p>
+          <form action={requestDelete} className="stack">
+            <input type="hidden" name="institution" value={d.institution.id} />
+            <label>Type the name to confirm<input name="name_confirm" required placeholder={d.institution.name} /></label>
+            <label>Reason<input name="reason" required minLength={10} maxLength={500} /></label>
+            <button type="submit" className="danger">Ask to delete</button>
+          </form>
+        </>
+      )}
       <h2>History</h2>
       <ul>
         {d.history.map((h, i) => (

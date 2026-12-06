@@ -1,6 +1,7 @@
 import { DAY_SETTINGS, dhakaTime } from '@/lib/console';
 import { serverSupabase } from '@/lib/supabase/server';
 import { saveSettings } from './actions';
+import { setBreakGlass } from '../deletions/actions';
 
 type Billing = {
   vat_pct?: number; vat_text?: string; bank?: string; gateways?: string[];
@@ -30,6 +31,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   if (error) return <main><p role="alert" className="error">{error.message}</p></main>;
   const s = data as unknown as Settings;
   const v = s.values;
+  const { data: bgData } = await supabase!.rpc('platform_break_glass_status');
+  const bg = bgData as unknown as { enabled: boolean; can_change: boolean } | null;
   const b: Billing = v.billing ?? {};
   const n = (k: string) => (typeof v[k] === 'number' ? (v[k] as number) : '');
   const when = (k: string) => (s.updated[k] ? `changed ${dhakaTime(s.updated[k].at)} by ${s.updated[k].by ?? '—'}` : '');
@@ -99,6 +102,18 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <input name="reason" required minLength={3} maxLength={300} placeholder="Reason for the change" disabled={!s.can_app} />
         <button type="submit" disabled={!s.can_app}>Save app settings</button>
       </form>
+      <h2>Break-glass</h2>
+      <p className="muted">
+        Lets staff with <code>platform.break_glass</code> open one hour of support access without the Super Admin&apos;s yes. Keep it off
+        unless there is an incident. It is now <strong>{bg?.enabled ? 'on' : 'off'}</strong>.
+      </p>
+      {bg?.can_change && (
+        <form action={setBreakGlass} className="row">
+          <input type="hidden" name="on" value={bg.enabled ? 'false' : 'true'} />
+          <input name="reason" required minLength={3} maxLength={300} placeholder="Reason" />
+          <button type="submit" className={bg.enabled ? undefined : 'danger'}>{bg.enabled ? 'Turn off' : 'Turn on'}</button>
+        </form>
+      )}
     </main>
   );
 }
