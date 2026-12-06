@@ -401,7 +401,7 @@ private fun callLine(e: PhoneEntry, zone: ZoneId): String? {
     )
     return listOfNotNull(
         kind,
-        ActivityText.duration(e.lastSeconds.toInt()).takeIf { e.lastSeconds > 0 },
+        ActivityText.duration(e.lastSeconds.toInt()).takeIf { e.lastSeconds >= 60 },
         stringResource(S.string.phn_times, e.calls).takeIf { e.calls > 1 },
         LeadTime.dayTime(Instant.ofEpochMilli(at).toString(), zone)
     ).joinToString(" · ")
