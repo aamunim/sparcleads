@@ -3,14 +3,21 @@ package com.sparcleads.atracker.feature.leads
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.sparcleads.atracker.core.model.DuplicateLead
+import com.sparcleads.atracker.core.model.LeadDraft
+import com.sparcleads.atracker.core.model.LeadForm
 import com.sparcleads.atracker.core.model.LeadRow
 import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.Lookups
+import com.sparcleads.atracker.core.model.NumberLead
+import com.sparcleads.atracker.core.model.PhoneEntry
+import com.sparcleads.atracker.core.model.PhoneNumbers
 import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.ui.AppTheme
 import java.time.Instant
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -98,4 +105,115 @@ class LeadsShots {
     )
 
     @Test fun empty() = shot("leads-empty", state = LeadsState(lookups = lookups, loading = false))
+
+    // Add lead, Import numbers and Drafts (D224)
+
+    private class FixedEditor(form: LeadForm, lookups: Lookups) : LeadEditor {
+        override val state = MutableStateFlow(LeadEditState(form = form, lookups = lookups))
+        override fun edit(change: (LeadForm) -> LeadForm) {
+            state.value = state.value.copy(form = change(state.value.form))
+        }
+        override fun flushDraft() = false
+        override fun discardDraft(): LeadDraft? = null
+        override fun dropOtherDraft(id: String) {}
+        override fun pasteNumbers(text: String) = 0
+        override fun saveAnyway() {}
+        override fun addNumberTo(duplicate: DuplicateLead, onOpen: (String) -> Unit) {}
+        override fun save(next: Boolean, onSaved: (String) -> Unit, onNext: () -> Unit) {}
+        override fun reload() {}
+    }
+
+    private val form = LeadForm(
+        name = "Abdul Hannan",
+        phone = "01300001234",
+        phoneIntro = "Principal of Badda College",
+        guardianPhone = "01300004412",
+        guardianPhoneIntro = "Son, runs a shop in Badda",
+        courseIds = setOf("bba"),
+        rating = "hot",
+        sourceId = "w"
+    )
+
+    private fun addLead(name: String, dark: Boolean) {
+        rule.setContent {
+            AppTheme(darkTheme = dark) {
+                LeadEditScreen(FixedEditor(form, lookups), isNew = true, onSaved = {}, onOpenLead = {}, onBack = {}, onImport = {})
+            }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/$name.png")
+    }
+
+    @Test fun addLead() = addLead("add-lead", false)
+
+    @Test fun addLeadDark() = addLead("add-lead-dark", true)
+
+    private val hour = 60L * 60 * 1000
+    private val entries = listOf(
+        PhoneEntry("01300001234", "", PhoneNumbers.INCOMING, now.toEpochMilli() - hour, 192, 1, 0),
+        PhoneEntry("01300007781", "", PhoneNumbers.MISSED, now.toEpochMilli() - 2 * hour, 0, 2, 2),
+        PhoneEntry("01300005520", "", PhoneNumbers.OUTGOING, now.toEpochMilli() - 26 * hour, 65, 1, 0),
+        PhoneEntry("01300003309", "", PhoneNumbers.INCOMING, now.toEpochMilli() - 27 * hour, 40, 1, 0)
+    )
+
+    private fun importShot(name: String, dark: Boolean) {
+        rule.setContent {
+            AppTheme(darkTheme = dark) {
+                ImportNumbersBody(
+                    tab = "calls", onTab = {}, canRead = true, denied = false, onAllow = {}, onSettings = {},
+                    query = "", onQuery = {}, filters = setOf(PhoneNumbers.Filter.WEEK), onFilter = {},
+                    shown = entries,
+                    leads = mapOf("01300003309" to NumberLead("01300003309", "l9", "Ria")),
+                    picked = mapOf(
+                        "01300001234" to ("Abdul Hannan" to "Principal of Badda College"),
+                        "01300007781" to ("" to "")
+                    ),
+                    zone = zone, onToggle = {}, onEdit = { _, _, _ -> }, onOpenLead = {}, onDrafts = {}, onMakeLeads = {}, onBack = {}
+                )
+            }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/$name.png")
+    }
+
+    @Test fun importNumbers() = importShot("import-numbers", false)
+
+    @Test fun importNumbersDark() = importShot("import-numbers-dark", true)
+
+    private fun draftsShot(name: String, dark: Boolean) {
+        val t = now.toEpochMilli()
+        val drafts = listOf(
+            LeadDraft(
+                "a",
+                t - hour,
+                t - hour,
+                LeadForm(name = "Abdul Hannan", phone = "01300001234", phoneIntro = "Principal of Badda College")
+            ),
+            LeadDraft(
+                "b",
+                t - 2 * hour,
+                t - 2 * hour,
+                LeadForm(phone = "01300007781"),
+                LeadDraft.ORIGIN_CALL_LOG,
+                callType = PhoneNumbers.MISSED,
+                callAt = t - 2 * hour,
+                calls = 2
+            ),
+            LeadDraft(
+                "c",
+                t - 3 * hour,
+                t - 3 * hour,
+                LeadForm(name = "Nusrat Jahan", phone = "01300002211", phoneIntro = "Friend's daughter"),
+                LeadDraft.ORIGIN_CONTACTS
+            )
+        )
+        rule.setContent {
+            AppTheme(darkTheme = dark) {
+                DraftsScreen(hook = null, zone = zone, onContinue = {}, onDiscarded = {}, onBack = {}, onImport = {}, initial = drafts)
+            }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/$name.png")
+    }
+
+    @Test fun drafts() = draftsShot("drafts", false)
+
+    @Test fun draftsDark() = draftsShot("drafts-dark", true)
 }

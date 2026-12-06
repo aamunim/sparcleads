@@ -6,6 +6,9 @@
     <!-- Call log sync (§5.2 of the calls area): asked only after the in-app disclosure, when the
          institution allows sync; only hashes of Bangladesh mobiles leave the phone. -->
     <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <!-- Import numbers (D224): read only when the user opens the Phonebook tab, after the in-app
+         disclosure; nothing leaves the phone unless the user picks a number and saves it. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
 
     <application
         android:name=".AdmissionTrackerApp"

@@ -53,8 +53,11 @@ import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Avatar
 import com.sparcleads.atracker.core.ui.Banner
 import com.sparcleads.atracker.core.ui.CircleIconButton
+import com.sparcleads.atracker.core.ui.MoreLink
 import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.SectionCard
+import com.sparcleads.atracker.core.ui.SkeletonBar
+import com.sparcleads.atracker.core.ui.SkeletonCard
 import com.sparcleads.atracker.core.ui.StatTile
 import com.sparcleads.atracker.core.ui.Tone
 
@@ -84,7 +87,11 @@ data class HomeData(
     /** The "This month" card; null when reports are not open to the person or the card is off. */
     val month: ReportSummary? = null,
     /** RankCard and the streak (§4.5 11.2); null while credits are off. */
-    val credits: CreditStatus? = null
+    val credits: CreditStatus? = null,
+    /** Nothing to show yet, not even from the phone: cards show placeholders (D224). */
+    val loading: Boolean = false,
+    /** "Updated just now" or "Showing saved data · updating…"; null hides the line. */
+    val freshness: String? = null
 )
 
 /** The Students card (§3.4 2.5): students, new this month, without a section. */
@@ -145,9 +152,11 @@ fun HomeDashboard(
             }
 
             DayCard(data, onCalls, onVisits)
+            data.freshness?.let { Freshness(it) }
             QuickActions(data, onAdd, onCalls, onVisits, onReports, onStudents)
 
             val today = data.today
+            if (today == null && data.loading) SkeletonCard(lines = 2)
             if (today != null) {
                 SectionCard(stringResource(if (today.scope == "team") S.string.home_today_team else S.string.home_today_you)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -229,6 +238,9 @@ fun HomeDashboard(
                 onAction = onCalls
             ) {
                 val calls = data.calls
+                if (calls == null && data.loading) {
+                    repeat(3) { SkeletonBar(height = 18.dp) }
+                }
                 if (calls != null && calls.isEmpty()) {
                     Text(stringResource(S.string.home_no_calls), style = At.type.bodySmall.copy(fontSize = 14.sp), color = c.textMuted)
                 }
@@ -236,6 +248,8 @@ fun HomeDashboard(
                     if (i > 0) HorizontalDivider(color = c.divider)
                     CallRow(call, onOpen = { onOpenLead(call.leadId) })
                 }
+                val more = (data.callsDue ?: 0) - minOf(3, calls?.size ?: 0)
+                if (calls != null && more > 0) MoreLink(stringResource(S.string.home_more_calls, more), onCalls)
             }
             aiToday?.invoke()
 
@@ -300,6 +314,20 @@ fun HomeDashboard(
                 }
             }
         }
+    }
+}
+
+/** "Updated just now" under the day card (D224). */
+@Composable
+private fun Freshness(text: String) {
+    val c = At.colors
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Box(Modifier.size(7.dp).clip(CircleShape).background(c.ok.fg))
+        Text(text, style = At.type.bodySmall.copy(fontSize = 12.5.sp), color = c.textMuted)
     }
 }
 

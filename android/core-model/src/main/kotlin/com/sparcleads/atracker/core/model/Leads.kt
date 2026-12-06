@@ -53,6 +53,9 @@ data class Lead(
     @SerialName("guardian_name") val guardianName: String? = null,
     @SerialName("guardian_phone") val guardianPhone: String? = null,
     @SerialName("guardian_relation") val guardianRelation: String? = null,
+    @SerialName("phone_intro") val phoneIntro: String? = null,
+    @SerialName("alt_phone_intro") val altPhoneIntro: String? = null,
+    @SerialName("guardian_phone_intro") val guardianPhoneIntro: String? = null,
     @SerialName("source_id") val sourceId: String? = null,
     @SerialName("referred_by") val referredBy: String? = null,
     val rating: String? = null,
@@ -192,7 +195,11 @@ data class LeadForm(
     val guardianName: String = "",
     val guardianPhone: String = "",
     val guardianRelation: String = "",
-    val notes: String = ""
+    val notes: String = "",
+    /** Who the person on each number is, e.g. "Principal of Badda College" (D224). */
+    val phoneIntro: String = "",
+    val altPhoneIntro: String = "",
+    val guardianPhoneIntro: String = ""
 ) {
     enum class Problem {
         NAME_MISSING,
@@ -205,7 +212,8 @@ data class LeadForm(
         ALT_PHONE_INVALID,
         GUARDIAN_PHONE_INVALID,
         EMAIL_INVALID,
-        NOTES_TOO_LONG
+        NOTES_TOO_LONG,
+        INTRO_TOO_LONG
     }
 
     /** The first problems in screen order (§2.10.5); empty when the form can be saved. */
@@ -228,6 +236,7 @@ data class LeadForm(
         if (guardianPhone.isNotBlank() && BdMobile.normalize(guardianPhone) == null) add(Problem.GUARDIAN_PHONE_INVALID)
         if (email.isNotBlank() && !EMAIL.matches(email.trim())) add(Problem.EMAIL_INVALID)
         if (notes.length > 5000) add(Problem.NOTES_TOO_LONG)
+        if (listOf(phoneIntro, altPhoneIntro, guardianPhoneIntro).any { it.trim().length > INTRO_MAX }) add(Problem.INTRO_TOO_LONG)
     }
 
     /** The row sent to `create_lead` / `update_lead`: only filled fields, or all when editing. */
@@ -256,12 +265,17 @@ data class LeadForm(
         put2("guardian_phone", guardianPhone)
         put2("guardian_relation", guardianRelation)
         put2("notes", notes)
+        // an intro without its number is dropped
+        put2("phone_intro", if (phone.isBlank()) "" else phoneIntro)
+        put2("alt_phone_intro", if (altPhone.isBlank()) "" else altPhoneIntro)
+        put2("guardian_phone_intro", if (guardianPhone.isBlank()) "" else guardianPhoneIntro)
     }
 
     /** Save & next keeps the source, courses and WhatsApp switch and clears the rest (§2.10.5). */
     fun next(): LeadForm = LeadForm(courseIds = courseIds, sourceId = sourceId, whatsappOnPhone = whatsappOnPhone)
 
     companion object {
+        const val INTRO_MAX = 200
         private val USERNAME = Regex("^(?=.*[a-z])[a-z0-9._]{3,35}$")
         private val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
         private val FOREIGN = Regex("^\\+[1-9][0-9]{7,14}$")
@@ -290,7 +304,10 @@ data class LeadForm(
             guardianName = lead.guardianName.orEmpty(),
             guardianPhone = lead.guardianPhone.orEmpty(),
             guardianRelation = lead.guardianRelation.orEmpty(),
-            notes = lead.notes.orEmpty()
+            notes = lead.notes.orEmpty(),
+            phoneIntro = lead.phoneIntro.orEmpty(),
+            altPhoneIntro = lead.altPhoneIntro.orEmpty(),
+            guardianPhoneIntro = lead.guardianPhoneIntro.orEmpty()
         )
     }
 }

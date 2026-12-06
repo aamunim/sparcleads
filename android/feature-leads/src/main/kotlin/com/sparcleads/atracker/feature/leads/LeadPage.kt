@@ -700,8 +700,12 @@ fun LeadPageScreen(
                                 Field(S.string.lead_rating, lead.rating?.let { stringResource(ratingText(it)) })
                                 Field(S.string.lead_source, lookups.source(lead.sourceId)?.displayName())
                                 Field(S.string.lead_owner, if (lead.assignedTo == null) stringResource(S.string.lead_unassigned) else null)
-                                Field(S.string.lead_phone, lead.phone)
-                                Field(S.string.lead_alt_phone, (listOfNotNull(lead.altPhone) + lead.extraPhones).joinToString(", "))
+                                Field(S.string.lead_phone, lead.phone, lead.phoneIntro)
+                                Field(
+                                    S.string.lead_alt_phone,
+                                    (listOfNotNull(lead.altPhone) + lead.extraPhones).joinToString(", "),
+                                    lead.altPhoneIntro
+                                )
                                 Field(S.string.lead_whatsapp_number, lead.whatsappNumber)
                                 Field(S.string.lead_whatsapp_username, lead.whatsappUsername?.let { "@$it" })
                                 Field(S.string.lead_email, lead.email)
@@ -711,7 +715,7 @@ fun LeadPageScreen(
                                     S.string.lead_guardian_name,
                                     listOfNotNull(lead.guardianName, lead.guardianRelation).joinToString(" · ")
                                 )
-                                Field(S.string.lead_guardian_phone, lead.guardianPhone)
+                                Field(S.string.lead_guardian_phone, lead.guardianPhone, lead.guardianPhoneIntro)
                                 Field(S.string.lead_notes, lead.notes)
                             }
                         }
@@ -816,11 +820,13 @@ private fun LeadHeader(lead: Lead, courses: List<String>, lookups: Lookups, onCo
 }
 
 @Composable
-private fun Field(label: Int, value: String?) {
+private fun Field(label: Int, value: String?, intro: String? = null) {
     if (value.isNullOrBlank()) return
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(stringResource(label), style = At.type.caption, color = At.colors.textMuted)
         Text(value, style = At.type.body, color = At.colors.text)
+        // who the person on this number is (D224)
+        if (!intro.isNullOrBlank()) IntroLine(intro)
     }
 }
 

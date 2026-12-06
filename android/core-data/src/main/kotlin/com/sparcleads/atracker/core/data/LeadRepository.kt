@@ -112,6 +112,7 @@ import com.sparcleads.atracker.core.model.NextYearPlan
 import com.sparcleads.atracker.core.model.NotNowLead
 import com.sparcleads.atracker.core.model.NotNowReport
 import com.sparcleads.atracker.core.model.NudgeResult
+import com.sparcleads.atracker.core.model.NumberLead
 import com.sparcleads.atracker.core.model.NumberPatterns
 import com.sparcleads.atracker.core.model.NumberPreview
 import com.sparcleads.atracker.core.model.OfficeCalendar
@@ -310,6 +311,16 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_phone", phone)
         }
     )
+
+    /** Which of these numbers are already leads I can see (Import numbers, D224). */
+    suspend fun leadsByNumbers(phones: List<String>): Result<List<NumberLead>> = if (phones.isEmpty()) {
+        Result.success(emptyList())
+    } else {
+        api.rpc(
+            "leads_by_numbers",
+            buildJsonObject { put("p_phones", buildJsonArray { phones.take(1000).forEach { add(JsonPrimitive(it)) } }) }
+        )
+    }
 
     suspend fun star(leadId: String, on: Boolean): Result<Unit> = api.rpcUnit(
         "star_lead",
