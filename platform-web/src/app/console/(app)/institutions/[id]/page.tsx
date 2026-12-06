@@ -1,5 +1,9 @@
+import { Fragment } from 'react';
 import { GRANT_STATE, canSuspend, dhakaTime, statusLabel } from '@/lib/console';
+import { INSTITUTION_TABS, healthTone, initials, institutionTab, invoiceTone, taka, type InstitutionTab } from '@/lib/consoleUi';
 import { serverSupabase } from '@/lib/supabase/server';
+import { Drawer } from '@/components/console/Drawer';
+import { Card, Empty, ErrorNote, Meter, PageHeader, Pill, StatusPill, Tabs } from '@/components/console/ui';
 import { SuspendForm } from './SuspendForm';
 import { savePack } from '../../packs/actions';
 import { setPlan } from '../../plans/actions';
@@ -8,7 +12,7 @@ import { requestSupport } from './support/actions';
 import { addNote, adjustCredits } from '../actions';
 import { breakGlass, requestDelete } from '../../deletions/actions';
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ pack?: string; msg?: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> };
 
 type Usage = {
   plan: { key: string; name: string; version: number; period: string; renews_at: string | null; auto_renew?: boolean; next?: string | null; next_at?: string | null } | null;
@@ -31,224 +35,476 @@ type Overview = {
   status_history: { at: string; from: string | null; to: string; reason: string | null; by_platform: boolean; by: string | null }[];
 };
 
-// Institution detail (§8.4.4, Overview and Members tabs): counts and names only, never lead data.
 type Credits = {
   wallets: Record<string, number>;
   ledger: { kind: string; delta: number; reason: string; ref: string | null; at: string }[];
 };
 
+type Invoice = { id: string; number: string; kind: string; period: string; total: number; status: string; plan: string | null; due_at: string | null; paid_at: string | null; created_at: string; page_path: string };
+
+const METER_LABEL: Record<string, string> = { members: 'Staff users', open_leads: 'Open leads', branches: 'Branches', levels: 'Levels', sms_month: 'SMS this month' };
+const day = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+
+function Tab({ value }: { value: InstitutionTab }) {
+  return <input type="hidden" name="tab" value={value} />;
+}
+
+// Institution detail (§8.4.4, D222): a header with the state at a glance, then tabs. Counts and names only, never lead data.
 export default async function InstitutionPage({ params, searchParams }: Props) {
   const { id } = await params;
-  const { pack, msg } = await searchParams;
+  const tab = institutionTab((await searchParams).tab);
   const supabase = await serverSupabase();
   const { data, error } = await supabase!.rpc('platform_institution_detail', { p_id: id });
-  if (error) return <main><p role="alert" className="error">{error.message}</p></main>;
+  if (error) return <ErrorNote message={error.message} retry={`/console/institutions/${id}`} />;
   const d = data as Detail;
-  const { data: u } = await supabase!.rpc('platform_institution_usage', { p_institution: id });
+  const [{ data: u }, { data: pl }, { data: ov }, { data: cr }, { data: bgData }, inv] = await Promise.all([
+    supabase!.rpc('platform_institution_usage', { p_institution: id }),
+    supabase!.rpc('platform_plans'),
+    supabase!.rpc('platform_institution_overview', { p_institution: id }),
+    supabase!.rpc('platform_institution_credits', { p_institution: id }),
+    supabase!.rpc('platform_break_glass_status'),
+    tab === 'billing' ? supabase!.rpc('platform_invoices', { p_institution: id }) : Promise.resolve({ data: null }),
+  ]);
   const usage = u as unknown as Usage | null;
-  const { data: pl } = await supabase!.rpc('platform_plans');
   const plans = (pl ?? []) as unknown as { key: string; name_en: string; version: number }[];
-  const { data: ov } = await supabase!.rpc('platform_institution_overview', { p_institution: id });
   const overview = ov as unknown as Overview | null;
-  const { data: cr } = await supabase!.rpc('platform_institution_credits', { p_institution: id });
   const credits = cr as unknown as Credits | null;
-  const { data: bgData } = await supabase!.rpc('platform_break_glass_status');
   const bg = bgData as unknown as { enabled: boolean; can_use: boolean } | null;
-  const status = d.institution.status;
+  const invoices = (inv.data ?? []) as unknown as Invoice[];
+  const inst = d.institution;
+  const status = inst.status;
+  const health = overview?.row?.health;
+  const notes = overview?.notes ?? [];
+  const statusHistory = overview?.status_history ?? [];
+  const grants = usage?.grants ?? [];
+  const activeGrants = grants.filter((g) => g.state === 'active' || g.state === 'requested').length;
+  const base = `/console/institutions/${inst.id}`;
+  const trialLeft = inst.trial_ends_at && status === 'trial' ? Math.ceil((new Date(inst.trial_ends_at).getTime() - Date.now()) / 86_400_000) : null;
+  const planText = usage?.plan
+    ? `${usage.plan.name} v${usage.plan.version} · ${usage.plan.period}${usage.plan.renews_at ? ` · renews ${day(usage.plan.renews_at)}` : ''}${usage.plan.auto_renew === false ? ' · auto-renew off' : ''}${usage.plan.next ? ` · changes to ${usage.plan.next} on ${day(usage.plan.next_at)}` : ''}`
+    : 'No plan (no limits)';
+
+  const extendForm = (t: InstitutionTab) => (
+    <form action={adjustBilling} className="stack">
+      <input type="hidden" name="institution" value={inst.id} />
+      <Tab value={t} />
+      <label>What to extend
+        <select name="kind" defaultValue={status === 'trial' ? 'extend_trial' : 'extend_period'}>
+          <option value="extend_trial">Trial</option>
+          <option value="extend_period">Paid period</option>
+        </select>
+      </label>
+      <label>Days<input type="number" name="days" min={1} max={365} required defaultValue={7} /></label>
+      <label>Reason<input name="reason" required minLength={3} placeholder="Onboarding call, waiting for payment…" /></label>
+      <button type="submit">Extend</button>
+    </form>
+  );
+  const noteForm = (t: InstitutionTab) => (
+    <form action={addNote} className="stack">
+      <input type="hidden" name="institution" value={inst.id} />
+      <Tab value={t} />
+      <label>Note<textarea name="body" required maxLength={2000} rows={4} placeholder="Only platform staff see this" /></label>
+      <button type="submit">Add note</button>
+    </form>
+  );
+
   return (
-    <main className="wide">
-      <h1>{d.institution.name}</h1>
-      <p className="muted">{d.institution.slug} · {statusLabel(status)}</p>
-      {overview?.row && <p className="muted">Health {overview.row.health} · {overview.row.types.join(', ') || 'no type yet'}</p>}
-      <h2>Account owner</h2>
-      <p>{d.account_owner ? `${d.account_owner.full_name ?? ''} ${d.account_owner.email}` : 'Not joined yet'}</p>
-      <h2>Status history</h2>
-      <ul>
-        {(overview?.status_history ?? []).map((h, i) => (
-          <li key={i}>{dhakaTime(h.at)} · {statusLabel(h.from ?? '')} → {statusLabel(h.to)}{h.reason ? ` · ${h.reason}` : ''}{h.by ? ` · ${h.by}` : h.by_platform ? ' · platform' : ' · system'}</li>
-        ))}
-        {(overview?.status_history ?? []).length === 0 && <li>No changes yet</li>}
-      </ul>
-      <h2>Internal notes</h2>
-      <p className="muted">Platform staff only; the institution never sees these.</p>
-      <ul>
-        {(overview?.notes ?? []).map((n) => <li key={n.id}>{dhakaTime(n.at)} · {n.by ?? '—'}: {n.body}</li>)}
-      </ul>
-      <form action={addNote} className="row">
-        <input type="hidden" name="institution" value={d.institution.id} />
-        <textarea name="body" required maxLength={2000} rows={2} placeholder="Add a note" />
-        <button type="submit">Add note</button>
-      </form>
-      <h2>Members</h2>
-      <ul>
-        {Object.entries(d.members_by_role).map(([role, n]) => <li key={role}>{role}: {n}</li>)}
-        {Object.keys(d.members_by_role).length === 0 && <li>No members yet</li>}
-      </ul>
-      <h2>Pending invites</h2>
-      <ul>
-        {d.pending_invites.map((v) => (
-          <li key={v.id}>{v.role_key} · {v.target ?? 'link'} · until {new Date(v.expires_at).toLocaleDateString('en-GB', { timeZone: 'Asia/Dhaka' })}</li>
-        ))}
-        {d.pending_invites.length === 0 && <li>None</li>}
-      </ul>
-      {(canSuspend(status) || status === 'suspended') && (
+    <main>
+      <PageHeader
+        crumbs={<><a href="/console">Institutions</a> / {inst.name}</>}
+        title={
+          <span style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <span className="initials lg">{initials(inst.name)}</span>
+            <span>{inst.name}</span>
+          </span>
+        }
+        subtitle={
+          <span style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+            <StatusPill status={status} />
+            {trialLeft != null && <Pill tone={trialLeft <= 3 ? 'warn' : 'info'}>{trialLeft > 0 ? `${trialLeft} day${trialLeft === 1 ? '' : 's'} of trial left` : 'Trial ended'}</Pill>}
+            {health != null && <Pill tone={healthTone(health)}>Health {health}</Pill>}
+            {usage?.plan && <Pill tone="teal">{usage.plan.name}</Pill>}
+            <span className="muted">{inst.slug} · {d.account_owner ? (d.account_owner.full_name ? `${d.account_owner.full_name} · ${d.account_owner.email}` : d.account_owner.email) : 'Owner not joined yet'} · joined {day(inst.created_at)}</span>
+          </span>
+        }
+        actions={
+          <>
+            <Drawer label="Add note" title="Internal note">{noteForm(tab)}</Drawer>
+            <Drawer label={status === 'trial' ? 'Extend trial' : 'Extend period'} title="Extend trial or paid period">{extendForm(tab)}</Drawer>
+            <a className="btn" href={`${base}?tab=support`}>Support access</a>
+          </>
+        }
+      />
+
+      <Tabs label="Institution sections" active={tab}
+        items={INSTITUTION_TABS.map((t) => ({
+          key: t.key, label: t.label, href: t.key === 'overview' ? base : `${base}?tab=${t.key}`, danger: t.key === 'danger',
+          count: t.key === 'notes' ? notes.length || null : t.key === 'support' ? activeGrants || null : null,
+        }))} />
+
+      {tab === 'overview' && (
         <>
-          <h2>{status === 'suspended' ? 'Enable' : 'Suspend'}</h2>
-          <SuspendForm id={d.institution.id} suspended={status === 'suspended'} />
+          {(usage?.meters ?? []).length > 0 && (
+            <div className="kpis">
+              {usage!.meters.map((m) => (
+                <div className="card kpi" key={m.meter}>
+                  <span className="label">{METER_LABEL[m.meter] ?? m.meter}</span>
+                  <span className="value">{m.used.toLocaleString('en-IN')}{m.max != null && <span className="muted" style={{ fontSize: 14, fontWeight: 500 }}> / {m.max.toLocaleString('en-IN')}</span>}</span>
+                  <Meter used={m.used} max={m.max} />
+                  <span className="muted">{m.max == null ? 'No limit' : `${m.mode} limit`}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="split">
+            <div className="main-col">
+              <Card title="Status changes" actions={<a href={`${base}?tab=notes`}>All</a>}>
+                {statusHistory.length === 0 ? <p className="muted">No changes yet</p> : (
+                  <ul className="timeline">
+                    {statusHistory.slice(0, 6).map((h, i) => (
+                      <li key={i}>
+                        <div>{statusLabel(h.from ?? '') || 'New'} → <strong>{statusLabel(h.to)}</strong>{h.reason ? ` · ${h.reason}` : ''}</div>
+                        <div className="muted">{dhakaTime(h.at)} · {h.by ?? (h.by_platform ? 'platform' : 'system')}</div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Card>
+              <Card title="Recent activity" actions={<a href={`${base}?tab=history`}>All</a>}>
+                {d.history.length === 0 ? <p className="muted">Nothing yet</p> : (
+                  <ul className="timeline">
+                    {d.history.slice(0, 6).map((h, i) => (
+                      <li key={i}>
+                        <div><strong>{h.by ?? 'System'}</strong> · {h.action}{h.reason ? ` · ${h.reason}` : ''}</div>
+                        <div className="muted">{dhakaTime(h.at)}</div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Card>
+            </div>
+            <div className="side-col">
+              <Card title="Plan">
+                <p>{planText}</p>
+                <dl className="kv">
+                  <dt>Paid until</dt><dd>{day(inst.paid_until)}</dd>
+                  <dt>Trial ends</dt><dd>{day(inst.trial_ends_at)}</dd>
+                  <dt>SMS credits</dt><dd>{(credits?.wallets?.sms ?? 0).toLocaleString('en-IN')}</dd>
+                  <dt>AI credits</dt><dd>{(credits?.wallets?.ai ?? 0).toLocaleString('en-IN')}</dd>
+                </dl>
+              </Card>
+              <Card title="Team">
+                <dl className="kv">
+                  {Object.entries(d.members_by_role).map(([role, n]) => <Fragment key={role}><dt>{role}</dt><dd>{n}</dd></Fragment>)}
+                  <dt>Pending invites</dt><dd>{d.pending_invites.length}</dd>
+                </dl>
+                {d.pending_invites.length > 0 && (
+                  <ul className="list">
+                    {d.pending_invites.map((v) => (
+                      <li key={v.id}><span className="grow">{v.role_key} · {v.target ?? 'link'}</span><span className="muted">until {day(v.expires_at)}</span></li>
+                    ))}
+                  </ul>
+                )}
+              </Card>
+              <Card title="Internal notes" actions={<span className="muted">staff only</span>}>
+                {notes.length === 0 ? <p className="muted">No notes yet</p> : notes.slice(0, 3).map((n) => (
+                  <div key={n.id} className="note">{n.body}<div className="muted">{n.by ?? '—'} · {dhakaTime(n.at)}</div></div>
+                ))}
+                <Drawer label="Add note" title="Internal note" variant="ghost">{noteForm('overview')}</Drawer>
+              </Card>
+              <Card title="Reuse this setup">
+                <p className="muted">Save this institution&apos;s lists, stages and settings as a config pack for new institutions.</p>
+                <Drawer label="Save as pack" title="Save setup as a pack">
+                  <form action={savePack} className="stack">
+                    <input type="hidden" name="institution" value={inst.id} />
+                    <label>Pack name<input name="name" required maxLength={80} placeholder="Private university (Dhaka)" /></label>
+                    <label>Note<input name="note" maxLength={500} /></label>
+                    <button type="submit">Save pack</button>
+                  </form>
+                </Drawer>
+              </Card>
+            </div>
+          </div>
         </>
       )}
-      {msg && <p role="status">{msg}</p>}
-      <h2>Plan and usage</h2>
-      <p>{usage?.plan ? `${usage.plan.name} v${usage.plan.version} · ${usage.plan.period}${usage.plan.renews_at ? ` · renews ${dhakaTime(usage.plan.renews_at)}` : ''}${usage.plan.auto_renew === false ? ' · auto-renew off' : ''}${usage.plan.next ? ` · changes to ${usage.plan.next} on ${dhakaTime(usage.plan.next_at)}` : ''}` : 'No plan (no limits)'}</p>
-      <table>
-        <thead><tr><th>Meter</th><th>Used</th><th>Limit</th></tr></thead>
-        <tbody>
-          {(usage?.meters ?? []).map((m) => (
-            <tr key={m.meter} className={m.level === 'full' ? 'error' : undefined}>
-              <td>{m.meter}</td><td>{m.used}</td><td>{m.max ?? '∞'}{m.max != null ? ` (${m.mode})` : ''}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <form action={setPlan} className="row">
-        <input type="hidden" name="institution" value={d.institution.id} />
-        <select name="plan" required defaultValue={usage?.plan?.key ?? ''}>
-          <option value="">Plan…</option>
-          {plans.map((p) => <option key={p.key} value={p.key}>{p.name_en} v{p.version}</option>)}
-        </select>
-        <select name="period" defaultValue={usage?.plan?.period ?? 'monthly'}>
-          <option value="monthly">monthly</option>
-          <option value="yearly">yearly</option>
-        </select>
-        <label>Renews<input type="date" name="renews_at" /></label>
-        <input name="reason" required minLength={3} placeholder="Reason" />
-        <button type="submit">Set plan</button>
-      </form>
-      <h2>Billing</h2>
-      <p className="muted">
-        Paid until {dhakaTime(d.institution.paid_until) || '—'} · trial ends {dhakaTime(d.institution.trial_ends_at) || '—'} ·{' '}
-        <a href="/console/billing">Invoices</a>
-      </p>
-      <form action={adjustBilling} className="row">
-        <input type="hidden" name="institution" value={d.institution.id} />
-        <select name="kind" defaultValue="extend_trial">
-          <option value="extend_trial">Extend trial</option>
-          <option value="extend_period">Extend paid period</option>
-        </select>
-        <label>Days<input type="number" name="days" min={1} max={365} required defaultValue={7} /></label>
-        <input name="reason" required minLength={3} placeholder="Reason" />
-        <button type="submit">Adjust</button>
-      </form>
-      <h2>Credits</h2>
-      <p className="muted">
-        SMS {credits?.wallets?.sms ?? 0} · AI {credits?.wallets?.ai ?? 0}
-      </p>
-      {credits && credits.ledger.length > 0 && (
-        <table>
-          <thead>
-            <tr><th>When</th><th>Kind</th><th>Change</th><th>Reason</th><th>Ref</th></tr>
-          </thead>
-          <tbody>
-            {credits.ledger.map((l, i) => (
-              <tr key={i}>
-                <td>{dhakaTime(l.at)}</td>
-                <td>{l.kind}</td>
-                <td>{l.delta > 0 ? `+${l.delta}` : l.delta}</td>
-                <td>{l.reason}</td>
-                <td>{l.ref ?? ''}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+
+      {tab === 'plan' && (
+        <div className="split">
+          <div className="main-col">
+            <Card title="Usage against the plan" flush>
+              <div className="table-wrap">
+                <table>
+                  <thead><tr><th>Meter</th><th className="num">Used</th><th className="num">Limit</th><th style={{ width: '30%' }}>Level</th></tr></thead>
+                  <tbody>
+                    {(usage?.meters ?? []).map((m) => (
+                      <tr key={m.meter} className={m.level === 'full' ? 'row-danger' : undefined}>
+                        <td>{METER_LABEL[m.meter] ?? m.meter}</td>
+                        <td className="num">{m.used}</td>
+                        <td className="num">{m.max ?? '∞'}{m.max != null ? ` (${m.mode})` : ''}</td>
+                        <td><Meter used={m.used} max={m.max} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+            <Card title="Feature flags here" actions={<a href="/console/flags">Change</a>}>
+              <div className="filters">
+                {Object.entries(usage?.flags ?? {}).map(([k, on]) => <Pill key={k} tone={on ? 'ok' : 'neutral'}>{k}: {on ? 'on' : 'off'}</Pill>)}
+                {Object.keys(usage?.flags ?? {}).length === 0 && <span className="muted">No flags</span>}
+              </div>
+            </Card>
+          </div>
+          <div className="side-col">
+            <Card title="Current plan"><p>{planText}</p></Card>
+            <Card title="Change plan">
+              <form action={setPlan} className="stack">
+                <input type="hidden" name="institution" value={inst.id} />
+                <Tab value="plan" />
+                <label>Plan
+                  <select name="plan" required defaultValue={usage?.plan?.key ?? ''}>
+                    <option value="">Choose…</option>
+                    {plans.map((p) => <option key={p.key} value={p.key}>{p.name_en} v{p.version}</option>)}
+                  </select>
+                </label>
+                <label>Period
+                  <select name="period" defaultValue={usage?.plan?.period ?? 'monthly'}>
+                    <option value="monthly">Monthly</option>
+                    <option value="yearly">Yearly</option>
+                  </select>
+                </label>
+                <label>Renews on (optional)<input type="date" name="renews_at" /></label>
+                <label>Reason<input name="reason" required minLength={3} /></label>
+                <button type="submit">Set plan</button>
+              </form>
+            </Card>
+          </div>
+        </div>
       )}
-      <form action={adjustCredits} className="row">
-        <input type="hidden" name="institution" value={d.institution.id} />
-        <select name="kind" defaultValue="sms">
-          <option value="sms">SMS</option>
-          <option value="ai">AI</option>
-        </select>
-        <label>Change<input type="number" name="delta" required step={1} placeholder="+100 or -50" /></label>
-        <input name="reason" required minLength={3} placeholder="Reason" />
-        <button type="submit">Adjust credits</button>
-      </form>
-      <h2>Feature flags here</h2>
-      <p className="muted">
-        {Object.entries(usage?.flags ?? {}).map(([k, on]) => `${k}: ${on ? 'on' : 'off'}`).join(' · ') || 'No flags'} · <a href="/console/flags">Change</a>
-      </p>
-      <h2>Support access</h2>
-      <ul>
-        {(usage?.grants ?? []).map((g) => (
-          <li key={g.id}>
-            {dhakaTime(g.requested_at)} · {g.requested_by ?? '—'} · {g.access} · {GRANT_STATE[g.state] ?? g.state}
-            {g.state === 'active' && <> · until {dhakaTime(g.ends_at)} · <a href={`/console/institutions/${d.institution.id}/support`}>Open</a></>}
-            <div className="muted">{g.purpose}</div>
-          </li>
-        ))}
-        {(usage?.grants ?? []).length === 0 && <li>No requests yet</li>}
-      </ul>
-      <form action={requestSupport} className="stack">
-        <input type="hidden" name="institution" value={d.institution.id} />
-        <label>Why you need access<input name="purpose" required minLength={5} maxLength={300} placeholder="Fix the stage names they asked about" /></label>
-        <select name="access" defaultValue="view">
-          <option value="view">See only</option>
-          <option value="fix">See and fix</option>
-        </select>
-        <select name="role" defaultValue="admin">
-          <option value="admin">as Admin</option>
-          <option value="manager">as Manager</option>
-          <option value="counsellor">as Counsellor</option>
-          <option value="viewer">as Viewer</option>
-        </select>
-        <select name="hours" defaultValue="4">
-          <option value="1">1 hour</option>
-          <option value="4">4 hours</option>
-          <option value="24">24 hours</option>
-        </select>
-        <button type="submit">Ask the Super Admin</button>
-      </form>
-      {bg?.enabled && bg.can_use && (
-        <form action={breakGlass} className="stack">
-          <h3>Break-glass</h3>
-          <p className="muted">Opens access for one hour at once, without the Super Admin&apos;s yes. They are told at once and it is audited.</p>
-          <input type="hidden" name="institution" value={d.institution.id} />
-          <label>Emergency reason<input name="reason" required minLength={10} maxLength={300} /></label>
-          <select name="access" defaultValue="view">
-            <option value="view">See only</option>
-            <option value="fix">See and fix</option>
-          </select>
-          <button type="submit" className="danger">Open emergency access</button>
-        </form>
+
+      {tab === 'billing' && (
+        <div className="split">
+          <div className="main-col">
+            <Card title="Invoices" flush actions={<a href="/console/billing">All invoices</a>}>
+              {invoices.length === 0 ? <Empty title="No invoices yet" /> : (
+                <div className="table-wrap">
+                  <table>
+                    <thead><tr><th>Invoice</th><th>Plan</th><th className="num">Total</th><th>State</th><th>Date</th></tr></thead>
+                    <tbody>
+                      {invoices.map((i) => (
+                        <tr key={i.id}>
+                          <td><a href={i.page_path} target="_blank" rel="noreferrer">{i.number}</a><div className="muted">{i.kind}</div></td>
+                          <td>{i.plan ?? '—'}<div className="muted">{i.period}</div></td>
+                          <td className="num">{taka(i.total)}</td>
+                          <td><Pill tone={invoiceTone(i.status, i.due_at)}>{i.status}</Pill></td>
+                          <td className="muted">{i.status === 'paid' ? `paid ${day(i.paid_at)}` : i.due_at ? `due ${day(i.due_at)}` : day(i.created_at)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </Card>
+          </div>
+          <div className="side-col">
+            <Card title="Dates">
+              <dl className="kv">
+                <dt>Paid until</dt><dd>{dhakaTime(inst.paid_until) || '—'}</dd>
+                <dt>Trial ends</dt><dd>{dhakaTime(inst.trial_ends_at) || '—'}</dd>
+              </dl>
+            </Card>
+            <Card title="Extend">{extendForm('billing')}</Card>
+          </div>
+        </div>
       )}
-      <h2>Save setup as a pack</h2>
-      {pack && <p role="status">{pack}</p>}
-      <form action={savePack} className="stack">
-        <input type="hidden" name="institution" value={d.institution.id} />
-        <label>Pack name<input name="name" required maxLength={80} placeholder="Private university (Dhaka)" /></label>
-        <label>Note<input name="note" maxLength={500} /></label>
-        <button type="submit">Save pack</button>
-      </form>
-      {status !== 'deleted' && status !== 'deleting' && (
-        <>
-          <h2>Delete now</h2>
-          <p className="muted">
-            Needs a second platform admin to approve on <a href="/console/deletions">Deletions</a> within 48 hours. Everything is deleted
-            at once; offer the owner an export first.
-          </p>
-          <form action={requestDelete} className="stack">
-            <input type="hidden" name="institution" value={d.institution.id} />
-            <label>Type the name to confirm<input name="name_confirm" required placeholder={d.institution.name} /></label>
-            <label>Reason<input name="reason" required minLength={10} maxLength={500} /></label>
-            <button type="submit" className="danger">Ask to delete</button>
-          </form>
-        </>
+
+      {tab === 'credits' && (
+        <div className="split">
+          <div className="main-col">
+            <div className="kpis">
+              <div className="card kpi"><span className="label">SMS credits</span><span className="value">{(credits?.wallets?.sms ?? 0).toLocaleString('en-IN')}</span></div>
+              <div className="card kpi"><span className="label">AI credits</span><span className="value">{(credits?.wallets?.ai ?? 0).toLocaleString('en-IN')}</span></div>
+            </div>
+            <Card title="Ledger" flush>
+              {!credits || credits.ledger.length === 0 ? <Empty title="No credit changes yet" /> : (
+                <div className="table-wrap">
+                  <table>
+                    <thead><tr><th>When</th><th>Kind</th><th className="num">Change</th><th>Reason</th><th>Ref</th></tr></thead>
+                    <tbody>
+                      {credits.ledger.map((l, i) => (
+                        <tr key={i}>
+                          <td className="muted">{dhakaTime(l.at)}</td>
+                          <td>{l.kind}</td>
+                          <td className={`num ${l.delta > 0 ? 'up' : 'down'}`}>{l.delta > 0 ? `+${l.delta}` : l.delta}</td>
+                          <td>{l.reason}</td>
+                          <td className="muted">{l.ref ?? ''}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </Card>
+          </div>
+          <div className="side-col">
+            <Card title="Adjust credits">
+              <form action={adjustCredits} className="stack">
+                <input type="hidden" name="institution" value={inst.id} />
+                <Tab value="credits" />
+                <label>Wallet
+                  <select name="kind" defaultValue="sms">
+                    <option value="sms">SMS</option>
+                    <option value="ai">AI</option>
+                  </select>
+                </label>
+                <label>Change<input type="number" name="delta" required step={1} placeholder="+100 or -50" /></label>
+                <label>Reason<input name="reason" required minLength={3} /></label>
+                <button type="submit">Adjust credits</button>
+              </form>
+            </Card>
+          </div>
+        </div>
       )}
-      <h2>History</h2>
-      <ul>
-        {d.history.map((h, i) => (
-          <li key={i}>{new Date(h.at).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' })} · {h.action} · {h.by ?? '—'}{h.reason ? ` · ${h.reason}` : ''}</li>
-        ))}
-        {d.history.length === 0 && <li>Nothing yet</li>}
-      </ul>
+
+      {tab === 'support' && (
+        <div className="split">
+          <div className="main-col">
+            <Card title="Access requests">
+              {grants.length === 0 ? <p className="muted">No requests yet</p> : (
+                <ul className="list">
+                  {grants.map((g) => (
+                    <li key={g.id}>
+                      <div className="grow">
+                        <div><strong>{g.requested_by ?? '—'}</strong> · {g.access === 'fix' ? 'see and fix' : 'see only'} · {dhakaTime(g.requested_at)}</div>
+                        <div className="muted">{g.purpose}</div>
+                      </div>
+                      <Pill tone={g.state === 'active' ? 'ok' : g.state === 'requested' ? 'info' : g.state === 'denied' ? 'danger' : 'neutral'}>{GRANT_STATE[g.state] ?? g.state}</Pill>
+                      {g.state === 'active' && <a className="btn small" href={`${base}/support`}>Open until {dhakaTime(g.ends_at)}</a>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          </div>
+          <div className="side-col">
+            <Card title="Ask for access">
+              <p className="muted">The institution&apos;s Super Admin says yes or no in the app.</p>
+              <form action={requestSupport} className="stack">
+                <input type="hidden" name="institution" value={inst.id} />
+                <Tab value="support" />
+                <label>Why you need access<input name="purpose" required minLength={5} maxLength={300} placeholder="Fix the stage names they asked about" /></label>
+                <label>Access
+                  <select name="access" defaultValue="view">
+                    <option value="view">See only</option>
+                    <option value="fix">See and fix</option>
+                  </select>
+                </label>
+                <label>Act as
+                  <select name="role" defaultValue="admin">
+                    <option value="admin">Admin</option>
+                    <option value="manager">Manager</option>
+                    <option value="counsellor">Counsellor</option>
+                    <option value="viewer">Viewer</option>
+                  </select>
+                </label>
+                <label>For
+                  <select name="hours" defaultValue="4">
+                    <option value="1">1 hour</option>
+                    <option value="4">4 hours</option>
+                    <option value="24">24 hours</option>
+                  </select>
+                </label>
+                <button type="submit">Ask the Super Admin</button>
+              </form>
+            </Card>
+            {bg?.enabled && bg.can_use && (
+              <Card title="Break-glass" className="danger">
+                <p className="muted">Opens access for one hour at once, without the Super Admin&apos;s yes. They are told at once and it is audited.</p>
+                <Drawer label="Open emergency access" title="Break-glass access" variant="danger-outline">
+                  <form action={breakGlass} className="stack">
+                    <input type="hidden" name="institution" value={inst.id} />
+                    <Tab value="support" />
+                    <label>Emergency reason<input name="reason" required minLength={10} maxLength={300} /></label>
+                    <label>Access
+                      <select name="access" defaultValue="view">
+                        <option value="view">See only</option>
+                        <option value="fix">See and fix</option>
+                      </select>
+                    </label>
+                    <button type="submit" className="danger">Open emergency access</button>
+                  </form>
+                </Drawer>
+              </Card>
+            )}
+          </div>
+        </div>
+      )}
+
+      {tab === 'notes' && (
+        <div className="split">
+          <div className="main-col">
+            <Card title="Internal notes" actions={<span className="muted">platform staff only; the institution never sees these</span>}>
+              {notes.length === 0 ? <p className="muted">No notes yet</p> : notes.map((n) => (
+                <div key={n.id} className="note">{n.body}<div className="muted">{n.by ?? '—'} · {dhakaTime(n.at)}</div></div>
+              ))}
+            </Card>
+            <Card title="Status history">
+              {statusHistory.length === 0 ? <p className="muted">No changes yet</p> : (
+                <ul className="timeline">
+                  {statusHistory.map((h, i) => (
+                    <li key={i}>
+                      <div>{statusLabel(h.from ?? '') || 'New'} → <strong>{statusLabel(h.to)}</strong>{h.reason ? ` · ${h.reason}` : ''}</div>
+                      <div className="muted">{dhakaTime(h.at)} · {h.by ?? (h.by_platform ? 'platform' : 'system')}</div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          </div>
+          <div className="side-col"><Card title="Add a note">{noteForm('notes')}</Card></div>
+        </div>
+      )}
+
+      {tab === 'history' && (
+        <Card title="Everything the platform did here">
+          {d.history.length === 0 ? <p className="muted">Nothing yet</p> : (
+            <ul className="timeline">
+              {d.history.map((h, i) => (
+                <li key={i}>
+                  <div><strong>{h.by ?? 'System'}</strong> · {h.action}{h.reason ? ` · ${h.reason}` : ''}</div>
+                  <div className="muted">{dhakaTime(h.at)}</div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      )}
+
+      {tab === 'danger' && (
+        <div className="grid">
+          {(canSuspend(status) || status === 'suspended') && (
+            <Card title={status === 'suspended' ? 'Enable again' : 'Suspend'} className="danger">
+              <p className="muted">{status === 'suspended' ? 'Everyone can sign in and work again.' : 'Nobody can sign in until you enable it. Data stays.'}</p>
+              <SuspendForm id={inst.id} suspended={status === 'suspended'} />
+            </Card>
+          )}
+          {status !== 'deleted' && status !== 'deleting' && (
+            <Card title="Delete now" className="danger">
+              <p className="muted">
+                Needs a second platform admin to approve on <a href="/console/deletions">Deletions</a> within 48 hours. Everything is deleted
+                at once; offer the owner an export first.
+              </p>
+              <form action={requestDelete} className="stack">
+                <input type="hidden" name="institution" value={inst.id} />
+                <Tab value="danger" />
+                <label>Type the name to confirm<input name="name_confirm" required placeholder={inst.name} autoComplete="off" /></label>
+                <label>Reason<input name="reason" required minLength={10} maxLength={500} /></label>
+                <button type="submit" className="danger">Ask to delete</button>
+              </form>
+            </Card>
+          )}
+        </div>
+      )}
     </main>
   );
 }

@@ -1,14 +1,22 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { Shell } from '@/components/console/Shell';
 import { serverSupabase } from '@/lib/supabase/server';
+import '../console.css';
 
 export const dynamic = 'force-dynamic';
 
-// Every console page: signed in, two-step sign-in done, and platform staff (§8.4.1).
+async function signOut() {
+  'use server';
+  const supabase = await serverSupabase();
+  await supabase?.auth.signOut();
+  redirect('/console/login');
+}
+
+// Every console page: signed in, two-step sign-in done, and platform staff (§8.4.1). The frame is D222.
 export default async function ConsoleLayout({ children }: { children: ReactNode }) {
   const supabase = await serverSupabase();
-  if (!supabase) return <main><p>This deployment has no Supabase settings yet.</p></main>;
+  if (!supabase) return <div className="console auth"><main><p>This deployment has no Supabase settings yet.</p></main></div>;
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/console/login');
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -16,33 +24,26 @@ export default async function ConsoleLayout({ children }: { children: ReactNode 
   const { data: me } = await supabase.rpc('platform_whoami');
   if (!me?.is_staff) {
     return (
-      <main>
-        <h1>No platform access</h1>
-        <p>This account is not platform staff.</p>
-      </main>
+      <div className="console auth">
+        <main>
+          <h1>No platform access</h1>
+          <p className="muted">This account is not platform staff.</p>
+          <form action={signOut}><button type="submit" className="secondary">Sign out</button></form>
+        </main>
+      </div>
     );
   }
-  const { data: unread } = await supabase.rpc('platform_support_unread');
+  // Sidebar counts; a missing permission just shows no count.
+  const [{ data: unread }, { data: dels }] = await Promise.all([
+    supabase.rpc('platform_support_unread'),
+    supabase.rpc('platform_delete_requests'),
+  ]);
+  const waiting = ((dels ?? []) as unknown as { state: string; mine: boolean }[]).filter((d) => d.state === 'pending' && !d.mine).length;
   return (
     <div className="console">
-      <nav>
-        <Link href="/console/dashboard">Dashboard</Link>
-        <Link href="/console">Institutions</Link>
-        <Link href="/console/new">Create institution</Link>
-        <Link href="/console/packs">Packs</Link>
-        <Link href="/console/plans">Plans</Link>
-        <Link href="/console/billing">Billing</Link>
-        <Link href="/console/flags">Flags</Link>
-        <Link href="/console/support">Support{unread ? ` (${unread})` : ''}</Link>
-        <Link href="/console/crashes">Crashes</Link>
-        <Link href="/console/announcements">Announcements</Link>
-        <Link href="/console/audit">Audit log</Link>
-        <Link href="/console/deletions">Deletions</Link>
-        <Link href="/console/admins">Admins</Link>
-        <Link href="/console/settings">Settings</Link>
-        <span className="muted">{user.email} · {me.role}</span>
-      </nav>
-      {children}
+      <Shell email={user.email ?? ''} role={String(me.role ?? '')} badges={{ support: Number(unread) || 0, deletions: waiting }} signOut={signOut}>
+        {children}
+      </Shell>
     </div>
   );
 }

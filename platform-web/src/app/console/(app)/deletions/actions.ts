@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { serverSupabase } from '@/lib/supabase/server';
+import { institutionBack } from '@/lib/consoleUi';
 
 // Four-eyes delete (§8.4.5): one admin asks, another approves within 48 hours.
 export async function requestDelete(form: FormData): Promise<void> {
@@ -16,7 +17,7 @@ export async function requestDelete(form: FormData): Promise<void> {
     });
     if (error) msg = error.message;
   }
-  redirect(`/console/institutions/${inst}?msg=${encodeURIComponent(msg)}`);
+  redirect(institutionBack(inst, form, msg));
 }
 
 export async function decideDelete(form: FormData): Promise<void> {
@@ -47,7 +48,7 @@ export async function breakGlass(form: FormData): Promise<void> {
     });
     if (error) msg = error.message;
   }
-  redirect(`/console/institutions/${inst}?msg=${encodeURIComponent(msg)}`);
+  redirect(institutionBack(inst, form, msg));
 }
 
 export async function setBreakGlass(form: FormData): Promise<void> {

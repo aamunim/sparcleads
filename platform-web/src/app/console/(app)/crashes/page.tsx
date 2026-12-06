@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { dhakaTime } from '@/lib/console';
 import { serverSupabase } from '@/lib/supabase/server';
+import { ErrorNote, PageHeader } from '@/components/console/ui';
 import { solveCrash } from '../support/actions';
 
 type Crash = {
@@ -13,11 +14,11 @@ export default async function Crashes({ searchParams }: { searchParams: Promise<
   const { all } = await searchParams;
   const supabase = await serverSupabase();
   const { data, error } = await supabase!.rpc('crash_inbox', { p_show_solved: all === '1' });
-  if (error) return <main><p role="alert" className="error">{error.message}</p></main>;
+  if (error) return <ErrorNote message={error.message} />;
   const crashes = (data ?? []) as unknown as Crash[];
   return (
-    <main className="wide">
-      <h1>Crash reports</h1>
+    <main>
+      <PageHeader title="Crash reports" />
       <p>{all === '1' ? <Link href="/console/crashes">Show open only</Link> : <Link href="/console/crashes?all=1">Show solved too</Link>}</p>
       {crashes.length === 0 && <p>No crashes 🎉</p>}
       {crashes.map((c) => (

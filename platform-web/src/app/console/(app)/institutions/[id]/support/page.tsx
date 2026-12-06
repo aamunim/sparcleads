@@ -1,5 +1,6 @@
 import { GRANT_STATE, dhakaTime } from '@/lib/console';
 import { serverSupabase } from '@/lib/supabase/server';
+import { PageHeader } from '@/components/console/ui';
 import { supportFix } from './actions';
 
 type Grant = { id: string; purpose: string; access: string; act_as_role: string; state: string; ends_at: string | null; institution: string };
@@ -7,11 +8,8 @@ type Meter = { meter: string; used: number; max: number | null; level: string };
 type Support = { grant: Grant; config: { parts: Record<string, unknown[]> }; meters: Meter[] };
 
 // Support view (§8.4.6): only with an active grant the Super Admin allowed. Opening this page is written to both audit logs.
-export default async function SupportView({ params, searchParams }: {
-  params: Promise<{ id: string }>; searchParams: Promise<{ msg?: string }>;
-}) {
+export default async function SupportView({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { msg } = await searchParams;
   const supabase = await serverSupabase();
   const { data, error } = await supabase!.rpc('platform_support_config', { p_institution: id });
   if (error) {
@@ -25,13 +23,12 @@ export default async function SupportView({ params, searchParams }: {
   const s = data as unknown as Support;
   const parts = Object.entries(s.config.parts ?? {});
   return (
-    <main className="wide">
-      <h1>Support access · {s.grant.institution}</h1>
+    <main>
+      <PageHeader title={<>Support access · {s.grant.institution}</>} />
       <p className="banner">
         {GRANT_STATE[s.grant.state] ?? s.grant.state} · {s.grant.access === 'fix' ? 'See and fix' : 'See only'} as {s.grant.act_as_role} · until {dhakaTime(s.grant.ends_at)}
         <br />{s.grant.purpose}
       </p>
-      {msg && <p role="status">{msg}</p>}
       <h2>Usage</h2>
       <p className="muted">{s.meters.map((m) => `${m.meter} ${m.used}${m.max != null ? `/${m.max}` : ''}`).join(' · ')}</p>
       <h2>Setup</h2>

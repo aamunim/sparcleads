@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { serverSupabase } from '@/lib/supabase/server';
+import { institutionBack } from '@/lib/consoleUi';
 
 // Configuration packs (§8.2 item 1): save an institution's setup, apply a pack with overwrite or add-only.
 
@@ -19,7 +20,7 @@ export async function savePack(form: FormData): Promise<void> {
     msg = error ? error.message : `Saved ${data?.name} v${data?.version}.`;
   }
   revalidatePath('/console/packs');
-  redirect(`/console/institutions/${inst}?pack=${encodeURIComponent(msg)}`);
+  redirect(institutionBack(inst, form, msg, 'pack'));
 }
 
 export async function applyPack(form: FormData): Promise<void> {

@@ -1,5 +1,6 @@
 import { dhakaTime } from '@/lib/console';
 import { serverSupabase } from '@/lib/supabase/server';
+import { ErrorNote, PageHeader } from '@/components/console/ui';
 import { decideDelete } from './actions';
 
 type Req = {
@@ -18,16 +19,14 @@ type Req = {
 };
 
 // Delete requests (§8.4.5): a second platform admin with platform.delete approves or rejects within 48 hours.
-export default async function Deletions({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
-  const { msg } = await searchParams;
+export default async function Deletions() {
   const supabase = await serverSupabase();
   const { data, error } = await supabase!.rpc('platform_delete_requests');
-  if (error) return <main><p role="alert" className="error">{error.message}</p></main>;
+  if (error) return <ErrorNote message={error.message} />;
   const rows = (data ?? []) as unknown as Req[];
   return (
-    <main className="wide">
-      <h1>Delete requests</h1>
-      {msg && <p role="status">{msg}</p>}
+    <main>
+      <PageHeader title="Delete requests" />
       <p className="muted">
         Deleting at once needs two platform admins. Ask from the institution&apos;s page; someone else approves here. Approving deletes
         everything at once and can&apos;t be undone.
@@ -35,7 +34,7 @@ export default async function Deletions({ searchParams }: { searchParams: Promis
       {rows.length === 0 ? (
         <p>No requests.</p>
       ) : (
-        <table>
+        <div className="table-wrap"><table>
           <thead>
             <tr><th>Institution</th><th>Reason</th><th>Asked</th><th>State</th><th /></tr>
           </thead>
@@ -63,7 +62,7 @@ export default async function Deletions({ searchParams }: { searchParams: Promis
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
     </main>
   );

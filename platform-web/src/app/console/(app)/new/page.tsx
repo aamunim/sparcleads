@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import { slugFromName } from '@/lib/console';
+import { Card, PageHeader } from '@/components/console/ui';
 import { createInstitution, type CreateState } from '../actions';
 
 export default function NewInstitution() {
@@ -13,18 +14,23 @@ export default function NewInstitution() {
   if (state.inviteLink) {
     return (
       <main>
-        <h1>Institution created</h1>
-        <p>Send this invite to the owner. It works for 7 days, for the email you entered.</p>
-        <p><code>{state.inviteLink}</code></p>
-        <p>Code: <strong>{state.code}</strong></p>
-        <button type="button" onClick={() => navigator.clipboard.writeText(state.inviteLink!)}>Copy link</button>
+        <PageHeader title="Institution created" subtitle="Send this invite to the owner. It works for 7 days, for the email you entered." />
+        <Card>
+          <p><code style={{ overflowWrap: 'anywhere' }}>{state.inviteLink}</code></p>
+          <p>Code: <strong>{state.code}</strong></p>
+          <div className="actions">
+            <button type="button" onClick={() => navigator.clipboard.writeText(state.inviteLink!)}>Copy link</button>
+            {state.institutionId && <a className="btn secondary" href={`/console/institutions/${state.institutionId}`}>Open institution</a>}
+            <a className="btn ghost" href="/console/new">Create another</a>
+          </div>
+        </Card>
       </main>
     );
   }
   return (
     <main>
-      <h1>Create institution</h1>
-      <form action={action} className="stack">
+      <PageHeader title="Create institution" subtitle="Creates the institution and an invite link for its owner." />
+      <form action={action} className="stack card" style={{ maxWidth: 560 }}>
         <label>
           Name
           <input name="name" required maxLength={120} value={name}

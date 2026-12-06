@@ -1,5 +1,6 @@
 import { auditArgs, dhakaTime } from '@/lib/console';
 import { serverSupabase } from '@/lib/supabase/server';
+import { ErrorNote, PageHeader } from '@/components/console/ui';
 
 type Row = { id: number; at: string; action: string; actor: string | null; institution_id: string | null; institution: string | null; reason: string | null; before: unknown; after: unknown };
 type Q = { action?: string; inst?: string; from?: string; to?: string; before?: string };
@@ -9,12 +10,12 @@ export default async function Audit({ searchParams }: { searchParams: Promise<Q>
   const q = await searchParams;
   const supabase = await serverSupabase();
   const { data, error } = await supabase!.rpc('platform_audit_list', auditArgs(q));
-  if (error) return <main><p role="alert" className="error">{error.message}</p></main>;
+  if (error) return <ErrorNote message={error.message} />;
   const rows = (data ?? []) as unknown as Row[];
   const qs = new URLSearchParams(Object.entries({ ...q, before: undefined }).filter(([, v]) => v) as [string, string][]);
   return (
-    <main className="wide">
-      <h1>Audit log</h1>
+    <main>
+      <PageHeader title="Audit log" />
       <form className="row">
         <input name="action" placeholder="Action (e.g. plan. or support.)" defaultValue={q.action} />
         <input name="inst" placeholder="Institution id" defaultValue={q.inst} />
@@ -23,7 +24,7 @@ export default async function Audit({ searchParams }: { searchParams: Promise<Q>
         <button type="submit">Filter</button>
         <a href={`/console/audit/csv?${qs.toString()}`}>Export CSV</a>
       </form>
-      <table>
+      <div className="table-wrap"><table>
         <thead><tr><th>When</th><th>Admin</th><th>Action</th><th>Institution</th><th>Reason</th><th>Details</th></tr></thead>
         <tbody>
           {rows.map((r) => (
@@ -38,7 +39,7 @@ export default async function Audit({ searchParams }: { searchParams: Promise<Q>
           ))}
           {rows.length === 0 && <tr><td colSpan={6}>Nothing here yet</td></tr>}
         </tbody>
-      </table>
+      </table></div>
       {rows.length === 50 && <p><a href={`/console/audit?${qs.toString()}&before=${rows[rows.length - 1].id}`}>Older</a></p>}
     </main>
   );

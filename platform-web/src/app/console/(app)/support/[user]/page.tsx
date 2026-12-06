@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { dhakaTime, TOPIC_KIND, TOPIC_STATUS } from '@/lib/console';
 import { serverSupabase } from '@/lib/supabase/server';
+import { ErrorNote, PageHeader } from '@/components/console/ui';
 import { sendReply, setTopicStatus } from '../actions';
 
 type Msg = {
@@ -19,7 +20,7 @@ export default async function SupportChat({ params, searchParams }: { params: Pr
   const { reply } = await searchParams;
   const supabase = await serverSupabase();
   const { data, error } = await supabase!.rpc('chat_get', { p_chat_user: user, p_limit: 300 });
-  if (error) return <main><p role="alert" className="error">{error.message}</p></main>;
+  if (error) return <ErrorNote message={error.message} />;
   const chat = data as unknown as Chat;
   await supabase!.rpc('chat_mark_read', { p_chat_user: user });
   const paths = chat.messages.flatMap((m) => m.files.map((f) => f.path));
@@ -32,14 +33,16 @@ export default async function SupportChat({ params, searchParams }: { params: Pr
   const replying = reply ? byId.get(reply) : undefined;
   const topicOf = (id: string | null) => chat.topics.find((t) => t.id === id);
   return (
-    <main className="wide">
-      <p><Link href="/console/support">← Support</Link></p>
-      <h1>{chat.name}</h1>
-      <p className="muted">
-        {[chat.person?.phone, chat.person?.email].filter(Boolean).join(' · ')}
-        {chat.person?.institutions.map((i) => ` · ${i.name} (${i.role})`).join('')}
-      </p>
-      {chat.person?.info && <p className="muted">Device: {Object.entries(chat.person.info).map(([k, v]) => `${k} ${v}`).join(' · ')}</p>}
+    <main>
+      <PageHeader
+        crumbs={<><Link href="/console/support">Support inbox</Link> / {chat.name}</>}
+        title={<>{chat.name}</>}
+        subtitle={<>
+          {[chat.person?.phone, chat.person?.email].filter(Boolean).join(' · ')}
+          {chat.person?.institutions.map((i) => ` · ${i.name} (${i.role})`).join('')}
+          {chat.person?.info && <><br />Device: {Object.entries(chat.person.info).map(([k, v]) => `${k} ${v}`).join(' · ')}</>}
+        </>}
+      />
       <h2>Topics</h2>
       <ul>
         {chat.topics.map((t) => (
@@ -49,7 +52,7 @@ export default async function SupportChat({ params, searchParams }: { params: Pr
               <input type="hidden" name="chat_user" value={user} />
               <input type="hidden" name="topic" value={t.id} />
               {['seen', 'working', 'done', 'wont'].filter((s) => s !== t.status).map((s) => (
-                <button key={s} type="submit" name="status" value={s}>{TOPIC_STATUS[s]}</button>
+                <button key={s} type="submit" name="status" value={s} className="secondary small">{TOPIC_STATUS[s]}</button>
               ))}
             </form>
           </li>
@@ -57,7 +60,7 @@ export default async function SupportChat({ params, searchParams }: { params: Pr
         {chat.topics.length === 0 && <li>None</li>}
       </ul>
       <h2>Chat</h2>
-      <div className="chat">
+      <div className="chat card">
         {chat.messages.map((m) => {
           const t = topicOf(m.topic_id);
           if (m.kind === 'status') return <p key={m.id} className="muted center">{m.body} · {dhakaTime(m.created_at)}</p>;

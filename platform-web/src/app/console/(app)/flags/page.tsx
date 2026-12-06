@@ -1,5 +1,6 @@
 import { dhakaTime } from '@/lib/console';
 import { serverSupabase } from '@/lib/supabase/server';
+import { ErrorNote, PageHeader } from '@/components/console/ui';
 import { saveFlag, targetFlag } from './actions';
 
 type Flag = {
@@ -9,19 +10,17 @@ type Flag = {
 type Inst = { id: string; name: string; slug: string };
 
 // Feature flags (§8.2 item 5). Order of checks: kill switch, then an institution override, then off / some % / all.
-export default async function Flags({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
-  const { msg } = await searchParams;
+export default async function Flags() {
   const supabase = await serverSupabase();
   const { data, error } = await supabase!.rpc('platform_flags');
-  if (error) return <main><p role="alert" className="error">{error.message}</p></main>;
+  if (error) return <ErrorNote message={error.message} />;
   const flags = (data ?? []) as unknown as Flag[];
   const { data: insts } = await supabase!.rpc('platform_list_institutions', { p_search: null, p_status: null });
   const institutions = (insts ?? []) as unknown as Inst[];
   return (
-    <main className="wide">
-      <h1>Feature flags</h1>
-      {msg && <p role="status">{msg}</p>}
-      <table>
+    <main>
+      <PageHeader title="Feature flags" />
+      <div className="table-wrap"><table>
         <thead><tr><th>Flag</th><th>State</th><th>Overrides</th><th>Change</th></tr></thead>
         <tbody>
           {flags.map((f) => (
@@ -41,7 +40,7 @@ export default async function Flags({ searchParams }: { searchParams: Promise<{ 
                     <option value="all">all</option>
                   </select>
                   <input name="percent" type="number" min={0} max={100} defaultValue={f.percent} aria-label="Percent" />
-                  <label><input type="checkbox" name="killed" defaultChecked={f.killed} /> Kill</label>
+                  <label className="check"><input type="checkbox" name="killed" defaultChecked={f.killed} /> Kill</label>
                   <input name="reason" required minLength={3} placeholder="Reason" />
                   <button type="submit">Save</button>
                 </form>
@@ -64,7 +63,7 @@ export default async function Flags({ searchParams }: { searchParams: Promise<{ 
           ))}
           {flags.length === 0 && <tr><td colSpan={4}>No flags yet</td></tr>}
         </tbody>
-      </table>
+      </table></div>
       <h2>New flag</h2>
       <form action={saveFlag} className="stack">
         <label>Key<input name="key" required pattern="[a-z][a-z0-9_]{1,40}" /></label>

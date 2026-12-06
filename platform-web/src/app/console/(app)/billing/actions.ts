@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { serverSupabase } from '@/lib/supabase/server';
+import { institutionBack } from '@/lib/consoleUi';
 import { couponFromForm } from '@/lib/console';
 
 // Billing (§8.5, D215): confirm a bank transfer, adjust an institution's dates, and coupons. Every change needs a reason
@@ -38,7 +39,7 @@ export async function adjustBilling(form: FormData): Promise<void> {
     });
     if (error) msg = error.message;
   }
-  redirect(`/console/institutions/${inst}?msg=${encodeURIComponent(msg)}`);
+  redirect(institutionBack(inst, form, msg));
 }
 
 export async function saveCoupon(form: FormData): Promise<void> {

@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { serverSupabase } from '@/lib/supabase/server';
+import { institutionBack } from '@/lib/consoleUi';
 import { PLAN_METERS, modulesFromText, planLimitsFromForm } from '@/lib/console';
 
 // Plans and limits (§8.2 item 4): a saved plan is a new version; an institution is put on a plan with a reason.
@@ -46,7 +47,7 @@ export async function setPlan(form: FormData): Promise<void> {
     });
     if (error) msg = error.message;
   }
-  redirect(`/console/institutions/${inst}?msg=${encodeURIComponent(msg)}`);
+  redirect(institutionBack(inst, form, msg));
 }
 
 export async function savePack(form: FormData): Promise<void> {
