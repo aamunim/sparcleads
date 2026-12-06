@@ -103,6 +103,9 @@ data class Invoice(
     } else {
         null
     }
+
+    /** The invoice's own page (to view, print or send a slip), or null when there is no web host. */
+    fun pageUrl(webBase: String?): String? = if (pagePath != null && webBase != null) webBase.trimEnd('/') + pagePath else null
 }
 
 @Serializable
@@ -151,4 +154,37 @@ data class BillingQuote(
     @SerialName("vat_amount") val vatAmount: Double = 0.0,
     val total: Double = 0.0,
     val coupon: CouponInfo? = null
+)
+
+/** More → Plan and usage → Credits (§8.5.6): SMS and AI balances and the packs to buy more. */
+@Serializable
+data class CreditWallet(
+    val kind: String = "",
+    val balance: Int = 0,
+    /** The balance at the last top-up or monthly refill; the low alert is a share of this. */
+    val reference: Int = 0,
+    @SerialName("next_expiry") val nextExpiry: String? = null,
+    val included: Int? = null
+) {
+    /** 0..1 of the last refill still left, for the bar. */
+    fun left(): Float = if (reference <= 0) 0f else (balance.toFloat() / reference).coerceIn(0f, 1f)
+}
+
+@Serializable
+data class CreditPack(
+    val key: String = "",
+    val kind: String = "",
+    val credits: Int = 0,
+    val price: Double = 0.0,
+    @SerialName("name_en") val nameEn: String = "",
+    @SerialName("name_bn") val nameBn: String = ""
+) {
+    fun name(bangla: Boolean): String = if (bangla && nameBn.isNotBlank()) nameBn else nameEn
+}
+
+@Serializable
+data class CreditStatus(
+    val wallets: List<CreditWallet> = emptyList(),
+    val packs: List<CreditPack> = emptyList(),
+    @SerialName("can_manage") val canManage: Boolean = false
 )

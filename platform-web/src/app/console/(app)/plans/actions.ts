@@ -48,3 +48,40 @@ export async function setPlan(form: FormData): Promise<void> {
   }
   redirect(`/console/institutions/${inst}?msg=${encodeURIComponent(msg)}`);
 }
+
+export async function savePack(form: FormData): Promise<void> {
+  const supabase = await serverSupabase();
+  let msg = 'Pack saved.';
+  if (supabase) {
+    const { error } = await supabase.rpc('platform_credit_pack_save', {
+      p: {
+        key: String(form.get('key') ?? '').trim(),
+        kind: form.get('kind') === 'ai' ? 'ai' : 'sms',
+        credits: Number(form.get('credits') ?? 0),
+        price_bdt: Number(form.get('price_bdt') ?? 0),
+        name_en: String(form.get('name_en') ?? ''),
+        name_bn: String(form.get('name_bn') ?? ''),
+        active: form.get('active') === 'on',
+        sort: Number(form.get('sort') ?? 0),
+      },
+    });
+    if (error) msg = error.message;
+  }
+  revalidatePath('/console/plans');
+  redirect(`/console/plans?msg=${encodeURIComponent(msg)}`);
+}
+
+export async function savePlanCredits(form: FormData): Promise<void> {
+  const supabase = await serverSupabase();
+  let msg = 'Included credits saved.';
+  if (supabase) {
+    const { error } = await supabase.rpc('platform_plan_credits', {
+      p_key: String(form.get('key') ?? ''),
+      p_sms: Number(form.get('sms') || 0),
+      p_ai: Number(form.get('ai') || 0),
+    });
+    if (error) msg = error.message;
+  }
+  revalidatePath('/console/plans');
+  redirect(`/console/plans?msg=${encodeURIComponent(msg)}`);
+}

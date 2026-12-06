@@ -5,7 +5,7 @@ import { savePack } from '../../packs/actions';
 import { setPlan } from '../../plans/actions';
 import { adjustBilling } from '../../billing/actions';
 import { requestSupport } from './support/actions';
-import { addNote } from '../actions';
+import { addNote, adjustCredits } from '../actions';
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ pack?: string; msg?: string }> };
 
@@ -31,6 +31,11 @@ type Overview = {
 };
 
 // Institution detail (§8.4.4, Overview and Members tabs): counts and names only, never lead data.
+type Credits = {
+  wallets: Record<string, number>;
+  ledger: { kind: string; delta: number; reason: string; ref: string | null; at: string }[];
+};
+
 export default async function InstitutionPage({ params, searchParams }: Props) {
   const { id } = await params;
   const { pack, msg } = await searchParams;
@@ -44,6 +49,8 @@ export default async function InstitutionPage({ params, searchParams }: Props) {
   const plans = (pl ?? []) as unknown as { key: string; name_en: string; version: number }[];
   const { data: ov } = await supabase!.rpc('platform_institution_overview', { p_institution: id });
   const overview = ov as unknown as Overview | null;
+  const { data: cr } = await supabase!.rpc('platform_institution_credits', { p_institution: id });
+  const credits = cr as unknown as Credits | null;
   const status = d.institution.status;
   return (
     <main className="wide">
@@ -128,6 +135,38 @@ export default async function InstitutionPage({ params, searchParams }: Props) {
         <label>Days<input type="number" name="days" min={1} max={365} required defaultValue={7} /></label>
         <input name="reason" required minLength={3} placeholder="Reason" />
         <button type="submit">Adjust</button>
+      </form>
+      <h2>Credits</h2>
+      <p className="muted">
+        SMS {credits?.wallets?.sms ?? 0} · AI {credits?.wallets?.ai ?? 0}
+      </p>
+      {credits && credits.ledger.length > 0 && (
+        <table>
+          <thead>
+            <tr><th>When</th><th>Kind</th><th>Change</th><th>Reason</th><th>Ref</th></tr>
+          </thead>
+          <tbody>
+            {credits.ledger.map((l, i) => (
+              <tr key={i}>
+                <td>{dhakaTime(l.at)}</td>
+                <td>{l.kind}</td>
+                <td>{l.delta > 0 ? `+${l.delta}` : l.delta}</td>
+                <td>{l.reason}</td>
+                <td>{l.ref ?? ''}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <form action={adjustCredits} className="row">
+        <input type="hidden" name="institution" value={d.institution.id} />
+        <select name="kind" defaultValue="sms">
+          <option value="sms">SMS</option>
+          <option value="ai">AI</option>
+        </select>
+        <label>Change<input type="number" name="delta" required step={1} placeholder="+100 or -50" /></label>
+        <input name="reason" required minLength={3} placeholder="Reason" />
+        <button type="submit">Adjust credits</button>
       </form>
       <h2>Feature flags here</h2>
       <p className="muted">

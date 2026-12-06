@@ -3157,7 +3157,7 @@
   "sort_ai_rising": "AI chance: rising",
   "sort_ai_falling": "AI chance: falling",
   "sort_ai_lowest": "AI chance: lowest",
-  "credit_title": "AI credit",
+  "credit_title": "Credits",
   "credit_shares_by_ai": "Shares worked out by AI",
   "credit_working": "The AI is working out the shares…",
   "credit_failed": "The AI could not work it out.",
@@ -3547,5 +3547,12 @@
   "bill_vat": "VAT %1$s%% ৳%2$s",
   "bill_checkout": "Make invoice and pay",
   "bill_view": "View",
-  "bill_slip_sent": "Slip sent · waiting for confirmation"
+  "bill_slip_sent": "Slip sent · waiting for confirmation",
+  "credit_sms": "SMS credits",
+  "credit_ai": "AI credits",
+  "credit_included": "%1$s included with your plan each month",
+  "credit_expires": "Some credits expire on %1$s",
+  "credit_buy": "Buy more credits",
+  "credit_pack_sms": "%1$s SMS credits",
+  "credit_pack_ai": "%1$s AI credits"
 }

@@ -33,6 +33,7 @@ import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BillingQuote
 import com.sparcleads.atracker.core.model.BillingStatus
+import com.sparcleads.atracker.core.model.CreditStatus
 import com.sparcleads.atracker.core.model.Invoice
 import com.sparcleads.atracker.core.model.PlanMeter
 import com.sparcleads.atracker.core.model.PlanStatus
@@ -111,7 +112,85 @@ fun PlanScreen(repo: LeadRepository, zone: ZoneId, webBase: String? = null, onBa
             if (p.warnings.isNotEmpty()) Banner(stringResource(S.string.plan_warn), c.warn, icon = AtIcons.TriangleAlert)
             CapText(stringResource(S.string.plan_usage))
             p.meters.forEach { m -> MeterRow(m) }
+            CreditsSection(repo, zone, webBase)
             BillingSection(repo, zone, webBase)
+        }
+    }
+}
+
+/** SMS and AI credit balances and buying a top-up pack (§8.5.6). A pack makes an invoice paid like any other. */
+@Composable
+private fun CreditsSection(repo: LeadRepository, zone: ZoneId, webBase: String?) {
+    var credits by remember { mutableStateOf<CreditStatus?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { repo.creditsStatus().onSuccess { credits = it }.onFailure { credits = null } }
+    val cs = credits ?: return
+    val c = At.colors
+    val bangla = Locale.getDefault().language == "bn"
+    val fmt = remember { DateTimeFormatter.ofPattern("d MMM yyyy") }
+    CapText(stringResource(S.string.credit_title))
+    error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
+    cs.wallets.forEach { w ->
+        AtCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(if (w.kind == "ai") S.string.credit_ai else S.string.credit_sms),
+                        style = At.type.name,
+                        color = c.text,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text("%,d".format(w.balance), style = At.type.heading, color = if (w.balance <= 0) c.danger.fg else c.text)
+                }
+                if (w.reference > 0) LinearProgressIndicator(progress = { w.left() }, modifier = Modifier.fillMaxWidth())
+                w.included?.takeIf { it > 0 }?.let {
+                    Text(stringResource(S.string.credit_included, "%,d".format(it)), style = At.type.bodySmall, color = c.textMuted)
+                }
+                SupportText.instant(w.nextExpiry)?.let {
+                    Text(
+                        stringResource(S.string.credit_expires, it.atZone(zone).format(fmt)),
+                        style = At.type.bodySmall,
+                        color = c.textMuted
+                    )
+                }
+            }
+        }
+    }
+    if (cs.canManage && cs.packs.isNotEmpty()) {
+        CapText(stringResource(S.string.credit_buy))
+        cs.packs.forEach { p ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(p.name(bangla), style = At.type.label, color = c.text)
+                    Text(
+                        stringResource(if (p.kind == "ai") S.string.credit_pack_ai else S.string.credit_pack_sms, "%,d".format(p.credits)),
+                        style = At.type.bodySmall,
+                        color = c.textMuted
+                    )
+                }
+                OutlinedButton(onClick = {
+                    busy = true
+                    error = null
+                    scope.launch {
+                        repo.creditTopupCheckout(p.key).onSuccess { inv ->
+                            val url = inv.payUrl(webBase)
+                            if (url != null) {
+                                try {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                } catch (_: ActivityNotFoundException) {
+                                    error = url
+                                }
+                            }
+                        }.onFailure { error = it.message }
+                        busy = false
+                    }
+                }, enabled = !busy) { Text("৳" + "%,.0f".format(p.price)) }
+            }
         }
     }
 }

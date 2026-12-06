@@ -636,6 +636,14 @@
     "coupon_redemptions": {
       "insert": "with c as (insert into public.coupons (code, kind, value) values (upper('CPN{tag}'), 'percent', 10) returning id), i as (insert into public.invoices (institution_id, number) values ('{inst}', 'INV-CR-{tag}') returning id) insert into public.coupon_redemptions (id, institution_id, coupon_id, invoice_id) select '{uuid}', '{inst}', c.id, i.id from c, i",
       "readable_by_member": true
+    },
+    "credit_wallets": {
+      "insert": "insert into public.credit_wallets (institution_id, kind, balance) values ('{inst}', 'sms', 10)",
+      "readable_by_member": true
+    },
+    "credit_ledger": {
+      "insert": "insert into public.credit_ledger (id, institution_id, kind, delta, reason, remaining) values ('{uuid}', '{inst}', 'sms', 10, 'adjustment', 10)",
+      "readable_by_member": true
     }
   }
 }

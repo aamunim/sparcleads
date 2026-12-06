@@ -3157,7 +3157,7 @@
   "sort_ai_rising": "এআই সম্ভাবনা: বাড়ছে",
   "sort_ai_falling": "এআই সম্ভাবনা: কমছে",
   "sort_ai_lowest": "এআই সম্ভাবনা: সবচেয়ে কম",
-  "credit_title": "AI ক্রেডিট",
+  "credit_title": "ক্রেডিট",
   "credit_shares_by_ai": "AI-র হিসাব করা ভাগ",
   "credit_working": "AI ভাগ হিসাব করছে…",
   "credit_failed": "AI হিসাব করতে পারেনি।",
@@ -3547,5 +3547,12 @@
   "bill_vat": "ভ্যাট %1$s%% ৳%2$s",
   "bill_checkout": "ইনভয়েস বানিয়ে টাকা দিন",
   "bill_view": "দেখুন",
-  "bill_slip_sent": "স্লিপ পাঠানো হয়েছে · নিশ্চিত করার অপেক্ষায়"
+  "bill_slip_sent": "স্লিপ পাঠানো হয়েছে · নিশ্চিত করার অপেক্ষায়",
+  "credit_sms": "এসএমএস ক্রেডিট",
+  "credit_ai": "এআই ক্রেডিট",
+  "credit_included": "প্রতি মাসে প্ল্যানের সাথে %1$s পাবেন",
+  "credit_expires": "কিছু ক্রেডিটের মেয়াদ শেষ %1$s",
+  "credit_buy": "আরও ক্রেডিট কিনুন",
+  "credit_pack_sms": "%1$s এসএমএস ক্রেডিট",
+  "credit_pack_ai": "%1$s এআই ক্রেডিট"
 }

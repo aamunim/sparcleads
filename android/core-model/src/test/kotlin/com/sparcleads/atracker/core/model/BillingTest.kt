@@ -25,4 +25,11 @@ class BillingTest {
         val s = BillingStatus(invoices = listOf(Invoice(id = "1"), Invoice(id = "2", status = "paid")))
         assertEquals(listOf("1"), s.openInvoices.map { it.id })
     }
+
+    @Test
+    fun creditBarIsAShareOfTheLastRefill() {
+        assertEquals(0.25f, CreditWallet(balance = 25, reference = 100).left())
+        assertEquals(0f, CreditWallet(balance = 5, reference = 0).left())
+        assertEquals(1f, CreditWallet(balance = 150, reference = 100).left())
+    }
 }

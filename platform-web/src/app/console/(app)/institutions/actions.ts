@@ -32,3 +32,20 @@ export async function addNote(form: FormData): Promise<void> {
   }
   redirect(`/console/institutions/${inst}?msg=${encodeURIComponent(msg)}`);
 }
+
+// Credit adjustment (§8.5.6): a positive number adds credits, a negative one takes them away. Audited with the reason.
+export async function adjustCredits(form: FormData): Promise<void> {
+  const supabase = await serverSupabase();
+  const inst = String(form.get('institution') ?? '');
+  let msg = 'Credits adjusted.';
+  if (supabase) {
+    const { error } = await supabase.rpc('platform_credit_adjust', {
+      p_institution: inst,
+      p_kind: String(form.get('kind') ?? 'sms'),
+      p_delta: Number(form.get('delta') ?? 0),
+      p_reason: String(form.get('reason') ?? ''),
+    });
+    if (error) msg = error.message;
+  }
+  redirect(`/console/institutions/${inst}?msg=${encodeURIComponent(msg)}`);
+}

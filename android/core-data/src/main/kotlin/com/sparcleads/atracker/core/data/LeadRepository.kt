@@ -1482,6 +1482,13 @@ class LeadRepository(private val api: SupabaseRpc) {
         }
     )
 
+    suspend fun creditsStatus(): Result<CreditStatus> = api.rpc("credits_status", buildJsonObject {})
+
+    suspend fun creditTopupCheckout(pack: String): Result<Invoice> = api.rpc(
+        "credit_topup_checkout",
+        buildJsonObject { put("p_pack", pack) }
+    )
+
     // Settings → Integrations (§8.3)
     suspend fun integrations(): Result<Integrations> = api.rpc("integrations_get", buildJsonObject {})
 
