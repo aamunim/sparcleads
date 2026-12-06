@@ -1,5 +1,6 @@
 import { dhakaTime } from '@/lib/console';
 import { serverSupabase } from '@/lib/supabase/server';
+import { ErrorNote, PageHeader } from '@/components/console/ui';
 import { endAnnouncement, saveAnnouncement } from './actions';
 
 type Audience = { plans?: string[]; statuses?: string[]; institutions?: string[]; roles?: string[]; below_version?: string };
@@ -24,11 +25,11 @@ function audienceText(a: Audience): string {
 }
 
 // Announcements (§8.4.7): in-app banner (and push once at the start), targeted by plan, status, institution, role and app version.
-export default async function Announcements({ searchParams }: { searchParams: Promise<{ edit?: string; msg?: string }> }) {
-  const { edit, msg } = await searchParams;
+export default async function Announcements({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
+  const { edit } = await searchParams;
   const supabase = await serverSupabase();
   const { data, error } = await supabase!.rpc('platform_announcements');
-  if (error) return <main><p role="alert" className="error">{error.message}</p></main>;
+  if (error) return <ErrorNote message={error.message} />;
   const list = (data ?? []) as unknown as Ann[];
   const { data: pl } = await supabase!.rpc('platform_plans');
   const plans = (pl ?? []) as unknown as { key: string; name_en: string }[];
@@ -40,10 +41,9 @@ export default async function Announcements({ searchParams }: { searchParams: Pr
   const sizes = await Promise.all(list.map((a) => sizeOf(a.audience)));
   const local = (iso: string | null | undefined) => (iso ? new Date(new Date(iso).getTime() + 6 * 3600e3).toISOString().slice(0, 16) : '');
   return (
-    <main className="wide">
-      <h1>Announcements</h1>
-      {msg && <p role="status">{msg}</p>}
-      <table>
+    <main>
+      <PageHeader title="Announcements" />
+      <div className="table-wrap"><table>
         <thead><tr><th>Title</th><th>State</th><th>Audience</th><th>Starts / ends</th><th>Seen / dismissed</th><th></th></tr></thead>
         <tbody>
           {list.map((a, i) => (
@@ -63,7 +63,7 @@ export default async function Announcements({ searchParams }: { searchParams: Pr
           ))}
           {list.length === 0 && <tr><td colSpan={6}>Nothing here yet</td></tr>}
         </tbody>
-      </table>
+      </table></div>
       <h2>{e ? 'Edit announcement' : 'New announcement'}</h2>
       <form action={saveAnnouncement} className="stack" key={e?.id ?? 'new'}>
         {e && <input type="hidden" name="id" value={e.id} />}
@@ -80,7 +80,7 @@ export default async function Announcements({ searchParams }: { searchParams: Pr
         </label>
         <label>Button label<input name="button_label" maxLength={20} defaultValue={e?.button_label ?? ''} /></label>
         <label>Button goes to (https://… or an app route like /plan)<input name="button_url" maxLength={300} defaultValue={e?.button_url ?? ''} /></label>
-        <label><input type="checkbox" name="push" defaultChecked={e?.push} /> Also send a push once at the start</label>
+        <label className="check"><input type="checkbox" name="push" defaultChecked={e?.push} /> Also send a push once at the start</label>
         <fieldset>
           <legend>Who sees it (nothing ticked = everyone)</legend>
           <div className="row">{plans.map((p) => (

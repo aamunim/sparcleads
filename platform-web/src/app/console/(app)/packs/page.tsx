@@ -1,5 +1,6 @@
 import { dhakaTime } from '@/lib/console';
 import { serverSupabase } from '@/lib/supabase/server';
+import { ErrorNote, PageHeader } from '@/components/console/ui';
 import { applyPack, deletePack } from './actions';
 
 type Pack = { id: string; name: string; version: number; note: string | null; source: string | null; by: string | null; created_at: string; rows: Record<string, number> | null };
@@ -7,11 +8,11 @@ type Diff = Record<string, { added: string[]; changed: { key: string; fields: st
 type Inst = { id: string; name: string; slug: string };
 
 // Packs (§8.2 item 1): saved setups, a preview against an institution (added / changed / same), and apply.
-export default async function Packs({ searchParams }: { searchParams: Promise<{ pack?: string; inst?: string; msg?: string }> }) {
-  const { pack, inst, msg } = await searchParams;
+export default async function Packs({ searchParams }: { searchParams: Promise<{ pack?: string; inst?: string }> }) {
+  const { pack, inst } = await searchParams;
   const supabase = await serverSupabase();
   const { data, error } = await supabase!.rpc('platform_packs_list');
-  if (error) return <main><p role="alert" className="error">{error.message}</p></main>;
+  if (error) return <ErrorNote message={error.message} />;
   const packs = ((data as { packs: Pack[] }).packs ?? []) as Pack[];
   const { data: insts } = await supabase!.rpc('platform_list_institutions', { p_search: null, p_status: null });
   const institutions = ((insts ?? []) as unknown as Inst[]);
@@ -23,11 +24,10 @@ export default async function Packs({ searchParams }: { searchParams: Promise<{ 
     else diff = r.data as unknown as Diff;
   }
   return (
-    <main className="wide">
-      <h1>Configuration packs</h1>
+    <main>
+      <PageHeader title="Configuration packs" />
       <p className="muted">Save a pack from an institution&apos;s page. A pack holds settings, modules, terms, roles, fields, courses, stages, sources, Not Now reasons, tags, shared templates, concessions, number patterns, documents and approval flows — never leads or people.</p>
-      {msg && <p role="status">{msg}</p>}
-      <table>
+      <div className="table-wrap"><table>
         <thead><tr><th>Pack</th><th>From</th><th>Rows</th><th>Saved</th><th></th></tr></thead>
         <tbody>
           {packs.map((p) => (
@@ -37,13 +37,13 @@ export default async function Packs({ searchParams }: { searchParams: Promise<{ 
               <td className="muted">{Object.entries(p.rows ?? {}).filter(([, n]) => n > 0).map(([k, n]) => `${k} ${n}`).join(', ')}</td>
               <td className="muted">{dhakaTime(p.created_at)} · {p.by ?? ''}</td>
               <td>
-                <form action={deletePack}><input type="hidden" name="pack" value={p.id} /><button type="submit">Delete</button></form>
+                <form action={deletePack}><input type="hidden" name="pack" value={p.id} /><button type="submit" className="danger-outline small">Delete</button></form>
               </td>
             </tr>
           ))}
           {packs.length === 0 && <tr><td colSpan={5}>No packs saved yet</td></tr>}
         </tbody>
-      </table>
+      </table></div>
       <h2>Preview and apply</h2>
       <form className="row">
         <select name="pack" defaultValue={pack ?? ''} required>
@@ -59,7 +59,7 @@ export default async function Packs({ searchParams }: { searchParams: Promise<{ 
       {diffError && <p role="alert" className="error">{diffError}</p>}
       {diff && (
         <>
-          <table>
+          <div className="table-wrap"><table>
             <thead><tr><th>Part</th><th>New</th><th>Different</th><th>Same</th></tr></thead>
             <tbody>
               {Object.entries(diff).map(([part, d]) => (
@@ -71,11 +71,11 @@ export default async function Packs({ searchParams }: { searchParams: Promise<{ 
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
           <form action={applyPack} className="stack">
             <input type="hidden" name="pack" value={pack} />
             <input type="hidden" name="institution" value={inst} />
-            <label><input type="checkbox" name="overwrite" /> Also change the rows that are different (otherwise only new rows are added)</label>
+            <label className="check"><input type="checkbox" name="overwrite" /> Also change the rows that are different (otherwise only new rows are added)</label>
             <label>Reason<input name="reason" required minLength={3} maxLength={300} /></label>
             <button type="submit">Apply pack</button>
           </form>

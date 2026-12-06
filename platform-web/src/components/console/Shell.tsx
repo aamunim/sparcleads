@@ -63,7 +63,7 @@ export function Shell({ email, role, badges, signOut, children }: {
           </button>
           <CommandPalette />
           <span className="spacer" />
-          <Link href="/console/new" className="btn"><Icon name="plus" size={16} /> New institution</Link>
+          <Link href="/console/new" className="btn" aria-label="New institution"><Icon name="plus" size={16} /> <span className="hide-sm">New institution</span></Link>
         </header>
         {children}
       </div>

@@ -73,7 +73,7 @@ export function CommandPalette() {
     <>
       <button type="button" className="cmdk-trigger" onClick={() => setOpen(true)} aria-haspopup="dialog">
         <Icon name="search" />
-        <span>Search institutions, phone, invoice…</span>
+        <span className="cmdk-text">Search institutions, phone, invoice…</span>
         <kbd>Ctrl K</kbd>
       </button>
       {open && (

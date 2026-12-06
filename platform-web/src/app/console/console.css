@@ -331,3 +331,28 @@
   .console .sidebar, .console .topbar, .console .toast { display: none !important; }
 }
 .console .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Plain page parts get the card look without per-page wrappers. */
+.console main > form.stack, .console main > form.row, .console main > fieldset {
+  background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--c-radius); padding: 18px 20px; box-shadow: var(--c-shadow);
+}
+.console main > form.stack { max-width: 640px; }
+.console main > ul:not(.list):not(.timeline) {
+  list-style: none; margin: 0; padding: 4px 20px; background: var(--c-surface); border: 1px solid var(--c-line);
+  border-radius: var(--c-radius); box-shadow: var(--c-shadow);
+}
+.console main > ul:not(.list):not(.timeline) > li { padding: 10px 0; border-top: 1px solid var(--c-line-soft); }
+.console main > ul:not(.list):not(.timeline) > li:first-child { border-top: 0; }
+.console main > h2 { margin-top: 10px; }
+.console code { font-size: 13px; background: var(--c-surface-2); border: 1px solid var(--c-line); border-radius: 6px; padding: 1px 6px; }
+.console form.stack fieldset { display: flex; flex-direction: column; gap: 12px; }
+.console fieldset:disabled { opacity: 0.7; }
+.console form.inline { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 8px; vertical-align: middle; }
+.console .center { text-align: center; }
+.console pre { white-space: pre-wrap; font-size: 12px; }
+.console .cmdk-trigger { min-width: 0; }
+.console .cmdk-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 600px) {
+  .console .hide-sm, .console .cmdk-trigger kbd { display: none; }
+  .console .topbar .btn { padding: 0 11px; }
+}

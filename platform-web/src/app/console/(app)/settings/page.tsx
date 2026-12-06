@@ -1,5 +1,6 @@
 import { DAY_SETTINGS, dhakaTime } from '@/lib/console';
 import { serverSupabase } from '@/lib/supabase/server';
+import { Card, ErrorNote, PageHeader } from '@/components/console/ui';
 import { saveSettings } from './actions';
 import { setBreakGlass } from '../deletions/actions';
 
@@ -24,11 +25,10 @@ const DAY_LABELS: Record<(typeof DAY_SETTINGS)[number], string> = {
 };
 
 // Platform settings (§8.5.10): billing and lifecycle, and app switches. Each save needs a reason and is audited.
-export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
-  const { msg } = await searchParams;
+export default async function SettingsPage() {
   const supabase = await serverSupabase();
   const { data, error } = await supabase!.rpc('platform_settings');
-  if (error) return <main><p role="alert" className="error">{error.message}</p></main>;
+  if (error) return <ErrorNote message={error.message} />;
   const s = data as unknown as Settings;
   const v = s.values;
   const { data: bgData } = await supabase!.rpc('platform_break_glass_status');
@@ -37,9 +37,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const n = (k: string) => (typeof v[k] === 'number' ? (v[k] as number) : '');
   const when = (k: string) => (s.updated[k] ? `changed ${dhakaTime(s.updated[k].at)} by ${s.updated[k].by ?? '—'}` : '');
   return (
-    <main className="wide">
-      <h1>Settings</h1>
-      {msg && <p role="status">{msg}</p>}
+    <main>
+      <PageHeader title="Settings" subtitle="Every change needs a reason and is written to the audit log." />
 
       <h2>Billing and lifecycle</h2>
       {!s.can_billing && <p className="muted">Only staff with billing access can change these.</p>}
@@ -59,7 +58,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </label>
           <p className="muted">Online gateways shown on the payment page (turn one on only after its credentials are set as platform secrets):</p>
           {['bkash', 'nagad', 'sslcommerz'].map((g) => (
-            <label key={g}><input type="checkbox" name={`gw_${g}`} defaultChecked={(b.gateways ?? []).includes(g)} /> {g}</label>
+            <label key={g} className="check"><input type="checkbox" name={`gw_${g}`} defaultChecked={(b.gateways ?? []).includes(g)} /> {g}</label>
           ))}
         </fieldset>
         <fieldset disabled={!s.can_billing}>
@@ -94,7 +93,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       <form action={saveSettings} className="stack">
         <input type="hidden" name="group" value="app" />
         <fieldset disabled={!s.can_app}>
-          <label><input type="checkbox" name="self_serve_signup" defaultChecked={v.self_serve_signup === true} /> People can create an institution themselves</label>
+          <label className="check"><input type="checkbox" name="self_serve_signup" defaultChecked={v.self_serve_signup === true} /> People can create an institution themselves</label>
           <label>Institutions one person may create<input name="max_institutions_per_person" type="number" min={1} max={100} defaultValue={n('max_institutions_per_person')} /></label>
           <label>Oldest app version allowed (version code)<input name="min_supported_version_code" type="number" min={1} defaultValue={n('min_supported_version_code')} /></label>
           <label>Oldest app version that gets push (version code)<input name="min_push_version_code" type="number" min={1} defaultValue={n('min_push_version_code')} /></label>
@@ -102,18 +101,19 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <input name="reason" required minLength={3} maxLength={300} placeholder="Reason for the change" disabled={!s.can_app} />
         <button type="submit" disabled={!s.can_app}>Save app settings</button>
       </form>
-      <h2>Break-glass</h2>
-      <p className="muted">
-        Lets staff with <code>platform.break_glass</code> open one hour of support access without the Super Admin&apos;s yes. Keep it off
-        unless there is an incident. It is now <strong>{bg?.enabled ? 'on' : 'off'}</strong>.
-      </p>
-      {bg?.can_change && (
-        <form action={setBreakGlass} className="row">
-          <input type="hidden" name="on" value={bg.enabled ? 'false' : 'true'} />
-          <input name="reason" required minLength={3} maxLength={300} placeholder="Reason" />
-          <button type="submit" className={bg.enabled ? undefined : 'danger'}>{bg.enabled ? 'Turn off' : 'Turn on'}</button>
-        </form>
-      )}
+      <Card title="Break-glass" className="danger">
+        <p className="muted">
+          Lets staff with <code>platform.break_glass</code> open one hour of support access without the Super Admin&apos;s yes. Keep it off
+          unless there is an incident. It is now <strong>{bg?.enabled ? 'on' : 'off'}</strong>.
+        </p>
+        {bg?.can_change && (
+          <form action={setBreakGlass} className="row">
+            <input type="hidden" name="on" value={bg.enabled ? 'false' : 'true'} />
+            <input name="reason" required minLength={3} maxLength={300} placeholder="Reason" />
+            <button type="submit" className={bg.enabled ? undefined : 'danger'}>{bg.enabled ? 'Turn off' : 'Turn on'}</button>
+          </form>
+        )}
+      </Card>
     </main>
   );
 }

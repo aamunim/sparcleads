@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { dhakaTime, TOPIC_KIND, TOPIC_STATUS } from '@/lib/console';
 import { serverSupabase } from '@/lib/supabase/server';
+import { ErrorNote, PageHeader } from '@/components/console/ui';
 
 type Row = { chat_user: string; name: string; institution: string | null; last_at: string; last: string | null; unread: number; open_topics: number };
 type Topic = { id: string; chat_user: string; name: string; kind: string; message: string; status: string; updated_at: string };
@@ -13,12 +14,12 @@ export default async function SupportInbox({ searchParams }: { searchParams: Pro
     supabase!.rpc('chat_inbox', { p_search: q || null }),
     supabase!.rpc('chat_open_topics'),
   ]);
-  if (error) return <main><p role="alert" className="error">{error.message}</p></main>;
+  if (error) return <ErrorNote message={error.message} />;
   const chats = (rows ?? []) as Row[];
   const open = (topics ?? []) as Topic[];
   return (
-    <main className="wide">
-      <h1>Support</h1>
+    <main>
+      <PageHeader title="Support inbox" subtitle={`${chats.filter((c) => c.unread > 0).length} chat(s) with unread messages · ${open.length} open topic(s)`} />
       <form className="row">
         <input name="q" defaultValue={q ?? ''} placeholder="Search by name" />
         <button type="submit">Search</button>
@@ -33,7 +34,7 @@ export default async function SupportInbox({ searchParams }: { searchParams: Pro
         {open.length === 0 && <li>None</li>}
       </ul>
       <h2>Chats</h2>
-      <table>
+      <div className="table-wrap"><table>
         <thead><tr><th>Person</th><th>Institution</th><th>Last message</th><th>Unread</th><th>Open topics</th><th>When</th></tr></thead>
         <tbody>
           {chats.map((r) => (
@@ -48,7 +49,7 @@ export default async function SupportInbox({ searchParams }: { searchParams: Pro
           ))}
           {chats.length === 0 && <tr><td colSpan={6}>No chats yet</td></tr>}
         </tbody>
-      </table>
+      </table></div>
     </main>
   );
 }
