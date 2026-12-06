@@ -328,6 +328,11 @@ fun AtTopBar(
     @Suppress("UNUSED_PARAMETER") white: Boolean = true,
     divider: Boolean = true,
     leading: (@Composable () -> Unit)? = null,
+    /**
+     * True when nothing above the bar keeps clear of the status bar (the screen does not pad
+     * its own top): the bar then grows by the status bar's height so its content sits below it.
+     */
+    statusBarPadding: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     val c = At.colors
@@ -343,6 +348,7 @@ fun AtTopBar(
                 if (atTop) drawRect(c.surface, topLeft = Offset(0f, -statusTop), size = Size(size.width, statusTop))
             }
             .background(c.surface)
+            .then(if (statusBarPadding) Modifier.windowInsetsPadding(WindowInsets.statusBars) else Modifier)
     ) {
         Row(
             Modifier

@@ -526,7 +526,8 @@ fun LeadPageScreen(
         AtTopBar(
             lead?.name.orEmpty(),
             onBack = onBack,
-            backLabel = stringResource(S.string.auth_back)
+            backLabel = stringResource(S.string.auth_back),
+            statusBarPadding = true
         ) {
             if (lead != null) {
                 IconAction(
