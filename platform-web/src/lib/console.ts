@@ -164,6 +164,7 @@ export function couponFromForm(get: (k: string) => string | null): Record<string
     plans: (get('plans') ?? '').split(',').map((s) => s.trim()).filter(Boolean),
     valid_to: until ? `${until}T23:59:59+06:00` : null,
     max_total: num('max_total'),
+    max_per_institution: num('max_per_institution'),
     new_only: get('new_only') === 'on',
     active: get('active') === 'on',
   };

@@ -53,3 +53,9 @@ th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--muted); 
 .bars { display: flex; align-items: flex-end; gap: 2px; height: 120px; border-bottom: 1px solid var(--muted); }
 .bars > div { flex: 1; min-height: 1px; background: var(--accent); border-radius: 2px 2px 0 0; }
 .banner { border-left: 4px solid #d97706; padding: 8px 12px; background: rgba(217, 119, 6, 0.08); }
+
+/* Printing an invoice (§8.5.5): no forms or buttons. */
+@media print {
+  .no-print, nav { display: none !important; }
+  body { background: #fff; color: #000; }
+}

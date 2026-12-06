@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { allowLookup } from "@/lib/verifyDocument";
+import { PrintButton } from "./PrintButton";
+import { SlipForm } from "./SlipForm";
 import { taka } from "@/lib/paymentLink";
 import {
   dhakaDay,
@@ -130,10 +132,13 @@ export default async function BillingPage({ params }: Props) {
                   করব।
                 </span>
               </p>
+              <SlipForm token={token} sent={inv.slips ?? 0} />
             </>
           )}
         </>
       )}
+      {inv.vat_text && <p className="muted">{inv.vat_text}</p>}
+      <PrintButton />
     </main>
   );
 }

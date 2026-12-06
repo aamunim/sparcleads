@@ -91,7 +91,9 @@ data class Invoice(
     @SerialName("paid_at") val paidAt: String? = null,
     @SerialName("created_at") val createdAt: String? = null,
     val plan: String? = null,
-    @SerialName("pay_path") val payPath: String? = null
+    @SerialName("pay_path") val payPath: String? = null,
+    @SerialName("page_path") val pagePath: String? = null,
+    @SerialName("slip_sent") val slipSent: Boolean = false
 ) {
     /** The public page to pay it on, or null when it can't be paid or there is no web host. */
     fun payUrl(webBase: String?): String? = if (status == "open" && payPath != null &&

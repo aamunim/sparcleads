@@ -3545,5 +3545,7 @@
   "bill_apply": "Apply",
   "bill_discount": "Discount ৳%1$s",
   "bill_vat": "VAT %1$s%% ৳%2$s",
-  "bill_checkout": "Make invoice and pay"
+  "bill_checkout": "Make invoice and pay",
+  "bill_view": "View",
+  "bill_slip_sent": "Slip sent · waiting for confirmation"
 }

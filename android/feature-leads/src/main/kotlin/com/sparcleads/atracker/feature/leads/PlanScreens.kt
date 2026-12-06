@@ -51,6 +51,7 @@ import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.OutlinedTextField
 import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.Segmented
+import com.sparcleads.atracker.core.ui.TextButton
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -147,6 +148,7 @@ private fun BillingSection(repo: LeadRepository, zone: ZoneId, webBase: String?)
                     Text(stringResource(S.string.bill_due_on, it.atZone(zone).format(fmt)), style = At.type.bodySmall, color = c.textMuted)
                 }
                 val url = i.payUrl(webBase)
+                if (i.slipSent) Text(stringResource(S.string.bill_slip_sent), style = At.type.bodySmall, color = c.info.fg)
                 if (url != null) {
                     Button(onClick = { open(url) }) { Text(stringResource(S.string.bill_pay)) }
                 } else {
@@ -174,6 +176,7 @@ private fun BillingSection(repo: LeadRepository, zone: ZoneId, webBase: String?)
                         Text(it.atZone(zone).format(fmt), style = At.type.bodySmall, color = c.textMuted)
                     }
                 }
+                i.pageUrl(webBase)?.let { url -> TextButton(onClick = { open(url) }) { Text(stringResource(S.string.bill_view)) } }
                 Text("৳" + "%,.0f".format(i.total), style = At.type.label, color = c.text)
                 Pill(
                     stringResource(if (i.status == "paid") S.string.bill_paid else S.string.bill_void),

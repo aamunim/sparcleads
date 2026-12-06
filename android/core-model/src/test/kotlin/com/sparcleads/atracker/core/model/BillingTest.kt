@@ -14,6 +14,13 @@ class BillingTest {
     }
 
     @Test
+    fun aPaidInvoiceCanStillBeViewed() {
+        val i = Invoice(status = "paid", pagePath = "/billing/abc")
+        assertNull(i.payUrl("https://app.example.org"))
+        assertEquals("https://app.example.org/billing/abc", i.pageUrl("https://app.example.org"))
+    }
+
+    @Test
     fun openInvoicesOnly() {
         val s = BillingStatus(invoices = listOf(Invoice(id = "1"), Invoice(id = "2", status = "paid")))
         assertEquals(listOf("1"), s.openInvoices.map { it.id })

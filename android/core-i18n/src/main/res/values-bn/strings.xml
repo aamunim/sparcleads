@@ -439,8 +439,10 @@
     <string name="bill_no_web">কম্পিউটার থেকে পেমেন্ট পেজ খুলুন, বা টাকা দিতে আমাদের সাথে যোগাযোগ করুন।</string>
     <string name="bill_paid">পরিশোধিত</string>
     <string name="bill_pay">এখন টাকা দিন</string>
+    <string name="bill_slip_sent">স্লিপ পাঠানো হয়েছে · নিশ্চিত করার অপেক্ষায়</string>
     <string name="bill_title">বিলিং</string>
     <string name="bill_vat">ভ্যাট %1$s%% ৳%2$s</string>
+    <string name="bill_view">দেখুন</string>
     <string name="bill_void">বাতিল</string>
     <string name="bill_yearly">বার্ষিক</string>
     <string name="bld_c_bar">বার</string>
