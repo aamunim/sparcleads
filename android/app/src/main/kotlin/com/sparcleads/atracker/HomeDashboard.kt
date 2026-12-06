@@ -117,6 +117,7 @@ fun HomeDashboard(
         AtTopBar(
             data.institution,
             subtitle = data.subtitle,
+            statusBarPadding = true,
             leading = {
                 Box(Modifier.size(40.dp).clip(AtShape.control).background(c.primary), contentAlignment = Alignment.Center) {
                     Text(initials(data.institution), style = At.type.label.copy(fontWeight = FontWeight.Bold), color = c.onPrimary)

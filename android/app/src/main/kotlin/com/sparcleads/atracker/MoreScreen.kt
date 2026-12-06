@@ -80,7 +80,7 @@ data class MoreData(
 fun MoreScreen(data: MoreData, onOpen: (String) -> Unit, modifier: Modifier = Modifier, banners: @Composable ColumnScope.() -> Unit = {}) {
     val c = At.colors
     Column(modifier.fillMaxSize().background(c.background)) {
-        AtTopBar(stringResource(S.string.tab_more))
+        AtTopBar(stringResource(S.string.tab_more), statusBarPadding = true)
         MoreBody(data, onOpen, banners)
     }
 }
