@@ -569,16 +569,30 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"billing_payments": {
+                },"billing_gateway_events": {
                   Row: {
-                    "amount": number,"confirmed_by": string | null,"created_at": string,"duplicate": boolean,"failure_reason": string | null,"gateway": string | null,"gateway_ref": string | null,"id": string,"institution_id": string,"invoice_id": string,"method": string,"settled_at": string | null,"status": string
+                    "created_at": string,"detail": NonNullable<Json>,"gateway": string,"id": number,"kind": string,"ref": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"confirmed_by"?: string | null,"created_at"?: string,"duplicate"?: boolean,"failure_reason"?: string | null,"gateway"?: string | null,"gateway_ref"?: string | null,"id"?: string,"institution_id": string,"invoice_id": string,"method": string,"settled_at"?: string | null,"status"?: string
+                    "created_at"?: string,"detail"?: NonNullable<Json>,"gateway": string,"id"?: never,"kind": string,"ref": string
                   }
                   Update: {
-                    "amount"?: number,"confirmed_by"?: string | null,"created_at"?: string,"duplicate"?: boolean,"failure_reason"?: string | null,"gateway"?: string | null,"gateway_ref"?: string | null,"id"?: string,"institution_id"?: string,"invoice_id"?: string,"method"?: string,"settled_at"?: string | null,"status"?: string
+                    "created_at"?: string,"detail"?: NonNullable<Json>,"gateway"?: string,"id"?: never,"kind"?: string,"ref"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"billing_payments": {
+                  Row: {
+                    "amount": number,"confirmed_by": string | null,"created_at": string,"duplicate": boolean,"failure_reason": string | null,"gateway": string | null,"gateway_ref": string | null,"gateway_txn": string | null,"id": string,"institution_id": string,"invoice_id": string,"method": string,"settled_at": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"confirmed_by"?: string | null,"created_at"?: string,"duplicate"?: boolean,"failure_reason"?: string | null,"gateway"?: string | null,"gateway_ref"?: string | null,"gateway_txn"?: string | null,"id"?: string,"institution_id": string,"invoice_id": string,"method": string,"settled_at"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"confirmed_by"?: string | null,"created_at"?: string,"duplicate"?: boolean,"failure_reason"?: string | null,"gateway"?: string | null,"gateway_ref"?: string | null,"gateway_txn"?: string | null,"id"?: string,"institution_id"?: string,"invoice_id"?: string,"method"?: string,"settled_at"?: string | null,"status"?: string
                   }
                   Relationships: [
                     {
@@ -943,16 +957,48 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"coupons": {
+                },"coupon_redemptions": {
                   Row: {
-                    "active": boolean,"code": string,"created_at": string,"created_by": string | null,"id": string,"kind": string,"max_total": number | null,"months": number | null,"new_only": boolean,"plans": (string)[] | null,"valid_from": string | null,"valid_to": string | null,"value": number
+                    "amount": number,"coupon_id": string,"created_at": string,"id": string,"institution_id": string,"invoice_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"code": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": string,"max_total"?: number | null,"months"?: number | null,"new_only"?: boolean,"plans"?: (string)[] | null,"valid_from"?: string | null,"valid_to"?: string | null,"value": number
+                    "amount"?: number,"coupon_id": string,"created_at"?: string,"id"?: string,"institution_id": string,"invoice_id": string
                   }
                   Update: {
-                    "active"?: boolean,"code"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: string,"max_total"?: number | null,"months"?: number | null,"new_only"?: boolean,"plans"?: (string)[] | null,"valid_from"?: string | null,"valid_to"?: string | null,"value"?: number
+                    "amount"?: number,"coupon_id"?: string,"created_at"?: string,"id"?: string,"institution_id"?: string,"invoice_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "coupon_redemptions_coupon_id_fkey"
+      columns: ["coupon_id"]
+isOneToOne: false
+      referencedRelation: "coupons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "coupon_redemptions_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "coupon_redemptions_invoice_id_fkey"
+      columns: ["invoice_id"]
+isOneToOne: false
+      referencedRelation: "invoices"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"coupons": {
+                  Row: {
+                    "active": boolean,"code": string,"created_at": string,"created_by": string | null,"id": string,"kind": string,"max_per_institution": number | null,"max_total": number | null,"months": number | null,"new_only": boolean,"plans": (string)[] | null,"valid_from": string | null,"valid_to": string | null,"value": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"code": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": string,"max_per_institution"?: number | null,"max_total"?: number | null,"months"?: number | null,"new_only"?: boolean,"plans"?: (string)[] | null,"valid_from"?: string | null,"valid_to"?: string | null,"value": number
+                  }
+                  Update: {
+                    "active"?: boolean,"code"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: string,"max_per_institution"?: number | null,"max_total"?: number | null,"months"?: number | null,"new_only"?: boolean,"plans"?: (string)[] | null,"valid_from"?: string | null,"valid_to"?: string | null,"value"?: number
                   }
                   Relationships: [
                     
@@ -1057,6 +1103,92 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "credit_cache_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"credit_ledger": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"delta": number,"expires_at": string | null,"id": string,"institution_id": string,"kind": string,"reason": string,"ref": string | null,"remaining": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"delta": number,"expires_at"?: string | null,"id"?: string,"institution_id": string,"kind": string,"reason": string,"ref"?: string | null,"remaining"?: number | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"delta"?: number,"expires_at"?: string | null,"id"?: string,"institution_id"?: string,"kind"?: string,"reason"?: string,"ref"?: string | null,"remaining"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "credit_ledger_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"credit_notes": {
+                  Row: {
+                    "amount": number,"created_at": string,"created_by": string | null,"id": string,"institution_id": string,"invoice_id": string | null,"kind": string,"number": string,"payment_id": string | null,"reason": string,"reference": string | null,"via": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id": string,"invoice_id"?: string | null,"kind": string,"number": string,"payment_id"?: string | null,"reason": string,"reference"?: string | null,"via"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id"?: string,"invoice_id"?: string | null,"kind"?: string,"number"?: string,"payment_id"?: string | null,"reason"?: string,"reference"?: string | null,"via"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "credit_notes_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "credit_notes_invoice_id_fkey"
+      columns: ["invoice_id"]
+isOneToOne: false
+      referencedRelation: "invoices"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "credit_notes_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "billing_payments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"credit_packs": {
+                  Row: {
+                    "active": boolean,"credits": number,"id": string,"key": string,"kind": string,"name_bn": string,"name_en": string,"price_bdt": number,"sort": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"credits": number,"id"?: string,"key": string,"kind": string,"name_bn": string,"name_en": string,"price_bdt": number,"sort"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"credits"?: number,"id"?: string,"key"?: string,"kind"?: string,"name_bn"?: string,"name_en"?: string,"price_bdt"?: number,"sort"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"credit_wallets": {
+                  Row: {
+                    "alerted": number | null,"balance": number,"included_at": string | null,"institution_id": string,"kind": string,"reference": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alerted"?: number | null,"balance"?: number,"included_at"?: string | null,"institution_id": string,"kind": string,"reference"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "alerted"?: number | null,"balance"?: number,"included_at"?: string | null,"institution_id"?: string,"kind"?: string,"reference"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "credit_wallets_institution_id_fkey"
       columns: ["institution_id"]
 isOneToOne: false
       referencedRelation: "institutions"
@@ -1945,14 +2077,14 @@ isOneToOne: false
                   ]
                 },"invoices": {
                   Row: {
-                    "buyer": NonNullable<Json>,"coupon_id": string | null,"created_at": string,"created_by": string | null,"discount": number,"due_at": string | null,"id": string,"institution_id": string,"kind": string,"lines": NonNullable<Json>,"number": string,"paid_at": string | null,"pay_token": string,"period": string,"period_end": string | null,"period_start": string | null,"plan_version_id": string | null,"seller": NonNullable<Json>,"status": string,"subtotal": number,"total": number,"vat_amount": number,"vat_rate": number
+                    "buyer": NonNullable<Json>,"coupon_id": string | null,"created_at": string,"created_by": string | null,"discount": number,"due_at": string | null,"id": string,"institution_id": string,"kind": string,"lines": NonNullable<Json>,"number": string,"pack_id": string | null,"paid_at": string | null,"pay_token": string,"period": string,"period_end": string | null,"period_start": string | null,"plan_version_id": string | null,"seller": NonNullable<Json>,"slips": NonNullable<Json>,"status": string,"subtotal": number,"total": number,"vat_amount": number,"vat_rate": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "buyer"?: NonNullable<Json>,"coupon_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"discount"?: number,"due_at"?: string | null,"id"?: string,"institution_id": string,"kind"?: string,"lines"?: NonNullable<Json>,"number": string,"paid_at"?: string | null,"pay_token"?: string,"period"?: string,"period_end"?: string | null,"period_start"?: string | null,"plan_version_id"?: string | null,"seller"?: NonNullable<Json>,"status"?: string,"subtotal"?: number,"total"?: number,"vat_amount"?: number,"vat_rate"?: number
+                    "buyer"?: NonNullable<Json>,"coupon_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"discount"?: number,"due_at"?: string | null,"id"?: string,"institution_id": string,"kind"?: string,"lines"?: NonNullable<Json>,"number": string,"pack_id"?: string | null,"paid_at"?: string | null,"pay_token"?: string,"period"?: string,"period_end"?: string | null,"period_start"?: string | null,"plan_version_id"?: string | null,"seller"?: NonNullable<Json>,"slips"?: NonNullable<Json>,"status"?: string,"subtotal"?: number,"total"?: number,"vat_amount"?: number,"vat_rate"?: number
                   }
                   Update: {
-                    "buyer"?: NonNullable<Json>,"coupon_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"discount"?: number,"due_at"?: string | null,"id"?: string,"institution_id"?: string,"kind"?: string,"lines"?: NonNullable<Json>,"number"?: string,"paid_at"?: string | null,"pay_token"?: string,"period"?: string,"period_end"?: string | null,"period_start"?: string | null,"plan_version_id"?: string | null,"seller"?: NonNullable<Json>,"status"?: string,"subtotal"?: number,"total"?: number,"vat_amount"?: number,"vat_rate"?: number
+                    "buyer"?: NonNullable<Json>,"coupon_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"discount"?: number,"due_at"?: string | null,"id"?: string,"institution_id"?: string,"kind"?: string,"lines"?: NonNullable<Json>,"number"?: string,"pack_id"?: string | null,"paid_at"?: string | null,"pay_token"?: string,"period"?: string,"period_end"?: string | null,"period_start"?: string | null,"plan_version_id"?: string | null,"seller"?: NonNullable<Json>,"slips"?: NonNullable<Json>,"status"?: string,"subtotal"?: number,"total"?: number,"vat_amount"?: number,"vat_rate"?: number
                   }
                   Relationships: [
                     {
@@ -1966,6 +2098,12 @@ isOneToOne: false
       columns: ["institution_id"]
 isOneToOne: false
       referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invoices_pack_id_fkey"
+      columns: ["pack_id"]
+isOneToOne: false
+      referencedRelation: "credit_packs"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "invoices_plan_version_id_fkey"
@@ -3375,14 +3513,14 @@ isOneToOne: false
                   ]
                 },"plan_versions": {
                   Row: {
-                    "created_by": string | null,"id": string,"limits": NonNullable<Json>,"modules": (string)[] | null,"plan_id": string,"price_monthly_bdt": number | null,"price_yearly_bdt": number | null,"valid_from": string,"version": number
+                    "created_by": string | null,"id": string,"included_credits": NonNullable<Json>,"limits": NonNullable<Json>,"modules": (string)[] | null,"plan_id": string,"price_monthly_bdt": number | null,"price_yearly_bdt": number | null,"valid_from": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_by"?: string | null,"id"?: string,"limits"?: NonNullable<Json>,"modules"?: (string)[] | null,"plan_id": string,"price_monthly_bdt"?: number | null,"price_yearly_bdt"?: number | null,"valid_from"?: string,"version": number
+                    "created_by"?: string | null,"id"?: string,"included_credits"?: NonNullable<Json>,"limits"?: NonNullable<Json>,"modules"?: (string)[] | null,"plan_id": string,"price_monthly_bdt"?: number | null,"price_yearly_bdt"?: number | null,"valid_from"?: string,"version": number
                   }
                   Update: {
-                    "created_by"?: string | null,"id"?: string,"limits"?: NonNullable<Json>,"modules"?: (string)[] | null,"plan_id"?: string,"price_monthly_bdt"?: number | null,"price_yearly_bdt"?: number | null,"valid_from"?: string,"version"?: number
+                    "created_by"?: string | null,"id"?: string,"included_credits"?: NonNullable<Json>,"limits"?: NonNullable<Json>,"modules"?: (string)[] | null,"plan_id"?: string,"price_monthly_bdt"?: number | null,"price_yearly_bdt"?: number | null,"valid_from"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -3454,6 +3592,60 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"platform_daily_stats": {
+                  Row: {
+                    "admissions": number,"ai_cost_usd": number,"ai_runs": number,"by_status": NonNullable<Json>,"collected": number,"day": string,"institutions": number,"invoices_paid": number,"leads": number,"made_at": string,"mrr": number,"new_institutions": number,"paying": number,"refunded": number,"sms_sent": number,"staff_active": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "admissions"?: number,"ai_cost_usd"?: number,"ai_runs"?: number,"by_status"?: NonNullable<Json>,"collected"?: number,"day": string,"institutions"?: number,"invoices_paid"?: number,"leads"?: number,"made_at"?: string,"mrr"?: number,"new_institutions"?: number,"paying"?: number,"refunded"?: number,"sms_sent"?: number,"staff_active"?: number
+                  }
+                  Update: {
+                    "admissions"?: number,"ai_cost_usd"?: number,"ai_runs"?: number,"by_status"?: NonNullable<Json>,"collected"?: number,"day"?: string,"institutions"?: number,"invoices_paid"?: number,"leads"?: number,"made_at"?: string,"mrr"?: number,"new_institutions"?: number,"paying"?: number,"refunded"?: number,"sms_sent"?: number,"staff_active"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"platform_delete_requests": {
+                  Row: {
+                    "certificate_id": string | null,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"expires_at": string,"id": string,"reason": string,"requested_at": string,"requested_by": string | null,"status": string,"target_institution_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "certificate_id"?: string | null,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"expires_at"?: string,"id"?: string,"reason": string,"requested_at"?: string,"requested_by"?: string | null,"status"?: string,"target_institution_id": string
+                  }
+                  Update: {
+                    "certificate_id"?: string | null,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"expires_at"?: string,"id"?: string,"reason"?: string,"requested_at"?: string,"requested_by"?: string | null,"status"?: string,"target_institution_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "platform_delete_requests_target_institution_id_fkey"
+      columns: ["target_institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"platform_notes": {
+                  Row: {
+                    "body": string,"created_at": string,"created_by": string | null,"id": string,"target_institution_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"target_institution_id": string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"target_institution_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "platform_notes_target_institution_id_fkey"
+      columns: ["target_institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"platform_packs": {
                   Row: {
@@ -4201,14 +4393,14 @@ isOneToOne: false
                   ]
                 },"subscriptions": {
                   Row: {
-                    "changed_at": string,"changed_by": string | null,"institution_id": string,"period": string,"plan_version_id": string,"renews_at": string | null
+                    "auto_renew": boolean,"changed_at": string,"changed_by": string | null,"institution_id": string,"next_at": string | null,"next_period": string | null,"next_plan_version_id": string | null,"period": string,"plan_version_id": string,"renews_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "changed_at"?: string,"changed_by"?: string | null,"institution_id": string,"period"?: string,"plan_version_id": string,"renews_at"?: string | null
+                    "auto_renew"?: boolean,"changed_at"?: string,"changed_by"?: string | null,"institution_id": string,"next_at"?: string | null,"next_period"?: string | null,"next_plan_version_id"?: string | null,"period"?: string,"plan_version_id": string,"renews_at"?: string | null
                   }
                   Update: {
-                    "changed_at"?: string,"changed_by"?: string | null,"institution_id"?: string,"period"?: string,"plan_version_id"?: string,"renews_at"?: string | null
+                    "auto_renew"?: boolean,"changed_at"?: string,"changed_by"?: string | null,"institution_id"?: string,"next_at"?: string | null,"next_period"?: string | null,"next_plan_version_id"?: string | null,"period"?: string,"plan_version_id"?: string,"renews_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -4216,6 +4408,12 @@ isOneToOne: false
       columns: ["institution_id"]
 isOneToOne: true
       referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "subscriptions_next_plan_version_id_fkey"
+      columns: ["next_plan_version_id"]
+isOneToOne: false
+      referencedRelation: "plan_versions"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "subscriptions_plan_version_id_fkey"
@@ -4399,14 +4597,14 @@ isOneToOne: true
                   ]
                 },"support_grants": {
                   Row: {
-                    "access": string,"act_as_role": string,"decided_at": string | null,"decided_by": string | null,"ended_by": string | null,"ends_at": string | null,"hours": number,"id": string,"institution_id": string,"purpose": string,"requested_at": string,"requested_by": string | null,"status": string,"topic_id": string | null
+                    "access": string,"act_as_role": string,"break_glass": boolean,"decided_at": string | null,"decided_by": string | null,"ended_by": string | null,"ends_at": string | null,"hours": number,"id": string,"institution_id": string,"purpose": string,"requested_at": string,"requested_by": string | null,"status": string,"topic_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "access"?: string,"act_as_role"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"ended_by"?: string | null,"ends_at"?: string | null,"hours"?: number,"id"?: string,"institution_id": string,"purpose": string,"requested_at"?: string,"requested_by"?: string | null,"status"?: string,"topic_id"?: string | null
+                    "access"?: string,"act_as_role"?: string,"break_glass"?: boolean,"decided_at"?: string | null,"decided_by"?: string | null,"ended_by"?: string | null,"ends_at"?: string | null,"hours"?: number,"id"?: string,"institution_id": string,"purpose": string,"requested_at"?: string,"requested_by"?: string | null,"status"?: string,"topic_id"?: string | null
                   }
                   Update: {
-                    "access"?: string,"act_as_role"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"ended_by"?: string | null,"ends_at"?: string | null,"hours"?: number,"id"?: string,"institution_id"?: string,"purpose"?: string,"requested_at"?: string,"requested_by"?: string | null,"status"?: string,"topic_id"?: string | null
+                    "access"?: string,"act_as_role"?: string,"break_glass"?: boolean,"decided_at"?: string | null,"decided_by"?: string | null,"ended_by"?: string | null,"ends_at"?: string | null,"hours"?: number,"id"?: string,"institution_id"?: string,"purpose"?: string,"requested_at"?: string,"requested_by"?: string | null,"status"?: string,"topic_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -4973,8 +5171,26 @@ isOneToOne: false
 "bd_mobiles":
 { Args: { "p_text": string }; Returns: (string)[]
                            },
+"billing_auto_renew":
+{ Args: { "p_on": boolean }; Returns: undefined
+                           },
 "billing_checkout":
 { Args: { "p_buyer"?: Json,"p_coupon"?: string,"p_period": string,"p_plan": string }; Returns: Json
+                           },
+"billing_gateway_begin":
+{ Args: { "p_gateway": string,"p_token": string }; Returns: Json
+                           },
+"billing_gateway_finish":
+{ Args: { "p_amount": number,"p_reason": string,"p_ref": string,"p_status": string,"p_txn": string }; Returns: Json
+                           },
+"billing_gateway_lookup":
+{ Args: { "p_ref": string }; Returns: Json
+                           },
+"billing_gateway_note":
+{ Args: { "p_detail": Json,"p_kind": string,"p_ref": string }; Returns: undefined
+                           },
+"billing_gateway_started":
+{ Args: { "p_amount": number,"p_gateway": string,"p_ref": string,"p_token": string }; Returns: Json
                            },
 "billing_page":
 { Args: { "p_token": string }; Returns: Json
@@ -4982,8 +5198,20 @@ isOneToOne: false
 "billing_payment_settle":
 { Args: { "p_amount": number,"p_gateway": string,"p_method": string,"p_reason"?: string,"p_ref": string,"p_status": string,"p_token": string }; Returns: Json
                            },
+"billing_plan_schedule":
+{ Args: { "p_period": string,"p_plan": string }; Returns: Json
+                           },
+"billing_plan_schedule_cancel":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "billing_quote":
 { Args: { "p_coupon"?: string,"p_period": string,"p_plan": string }; Returns: Json
+                           },
+"billing_slip_add":
+{ Args: { "p_note"?: string,"p_path": string,"p_token": string }; Returns: Json
+                           },
+"billing_slip_folder_ok":
+{ Args: { "p_name": string }; Returns: boolean
                            },
 "billing_status":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -5205,6 +5433,12 @@ isOneToOne: false
 { Args: { "p_from": string,"p_to": string,"p_user": string }; Returns: Json
                            },
 "credit_status":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"credit_topup_checkout":
+{ Args: { "p_pack": string }; Returns: Json
+                           },
+"credits_status":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "current_institution_id":
@@ -5849,6 +6083,15 @@ isOneToOne: false
 "platform_billing_confirm":
 { Args: { "p_invoice": string,"p_reason": string,"p_reference": string }; Returns: undefined
                            },
+"platform_break_glass":
+{ Args: { "p_access": string,"p_institution": string,"p_reason": string }; Returns: string
+                           },
+"platform_break_glass_set":
+{ Args: { "p_on": boolean,"p_reason": string }; Returns: undefined
+                           },
+"platform_break_glass_status":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "platform_coupon_save":
 { Args: { "p": Json }; Returns: string
                            },
@@ -5858,8 +6101,26 @@ isOneToOne: false
 "platform_create_institution":
 { Args: { "p_name": string,"p_name_bn"?: string,"p_owner_email": string,"p_owner_name"?: string,"p_slug": string }; Returns: Json
                            },
+"platform_credit_adjust":
+{ Args: { "p_delta": number,"p_institution": string,"p_kind": string,"p_reason": string }; Returns: number
+                           },
+"platform_credit_pack_save":
+{ Args: { "p": Json }; Returns: string
+                           },
+"platform_credit_packs":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "platform_dashboard":
 { Args: { "p_days"?: number }; Returns: Json
+                           },
+"platform_delete_decide":
+{ Args: { "p_approve": boolean,"p_note"?: string,"p_request": string }; Returns: Json
+                           },
+"platform_delete_request":
+{ Args: { "p_institution": string,"p_name_confirm": string,"p_reason": string }; Returns: Json
+                           },
+"platform_delete_requests":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "platform_flag_save":
 { Args: { "p_description": string,"p_key": string,"p_killed": boolean,"p_percent": number,"p_reason": string,"p_state": string }; Returns: undefined
@@ -5870,17 +6131,35 @@ isOneToOne: false
 "platform_flags":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"platform_gateway_events":
+{ Args: { "p_ref": string }; Returns: Json
+                           },
 "platform_help_feedback":
 { Args: { "p_article_key": string }; Returns: Json
                            },
 "platform_help_save":
 { Args: { "p_kind": string,"p_row": Json }; Returns: undefined
                            },
+"platform_institution_credits":
+{ Args: { "p_institution": string }; Returns: Json
+                           },
 "platform_institution_detail":
 { Args: { "p_id": string }; Returns: Json
                            },
+"platform_institution_overview":
+{ Args: { "p_institution": string }; Returns: Json
+                           },
 "platform_institution_usage":
 { Args: { "p_institution": string }; Returns: Json
+                           },
+"platform_institutions_list":
+{ Args: { "p"?: Json }; Returns: Json
+                           },
+"platform_invoice_discount":
+{ Args: { "p_amount": number,"p_invoice": string,"p_reason": string }; Returns: Json
+                           },
+"platform_invoice_write_off":
+{ Args: { "p_invoice": string,"p_reason": string }; Returns: string
                            },
 "platform_invoices":
 { Args: { "p_institution"?: string,"p_status"?: string }; Returns: Json
@@ -5889,6 +6168,9 @@ isOneToOne: false
 { Args: { "p_search"?: string,"p_status"?: string }; Returns: {
               "account_owner_email": string,"active_members": number,"created_at": string,"id": string,"name": string,"pending_invites": number,"slug": string,"status": string
             }[]
+                           },
+"platform_note_add":
+{ Args: { "p_body": string,"p_institution": string }; Returns: string
                            },
 "platform_pack_apply":
 { Args: { "p_institution": string,"p_overwrite": boolean,"p_pack": string,"p_parts"?: (string)[],"p_reason": string }; Returns: Json
@@ -5905,6 +6187,12 @@ isOneToOne: false
 "platform_packs_list":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"platform_payment_refund":
+{ Args: { "p_amount": number,"p_payment": string,"p_reason": string,"p_reference"?: string }; Returns: string
+                           },
+"platform_plan_credits":
+{ Args: { "p_ai": number,"p_key": string,"p_sms": number }; Returns: undefined
+                           },
 "platform_plan_save":
 { Args: { "p_key": string,"p_limits": Json,"p_modules": (string)[],"p_name_bn": string,"p_name_en": string,"p_price_monthly": number,"p_price_yearly": number,"p_public": boolean }; Returns: Json
                            },
@@ -5913,6 +6201,9 @@ isOneToOne: false
                            },
 "platform_restore_institution":
 { Args: { "p_id": string,"p_reason": string }; Returns: undefined
+                           },
+"platform_revenue":
+{ Args: { "p_days"?: number }; Returns: Json
                            },
 "platform_set_config":
 { Args: { "p_key": string,"p_value": Json }; Returns: undefined
@@ -5923,6 +6214,12 @@ isOneToOne: false
 "platform_set_suspended":
 { Args: { "p_id": string,"p_reason": string,"p_suspended": boolean }; Returns: string
                            },
+"platform_settings":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"platform_settings_save":
+{ Args: { "p": Json,"p_reason": string }; Returns: number
+                           },
 "platform_support_config":
 { Args: { "p_institution": string }; Returns: Json
                            },
@@ -5931,6 +6228,9 @@ isOneToOne: false
                            },
 "platform_support_request":
 { Args: { "p_access"?: string,"p_hours"?: number,"p_institution": string,"p_purpose": string,"p_role"?: string,"p_topic"?: string }; Returns: string
+                           },
+"platform_support_unread":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "platform_whoami":
 { Args: Record<PropertyKey, never>; Returns: Json
