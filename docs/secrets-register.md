@@ -120,7 +120,9 @@ Supabase Dashboard → Edge Functions → Secrets, or `supabase secrets set NAME
 | [ ] | [ ] | `OAUTH_STATE_SECRET` | Random 32+ bytes for signing OAuth `state` | Later: Stage 2 | | yearly |
 | [ ] | [ ] | `CAPTCHA_SECRET` | Turnstile / hCaptcha secret for public forms | Later: Stage 6 | | yearly |
 | [ ] | [ ] | `WEBHOOK_SIGNING_SECRET_PEPPER` | Random 32+ bytes; pepper for outgoing-webhook HMAC signatures | Later: Stage 8 | | yearly |
-| [ ] | [ ] | `PLATFORM_BKASH_*`, `PLATFORM_NAGAD_*`, `PLATFORM_SSLCOMMERZ_*` | Platform merchant credentials for subscription billing (8.5.4) | Later: Stage 8 | | per gateway rules |
+| [ ] | [ ] | `PLATFORM_BKASH_BASE_URL`, `PLATFORM_BKASH_APP_KEY`, `PLATFORM_BKASH_APP_SECRET`, `PLATFORM_BKASH_USERNAME`, `PLATFORM_BKASH_PASSWORD` | The platform's bKash tokenized-checkout merchant credentials for subscription billing (D221). Base URL: the sandbox `https://tokenized.sandbox.bka.sh/v1.2.0-beta` on staging, the live address bKash gives you on production. Until all five are set, the "Pay with bKash" button answers "not available yet". Also tick `bkash` under Console → Settings → Gateways | Later: Stage 8 | | per bKash rules (on staff change) |
+| [ ] | [ ] | `PUBLIC_WEB_URL` | Not secret: the web address (e.g. `https://app.example.org`) that `billing-webhook` sends the payer back to after paying | Later: Stage 8 | | — |
+| [ ] | [ ] | `PLATFORM_NAGAD_*`, `PLATFORM_SSLCOMMERZ_*` | Platform merchant credentials for Nagad and cards: no adapter yet (D221) | Later | | per gateway rules |
 | [ ] | [ ] | `PLATFORM_ELEVENLABS_KEY` | ElevenLabs key for voice-note transcription with timestamps (platform-paid, metered per institution) | Later: Stage 2 (voice notes) | | every 6 months |
 | [ ] | [ ] | `PLATFORM_META_APP_ID`, `PLATFORM_META_APP_SECRET` | The platform's Meta app for Facebook Lead Ads (OAuth + leadgen webhook) | Later: Stage 2 (import) | | yearly |
 | [ ] | [ ] | `PLATFORM_AI_ANTHROPIC_KEY`, `PLATFORM_AI_GEMINI_KEY` | Only if the platform offers metered AI | Optional: Stage 7 | | every 6 months |
