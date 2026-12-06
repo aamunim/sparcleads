@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -35,6 +35,7 @@ import com.sparcleads.atracker.core.ui.AtCard
 import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtShape
 import com.sparcleads.atracker.core.ui.AtSpace
+import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.NavRow
 import com.sparcleads.atracker.core.ui.Pill
@@ -76,17 +77,25 @@ data class MoreData(
 
 /** More (mockup #8): quick tiles, then tools, reports and account rows. Keys are opened by [onOpen]. */
 @Composable
-fun MoreScreen(data: MoreData, onOpen: (String) -> Unit, modifier: Modifier = Modifier) {
+fun MoreScreen(data: MoreData, onOpen: (String) -> Unit, modifier: Modifier = Modifier, banners: @Composable ColumnScope.() -> Unit = {}) {
+    val c = At.colors
+    Column(modifier.fillMaxSize().background(c.background)) {
+        AtTopBar(stringResource(S.string.tab_more))
+        MoreBody(data, onOpen, banners)
+    }
+}
+
+@Composable
+private fun MoreBody(data: MoreData, onOpen: (String) -> Unit, banners: @Composable ColumnScope.() -> Unit) {
     val c = At.colors
     Column(
-        modifier
+        Modifier
             .fillMaxSize()
-            .background(c.background)
             .verticalScroll(rememberScrollState())
-            .statusBarsPadding()
             .padding(PaddingValues(start = AtSpace.screen, end = AtSpace.screen, top = 12.dp, bottom = 24.dp)),
         verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
     ) {
+        banners()
         AtCard {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(40.dp).clip(AtShape.control).background(c.primary), contentAlignment = Alignment.Center) {
@@ -436,6 +445,15 @@ fun MoreScreen(data: MoreData, onOpen: (String) -> Unit, modifier: Modifier = Mo
                         onClick = {
                             onOpen("language")
                         }
+                    )
+                },
+                {
+                    NavRow(
+                        stringResource(S.string.theme_title),
+                        subtitle = stringResource(S.string.theme_more_sub),
+                        icon = if (c.isDark) AtIcons.Moon else AtIcons.Sun,
+                        tone = c.ai,
+                        onClick = { onOpen("appearance") }
                     )
                 },
                 {

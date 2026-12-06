@@ -33,5 +33,25 @@ class ConfigPacksTest(unittest.TestCase):
         self.assertTrue(all("out of scope" in e for e in errs))
 
 
+class ScreenHeaderTest(unittest.TestCase):
+    def test_screens_without_a_header_are_reported(self):
+        import tempfile
+        import screen_header_check as h
+
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "android" / "app" / "src" / "main"
+            src.mkdir(parents=True)
+            (src / "A.kt").write_text(
+                "@Composable\nfun GoodScreen() {\n    AtScreen(\"Hi\") { Body() }\n}\n\n"
+                "@Composable\nprivate fun Frame(content: @Composable () -> Unit) {\n    AtTopBar(\"x\")\n}\n\n"
+                "@Composable\nfun ViaFrameScreen() {\n    Frame { }\n}\n\n"
+                "@Composable\nfun BareScreen() {\n    Column { Text(\"no header\") }\n}\n",
+                encoding="utf-8",
+            )
+            problems = h.scan(Path(tmp))
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("BareScreen", problems[0])
+
+
 if __name__ == "__main__":
     unittest.main()

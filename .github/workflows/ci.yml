@@ -35,7 +35,7 @@ jobs:
         id: f
         with:
           filters: |
-            android: ['android/**', 'shared/**', 'i18n/**', '.github/workflows/ci.yml']
+            android: ['android/**', 'shared/**', 'i18n/**', 'scripts/ci/screen_header_check.py', '.github/workflows/ci.yml']
             db: ['supabase/migrations/**', 'supabase/rollback/**', 'supabase/tests/**', 'supabase/seed/**', 'supabase/config.toml', 'shared/src/jvmTest/resources/**', 'platform-web/src/lib/database.types.ts', 'scripts/ci/**', '.github/workflows/ci.yml']
             functions: ['supabase/functions/**', '.github/workflows/ci.yml']
             web: ['platform-web/**', '.github/workflows/ci.yml']
@@ -57,6 +57,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v6
+      - name: Every screen has a header (D223)
+        run: python3 scripts/ci/screen_header_check.py
       - name: ktlint
         run: |
           curl -sSfL -o "$RUNNER_TEMP/ktlint.jar" \

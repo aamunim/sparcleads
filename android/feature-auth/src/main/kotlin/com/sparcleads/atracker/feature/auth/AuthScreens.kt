@@ -8,14 +8,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -34,7 +38,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -49,9 +52,11 @@ import androidx.compose.ui.unit.sp
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.InvitePreview
 import com.sparcleads.atracker.core.model.Membership
+import com.sparcleads.atracker.core.ui.AppMark
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtCard
 import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Avatar
 import com.sparcleads.atracker.core.ui.Banner
 import com.sparcleads.atracker.core.ui.Button
@@ -71,33 +76,51 @@ private val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
 internal fun AuthPage(title: String, subtitle: String? = null, brand: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val c = At.colors
     Surface(modifier = Modifier.fillMaxSize(), color = c.background) {
-        Column(
-            modifier = Modifier
-                .safeDrawingPadding()
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            if (brand) {
-                Box(
-                    Modifier.padding(top = 24.dp, bottom = 8.dp).size(72.dp).clip(RoundedCornerShape(18.dp)).background(c.primary),
-                    contentAlignment = Alignment.Center
-                ) { Icon(AtIcons.GraduationCap, null, Modifier.size(38.dp), tint = c.onPrimary) }
+        Column(Modifier.fillMaxSize()) {
+            // every page gets the app header; the sign-in style pages show the big mark instead (D223)
+            if (!brand) {
+                Box(Modifier.fillMaxWidth().background(c.surface).statusBarsPadding()) {
+                    AtTopBar(
+                        stringResource(S.string.app_name),
+                        leading = { AppMark(32.dp, c.primary, c.onPrimary) }
+                    )
+                }
             }
-            Text(
-                title,
-                style = if (brand) At.type.title.copy(fontSize = 26.sp, lineHeight = 32.sp) else At.type.title,
-                color = c.text,
-                textAlign = TextAlign.Center
-            )
-            if (subtitle != null) {
-                Text(subtitle, style = At.type.body, color = c.textMuted, textAlign = TextAlign.Center)
-            }
-            AtCard(Modifier.fillMaxWidth().padding(top = 12.dp), padding = PaddingValues(20.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
-            }
+            AuthBody(title, subtitle, brand, content)
+        }
+    }
+}
+
+@Composable
+private fun AuthBody(title: String, subtitle: String?, brand: Boolean, content: @Composable ColumnScope.() -> Unit) {
+    val c = At.colors
+    // with the header above, the status bar is already taken care of
+    val insets = if (brand) {
+        WindowInsets.safeDrawing
+    } else {
+        WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+    }
+    Column(
+        modifier = Modifier
+            .windowInsetsPadding(insets)
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = if (brand) 32.dp else 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        if (brand) AppMark(72.dp, c.primary, c.onPrimary, Modifier.padding(top = 24.dp, bottom = 8.dp))
+        Text(
+            title,
+            style = if (brand) At.type.title.copy(fontSize = 26.sp, lineHeight = 32.sp) else At.type.title,
+            color = c.text,
+            textAlign = TextAlign.Center
+        )
+        if (subtitle != null) {
+            Text(subtitle, style = At.type.body, color = c.textMuted, textAlign = TextAlign.Center)
+        }
+        AtCard(Modifier.fillMaxWidth().padding(top = 12.dp), padding = PaddingValues(20.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
         }
     }
 }
@@ -146,8 +169,13 @@ private fun PasswordField(label: String, value: String, onChange: (String) -> Un
 
 @Composable
 fun LoadingScreen() {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator()
+    // the start-up mark on the theme background, the same colour as the window, so no flash (D223)
+    val c = At.colors
+    Box(Modifier.fillMaxSize().background(c.background), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            AppMark(72.dp, c.primary, c.onPrimary)
+            CircularProgressIndicator(Modifier.size(24.dp), color = c.primary, strokeWidth = 2.5.dp)
+        }
     }
 }
 
@@ -175,30 +203,28 @@ private fun SignInForm(vm: BootViewModel, onSignUp: () -> Unit, onForgot: () -> 
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val badEmail = stringResource(S.string.auth_error_email)
-    AuthPage(stringResource(S.string.app_name), stringResource(S.string.auth_sign_in_subtitle), brand = true) {
-        EmailField(email) { email = it }
-        PasswordField(stringResource(S.string.auth_password), password, { password = it }, done = true)
-        ErrorText(error)
-        BusyButton(stringResource(S.string.auth_sign_in_button), busy) {
+    SignInLayout(
+        email = email,
+        onEmail = { email = it },
+        password = password,
+        onPassword = { password = it },
+        error = error,
+        busy = busy,
+        onSubmit = {
             if (!EMAIL.matches(email.trim())) {
                 error = badEmail
-                return@BusyButton
+            } else {
+                busy = true
+                error = null
+                scope.launch {
+                    vm.signIn(email.trim(), password).onFailure { error = it.message }
+                    busy = false
+                }
             }
-            busy = true
-            error = null
-            scope.launch {
-                vm.signIn(email, password).onFailure { error = it.message }
-                busy = false
-            }
-        }
-        TextButton(onClick = onForgot, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-            Text(stringResource(S.string.auth_forgot_password))
-        }
-        HorizontalDivider(color = At.colors.divider)
-        OutlinedButton(onClick = onSignUp, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(S.string.auth_create_account))
-        }
-    }
+        },
+        onForgot = onForgot,
+        onSignUp = onSignUp
+    )
 }
 
 @Composable

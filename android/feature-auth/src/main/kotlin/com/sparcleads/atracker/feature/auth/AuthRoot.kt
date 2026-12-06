@@ -1,10 +1,18 @@
 package com.sparcleads.atracker.feature.auth
 
+import android.app.Activity
+import android.graphics.drawable.ColorDrawable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sparcleads.atracker.core.data.ThemePrefs
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BlockReason
 import com.sparcleads.atracker.core.model.BootStatus
@@ -23,10 +31,31 @@ fun AuthRoot(
     active: @Composable (status: BootStatus.Active, onSwitch: () -> Unit, onSignOut: () -> Unit) -> Unit
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
-    AppTheme(accent = state.brand?.accentColor) {
+    val context = LocalContext.current
+    val mode by ThemePrefs.mode(context).collectAsStateWithLifecycle()
+    val dark = when (mode) {
+        ThemePrefs.DARK -> true
+        ThemePrefs.LIGHT -> false
+        else -> isSystemInDarkTheme()
+    }
+    // status and navigation bar icons follow the app's theme, not only the phone's (D223)
+    val view = LocalView.current
+    SideEffect {
+        val window = (view.context as? Activity)?.window ?: return@SideEffect
+        window.setBackgroundDrawable(ColorDrawable(if (dark) DARK_WINDOW else LIGHT_WINDOW))
+        WindowCompat.getInsetsController(window, view).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
+        }
+    }
+    AppTheme(darkTheme = dark, accent = state.brand?.accentColor) {
         AuthContent(vm, state, onOpenStore, active)
     }
 }
+
+/** The window behind the app, the same as At.colors.background (also set before the first frame). */
+const val LIGHT_WINDOW = 0xFFF4F6FA.toInt()
+const val DARK_WINDOW = 0xFF0E1424.toInt()
 
 @Composable
 private fun AuthContent(

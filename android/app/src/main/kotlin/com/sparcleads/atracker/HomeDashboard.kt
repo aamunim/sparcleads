@@ -1,10 +1,12 @@
 package com.sparcleads.atracker
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,17 +15,25 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -35,10 +45,11 @@ import com.sparcleads.atracker.core.model.HomeSummary
 import com.sparcleads.atracker.core.model.ReportMath
 import com.sparcleads.atracker.core.model.ReportSummary
 import com.sparcleads.atracker.core.ui.At
-import com.sparcleads.atracker.core.ui.AtFab
+import com.sparcleads.atracker.core.ui.AtHero
 import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtShape
 import com.sparcleads.atracker.core.ui.AtSpace
+import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Avatar
 import com.sparcleads.atracker.core.ui.Banner
 import com.sparcleads.atracker.core.ui.CircleIconButton
@@ -96,74 +107,48 @@ fun HomeDashboard(
     onActivity: () -> Unit = {},
     onLeaderboard: () -> Unit = {},
     /** 🔮 "Call these first" (§7.1 6.4), shown under the next calls when the AI chance is on. */
-    aiToday: (@Composable () -> Unit)? = null
+    aiToday: (@Composable () -> Unit)? = null,
+    /** Notices from the platform and the institution, shown first under the header. */
+    banners: @Composable ColumnScope.() -> Unit = {}
 ) {
     val c = At.colors
-    Box(modifier.fillMaxSize().background(c.background)) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .statusBarsPadding()
-                .padding(PaddingValues(start = AtSpace.screen, end = AtSpace.screen, top = 12.dp, bottom = 96.dp)),
-            verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(
-                    Modifier.size(38.dp).clip(AtShape.control).background(c.primary),
-                    contentAlignment = Alignment.Center
-                ) {
+    Column(modifier.fillMaxSize().background(c.background)) {
+        // the sticky app header (D223): the institution, my role and the bell
+        AtTopBar(
+            data.institution,
+            subtitle = data.subtitle,
+            leading = {
+                Box(Modifier.size(40.dp).clip(AtShape.control).background(c.primary), contentAlignment = Alignment.Center) {
                     Text(initials(data.institution), style = At.type.label.copy(fontWeight = FontWeight.Bold), color = c.onPrimary)
                 }
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        data.institution,
-                        style = At.type.name.copy(fontWeight = FontWeight.Bold),
-                        color = c.text,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(data.subtitle, style = At.type.bodySmall, color = c.textMuted, maxLines = 1)
-                }
-                CircleIconButton(
-                    AtIcons.Bell,
-                    stringResource(S.string.home_notif_a11y, data.unread),
-                    onBell,
-                    container = c.surface,
-                    badge = data.unread.takeIf { it > 0 }?.let { if (it > 99) "99+" else "$it" }
-                )
             }
-            Text(data.greeting, style = At.type.bodySmall.copy(fontSize = 14.sp), color = c.textMuted)
-
+        ) {
+            CircleIconButton(
+                AtIcons.Bell,
+                stringResource(S.string.home_notif_a11y, data.unread),
+                onBell,
+                badge = data.unread.takeIf { it > 0 }?.let { if (it > 99) "99+" else "$it" }
+            )
+        }
+        Column(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(PaddingValues(start = AtSpace.screen, end = AtSpace.screen, top = 14.dp, bottom = 24.dp)),
+            verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
+        ) {
+            banners()
             if (data.readOnly) {
                 Banner(stringResource(S.string.home_read_only_banner, data.institution), c.danger, icon = AtIcons.TriangleAlert)
             }
 
+            DayCard(data, onCalls, onVisits)
+            QuickActions(data, onAdd, onCalls, onVisits, onReports, onStudents)
+
             val today = data.today
-            SectionCard(stringResource(if (today?.scope == "team") S.string.home_today_team else S.string.home_today_you)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatTile(
-                        data.callsDue?.toString() ?: "–",
-                        stringResource(S.string.home_tile_calls_due),
-                        Modifier.weight(1f),
-                        valueColor = c.primary,
-                        onClick = onCalls
-                    )
-                    StatTile(
-                        data.overdue?.toString() ?: "–",
-                        stringResource(S.string.home_tile_overdue),
-                        Modifier.weight(1f),
-                        valueColor = if ((data.overdue ?: 0) > 0) c.danger.fg else c.text,
-                        onClick = onCalls
-                    )
-                    StatTile(
-                        data.visits?.size?.toString() ?: "–",
-                        stringResource(S.string.home_tile_visits),
-                        Modifier.weight(1f),
-                        onClick = onVisits
-                    )
-                }
-                if (today != null) {
+            if (today != null) {
+                SectionCard(stringResource(if (today.scope == "team") S.string.home_today_team else S.string.home_today_you)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         StatTile(
                             ActivityText.duration(today.talkSec),
@@ -314,14 +299,138 @@ fun HomeDashboard(
                 }
             }
         }
-        if (data.canAdd) {
-            AtFab(
-                onAdd,
-                stringResource(S.string.home_add_lead),
-                Modifier.align(Alignment.BottomEnd).padding(AtSpace.screen),
-                text = stringResource(S.string.home_add_lead)
+    }
+}
+
+/**
+ * The day at a glance (D223): the greeting, how many calls are left, and three numbers on the
+ * brand gradient, with one tap into the calls.
+ */
+@Composable
+private fun DayCard(data: HomeData, onCalls: () -> Unit, onVisits: () -> Unit) {
+    val c = At.colors
+    val fg = AtHero.content
+    val due = data.callsDue
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(AtShape.card)
+            .background(AtHero.brush)
+            .drawBehind {
+                drawCircle(Color.White.copy(alpha = 0.08f), radius = size.width * 0.38f, center = Offset(size.width * 0.98f, 0f))
+                drawCircle(Color.White.copy(alpha = 0.05f), radius = size.width * 0.22f, center = Offset(size.width * 0.72f, size.height))
+            }
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(data.greeting, style = At.type.bodySmall, color = AtHero.contentMuted)
+            Text(
+                when {
+                    due == null -> "…"
+                    due > 0 -> stringResource(S.string.home_hero_calls, due)
+                    else -> stringResource(S.string.home_hero_none)
+                },
+                style = At.type.title.copy(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold),
+                color = fg,
+                modifier = Modifier.semantics { heading() }
             )
         }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            HeroStat(due?.toString() ?: "–", stringResource(S.string.home_tile_calls_due), Modifier.weight(1f), onCalls)
+            HeroStat(
+                data.overdue?.toString() ?: "–",
+                stringResource(S.string.home_tile_overdue),
+                Modifier.weight(1f),
+                onCalls,
+                alert = (data.overdue ?: 0) > 0
+            )
+            HeroStat(data.visits?.size?.toString() ?: "–", stringResource(S.string.home_tile_visits), Modifier.weight(1f), onVisits)
+        }
+        if ((due ?: 0) > 0) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(AtShape.control)
+                    .background(fg)
+                    .clickable(role = Role.Button, onClick = onCalls)
+                    .padding(vertical = 12.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val ink = if (c.isDark) Color(0xFF1A2547) else c.primary
+                Icon(AtIcons.PhoneCall, null, Modifier.size(18.dp), tint = ink)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(S.string.home_hero_start), style = At.type.button, color = ink)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroStat(value: String, label: String, modifier: Modifier, onClick: () -> Unit, alert: Boolean = false) {
+    Column(
+        modifier
+            .clip(AtShape.tile)
+            .background(AtHero.glass)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(value, style = At.type.title.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold), color = AtHero.content)
+            if (alert) Box(Modifier.size(8.dp).clip(CircleShape).background(Color(0xFFFCA5A5)))
+        }
+        Text(label, style = At.type.caption, color = AtHero.contentMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** The four things people do most from Home, one tap each (D223). */
+@Composable
+private fun QuickActions(
+    data: HomeData,
+    onAdd: () -> Unit,
+    onCalls: () -> Unit,
+    onVisits: () -> Unit,
+    onReports: () -> Unit,
+    onStudents: () -> Unit
+) {
+    val c = At.colors
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (data.canAdd) QuickAction(AtIcons.Plus, stringResource(S.string.home_qa_add), c.info, Modifier.weight(1f), onAdd)
+        QuickAction(AtIcons.Phone, stringResource(S.string.home_qa_calls), c.ok, Modifier.weight(1f), onCalls)
+        QuickAction(AtIcons.MapPin, stringResource(S.string.home_qa_visits), c.warn, Modifier.weight(1f), onVisits)
+        if (data.students != null) {
+            QuickAction(AtIcons.GraduationCap, stringResource(S.string.tab_students), c.teal, Modifier.weight(1f), onStudents)
+        } else {
+            QuickAction(AtIcons.ChartColumn, stringResource(S.string.rep_title), c.ai, Modifier.weight(1f), onReports)
+        }
+    }
+}
+
+@Composable
+private fun QuickAction(icon: ImageVector, label: String, tone: Tone, modifier: Modifier, onClick: () -> Unit) {
+    val c = At.colors
+    Column(
+        modifier
+            .clip(AtShape.tile)
+            .background(c.surface)
+            .border(1.dp, c.outline, AtShape.tile)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 12.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Box(Modifier.size(42.dp).clip(CircleShape).background(tone.bg), contentAlignment = Alignment.Center) {
+            Icon(icon, null, Modifier.size(20.dp), tint = tone.fg)
+        }
+        Text(
+            label,
+            style = At.type.caption.copy(fontWeight = FontWeight.SemiBold),
+            color = c.text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 

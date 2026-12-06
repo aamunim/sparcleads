@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -11,6 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -19,6 +21,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +44,7 @@ import com.sparcleads.atracker.core.data.LocalePrefs
 import com.sparcleads.atracker.core.data.NotificationRepository
 import com.sparcleads.atracker.core.data.SecurityRepository
 import com.sparcleads.atracker.core.data.TenantRepository
+import com.sparcleads.atracker.core.data.ThemePrefs
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BootStatus
 import com.sparcleads.atracker.core.model.CreditStatus
@@ -57,6 +61,7 @@ import com.sparcleads.atracker.core.model.TodayVisit
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtBottomBar
 import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtScreen
 import com.sparcleads.atracker.core.ui.Banner
 import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.NavTab
@@ -72,6 +77,7 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 /** Home until the Stage 4 Home screen: opens the leads, the inbox and the language screen. */
@@ -93,6 +99,7 @@ fun HomeScreen(
 ) {
     val context = LocalContext.current
     var languageOpen by rememberSaveable { mutableStateOf(false) }
+    var appearanceOpen by rememberSaveable { mutableStateOf(false) }
     var inboxOpen by rememberSaveable { mutableStateOf(false) }
     var leadsOpen by rememberSaveable { mutableStateOf(false) }
     var callsOpen by rememberSaveable { mutableStateOf(false) }
@@ -191,33 +198,42 @@ fun HomeScreen(
             syncReady = callSync.permissionGranted() && callSync.state().enabled
         }
     }
+    // Every Home card loads at the same time and shows as soon as its own answer comes (D223);
+    // one after the other this was about 15 round trips before the last card filled in.
     LaunchedEffect(institutionId, onHome) {
-        if (onHome) {
-            leads.dueCalls(all = false).onSuccess { due = it }
-            leads.todayVisits().onSuccess { visits = it }
-            studentsTab = leads.canSeeStudents().getOrDefault(false)
-            if (studentsTab) leads.studentsSummary(null).onSuccess { students = it }
-            leads.discountsToAnswer().onSuccess { discounts = it }
-            leads.approvalsToAnswer().onSuccess { approvals = it }
-            canSms = leads.smsCanSend().getOrDefault(false)
-            callSyncOn = callSync.state().enabled
-            supervisorOn = leads.supervisorHome().getOrNull()?.on == true
-            supportUnread = leads.supportUnread().getOrDefault(0)
-            supportBanner = leads.supportBanner().getOrNull()
-            planWarn = leads.planStatus().getOrNull()?.meters?.any { it.level == "full" } == true
-            announcements = leads.announcements(
-                runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
-            ).getOrDefault(emptyList())
-            leads.homeSummary().onSuccess { today = it }
-            leads.creditStatus().onSuccess { credits = it.takeIf { c -> c.enabled } }
+        if (!onHome) return@LaunchedEffect
+        coroutineScope {
+            launch { leads.dueCalls(all = false).onSuccess { due = it } }
+            launch { leads.todayVisits().onSuccess { visits = it } }
+            launch {
+                studentsTab = leads.canSeeStudents().getOrDefault(false)
+                if (studentsTab) leads.studentsSummary(null).onSuccess { students = it }
+            }
+            launch { leads.discountsToAnswer().onSuccess { discounts = it } }
+            launch { leads.approvalsToAnswer().onSuccess { approvals = it } }
+            launch { canSms = leads.smsCanSend().getOrDefault(false) }
+            launch { callSyncOn = callSync.state().enabled }
+            launch { supervisorOn = leads.supervisorHome().getOrNull()?.on == true }
+            launch { supportUnread = leads.supportUnread().getOrDefault(0) }
+            launch { supportBanner = leads.supportBanner().getOrNull() }
+            launch { planWarn = leads.planStatus().getOrNull()?.meters?.any { it.level == "full" } == true }
+            launch {
+                announcements = leads.announcements(
+                    runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
+                ).getOrDefault(emptyList())
+            }
+            launch { leads.homeSummary().onSuccess { today = it } }
+            launch { leads.creditStatus().onSuccess { credits = it.takeIf { c -> c.enabled } } }
             // the "This month" card (§4.2 5.3), when the person may see reports and it is switched on
-            val cfg = leads.reportsCfg().getOrNull()
-            if (cfg != null && cfg.canSee && cfg.homeCard) {
-                val zone = runCatching { ZoneId.of(status.bootstrap.institution.timeZone) }.getOrDefault(ZoneId.of("Asia/Dhaka"))
-                val d = LocalDate.now(zone)
-                leads.leadReport(d.withDayOfMonth(1).toString(), d.toString()).onSuccess { month = it.summary }
-            } else {
-                month = null
+            launch {
+                val cfg = leads.reportsCfg().getOrNull()
+                if (cfg != null && cfg.canSee && cfg.homeCard) {
+                    val zone = runCatching { ZoneId.of(status.bootstrap.institution.timeZone) }.getOrDefault(ZoneId.of("Asia/Dhaka"))
+                    val d = LocalDate.now(zone)
+                    leads.leadReport(d.withDayOfMonth(1).toString(), d.toString()).onSuccess { month = it.summary }
+                } else {
+                    month = null
+                }
             }
         }
     }
@@ -228,9 +244,10 @@ fun HomeScreen(
     }
 
     LaunchedEffect(institutionId, allowed) {
-        runCatching { Push.checkIn(context, notifications) }
-        CrashReporter.sendPending(context, leads)
-        unread = notifications.unreadCounts().getOrNull()?.current ?: 0
+        // the badge first; the push check-in and crash upload run alongside it (D223)
+        launch { unread = notifications.unreadCounts().getOrNull()?.current ?: 0 }
+        launch { runCatching { Push.checkIn(context, notifications) } }
+        launch { CrashReporter.sendPending(context, leads) }
         if (!allowed && !askedThisSession && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) showDisclosure = true
     }
 
@@ -261,6 +278,13 @@ fun HomeScreen(
             onSave = onLanguageSaved,
             onBack = { languageOpen = false }
         )
+        return
+    }
+
+    if (appearanceOpen) {
+        BackHandler { appearanceOpen = false }
+        val mode by ThemePrefs.mode(context).collectAsState()
+        AppearanceScreen(mode, onPick = { ThemePrefs.save(context, it) }, onBack = { appearanceOpen = false })
         return
     }
 
@@ -412,7 +436,8 @@ fun HomeScreen(
         return
     }
     val role = roleLabel(status.bootstrap.roleKey)
-    Column(Modifier.fillMaxSize()) {
+    // notices go under the header, inside the scrolling page (D223)
+    val banners: @Composable ColumnScope.() -> Unit = {
         supportBanner?.let { b ->
             Banner(
                 stringResource(
@@ -420,7 +445,7 @@ fun HomeScreen(
                     b.by ?: "—"
                 ),
                 At.colors.danger,
-                Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
+                Modifier
                     .clickable(enabled = b.canEnd) { leadStart = "supportaccess" },
                 icon = AtIcons.ShieldCheck
             )
@@ -428,7 +453,7 @@ fun HomeScreen(
         if (tab == "home") {
             val bangla = java.util.Locale.getDefault().language == "bn"
             announcements.forEach { a ->
-                Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
+                Column {
                     Banner(
                         a.body(bangla),
                         when (a.severity) {
@@ -459,7 +484,7 @@ fun HomeScreen(
                 Banner(
                     stringResource(S.string.plan_warn),
                     At.colors.warn,
-                    Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp).clickable { leadStart = "plan" },
+                    Modifier.clickable { leadStart = "plan" },
                     icon = AtIcons.TriangleAlert
                 )
             }
@@ -467,11 +492,13 @@ fun HomeScreen(
                 Banner(
                     stringResource(nudgeTitle(n.reason)),
                     At.colors.warn,
-                    Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp).clickable { callSyncOpen = true },
+                    Modifier.clickable { callSyncOpen = true },
                     icon = AtIcons.PhoneCall
                 )
             }
         }
+    }
+    Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (tab == "more") {
                 MoreScreen(
@@ -504,12 +531,14 @@ fun HomeScreen(
                         canSeeEvents = "*" in perms || "settings.manage" in perms || "events.manage" in perms ||
                             "events.capture" in perms || "events.report" in perms
                     ),
+                    banners = banners,
                     onOpen = { key ->
                         when (key) {
                             "inbox" -> inboxOpen = true
                             "settings" -> hubOpen = true
                             "callsync" -> callSyncOpen = true
                             "language" -> languageOpen = true
+                            "appearance" -> appearanceOpen = true
                             "switch" -> onSwitch()
                             "signout" -> onSignOut()
                             else -> leadStart = key
@@ -551,7 +580,8 @@ fun HomeScreen(
                     aiToday = {
                         SupervisorHomeCard(leads, onOpen = { leadStart = it }, onOpenLead = { leadStart = "lead/$it" })
                         ChanceTodayCard(leads, onOpen = { leadStart = "lead/$it" })
-                    }
+                    },
+                    banners = banners
                 )
             }
         }
@@ -636,14 +666,12 @@ private fun nudgeTitle(reason: String) = when (reason) {
 @Composable
 private fun SyncRequiredScreen(onSetUp: () -> Unit, onCheck: () -> Unit, onSignOut: () -> Unit) {
     val c = At.colors
-    Column(
-        Modifier.fillMaxSize().background(c.background).safeDrawingPadding().padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text(stringResource(S.string.sh_n_turn_on), style = At.type.title, color = c.text)
-        Text(stringResource(S.string.sh_required_body), style = At.type.body, color = c.textBody)
-        Button(onClick = onSetUp, modifier = Modifier.fillMaxWidth()) { Text(stringResource(S.string.sh_set_up_now)) }
-        TextButton(onClick = onCheck) { Text(stringResource(S.string.sh_check_again)) }
-        TextButton(onClick = onSignOut) { Text(stringResource(S.string.sh_sign_out)) }
+    AtScreen(stringResource(S.string.sh_n_turn_on)) {
+        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(S.string.sh_required_body), style = At.type.body, color = c.textBody)
+            Button(onClick = onSetUp, modifier = Modifier.fillMaxWidth()) { Text(stringResource(S.string.sh_set_up_now)) }
+            TextButton(onClick = onCheck) { Text(stringResource(S.string.sh_check_again)) }
+            TextButton(onClick = onSignOut) { Text(stringResource(S.string.sh_sign_out)) }
+        }
     }
 }
