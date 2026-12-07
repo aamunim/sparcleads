@@ -36,3 +36,31 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 - Set the bKash secrets (`PLATFORM_BKASH_*`) and turn bKash on.
 - Set plan prices and included credits.
 - After each migration PR: run db-deploy with backup ticked.
+
+## 5. Found in the second audit (2026-12-07)
+
+### Settings tiles the spec asks for that the app does not have (§2.28)
+- Institution: profile, branches, branding (logo, colours, sign-in words), terminology, modules, security, data export & closing, help & tours.
+- Forms & fields: custom fields, form layouts, public form protection, blocked numbers & words.
+- Rules: automation rules, scoring rules, reminders & SLA, fee plans, payment methods.
+- Communication: providers page, messaging consent & limits, calendar sync, hotline & tracking numbers.
+- Leads: pipeline board settings, campus visit settings, campaigns list, lead cards, lead filters, applicant feedback, offline & sync.
+- Team: roles editor, double-call warning settings, call lock settings, notification settings (quiet hours), web access, upload rules, Photo Studio.
+- Students tab settings, Google Drive, phone contacts access.
+
+### More tab rows missing (§1.20)
+- Profile page, change password, delete my account, privacy policy.
+- Push health, notification check, speed check, list design (New / Classic), what's new, app version row.
+- Opted out list, form inbox, Security (2FA, app lock, devices), institution switcher on the profile card.
+
+### Left "for later" in decisions
+- D23/D24: Hilt and the AGP 9 / Gradle 9 upgrade (libraries held below their latest versions).
+- D95: voice notes in hand over (waits for file uploads); branch rule in lead visibility.
+- D120: grouped "N leads" lines and the merge-undo button in the change log.
+- D131: per-level academic years.
+- D167: AI shares for admission contribution; its Excel export.
+- D183: OTP login by SMS; SMS delivery reports.
+- D190 (email): SMTP, platform default sender, bulk email, attachments, SPF/DKIM check, bounce/complaint webhooks, the public unsubscribe page.
+- D202 (self-service): form completion, paper upload, test booking, offer acceptance, payment inside the page, downloads, QR, auto-send, "Continue your application".
+- D203 (events): offline capture queue, after-fair follow-up recipes, Home "Live event" card, morning notices, QR poster, event compare.
+- App lock (1.26) is not built at all; passport photo editor and upload pipeline (2.48) are not built.
