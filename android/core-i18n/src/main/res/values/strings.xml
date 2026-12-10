@@ -48,7 +48,7 @@
     <string name="acc_hide">Hide password</string>
     <string name="acc_last_active">Last active %1$s</string>
     <string name="acc_mobile">Mobile number</string>
-    <string name="acc_mobile_hint">For signing in with an SMS code. One number belongs to one person.</string>
+    <string name="acc_mobile_hint">Colleagues and the institution can reach you on it. One number belongs to one person.</string>
     <string name="acc_mobile_wrong">Write your mobile number, like 01711-000000.</string>
     <string name="acc_no_name">No name</string>
     <string name="acc_not_me">This wasn\'t me</string>

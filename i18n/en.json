@@ -3713,7 +3713,7 @@
   "acc_your_details": "Your details",
   "acc_full_name": "Full name",
   "acc_mobile": "Mobile number",
-  "acc_mobile_hint": "For signing in with an SMS code. One number belongs to one person.",
+  "acc_mobile_hint": "Colleagues and the institution can reach you on it. One number belongs to one person.",
   "acc_mobile_wrong": "Write your mobile number, like 01711-000000.",
   "acc_whatsapp": "WhatsApp number",
   "acc_whatsapp_hint": "Colleagues can send you leads and hand overs on this WhatsApp.",
