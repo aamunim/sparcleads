@@ -16,6 +16,7 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.status.SessionStatus
+import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -48,6 +49,8 @@ class TenantRepository(private val api: SupabaseRpc, private val devicePrefs: De
 
     suspend fun changePassword(newPassword: String) = api.guard {
         supabase.auth.updateUser { password = newPassword }
+        // clears "must change password" (before D226 nothing did)
+        supabase.postgrest.rpc("password_changed", buildJsonObject { put("p_sign_out_others", false) })
         Unit
     }
 

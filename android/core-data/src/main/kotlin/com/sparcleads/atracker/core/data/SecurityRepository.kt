@@ -1,7 +1,12 @@
 package com.sparcleads.atracker.core.data
 
+import com.sparcleads.atracker.core.model.DeleteResult
+import com.sparcleads.atracker.core.model.MyProfile
+import com.sparcleads.atracker.core.model.SecurityStatus
+import com.sparcleads.atracker.core.model.UserSession
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.mfa.FactorType
+import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -48,4 +53,64 @@ class SecurityRepository(private val api: SupabaseRpc, private val devicePrefs: 
             put("p_app_version", appVersion)
         }
     ).map { it["revoked"]?.jsonPrimitive?.content == "true" }
+
+    /** This phone's key, to mark "This phone" in the sessions list. */
+    suspend fun deviceKey(): String = devicePrefs.deviceId()
+
+    suspend fun status(): Result<SecurityStatus> = api.rpc("my_security_status")
+
+    suspend fun sessions(): Result<List<UserSession>> = api.rpc("my_sessions")
+
+    /** Signs out one session, or every other one when [sessionId] is null. Returns how many ended. */
+    suspend fun signOutSessions(sessionId: String?): Result<Int> = api.rpc(
+        "revoke_my_sessions",
+        buildJsonObject { if (sessionId != null) put("p_session_id", sessionId) }
+    )
+
+    /** "This wasn't me" (§1.26 §6): every session ends and a new password is needed. */
+    suspend fun reportNotMe(): Result<Unit> = api.rpcUnit("report_not_me")
+
+    /** Ten one-time codes, shown once. Needs the session at aal2 (right after an authenticator code). */
+    suspend fun makeRecoveryCodes(): Result<List<String>> = api.rpc("make_recovery_codes")
+
+    /** Turns off my authenticator: the server first checks no institution needs it, then Auth removes it. */
+    suspend fun turnOffAuthenticator(factorId: String, code: String): Result<Unit> = api.guard {
+        mfa.createChallengeAndVerify(factorId, code.filter { it.isDigit() })
+        api.supabase.postgrest.rpc("mfa_turned_off")
+        mfa.unenroll(factorId)
+        Unit
+    }
+
+    suspend fun profile(): Result<MyProfile> = api.rpc("my_profile")
+
+    suspend fun saveProfile(name: String, phone: String, whatsapp: String): Result<MyProfile> = api.rpc(
+        "update_my_profile",
+        buildJsonObject {
+            put("p_full_name", name)
+            put("p_phone", phone)
+            put("p_whatsapp", whatsapp)
+        }
+    )
+
+    /** True when [password] is my current one; checked on the server so this session stays as it is. */
+    suspend fun checkPassword(password: String): Result<Boolean> = api.rpc(
+        "check_my_password",
+        buildJsonObject { put("p_password", password) }
+    )
+
+    /** Sets a new password in Auth, then records it (clears "must change", may end my other sessions). */
+    suspend fun changePassword(newPassword: String, signOutOthers: Boolean): Result<Unit> = api.guard {
+        api.supabase.auth.updateUser { password = newPassword }
+        api.supabase.postgrest.rpc("password_changed", buildJsonObject { put("p_sign_out_others", signOutOthers) })
+        Unit
+    }
+
+    /** Deletes my account after the server checks [password] (§1.10). */
+    suspend fun deleteAccount(password: String, reason: String): Result<DeleteResult> = api.rpc(
+        "delete_my_account",
+        buildJsonObject {
+            put("p_password", password)
+            put("p_reason", reason.trim())
+        }
+    )
 }

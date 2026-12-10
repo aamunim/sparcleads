@@ -26,16 +26,21 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.AccountRules
 import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtCard
 import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtShape
 import com.sparcleads.atracker.core.ui.AtSpace
 import com.sparcleads.atracker.core.ui.AtTopBar
+import com.sparcleads.atracker.core.ui.ButtonKind
 import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.NavRow
 import com.sparcleads.atracker.core.ui.Pill
@@ -72,7 +77,14 @@ data class MoreData(
     /** billing.view or settings.manage: the Plan and usage row (§8.5.2). */
     val canSeePlan: Boolean = false,
     /** The Super Admin answers support access requests (§8.4.6). */
-    val isOwner: Boolean = false
+    val isOwner: Boolean = false,
+    /** My name and sign-in email for the profile card (§1.20 item 2); null while loading. */
+    val personName: String? = null,
+    val email: String? = null,
+    /** Two-step sign-in is on; null while unknown (no pill then). */
+    val twoStepOn: Boolean? = null,
+    /** "1.4.0", shown in the footer. */
+    val version: String = ""
 )
 
 /** More (mockup #8): quick tiles, then tools, reports and account rows. Keys are opened by [onOpen]. */
@@ -97,32 +109,67 @@ private fun MoreBody(data: MoreData, onOpen: (String) -> Unit, banners: @Composa
     ) {
         banners()
         AtCard {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.size(40.dp).clip(AtShape.control).background(c.primary), contentAlignment = Alignment.Center) {
-                    Text(initials(data.institution), style = At.type.label.copy(fontWeight = FontWeight.Bold), color = c.onPrimary)
-                }
+            Row(
+                Modifier.fillMaxWidth().clip(AtShape.tile).clickable(role = Role.Button) { onOpen("profile") },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Avatar(AccountRules.initials(data.personName, data.email), 48)
                 Column(Modifier.weight(1f)) {
-                    Text(data.institution, style = At.type.heading, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        data.personName?.takeIf { it.isNotBlank() } ?: stringResource(S.string.acc_no_name),
+                        style = At.type.heading,
+                        color = c.text,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (!data.email.isNullOrBlank()) {
+                        Text(data.email, style = At.type.bodySmall, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
                 Pill(data.role, c.info)
             }
-            if (data.canSwitch) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(AtShape.tile)
-                        .background(c.surfaceMuted)
-                        .clickable(role = Role.Button) { onOpen("switch") }
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        stringResource(S.string.more_switch_sub),
-                        style = At.type.bodySmall.copy(fontSize = 14.sp),
-                        color = c.textMuted,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Text(stringResource(S.string.switcher_switch), style = At.type.label.copy(fontSize = 14.sp), color = c.primary)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AtButton(
+                    stringResource(S.string.acc_profile_short),
+                    { onOpen("profile") },
+                    Modifier.weight(1f),
+                    kind = ButtonKind.Outline,
+                    icon = AtIcons.User,
+                    compact = true
+                )
+                AtButton(
+                    stringResource(S.string.acc_password_short),
+                    { onOpen("password") },
+                    Modifier.weight(1f),
+                    kind = ButtonKind.Outline,
+                    icon = AtIcons.KeyRound,
+                    compact = true
+                )
+            }
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(AtShape.tile)
+                    .background(c.surfaceMuted)
+                    .let { if (data.canSwitch) it.clickable(role = Role.Button) { onOpen("switch") } else it }
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(Modifier.size(30.dp).clip(AtShape.control).background(c.primary), contentAlignment = Alignment.Center) {
+                    Text(initials(data.institution), style = At.type.caption.copy(fontWeight = FontWeight.Bold), color = c.onPrimary)
+                }
+                Text(
+                    data.institution,
+                    style = At.type.body,
+                    color = c.text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                if (data.canSwitch) {
+                    Text(stringResource(S.string.acc_switch), style = At.type.label.copy(fontSize = 14.sp), color = c.primary)
                 }
             }
         }
@@ -420,6 +467,23 @@ private fun MoreBody(data: MoreData, onOpen: (String) -> Unit, banners: @Composa
                 },
                 {
                     NavRow(
+                        stringResource(S.string.acc_security),
+                        subtitle = stringResource(S.string.acc_security_more_sub),
+                        icon = AtIcons.ShieldCheck,
+                        tone = c.ok,
+                        trailing = data.twoStepOn?.let { on ->
+                            {
+                                Pill(
+                                    stringResource(if (on) S.string.acc_2fa_pill_on else S.string.acc_2fa_pill_off),
+                                    if (on) c.ok else c.warn
+                                )
+                            }
+                        },
+                        onClick = { onOpen("security") }
+                    )
+                },
+                {
+                    NavRow(
                         stringResource(S.string.callsync_title),
                         subtitle = stringResource(S.string.more_callsync_sub),
                         icon = AtIcons.Smartphone,
@@ -485,7 +549,33 @@ private fun MoreBody(data: MoreData, onOpen: (String) -> Unit, banners: @Composa
                 }
             )
         )
+        Row(
+            Modifier.fillMaxWidth().padding(top = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally)
+        ) {
+            FooterLink(stringResource(S.string.acc_delete_link)) { onOpen("deleteaccount") }
+            FooterLink(stringResource(S.string.acc_privacy)) { onOpen("privacy") }
+        }
+        if (data.version.isNotEmpty()) {
+            Text(
+                stringResource(S.string.acc_footer, data.version),
+                style = At.type.caption,
+                color = c.textMuted,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
     }
+}
+
+@Composable
+private fun FooterLink(text: String, onClick: () -> Unit) {
+    Text(
+        text,
+        style = At.type.bodySmall.copy(textDecoration = TextDecoration.Underline),
+        color = At.colors.textMuted,
+        modifier = Modifier.clip(AtShape.chip).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 6.dp, vertical = 8.dp)
+    )
 }
 
 @Composable
