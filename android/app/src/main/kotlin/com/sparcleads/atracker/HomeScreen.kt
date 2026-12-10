@@ -102,6 +102,10 @@ fun HomeScreen(
     val context = LocalContext.current
     var languageOpen by rememberSaveable { mutableStateOf(false) }
     var appearanceOpen by rememberSaveable { mutableStateOf(false) }
+    // "profile", "password", "security" or "delete" (More → account, §1.20)
+    var accountOpen by rememberSaveable { mutableStateOf<String?>(null) }
+    var myProfile by remember { mutableStateOf<com.sparcleads.atracker.core.model.MyProfile?>(null) }
+    var twoStepOn by remember { mutableStateOf<Boolean?>(null) }
     var inboxOpen by rememberSaveable { mutableStateOf(false) }
     var leadsOpen by rememberSaveable { mutableStateOf(false) }
     var callsOpen by rememberSaveable { mutableStateOf(false) }
@@ -332,6 +336,41 @@ fun HomeScreen(
             onSave = onLanguageSaved,
             onBack = { languageOpen = false }
         )
+        return
+    }
+
+    LaunchedEffect(tab, accountOpen) {
+        if (tab == "more" && accountOpen == null) {
+            security.profile().onSuccess { myProfile = it }
+            security.verifiedAuthenticator().onSuccess { twoStepOn = it != null }
+        }
+    }
+    accountOpen?.let { which ->
+        val back = { accountOpen = null }
+        val roleName = roleLabel(status.bootstrap.roleKey)
+        when (which) {
+            "profile" -> MyProfileScreen(
+                security,
+                role = roleName,
+                institution = status.bootstrap.institution.name,
+                onPassword = { accountOpen = "password" },
+                onSecurity = { accountOpen = "security" },
+                onBack = back
+            )
+            "password" -> ChangeMyPasswordScreen(
+                security,
+                email = myProfile?.email,
+                avoid = listOf(
+                    myProfile?.fullName,
+                    myProfile?.phone,
+                    myProfile?.email?.substringBefore('@'),
+                    status.bootstrap.institution.name
+                ),
+                onBack = back
+            )
+            "security" -> SecurityScreen(security, status.bootstrap.institution.name, onSignedOutEverywhere = onSignOut, onBack = back)
+            else -> DeleteAccountScreen(security, myProfile?.email, onDeleted = onSignOut, onBack = back)
+        }
         return
     }
 
@@ -573,6 +612,10 @@ fun HomeScreen(
                         supportUnread = supportUnread,
                         canSeePlan = "*" in perms || "settings.manage" in perms || "billing.view" in perms,
                         isOwner = status.bootstrap.roleKey == "owner",
+                        personName = myProfile?.fullName,
+                        email = myProfile?.email,
+                        twoStepOn = twoStepOn,
+                        version = BuildConfig.VERSION_NAME,
                         canBank = institution.writable && ("*" in perms || "bank.manage" in perms),
                         canSeeChanges =
                         "*" in perms || "leads.view_all" in perms || "settings.manage" in perms || "leads.view_team" in perms,
@@ -601,6 +644,11 @@ fun HomeScreen(
                             "appearance" -> appearanceOpen = true
                             "switch" -> onSwitch()
                             "signout" -> onSignOut()
+                            "profile", "password", "security" -> accountOpen = key
+                            "deleteaccount" -> accountOpen = "delete"
+                            "privacy" -> privacyUrl()?.let { url ->
+                                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
+                            }
                             else -> leadStart = key
                         }
                     }
@@ -743,3 +791,6 @@ private fun SyncRequiredScreen(onSetUp: () -> Unit, onCheck: () -> Unit, onSignO
         }
     }
 }
+
+/** The platform's privacy page (§1.7 §1.10); null in a build without a web address. */
+internal fun privacyUrl(): String? = BuildConfig.WEB_HOST.takeIf { it.isNotEmpty() && it != "join.invalid" }?.let { "https://$it/privacy" }

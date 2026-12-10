@@ -102,7 +102,8 @@ class HomeShots {
             MoreScreen(
                 MoreData(
                     "Greenfield College", "Counsellor", 12, 2,
-                    canSwitch = true, callSyncOn = true, canBank = true, canSeeChanges = true, canRestore = true
+                    canSwitch = true, callSyncOn = true, canBank = true, canSeeChanges = true, canRestore = true,
+                    personName = "Rafid Hasan", email = "rafid@example.com", twoStepOn = false, version = "1.4.0"
                 ),
                 {}
             )
@@ -116,7 +117,8 @@ class HomeShots {
             MoreScreen(
                 MoreData(
                     "Greenfield College", "Counsellor", 12, 2,
-                    canSwitch = true, callSyncOn = true, canBank = true, canSeeChanges = true, canRestore = true
+                    canSwitch = true, callSyncOn = true, canBank = true, canSeeChanges = true, canRestore = true,
+                    personName = "Rafid Hasan", email = "rafid@example.com", twoStepOn = false, version = "1.4.0"
                 ),
                 {}
             )
