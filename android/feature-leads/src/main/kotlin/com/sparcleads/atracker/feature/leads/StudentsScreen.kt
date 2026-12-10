@@ -53,9 +53,9 @@ import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.RowGroup
 import com.sparcleads.atracker.core.ui.StatTile
 import com.sparcleads.atracker.core.ui.TextButton
+import java.time.ZoneId
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.time.ZoneId
 
 /**
  * The Students tab on the phone (§3.4 2.3, mockup #7): admitted students the person may see, with

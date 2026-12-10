@@ -585,7 +585,10 @@ private fun MoreBody(data: MoreData, onOpen: (String) -> Unit, banners: @Composa
                             Text(stringResource(S.string.mt_design_sub), style = At.type.caption, color = c.textMuted)
                         }
                         Segmented(
-                            listOf("new" to stringResource(S.string.mt_design_new), "classic" to stringResource(S.string.mt_design_classic)),
+                            listOf(
+                                "new" to stringResource(S.string.mt_design_new),
+                                "classic" to stringResource(S.string.mt_design_classic)
+                            ),
                             data.listDesign,
                             onSelect = { onOpen("listdesign:$it") },
                             modifier = Modifier.width(176.dp)

@@ -1,9 +1,5 @@
 package com.sparcleads.atracker.core.data
 
-import com.sparcleads.atracker.core.model.OptOut
-import com.sparcleads.atracker.core.model.FormReviewResult
-import com.sparcleads.atracker.core.model.FormEntry
-import com.sparcleads.atracker.core.model.WhatsNewEntry
 import com.sparcleads.atracker.core.model.AcademicYear
 import com.sparcleads.atracker.core.model.AdmissionBatch
 import com.sparcleads.atracker.core.model.AdmissionForm
@@ -72,6 +68,8 @@ import com.sparcleads.atracker.core.model.EventReport
 import com.sparcleads.atracker.core.model.EventRow
 import com.sparcleads.atracker.core.model.EventsAccess
 import com.sparcleads.atracker.core.model.ExternalAppsPage
+import com.sparcleads.atracker.core.model.FormEntry
+import com.sparcleads.atracker.core.model.FormReviewResult
 import com.sparcleads.atracker.core.model.Handover
 import com.sparcleads.atracker.core.model.HandoverPerson
 import com.sparcleads.atracker.core.model.HandoverResult
@@ -121,6 +119,7 @@ import com.sparcleads.atracker.core.model.NumberPatterns
 import com.sparcleads.atracker.core.model.NumberPreview
 import com.sparcleads.atracker.core.model.OfficeCalendar
 import com.sparcleads.atracker.core.model.OpenNudge
+import com.sparcleads.atracker.core.model.OptOut
 import com.sparcleads.atracker.core.model.PackPartDiff
 import com.sparcleads.atracker.core.model.PaperResult
 import com.sparcleads.atracker.core.model.PaymentDone
@@ -214,6 +213,7 @@ import com.sparcleads.atracker.core.model.WaitlistPage
 import com.sparcleads.atracker.core.model.WebhookDelivery
 import com.sparcleads.atracker.core.model.WfBulk
 import com.sparcleads.atracker.core.model.WfPreset
+import com.sparcleads.atracker.core.model.WhatsNewEntry
 import com.sparcleads.atracker.core.model.WorkflowCard
 import com.sparcleads.atracker.core.model.YearClosePreview
 import com.sparcleads.atracker.core.model.YearUndoResult
@@ -1584,8 +1584,7 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     suspend fun markSeen(key: String): Result<Unit> = api.rpcUnit("mark_seen", buildJsonObject { put("p_key", key) })
 
-    suspend fun setListDesign(design: String): Result<Unit> =
-        api.rpcUnit("set_my_list_design", buildJsonObject { put("p_design", design) })
+    suspend fun setListDesign(design: String): Result<Unit> = api.rpcUnit("set_my_list_design", buildJsonObject { put("p_design", design) })
 
     /** Every platform flag and whether it is on in this institution. */
     suspend fun featureFlags(): Result<Map<String, Boolean>> = api.rpc("my_feature_flags")
