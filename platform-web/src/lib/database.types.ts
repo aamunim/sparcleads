@@ -3689,14 +3689,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_url": string | null,"created_at": string,"date_style": string | null,"digits": string | null,"email": string | null,"full_name": string | null,"id": string,"last_institution_id": string | null,"list_design": string,"must_change_password": boolean,"phone": string | null,"ui_language": string | null,"updated_at": string,"whatsapp_number": string | null
+                    "avatar_url": string | null,"created_at": string,"date_style": string | null,"deleted_at": string | null,"digits": string | null,"email": string | null,"full_name": string | null,"id": string,"last_institution_id": string | null,"list_design": string,"must_change_password": boolean,"phone": string | null,"ui_language": string | null,"updated_at": string,"whatsapp_number": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"created_at"?: string,"date_style"?: string | null,"digits"?: string | null,"email"?: string | null,"full_name"?: string | null,"id": string,"last_institution_id"?: string | null,"list_design"?: string,"must_change_password"?: boolean,"phone"?: string | null,"ui_language"?: string | null,"updated_at"?: string,"whatsapp_number"?: string | null
+                    "avatar_url"?: string | null,"created_at"?: string,"date_style"?: string | null,"deleted_at"?: string | null,"digits"?: string | null,"email"?: string | null,"full_name"?: string | null,"id": string,"last_institution_id"?: string | null,"list_design"?: string,"must_change_password"?: boolean,"phone"?: string | null,"ui_language"?: string | null,"updated_at"?: string,"whatsapp_number"?: string | null
                   }
                   Update: {
-                    "avatar_url"?: string | null,"created_at"?: string,"date_style"?: string | null,"digits"?: string | null,"email"?: string | null,"full_name"?: string | null,"id"?: string,"last_institution_id"?: string | null,"list_design"?: string,"must_change_password"?: boolean,"phone"?: string | null,"ui_language"?: string | null,"updated_at"?: string,"whatsapp_number"?: string | null
+                    "avatar_url"?: string | null,"created_at"?: string,"date_style"?: string | null,"deleted_at"?: string | null,"digits"?: string | null,"email"?: string | null,"full_name"?: string | null,"id"?: string,"last_institution_id"?: string | null,"list_design"?: string,"must_change_password"?: boolean,"phone"?: string | null,"ui_language"?: string | null,"updated_at"?: string,"whatsapp_number"?: string | null
                   }
                   Relationships: [
                     {
@@ -5348,6 +5348,9 @@ isOneToOne: false
 "chat_unread":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"check_my_password":
+{ Args: { "p_password": string }; Returns: boolean
+                           },
 "collection_report":
 { Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
@@ -5464,6 +5467,9 @@ isOneToOne: false
                            },
 "delete_leads":
 { Args: { "p_ids": (string)[],"p_restore"?: boolean }; Returns: number
+                           },
+"delete_my_account":
+{ Args: { "p_password": string,"p_reason"?: string }; Returns: Json
                            },
 "deleted_leads":
 { Args: { "p_offset"?: number,"p_q"?: string }; Returns: Json
@@ -5906,6 +5912,9 @@ isOneToOne: false
 "mfa_satisfied":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"mfa_turned_off":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "module_on":
 { Args: { "p_key": string }; Returns: boolean
                            },
@@ -5957,6 +5966,9 @@ isOneToOne: false
         isSetofReturn: true
       } },
 "my_open_nudge":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"my_profile":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "my_security_status":
@@ -6037,6 +6049,9 @@ isOneToOne: false
                            },
 "paper_place_suggestions":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"password_changed":
+{ Args: { "p_sign_out_others"?: boolean }; Returns: number
                            },
 "payment_link_cancel":
 { Args: { "p_id": string }; Returns: undefined
@@ -6816,6 +6831,9 @@ isOneToOne: false
                            },
 "update_lead":
 { Args: { "p_changes": Json,"p_course_ids"?: (string)[],"p_id": string,"p_tag_ids"?: (string)[],"p_version": number }; Returns: Json
+                           },
+"update_my_profile":
+{ Args: { "p_full_name": string,"p_phone": string,"p_whatsapp": string }; Returns: Json
                            },
 "use_recovery_code":
 { Args: { "p_code": string }; Returns: Json
