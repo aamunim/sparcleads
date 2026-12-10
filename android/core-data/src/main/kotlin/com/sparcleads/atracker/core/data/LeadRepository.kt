@@ -1586,9 +1586,6 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     suspend fun setListDesign(design: String): Result<Unit> = api.rpcUnit("set_my_list_design", buildJsonObject { put("p_design", design) })
 
-    /** Every platform flag and whether it is on in this institution. */
-    suspend fun featureFlags(): Result<Map<String, Boolean>> = api.rpc("my_feature_flags")
-
     /** Held form entries, or null when I may not review them. */
     suspend fun formHeldCount(): Result<Int?> = api.rpc("form_entries_held_count")
 
