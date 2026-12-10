@@ -5618,6 +5618,9 @@ isOneToOne: false
 "form_entries":
 { Args: { "p_before"?: string,"p_tab"?: string }; Returns: Json
                            },
+"form_entries_held_count":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "form_entries_review":
 { Args: { "p_action": string,"p_ids": (string)[] }; Returns: Json
                            },
@@ -5971,6 +5974,9 @@ isOneToOne: false
 "my_profile":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"my_push_status":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "my_security_status":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -6301,6 +6307,9 @@ isOneToOne: false
 "push_claim_batch":
 { Args: { "p_limit"?: number }; Returns: Json
                            },
+"push_health":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "push_report":
 { Args: { "p_results": Json }; Returns: number
                            },
@@ -6534,6 +6543,9 @@ isOneToOne: false
                            },
 "set_my_language":
 { Args: { "p_date_style"?: string,"p_digits"?: string,"p_language": string }; Returns: undefined
+                           },
+"set_my_list_design":
+{ Args: { "p_design": string }; Returns: undefined
                            },
 "set_my_muted_notifications":
 { Args: { "p_kinds": (string)[] }; Returns: undefined
@@ -6875,6 +6887,9 @@ isOneToOne: false
 { Args: { "p_id": string }; Returns: string
                            },
 "whats_new_for":
+{ Args: { "p_version_code": number }; Returns: Json
+                           },
+"whats_new_list":
 { Args: { "p_version_code": number }; Returns: Json
                            },
 "whatsapp_log":
