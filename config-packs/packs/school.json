@@ -1,0 +1,64 @@
+{
+  "pack_id": "school",
+  "version": "0.1.0",
+  "name_en": "Primary / high school",
+  "name_bn": "প্রাথমিক / হাই স্কুল",
+  "modules": [
+    "lead_bank",
+    "referrals",
+    "lottery",
+    "admission_tests",
+    "merit_offers",
+    "events"
+  ],
+  "pipeline": [
+    {
+      "key": "new",
+      "name_en": "New",
+      "name_bn": "নতুন",
+      "kind": "open"
+    },
+    {
+      "key": "contacted",
+      "name_en": "Contacted",
+      "name_bn": "যোগাযোগ হয়েছে",
+      "kind": "open"
+    },
+    {
+      "key": "form_bought",
+      "name_en": "Form bought",
+      "name_bn": "ফর্ম কিনেছে",
+      "kind": "open"
+    },
+    {
+      "key": "form_submitted",
+      "name_en": "Form submitted",
+      "name_bn": "ফর্ম জমা দিয়েছে",
+      "kind": "open"
+    },
+    {
+      "key": "test_lottery",
+      "name_en": "Test / lottery",
+      "name_bn": "পরীক্ষা / লটারি",
+      "kind": "open"
+    },
+    {
+      "key": "selected",
+      "name_en": "Selected",
+      "name_bn": "নির্বাচিত",
+      "kind": "open"
+    },
+    {
+      "key": "admitted",
+      "name_en": "Admitted",
+      "name_bn": "ভর্তি",
+      "kind": "won"
+    },
+    {
+      "key": "not_now",
+      "name_en": "Not now",
+      "name_bn": "এখন না",
+      "kind": "lost"
+    }
+  ]
+}

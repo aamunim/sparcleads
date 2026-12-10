@@ -91,7 +91,9 @@ data class HomeData(
     /** Nothing to show yet, not even from the phone: cards show placeholders (D224). */
     val loading: Boolean = false,
     /** "Updated just now" or "Showing saved data · updating…"; null hides the line. */
-    val freshness: String? = null
+    val freshness: String? = null,
+    /** The owner has not chosen the institution's type yet (D225). */
+    val chooseType: Boolean = false
 )
 
 /** The Students card (§3.4 2.5): students, new this month, without a section. */
@@ -116,7 +118,8 @@ fun HomeDashboard(
     /** 🔮 "Call these first" (§7.1 6.4), shown under the next calls when the AI chance is on. */
     aiToday: (@Composable () -> Unit)? = null,
     /** Notices from the platform and the institution, shown first under the header. */
-    banners: @Composable ColumnScope.() -> Unit = {}
+    banners: @Composable ColumnScope.() -> Unit = {},
+    onChooseType: () -> Unit = {}
 ) {
     val c = At.colors
     Column(modifier.fillMaxSize().background(c.background)) {
@@ -210,6 +213,16 @@ fun HomeDashboard(
                         cr.level?.let { Pill(it.icon + " " + it.name, c.info, bold = false) }
                     }
                 }
+            }
+            if (data.chooseType) {
+                Banner(
+                    stringResource(S.string.home_type_body),
+                    c.warn,
+                    icon = AtIcons.Layers,
+                    title = stringResource(S.string.home_type_title),
+                    action = stringResource(S.string.home_type_go),
+                    onAction = onChooseType
+                )
             }
             data.setup?.let { (done, total) ->
                 if (total > 0 && done < total) {

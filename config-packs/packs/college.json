@@ -1,0 +1,56 @@
+{
+  "pack_id": "college",
+  "version": "0.1.0",
+  "name_en": "College (HSC / degree)",
+  "name_bn": "কলেজ (এইচএসসি / ডিগ্রি)",
+  "modules": [
+    "lead_bank",
+    "referrals",
+    "merit_offers",
+    "events"
+  ],
+  "pipeline": [
+    {
+      "key": "new",
+      "name_en": "New",
+      "name_bn": "নতুন",
+      "kind": "open"
+    },
+    {
+      "key": "contacted",
+      "name_en": "Contacted",
+      "name_bn": "যোগাযোগ হয়েছে",
+      "kind": "open"
+    },
+    {
+      "key": "board_applied",
+      "name_en": "Applied on the board portal",
+      "name_bn": "বোর্ডে আবেদন করেছে",
+      "kind": "open"
+    },
+    {
+      "key": "nominated",
+      "name_en": "Nominated",
+      "name_bn": "নির্বাচিত হয়েছে",
+      "kind": "open"
+    },
+    {
+      "key": "migration",
+      "name_en": "Migration round",
+      "name_bn": "মাইগ্রেশন",
+      "kind": "open"
+    },
+    {
+      "key": "admitted",
+      "name_en": "Admitted",
+      "name_bn": "ভর্তি",
+      "kind": "won"
+    },
+    {
+      "key": "not_now",
+      "name_en": "Not now",
+      "name_bn": "এখন না",
+      "kind": "lost"
+    }
+  ]
+}

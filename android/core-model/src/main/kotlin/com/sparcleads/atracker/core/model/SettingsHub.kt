@@ -16,6 +16,7 @@ object SettingsHub {
     val tiles = listOf(
         HubTile("members", "institution", listOf("members.invite", "users.manage", "members.deactivate")),
         HubTile("language", "institution"),
+        HubTile("types", "institution", listOf("onboarding.manage"), needsWrite = true),
         HubTile("list:courses", "admissions", listOf("settings.manage"), needsWrite = true),
         HubTile("years", "admissions", listOf("year.manage"), needsWrite = true),
         HubTile("admission", "admissions", listOf("settings.manage"), needsWrite = true),

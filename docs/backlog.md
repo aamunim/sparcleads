@@ -3,8 +3,7 @@
 Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, but no app or console screen calls them.
 
 ## 1. Server built, no screen (app / console)
-- Institution type & preset: type picker at creation, multi-level setup, pack preview/apply (`onboarding_*`, `apply_pack`), Settings → type & levels.
-- Missing config packs: kg, school, college, polytechnic (only coaching and university exist).
+- Institution type & preset: done in D225 (Settings → Type & levels, Home card, four new packs, stages added by packs). Still open: key fields, rules and templates inside packs; the type step inside the create-institution flow; checking each pack against two real institutions (§0.13.9).
 - Custom field builder, form builder (`get_form`), terminology editor (`get_terms`), module on/off (`get_modules`).
 - Data export (`export_start`), saved filters (`saved_filter_save`), unmerge (`unmerge_lead`), bulk mark lost (`bulk_mark_lost`).
 - Consent / opt-out page, block list.

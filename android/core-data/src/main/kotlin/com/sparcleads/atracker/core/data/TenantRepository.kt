@@ -5,8 +5,12 @@ import com.sparcleads.atracker.core.model.BootInfo
 import com.sparcleads.atracker.core.model.Bootstrap
 import com.sparcleads.atracker.core.model.Brand
 import com.sparcleads.atracker.core.model.CreatedInvite
+import com.sparcleads.atracker.core.model.InstitutionTypes
 import com.sparcleads.atracker.core.model.InvitePreview
+import com.sparcleads.atracker.core.model.LevelDraft
 import com.sparcleads.atracker.core.model.Members
+import com.sparcleads.atracker.core.model.PackPreview
+import com.sparcleads.atracker.core.model.TypesState
 import com.sparcleads.atracker.core.model.VersionPolicy
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
@@ -101,6 +105,35 @@ class TenantRepository(private val api: SupabaseRpc, private val devicePrefs: De
     suspend fun setupChecklist(): Result<Pair<Int, Int>> = api.rpc<JsonObject>("onboarding_checklist").map {
         (it["done"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0) to (it["total"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0)
     }
+
+    // --- institution types and presets (20261202000300_onboarding.sql, 20261210000100_type_packs.sql) ---
+
+    /** The levels and the published presets; owners only (`onboarding.manage`). */
+    suspend fun types(): Result<TypesState> = api.rpc("onboarding_get")
+
+    /** Saves every level in order; a level with a preset takes it now (add-only). */
+    suspend fun saveLevels(levels: List<LevelDraft>): Result<TypesState> = api.rpc(
+        "onboarding_save_step",
+        buildJsonObject {
+            put("p_step", "types")
+            put("p_data", InstitutionTypes.saveBody(levels))
+        }
+    )
+
+    /** What a preset would add; [levelKey] may be null while the level is still being picked. */
+    suspend fun previewPack(levelKey: String?, packId: String): Result<PackPreview> = packCall(levelKey, packId, preview = true)
+
+    /** Applies the newest version of a preset to an existing level. */
+    suspend fun applyPack(levelKey: String, packId: String): Result<PackPreview> = packCall(levelKey, packId, preview = false)
+
+    private suspend fun packCall(levelKey: String?, packId: String, preview: Boolean): Result<PackPreview> = api.rpc(
+        "apply_pack",
+        buildJsonObject {
+            put("p_level_key", levelKey)
+            put("p_pack_id", packId)
+            put("p_preview", preview)
+        }
+    )
 
     // --- members and invitations (20261201000300_invitations.sql, 20261202001500_members.sql) ---
 

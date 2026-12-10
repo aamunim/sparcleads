@@ -1,0 +1,56 @@
+{
+  "pack_id": "kg",
+  "version": "0.1.0",
+  "name_en": "Kindergarten / pre-school",
+  "name_bn": "কিন্ডারগার্টেন / প্রি-স্কুল",
+  "modules": [
+    "lead_bank",
+    "referrals",
+    "admission_tests",
+    "merit_offers"
+  ],
+  "pipeline": [
+    {
+      "key": "new",
+      "name_en": "New",
+      "name_bn": "নতুন",
+      "kind": "open"
+    },
+    {
+      "key": "contacted",
+      "name_en": "Contacted",
+      "name_bn": "যোগাযোগ হয়েছে",
+      "kind": "open"
+    },
+    {
+      "key": "school_tour",
+      "name_en": "School tour",
+      "name_bn": "স্কুল ট্যুর",
+      "kind": "open"
+    },
+    {
+      "key": "assessment",
+      "name_en": "Assessment",
+      "name_bn": "মূল্যায়ন",
+      "kind": "open"
+    },
+    {
+      "key": "seat_offered",
+      "name_en": "Seat offered",
+      "name_bn": "আসন দেওয়া হয়েছে",
+      "kind": "open"
+    },
+    {
+      "key": "admitted",
+      "name_en": "Admitted",
+      "name_bn": "ভর্তি",
+      "kind": "won"
+    },
+    {
+      "key": "not_now",
+      "name_en": "Not now",
+      "name_bn": "এখন না",
+      "kind": "lost"
+    }
+  ]
+}
