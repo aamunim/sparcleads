@@ -55,7 +55,7 @@ class SecurityRepository(private val api: SupabaseRpc, private val devicePrefs: 
     ).map { it["revoked"]?.jsonPrimitive?.content == "true" }
 
     /** This phone's key, to mark "This phone" in the sessions list. */
-    fun deviceKey(): String = devicePrefs.deviceId()
+    suspend fun deviceKey(): String = devicePrefs.deviceId()
 
     suspend fun status(): Result<SecurityStatus> = api.rpc("my_security_status")
 
