@@ -131,6 +131,8 @@ fun HomeScreen(
     var allowed by remember { mutableStateOf(Push.permissionGranted(context)) }
     var unread by remember { mutableIntStateOf(0) }
     var setup by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var chooseType by remember { mutableStateOf(false) }
+    var typesOpen by rememberSaveable { mutableStateOf<String?>(null) }
     var askedThisSession by rememberSaveable { mutableStateOf(false) }
     var showDisclosure by remember { mutableStateOf(false) }
     val institutionId = status.bootstrap.institution.id
@@ -186,7 +188,8 @@ fun HomeScreen(
     var nudgeDialog by remember { mutableStateOf<SyncNudge?>(null) }
     var syncReady by remember { mutableStateOf(true) }
     var syncCheck by remember { mutableIntStateOf(0) }
-    val onHome = tab == "home" && !leadsOpen && !callsOpen && leadStart == null && !inboxOpen && !hubOpen && !callSyncOpen
+    val onHome = tab == "home" && !leadsOpen && !callsOpen && leadStart == null && !inboxOpen && !hubOpen && !callSyncOpen &&
+        typesOpen == null
     // call sync reminders and "Sync required" (§5.3 5.9)
     LaunchedEffect(institutionId, onHome, syncCheck) {
         if (onHome) {
@@ -286,8 +289,12 @@ fun HomeScreen(
     }
 
     // The owner's "Get set up · X of N" card (§1.30.5)
-    LaunchedEffect(institutionId) {
-        if (status.bootstrap.roleKey == "owner") setup = setupChecklist().getOrNull()
+    LaunchedEffect(institutionId, typesOpen) {
+        if (status.bootstrap.roleKey == "owner" && typesOpen == null) {
+            setup = setupChecklist().getOrNull()
+            // no level yet: ask for the type on Home (D225)
+            chooseType = tenant.types().getOrNull()?.levels?.isEmpty() == true
+        }
     }
 
     LaunchedEffect(institutionId, allowed) {
@@ -434,12 +441,18 @@ fun HomeScreen(
         return
     }
 
+    typesOpen?.let { mode ->
+        InstitutionTypesScreen(tenant, startPicking = mode == "pick", onBack = { typesOpen = null })
+        return
+    }
+
     if (hubOpen) {
         SettingsHubScreen(status.bootstrap.permissions, status.bootstrap.institution.writable, onOpen = { key ->
             when {
                 key == "members" -> membersOpen = true
                 key == "language" -> languageOpen = true
                 key == "callsync" -> callSyncOpen = true
+                key == "types" -> typesOpen = "list"
                 key.startsWith("list:") -> {
                     listStart = key.removePrefix("list:")
                     listsOpen = true
@@ -613,6 +626,7 @@ fun HomeScreen(
                         month = month,
                         credits = credits,
                         loading = refreshedAt == null && !fromCache,
+                        chooseType = chooseType && institution.writable,
                         freshness = when {
                             refreshedAt != null -> stringResource(S.string.home_fresh_now)
                             fromCache -> stringResource(S.string.home_fresh_cached)
@@ -625,6 +639,7 @@ fun HomeScreen(
                     onVisits = { leadStart = "visits" },
                     onSetup = { hubOpen = true },
                     onDrafts = { leadStart = "drafts" },
+                    onChooseType = { typesOpen = "pick" },
                     onAdd = { leadStart = "edit/new" },
                     onStudents = { tab = "students" },
                     onReports = { leadStart = "reports" },

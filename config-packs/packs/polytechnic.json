@@ -1,0 +1,56 @@
+{
+  "pack_id": "polytechnic",
+  "version": "0.1.0",
+  "name_en": "Polytechnic / diploma",
+  "name_bn": "পলিটেকনিক / ডিপ্লোমা",
+  "modules": [
+    "lead_bank",
+    "referrals",
+    "merit_offers",
+    "events"
+  ],
+  "pipeline": [
+    {
+      "key": "new",
+      "name_en": "New",
+      "name_bn": "নতুন",
+      "kind": "open"
+    },
+    {
+      "key": "contacted",
+      "name_en": "Contacted",
+      "name_bn": "যোগাযোগ হয়েছে",
+      "kind": "open"
+    },
+    {
+      "key": "counselling",
+      "name_en": "Counselling",
+      "name_bn": "কাউন্সেলিং",
+      "kind": "open"
+    },
+    {
+      "key": "bteb_applied",
+      "name_en": "Applied on BTEB",
+      "name_bn": "বিটিইবি-তে আবেদন",
+      "kind": "open"
+    },
+    {
+      "key": "merit_list",
+      "name_en": "On the merit list",
+      "name_bn": "মেধা তালিকায়",
+      "kind": "open"
+    },
+    {
+      "key": "admitted",
+      "name_en": "Admitted",
+      "name_bn": "ভর্তি",
+      "kind": "won"
+    },
+    {
+      "key": "not_now",
+      "name_en": "Not now",
+      "name_bn": "এখন না",
+      "kind": "lost"
+    }
+  ]
+}

@@ -46,6 +46,7 @@ private fun section(key: String): Int = when (key) {
 private fun tileText(key: String): Pair<Int, Int> = when (key) {
     "members" -> S.string.hub_members_t to S.string.hub_members_d
     "language" -> S.string.hub_language_t to S.string.hub_language_d
+    "types" -> S.string.hub_ityp_t to S.string.hub_ityp_d
     "list:courses" -> S.string.hub_courses_t to S.string.hub_courses_d
     "years" -> S.string.hub_years_t to S.string.hub_years_d
     "admission" -> S.string.hub_admission_t to S.string.hub_admission_d
