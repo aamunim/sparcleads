@@ -3966,5 +3966,7 @@
   "mt_step_home": "Home",
   "mt_step_lists": "Lists (stages, sources)",
   "mt_step_leads": "Leads list (first 50)",
-  "mt_step_calls": "Calls due"
+  "mt_step_calls": "Calls due",
+  "mt_form_tab_held_n": "Held · %1$d",
+  "mt_speed_ms": "%1$d ms"
 }

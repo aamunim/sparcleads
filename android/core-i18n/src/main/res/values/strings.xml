@@ -2266,6 +2266,7 @@
     <string name="mt_form_tab_approved">Approved</string>
     <string name="mt_form_tab_dropped">Dropped</string>
     <string name="mt_form_tab_held">Held</string>
+    <string name="mt_form_tab_held_n">Held · %1$d</string>
     <string name="mt_form_title">Form inbox</string>
     <string name="mt_form_waiting">%1$d waiting</string>
     <string name="mt_health_all_ok">Every phone can get notifications.</string>
@@ -2333,6 +2334,7 @@
     <string name="mt_speed_failed">failed</string>
     <string name="mt_speed_fast">Fast</string>
     <string name="mt_speed_more_sub">Is the app slow? Test it and send the result</string>
+    <string name="mt_speed_ms">%1$d ms</string>
     <string name="mt_speed_note">Only platform support sees the result. No lead names or numbers are sent.</string>
     <string name="mt_speed_ok">Medium</string>
     <string name="mt_speed_running">Testing…</string>

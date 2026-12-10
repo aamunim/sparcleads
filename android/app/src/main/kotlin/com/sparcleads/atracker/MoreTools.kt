@@ -8,13 +8,16 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -30,6 +33,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -57,7 +61,6 @@ import com.sparcleads.atracker.core.ui.AtScreen
 import com.sparcleads.atracker.core.ui.AtSearchField
 import com.sparcleads.atracker.core.ui.AtSpace
 import com.sparcleads.atracker.core.ui.Banner
-import com.sparcleads.atracker.core.ui.BarRow
 import com.sparcleads.atracker.core.ui.BottomActionBar
 import com.sparcleads.atracker.core.ui.ButtonKind
 import com.sparcleads.atracker.core.ui.EmptyState
@@ -803,7 +806,14 @@ internal fun FormInboxBody(
         ) {
             Segmented(
                 listOf(
-                    "held" to stringResource(S.string.mt_form_tab_held) + (if (held && rows != null) " · ${rows.size}" else ""),
+                    "held" to
+                        if (held &&
+                            rows != null
+                        ) {
+                            stringResource(S.string.mt_form_tab_held_n, rows.size)
+                        } else {
+                            stringResource(S.string.mt_form_tab_held)
+                        },
                     "dropped" to stringResource(S.string.mt_form_tab_dropped),
                     "approved" to stringResource(S.string.mt_form_tab_approved)
                 ),
@@ -1013,12 +1023,29 @@ internal fun SpeedCheckBody(
                     val max = maxOf(2000L, steps.maxOf { it.ms })
                     steps.forEach { s ->
                         val g = if (s.ok) SpeedRules.grade(s.ms) else SpeedRules.Grade.SLOW
-                        BarRow(
-                            stringResource(stepLabel(s.key)),
-                            if (s.ok) "${s.ms} ms" else stringResource(S.string.mt_speed_failed),
-                            (s.ms.toFloat() / max).coerceIn(0.02f, 1f),
-                            gradeTone(g).fg
-                        )
+                        Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(stringResource(stepLabel(s.key)), style = At.type.body, color = c.text, modifier = Modifier.weight(1f))
+                                Text(
+                                    if (s.ok) {
+                                        stringResource(
+                                            S.string.mt_speed_ms,
+                                            s.ms.toInt()
+                                        )
+                                    } else {
+                                        stringResource(S.string.mt_speed_failed)
+                                    },
+                                    style = At.type.label,
+                                    color = gradeTone(g).fg
+                                )
+                            }
+                            Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(c.divider)) {
+                                Box(
+                                    Modifier.fillMaxWidth((s.ms.toFloat() / max).coerceIn(0.02f, 1f))
+                                        .height(6.dp).clip(RoundedCornerShape(3.dp)).background(gradeTone(g).fg)
+                                )
+                            }
+                        }
                     }
                 }
             }

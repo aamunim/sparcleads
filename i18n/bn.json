@@ -3966,5 +3966,7 @@
   "mt_step_home": "হোম",
   "mt_step_lists": "তালিকা (ধাপ, সোর্স)",
   "mt_step_leads": "লিড তালিকা (প্রথম ৫০)",
-  "mt_step_calls": "বাকি কল"
+  "mt_step_calls": "বাকি কল",
+  "mt_form_tab_held_n": "আটকে আছে · %1$d",
+  "mt_speed_ms": "%1$d ms"
 }

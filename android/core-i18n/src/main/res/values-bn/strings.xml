@@ -2266,6 +2266,7 @@
     <string name="mt_form_tab_approved">অনুমোদিত</string>
     <string name="mt_form_tab_dropped">বাদ পড়া</string>
     <string name="mt_form_tab_held">আটকে আছে</string>
+    <string name="mt_form_tab_held_n">আটকে আছে · %1$d</string>
     <string name="mt_form_title">ফর্ম ইনবক্স</string>
     <string name="mt_form_waiting">%1$d অপেক্ষায়</string>
     <string name="mt_health_all_ok">সবার ফোনে নোটিফিকেশন যায়।</string>
@@ -2333,6 +2334,7 @@
     <string name="mt_speed_failed">ব্যর্থ</string>
     <string name="mt_speed_fast">দ্রুত</string>
     <string name="mt_speed_more_sub">অ্যাপ ধীর? পরীক্ষা করে ফল পাঠান</string>
+    <string name="mt_speed_ms">%1$d ms</string>
     <string name="mt_speed_note">ফল শুধু প্ল্যাটফর্ম সাপোর্ট দেখবে। কোনো লিডের নাম বা নম্বর যায় না।</string>
     <string name="mt_speed_ok">মাঝারি</string>
     <string name="mt_speed_running">পরীক্ষা চলছে…</string>
