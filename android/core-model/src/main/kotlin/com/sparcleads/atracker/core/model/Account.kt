@@ -9,7 +9,9 @@ data class MyProfile(
     @SerialName("full_name") val fullName: String? = null,
     val email: String? = null,
     val phone: String? = null,
-    @SerialName("whatsapp_number") val whatsappNumber: String? = null
+    @SerialName("whatsapp_number") val whatsappNumber: String? = null,
+    /** "new" or "classic" (D227). */
+    @SerialName("list_design") val listDesign: String? = null
 )
 
 /** `my_security_status()` (§1.26 §3). */

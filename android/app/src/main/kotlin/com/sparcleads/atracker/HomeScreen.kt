@@ -41,6 +41,7 @@ import com.sparcleads.atracker.core.data.CrashReporter
 import com.sparcleads.atracker.core.data.DraftStore
 import com.sparcleads.atracker.core.data.HomeCache
 import com.sparcleads.atracker.core.data.LeadRepository
+import com.sparcleads.atracker.core.data.ListDesignPrefs
 import com.sparcleads.atracker.core.data.LocalePrefs
 import com.sparcleads.atracker.core.data.NotificationRepository
 import com.sparcleads.atracker.core.data.SecurityRepository
@@ -74,13 +75,13 @@ import com.sparcleads.atracker.feature.leads.SettingsListsScreen
 import com.sparcleads.atracker.feature.leads.SupervisorHomeCard
 import com.sparcleads.atracker.feature.notifications.InboxScreen
 import com.sparcleads.atracker.feature.notifications.InboxViewModel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
 
 /** Home until the Stage 4 Home screen: opens the leads, the inbox and the language screen. */
 @Composable
@@ -106,6 +107,14 @@ fun HomeScreen(
     var accountOpen by rememberSaveable { mutableStateOf<String?>(null) }
     var myProfile by remember { mutableStateOf<com.sparcleads.atracker.core.model.MyProfile?>(null) }
     var twoStepOn by remember { mutableStateOf<Boolean?>(null) }
+    // More tools (D227): "pushcheck", "pushhealth", "whatsnew", "optouts", "forminbox" or "speed"
+    var toolOpen by rememberSaveable { mutableStateOf<String?>(null) }
+    var formHeld by remember { mutableStateOf<Int?>(null) }
+    var flags by remember { mutableStateOf<Map<String, Boolean>>(emptyMap()) }
+    var whatsNew by remember { mutableStateOf<com.sparcleads.atracker.core.model.WhatsNewEntry?>(null) }
+    var whatsNewSheet by rememberSaveable { mutableStateOf(false) }
+    val listDesign by ListDesignPrefs.design(context).collectAsState()
+    val toolScope = rememberCoroutineScope()
     var inboxOpen by rememberSaveable { mutableStateOf(false) }
     var leadsOpen by rememberSaveable { mutableStateOf(false) }
     var callsOpen by rememberSaveable { mutableStateOf(false) }
@@ -339,10 +348,62 @@ fun HomeScreen(
         return
     }
 
-    LaunchedEffect(tab, accountOpen) {
-        if (tab == "more" && accountOpen == null) {
-            security.profile().onSuccess { myProfile = it }
+    LaunchedEffect(Unit) {
+        // the newest What's new entry this version has, once (§9.1)
+        leads.whatsNewNext(BuildConfig.VERSION_CODE).onSuccess { e ->
+            whatsNew = e
+            if (e != null) whatsNewSheet = true
+        }
+        leads.featureFlags().onSuccess { flags = it }
+    }
+    LaunchedEffect(tab, accountOpen, toolOpen) {
+        if (tab == "more" && accountOpen == null && toolOpen == null) {
+            security.profile().onSuccess { p ->
+                myProfile = p
+                p.listDesign?.let { ListDesignPrefs.save(context, it) }
+            }
             security.verifiedAuthenticator().onSuccess { twoStepOn = it != null }
+            leads.formHeldCount().onSuccess { formHeld = it }
+        }
+    }
+    toolOpen?.let { which ->
+        val back = { toolOpen = null }
+        when (which) {
+            "pushcheck" -> PushCheckScreen(notifications, onBack = back)
+            "pushhealth" -> PushHealthScreen(notifications, roleName = { roleLabel(it) }, onBack = back)
+            "whatsnew" -> WhatsNewScreen(leads, onBack = {
+                whatsNew = null
+                back()
+            })
+            "optouts" -> OptOutsScreen(leads, onOpenLead = { id ->
+                toolOpen = null
+                leadStart = "lead/$id"
+            }, onBack = back)
+            "forminbox" -> {
+                val p = status.bootstrap.permissions
+                FormInboxScreen(leads, canBlock = "*" in p || "forms.block" in p, onBack = {
+                    formHeld = null
+                    back()
+                })
+            }
+            else -> SpeedCheckScreen(leads, notifications, me, onBack = back)
+        }
+        return
+    }
+    if (whatsNewSheet) {
+        whatsNew?.let { e ->
+            WhatsNewSheet(
+                e,
+                onGotIt = {
+                    whatsNewSheet = false
+                    whatsNew = null
+                    toolScope.launch { leads.markSeen("whats_new:" + e.key) }
+                },
+                onSeeAll = {
+                    whatsNewSheet = false
+                    toolOpen = "whatsnew"
+                }
+            )
         }
     }
     accountOpen?.let { which ->
@@ -632,7 +693,13 @@ fun HomeScreen(
                         canSeeReferrals = "*" in perms || "settings.manage" in perms || "referrals.view" in perms ||
                             "referrals.manage" in perms,
                         canSeeEvents = "*" in perms || "settings.manage" in perms || "events.manage" in perms ||
-                            "events.capture" in perms || "events.report" in perms
+                            "events.capture" in perms || "events.report" in perms,
+                        formHeld = formHeld,
+                        canSeeOptOuts = "*" in perms || "consent.view" in perms,
+                        canSeePushHealth = "*" in perms || "settings.manage" in perms || "users.manage" in perms,
+                        listDesign = listDesign,
+                        whatsNewUnseen = whatsNew != null,
+                        speedCheck = flags["speed_check"] == true
                     ),
                     banners = banners,
                     onOpen = { key ->
@@ -646,6 +713,12 @@ fun HomeScreen(
                             "signout" -> onSignOut()
                             "profile", "password", "security" -> accountOpen = key
                             "deleteaccount" -> accountOpen = "delete"
+                            "pushcheck", "pushhealth", "whatsnew", "optouts", "forminbox", "speed" -> toolOpen = key
+                            "listdesign:new", "listdesign:classic" -> {
+                                val d = key.substringAfter(':')
+                                ListDesignPrefs.save(context, d)
+                                toolScope.launch { leads.setListDesign(d) }
+                            }
                             "privacy" -> privacyUrl()?.let { url ->
                                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
                             }

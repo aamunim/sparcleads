@@ -104,6 +104,17 @@ class LeadsShots {
         state = LeadsState(rows = rows, total = 1284, lookups = lookups, loading = false)
     )
 
+    /** The classic list design (D227): dense rows, set on the profile. */
+    @Test fun listClassic() {
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        com.sparcleads.atracker.core.data.ListDesignPrefs.save(context, "classic")
+        try {
+            shot("leads-classic", state = LeadsState(rows = rows, total = 1284, lookups = lookups, loading = false))
+        } finally {
+            com.sparcleads.atracker.core.data.ListDesignPrefs.save(context, "new")
+        }
+    }
+
     @Test fun empty() = shot("leads-empty", state = LeadsState(lookups = lookups, loading = false))
 
     // Add lead, Import numbers and Drafts (D224)

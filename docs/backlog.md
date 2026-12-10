@@ -49,8 +49,8 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 
 ### More tab rows missing (§1.20)
 - Profile page, change password, delete my account, privacy policy: done in D226. Still open: profile photo, email change, the signed-out deletion request and its admin screen (§1.10).
-- Push health, notification check, speed check, list design (New / Classic), what's new, app version row.
-- Opted out list, form inbox. Security (2FA with an authenticator, devices, "not me") and the switcher on the profile card are done in D226; app lock and email/SMS second factors are still open.
+- Push health, notification check, speed check, list design (New / Classic), what's new, opted out list, form inbox: done in D227. Still open: opted-out CSV export, speed check by role or member, the Play update card.
+- Security (2FA with an authenticator, devices, "not me") and the switcher on the profile card are done in D226; app lock and email/SMS second factors are still open.
 
 ### Left "for later" in decisions
 - D23/D24: Hilt and the AGP 9 / Gradle 9 upgrade (libraries held below their latest versions).

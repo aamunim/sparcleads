@@ -1,5 +1,9 @@
 package com.sparcleads.atracker.core.data
 
+import com.sparcleads.atracker.core.model.OptOut
+import com.sparcleads.atracker.core.model.FormReviewResult
+import com.sparcleads.atracker.core.model.FormEntry
+import com.sparcleads.atracker.core.model.WhatsNewEntry
 import com.sparcleads.atracker.core.model.AcademicYear
 import com.sparcleads.atracker.core.model.AdmissionBatch
 import com.sparcleads.atracker.core.model.AdmissionForm
@@ -1568,6 +1572,53 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun announcementDismiss(id: String): Result<Unit> = api.rpcUnit("announcement_dismiss", buildJsonObject { put("p_id", id) })
 
     /** Null when platform support is not in the institution. */
+    // --- More tab tools (D227) ---
+
+    /** Every What's new entry this version has, newest first (§9.1). */
+    suspend fun whatsNewList(versionCode: Int): Result<List<WhatsNewEntry>> =
+        api.rpc("whats_new_list", buildJsonObject { put("p_version_code", versionCode) })
+
+    /** The newest entry not seen yet, shown once after an update. */
+    suspend fun whatsNewNext(versionCode: Int): Result<WhatsNewEntry?> =
+        api.rpc("whats_new_for", buildJsonObject { put("p_version_code", versionCode) })
+
+    suspend fun markSeen(key: String): Result<Unit> = api.rpcUnit("mark_seen", buildJsonObject { put("p_key", key) })
+
+    suspend fun setListDesign(design: String): Result<Unit> =
+        api.rpcUnit("set_my_list_design", buildJsonObject { put("p_design", design) })
+
+    /** Every platform flag and whether it is on in this institution. */
+    suspend fun featureFlags(): Result<Map<String, Boolean>> = api.rpc("my_feature_flags")
+
+    /** Held form entries, or null when I may not review them. */
+    suspend fun formHeldCount(): Result<Int?> = api.rpc("form_entries_held_count")
+
+    suspend fun formEntries(tab: String, before: String? = null): Result<List<FormEntry>> = api.rpc(
+        "form_entries",
+        buildJsonObject {
+            put("p_tab", tab)
+            put("p_before", before)
+        }
+    )
+
+    /** [action]: approve, reject or reject_block. */
+    suspend fun formReview(ids: List<String>, action: String): Result<FormReviewResult> = api.rpc(
+        "form_entries_review",
+        buildJsonObject {
+            put("p_ids", buildJsonArray { ids.forEach { add(JsonPrimitive(it)) } })
+            put("p_action", action)
+        }
+    )
+
+    suspend fun optOuts(channel: String?, before: String? = null): Result<List<OptOut>> = api.rpc(
+        "optouts_list",
+        buildJsonObject {
+            put("p_channel", channel)
+            put("p_before", before)
+            put("p_limit", 50)
+        }
+    )
+
     suspend fun supportBanner(): Result<SupportBanner?> = api.rpc("support_banner", buildJsonObject {})
 
     // ---------------------------------------------------------------- Contact developer (§8.1, 20261206000100_support_chat.sql)
