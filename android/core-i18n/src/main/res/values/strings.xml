@@ -1638,6 +1638,7 @@
     <string name="fl_min_fill_sub">Faster than this counts as a robot</string>
     <string name="fl_more">More</string>
     <string name="fl_n_hidden">%1$d hidden</string>
+    <string name="fl_num">%1$d</string>
     <string name="fl_off">Off</string>
     <string name="fl_own_required">Required everywhere (field setting)</string>
     <string name="fl_pb_area">Area</string>

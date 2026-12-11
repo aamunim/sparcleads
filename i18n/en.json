@@ -4338,5 +4338,6 @@
   "fl_intro_en": "Short line above the form (English)",
   "fl_intro_hint": "E.g. Admission for the 2027 session is open.",
   "fl_en_hint": "Left empty, the Bangla text shows",
-  "fl_consent_note": "The consent text (permission for SMS / WhatsApp) is changed in the messaging consent settings."
+  "fl_consent_note": "The consent text (permission for SMS / WhatsApp) is changed in the messaging consent settings.",
+  "fl_num": "%1$d"
 }

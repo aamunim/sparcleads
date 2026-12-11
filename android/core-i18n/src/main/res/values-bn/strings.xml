@@ -1638,6 +1638,7 @@
     <string name="fl_min_fill_sub">এর কম সময়ে পূরণ হলে রোবট ধরা হয়</string>
     <string name="fl_more">বাড়ান</string>
     <string name="fl_n_hidden">%1$dটা লুকানো</string>
+    <string name="fl_num">%1$d</string>
     <string name="fl_off">বন্ধ</string>
     <string name="fl_own_required">সব জায়গায় লাগবেই (ফিল্ডের সেটিং)</string>
     <string name="fl_pb_area">এলাকা</string>

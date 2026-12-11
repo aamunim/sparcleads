@@ -529,7 +529,7 @@ private fun ProtectTab(
                 StepLine(
                     stringResource(S.string.fl_per_number),
                     stringResource(S.string.fl_per_hour),
-                    p.perNumberHour.toString(),
+                    stringResource(S.string.fl_num, p.perNumberHour),
                     p.perNumberHour,
                     "per_number_hour",
                     1
@@ -539,7 +539,7 @@ private fun ProtectTab(
                 StepLine(
                     stringResource(S.string.fl_per_device),
                     stringResource(S.string.fl_per_device_sub),
-                    p.perDeviceHour.toString(),
+                    stringResource(S.string.fl_num, p.perDeviceHour),
                     p.perDeviceHour,
                     "per_device_hour",
                     1
@@ -549,7 +549,7 @@ private fun ProtectTab(
                 StepLine(
                     stringResource(S.string.fl_per_form),
                     stringResource(S.string.fl_per_10min),
-                    p.perForm10Min.toString(),
+                    stringResource(S.string.fl_num, p.perForm10Min),
                     p.perForm10Min,
                     "per_form_10min",
                     10
@@ -562,7 +562,7 @@ private fun ProtectTab(
         StepLine(
             stringResource(S.string.fl_doubtful_from),
             stringResource(S.string.fl_score_above),
-            p.doubtfulFrom.toString(),
+            stringResource(S.string.fl_num, p.doubtfulFrom),
             p.doubtfulFrom,
             "doubtful_from",
             5,
@@ -580,7 +580,7 @@ private fun ProtectTab(
         StepLine(
             stringResource(S.string.fl_junk_from),
             stringResource(S.string.fl_score_above),
-            p.junkFrom.toString(),
+            stringResource(S.string.fl_num, p.junkFrom),
             p.junkFrom,
             "junk_from",
             5,
@@ -664,7 +664,7 @@ private fun TestCard(test: FormTestResult?, onTest: (JsonObject) -> Unit) {
                 else -> c.danger
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(test.score.toString(), style = At.type.title.copy(fontSize = 28.sp), color = tone.fg)
+                Text(stringResource(S.string.fl_num, test.score), style = At.type.title.copy(fontSize = 28.sp), color = tone.fg)
                 FlowRow(
                     Modifier.weight(1f),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
