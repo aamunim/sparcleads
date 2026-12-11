@@ -75,8 +75,12 @@ fun LeadEditScreen(
     // the guardian's and the other number show once they have a number or are added
     var guardianOn by rememberSaveable { mutableStateOf(false) }
     var altOn by rememberSaveable { mutableStateOf(false) }
-    val showGuardian = guardianOn || form.guardianPhone.isNotBlank() || form.guardianPhoneIntro.isNotBlank()
-    val showAlt = altOn || form.altPhone.isNotBlank() || form.altPhoneIntro.isNotBlank()
+    val rules = state.rules
+    val canGuardian = !rules.hidden("guardian")
+    val canAlt = !rules.hidden("alt_phone")
+    val missing = if (state.showProblems) state.layoutMissing.toSet() else emptySet()
+    val showGuardian = canGuardian && (guardianOn || form.guardianPhone.isNotBlank() || form.guardianPhoneIntro.isNotBlank())
+    val showAlt = canAlt && (altOn || form.altPhone.isNotBlank() || form.altPhoneIntro.isNotBlank() || "alt_phone" in missing)
     val scroll = rememberScrollState()
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
@@ -110,12 +114,22 @@ fun LeadEditScreen(
                 Modifier.weight(1f).verticalScroll(scroll).widthIn(max = 640.dp).padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                val anyProblem = state.problems.isNotEmpty() || state.customProblems.isNotEmpty()
+                val anyProblem = state.problems.isNotEmpty() || state.customProblems.isNotEmpty() || state.layoutMissing.isNotEmpty()
                 if (state.showProblems && (anyProblem || state.duplicates.isNotEmpty() && !state.saveAnyway)) {
                     Banner(
                         stringResource(if (anyProblem) S.string.lead_fix_fields else S.string.dup_confirm),
                         c.danger,
                         icon = AtIcons.TriangleAlert
+                    )
+                }
+                if (missing.isNotEmpty()) {
+                    Text(
+                        stringResource(
+                            S.string.lead_layout_missing,
+                            missing.joinToString(", ") { k -> LeadFieldLabels.res(k)?.let { context.getString(it) } ?: k }
+                        ),
+                        style = At.type.bodySmall,
+                        color = c.danger.fg
                     )
                 }
                 state.error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
@@ -234,7 +248,9 @@ fun LeadEditScreen(
                             onPhone = { v -> vm.edit { it.copy(altPhone = v) } },
                             intro = form.altPhoneIntro,
                             onIntro = { v -> vm.edit { it.copy(altPhoneIntro = v) } },
-                            error = problem(Problem.ALT_PHONE_INVALID),
+                            error =
+                            problem(Problem.ALT_PHONE_INVALID)
+                                ?: if ("alt_phone" in missing) stringResource(S.string.cf_err_required) else null,
                             introHint = stringResource(S.string.lead_intro_hint)
                         ) {
                             SmallIconButton(AtIcons.X, stringResource(S.string.lead_num_remove)) {
@@ -243,8 +259,10 @@ fun LeadEditScreen(
                             }
                         }
                     }
-                    if (!showGuardian || !showAlt) {
-                        DashedButton(stringResource(S.string.lead_num_add)) { if (!showGuardian) guardianOn = true else altOn = true }
+                    if (canGuardian && !showGuardian || canAlt && !showAlt) {
+                        DashedButton(stringResource(S.string.lead_num_add)) {
+                            if (canGuardian && !showGuardian) guardianOn = true else altOn = true
+                        }
                     }
                     if (Problem.INTRO_TOO_LONG in shown) {
                         Text(stringResource(S.string.lead_err_intro), style = At.type.bodySmall, color = c.danger.fg)
@@ -276,59 +294,68 @@ fun LeadEditScreen(
                     }
                 }
 
-                AtCard(padding = PaddingValues(16.dp)) {
-                    val courses = state.lookups.courses.filter { it.isActive || it.id in form.courseIds }
-                    if (courses.isNotEmpty()) {
-                        CapText(stringResource(S.string.lead_courses) + " *")
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            courses.forEach { course ->
-                                val on = course.id in form.courseIds
-                                FilterPill(
-                                    course.displayName(),
-                                    on,
-                                    {
-                                        vm.edit { f ->
-                                            f.copy(
-                                                courseIds = if (course.id in
-                                                    f.courseIds
-                                                ) {
-                                                    f.courseIds - course.id
-                                                } else {
-                                                    f.courseIds + course.id
-                                                }
-                                            )
-                                        }
-                                    },
-                                    icon = if (on) AtIcons.Check else null
-                                )
+                if (!rules.hidden("course") || !rules.hidden("rating") || !rules.hidden("source")) {
+                    AtCard(padding = PaddingValues(16.dp)) {
+                        val courses = state.lookups.courses.filter { it.isActive || it.id in form.courseIds }
+                        if (courses.isNotEmpty() && !rules.hidden("course")) {
+                            CapText(stringResource(S.string.lead_courses) + if (rules.required("course")) " *" else "")
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                courses.forEach { course ->
+                                    val on = course.id in form.courseIds
+                                    FilterPill(
+                                        course.displayName(),
+                                        on,
+                                        {
+                                            vm.edit { f ->
+                                                f.copy(
+                                                    courseIds = if (course.id in
+                                                        f.courseIds
+                                                    ) {
+                                                        f.courseIds - course.id
+                                                    } else {
+                                                        f.courseIds + course.id
+                                                    }
+                                                )
+                                            }
+                                        },
+                                        icon = if (on) AtIcons.Check else null
+                                    )
+                                }
+                            }
+                            if (Problem.COURSE_MISSING in shown) {
+                                Text(stringResource(S.string.lead_err_course), style = At.type.bodySmall, color = c.danger.fg)
                             }
                         }
-                        if (Problem.COURSE_MISSING in shown) {
-                            Text(stringResource(S.string.lead_err_course), style = At.type.bodySmall, color = c.danger.fg)
+                        if (!rules.hidden("rating")) {
+                            CapText(stringResource(S.string.lead_rating) + if (rules.required("rating")) " *" else "")
+                            RatingTiles(form.rating) { r -> vm.edit { it.copy(rating = if (it.rating == r) null else r) } }
+                            MissingLine("rating" in missing)
                         }
-                    }
-                    CapText(stringResource(S.string.lead_rating))
-                    RatingTiles(form.rating) { r -> vm.edit { it.copy(rating = if (it.rating == r) null else r) } }
-                    CapText(stringResource(S.string.lead_source))
-                    if (state.sourceLocked) {
-                        Text(
-                            (
-                                state.lookups.source(
-                                    form.sourceId
-                                )?.displayName() ?: ""
-                                ) + " · " + stringResource(S.string.lead_source_locked),
-                            style = At.type.bodySmall,
-                            color = c.textMuted
-                        )
-                    } else {
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            state.lookups.sources.filter { it.isActive }.forEach { src ->
-                                FilterPill(
-                                    src.displayName(),
-                                    form.sourceId == src.id,
-                                    { vm.edit { it.copy(sourceId = if (it.sourceId == src.id) null else src.id) } }
-                                )
+                        if (rules.hidden("source")) {
+                            // hidden by the form layout (D230)
+                        } else if (state.sourceLocked) {
+                            CapText(stringResource(S.string.lead_source))
+                            Text(
+                                (
+                                    state.lookups.source(
+                                        form.sourceId
+                                    )?.displayName() ?: ""
+                                    ) + " · " + stringResource(S.string.lead_source_locked),
+                                style = At.type.bodySmall,
+                                color = c.textMuted
+                            )
+                        } else {
+                            CapText(stringResource(S.string.lead_source) + if (rules.required("source")) " *" else "")
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                state.lookups.sources.filter { it.isActive }.forEach { src ->
+                                    FilterPill(
+                                        src.displayName(),
+                                        form.sourceId == src.id,
+                                        { vm.edit { it.copy(sourceId = if (it.sourceId == src.id) null else src.id) } }
+                                    )
+                                }
                             }
+                            MissingLine("source" in missing)
                         }
                     }
                 }
@@ -343,7 +370,8 @@ fun LeadEditScreen(
                     form.notes
                 ).count { it.isNotBlank() }
                 val moreProblems = setOf(Problem.EMAIL_INVALID, Problem.NOTES_TOO_LONG)
-                val moreVisible = moreOpen || filled > 0 && !isNew || shown.any { it in moreProblems }
+                val moreVisible = moreOpen || filled > 0 && !isNew || shown.any { it in moreProblems } ||
+                    missing.any { it in LeadFieldLabels.MORE }
                 MoreRow(
                     stringResource(S.string.lead_more_details, filled),
                     stringResource(S.string.lead_more_sub),
@@ -351,38 +379,77 @@ fun LeadEditScreen(
                 ) { moreOpen = !moreVisible }
                 if (moreVisible) {
                     AtCard(padding = PaddingValues(16.dp)) {
-                        Input(form.referredBy, { v -> vm.edit { it.copy(referredBy = v.take(120)) } }, S.string.lead_referred_by, shown)
-                        Input(
-                            form.email,
-                            { v -> vm.edit { it.copy(email = v.take(254)) } },
-                            S.string.lead_email,
-                            shown,
-                            Problem.EMAIL_INVALID,
-                            keyboard = KeyboardType.Email
-                        )
-                        Input(form.area, { v -> vm.edit { it.copy(area = v.take(120)) } }, S.string.lead_area, shown)
-                        Input(form.workplace, { v -> vm.edit { it.copy(workplace = v.take(120)) } }, S.string.lead_workplace, shown)
-                        Input(
-                            form.guardianName,
-                            { v -> vm.edit { it.copy(guardianName = v.take(120)) } },
-                            S.string.lead_guardian_name,
-                            shown
-                        )
-                        Input(form.guardianRelation, { v ->
-                            vm.edit { it.copy(guardianRelation = v.take(40)) }
-                        }, S.string.lead_guardian_relation, shown)
-                        Input(
-                            form.notes,
-                            { v -> vm.edit { it.copy(notes = v) } },
-                            S.string.lead_notes,
-                            shown,
-                            Problem.NOTES_TOO_LONG,
-                            hint = S.string.lead_notes_hint,
-                            singleLine = false
-                        )
+                        if (!rules.hidden("referred_by")) {
+                            Input(
+                                form.referredBy,
+                                { v -> vm.edit { it.copy(referredBy = v.take(120)) } },
+                                S.string.lead_referred_by,
+                                shown,
+                                required = rules.required("referred_by"),
+                                missing = "referred_by" in missing
+                            )
+                        }
+                        if (!rules.hidden("email")) {
+                            Input(
+                                form.email,
+                                { v -> vm.edit { it.copy(email = v.take(254)) } },
+                                S.string.lead_email,
+                                shown,
+                                Problem.EMAIL_INVALID,
+                                keyboard = KeyboardType.Email,
+                                required = rules.required("email"),
+                                missing = "email" in missing
+                            )
+                        }
+                        if (!rules.hidden("area")) {
+                            Input(
+                                form.area,
+                                { v -> vm.edit { it.copy(area = v.take(120)) } },
+                                S.string.lead_area,
+                                shown,
+                                required = rules.required("area"),
+                                missing = "area" in missing
+                            )
+                        }
+                        if (!rules.hidden("workplace")) {
+                            Input(
+                                form.workplace,
+                                { v -> vm.edit { it.copy(workplace = v.take(120)) } },
+                                S.string.lead_workplace,
+                                shown,
+                                required = rules.required("workplace"),
+                                missing = "workplace" in missing
+                            )
+                        }
+                        if (canGuardian) {
+                            Input(
+                                form.guardianName,
+                                { v -> vm.edit { it.copy(guardianName = v.take(120)) } },
+                                S.string.lead_guardian_name,
+                                shown,
+                                required = rules.required("guardian"),
+                                missing = "guardian" in missing
+                            )
+                            Input(form.guardianRelation, { v ->
+                                vm.edit { it.copy(guardianRelation = v.take(40)) }
+                            }, S.string.lead_guardian_relation, shown)
+                        }
+                        if (!rules.hidden("notes")) {
+                            Input(
+                                form.notes,
+                                { v -> vm.edit { it.copy(notes = v) } },
+                                S.string.lead_notes,
+                                shown,
+                                Problem.NOTES_TOO_LONG,
+                                hint = S.string.lead_notes_hint,
+                                singleLine = false,
+                                required = rules.required("notes"),
+                                missing = "notes" in missing
+                            )
+                        }
                     }
                 }
-                val custom = state.fields.filter { !it.archived && it.editable }
+                val custom = state.formFields
                 if (custom.isNotEmpty()) {
                     CustomFieldInputs(
                         custom,
@@ -429,7 +496,8 @@ private fun Input(
     hint: Int? = null,
     keyboard: KeyboardType = KeyboardType.Text,
     singleLine: Boolean = true,
-    required: Boolean = false
+    required: Boolean = false,
+    missing: Boolean = false
 ) {
     val problem = problems.firstOrNull { it in shown }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -438,12 +506,48 @@ private fun Input(
             value = value,
             onValueChange = onChange,
             placeholder = hint?.let { h -> { Text(stringResource(h)) } },
-            isError = problem != null,
-            supportingText = problem?.let { p -> { Text(stringResource(problemText(p))) } },
+            isError = problem != null || missing,
+            supportingText = when {
+                problem != null -> {
+                    { Text(stringResource(problemText(problem))) }
+                }
+                missing -> {
+                    { Text(stringResource(S.string.cf_err_required)) }
+                }
+                else -> null
+            },
             singleLine = singleLine,
             minLines = if (singleLine) 1 else 3,
             keyboardOptions = KeyboardOptions(keyboardType = keyboard),
             modifier = Modifier.fillMaxWidth()
         )
+    }
+}
+
+/** "This is needed." under a built-in field the form layout requires (D230). */
+@Composable
+private fun MissingLine(on: Boolean) {
+    if (on) Text(stringResource(S.string.cf_err_required), style = At.type.bodySmall, color = At.colors.danger.fg)
+}
+
+/** Names of the built-in lead fields a form layout can hide or require (D230). */
+object LeadFieldLabels {
+    /** Fields inside "More details". */
+    val MORE = setOf("referred_by", "email", "area", "workplace", "guardian", "notes")
+
+    fun res(key: String): Int? = when (key) {
+        "name" -> S.string.lead_name
+        "phone" -> S.string.lead_phone
+        "course" -> S.string.lead_courses
+        "source" -> S.string.lead_source
+        "rating" -> S.string.lead_rating
+        "referred_by" -> S.string.lead_referred_by
+        "alt_phone" -> S.string.lead_num_other
+        "email" -> S.string.lead_email
+        "area" -> S.string.lead_area
+        "workplace" -> S.string.lead_workplace
+        "guardian" -> S.string.lead_guardian_name
+        "notes" -> S.string.lead_notes
+        else -> null
     }
 }

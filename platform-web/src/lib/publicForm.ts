@@ -13,34 +13,144 @@ export type FormInfo = {
   inviter?: { code: string; name?: string | null; info?: string | null } | null;
   courses?: FormCourse[];
   form_token?: string;
+  /** The published layout (D230): which built-in fields show or are required, and the form's texts. */
+  layout?: FormLayout | null;
+  /** The institution's own fields this form shows, in order (D230). */
+  custom_fields?: PublicField[];
 };
 
-export type FormKey = 'public_apply' | 'public_refer';
+export type FormLayout = {
+  sections?: {
+    fields?: { key: string; hidden?: boolean; required?: boolean }[];
+  }[];
+  texts?: {
+    thanks_bn?: string;
+    thanks_en?: string;
+    intro_bn?: string;
+    intro_en?: string;
+  };
+};
+
+export type PublicFieldOption = {
+  key: string;
+  label_bn?: string;
+  label_en?: string;
+};
+
+export type PublicField = {
+  key: string;
+  type: string;
+  label_bn: string;
+  label_en?: string;
+  help_bn?: string | null;
+  options?: PublicFieldOption[];
+  required?: boolean;
+};
+
+export type FieldRule = "show" | "required" | "hidden";
+
+/** How the layout treats a built-in field; the course is required by default, the rest shown. */
+export function fieldRule(info: FormInfo, key: string): FieldRule {
+  for (const s of info.layout?.sections ?? []) {
+    for (const f of s.fields ?? []) {
+      if (f.key === key)
+        return f.hidden ? "hidden" : f.required ? "required" : "show";
+    }
+  }
+  return key === "course" ? "required" : "show";
+}
+
+/** Custom field values as typed on the page: text, a choice key, several choice keys, or yes / no. */
+export type CustomRaw = Record<string, string | string[] | boolean | undefined>;
+
+const NUMBER_TYPES = new Set(["integer", "decimal", "currency", "rating"]);
+
+/** The values to send, typed the way the server checks them; empty ones left out. Null when a number is not a number. */
+export function customValues(
+  fields: PublicField[],
+  raw: CustomRaw,
+): Record<string, unknown> | null {
+  const out: Record<string, unknown> = {};
+  for (const f of fields) {
+    const v = raw[f.key];
+    if (v === undefined || v === "" || (Array.isArray(v) && v.length === 0))
+      continue;
+    if (NUMBER_TYPES.has(f.type)) {
+      const n = Number(
+        String(v)
+          .replace(/[০-৯]/g, (c) => String("০১২৩৪৫৬৭৮৯".indexOf(c)))
+          .trim(),
+      );
+      if (!Number.isFinite(n) || (f.type === "integer" && !Number.isInteger(n)))
+        return null;
+      out[f.key] = n;
+    } else if (f.type === "phone") {
+      out[f.key] = bdMobile(String(v)) ?? String(v);
+    } else {
+      out[f.key] = typeof v === "string" ? v.trim() : v;
+    }
+  }
+  return out;
+}
+
+/** The first required custom field left empty, or null. */
+export function missingCustom(
+  fields: PublicField[],
+  raw: CustomRaw,
+): string | null {
+  for (const f of fields) {
+    const v = raw[f.key];
+    if (
+      f.required &&
+      (v === undefined || v === "" || (Array.isArray(v) && v.length === 0))
+    )
+      return f.key;
+  }
+  return null;
+}
+
+export type FormKey = "public_apply" | "public_refer";
 
 // Main codes are 8 letters, extra link codes XXXX-XXXX; typed codes may lose the dash or case.
 export const REF_CODE = /^[A-Za-z0-9]{4}-?[A-Za-z0-9]{4}$/;
 
-export const EDUCATION = ['SSC', 'HSC', 'স্নাতক (অনার্স/ডিগ্রি)', 'স্নাতকোত্তর', 'অন্যান্য'] as const;
-export const CALL_TIMES = ['সকাল', 'দুপুর', 'বিকাল', 'সন্ধ্যা', 'যেকোনো সময়'] as const;
+export const EDUCATION = [
+  "SSC",
+  "HSC",
+  "স্নাতক (অনার্স/ডিগ্রি)",
+  "স্নাতকোত্তর",
+  "অন্যান্য",
+] as const;
+export const CALL_TIMES = [
+  "সকাল",
+  "দুপুর",
+  "বিকাল",
+  "সন্ধ্যা",
+  "যেকোনো সময়",
+] as const;
 
 /** 01XXXXXXXXX from what people type (spaces, dashes, +880 / 880). Null when it is not a BD mobile. */
 export function bdMobile(raw: string): string | null {
-  let d = raw.replace(/[\s()-]/g, '');
-  d = d.replace(/^[০-৯]+$/, (m) => m.replace(/[০-৯]/g, (c) => String('০১২৩৪৫৬৭৮৯'.indexOf(c))));
-  if (d.startsWith('+880')) d = '0' + d.slice(4);
-  else if (d.startsWith('880')) d = '0' + d.slice(3);
+  let d = raw.replace(/[\s()-]/g, "");
+  d = d.replace(/^[০-৯]+$/, (m) =>
+    m.replace(/[০-৯]/g, (c) => String("০১২৩৪৫৬৭৮৯".indexOf(c))),
+  );
+  if (d.startsWith("+880")) d = "0" + d.slice(4);
+  else if (d.startsWith("880")) d = "0" + d.slice(3);
   return /^01[3-9]\d{8}$/.test(d) ? d : null;
 }
 
 export function collegeName(info: FormInfo): string {
-  return info.short_name || info.institution_bn || info.institution || '';
+  return info.short_name || info.institution_bn || info.institution || "";
 }
 
 /** The tab title names the inviter when there is one. */
 export function tabTitle(info: FormInfo): string {
   const college = collegeName(info);
   const who = info.inviter?.name;
-  return who ? `${who} আপনাকে আমন্ত্রণ জানিয়েছেন · ${college}` : `ভর্তির আবেদন · ${college}`;
+  return who
+    ? `${who} আপনাকে আমন্ত্রণ জানিয়েছেন · ${college}`
+    : `ভর্তির আবেদন · ${college}`;
 }
 
 export type FormFields = {
@@ -53,31 +163,46 @@ export type FormFields = {
   note: string;
 };
 
-export type FieldError = 'name' | 'phone' | 'course';
+export type FieldError = "name" | "phone" | "course" | "required";
 
-/** Course is required when the page offers any course (a single-course link preselects it). */
+/**
+ * Course is required when the page offers any course (a single-course link preselects it) and the layout
+ * does not make it optional or hide it; other fields the layout requires must be filled (D230).
+ */
 export function validate(f: FormFields, info: FormInfo): FieldError | null {
-  if (f.name.trim().length === 0 || f.name.trim().length > 80) return 'name';
-  if (!bdMobile(f.phone)) return 'phone';
-  if ((info.courses?.length ?? 0) > 0 && !info.courses!.some((c) => c.id === f.course_id)) return 'course';
+  if (f.name.trim().length === 0 || f.name.trim().length > 80) return "name";
+  if (!bdMobile(f.phone)) return "phone";
+  const courseRule = fieldRule(info, "course");
+  if ((info.courses?.length ?? 0) > 0 && courseRule !== "hidden") {
+    const picked = info.courses!.some((c) => c.id === f.course_id);
+    if (!picked && (courseRule === "required" || f.course_id !== ""))
+      return "course";
+  }
+  for (const k of ["education", "call_time", "area", "note"] as const) {
+    if (fieldRule(info, k) === "required" && f[k].trim() === "")
+      return "required";
+  }
   return null;
 }
 
 const ERRORS: Record<string, string> = {
-  name: 'অনুগ্রহ করে আপনার পুরো নাম লিখুন।',
-  phone: 'সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)।',
-  course: 'একটি কোর্স বেছে নিন।',
-  busy: 'এই মুহূর্তে অনেকে ফর্ম পাঠাচ্ছেন। কয়েক মিনিট পর আবার চেষ্টা করুন।',
-  too_many: 'এই নম্বর থেকে অনেকবার পাঠানো হয়েছে। এক ঘণ্টা পর আবার চেষ্টা করুন।',
-  expired: 'পাতাটি অনেকক্ষণ খোলা ছিল। পাতাটি রিফ্রেশ করে আবার পাঠান।',
-  closed: 'এই ফর্মটি এখন বন্ধ আছে।',
-  invalid: 'তথ্যগুলো আবার দেখে পাঠান।',
-  wrong_code: 'কোডটি মেলেনি। আবার চেষ্টা করুন।',
-  network: 'ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করুন।',
+  name: "অনুগ্রহ করে আপনার পুরো নাম লিখুন।",
+  phone: "সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)।",
+  course: "একটি কোর্স বেছে নিন।",
+  required: "তারকা (*) দেওয়া সব ঘর পূরণ করুন।",
+  number: "সংখ্যার ঘরে শুধু সংখ্যা লিখুন।",
+  busy: "এই মুহূর্তে অনেকে ফর্ম পাঠাচ্ছেন। কয়েক মিনিট পর আবার চেষ্টা করুন।",
+  too_many:
+    "এই নম্বর থেকে অনেকবার পাঠানো হয়েছে। এক ঘণ্টা পর আবার চেষ্টা করুন।",
+  expired: "পাতাটি অনেকক্ষণ খোলা ছিল। পাতাটি রিফ্রেশ করে আবার পাঠান।",
+  closed: "এই ফর্মটি এখন বন্ধ আছে।",
+  invalid: "তথ্যগুলো আবার দেখে পাঠান।",
+  wrong_code: "কোডটি মেলেনি। আবার চেষ্টা করুন।",
+  network: "ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করুন।",
 };
 
 export function errorText(code: string | null | undefined): string {
-  return ERRORS[code ?? ''] ?? ERRORS.invalid;
+  return ERRORS[code ?? ""] ?? ERRORS.invalid;
 }
 
 export function rpcUrl(name: string): string | null {
@@ -86,8 +211,12 @@ export function rpcUrl(name: string): string | null {
 }
 
 export function rpcHeaders(): Record<string, string> {
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '';
-  return { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json' };
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+  return {
+    apikey: key,
+    authorization: `Bearer ${key}`,
+    "content-type": "application/json",
+  };
 }
 
 /** Each load gets a fresh signed form token, so this is never cached. */
@@ -97,15 +226,15 @@ export async function fetchFormInfo(
   ref: string | null,
   fetcher: typeof fetch = fetch,
 ): Promise<FormInfo | null> {
-  const url = rpcUrl('public_form_info');
+  const url = rpcUrl("public_form_info");
   if (!url || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return null;
   if (ref !== null && !REF_CODE.test(ref)) return { open: false };
   try {
     const res = await fetcher(url, {
-      method: 'POST',
+      method: "POST",
       headers: rpcHeaders(),
       body: JSON.stringify({ p_slug: slug, p_form_key: formKey, p_ref: ref }),
-      cache: 'no-store',
+      cache: "no-store",
     });
     if (!res.ok) return null;
     return (await res.json()) as FormInfo;

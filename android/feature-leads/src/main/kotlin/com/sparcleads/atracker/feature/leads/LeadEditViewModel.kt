@@ -9,6 +9,7 @@ import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.model.CustomFields
 import com.sparcleads.atracker.core.model.DuplicateLead
 import com.sparcleads.atracker.core.model.FieldDef
+import com.sparcleads.atracker.core.model.FormRules
 import com.sparcleads.atracker.core.model.Lead
 import com.sparcleads.atracker.core.model.LeadDraft
 import com.sparcleads.atracker.core.model.LeadDrafts
@@ -44,12 +45,21 @@ data class LeadEditState(
     /** Other unsaved leads on this phone, for the "You have an unsaved lead" banner (§2.55). */
     val otherDrafts: List<LeadDraft> = emptyList(),
     /** The institution's lead fields (D229), in order. */
-    val fields: List<FieldDef> = emptyList()
+    val fields: List<FieldDef> = emptyList(),
+    /** The Add / Edit lead layout (D230): hidden and required fields, custom field order. */
+    val rules: FormRules = FormRules()
 ) {
-    val problems: List<LeadForm.Problem> get() = form.problems(coursesExist = lookups.courses.any { it.isActive })
+    val problems: List<LeadForm.Problem> get() =
+        form.problems(coursesExist = lookups.courses.any { it.isActive } && rules.required("course"))
+
+    /** Custom fields this form shows, in the layout's order (D230). */
+    val formFields: List<FieldDef> get() = rules.apply(fields)
+
+    /** Built-in fields the layout requires that are still empty (D230). */
+    val layoutMissing: List<String> get() = rules.missing(form)
 
     /** Custom fields with a problem, by key (D229). */
-    val customProblems: Map<String, String> get() = fields.filter { !it.archived && it.editable }
+    val customProblems: Map<String, String> get() = formFields
         .mapNotNull { f -> CustomFields.problem(f, form.custom[f.key])?.let { f.key to it } }.toMap()
 
     /** The `custom` object to save, or null when nothing changed. */
@@ -123,6 +133,9 @@ class LeadEditViewModel(
         }
         viewModelScope.launch {
             repo.fieldsList("lead").onSuccess { _state.value = _state.value.copy(fields = it) }
+        }
+        viewModelScope.launch {
+            repo.formRules(if (leadId == null) "add_lead" else "edit_lead").onSuccess { _state.value = _state.value.copy(rules = it) }
         }
         if (leadId != null) load(leadId)
         if (!presetPhone.isNullOrBlank()) checkDuplicates()
@@ -271,7 +284,7 @@ class LeadEditViewModel(
     override fun save(next: Boolean, onSaved: (String) -> Unit, onNext: () -> Unit) {
         val s = _state.value
         if (s.saving) return
-        if (s.problems.isNotEmpty() || s.customProblems.isNotEmpty()) {
+        if (s.problems.isNotEmpty() || s.customProblems.isNotEmpty() || s.layoutMissing.isNotEmpty()) {
             _state.value = s.copy(showProblems = true)
             return
         }

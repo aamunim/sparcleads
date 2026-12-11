@@ -1,26 +1,38 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 import {
   bdMobile,
   CALL_TIMES,
   collegeName,
+  customValues,
   EDUCATION,
   errorText,
+  fieldRule,
+  missingCustom,
   rpcHeaders,
   rpcUrl,
   validate,
+  type CustomRaw,
   type FormFields,
   type FormInfo,
-} from '@/lib/publicForm';
+  type PublicField,
+} from "@/lib/publicForm";
 
 type Props = { slug: string; info: FormInfo; refCode: string | null };
 
-async function rpc(name: string, body: unknown): Promise<Record<string, unknown> | null> {
+async function rpc(
+  name: string,
+  body: unknown,
+): Promise<Record<string, unknown> | null> {
   const url = rpcUrl(name);
   if (!url) return null;
   try {
-    const res = await fetch(url, { method: 'POST', headers: rpcHeaders(), body: JSON.stringify(body) });
+    const res = await fetch(url, {
+      method: "POST",
+      headers: rpcHeaders(),
+      body: JSON.stringify(body),
+    });
     if (!res.ok) return null;
     const text = await res.text();
     return text ? (JSON.parse(text) as Record<string, unknown>) : {};
@@ -35,27 +47,41 @@ function initials(name: string): string {
     .filter(Boolean)
     .slice(0, 2)
     .map((w) => w[0])
-    .join('')
+    .join("")
     .toUpperCase();
 }
 
-const box: React.CSSProperties = { display: 'block', width: '100%', padding: 10, fontSize: 16, boxSizing: 'border-box' };
+const box: React.CSSProperties = {
+  display: "block",
+  width: "100%",
+  padding: 10,
+  fontSize: 16,
+  boxSizing: "border-box",
+};
 
-function Chips({ options, value, onPick }: { options: readonly string[]; value: string; onPick: (v: string) => void }) {
+function Chips({
+  options,
+  value,
+  onPick,
+}: {
+  options: readonly string[];
+  value: string;
+  onPick: (v: string) => void;
+}) {
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
       {options.map((o) => (
         <button
           key={o}
           type="button"
-          onClick={() => onPick(value === o ? '' : o)}
+          onClick={() => onPick(value === o ? "" : o)}
           aria-pressed={value === o}
           style={{
-            padding: '6px 12px',
+            padding: "6px 12px",
             borderRadius: 16,
-            border: '1px solid #888',
-            background: value === o ? '#1f6f4a' : 'transparent',
-            color: value === o ? '#fff' : 'inherit',
+            border: "1px solid #888",
+            background: value === o ? "#1f6f4a" : "transparent",
+            color: value === o ? "#fff" : "inherit",
           }}
         >
           {o}
@@ -65,25 +91,172 @@ function Chips({ options, value, onPick }: { options: readonly string[]; value: 
   );
 }
 
+const chip = (on: boolean): React.CSSProperties => ({
+  padding: "6px 12px",
+  borderRadius: 16,
+  border: "1px solid #888",
+  background: on ? "#1f6f4a" : "transparent",
+  color: on ? "#fff" : "inherit",
+});
+
+/** One of the institution's own fields (D230), drawn by its type. */
+function CustomInput({
+  f,
+  value,
+  onChange,
+}: {
+  f: PublicField;
+  value: CustomRaw[string];
+  onChange: (v: CustomRaw[string]) => void;
+}) {
+  const label = f.label_bn + (f.required ? " *" : "");
+  const help = f.help_bn ? (
+    <span style={{ opacity: 0.75, fontSize: 14 }}>{f.help_bn}</span>
+  ) : null;
+  const options = f.options ?? [];
+  if (f.type === "yes_no") {
+    return (
+      <div>
+        {label}
+        <div style={{ display: "flex", gap: 6 }}>
+          {[
+            [true, "হ্যাঁ"],
+            [false, "না"],
+          ].map(([v, t]) => (
+            <button
+              key={String(v)}
+              type="button"
+              aria-pressed={value === v}
+              onClick={() => onChange(value === v ? undefined : (v as boolean))}
+              style={chip(value === v)}
+            >
+              {t as string}
+            </button>
+          ))}
+        </div>
+        {help}
+      </div>
+    );
+  }
+  if (f.type === "multi_select" || f.type === "rating") {
+    const list =
+      f.type === "rating"
+        ? ["1", "2", "3", "4", "5"].map((k) => ({
+            key: k,
+            label_bn: "★".repeat(Number(k)),
+          }))
+        : options;
+    const picked = Array.isArray(value)
+      ? value
+      : typeof value === "string" && value
+        ? [value]
+        : [];
+    const toggle = (k: string) => {
+      if (f.type === "rating") return onChange(picked[0] === k ? "" : k);
+      onChange(
+        picked.includes(k) ? picked.filter((x) => x !== k) : [...picked, k],
+      );
+    };
+    return (
+      <div>
+        {label}
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+          {list.map((o) => (
+            <button
+              key={o.key}
+              type="button"
+              aria-pressed={picked.includes(o.key)}
+              onClick={() => toggle(o.key)}
+              style={chip(picked.includes(o.key))}
+            >
+              {o.label_bn || o.key}
+            </button>
+          ))}
+        </div>
+        {help}
+      </div>
+    );
+  }
+  const text = typeof value === "string" ? value : "";
+  return (
+    <label>
+      {label}
+      {f.type === "dropdown" ? (
+        <select
+          style={box}
+          value={text}
+          onChange={(e) => onChange(e.target.value)}
+        >
+          <option value="">বেছে নিন</option>
+          {options.map((o) => (
+            <option key={o.key} value={o.key}>
+              {o.label_bn || o.key}
+            </option>
+          ))}
+        </select>
+      ) : f.type === "long_text" ? (
+        <textarea
+          style={box}
+          rows={3}
+          maxLength={2000}
+          value={text}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      ) : (
+        <input
+          style={box}
+          type={
+            f.type === "date"
+              ? "date"
+              : f.type === "email"
+                ? "email"
+                : f.type === "url"
+                  ? "url"
+                  : "text"
+          }
+          inputMode={
+            ["integer", "decimal", "currency"].includes(f.type)
+              ? "decimal"
+              : f.type === "phone"
+                ? "tel"
+                : undefined
+          }
+          maxLength={500}
+          value={text}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+      {help}
+    </label>
+  );
+}
+
 // The light Bangla admission page (spec §6.3 14.3): who invited you, three steps, the form, thanks.
 export default function AdmissionForm({ slug, info, refCode }: Props) {
   const courses = info.courses ?? [];
   const [f, setF] = useState<FormFields>({
-    name: '',
-    phone: '',
-    course_id: courses.length === 1 ? courses[0].id : '',
-    education: '',
-    call_time: '',
-    area: '',
-    note: '',
+    name: "",
+    phone: "",
+    course_id: courses.length === 1 ? courses[0].id : "",
+    education: "",
+    call_time: "",
+    area: "",
+    note: "",
   });
-  const [trap, setTrap] = useState('');
+  const custom = info.custom_fields ?? [];
+  const [cv, setCv] = useState<CustomRaw>({});
+  const texts = info.layout?.texts ?? {};
+  const shown = (k: string) => fieldRule(info, k) !== "hidden";
+  const star = (k: string) => (fieldRule(info, k) === "required" ? " *" : "");
+  const [trap, setTrap] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [phoneHint, setPhoneHint] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
-  const [verify, setVerify] = useState<{ id: string; masked: string } | null>(null);
-  const [code, setCode] = useState('');
+  const [verify, setVerify] = useState<{ id: string; masked: string } | null>(
+    null,
+  );
+  const [code, setCode] = useState("");
   const college = collegeName(info);
   const inviter = info.inviter;
 
@@ -93,14 +266,15 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
     const key = `refer-open:${refCode.toUpperCase()}`;
     try {
       if (sessionStorage.getItem(key)) return;
-      sessionStorage.setItem(key, '1');
+      sessionStorage.setItem(key, "1");
     } catch {
       // private windows still count
     }
-    void rpc('public_refer_open', { p_slug: slug, p_code: refCode });
+    void rpc("public_refer_open", { p_slug: slug, p_code: refCode });
   }, [slug, refCode]);
 
-  const set = (k: keyof FormFields) => (v: string) => setF((o) => ({ ...o, [k]: v }));
+  const set = (k: keyof FormFields) => (v: string) =>
+    setF((o) => ({ ...o, [k]: v }));
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
@@ -109,18 +283,30 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
       setError(errorText(bad));
       return;
     }
+    if (missingCustom(custom, cv)) return setError(errorText("required"));
+    const values = customValues(custom, cv);
+    if (!values) return setError(errorText("number"));
     setBusy(true);
     setError(null);
-    const out = await rpc('public_submit', {
+    const out = await rpc("public_submit", {
       p_form_token: info.form_token,
-      p_fields: { ...f, phone: bdMobile(f.phone), ref: refCode ?? undefined },
+      p_fields: {
+        ...f,
+        phone: bdMobile(f.phone),
+        ref: refCode ?? undefined,
+        custom: Object.keys(values).length > 0 ? values : undefined,
+      },
       p_honeypot: trap || null,
       p_device_hash: null,
     });
     setBusy(false);
-    if (!out) return setError(errorText('network'));
+    if (!out) return setError(errorText("network"));
     if (out.ok !== true) return setError(errorText(out.error as string));
-    if (out.need_code) return setVerify({ id: out.verification_id as string, masked: out.masked as string });
+    if (out.need_code)
+      return setVerify({
+        id: out.verification_id as string,
+        masked: out.masked as string,
+      });
     setDone(true);
   }
 
@@ -128,10 +314,13 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
     e.preventDefault();
     if (!verify) return;
     setBusy(true);
-    const out = await rpc('public_verify_code', { p_verification_id: verify.id, p_code: code.trim() });
+    const out = await rpc("public_verify_code", {
+      p_verification_id: verify.id,
+      p_code: code.trim(),
+    });
     setBusy(false);
-    if (!out) return setError(errorText('network'));
-    if (out.ok !== true) return setError(errorText('wrong_code'));
+    if (!out) return setError(errorText("network"));
+    if (out.ok !== true) return setError(errorText("wrong_code"));
     setDone(true);
   }
 
@@ -139,13 +328,22 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
     return (
       <section lang="bn">
         <h2>ধন্যবাদ! আপনার তথ্য আমরা পেয়েছি।</h2>
-        <p>
-          {college}-এর একজন প্রতিনিধি {f.call_time && f.call_time !== 'যেকোনো সময়' ? `${f.call_time}য়` : 'শীঘ্রই'} আপনাকে কল
-          করবেন।
-        </p>
+        {texts.thanks_bn ? (
+          <p style={{ whiteSpace: "pre-line" }}>{texts.thanks_bn}</p>
+        ) : (
+          <p>
+            {college}-এর একজন প্রতিনিধি{" "}
+            {f.call_time && f.call_time !== "যেকোনো সময়"
+              ? `${f.call_time}য়`
+              : "শীঘ্রই"}{" "}
+            আপনাকে কল করবেন।
+          </p>
+        )}
         {info.phone && (
           <p>
-            <a href={`tel:${info.phone}`}>📞 এখনই কলেজে কল করুন ({info.phone})</a>
+            <a href={`tel:${info.phone}`}>
+              📞 এখনই কলেজে কল করুন ({info.phone})
+            </a>
           </p>
         )}
         {info.address && <p>📍 {info.address}</p>}
@@ -156,17 +354,24 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
   return (
     <section lang="bn" style={{ maxWidth: 480 }}>
       {inviter?.name && (
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center', margin: '12px 0' }}>
+        <div
+          style={{
+            display: "flex",
+            gap: 12,
+            alignItems: "center",
+            margin: "12px 0",
+          }}
+        >
           <span
             aria-hidden
             style={{
               width: 44,
               height: 44,
               borderRadius: 22,
-              background: '#1f6f4a',
-              color: '#fff',
-              display: 'grid',
-              placeItems: 'center',
+              background: "#1f6f4a",
+              color: "#fff",
+              display: "grid",
+              placeItems: "center",
               fontWeight: 700,
             }}
           >
@@ -176,7 +381,9 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
             <strong>
               {inviter.name} আপনাকে {college}-তে আমন্ত্রণ জানিয়েছেন
             </strong>
-            {inviter.info && <div style={{ opacity: 0.75 }}>{inviter.info}</div>}
+            {inviter.info && (
+              <div style={{ opacity: 0.75 }}>{inviter.info}</div>
+            )}
           </div>
         </div>
       )}
@@ -186,7 +393,7 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
         <li>কলেজে এসে ভর্তি নিশ্চিত করুন</li>
       </ol>
       {error && (
-        <p role="alert" style={{ color: '#b42318' }}>
+        <p role="alert" style={{ color: "#b42318" }}>
           {error}
         </p>
       )}
@@ -201,15 +408,37 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
             onChange={(e) => setCode(e.target.value)}
             aria-label="কোড"
           />
-          <button type="submit" disabled={busy} style={{ ...box, marginTop: 12 }}>
+          <button
+            type="submit"
+            disabled={busy}
+            style={{ ...box, marginTop: 12 }}
+          >
             নিশ্চিত করুন
           </button>
         </form>
       ) : (
-        <form onSubmit={send} style={{ display: 'grid', gap: 12 }}>
+        <form onSubmit={send} style={{ display: "grid", gap: 12 }}>
+          {texts.intro_bn && (
+            <p
+              style={{
+                margin: 0,
+                padding: "8px 12px",
+                borderRadius: 8,
+                background: "#fff6e0",
+                whiteSpace: "pre-line",
+              }}
+            >
+              {texts.intro_bn}
+            </p>
+          )}
           <label>
             পুরো নাম *
-            <input style={box} value={f.name} maxLength={80} onChange={(e) => set('name')(e.target.value)} />
+            <input
+              style={box}
+              value={f.name}
+              maxLength={80}
+              onChange={(e) => set("name")(e.target.value)}
+            />
           </label>
           <label>
             মোবাইল নম্বর *
@@ -218,15 +447,21 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
               inputMode="tel"
               placeholder="01XXXXXXXXX"
               value={f.phone}
-              onChange={(e) => set('phone')(e.target.value)}
-              onBlur={() => setPhoneHint(f.phone !== '' && !bdMobile(f.phone))}
+              onChange={(e) => set("phone")(e.target.value)}
+              onBlur={() => setPhoneHint(f.phone !== "" && !bdMobile(f.phone))}
             />
-            {phoneHint && <span style={{ color: '#b42318' }}>{errorText('phone')}</span>}
+            {phoneHint && (
+              <span style={{ color: "#b42318" }}>{errorText("phone")}</span>
+            )}
           </label>
-          {courses.length > 0 && (
+          {courses.length > 0 && shown("course") && (
             <label>
-              কোর্স *
-              <select style={box} value={f.course_id} onChange={(e) => set('course_id')(e.target.value)}>
+              কোর্স{star("course")}
+              <select
+                style={box}
+                value={f.course_id}
+                onChange={(e) => set("course_id")(e.target.value)}
+              >
                 {courses.length > 1 && <option value="">বেছে নিন</option>}
                 {courses.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -236,39 +471,73 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
               </select>
             </label>
           )}
-          <div>
-            বর্তমান শিক্ষা
-            <Chips options={EDUCATION} value={f.education} onPick={set('education')} />
-          </div>
-          <div>
-            কখন কল করলে সুবিধা
-            <Chips options={CALL_TIMES} value={f.call_time} onPick={set('call_time')} />
-          </div>
-          <label>
-            এলাকা
-            <input
-              style={box}
-              placeholder="যেমন: মিরপুর, ঢাকা"
-              maxLength={80}
-              value={f.area}
-              onChange={(e) => set('area')(e.target.value)}
+          {shown("education") && (
+            <div>
+              বর্তমান শিক্ষা{star("education")}
+              <Chips
+                options={EDUCATION}
+                value={f.education}
+                onPick={set("education")}
+              />
+            </div>
+          )}
+          {shown("call_time") && (
+            <div>
+              কখন কল করলে সুবিধা{star("call_time")}
+              <Chips
+                options={CALL_TIMES}
+                value={f.call_time}
+                onPick={set("call_time")}
+              />
+            </div>
+          )}
+          {custom.map((cf) => (
+            <CustomInput
+              key={cf.key}
+              f={cf}
+              value={cv[cf.key]}
+              onChange={(v) => setCv((o) => ({ ...o, [cf.key]: v }))}
             />
-          </label>
-          <label>
-            প্রশ্ন বা নোট
-            <textarea style={box} rows={3} maxLength={500} value={f.note} onChange={(e) => set('note')(e.target.value)} />
-          </label>
+          ))}
+          {shown("area") && (
+            <label>
+              এলাকা{star("area")}
+              <input
+                style={box}
+                placeholder="যেমন: মিরপুর, ঢাকা"
+                maxLength={80}
+                value={f.area}
+                onChange={(e) => set("area")(e.target.value)}
+              />
+            </label>
+          )}
+          {shown("note") && (
+            <label>
+              প্রশ্ন বা নোট{star("note")}
+              <textarea
+                style={box}
+                rows={3}
+                maxLength={500}
+                value={f.note}
+                onChange={(e) => set("note")(e.target.value)}
+              />
+            </label>
+          )}
           <input
             tabIndex={-1}
             autoComplete="off"
             aria-hidden
             value={trap}
             onChange={(e) => setTrap(e.target.value)}
-            style={{ position: 'absolute', left: -9999, width: 1, height: 1 }}
+            style={{ position: "absolute", left: -9999, width: 1, height: 1 }}
             name="website"
           />
-          <button type="submit" disabled={busy} style={{ ...box, background: '#1f6f4a', color: '#fff', border: 0 }}>
-            {busy ? 'পাঠানো হচ্ছে…' : 'পাঠান'}
+          <button
+            type="submit"
+            disabled={busy}
+            style={{ ...box, background: "#1f6f4a", color: "#fff", border: 0 }}
+          >
+            {busy ? "পাঠানো হচ্ছে…" : "পাঠান"}
           </button>
         </form>
       )}

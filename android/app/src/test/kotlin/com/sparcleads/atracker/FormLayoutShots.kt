@@ -1,0 +1,132 @@
+package com.sparcleads.atracker
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.sparcleads.atracker.core.model.FieldDef
+import com.sparcleads.atracker.core.model.FieldMode
+import com.sparcleads.atracker.core.model.FormRules
+import com.sparcleads.atracker.core.model.FormSettings
+import com.sparcleads.atracker.core.model.FormSummary
+import com.sparcleads.atracker.core.model.FormTestResult
+import com.sparcleads.atracker.core.ui.AppTheme
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Settings → Forms (D230) in Bangla, with made-up sample data. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "bn-w390dp-h1300dp-xhdpi")
+class FormLayoutShots {
+    @get:Rule val rule = createComposeRule()
+
+    private fun shot(name: String, content: @Composable () -> Unit) {
+        rule.setContent { AppTheme { content() } }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/app/$name.png")
+    }
+
+    private val defs = listOf(
+        FieldDef("1", "ssc_gpa", "decimal", "SSC GPA", "SSC GPA", sort = 1),
+        FieldDef(
+            "2",
+            "blood_group",
+            "dropdown",
+            "Blood group",
+            "রক্তের গ্রুপ",
+            sort = 2,
+            config = Json.parseToJsonElement("""{"options":[{"key":"a","label_en":"A+","label_bn":"A+"}],"required":true}""").jsonObject
+        ),
+        FieldDef("3", "hostel", "yes_no", "Needs hostel", "হোস্টেল লাগবে", sort = 3),
+        FieldDef("4", "birth_date", "date", "Date of birth", "জন্মতারিখ", sort = 4)
+    )
+
+    private val leadLayout = FormRules(
+        mapOf(
+            "name" to FieldMode.REQUIRED,
+            "phone" to FieldMode.REQUIRED,
+            "workplace" to FieldMode.HIDDEN,
+            "referred_by" to FieldMode.HIDDEN,
+            "email" to FieldMode.REQUIRED,
+            "birth_date" to FieldMode.HIDDEN
+        )
+    ).toLayout(FormRules.LEAD_BUILTINS + listOf("ssc_gpa", "blood_group", "hostel", "birth_date"))
+
+    private val leadSettings = FormSettings(
+        "add_lead",
+        version = 4,
+        layout = leadLayout,
+        systemFields = listOf("name", "phone"),
+        builtinFields = FormRules.LEAD_BUILTINS
+    )
+
+    private val publicSettings = FormSettings(
+        "public_apply",
+        version = 2,
+        layout = FormRules(mapOf("ssc_gpa" to FieldMode.REQUIRED, "hostel" to FieldMode.SHOW)).toLayout(
+            FormRules.PUBLIC_BUILTINS + listOf("ssc_gpa", "hostel")
+        ),
+        protection = Json.parseToJsonElement(
+            """{"doubtful_from":30,"junk_from":70,"doubtful_action":"hold","junk_action":"drop"}"""
+        ).jsonObject,
+        systemFields = listOf("name", "phone"),
+        builtinFields = FormRules.PUBLIC_BUILTINS,
+        slug = "udayan"
+    )
+
+    @Test fun list() = shot("fl-forms") {
+        FormsBody(
+            listOf(
+                FormSummary("add_lead", 4, hidden = 3, required = 4),
+                FormSummary("edit_lead"),
+                FormSummary("public_apply", 2, hidden = 1, protection = publicSettings.protection),
+                FormSummary("public_refer", protection = publicSettings.protection)
+            ),
+            null,
+            onOpen = {},
+            onRetry = {},
+            onBack = {}
+        )
+    }
+
+    @Config(qualifiers = "bn-w390dp-h2300dp-xhdpi")
+    @Test
+    fun leadForm() = shot("fl-lead") {
+        FormEditBody(
+            "add_lead", leadSettings, defs,
+            formDraftOf(leadSettings, defs).let {
+                it.copy(modes = it.modes + ("area" to FieldMode.REQUIRED))
+            },
+            changed = true, busy = false, saved = false, error = null, test = null,
+            onChange = {}, onReset = {}, onTest = {}, onPublish = {}, onRetry = {}, onBack = {}
+        )
+    }
+
+    @Config(qualifiers = "bn-w390dp-h2400dp-xhdpi")
+    @Test
+    fun protect() = shot("fl-protect") {
+        FormEditBody(
+            "public_apply", publicSettings, defs, formDraftOf(publicSettings, defs),
+            changed = false, busy = false, saved = true, error = null,
+            test = FormTestResult(70, listOf("bad_name", "link_in_note"), "junk", "drop"),
+            onChange = {}, onReset = {}, onTest = {}, onPublish = {}, onRetry = {}, onBack = {},
+            startTab = "protect"
+        )
+    }
+
+    @Config(qualifiers = "bn-w390dp-h1500dp-xhdpi")
+    @Test
+    fun publicFields() = shot("fl-public") {
+        FormEditBody(
+            "public_apply", publicSettings, defs, formDraftOf(publicSettings, defs),
+            changed = true, busy = false, saved = false, error = null, test = null,
+            onChange = {}, onReset = {}, onTest = {}, onPublish = {}, onRetry = {}, onBack = {}
+        )
+    }
+}
