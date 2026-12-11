@@ -115,7 +115,7 @@ begin
         if k not in ('thanks_bn', 'thanks_en', 'intro_bn', 'intro_en') then
             raise exception 'Unknown form text: %', k using errcode = '22023';
         end if;
-        if jsonb_typeof(v) <> 'string' or length(v #>> '{}') > case when k like 'thanks%' then 500 else 300 end then
+        if jsonb_typeof(v) <> 'string' or length(v #>> '{}') > (case when k like 'thanks%' then 500 else 300 end) then
             raise exception 'Form texts are at most 500 letters (thank-you) or 300 (top line).' using errcode = '22023';
         end if;
     end loop;

@@ -75,6 +75,10 @@ import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.FieldDraft
 import com.sparcleads.atracker.core.model.FormEntry
 import com.sparcleads.atracker.core.model.FormReviewResult
+import com.sparcleads.atracker.core.model.FormRules
+import com.sparcleads.atracker.core.model.FormSettings
+import com.sparcleads.atracker.core.model.FormSummary
+import com.sparcleads.atracker.core.model.FormTestResult
 import com.sparcleads.atracker.core.model.Handover
 import com.sparcleads.atracker.core.model.HandoverPerson
 import com.sparcleads.atracker.core.model.HandoverResult
@@ -2629,6 +2633,41 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     suspend fun blockImport(numbers: List<String>): Result<BlockImport> =
         api.rpc("block_import", buildJsonObject { put("p_numbers", strings(numbers)) })
+
+    // --- Settings → Forms (20261215000100_form_settings.sql, D230) ---
+
+    /** The published layout's rules for a form; edit_lead falls back to add_lead. */
+    suspend fun formRules(formKey: String): Result<FormRules> = runCatching {
+        suspend fun layoutOf(key: String): JsonObject? {
+            val r = api.rpc<JsonObject>("get_form", buildJsonObject { put("p_form_key", key) }).getOrThrow()
+            return ((r["layout"] as? JsonObject)?.get("layout")) as? JsonObject
+        }
+        FormRules.from(layoutOf(formKey) ?: if (formKey == "edit_lead") layoutOf("add_lead") else null)
+    }
+
+    suspend fun formsOverview(): Result<List<FormSummary>> = api.rpc("forms_overview", buildJsonObject {})
+
+    suspend fun formSettings(formKey: String): Result<FormSettings> =
+        api.rpc("form_settings", buildJsonObject { put("p_form_key", formKey) })
+
+    suspend fun publishForm(formKey: String, layout: JsonObject, expectedVersion: Int): Result<Int> = api.rpc(
+        "publish_form",
+        buildJsonObject {
+            put("p_form_key", formKey)
+            put("p_level_id", null as String?)
+            put("p_layout", layout)
+            put("p_expected_version", expectedVersion)
+        }
+    )
+
+    suspend fun formProtectionTest(formKey: String, fields: JsonObject, protection: JsonObject): Result<FormTestResult> = api.rpc(
+        "form_protection_test",
+        buildJsonObject {
+            put("p_form_key", formKey)
+            put("p_fields", fields)
+            put("p_protection", protection)
+        }
+    )
 
     // --- Deleted leads and the change log (20261202002300_trash_changes.sql, §2.21, §2.22) ---
 

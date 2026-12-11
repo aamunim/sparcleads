@@ -558,6 +558,7 @@ fun HomeScreen(
             "modules" -> ModulesScreen(leads, onBack = back)
             "fields" -> FieldsScreen(leads, onBack = back)
             "blocklist" -> BlockListScreen(leads, onBack = back)
+            "forms" -> FormsScreen(leads, onBack = back)
             else -> SecurityPolicyScreen(leads, tenant, onBack = back)
         }
         return

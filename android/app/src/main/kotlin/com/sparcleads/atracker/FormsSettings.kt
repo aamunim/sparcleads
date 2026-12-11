@@ -59,7 +59,7 @@ import kotlinx.coroutines.launch
 // Settings → Forms & fields (D229): the institution's own lead fields and the block list.
 
 /** The Settings hub tiles that open a screen in this file. */
-internal val FORMS_TILES = setOf("fields", "blocklist")
+internal val FORMS_TILES = setOf("fields", "blocklist", "forms")
 
 private fun bn() = java.util.Locale.getDefault().language == "bn"
 
