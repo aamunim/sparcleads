@@ -44,6 +44,12 @@ private fun section(key: String): Int = when (key) {
 
 /** Title and one-line description of a tile. */
 private fun tileText(key: String): Pair<Int, Int> = when (key) {
+    "instprofile" -> S.string.hub_instprofile_t to S.string.hub_instprofile_d
+    "branches" -> S.string.hub_branches_t to S.string.hub_branches_d
+    "branding" -> S.string.hub_branding_t to S.string.hub_branding_d
+    "terms" -> S.string.hub_terms_t to S.string.hub_terms_d
+    "modules" -> S.string.hub_modules_t to S.string.hub_modules_d
+    "securitypolicy" -> S.string.hub_secpolicy_t to S.string.hub_secpolicy_d
     "members" -> S.string.hub_members_t to S.string.hub_members_d
     "language" -> S.string.hub_language_t to S.string.hub_language_d
     "types" -> S.string.hub_ityp_t to S.string.hub_ityp_d

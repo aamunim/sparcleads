@@ -14,6 +14,12 @@ object SettingsHub {
     val sections = listOf("institution", "admissions", "leads", "office", "data", "team")
 
     val tiles = listOf(
+        HubTile("instprofile", "institution", listOf("settings.manage"), needsWrite = true),
+        HubTile("branches", "institution", listOf("config.branches"), needsWrite = true),
+        HubTile("branding", "institution", listOf("config.branding"), needsWrite = true),
+        HubTile("terms", "institution", listOf("config.terminology"), needsWrite = true),
+        HubTile("modules", "institution", listOf("config.modules"), needsWrite = true),
+        HubTile("securitypolicy", "institution", listOf("security.manage"), needsWrite = true),
         HubTile("members", "institution", listOf("members.invite", "users.manage", "members.deactivate")),
         HubTile("language", "institution"),
         HubTile("types", "institution", listOf("onboarding.manage"), needsWrite = true),

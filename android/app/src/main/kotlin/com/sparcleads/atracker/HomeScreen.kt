@@ -123,6 +123,7 @@ fun HomeScreen(
     var listsOpen by rememberSaveable { mutableStateOf(false) }
     var membersOpen by rememberSaveable { mutableStateOf(false) }
     var hubOpen by rememberSaveable { mutableStateOf(false) }
+    var instOpen by rememberSaveable { mutableStateOf<String?>(null) }
     var listStart by rememberSaveable { mutableStateOf<String?>(null) }
     var tab by rememberSaveable { mutableStateOf("home") }
     var due by remember { mutableStateOf<DueCalls?>(null) }
@@ -202,7 +203,7 @@ fun HomeScreen(
     var syncReady by remember { mutableStateOf(true) }
     var syncCheck by remember { mutableIntStateOf(0) }
     val onHome = tab == "home" && !leadsOpen && !callsOpen && leadStart == null && !inboxOpen && !hubOpen && !callSyncOpen &&
-        typesOpen == null
+        typesOpen == null && instOpen == null
     // call sync reminders and "Sync required" (§5.3 5.9)
     LaunchedEffect(institutionId, onHome, syncCheck) {
         if (onHome) {
@@ -546,6 +547,20 @@ fun HomeScreen(
         return
     }
 
+    instOpen?.let { screen ->
+        val back = { instOpen = null }
+        val p = status.bootstrap.permissions
+        when (screen) {
+            "instprofile" -> InstitutionProfileScreen(leads, onBranding = { instOpen = "branding" }, onBack = back)
+            "branches" -> BranchesScreen(leads, canModules = "*" in p || "config.modules" in p, onBack = back)
+            "branding" -> BrandingScreen(leads, institutionId, status.bootstrap.institution.name, onBack = back)
+            "terms" -> TermsScreen(leads, onBack = back)
+            "modules" -> ModulesScreen(leads, onBack = back)
+            else -> SecurityPolicyScreen(leads, tenant, onBack = back)
+        }
+        return
+    }
+
     if (hubOpen) {
         SettingsHubScreen(status.bootstrap.permissions, status.bootstrap.institution.writable, onOpen = { key ->
             when {
@@ -558,6 +573,7 @@ fun HomeScreen(
                     listsOpen = true
                 }
                 key == "notnow" -> leadStart = "notnowsettings"
+                key in INSTITUTION_TILES -> instOpen = key
                 else -> leadStart = key
             }
         }, onBack = { hubOpen = false })

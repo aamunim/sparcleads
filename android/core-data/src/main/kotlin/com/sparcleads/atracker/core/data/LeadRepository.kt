@@ -22,6 +22,7 @@ import com.sparcleads.atracker.core.model.BankRow
 import com.sparcleads.atracker.core.model.BankSummary
 import com.sparcleads.atracker.core.model.BillingQuote
 import com.sparcleads.atracker.core.model.BillingStatus
+import com.sparcleads.atracker.core.model.Branch
 import com.sparcleads.atracker.core.model.BuilderResult
 import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.CallLock
@@ -78,6 +79,7 @@ import com.sparcleads.atracker.core.model.HolidaySaved
 import com.sparcleads.atracker.core.model.HomeSummary
 import com.sparcleads.atracker.core.model.ImportBatch
 import com.sparcleads.atracker.core.model.ImportChunk
+import com.sparcleads.atracker.core.model.InstitutionProfile
 import com.sparcleads.atracker.core.model.IntegrationText
 import com.sparcleads.atracker.core.model.Integrations
 import com.sparcleads.atracker.core.model.Invoice
@@ -109,6 +111,7 @@ import com.sparcleads.atracker.core.model.LotteryImportResult
 import com.sparcleads.atracker.core.model.MadeLink
 import com.sparcleads.atracker.core.model.MergePreview
 import com.sparcleads.atracker.core.model.MeritPreview
+import com.sparcleads.atracker.core.model.ModuleRow
 import com.sparcleads.atracker.core.model.MoveResult
 import com.sparcleads.atracker.core.model.NextYearPlan
 import com.sparcleads.atracker.core.model.NotNowLead
@@ -198,6 +201,7 @@ import com.sparcleads.atracker.core.model.TeamLost
 import com.sparcleads.atracker.core.model.TemplateContext
 import com.sparcleads.atracker.core.model.TemplateList
 import com.sparcleads.atracker.core.model.TemplateReport
+import com.sparcleads.atracker.core.model.TermValue
 import com.sparcleads.atracker.core.model.TestsPage
 import com.sparcleads.atracker.core.model.ThanksText
 import com.sparcleads.atracker.core.model.TodayVisit
@@ -2462,6 +2466,98 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_expected_version", version)
         }
     )
+
+    // --- Settings → Institution (D228) ---
+
+    suspend fun institutionProfile(): Result<InstitutionProfile> = api.rpc("institution_profile")
+
+    suspend fun saveInstitutionProfile(p: InstitutionProfile): Result<InstitutionProfile> = api.rpc(
+        "institution_profile_save",
+        buildJsonObject {
+            put(
+                "p",
+                buildJsonObject {
+                    put("name", p.name)
+                    put("name_bn", p.nameBn)
+                    put("short_name", p.shortName)
+                    put("phone", p.phone)
+                    put("email", p.email)
+                    put("address", p.address)
+                    put("district", p.district)
+                    put("website", p.website)
+                    put("receipt_name", p.receiptName)
+                }
+            )
+        }
+    )
+
+    suspend fun branchList(): Result<List<Branch>> = api.rpc("branches_list")
+
+    suspend fun branchSave(id: String?, name: String, code: String?): Result<String> = api.rpc(
+        "branch_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_name", name)
+            put("p_code", code)
+        }
+    )
+
+    suspend fun branchSetActive(id: String, active: Boolean): Result<Unit> = api.rpcUnit(
+        "branch_set_active",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_active", active)
+        }
+    )
+
+    suspend fun terms(): Result<Map<String, TermValue>> = api.rpc("get_terms")
+
+    /** Saves one word; empty texts go back to the built-in word in that language. */
+    suspend fun setTerm(key: String, en: String, enPlural: String, bn: String): Result<Unit> = api.rpcUnit(
+        "set_terms",
+        buildJsonObject {
+            put(
+                "p_items",
+                JsonArray(
+                    listOf(
+                        buildJsonObject {
+                            put("key", key)
+                            put("en", en)
+                            put("en_plural", enPlural)
+                            put("bn", bn)
+                        }
+                    )
+                )
+            )
+        }
+    )
+
+    /** Back to the built-in words: these keys, or all when null. */
+    suspend fun resetTerms(keys: List<String>?): Result<Unit> = api.rpcUnit(
+        "reset_terms",
+        buildJsonObject { put("p_keys", keys?.let { strings(it) } ?: JsonNull) }
+    )
+
+    suspend fun modules(): Result<List<ModuleRow>> = api.rpc("get_modules")
+
+    suspend fun setModule(key: String, on: Boolean): Result<Unit> = api.rpcUnit(
+        "set_module",
+        buildJsonObject {
+            put("p_key", key)
+            put("p_enabled", on)
+        }
+    )
+
+    /** Puts a logo in the public `branding` bucket; returns the path the branding setting keeps ("logo/…png"). */
+    suspend fun brandingLogoUpload(institutionId: String, bytes: ByteArray): Result<String> = api.guard {
+        val name = "logo/${java.util.UUID.randomUUID().toString().take(12)}.png"
+        storageCall("object/branding/$institutionId/$name", "POST", bytes, "image/png")
+        name
+    }
+
+    /** The logo's bytes, for the preview. */
+    suspend fun brandingLogo(institutionId: String, path: String): Result<ByteArray> =
+        api.guard { storageCall("object/public/branding/$institutionId/$path", "GET") }
 
     // --- Deleted leads and the change log (20261202002300_trash_changes.sql, §2.21, §2.22) ---
 
