@@ -6,7 +6,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sparcleads.atracker.core.data.DraftStore
 import com.sparcleads.atracker.core.data.LeadRepository
+import com.sparcleads.atracker.core.model.CustomFields
 import com.sparcleads.atracker.core.model.DuplicateLead
+import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.Lead
 import com.sparcleads.atracker.core.model.LeadDraft
 import com.sparcleads.atracker.core.model.LeadDrafts
@@ -20,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
 
 /** Where a new lead's draft goes: this user's drafts in this institution (§2.55). */
 class DraftHook(val store: DraftStore, val userId: String, val institutionId: String)
@@ -39,9 +42,23 @@ data class LeadEditState(
     val original: Lead? = null,
     val originalCourses: List<String> = emptyList(),
     /** Other unsaved leads on this phone, for the "You have an unsaved lead" banner (§2.55). */
-    val otherDrafts: List<LeadDraft> = emptyList()
+    val otherDrafts: List<LeadDraft> = emptyList(),
+    /** The institution's lead fields (D229), in order. */
+    val fields: List<FieldDef> = emptyList()
 ) {
     val problems: List<LeadForm.Problem> get() = form.problems(coursesExist = lookups.courses.any { it.isActive })
+
+    /** Custom fields with a problem, by key (D229). */
+    val customProblems: Map<String, String> get() = fields.filter { !it.archived && it.editable }
+        .mapNotNull { f -> CustomFields.problem(f, form.custom[f.key])?.let { f.key to it } }.toMap()
+
+    /** The `custom` object to save, or null when nothing changed. */
+    fun customToSave(): JsonObject? {
+        if (fields.none { !it.archived && it.editable }) return null
+        val base = original?.custom ?: JsonObject(emptyMap())
+        val next = CustomFields.merge(fields, form.custom, base)
+        return next.takeIf { it != base }
+    }
     val sourceLocked: Boolean get() = original?.sourceId != null
 }
 
@@ -104,6 +121,9 @@ class LeadEditViewModel(
                 )
             }
         }
+        viewModelScope.launch {
+            repo.fieldsList("lead").onSuccess { _state.value = _state.value.copy(fields = it) }
+        }
         if (leadId != null) load(leadId)
         if (!presetPhone.isNullOrBlank()) checkDuplicates()
     }
@@ -114,7 +134,7 @@ class LeadEditViewModel(
                 .onSuccess { d ->
                     val lead = d.lead ?: return@onSuccess
                     _state.value = _state.value.copy(
-                        form = LeadForm.from(lead, d.courses),
+                        form = LeadForm.from(lead, d.courses).copy(custom = CustomFields.toRaw(lead.custom)),
                         original = lead,
                         originalCourses = d.courses,
                         loading = false,
@@ -251,7 +271,7 @@ class LeadEditViewModel(
     override fun save(next: Boolean, onSaved: (String) -> Unit, onNext: () -> Unit) {
         val s = _state.value
         if (s.saving) return
-        if (s.problems.isNotEmpty()) {
+        if (s.problems.isNotEmpty() || s.customProblems.isNotEmpty()) {
             _state.value = s.copy(showProblems = true)
             return
         }
@@ -263,7 +283,7 @@ class LeadEditViewModel(
         viewModelScope.launch {
             val original = s.original
             if (leadId == null || original == null) {
-                repo.create(s.form.toRow(forEdit = false), s.form.courseIds.toList(), requestId)
+                repo.create(s.form.toRow(forEdit = false), s.form.courseIds.toList(), requestId, s.customToSave())
                     .onSuccess { id ->
                         requestId = UUID.randomUUID().toString()
                         if (draftsOn) draftSaved()
@@ -287,7 +307,7 @@ class LeadEditViewModel(
             } else {
                 val changes = s.form.toRow(forEdit = true).filterKeys { it != "source_id" || !s.sourceLocked }
                 val courses = s.form.courseIds.toList().takeIf { it.toSet() != s.originalCourses.toSet() }
-                repo.update(leadId, changes, original.version, courses)
+                repo.update(leadId, changes, original.version, courses, s.customToSave())
                     .onSuccess { r ->
                         if (r.conflict) {
                             _state.value = _state.value.copy(saving = false, conflictBy = r.by.orEmpty())

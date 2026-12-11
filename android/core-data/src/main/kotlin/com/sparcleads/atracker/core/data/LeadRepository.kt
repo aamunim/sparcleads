@@ -22,6 +22,8 @@ import com.sparcleads.atracker.core.model.BankRow
 import com.sparcleads.atracker.core.model.BankSummary
 import com.sparcleads.atracker.core.model.BillingQuote
 import com.sparcleads.atracker.core.model.BillingStatus
+import com.sparcleads.atracker.core.model.BlockImport
+import com.sparcleads.atracker.core.model.BlockList
 import com.sparcleads.atracker.core.model.Branch
 import com.sparcleads.atracker.core.model.BuilderResult
 import com.sparcleads.atracker.core.model.BulkResult
@@ -69,6 +71,8 @@ import com.sparcleads.atracker.core.model.EventReport
 import com.sparcleads.atracker.core.model.EventRow
 import com.sparcleads.atracker.core.model.EventsAccess
 import com.sparcleads.atracker.core.model.ExternalAppsPage
+import com.sparcleads.atracker.core.model.FieldDef
+import com.sparcleads.atracker.core.model.FieldDraft
 import com.sparcleads.atracker.core.model.FormEntry
 import com.sparcleads.atracker.core.model.FormReviewResult
 import com.sparcleads.atracker.core.model.Handover
@@ -279,22 +283,29 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun create(
         row: Map<String, String?>,
         courseIds: List<String>,
-        requestId: String = UUID.randomUUID().toString()
+        requestId: String = UUID.randomUUID().toString(),
+        custom: JsonObject? = null
     ): Result<String> = api.rpc(
         "create_lead",
         buildJsonObject {
-            put("p_row", row.toJson())
+            put("p_row", row.toJson().withCustom(custom))
             put("p_course_ids", strings(courseIds))
             put("p_tag_ids", JsonArray(emptyList()))
             put("p_request_id", requestId)
         }
     )
 
-    suspend fun update(id: String, changes: Map<String, String?>, version: Int, courseIds: List<String>?): Result<UpdateResult> = api.rpc(
+    suspend fun update(
+        id: String,
+        changes: Map<String, String?>,
+        version: Int,
+        courseIds: List<String>?,
+        custom: JsonObject? = null
+    ): Result<UpdateResult> = api.rpc(
         "update_lead",
         buildJsonObject {
             put("p_id", id)
-            put("p_changes", changes.toJson())
+            put("p_changes", changes.toJson().withCustom(custom))
             put("p_version", version)
             put("p_course_ids", courseIds?.let { strings(it) } ?: JsonNull)
             put("p_tag_ids", JsonNull)
@@ -2559,6 +2570,66 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun brandingLogo(institutionId: String, path: String): Result<ByteArray> =
         api.guard { storageCall("object/public/branding/$institutionId/$path", "GET") }
 
+    // --- Custom fields and the block list (D229)
+
+    suspend fun fieldsList(entity: String = "lead"): Result<List<FieldDef>> =
+        api.rpc("fields_list", buildJsonObject { put("p_entity", entity) })
+
+    suspend fun saveField(entity: String, d: FieldDraft): Result<String> = api.rpc(
+        "save_field",
+        buildJsonObject {
+            put("p_entity", entity)
+            put("p_key", d.key)
+            put("p_type", d.type)
+            put("p_label_en", d.labelEn.trim())
+            put("p_label_bn", d.labelBn.trim())
+            put("p_config", d.config())
+            put("p_flags", d.flags())
+            put("p_id", d.id)
+        }
+    )
+
+    suspend fun archiveField(id: String, archived: Boolean): Result<Unit> = api.rpcUnit(
+        "archive_field",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_archived", archived)
+        }
+    )
+
+    suspend fun deleteField(id: String): Result<Unit> = api.rpcUnit("delete_field", buildJsonObject { put("p_id", id) })
+
+    suspend fun fieldsReorder(entity: String, ids: List<String>): Result<Unit> = api.rpcUnit(
+        "fields_reorder",
+        buildJsonObject {
+            put("p_entity", entity)
+            put("p_ids", strings(ids))
+        }
+    )
+
+    suspend fun blocksList(): Result<BlockList> = api.rpc("blocks_list", buildJsonObject {})
+
+    suspend fun blockAdd(kind: String, value: String, days: Int?, reason: String?): Result<String> = api.rpc(
+        "block_add",
+        buildJsonObject {
+            put("p_kind", kind)
+            put("p_value", value)
+            put("p_days", days)
+            put("p_reason", reason)
+        }
+    )
+
+    suspend fun blockRemove(kind: String, value: String): Result<Unit> = api.rpcUnit(
+        "block_remove",
+        buildJsonObject {
+            put("p_kind", kind)
+            put("p_value", value)
+        }
+    )
+
+    suspend fun blockImport(numbers: List<String>): Result<BlockImport> =
+        api.rpc("block_import", buildJsonObject { put("p_numbers", strings(numbers)) })
+
     // --- Deleted leads and the change log (20261202002300_trash_changes.sql, §2.21, §2.22) ---
 
     suspend fun deletedLeads(q: String?, offset: Int): Result<List<DeletedLead>> = api.rpc(
@@ -3039,6 +3110,8 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun eventReport(id: String): Result<EventReport> = api.rpc("event_report", buildJsonObject { put("p_event", id) })
 
     private fun strings(values: List<String>) = buildJsonArray { values.forEach { add(JsonPrimitive(it)) } }
+
+    private fun JsonObject.withCustom(custom: JsonObject?) = if (custom == null) this else JsonObject(this + ("custom" to custom))
 
     private fun Map<String, String?>.toJson() = JsonObject(mapValues { (_, v) -> if (v == null) JsonNull else JsonPrimitive(v) })
 
