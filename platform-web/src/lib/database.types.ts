@@ -5642,6 +5642,15 @@ isOneToOne: false
 "form_entries_review":
 { Args: { "p_action": string,"p_ids": (string)[] }; Returns: Json
                            },
+"form_protection_test":
+{ Args: { "p_fields": Json,"p_form_key": string,"p_protection"?: Json }; Returns: Json
+                           },
+"form_settings":
+{ Args: { "p_form_key": string }; Returns: Json
+                           },
+"forms_overview":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "get_form":
 { Args: { "p_form_key": string,"p_level_id"?: string }; Returns: Json
                            },
