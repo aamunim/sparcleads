@@ -48,6 +48,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sparcleads.atracker.core.data.ListDesignPrefs
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.LeadRow
 import com.sparcleads.atracker.core.model.LeadSort
@@ -297,13 +298,14 @@ private fun LeadList(
     onCall: ((String) -> Unit)?
 ) {
     val now = remember(rows) { Instant.now() }
+    val classic = ListDesignPrefs.design(LocalContext.current).collectAsStateWithLifecycle().value == ListDesignPrefs.CLASSIC
     // group headings only when sorted by next call (§2.4 item 13)
     val grouped = state.query.sort == LeadSort.NEXT_CALL && state.query.search.isBlank()
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = AtSpace.screen, end = AtSpace.screen, top = 12.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(if (classic) 4.dp else 10.dp)
     ) {
         var lastGroup: NextCallGroup? = null
         rows.forEach { row ->
@@ -318,7 +320,13 @@ private fun LeadList(
                     )
                 }
             }
-            item(key = row.id) { LeadCard(row, state, zone, now, group, row.id in marked, onOpen, onMark, onStar, onCall) }
+            item(key = row.id) {
+                if (classic) {
+                    ClassicLeadRow(row, state, zone, group, row.id in marked, onOpen, onMark, onCall)
+                } else {
+                    LeadCard(row, state, zone, now, group, row.id in marked, onOpen, onMark, onStar, onCall)
+                }
+            }
         }
         if (state.loading) {
             item {
@@ -454,6 +462,60 @@ private fun LeadCard(
                     )
                 }
             }
+        }
+    }
+}
+
+/** Classic list design (D227): one dense line per lead, no avatar or chips, so more fit on a screen. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ClassicLeadRow(
+    row: LeadRow,
+    state: LeadsState,
+    zone: ZoneId,
+    group: NextCallGroup,
+    isMarked: Boolean,
+    onOpen: (String) -> Unit,
+    onMark: (String) -> Unit,
+    onCall: ((String) -> Unit)?
+) {
+    val c = At.colors
+    val stage = state.lookups.stage(row.stageId)
+    val closed = row.closedAt != null
+    val shape = AtShape.tile
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(if (isMarked) c.info.bg else c.surface)
+            .border(if (isMarked) 2.dp else 1.dp, if (isMarked) c.primary else c.outline, shape)
+            .combinedClickable(onClick = { onOpen(row.id) }, onLongClick = { onMark(row.id) })
+            .alpha(if (closed) 0.6f else 1f)
+            .padding(start = 12.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        if (isMarked) Icon(AtIcons.Check, null, Modifier.size(18.dp), tint = c.primary)
+        Column(Modifier.weight(1f)) {
+            Text(row.name, style = At.type.name, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                val col = stage?.let { stageColor(it.color) }
+                Box(Modifier.size(8.dp).clip(CircleShape).background(col ?: c.textFaint))
+                Text(
+                    listOfNotNull(stage?.displayName(), row.phone).joinToString(" · "),
+                    style = At.type.bodySmall,
+                    color = c.textMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        if (row.starred) Icon(AtIcons.Star, null, Modifier.size(16.dp), tint = c.warn.strong)
+        nextCallPill(row, group, zone, closed)?.let { (text, t) -> Pill(text, t) }
+        if (!closed && row.phone != null && onCall != null) {
+            CircleIconButton(AtIcons.Phone, stringResource(S.string.lcard_call_a11y, row.name), {
+                onCall(row.id)
+            }, container = c.ok.bg, tint = c.ok.fg, size = 36.dp)
         }
     }
 }

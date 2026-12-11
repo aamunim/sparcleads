@@ -18,6 +18,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -27,9 +28,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadRepository
+import com.sparcleads.atracker.core.data.ListDesignPrefs
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.StudentRow
 import com.sparcleads.atracker.core.model.StudentsSummary
@@ -286,7 +289,9 @@ private fun StudentLine(s: StudentRow, zone: ZoneId, onClick: () -> Unit) {
         listOfNotNull(s.course?.let { localName(it, s.courseBn) }, s.batch, s.section?.let { stringResource(S.string.students_sec, it) })
     val sub = (place + listOfNotNull(LeadTime.day(s.admittedAt, zone)?.let { stringResource(S.string.students_admitted_on, it) }))
         .joinToString(" · ")
-    ListLine(title = s.name, sub = sub, leading = { Avatar(s.name, size = 40.dp) }, onClick = onClick) {
+    // the classic list design (D227) leaves out the avatar so more rows fit
+    val classic = ListDesignPrefs.design(LocalContext.current).collectAsState().value == ListDesignPrefs.CLASSIC
+    ListLine(title = s.name, sub = sub, leading = if (classic) null else ({ Avatar(s.name, size = 40.dp) }), onClick = onClick) {
         if (s.confirmedAt != null) {
             Pill("✓", At.colors.ok)
         } else if (s.wfNextReady) {

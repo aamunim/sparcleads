@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -45,6 +46,7 @@ import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.NavRow
 import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.RowGroup
+import com.sparcleads.atracker.core.ui.Segmented
 
 /** What the More tab may show; built from the user's permissions. */
 data class MoreData(
@@ -84,7 +86,19 @@ data class MoreData(
     /** Two-step sign-in is on; null while unknown (no pill then). */
     val twoStepOn: Boolean? = null,
     /** "1.4.0", shown in the footer. */
-    val version: String = ""
+    val version: String = "",
+    /** Held form entries (D227); null hides the Form inbox row (no forms.review). */
+    val formHeld: Int? = null,
+    /** consent.view: the Opted out row. */
+    val canSeeOptOuts: Boolean = false,
+    /** settings.manage or users.manage: the Push health row. */
+    val canSeePushHealth: Boolean = false,
+    /** "new" or "classic". */
+    val listDesign: String = "new",
+    /** A What's new entry I have not seen. */
+    val whatsNewUnseen: Boolean = false,
+    /** The platform turned on the Speed check for this institution. */
+    val speedCheck: Boolean = false
 )
 
 /** More (mockup #8): quick tiles, then tools, reports and account rows. Keys are opened by [onOpen]. */
@@ -317,6 +331,33 @@ private fun MoreBody(data: MoreData, onOpen: (String) -> Unit, banners: @Composa
                         )
                     }
                 }
+                data.formHeld?.let { held ->
+                    add {
+                        NavRow(
+                            stringResource(S.string.mt_form_title),
+                            subtitle = stringResource(S.string.mt_form_more_sub),
+                            icon = AtIcons.Shield,
+                            tone = c.danger,
+                            trailing = if (held > 0) {
+                                { Pill(stringResource(S.string.mt_form_waiting, held), c.danger) }
+                            } else {
+                                null
+                            },
+                            onClick = { onOpen("forminbox") }
+                        )
+                    }
+                }
+                if (data.canSeeOptOuts) {
+                    add {
+                        NavRow(
+                            stringResource(S.string.mt_opt_title),
+                            subtitle = stringResource(S.string.mt_opt_more_sub),
+                            icon = AtIcons.Ban,
+                            tone = c.neutral,
+                            onClick = { onOpen("optouts") }
+                        )
+                    }
+                }
             }
         )
 
@@ -451,7 +492,7 @@ private fun MoreBody(data: MoreData, onOpen: (String) -> Unit, banners: @Composa
 
         CapText(stringResource(S.string.more_account), Modifier.padding(start = 4.dp, top = 4.dp))
         RowGroup(
-            rows = listOf(
+            rows = listOfNotNull<@Composable () -> Unit>(
                 {
                     NavRow(
                         stringResource(
@@ -464,6 +505,19 @@ private fun MoreBody(data: MoreData, onOpen: (String) -> Unit, banners: @Composa
                             onOpen("settings")
                         }
                     )
+                },
+                if (data.canSeePushHealth) {
+                    {
+                        NavRow(
+                            stringResource(S.string.mt_health_title),
+                            subtitle = stringResource(S.string.mt_health_more_sub),
+                            icon = AtIcons.Bell,
+                            tone = c.warn,
+                            onClick = { onOpen("pushhealth") }
+                        )
+                    }
+                } else {
+                    null
                 },
                 {
                     NavRow(
@@ -521,6 +575,41 @@ private fun MoreBody(data: MoreData, onOpen: (String) -> Unit, banners: @Composa
                     )
                 },
                 {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(S.string.mt_design_title), style = At.type.name, color = c.text)
+                            Text(stringResource(S.string.mt_design_sub), style = At.type.caption, color = c.textMuted)
+                        }
+                        Segmented(
+                            listOf(
+                                "new" to stringResource(S.string.mt_design_new),
+                                "classic" to stringResource(S.string.mt_design_classic)
+                            ),
+                            data.listDesign,
+                            onSelect = { onOpen("listdesign:$it") },
+                            modifier = Modifier.width(176.dp)
+                        )
+                    }
+                },
+                {
+                    NavRow(
+                        stringResource(S.string.mt_new_title),
+                        subtitle = stringResource(S.string.mt_new_more_sub),
+                        icon = AtIcons.Sparkles,
+                        tone = c.ai,
+                        trailing = if (data.whatsNewUnseen) {
+                            { Pill(stringResource(S.string.mt_new_pill), c.info) }
+                        } else {
+                            null
+                        },
+                        onClick = { onOpen("whatsnew") }
+                    )
+                },
+                {
                     NavRow(
                         stringResource(S.string.support_title),
                         subtitle = stringResource(S.string.more_support_sub),
@@ -533,6 +622,28 @@ private fun MoreBody(data: MoreData, onOpen: (String) -> Unit, banners: @Composa
                         },
                         onClick = { onOpen("support") }
                     )
+                },
+                {
+                    NavRow(
+                        stringResource(S.string.mt_check_title),
+                        subtitle = stringResource(S.string.mt_check_more_sub),
+                        icon = AtIcons.Bell,
+                        tone = c.ok,
+                        onClick = { onOpen("pushcheck") }
+                    )
+                },
+                if (data.speedCheck) {
+                    {
+                        NavRow(
+                            stringResource(S.string.mt_speed_title),
+                            subtitle = stringResource(S.string.mt_speed_more_sub),
+                            icon = AtIcons.Timer,
+                            tone = c.warn,
+                            onClick = { onOpen("speed") }
+                        )
+                    }
+                } else {
+                    null
                 },
                 {
                     NavRow(
