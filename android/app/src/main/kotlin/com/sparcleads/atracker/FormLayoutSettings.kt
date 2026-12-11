@@ -118,7 +118,7 @@ fun FormsScreen(leads: LeadRepository, onBack: () -> Unit) {
     }
     val key = open
     if (key != null) {
-        val back = {
+        val back: () -> Unit = {
             open = null
             tries++
         }

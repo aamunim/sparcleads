@@ -54,7 +54,8 @@ insert into public.public_form_entries (id, institution_id, form_key, fields, ph
 values ('e0000000-0000-4000-8000-00000000000e', '11111111-1111-4111-8111-111111111111', 'public_apply',
     '{"name": "Tasnim Rahman", "phone": "01300000456", "custom": {"ssc_gpa": 4.5, "hostel": true, "other": "x"}}',
     '01300000456', 0, '{}', 'accepted');
-select is((select custom from public.leads where id = private.form_entry_accepted('e0000000-0000-4000-8000-00000000000e')),
+select private.form_entry_accepted('e0000000-0000-4000-8000-00000000000e');
+select is((select custom from public.leads where phone = '01300000456'),
     '{"ssc_gpa": 4.5}'::jsonb, 'the lead keeps the shown custom field and drops the others');
 
 set local role authenticated;
