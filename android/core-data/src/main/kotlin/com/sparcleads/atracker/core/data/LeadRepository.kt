@@ -2491,7 +2491,7 @@ class LeadRepository(private val api: SupabaseRpc) {
         }
     )
 
-    suspend fun branches(): Result<List<Branch>> = api.rpc("branches_list")
+    suspend fun branchList(): Result<List<Branch>> = api.rpc("branches_list")
 
     suspend fun branchSave(id: String?, name: String, code: String?): Result<String> = api.rpc(
         "branch_save",

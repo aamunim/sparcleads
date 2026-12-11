@@ -385,7 +385,7 @@ fun BranchesScreen(leads: LeadRepository, canModules: Boolean, onBack: () -> Uni
     var tries by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(tries) {
-        leads.branches().onSuccess { rows = it }.onFailure { error = it.message }
+        leads.branchList().onSuccess { rows = it }.onFailure { error = it.message }
         leads.modules().onSuccess { all -> moduleOn = all.firstOrNull { it.key == "branches" }?.on }
     }
     fun reload() {
