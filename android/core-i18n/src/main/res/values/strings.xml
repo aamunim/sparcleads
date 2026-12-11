@@ -1920,7 +1920,7 @@
     <string name="is_address">Address</string>
     <string name="is_branch_add">Add a branch</string>
     <string name="is_branch_add_short">Add</string>
-    <string name="is_branch_close">Close branch</string>
+    <string name="is_branch_close">Close</string>
     <string name="is_branch_close_note">Closing keeps its leads and teams.</string>
     <string name="is_branch_closed">Closed</string>
     <string name="is_branch_code">Code</string>

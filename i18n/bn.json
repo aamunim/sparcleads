@@ -4021,7 +4021,7 @@
   "is_branch_name": "নাম *",
   "is_branch_code": "কোড",
   "is_branch_code_hint": "বড় হাতের অক্ষর, সংখ্যা আর \"-\", ১২টা পর্যন্ত",
-  "is_branch_close": "শাখা বন্ধ করুন",
+  "is_branch_close": "বন্ধ করুন",
   "is_branch_open": "আবার চালু করুন",
   "is_branch_close_note": "বন্ধ করলেও এর লিড আর টিম থেকে যায়।",
   "is_brand_title": "ব্র্যান্ডিং",

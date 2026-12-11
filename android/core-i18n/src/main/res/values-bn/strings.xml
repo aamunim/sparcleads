@@ -1920,7 +1920,7 @@
     <string name="is_address">ঠিকানা</string>
     <string name="is_branch_add">শাখা যোগ করুন</string>
     <string name="is_branch_add_short">যোগ করুন</string>
-    <string name="is_branch_close">শাখা বন্ধ করুন</string>
+    <string name="is_branch_close">বন্ধ করুন</string>
     <string name="is_branch_close_note">বন্ধ করলেও এর লিড আর টিম থেকে যায়।</string>
     <string name="is_branch_closed">বন্ধ</string>
     <string name="is_branch_code">কোড</string>

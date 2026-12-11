@@ -245,7 +245,7 @@ internal fun InstitutionProfileBody(
                 val edit = form.canEdit
                 AtCard(onClick = if (form.canBrand) onBranding else null) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Monogram(form.shortName?.ifBlank { null } ?: initials(form.name), c.info.fg, 52)
+                        Monogram(initials(form.name), c.info.fg, 52)
                         Column(Modifier.weight(1f)) {
                             Text(form.nameBn?.ifBlank { null } ?: form.name, style = At.type.title, color = c.text)
                             if (form.canBrand) {
@@ -708,7 +708,7 @@ internal fun BrandingBody(
                         Modifier.fillMaxWidth().background(brand).padding(18.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        LogoBox(logo, form.shortName.ifBlank { initials(name) }, brand, 48, light = true)
+                        LogoBox(logo, initials(name), brand, 48, light = true)
                         Text(
                             form.loginTitle.ifBlank { stringResource(S.string.is_brand_default_title, name) },
                             style = At.type.title,
@@ -730,7 +730,7 @@ internal fun BrandingBody(
                 CapText(stringResource(S.string.is_brand_logo), Modifier.padding(start = 4.dp, top = 4.dp))
                 AtCard {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        LogoBox(logo, form.shortName.ifBlank { initials(name) }, brand, 52, light = false)
+                        LogoBox(logo, initials(name), brand, 52, light = false)
                         Text(
                             stringResource(if (uploading) S.string.is_logo_uploading else S.string.is_logo_hint),
                             style = At.type.bodySmall,

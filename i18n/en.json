@@ -4021,7 +4021,7 @@
   "is_branch_name": "Name *",
   "is_branch_code": "Code",
   "is_branch_code_hint": "Capital letters, digits and \"-\", up to 12",
-  "is_branch_close": "Close branch",
+  "is_branch_close": "Close",
   "is_branch_open": "Open again",
   "is_branch_close_note": "Closing keeps its leads and teams.",
   "is_brand_title": "Branding",
