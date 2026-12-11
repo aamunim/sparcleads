@@ -5228,6 +5228,15 @@ isOneToOne: false
 "boot_info":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"branch_save":
+{ Args: { "p_code"?: string,"p_id": string,"p_name": string }; Returns: string
+                           },
+"branch_set_active":
+{ Args: { "p_active": boolean,"p_id": string }; Returns: undefined
+                           },
+"branches_list":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "builder_report":
 { Args: { "p": Json }; Returns: Json
                            },
@@ -5698,6 +5707,12 @@ isOneToOne: false
                            },
 "inbound_receive":
 { Args: { "p_body": string,"p_channel": string,"p_from": string,"p_provider_msg_id": string,"p_token": string }; Returns: Json
+                           },
+"institution_profile":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"institution_profile_save":
+{ Args: { "p": Json }; Returns: Json
                            },
 "institution_readable":
 { Args: Record<PropertyKey, never>; Returns: boolean
