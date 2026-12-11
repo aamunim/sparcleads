@@ -4,11 +4,11 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 
 ## 1. Server built, no screen (app / console)
 - Institution type & preset: done in D225 (Settings → Type & levels, Home card, four new packs, stages added by packs). Still open: key fields, rules and templates inside packs; the type step inside the create-institution flow; checking each pack against two real institutions (§0.13.9).
-- Custom field builder, form builder (`get_form`), terminology editor (`get_terms`), module on/off (`get_modules`).
+- Custom field builder, form builder (`get_form`). Terminology editor and module on/off: done in D228.
 - Data export (`export_start`), saved filters (`saved_filter_save`), unmerge (`unmerge_lead`), bulk mark lost (`bulk_mark_lost`).
 - Consent / opt-out page, block list.
-- Help, tours, practice mode, what's new (`whats_new_for`).
-- Login sessions & devices, 2FA recovery codes, staff security.
+- Help, tours, practice mode. What's new: done in D227.
+- 2FA recovery codes, staff security. Login sessions & devices: done in D226/D227.
 - Change invitation role, request/cancel closing, "not me" report, team report view (`reports_team_view`), money compare (`compare_money`).
 - Lead year, admission placement, student ID rule (`set_lead_year`, `set_admission_placement`, `student_id_rule_save`).
 - Next-call counts, active call locks, lead score recalc, muted notifications, save phone call, inbound link, my institutions switcher.
@@ -39,7 +39,7 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 ## 5. Found in the second audit (2026-12-07)
 
 ### Settings tiles the spec asks for that the app does not have (§2.28)
-- Institution: profile, branches, branding (logo, colours, sign-in words), terminology, modules, security, data export & closing, help & tours.
+- Institution: profile, branches, branding, terminology, modules and security policy done in D228. Still open: data export & closing, help & tours; the app using renamed words in its own screens; security policy parts not built (app lock, password expiry and reuse, email/SMS two-step codes).
 - Forms & fields: custom fields, form layouts, public form protection, blocked numbers & words.
 - Rules: automation rules, scoring rules, reminders & SLA, fee plans, payment methods.
 - Communication: providers page, messaging consent & limits, calendar sync, hotline & tracking numbers.
