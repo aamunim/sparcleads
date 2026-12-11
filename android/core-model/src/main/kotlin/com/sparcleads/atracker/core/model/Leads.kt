@@ -70,7 +70,9 @@ data class Lead(
     @SerialName("created_at") val createdAt: String,
     @SerialName("closed_at") val closedAt: String? = null,
     @SerialName("deleted_at") val deletedAt: String? = null,
-    val version: Int = 1
+    val version: Int = 1,
+    /** Custom field values by key (D43). */
+    val custom: JsonObject = JsonObject(emptyMap())
 )
 
 @Serializable
@@ -199,7 +201,9 @@ data class LeadForm(
     /** Who the person on each number is, e.g. "Principal of Badda College" (D224). */
     val phoneIntro: String = "",
     val altPhoneIntro: String = "",
-    val guardianPhoneIntro: String = ""
+    val guardianPhoneIntro: String = "",
+    /** Custom field values as typed, by field key (D229); see [CustomFields]. */
+    val custom: Map<String, String> = emptyMap()
 ) {
     enum class Problem {
         NAME_MISSING,

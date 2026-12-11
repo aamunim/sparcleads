@@ -5225,6 +5225,9 @@ isOneToOne: false
 "block_remove":
 { Args: { "p_kind": string,"p_value": string }; Returns: undefined
                            },
+"blocks_list":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "boot_info":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -5611,6 +5614,12 @@ isOneToOne: false
                            },
 "fees_on":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"fields_list":
+{ Args: { "p_entity"?: string }; Returns: Json
+                           },
+"fields_reorder":
+{ Args: { "p_entity": string,"p_ids": (string)[] }; Returns: undefined
                            },
 "find_leads_by_contact":
 { Args: { "p_exclude"?: string,"p_phone"?: string,"p_username"?: string,"p_whatsapp"?: string }; Returns: Json

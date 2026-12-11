@@ -113,7 +113,9 @@ data class LeadPageState(
     /** Other leads with the same number (§2.11.1 lead-page warning). */
     val sameNumber: List<SameNumberLead> = emptyList(),
     /** Campus visits of this lead (§2.43). */
-    val visits: LeadVisits = LeadVisits()
+    val visits: LeadVisits = LeadVisits(),
+    /** The institution's lead fields (D229). */
+    val fields: List<com.sparcleads.atracker.core.model.FieldDef> = emptyList()
 )
 
 /** The lead page (§2.8): the lead, its courses and the timeline; opening it marks it "recent". */
@@ -151,6 +153,7 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
             repo.workflowCard(id).onSuccess { w -> _state.value = _state.value.copy(workflow = w) }
             repo.leadWaitlist(id).onSuccess { w -> _state.value = _state.value.copy(waitlist = w) }
             repo.leadGuardians(id).onSuccess { g -> _state.value = _state.value.copy(guardians = g) }
+            repo.fieldsList("lead").onSuccess { f -> _state.value = _state.value.copy(fields = f) }
         }
     }
 
@@ -616,7 +619,7 @@ fun LeadPageScreen(
                         .padding(start = AtSpace.screen, end = AtSpace.screen, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
                 ) {
-                    LeadHeader(lead, d.courses, lookups, onCopy = {
+                    LeadHeader(lead, d.courses, lookups, customChips(state.fields, lead.custom), onCopy = {
                         lead.phone?.let {
                             copyText(context, it)
                             Toast.makeText(context, context.getString(S.string.lp_copied), Toast.LENGTH_SHORT).show()
@@ -680,6 +683,9 @@ fun LeadPageScreen(
                     }
                     WorkflowCard(vm, state, zone)
                     CallsCard(vm, state, lookups, zone, sheetRequest, onRequestHandled = { sheetRequest = null })
+                    if (state.fields.isNotEmpty()) {
+                        CustomFieldsCard(state.fields, lead.custom, d.canEdit && lead.deletedAt == null, onEdit)
+                    }
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(AtSpace.inCard), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             val summary = listOfNotNull(
@@ -773,7 +779,7 @@ fun LeadPageScreen(
 /** The top of the lead page (mockup #4): initials, name, number with copy, and status pills. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LeadHeader(lead: Lead, courses: List<String>, lookups: Lookups, onCopy: () -> Unit) {
+private fun LeadHeader(lead: Lead, courses: List<String>, lookups: Lookups, chips: List<String>, onCopy: () -> Unit) {
     val c = At.colors
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val tone = when (lead.rating) {
@@ -815,6 +821,7 @@ private fun LeadHeader(lead: Lead, courses: List<String>, lookups: Lookups, onCo
                 lookups.source(lead.sourceId)?.displayName()
             )
             if (meta.isNotEmpty()) Pill(meta.joinToString(" · "), Tone(c.text, c.surface), bold = false)
+            chips.forEach { Pill(it, c.info, bold = false) }
         }
     }
 }

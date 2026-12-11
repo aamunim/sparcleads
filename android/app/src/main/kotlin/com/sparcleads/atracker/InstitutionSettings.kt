@@ -93,17 +93,17 @@ private fun bangla() = java.util.Locale.getDefault().language == "bn"
 internal val INSTITUTION_TILES = setOf("instprofile", "branches", "branding", "terms", "modules", "securitypolicy")
 
 @Composable
-private fun Loading() {
+internal fun SetLoading() {
     Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
 }
 
 @Composable
-private fun LoadFailed(error: String, onRetry: () -> Unit) {
+internal fun SetLoadFailed(error: String, onRetry: () -> Unit) {
     Banner(error, At.colors.danger, icon = AtIcons.TriangleAlert, action = stringResource(S.string.common_retry), onAction = onRetry)
 }
 
 @Composable
-private fun Field(
+internal fun SetField(
     label: String,
     value: String,
     onChange: (String) -> Unit,
@@ -127,7 +127,7 @@ private fun Field(
 }
 
 @Composable
-private fun SaveBar(saved: Boolean, enabled: Boolean, busy: Boolean, onSave: () -> Unit) {
+internal fun SetSaveBar(saved: Boolean, enabled: Boolean, busy: Boolean, onSave: () -> Unit) {
     val c = At.colors
     BottomActionBar {
         Text(
@@ -142,7 +142,7 @@ private fun SaveBar(saved: Boolean, enabled: Boolean, busy: Boolean, onSave: () 
 
 /** A row with a title, an optional line under it and a switch. */
 @Composable
-private fun SwitchLine(title: String, sub: String?, on: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+internal fun SetSwitchLine(title: String, sub: String?, on: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -230,7 +230,7 @@ internal fun InstitutionProfileBody(
         onBack = onBack,
         subtitle = stringResource(S.string.is_profile_sub),
         bottomBar = if (form?.canEdit == true) {
-            { SaveBar(saved, changed && problem == null, busy, onSave) }
+            { SetSaveBar(saved, changed && problem == null, busy, onSave) }
         } else {
             null
         }
@@ -239,8 +239,8 @@ internal fun InstitutionProfileBody(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(AtSpace.screen),
             verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
         ) {
-            if (loadError != null) LoadFailed(loadError, onRetry)
-            if (form == null && loadError == null) Loading()
+            if (loadError != null) SetLoadFailed(loadError, onRetry)
+            if (form == null && loadError == null) SetLoading()
             if (form != null) {
                 val edit = form.canEdit
                 AtCard(onClick = if (form.canBrand) onBranding else null) {
@@ -256,17 +256,17 @@ internal fun InstitutionProfileBody(
                 }
                 if (!edit) Banner(stringResource(S.string.is_read_only), c.info, icon = AtIcons.Info)
                 AtCard {
-                    Field(
+                    SetField(
                         stringResource(S.string.is_name_en),
                         form.name,
                         { onChange(form.copy(name = it.take(120))) },
                         error = problem == "name",
                         enabled = edit
                     )
-                    Field(stringResource(S.string.is_name_bn), form.nameBn.orEmpty(), {
+                    SetField(stringResource(S.string.is_name_bn), form.nameBn.orEmpty(), {
                         onChange(form.copy(nameBn = it.take(120)))
                     }, enabled = edit)
-                    Field(
+                    SetField(
                         stringResource(S.string.is_short_name),
                         form.shortName.orEmpty(),
                         { onChange(form.copy(shortName = it.take(20))) },
@@ -276,7 +276,7 @@ internal fun InstitutionProfileBody(
                 }
                 CapText(stringResource(S.string.is_contact), Modifier.padding(start = 4.dp, top = 4.dp))
                 AtCard {
-                    Field(
+                    SetField(
                         stringResource(S.string.is_phone),
                         form.phone.orEmpty(),
                         { onChange(form.copy(phone = InstitutionRules.digits(it).take(14))) },
@@ -285,7 +285,7 @@ internal fun InstitutionProfileBody(
                         enabled = edit,
                         keyboard = KeyboardType.Phone
                     )
-                    Field(
+                    SetField(
                         stringResource(S.string.is_email),
                         form.email.orEmpty(),
                         { onChange(form.copy(email = it.take(254))) },
@@ -293,7 +293,7 @@ internal fun InstitutionProfileBody(
                         enabled = edit,
                         keyboard = KeyboardType.Email
                     )
-                    Field(
+                    SetField(
                         stringResource(S.string.is_address),
                         form.address.orEmpty(),
                         { onChange(form.copy(address = it.take(300))) },
@@ -307,7 +307,7 @@ internal fun InstitutionProfileBody(
                         tone = c.neutral,
                         onClick = if (edit) ({ districtOpen = true }) else null
                     )
-                    Field(
+                    SetField(
                         stringResource(S.string.is_website),
                         form.website.orEmpty(),
                         { onChange(form.copy(website = it.take(200))) },
@@ -318,7 +318,7 @@ internal fun InstitutionProfileBody(
                 }
                 CapText(stringResource(S.string.is_money), Modifier.padding(start = 4.dp, top = 4.dp))
                 AtCard {
-                    Field(
+                    SetField(
                         stringResource(S.string.is_receipt_name),
                         form.receiptName.orEmpty(),
                         { onChange(form.copy(receiptName = it.take(120))) },
@@ -484,8 +484,8 @@ internal fun BranchesBody(
                     onAction = if (canTurnOn) onTurnOn else null
                 )
             }
-            if (error != null) LoadFailed(error, onRetry)
-            if (rows == null && error == null) Loading()
+            if (error != null) SetLoadFailed(error, onRetry)
+            if (rows == null && error == null) SetLoading()
             if (rows != null && rows.isEmpty()) {
                 Text(stringResource(S.string.is_branches_empty), style = At.type.body, color = c.textMuted)
             }
@@ -541,8 +541,8 @@ internal fun BranchSheet(
             )
         }
     ) {
-        Field(stringResource(S.string.is_branch_name), name, { name = it.take(120) })
-        Field(
+        SetField(stringResource(S.string.is_branch_name), name, { name = it.take(120) })
+        SetField(
             stringResource(S.string.is_branch_code),
             code,
             { code = it.uppercase().take(12) },
@@ -689,7 +689,7 @@ internal fun BrandingBody(
         onBack = onBack,
         subtitle = stringResource(S.string.is_brand_sub),
         bottomBar = if (form != null) {
-            { SaveBar(saved, changed, busy, onSave) }
+            { SetSaveBar(saved, changed, busy, onSave) }
         } else {
             null
         }
@@ -698,8 +698,8 @@ internal fun BrandingBody(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(AtSpace.screen),
             verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
         ) {
-            if (loadError != null) LoadFailed(loadError, onRetry)
-            if (form == null && loadError == null) Loading()
+            if (loadError != null) SetLoadFailed(loadError, onRetry)
+            if (form == null && loadError == null) SetLoading()
             if (form != null) {
                 val brand = parseColor(form.color)
                 CapText(stringResource(S.string.is_brand_preview), Modifier.padding(start = 4.dp))
@@ -780,7 +780,7 @@ internal fun BrandingBody(
                             }
                         }
                     }
-                    Field(
+                    SetField(
                         stringResource(S.string.is_brand_hex),
                         hex,
                         {
@@ -792,16 +792,16 @@ internal fun BrandingBody(
                 }
                 CapText(stringResource(S.string.is_brand_texts), Modifier.padding(start = 4.dp, top = 4.dp))
                 AtCard {
-                    Field(
+                    SetField(
                         stringResource(S.string.is_short_name),
                         form.shortName,
                         { onChange(form.copy(shortName = it.take(20))) },
                         hint = stringResource(S.string.is_short_name_hint)
                     )
-                    Field(stringResource(S.string.is_brand_login_title), form.loginTitle, {
+                    SetField(stringResource(S.string.is_brand_login_title), form.loginTitle, {
                         onChange(form.copy(loginTitle = it.take(120)))
                     })
-                    Field(
+                    SetField(
                         stringResource(S.string.is_brand_login_note),
                         form.loginNote,
                         { onChange(form.copy(loginNote = it.take(200))) },
@@ -811,7 +811,7 @@ internal fun BrandingBody(
                 CapText(stringResource(S.string.is_brand_home), Modifier.padding(start = 4.dp, top = 4.dp))
                 RowGroup(
                     rows = listOf {
-                        SwitchLine(
+                        SetSwitchLine(
                             stringResource(S.string.is_brand_greeting),
                             stringResource(S.string.is_brand_greeting_sub),
                             form.homeGreeting
@@ -950,8 +950,8 @@ internal fun TermsBody(
             verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
         ) {
             AtSearchField(query, onQuery, stringResource(S.string.is_terms_search))
-            if (error != null) LoadFailed(error, onRetry)
-            if (terms == null && error == null) Loading()
+            if (error != null) SetLoadFailed(error, onRetry)
+            if (terms == null && error == null) SetLoading()
             if (terms != null) {
                 val q = query.trim()
                 InstitutionRules.termGroups.forEach { (group, keys) ->
@@ -1019,9 +1019,9 @@ internal fun TermSheet(
             )
         }
     ) {
-        Field(stringResource(S.string.is_term_en), en, { en = it.take(60) })
-        Field(stringResource(S.string.is_term_plural), pl, { pl = it.take(60) })
-        Field(stringResource(S.string.is_term_bn), bn, { bn = it.take(60) })
+        SetField(stringResource(S.string.is_term_en), en, { en = it.take(60) })
+        SetField(stringResource(S.string.is_term_plural), pl, { pl = it.take(60) })
+        SetField(stringResource(S.string.is_term_bn), bn, { bn = it.take(60) })
         if (error != null) Banner(error, At.colors.danger, icon = AtIcons.TriangleAlert)
     }
 }
@@ -1125,8 +1125,8 @@ internal fun ModulesBody(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(AtSpace.screen),
             verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
         ) {
-            if (error != null) LoadFailed(error, onRetry)
-            if (rows == null && error == null) Loading()
+            if (error != null) SetLoadFailed(error, onRetry)
+            if (rows == null && error == null) SetLoading()
             if (actionError != null) Banner(actionError, c.danger, icon = AtIcons.TriangleAlert)
             if (rows != null) {
                 CapText(stringResource(S.string.is_mod_core), Modifier.padding(start = 4.dp))
@@ -1152,7 +1152,7 @@ internal fun ModulesBody(
                                 else -> null
                             }
                             Column {
-                                SwitchLine(
+                                SetSwitchLine(
                                     m.name(bn),
                                     moduleText(m.key)?.let { stringResource(it) },
                                     m.on,
@@ -1259,7 +1259,7 @@ internal fun SecurityPolicyBody(
         onBack = onBack,
         subtitle = stringResource(S.string.is_sec_sub),
         bottomBar = if (form != null) {
-            { SaveBar(saved, changed && rolesOk, busy, onSave) }
+            { SetSaveBar(saved, changed && rolesOk, busy, onSave) }
         } else {
             null
         }
@@ -1268,8 +1268,8 @@ internal fun SecurityPolicyBody(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(AtSpace.screen),
             verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
         ) {
-            if (loadError != null) LoadFailed(loadError, onRetry)
-            if (form == null && loadError == null) Loading()
+            if (loadError != null) SetLoadFailed(loadError, onRetry)
+            if (form == null && loadError == null) SetLoading()
             if (form != null) {
                 CapText(stringResource(S.string.is_sec_two_step), Modifier.padding(start = 4.dp))
                 AtCard {
@@ -1328,7 +1328,7 @@ internal fun SecurityPolicyBody(
                 if (form.mode != "off") {
                     RowGroup(
                         rows = listOf {
-                            SwitchLine(stringResource(S.string.is_sec_new_device), null, form.askOnNewDevice) {
+                            SetSwitchLine(stringResource(S.string.is_sec_new_device), null, form.askOnNewDevice) {
                                 onChange(form.copy(askOnNewDevice = it))
                             }
                         }
@@ -1354,7 +1354,7 @@ internal fun SecurityPolicyBody(
                             }
                         },
                         {
-                            SwitchLine(stringResource(S.string.is_sec_block_common), null, form.blockCommon) {
+                            SetSwitchLine(stringResource(S.string.is_sec_block_common), null, form.blockCommon) {
                                 onChange(form.copy(blockCommon = it))
                             }
                         }
@@ -1379,7 +1379,7 @@ internal fun SecurityPolicyBody(
                 CapText(stringResource(S.string.is_sec_screen), Modifier.padding(start = 4.dp, top = 4.dp))
                 RowGroup(
                     rows = listOf {
-                        SwitchLine(
+                        SetSwitchLine(
                             stringResource(S.string.is_sec_screenshots),
                             stringResource(S.string.is_sec_screenshots_sub),
                             form.blockScreenshots

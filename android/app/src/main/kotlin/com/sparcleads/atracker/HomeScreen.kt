@@ -556,6 +556,8 @@ fun HomeScreen(
             "branding" -> BrandingScreen(leads, institutionId, status.bootstrap.institution.name, onBack = back)
             "terms" -> TermsScreen(leads, onBack = back)
             "modules" -> ModulesScreen(leads, onBack = back)
+            "fields" -> FieldsScreen(leads, onBack = back)
+            "blocklist" -> BlockListScreen(leads, onBack = back)
             else -> SecurityPolicyScreen(leads, tenant, onBack = back)
         }
         return
@@ -573,7 +575,7 @@ fun HomeScreen(
                     listsOpen = true
                 }
                 key == "notnow" -> leadStart = "notnowsettings"
-                key in INSTITUTION_TILES -> instOpen = key
+                key in INSTITUTION_TILES || key in FORMS_TILES -> instOpen = key
                 else -> leadStart = key
             }
         }, onBack = { hubOpen = false })

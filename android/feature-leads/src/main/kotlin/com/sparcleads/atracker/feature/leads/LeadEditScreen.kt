@@ -110,9 +110,10 @@ fun LeadEditScreen(
                 Modifier.weight(1f).verticalScroll(scroll).widthIn(max = 640.dp).padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                if (state.showProblems && (state.problems.isNotEmpty() || state.duplicates.isNotEmpty() && !state.saveAnyway)) {
+                val anyProblem = state.problems.isNotEmpty() || state.customProblems.isNotEmpty()
+                if (state.showProblems && (anyProblem || state.duplicates.isNotEmpty() && !state.saveAnyway)) {
                     Banner(
-                        stringResource(if (state.problems.isNotEmpty()) S.string.lead_fix_fields else S.string.dup_confirm),
+                        stringResource(if (anyProblem) S.string.lead_fix_fields else S.string.dup_confirm),
                         c.danger,
                         icon = AtIcons.TriangleAlert
                     )
@@ -380,6 +381,14 @@ fun LeadEditScreen(
                             singleLine = false
                         )
                     }
+                }
+                val custom = state.fields.filter { !it.archived && it.editable }
+                if (custom.isNotEmpty()) {
+                    CustomFieldInputs(
+                        custom,
+                        form.custom,
+                        if (state.showProblems) state.customProblems else emptyMap()
+                    ) { key, v -> vm.edit { f -> f.copy(custom = f.custom + (key to v)) } }
                 }
                 if (isNew && LeadDrafts.keepable(form)) {
                     TextButton(onClick = { onDiscarded(vm.discardDraft()) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {

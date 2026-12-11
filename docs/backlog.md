@@ -4,9 +4,9 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 
 ## 1. Server built, no screen (app / console)
 - Institution type & preset: done in D225 (Settings → Type & levels, Home card, four new packs, stages added by packs). Still open: key fields, rules and templates inside packs; the type step inside the create-institution flow; checking each pack against two real institutions (§0.13.9).
-- Custom field builder, form builder (`get_form`). Terminology editor and module on/off: done in D228.
+- Form builder (`get_form`). Custom field builder for leads: done in D229 (other records, file/photo/formula kinds still open). Terminology editor and module on/off: done in D228.
 - Data export (`export_start`), saved filters (`saved_filter_save`), unmerge (`unmerge_lead`), bulk mark lost (`bulk_mark_lost`).
-- Consent / opt-out page, block list.
+- Consent / opt-out page. Block list: done in D229.
 - Help, tours, practice mode. What's new: done in D227.
 - 2FA recovery codes, staff security. Login sessions & devices: done in D226/D227.
 - Change invitation role, request/cancel closing, "not me" report, team report view (`reports_team_view`), money compare (`compare_money`).
@@ -40,7 +40,7 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 
 ### Settings tiles the spec asks for that the app does not have (§2.28)
 - Institution: profile, branches, branding, terminology, modules and security policy done in D228. Still open: data export & closing, help & tours; the app using renamed words in its own screens; security policy parts not built (app lock, password expiry and reuse, email/SMS two-step codes).
-- Forms & fields: custom fields, form layouts, public form protection, blocked numbers & words.
+- Forms & fields: custom lead fields and blocked numbers & words done in D229. Still open: form layouts, public form protection settings, fields for other records.
 - Rules: automation rules, scoring rules, reminders & SLA, fee plans, payment methods.
 - Communication: providers page, messaging consent & limits, calendar sync, hotline & tracking numbers.
 - Leads: pipeline board settings, campus visit settings, campaigns list, lead cards, lead filters, applicant feedback, offline & sync.
