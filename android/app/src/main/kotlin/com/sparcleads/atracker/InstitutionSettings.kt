@@ -356,10 +356,6 @@ internal fun InstitutionProfileBody(
     }
 }
 
-private fun initials(name: String) = name.split(' ').filter {
-    it.isNotBlank()
-}.take(2).joinToString("") { it.take(1).uppercase() }.ifBlank { "?" }
-
 @Composable
 private fun Monogram(text: String, color: Color, size: Int) {
     Box(
