@@ -41,7 +41,7 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 ### Settings tiles the spec asks for that the app does not have (§2.28)
 - Institution: profile, branches, branding, terminology, modules and security policy done in D228. Still open: data export & closing, help & tours; the app using renamed words in its own screens; security policy parts not built (app lock, password expiry and reuse, email/SMS two-step codes).
 - Forms & fields: custom lead fields and blocked numbers & words done in D229; form layouts (Add / Edit lead, online admission form) and public form protection and texts done in D230. Still open: conditional fields (`show_if`) and sections, the admission / guardian / payment / test-mark forms, phone codes on forms (queue the code SMS, then make `sms_provider_ready` real), captcha, fields for other records.
-- Rules: automation rules, scoring rules, reminders & SLA, fee plans, payment methods.
+- Rules: scoring and Reminders & SLA done in D231 (fee plans and payment methods were already in Settings → Fees). Still open: automation rules (next), per-person quiet hours, staff SMS alerts.
 - Communication: providers page, messaging consent & limits, calendar sync, hotline & tracking numbers.
 - Leads: pipeline board settings, campus visit settings, campaigns list, lead cards, lead filters, applicant feedback, offline & sync.
 - Team: roles editor, double-call warning settings, call lock settings, notification settings (quiet hours), web access, upload rules, Photo Studio.

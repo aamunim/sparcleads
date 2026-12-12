@@ -156,6 +156,8 @@ import com.sparcleads.atracker.core.model.RoleChoice
 import com.sparcleads.atracker.core.model.RoleList
 import com.sparcleads.atracker.core.model.SameNumberLead
 import com.sparcleads.atracker.core.model.SavedReport
+import com.sparcleads.atracker.core.model.ScoreBandCounts
+import com.sparcleads.atracker.core.model.ScoreSettings
 import com.sparcleads.atracker.core.model.Scorecard
 import com.sparcleads.atracker.core.model.SelfLinkIssued
 import com.sparcleads.atracker.core.model.SelfLinkStatus
@@ -2481,6 +2483,20 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_expected_version", version)
         }
     )
+
+    // --- Settings → Rules (D231) ---
+
+    suspend fun scoreSettings(): Result<ScoreSettings> = api.rpc("score_settings")
+
+    /** The chance bands with these points; nothing is saved. */
+    suspend fun scorePreview(config: JsonObject): Result<ScoreBandCounts> =
+        api.rpc("score_preview", buildJsonObject { put("p_config", config) })
+
+    /** Works every lead's score out again after the points change; how many changed. */
+    suspend fun recalcLeadScores(): Result<Int> = api.rpc("recalc_lead_scores")
+
+    /** Stage key → open leads past that stage's days-without-contact limit today. */
+    suspend fun noContactCounts(): Result<Map<String, Int>> = api.rpc("no_contact_counts")
 
     // --- Settings → Institution (D228) ---
 

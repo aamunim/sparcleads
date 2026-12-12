@@ -180,6 +180,7 @@ private fun kindLook(kind: String, urgent: Boolean): Pair<ImageVector, Tone> {
         "assigned", "auto_assigned" -> AtIcons.UserPlus to c.info
         "handover" -> AtIcons.Handshake to c.warn
         "follow_up", "speed_to_lead" -> AtIcons.Phone to c.ok
+        "no_contact" -> AtIcons.Clock to c.warn
         "missed_call" -> AtIcons.PhoneMissed to c.danger
         "visit" -> AtIcons.MapPin to c.teal
         "outcome", "lead_admitted" -> AtIcons.CircleCheck to c.ok
