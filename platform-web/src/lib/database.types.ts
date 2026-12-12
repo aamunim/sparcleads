@@ -6038,6 +6038,9 @@ isOneToOne: false
 "my_unread_counts":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"no_contact_counts":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "normalize_bd_phone":
 { Args: { "p_text": string }; Returns: string
                            },
@@ -6510,6 +6513,12 @@ isOneToOne: false
                            },
 "schedule_follow_up":
 { Args: { "p_due_at": string,"p_lead_id": string,"p_note"?: string }; Returns: string
+                           },
+"score_preview":
+{ Args: { "p_config": Json }; Returns: Json
+                           },
+"score_settings":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "scorecard":
 { Args: { "p_day"?: string }; Returns: Json

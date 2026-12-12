@@ -11,7 +11,7 @@ data class HubTile(
 )
 
 object SettingsHub {
-    val sections = listOf("institution", "admissions", "leads", "office", "data", "team")
+    val sections = listOf("institution", "admissions", "leads", "rules", "office", "data", "team")
 
     val tiles = listOf(
         HubTile("instprofile", "institution", listOf("settings.manage"), needsWrite = true),
@@ -55,7 +55,9 @@ object SettingsHub {
         HubTile("export", "data", listOf("leads.export")),
         HubTile("confighistory", "data", listOf("settings.manage")),
         HubTile("integrations", "data", listOf("settings.manage")),
-        HubTile("assignment", "team", listOf("config.assignment"), needsWrite = true),
+        HubTile("assignment", "rules", listOf("config.assignment"), needsWrite = true),
+        HubTile("scoring", "rules", listOf("settings.manage"), needsWrite = true),
+        HubTile("sla", "rules", listOf("config.assignment", "settings.manage"), needsWrite = true),
         HubTile("activity", "team", listOf("settings.manage", "leads.view_all", "leads.view_team")),
         HubTile("teams", "team", listOf("users.manage")),
         HubTile("activitysettings", "team", listOf("settings.manage"), needsWrite = true),
