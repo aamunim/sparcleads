@@ -14,6 +14,7 @@ import com.sparcleads.atracker.core.model.ApprovalAnswer
 import com.sparcleads.atracker.core.model.ApprovalFlows
 import com.sparcleads.atracker.core.model.ApprovalRequest
 import com.sparcleads.atracker.core.model.ApprovalsPage
+import com.sparcleads.atracker.core.model.AutoRule
 import com.sparcleads.atracker.core.model.BankHistory
 import com.sparcleads.atracker.core.model.BankImportResult
 import com.sparcleads.atracker.core.model.BankPullResult
@@ -154,6 +155,10 @@ import com.sparcleads.atracker.core.model.ReportsCfg
 import com.sparcleads.atracker.core.model.RestoreResult
 import com.sparcleads.atracker.core.model.RoleChoice
 import com.sparcleads.atracker.core.model.RoleList
+import com.sparcleads.atracker.core.model.RuleOptions
+import com.sparcleads.atracker.core.model.RuleRuns
+import com.sparcleads.atracker.core.model.RuleTestResult
+import com.sparcleads.atracker.core.model.RulesList
 import com.sparcleads.atracker.core.model.SameNumberLead
 import com.sparcleads.atracker.core.model.SavedReport
 import com.sparcleads.atracker.core.model.ScoreBandCounts
@@ -2497,6 +2502,51 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     /** Stage key → open leads past that stage's days-without-contact limit today. */
     suspend fun noContactCounts(): Result<Map<String, Int>> = api.rpc("no_contact_counts")
+
+    // --- Settings → Rules → Automation (D232) ---
+
+    suspend fun rulesList(): Result<RulesList> = api.rpc("rules_list")
+
+    suspend fun ruleOptions(): Result<RuleOptions> = api.rpc("rule_options")
+
+    suspend fun ruleGet(id: String): Result<AutoRule> = api.rpc("rule_get", buildJsonObject { put("p_id", id) })
+
+    /** Creates (id null) or saves a rule; status draft or active. */
+    suspend fun ruleSave(id: String?, rule: JsonObject, version: Int?): Result<AutoRule> = api.rpc(
+        "rule_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p", rule)
+            put("p_version", version)
+        }
+    )
+
+    suspend fun ruleSetOn(id: String, on: Boolean): Result<AutoRule> = api.rpc(
+        "rule_set_status",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_on", on)
+        }
+    )
+
+    suspend fun ruleDelete(id: String): Result<Unit> = api.rpcUnit("rule_delete", buildJsonObject { put("p_id", id) })
+
+    /** What the rule as edited would do to one lead now; nothing changes. */
+    suspend fun ruleTest(rule: JsonObject, leadId: String): Result<RuleTestResult> = api.rpc(
+        "rule_test",
+        buildJsonObject {
+            put("p", rule)
+            put("p_lead", leadId)
+        }
+    )
+
+    suspend fun ruleRuns(id: String, status: String?): Result<RuleRuns> = api.rpc(
+        "rule_runs",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_status", status)
+        }
+    )
 
     // --- Settings → Institution (D228) ---
 

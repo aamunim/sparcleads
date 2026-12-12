@@ -70,18 +70,18 @@ private fun bangla() = java.util.Locale.getDefault().language == "bn"
 private fun stageLabel(s: Stage) = if (bangla() && !s.nameBn.isNullOrBlank()) s.nameBn!! else s.name
 
 @Composable
-private fun Loading() {
+internal fun Loading() {
     Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
 }
 
 @Composable
-private fun LoadFailed(error: String, onRetry: () -> Unit) {
+internal fun LoadFailed(error: String, onRetry: () -> Unit) {
     Banner(error, At.colors.danger, icon = AtIcons.TriangleAlert, action = stringResource(S.string.common_retry), onAction = onRetry)
 }
 
 /** A row with a title, a line under it and − value + buttons. */
 @Composable
-private fun RuleStep(
+internal fun RuleStep(
     title: String,
     sub: String?,
     shown: String,
@@ -118,7 +118,7 @@ private fun RuleStep(
 }
 
 @Composable
-private fun SwitchLine(title: String, sub: String?, on: Boolean, onChange: (Boolean) -> Unit) {
+internal fun SwitchLine(title: String, sub: String?, on: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -562,7 +562,7 @@ private fun NoContactGroup(nc: NoContactConfig, stages: List<Stage>, counts: Map
     Text(stringResource(S.string.rs_no_contact_note), style = At.type.bodySmall, color = c.textMuted)
 }
 
-private fun clockText(minutes: Int): String = QuietHours.clock(minutes).let { if (bangla()) MessageDates.bnDigits(it) else it }
+internal fun clockText(minutes: Int): String = QuietHours.clock(minutes).let { if (bangla()) MessageDates.bnDigits(it) else it }
 
 @Composable
 private fun QuietGroup(s: SlaSettings, onChange: (SlaSettings) -> Unit) {
@@ -586,7 +586,7 @@ private fun QuietGroup(s: SlaSettings, onChange: (SlaSettings) -> Unit) {
 
 /** A time of day moved in half-hour steps, round the clock. */
 @Composable
-private fun ClockStep(title: String, minutes: Int, onChange: (Int) -> Unit) {
+internal fun ClockStep(title: String, minutes: Int, onChange: (Int) -> Unit) {
     val c = At.colors
     Row(
         Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 2.dp, bottom = 2.dp),

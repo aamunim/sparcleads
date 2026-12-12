@@ -644,6 +644,22 @@
     "credit_ledger": {
       "insert": "insert into public.credit_ledger (id, institution_id, kind, delta, reason, remaining) values ('{uuid}', '{inst}', 'sms', 10, 'adjustment', 10)",
       "readable_by_member": true
+    },
+    "rules": {
+      "insert": "insert into public.rules (institution_id, name, trigger) values ('{inst}', 'Fixture {tag}', '{\"type\": \"lead_added\"}')",
+      "readable_by_member": false
+    },
+    "rule_versions": {
+      "insert": "with r as (insert into public.rules (institution_id, name, trigger) values ('{inst}', 'Fixture {tag}', '{\"type\": \"lead_added\"}') returning id) insert into public.rule_versions (rule_id, version, institution_id, def) select id, 1, '{inst}', '{}' from r",
+      "readable_by_member": false
+    },
+    "rule_queue": {
+      "insert": "with r as (insert into public.rules (institution_id, name, trigger) values ('{inst}', 'Fixture {tag}', '{\"type\": \"lead_added\"}') returning id), l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lead {tag}', '01711000001', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.rule_queue (institution_id, rule_id, lead_id, dedupe_key) select '{inst}', r.id, l.id, 'fx:{tag}' from r, l",
+      "readable_by_member": false
+    },
+    "rule_runs": {
+      "insert": "with r as (insert into public.rules (institution_id, name, trigger) values ('{inst}', 'Fixture {tag}', '{\"type\": \"lead_added\"}') returning id) insert into public.rule_runs (institution_id, rule_id, rule_version, status) select '{inst}', id, 1, 'done' from r",
+      "readable_by_member": false
     }
   }
 }
