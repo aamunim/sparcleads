@@ -4033,6 +4033,116 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"rule_queue": {
+                  Row: {
+                    "created_at": string,"dedupe_key": string,"depth": number,"event": NonNullable<Json>,"id": number,"institution_id": string,"lead_id": string,"rule_id": string,"run_after": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"dedupe_key": string,"depth"?: number,"event"?: NonNullable<Json>,"id"?: never,"institution_id": string,"lead_id": string,"rule_id": string,"run_after"?: string,"status"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"dedupe_key"?: string,"depth"?: number,"event"?: NonNullable<Json>,"id"?: never,"institution_id"?: string,"lead_id"?: string,"rule_id"?: string,"run_after"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rule_queue_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rule_queue_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rule_queue_rule_id_fkey"
+      columns: ["rule_id"]
+isOneToOne: false
+      referencedRelation: "rules"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rule_runs": {
+                  Row: {
+                    "depth": number,"id": number,"institution_id": string,"lead_id": string | null,"ran_at": string,"reason": string | null,"rule_id": string,"rule_version": number,"status": string,"steps": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "depth"?: number,"id"?: never,"institution_id": string,"lead_id"?: string | null,"ran_at"?: string,"reason"?: string | null,"rule_id": string,"rule_version": number,"status": string,"steps"?: NonNullable<Json>
+                  }
+                  Update: {
+                    "depth"?: number,"id"?: never,"institution_id"?: string,"lead_id"?: string | null,"ran_at"?: string,"reason"?: string | null,"rule_id"?: string,"rule_version"?: number,"status"?: string,"steps"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rule_runs_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rule_runs_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rule_runs_rule_id_fkey"
+      columns: ["rule_id"]
+isOneToOne: false
+      referencedRelation: "rules"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rule_versions": {
+                  Row: {
+                    "def": NonNullable<Json>,"institution_id": string,"rule_id": string,"saved_at": string,"saved_by": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "def": NonNullable<Json>,"institution_id": string,"rule_id": string,"saved_at"?: string,"saved_by"?: string | null,"version": number
+                  }
+                  Update: {
+                    "def"?: NonNullable<Json>,"institution_id"?: string,"rule_id"?: string,"saved_at"?: string,"saved_by"?: string | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rule_versions_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rule_versions_rule_id_fkey"
+      columns: ["rule_id"]
+isOneToOne: false
+      referencedRelation: "rules"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rules": {
+                  Row: {
+                    "actions": NonNullable<Json>,"conditions": NonNullable<Json>,"created_at": string,"created_by": string | null,"fail_streak": number,"id": string,"institution_id": string,"last_error": string | null,"last_run_at": string | null,"limits": NonNullable<Json>,"msg_count": number,"msg_day": string | null,"name": string,"rr_index": number,"starter_key": string | null,"status": string,"trigger": NonNullable<Json>,"trigger_type": string | null,"updated_at": string,"updated_by": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actions"?: NonNullable<Json>,"conditions"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"fail_streak"?: number,"id"?: string,"institution_id": string,"last_error"?: string | null,"last_run_at"?: string | null,"limits"?: NonNullable<Json>,"msg_count"?: number,"msg_day"?: string | null,"name": string,"rr_index"?: number,"starter_key"?: string | null,"status"?: string,"trigger": NonNullable<Json>,"trigger_type"?: never,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                  }
+                  Update: {
+                    "actions"?: NonNullable<Json>,"conditions"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"fail_streak"?: number,"id"?: string,"institution_id"?: string,"last_error"?: string | null,"last_run_at"?: string | null,"limits"?: NonNullable<Json>,"msg_count"?: number,"msg_day"?: string | null,"name"?: string,"rr_index"?: number,"starter_key"?: string | null,"status"?: string,"trigger"?: NonNullable<Json>,"trigger_type"?: never,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rules_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"saved_filters": {
                   Row: {
                     "created_at": string,"filters": NonNullable<Json>,"id": string,"institution_id": string,"is_shared": boolean,"name": string,"owner_id": string,"sort_order": number
@@ -4239,14 +4349,14 @@ isOneToOne: true
                   ]
                 },"sms_batches": {
                   Row: {
-                    "audience": string,"created_at": string,"created_by": string | null,"done_at": string | null,"filter_label": string | null,"group_key": string | null,"id": string,"institution_id": string,"message": string,"name": string | null,"provider_id": string | null,"scheduled_at": string | null,"sender_kind": string,"sender_ref": string | null,"sender_text": string,"status": string,"total": number
+                    "audience": string,"created_at": string,"created_by": string | null,"done_at": string | null,"filter_label": string | null,"group_key": string | null,"id": string,"institution_id": string,"message": string,"name": string | null,"provider_id": string | null,"rule_id": string | null,"scheduled_at": string | null,"sender_kind": string,"sender_ref": string | null,"sender_text": string,"status": string,"total": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "audience": string,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"filter_label"?: string | null,"group_key"?: string | null,"id"?: string,"institution_id": string,"message": string,"name"?: string | null,"provider_id"?: string | null,"scheduled_at"?: string | null,"sender_kind": string,"sender_ref"?: string | null,"sender_text": string,"status"?: string,"total"?: number
+                    "audience": string,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"filter_label"?: string | null,"group_key"?: string | null,"id"?: string,"institution_id": string,"message": string,"name"?: string | null,"provider_id"?: string | null,"rule_id"?: string | null,"scheduled_at"?: string | null,"sender_kind": string,"sender_ref"?: string | null,"sender_text": string,"status"?: string,"total"?: number
                   }
                   Update: {
-                    "audience"?: string,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"filter_label"?: string | null,"group_key"?: string | null,"id"?: string,"institution_id"?: string,"message"?: string,"name"?: string | null,"provider_id"?: string | null,"scheduled_at"?: string | null,"sender_kind"?: string,"sender_ref"?: string | null,"sender_text"?: string,"status"?: string,"total"?: number
+                    "audience"?: string,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"filter_label"?: string | null,"group_key"?: string | null,"id"?: string,"institution_id"?: string,"message"?: string,"name"?: string | null,"provider_id"?: string | null,"rule_id"?: string | null,"scheduled_at"?: string | null,"sender_kind"?: string,"sender_ref"?: string | null,"sender_text"?: string,"status"?: string,"total"?: number
                   }
                   Relationships: [
                     {
@@ -4260,6 +4370,12 @@ isOneToOne: false
       columns: ["provider_id"]
 isOneToOne: false
       referencedRelation: "sms_providers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sms_batches_rule_id_fkey"
+      columns: ["rule_id"]
+isOneToOne: false
+      referencedRelation: "rules"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "sms_batches_sender_ref_fkey"
@@ -6483,6 +6599,30 @@ isOneToOne: false
                            },
 "revoke_my_sessions":
 { Args: { "p_session_id"?: string }; Returns: number
+                           },
+"rule_delete":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"rule_get":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"rule_options":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"rule_runs":
+{ Args: { "p_id": string,"p_status"?: string }; Returns: Json
+                           },
+"rule_save":
+{ Args: { "p": Json,"p_id": string,"p_version"?: number }; Returns: Json
+                           },
+"rule_set_status":
+{ Args: { "p_id": string,"p_on": boolean }; Returns: Json
+                           },
+"rule_test":
+{ Args: { "p": Json,"p_lead": string }; Returns: Json
+                           },
+"rules_list":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "sandbox_promote":
 { Args: { "p_parts": (string)[] }; Returns: Json

@@ -499,6 +499,8 @@ fun HomeScreen(
             canBank = status.bootstrap.institution.writable && ("*" in permissions || "bank.manage" in permissions),
             canConfigAssignment = status.bootstrap.institution.writable && ("*" in permissions || "config.assignment" in permissions),
             canConfigCalendar = status.bootstrap.institution.writable && ("*" in permissions || "settings.manage" in permissions),
+            canConfigRules = status.bootstrap.institution.writable &&
+                ("*" in permissions || "config.rules" in permissions || "settings.manage" in permissions),
             canManageYears = status.bootstrap.institution.writable && ("*" in permissions || "year.manage" in permissions),
             canCloseYears = "*" in permissions || "year.close" in permissions,
             resultsBase = BuildConfig.WEB_HOST.takeIf { it.isNotEmpty() && it != "join.invalid" }

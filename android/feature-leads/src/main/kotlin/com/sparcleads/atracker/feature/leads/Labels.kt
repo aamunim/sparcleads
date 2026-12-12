@@ -68,5 +68,6 @@ internal fun activityLabel(action: String) = when (action) {
     "note_added" -> S.string.act_note_added
     "tag_added" -> S.string.act_tag_added
     "tag_removed" -> S.string.act_tag_removed
+    "rule_applied" -> S.string.act_rule_applied
     else -> S.string.act_other
 }

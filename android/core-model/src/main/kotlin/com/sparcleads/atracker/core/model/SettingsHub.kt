@@ -56,6 +56,7 @@ object SettingsHub {
         HubTile("confighistory", "data", listOf("settings.manage")),
         HubTile("integrations", "data", listOf("settings.manage")),
         HubTile("assignment", "rules", listOf("config.assignment"), needsWrite = true),
+        HubTile("automation", "rules", listOf("config.rules", "settings.manage"), needsWrite = true),
         HubTile("scoring", "rules", listOf("settings.manage"), needsWrite = true),
         HubTile("sla", "rules", listOf("config.assignment", "settings.manage"), needsWrite = true),
         HubTile("activity", "team", listOf("settings.manage", "leads.view_all", "leads.view_team")),
