@@ -647,7 +647,7 @@ fun RuleEditorBody(
         actions = {
             if (draft.id != null) {
                 IconButton(onClick = onRuns) { Icon(AtIcons.History, stringResource(S.string.ar_history), tint = c.text) }
-                IconButton(onClick = { confirmDelete = true }) { Icon(AtIcons.Trash, stringResource(S.string.ar_delete), tint = c.text) }
+                IconButton(onClick = { confirmDelete = true }) { Icon(AtIcons.Trash2, stringResource(S.string.ar_delete), tint = c.text) }
             }
         },
         bottomBar = {
