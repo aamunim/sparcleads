@@ -40,6 +40,7 @@ private fun section(key: String): Int = when (key) {
     "office" -> S.string.hub_s_office
     "data" -> S.string.hub_s_data
     "rules" -> S.string.hub_s_rules
+    "communication" -> S.string.hub_s_communication
     else -> S.string.hub_s_team
 }
 
@@ -81,6 +82,7 @@ private fun tileText(key: String): Pair<Int, Int> = when (key) {
     "templates" -> S.string.hub_templates_t to S.string.hub_templates_d
     "smssettings" -> S.string.hub_smssettings_t to S.string.hub_smssettings_d
     "emailsettings" -> S.string.hub_emailsettings_t to S.string.hub_emailsettings_d
+    "messaging" -> S.string.hub_messaging_t to S.string.hub_messaging_d
     "teams" -> S.string.hub_teams_t to S.string.hub_teams_d
     "referralsettings" -> S.string.hub_referrals_t to S.string.hub_referrals_d
     "aisettings" -> S.string.hub_aisettings_t to S.string.hub_aisettings_d
@@ -104,6 +106,7 @@ private fun sectionTone(key: String): Tone = when (key) {
     "leads" -> At.colors.info
     "team" -> At.colors.ai
     "rules" -> At.colors.warn
+    "communication" -> At.colors.info
     else -> At.colors.neutral
 }
 

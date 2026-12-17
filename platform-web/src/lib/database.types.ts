@@ -6061,6 +6061,12 @@ isOneToOne: false
 "merit_unpublish":
 { Args: { "p_reason": string,"p_test_id": string }; Returns: undefined
                            },
+"messaging_rules":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"messaging_rules_save":
+{ Args: { "p": Json,"p_version": number }; Returns: Json
+                           },
 "mfa_satisfied":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
