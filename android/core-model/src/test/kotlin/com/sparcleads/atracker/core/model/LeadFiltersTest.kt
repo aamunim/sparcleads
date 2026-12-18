@@ -38,4 +38,28 @@ class LeadFiltersTest {
         assertEquals(listOf("a", "b"), LeadFilters.toggle(listOf("a"), "b"))
         assertEquals(listOf("a"), LeadFilters.toggle(listOf("a", "b"), "b"))
     }
+
+    @Test
+    fun moreFiltersRoundTrip() {
+        val f =
+            LeadFilters(admitted = "this_month", lostReasonIds = listOf("r1"), papers = "missing", visit = "never", batchIds = listOf("b1"))
+        assertEquals(5, f.count)
+        assertEquals(f, LeadFilters.from(f.toJson()))
+    }
+
+    @Test
+    fun papersBadgeFromStage() {
+        val stages = listOf(
+            Stage("s1", "new", "New", sortOrder = 1),
+            Stage("s2", "partial", "Partial Paper", sortOrder = 2),
+            Stage("s3", "ready", "Ready", sortOrder = 3),
+            Stage("s9", "not_now", "Not Now", kind = "lost", sortOrder = 9)
+        )
+        assertEquals(false, papersBadgeShown(stages[0], false, LeadCardsConfig.AUTO, stages))
+        assertEquals(true, papersBadgeShown(stages[2], false, LeadCardsConfig.AUTO, stages))
+        assertEquals(true, papersBadgeShown(stages[0], false, LeadCardsConfig.ALL, stages))
+        assertEquals(false, papersBadgeShown(stages[1], false, "s3", stages))
+        assertEquals(false, papersBadgeShown(stages[3], false, LeadCardsConfig.ALL, stages))
+        assertEquals(true, papersBadgeShown(stages[3], true, LeadCardsConfig.AUTO, stages))
+    }
 }

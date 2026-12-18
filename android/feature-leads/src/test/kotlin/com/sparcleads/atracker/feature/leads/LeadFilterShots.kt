@@ -3,6 +3,7 @@ package com.sparcleads.atracker.feature.leads
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.sparcleads.atracker.core.model.BatchChoice
 import com.sparcleads.atracker.core.model.FilterLists
 import com.sparcleads.atracker.core.model.HandoverPerson
 import com.sparcleads.atracker.core.model.LeadFilters
@@ -23,7 +24,7 @@ import org.robolectric.annotation.GraphicsMode
 /** The Leads filter screen (D236) in Bangla, with made-up sample data. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "bn-w390dp-h2400dp-xhdpi")
+@Config(sdk = [34], qualifiers = "bn-w390dp-h3200dp-xhdpi")
 class LeadFilterShots {
     @get:Rule val rule = createComposeRule()
 
@@ -46,11 +47,13 @@ class LeadFilterShots {
                             Stage("s3", "visited", "Visited", "ক্যাম্পাসে এসেছে", sortOrder = 3)
                         ),
                         sources = listOf(LookupItem("f", "Facebook ad", "ফেসবুক বিজ্ঞাপন"), LookupItem("r", "Referral", "রেফারেল")),
-                        courses = listOf(LookupItem("bba", "BBA"), LookupItem("cse", "CSE"))
+                        courses = listOf(LookupItem("bba", "BBA"), LookupItem("cse", "CSE")),
+                        lostReasons = listOf(LookupItem("l1", "Too far", "অনেক দূরে"), LookupItem("l2", "Fees too high", "ফি বেশি"))
                     ),
                     lists = FilterLists(
                         tags = listOf(TagItem("t1", "বৃত্তি চায়"), TagItem("t2", "হোস্টেল")),
-                        people = listOf(HandoverPerson("u1", "রাকিব হাসান", isMe = true), HandoverPerson("u2", "নুসরাত জাহান"))
+                        people = listOf(HandoverPerson("u1", "রাকিব হাসান", isMe = true), HandoverPerson("u2", "নুসরাত জাহান")),
+                        batches = listOf(BatchChoice("b1", "জানুয়ারি ২০২৭", courseId = "bba"))
                     ),
                     aiChance = true,
                     saved = listOf(

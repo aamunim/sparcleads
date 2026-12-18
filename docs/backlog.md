@@ -5,7 +5,7 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 ## 1. Server built, no screen (app / console)
 - Institution type & preset: done in D225 (Settings → Type & levels, Home card, four new packs, stages added by packs). Still open: key fields, rules and templates inside packs; the type step inside the create-institution flow; checking each pack against two real institutions (§0.13.9).
 - Form builder (`get_form`). Custom field builder for leads: done in D229 (other records, file/photo/formula kinds still open). Terminology editor and module on/off: done in D228.
-- Data export (`export_start`), saved filters (`saved_filter_save`), unmerge (`unmerge_lead`), bulk mark lost (`bulk_mark_lost`).
+- Data export (`export_start`), unmerge (`unmerge_lead`), bulk mark lost (`bulk_mark_lost`).
 - Consent / opt-out page. Block list: done in D229.
 - Help, tours, practice mode. What's new: done in D227.
 - 2FA recovery codes, staff security. Login sessions & devices: done in D226/D227.
@@ -15,7 +15,7 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 - Platform console: config editor (`platform_set_config`), restore institution, gateway events, help editor, manual payment settle.
 
 ## 2. Spec features not built
-- Builders: pipeline, list views, automation rules, scoring rules, SLA (spec 2.30–2.35).
+- Builders: pipeline and list views (spec 2.30–2.35). Automation rules, scoring rules and SLA are done (D231, D232).
 - Voice notes with transcription (2.44), Google Drive files (2.45), phone contact groups (2.47).
 - Full offline field work (2.56), Google Calendar sync (2.57), call-tracking numbers (2.58).
 - Alumni (6.1–6.2).
@@ -43,7 +43,7 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 - Forms & fields: custom lead fields and blocked numbers & words done in D229; form layouts (Add / Edit lead, online admission form) and public form protection and texts done in D230. Still open: conditional fields (`show_if`) and sections, the admission / guardian / payment / test-mark forms, phone codes on forms (queue the code SMS, then make `sms_provider_ready` real), captcha, fields for other records.
 - Rules: scoring and Reminders & SLA done in D231, automation rules in D232 (fee plans and payment methods were already in Settings → Fees). Still open: rule Wait / Branch steps and AND/OR conditions, WhatsApp rule sends (needs a server-side WhatsApp send), per-person quiet hours, staff SMS alerts.
 - Communication: section with SMS, Email and Messaging rules (consent, stop words, sending hours, limits, STOP link) done in D233. Still open: calendar sync, hotline & tracking numbers, WhatsApp / email provider pages, the batch total counting the STOP link.
-- Leads: pipeline board and campus visit settings done in D234; lead cards and lead filters settings done in D235. Still open: campaigns list, applicant feedback, offline & sync, the 📄 papers badge on list cards (`lead_cards.papers_from`; needs paper counts in `leads_list`), the filter sheet (D236) still lacks the activity, admitted, papers, visit, fee, batch and Not Now reason filters (need `leads_list` support) and date ranges.
+- Leads: pipeline board and campus visit settings done in D234; lead cards and lead filters settings done in D235. Still open: campaigns list, applicant feedback, offline & sync, the filter sheet (D236, D237) still lacks the Activity (§6.4) and Fee filters and date ranges.
 - Team: roles editor, double-call warning settings, call lock settings, notification settings (quiet hours), web access, upload rules, Photo Studio.
 - Students tab settings, Google Drive, phone contacts access.
 

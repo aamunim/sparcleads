@@ -52,7 +52,8 @@ class LeadsShots {
             courseIds = listOf(
                 "bba"
             ),
-            nextFollowUpAt = at(-20), lastContactedAt = at(-2), createdAt = at(-200), starred = true
+            nextFollowUpAt = at(-20), lastContactedAt = at(-2), createdAt = at(-200), starred = true,
+            papers = com.sparcleads.atracker.core.model.PaperCount(required = 9, received = 3)
         ),
         LeadRow(
             "2", "Sumaiya Akter", phone = "01300004522", stageId = "s1", rating = "warm", sourceId = "r", courseIds = listOf("cse"),

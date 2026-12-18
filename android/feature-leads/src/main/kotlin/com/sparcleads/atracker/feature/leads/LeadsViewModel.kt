@@ -33,6 +33,8 @@ data class LeadsState(
     val aiChance: Boolean = false,
     /** Settings → Lead cards (D235): days without contact before "⏳ No contact for N days"; 0 = off. */
     val staleDays: Int = 7,
+    /** Settings → Lead cards: where the 📄 papers badge starts (auto / all / stage id). */
+    val papersFrom: String = LeadCardsConfig.AUTO,
     /** The filter sheet (D236): its order and on/off from Settings → Lead filters, its pick lists, saved filters. */
     val filterOrder: List<FilterField> = LeadFiltersConfig.DEFAULT,
     val filterLists: FilterLists = FilterLists(),
@@ -57,7 +59,10 @@ class LeadsViewModel(private val repo: LeadRepository, private val me: String?) 
         viewModelScope.launch { repo.aiChanceCanView().onSuccess { v -> _state.value = _state.value.copy(aiChance = v) } }
         viewModelScope.launch {
             repo.settings().onSuccess { all ->
-                all["lead_cards"]?.let { (v, _) -> _state.value = _state.value.copy(staleDays = LeadCardsConfig.from(v).staleDays) }
+                all["lead_cards"]?.let { (v, _) ->
+                    val cards = LeadCardsConfig.from(v)
+                    _state.value = _state.value.copy(staleDays = cards.staleDays, papersFrom = cards.papersFrom)
+                }
                 all["lead_filters"]?.let { (v, _) -> _state.value = _state.value.copy(filterOrder = LeadFiltersConfig.from(v).fields) }
             }
         }
