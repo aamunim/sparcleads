@@ -5899,6 +5899,12 @@ isOneToOne: false
 "lead_fee":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
+"lead_filter_settings":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"lead_filters_save":
+{ Args: { "p": Json,"p_version": number }; Returns: Json
+                           },
 "lead_get":
 { Args: { "p_id": string }; Returns: Json
                            },
@@ -6725,6 +6731,9 @@ isOneToOne: false
                            },
 "set_lead_year":
 { Args: { "p_lead_id": string,"p_year_id": string }; Returns: undefined
+                           },
+"set_list_design_all":
+{ Args: { "p_design": string }; Returns: number
                            },
 "set_module":
 { Args: { "p_enabled": boolean,"p_key": string }; Returns: Json
