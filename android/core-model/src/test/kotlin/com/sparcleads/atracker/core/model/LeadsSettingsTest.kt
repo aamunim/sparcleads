@@ -33,4 +33,39 @@ class LeadsSettingsTest {
         assertEquals(1, VisitConfig.from(Json.parseToJsonElement("{}").jsonObject).missedDays)
         assertEquals(v, VisitConfig.from(v.toJson()))
     }
+
+    @Test
+    fun cardsStaleWarning() {
+        val now = java.time.Instant.parse("2026-12-18T10:00:00Z")
+        val tenDaysAgo = now.minus(java.time.Duration.ofDays(10))
+        assertEquals(10, staleDaysFor(tenDaysAgo, now, 7, open = true))
+        assertNull(staleDaysFor(tenDaysAgo, now, 15, open = true))
+        assertNull(staleDaysFor(tenDaysAgo, now, 0, open = true))
+        assertNull(staleDaysFor(tenDaysAgo, now, 7, open = false))
+        assertNull(staleDaysFor(null, now, 7, open = true))
+        val c = LeadCardsConfig.from(Json.parseToJsonElement("""{"stale_days": 4, "papers_from": "all"}""").jsonObject)
+        assertEquals(7, c.staleDays)
+        assertEquals(LeadCardsConfig.ALL, c.papersFrom)
+        assertEquals(c, LeadCardsConfig.from(c.toJson()))
+    }
+
+    @Test
+    fun filtersAreCleanedAndReordered() {
+        val f = LeadFiltersConfig.from(
+            Json.parseToJsonElement(
+                """{"fields": [{"key": "stage", "enabled": false}, {"key": "nope", "enabled": true}, {"key": "stage", "enabled": true}]}"""
+            ).jsonObject
+        )
+        assertEquals(20, f.fields.size)
+        assertEquals(FilterField("stage", false), f.fields[0])
+        assertEquals("next_call", f.fields[1].key)
+        assertEquals(false, f.fields.first { it.key == "campaign" }.enabled)
+        val moved = f.move("next_call", -1)
+        assertEquals(listOf("next_call", "stage"), moved.fields.take(2).map { it.key })
+        assertEquals(moved, moved.move("next_call", -1))
+        val allOff = LeadFiltersConfig(f.fields.map { it.copy(enabled = false) })
+        assertEquals(true, allOff.noneOn)
+        assertEquals(false, allOff.toggle("rating").noneOn)
+        assertEquals(f, LeadFiltersConfig.from(f.toJson()))
+    }
 }

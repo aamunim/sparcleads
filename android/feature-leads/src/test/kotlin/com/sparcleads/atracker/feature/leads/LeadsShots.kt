@@ -73,7 +73,7 @@ class LeadsShots {
             courseIds = listOf(
                 "bba"
             ),
-            nextFollowUpAt = at(80), lastContactedAt = at(-72), createdAt = at(-300)
+            nextFollowUpAt = at(80), lastContactedAt = at(-240), createdAt = at(-300)
         ),
         LeadRow(
             "5",

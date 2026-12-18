@@ -54,6 +54,7 @@ import com.sparcleads.atracker.core.model.LeadRow
 import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.NextCallGroup
 import com.sparcleads.atracker.core.model.ScoreBand
+import com.sparcleads.atracker.core.model.staleDaysFor
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtFab
@@ -322,7 +323,7 @@ private fun LeadList(
             }
             item(key = row.id) {
                 if (classic) {
-                    ClassicLeadRow(row, state, zone, group, row.id in marked, onOpen, onMark, onCall)
+                    ClassicLeadRow(row, state, zone, now, group, row.id in marked, onOpen, onMark, onCall)
                 } else {
                     LeadCard(row, state, zone, now, group, row.id in marked, onOpen, onMark, onStar, onCall)
                 }
@@ -418,7 +419,10 @@ private fun LeadCard(
                 }
             }
             val last = LeadTime.parse(row.lastContactedAt)
-            if (last != null) {
+            val stale = staleDaysFor(last, now, state.staleDays, open = !closed)
+            if (stale != null) {
+                DotLine(stringResource(S.string.lcard_stale, stale), c.warn.fg)
+            } else if (last != null) {
                 DotLine(stringResource(S.string.lcard_last_contact, LeadTime.dayTime(row.lastContactedAt, zone).orEmpty()), c.ok.fg)
             } else if (!closed) {
                 DotLine(stringResource(S.string.lcard_not_called), c.textFaint)
@@ -473,6 +477,7 @@ private fun ClassicLeadRow(
     row: LeadRow,
     state: LeadsState,
     zone: ZoneId,
+    now: Instant,
     group: NextCallGroup,
     isMarked: Boolean,
     onOpen: (String) -> Unit,
@@ -511,6 +516,9 @@ private fun ClassicLeadRow(
             }
         }
         if (row.starred) Icon(AtIcons.Star, null, Modifier.size(16.dp), tint = c.warn.strong)
+        staleDaysFor(LeadTime.parse(row.lastContactedAt), now, state.staleDays, open = !closed)?.let { d ->
+            Text(stringResource(S.string.lcard_stale_short, d), style = At.type.bodySmall, color = c.warn.fg, maxLines = 1)
+        }
         nextCallPill(row, group, zone, closed)?.let { (text, t) -> Pill(text, t) }
         if (!closed && row.phone != null && onCall != null) {
             CircleIconButton(AtIcons.Phone, stringResource(S.string.lcard_call_a11y, row.name), {
