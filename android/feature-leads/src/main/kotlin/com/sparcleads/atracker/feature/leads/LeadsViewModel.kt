@@ -6,10 +6,15 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sparcleads.atracker.core.data.LeadQuery
 import com.sparcleads.atracker.core.data.LeadRepository
+import com.sparcleads.atracker.core.model.FilterField
+import com.sparcleads.atracker.core.model.FilterLists
 import com.sparcleads.atracker.core.model.LeadCardsConfig
+import com.sparcleads.atracker.core.model.LeadFilters
+import com.sparcleads.atracker.core.model.LeadFiltersConfig
 import com.sparcleads.atracker.core.model.LeadRow
 import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.Lookups
+import com.sparcleads.atracker.core.model.SavedFilter
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,15 +32,23 @@ data class LeadsState(
     /** This person may see the AI chance (module on and in "who sees"). */
     val aiChance: Boolean = false,
     /** Settings → Lead cards (D235): days without contact before "⏳ No contact for N days"; 0 = off. */
-    val staleDays: Int = 7
+    val staleDays: Int = 7,
+    /** The filter sheet (D236): its order and on/off from Settings → Lead filters, its pick lists, saved filters. */
+    val filterOrder: List<FilterField> = LeadFiltersConfig.DEFAULT,
+    val filterLists: FilterLists = FilterLists(),
+    val savedFilters: List<SavedFilter> = emptyList(),
+    val canShareFilters: Boolean = false,
+    val me: String? = null,
+    val filterError: String? = null
 ) {
     val endReached: Boolean get() = rows.size >= total
-    val filtered: Boolean get() = query.search.isNotBlank() || query.mine || query.starred || query.includeClosed || query.aiHot
+    val filtered: Boolean get() = query.search.isNotBlank() || query.mine || query.starred || query.includeClosed || query.aiHot ||
+        !query.filters.isEmpty
 }
 
 /** The Leads tab (§2.4): search after 300 ms, sorts, My list, starred, pages of 30. */
 class LeadsViewModel(private val repo: LeadRepository, private val me: String?) : ViewModel() {
-    private val _state = MutableStateFlow(LeadsState())
+    private val _state = MutableStateFlow(LeadsState(me = me))
     val state: StateFlow<LeadsState> = _state.asStateFlow()
     private var load: Job? = null
 
@@ -45,6 +58,7 @@ class LeadsViewModel(private val repo: LeadRepository, private val me: String?) 
         viewModelScope.launch {
             repo.settings().onSuccess { all ->
                 all["lead_cards"]?.let { (v, _) -> _state.value = _state.value.copy(staleDays = LeadCardsConfig.from(v).staleDays) }
+                all["lead_filters"]?.let { (v, _) -> _state.value = _state.value.copy(filterOrder = LeadFiltersConfig.from(v).fields) }
             }
         }
         refresh()
@@ -56,6 +70,41 @@ class LeadsViewModel(private val repo: LeadRepository, private val me: String?) 
     fun toggleStarred() = change(_state.value.query.copy(starred = !_state.value.query.starred))
     fun toggleClosed() = change(_state.value.query.copy(includeClosed = !_state.value.query.includeClosed))
     fun toggleAiHot() = change(_state.value.query.copy(aiHot = !_state.value.query.aiHot))
+
+    fun setFilters(filters: LeadFilters) = change(_state.value.query.copy(filters = filters))
+
+    /** Loads the pick lists and saved filters when the sheet opens; kept for the next time. */
+    fun openFilters() {
+        viewModelScope.launch {
+            if (_state.value.filterLists == FilterLists()) {
+                repo.filterLists().onSuccess { l -> _state.value = _state.value.copy(filterLists = l) }
+            }
+        }
+        viewModelScope.launch { repo.savedFilters().onSuccess { l -> _state.value = _state.value.copy(savedFilters = l) } }
+        viewModelScope.launch {
+            repo.leadFilterSettings().onSuccess { i ->
+                _state.value = _state.value.copy(canShareFilters = i.canEdit, filterOrder = LeadFiltersConfig.from(i.value).fields)
+            }
+        }
+    }
+
+    fun saveFilter(name: String, shared: Boolean, filters: LeadFilters) {
+        _state.value = _state.value.copy(filterError = null)
+        viewModelScope.launch {
+            repo.savedFilterSave(name.trim(), filters.toJson(), shared)
+                .onSuccess { repo.savedFilters().onSuccess { l -> _state.value = _state.value.copy(savedFilters = l) } }
+                .onFailure { _state.value = _state.value.copy(filterError = it.message) }
+        }
+    }
+
+    fun deleteSavedFilter(f: SavedFilter) {
+        _state.value = _state.value.copy(filterError = null)
+        viewModelScope.launch {
+            repo.savedFilterDelete(f.id)
+                .onSuccess { _state.value = _state.value.copy(savedFilters = _state.value.savedFilters.filter { it.id != f.id }) }
+                .onFailure { _state.value = _state.value.copy(filterError = it.message) }
+        }
+    }
 
     /** Back first clears the search (§2.4.5); returns false when there was nothing to clear. */
     fun clearSearch(): Boolean {

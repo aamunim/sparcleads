@@ -1,0 +1,72 @@
+package com.sparcleads.atracker.feature.leads
+
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.sparcleads.atracker.core.model.FilterLists
+import com.sparcleads.atracker.core.model.HandoverPerson
+import com.sparcleads.atracker.core.model.LeadFilters
+import com.sparcleads.atracker.core.model.LeadFiltersConfig
+import com.sparcleads.atracker.core.model.LookupItem
+import com.sparcleads.atracker.core.model.Lookups
+import com.sparcleads.atracker.core.model.SavedFilter
+import com.sparcleads.atracker.core.model.Stage
+import com.sparcleads.atracker.core.model.TagItem
+import com.sparcleads.atracker.core.ui.AppTheme
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The Leads filter screen (D236) in Bangla, with made-up sample data. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "bn-w390dp-h2400dp-xhdpi")
+class LeadFilterShots {
+    @get:Rule val rule = createComposeRule()
+
+    @Test
+    fun filters() {
+        rule.setContent {
+            AppTheme {
+                LeadFilterBody(
+                    start = LeadFilters(
+                        nextCall = "today",
+                        ratings = listOf("hot", "warm"),
+                        stageIds = listOf("s2"),
+                        assignedTo = listOf("u1")
+                    ),
+                    order = LeadFiltersConfig.DEFAULT,
+                    lookups = Lookups(
+                        stages = listOf(
+                            Stage("s1", "new", "New", "নতুন", sortOrder = 1),
+                            Stage("s2", "counselling", "Counselling", "কাউন্সেলিং", sortOrder = 2),
+                            Stage("s3", "visited", "Visited", "ক্যাম্পাসে এসেছে", sortOrder = 3)
+                        ),
+                        sources = listOf(LookupItem("f", "Facebook ad", "ফেসবুক বিজ্ঞাপন"), LookupItem("r", "Referral", "রেফারেল")),
+                        courses = listOf(LookupItem("bba", "BBA"), LookupItem("cse", "CSE"))
+                    ),
+                    lists = FilterLists(
+                        tags = listOf(TagItem("t1", "বৃত্তি চায়"), TagItem("t2", "হোস্টেল")),
+                        people = listOf(HandoverPerson("u1", "রাকিব হাসান", isMe = true), HandoverPerson("u2", "নুসরাত জাহান"))
+                    ),
+                    aiChance = true,
+                    saved = listOf(
+                        SavedFilter("f1", "আজকের হট লিড", ownerId = "u1"),
+                        SavedFilter("f2", "BBA · কাগজ বাকি", isShared = true, ownerId = "u2")
+                    ),
+                    me = "u1",
+                    canShare = false,
+                    error = null,
+                    onApply = {},
+                    onSave = { _, _, _ -> },
+                    onDeleteSaved = {},
+                    onBack = {}
+                )
+            }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/leads-filter-sheet.png")
+    }
+}

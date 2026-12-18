@@ -115,6 +115,20 @@ class LeadsShots {
         }
     }
 
+    /** The Filters chip with two filters picked (D236). */
+    @Test fun listFiltered() = shot(
+        "leads-filtered",
+        state = LeadsState(
+            rows = rows.take(2),
+            total = 42,
+            lookups = lookups,
+            loading = false,
+            query = com.sparcleads.atracker.core.data.LeadQuery(
+                filters = com.sparcleads.atracker.core.model.LeadFilters(ratings = listOf("hot"), nextCall = "today")
+            )
+        )
+    )
+
     @Test fun empty() = shot("leads-empty", state = LeadsState(lookups = lookups, loading = false))
 
     // Add lead, Import numbers and Drafts (D224)

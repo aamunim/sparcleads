@@ -74,6 +74,7 @@ import com.sparcleads.atracker.core.model.EventsAccess
 import com.sparcleads.atracker.core.model.ExternalAppsPage
 import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.FieldDraft
+import com.sparcleads.atracker.core.model.FilterLists
 import com.sparcleads.atracker.core.model.FormEntry
 import com.sparcleads.atracker.core.model.FormReviewResult
 import com.sparcleads.atracker.core.model.FormRules
@@ -100,6 +101,7 @@ import com.sparcleads.atracker.core.model.LeadDocuments
 import com.sparcleads.atracker.core.model.LeadEmails
 import com.sparcleads.atracker.core.model.LeadFee
 import com.sparcleads.atracker.core.model.LeadFilterSettings
+import com.sparcleads.atracker.core.model.LeadFilters
 import com.sparcleads.atracker.core.model.LeadGuardians
 import com.sparcleads.atracker.core.model.LeadPage
 import com.sparcleads.atracker.core.model.LeadPapers
@@ -164,6 +166,7 @@ import com.sparcleads.atracker.core.model.RuleRuns
 import com.sparcleads.atracker.core.model.RuleTestResult
 import com.sparcleads.atracker.core.model.RulesList
 import com.sparcleads.atracker.core.model.SameNumberLead
+import com.sparcleads.atracker.core.model.SavedFilter
 import com.sparcleads.atracker.core.model.SavedReport
 import com.sparcleads.atracker.core.model.ScoreBandCounts
 import com.sparcleads.atracker.core.model.ScoreSettings
@@ -265,7 +268,9 @@ data class LeadQuery(
     val nextCall: String? = null,
     val includeClosed: Boolean = false,
     /** The "🔮 AI Hot" chip. */
-    val aiHot: Boolean = false
+    val aiHot: Boolean = false,
+    /** The filter sheet (D236). */
+    val filters: LeadFilters = LeadFilters()
 )
 
 /** Leads (RPCs of 20261202000900_leads_core.sql and 20261202001000_leads_list.sql). */
@@ -281,6 +286,8 @@ class LeadRepository(private val api: SupabaseRpc) {
                     put("offset", offset)
                     put("limit", limit)
                     if (query.starred) put("starred", true)
+                    // the sheet's choices first; the chips and the board narrow them further
+                    query.filters.toJson().forEach { (k, v) -> put(k, v) }
                     if (query.mine && me != null) put("assigned_to", strings(listOf(me)))
                     if (query.stageIds.isNotEmpty()) put("stage_ids", strings(query.stageIds))
                     if (query.ratings.isNotEmpty()) put("ratings", strings(query.ratings))
@@ -289,6 +296,37 @@ class LeadRepository(private val api: SupabaseRpc) {
                     if (query.aiHot) put("ai_levels", strings(listOf("hot")))
                 }
             )
+        }
+    )
+
+    /** What the filter sheet offers beyond [lookups]: tags, campaigns, lead types and people (D236). */
+    suspend fun filterLists(): Result<FilterLists> = api.guard {
+        val db = api.supabase.postgrest
+        FilterLists(
+            tags = db.from("tags").select { order("sort_order", Order.ASCENDING) }.decodeList<TagItem>().filter { it.isActive },
+            campaigns = db.from("campaigns").select { order("name", Order.ASCENDING) }.decodeList<LookupItem>().filter { it.isActive },
+            leadTypes = db.from("lead_types").select {
+                order("sort_order", Order.ASCENDING)
+            }.decodeList<LookupItem>().filter { it.isActive },
+            people = handoverPeople().getOrDefault(emptyList())
+        )
+    }
+
+    /** The person's own saved filters and those shared with everyone (row security picks them). */
+    suspend fun savedFilters(): Result<List<SavedFilter>> = api.guard {
+        api.supabase.postgrest.from("saved_filters").select {
+            order("sort_order", Order.ASCENDING)
+            order("name", Order.ASCENDING)
+        }.decodeList<SavedFilter>()
+    }
+
+    suspend fun savedFilterSave(name: String, filters: JsonObject, shared: Boolean): Result<String> = api.rpc(
+        "saved_filter_save",
+        buildJsonObject {
+            put("p_id", JsonNull)
+            put("p_name", name)
+            put("p_filters", filters)
+            put("p_shared", shared)
         }
     )
 

@@ -50,9 +50,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sparcleads.atracker.core.data.ListDesignPrefs
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.LeadFilters
 import com.sparcleads.atracker.core.model.LeadRow
 import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.NextCallGroup
+import com.sparcleads.atracker.core.model.SavedFilter
 import com.sparcleads.atracker.core.model.ScoreBand
 import com.sparcleads.atracker.core.model.staleDaysFor
 import com.sparcleads.atracker.core.ui.At
@@ -88,7 +90,11 @@ class LeadsActions(
     val refresh: () -> Unit = {},
     val star: (LeadRow) -> Unit = {},
     val loadMore: () -> Unit = {},
-    val clearSearch: () -> Boolean = { false }
+    val clearSearch: () -> Boolean = { false },
+    val setFilters: (LeadFilters) -> Unit = {},
+    val openFilters: () -> Unit = {},
+    val saveFilter: (String, Boolean, LeadFilters) -> Unit = { _, _, _ -> },
+    val deleteSavedFilter: (SavedFilter) -> Unit = {}
 )
 
 @Composable
@@ -119,7 +125,11 @@ fun LeadsScreen(
             refresh = vm::refresh,
             star = vm::star,
             loadMore = vm::loadMore,
-            clearSearch = vm::clearSearch
+            clearSearch = vm::clearSearch,
+            setFilters = vm::setFilters,
+            openFilters = vm::openFilters,
+            saveFilter = vm::saveFilter,
+            deleteSavedFilter = vm::deleteSavedFilter
         ),
         zone = zone,
         canAdd = canAdd,
@@ -158,6 +168,28 @@ fun LeadsContent(
     LaunchedEffect(state.query) { marked = emptySet() }
     var sortOpen by remember { mutableStateOf(false) }
     var boardMode by rememberSaveable { mutableStateOf(false) }
+    var filterOpen by rememberSaveable { mutableStateOf(false) }
+    if (filterOpen) {
+        LeadFilterBody(
+            start = state.query.filters,
+            order = state.filterOrder,
+            lookups = state.lookups,
+            lists = state.filterLists,
+            aiChance = state.aiChance,
+            saved = state.savedFilters,
+            me = state.me,
+            canShare = state.canShareFilters,
+            error = state.filterError,
+            onApply = {
+                actions.setFilters(it)
+                filterOpen = false
+            },
+            onSave = actions.saveFilter,
+            onDeleteSaved = actions.deleteSavedFilter,
+            onBack = { filterOpen = false }
+        )
+        return
+    }
     val listState = rememberLazyListState()
     BackHandler {
         if (marked.isNotEmpty()) {
@@ -248,6 +280,16 @@ fun LeadsContent(
                     FilterPill(stringResource(sortLabel(state.query.sort)), state.query.sort != LeadSort.NEXT_CALL, {
                         sortOpen = true
                     }, icon = AtIcons.ListFilter)
+                    val n = state.query.filters.count
+                    FilterPill(
+                        if (n > 0) stringResource(S.string.lfs_chip_n, n) else stringResource(S.string.lfs_chip),
+                        n > 0,
+                        {
+                            actions.openFilters()
+                            filterOpen = true
+                        },
+                        icon = AtIcons.SlidersHorizontal
+                    )
                     FilterPill(stringResource(S.string.leads_my_list), state.query.mine, actions.toggleMine)
                     FilterPill(stringResource(S.string.leads_starred), state.query.starred, actions.toggleStarred, icon = AtIcons.Star)
                     FilterPill(stringResource(S.string.leads_closed_too), state.query.includeClosed, actions.toggleClosed)
