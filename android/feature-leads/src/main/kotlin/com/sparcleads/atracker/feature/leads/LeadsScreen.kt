@@ -56,6 +56,7 @@ import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.NextCallGroup
 import com.sparcleads.atracker.core.model.SavedFilter
 import com.sparcleads.atracker.core.model.ScoreBand
+import com.sparcleads.atracker.core.model.papersBadgeShown
 import com.sparcleads.atracker.core.model.staleDaysFor
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
@@ -471,6 +472,9 @@ private fun LeadCard(
             }
             val chips = buildList {
                 matchLabel(row.match)?.let { add(stringResource(it) to c.info) }
+                row.papers?.takeIf {
+                    papersBadgeShown(stage, row.admittedAt != null, state.papersFrom, state.lookups.stages)
+                }?.let { p -> add("📄 ${p.received}/${p.required}" to if (p.received >= p.required) c.ok else c.warn) }
                 if (!closed && row.aiChance != null) {
                     // the AI chance replaces the rule-based score when there is one
                     add("🔮 ${row.aiChance}%" to chanceTone(row.aiLevel))

@@ -91,6 +91,30 @@ private fun contactLabel(v: String) = when (v) {
     else -> S.string.lfs_cb_wa_username
 }
 
+private fun admittedLabel(v: String) = when (v) {
+    "this_month" -> S.string.lfs_d_month
+    "last_month" -> S.string.lfs_ad_last_month
+    "30d" -> S.string.lfs_d_30d
+    else -> S.string.lfs_ad_year
+}
+
+private fun papersLabel(v: String) = when (v) {
+    "all" -> S.string.lfs_p_all
+    "missing" -> S.string.lfs_p_missing
+    "none" -> S.string.lfs_p_none
+    "originals" -> S.string.lfs_p_originals
+    else -> S.string.lfs_p_no_place
+}
+
+private fun visitLabel(v: String) = when (v) {
+    "planned" -> S.string.lfs_v_planned
+    "today" -> S.string.lfs_d_today
+    "overdue" -> S.string.lfs_v_overdue
+    "visited" -> S.string.lfs_v_visited
+    "missed" -> S.string.lfs_v_missed
+    else -> S.string.lfs_v_never
+}
+
 /** The leads_list filters this sheet can show for [order], in order. */
 fun sheetKeys(order: List<FilterField>, aiChance: Boolean): List<String> =
     order.filter { it.enabled && it.key in LeadFilters.SUPPORTED && (aiChance || it.key != "ai_chance") }.map { it.key }
@@ -286,6 +310,49 @@ fun LeadFilterBody(
                             f =
                                 f.copy(lastContacted = it)
                         }
+                    )
+                    "admitted" -> section(
+                        key,
+                        single(LeadFilters.ADMITTED.map { it to stringResource(admittedLabel(it)) }, f.admitted) {
+                            f =
+                                f.copy(admitted = it)
+                        }
+                    )
+                    "not_now_reason" -> section(
+                        key,
+                        multi(lookups.lostReasons.map { it.id to it.displayName() }, f.lostReasonIds) {
+                            f =
+                                f.copy(lostReasonIds = it)
+                        }
+                    )
+                    "papers" -> section(
+                        key,
+                        single(LeadFilters.PAPERS.map { it to stringResource(papersLabel(it)) }, f.papers) {
+                            f =
+                                f.copy(papers = it)
+                        }
+                    )
+                    "visit" -> section(
+                        key,
+                        single(LeadFilters.VISIT.map { it to stringResource(visitLabel(it)) }, f.visit) {
+                            f =
+                                f.copy(visit = it)
+                        }
+                    )
+                    "batch" -> section(
+                        key,
+                        multi(
+                            lists.batches.map { b ->
+                                b.id to
+                                    listOfNotNull(
+                                        lookups.courses.firstOrNull {
+                                            it.id == b.courseId
+                                        }?.displayName(),
+                                        b.name
+                                    ).joinToString(" · ")
+                            },
+                            f.batchIds
+                        ) { f = f.copy(batchIds = it) }
                     )
                     "contact_by" -> section(
                         key,

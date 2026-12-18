@@ -2739,6 +2739,8 @@
     <string name="lf_sub">লিড লিস্টে কোন ফিল্টার থাকবে, এই ক্রমে</string>
     <string name="lf_title">লিড ফিল্টার</string>
     <string name="lf_up_a11y">%1$s উপরে নিন</string>
+    <string name="lfs_ad_last_month">গত মাসে</string>
+    <string name="lfs_ad_year">এই বছরে</string>
     <string name="lfs_ai_cold">🔮 কোল্ড</string>
     <string name="lfs_ai_hot">🔮 হট</string>
     <string name="lfs_ai_warm">🔮 ওয়ার্ম</string>
@@ -2766,6 +2768,11 @@
     <string name="lfs_nc_tomorrow">আগামীকাল</string>
     <string name="lfs_nc_week">পরের ৭ দিন</string>
     <string name="lfs_nobody">কাউকে দেওয়া হয়নি</string>
+    <string name="lfs_p_all">✓ সব জমা হয়েছে</string>
+    <string name="lfs_p_missing">কিছু বাকি</string>
+    <string name="lfs_p_no_place">কোথায় রাখা লেখা নেই</string>
+    <string name="lfs_p_none">এখনো কিছু না</string>
+    <string name="lfs_p_originals">মূল কাগজ আমাদের কাছে</string>
     <string name="lfs_rating_none">রেটিং নেই</string>
     <string name="lfs_save">এই ফিল্টার সেভ করুন</string>
     <string name="lfs_saved_cap">সেভ করা ফিল্টার</string>
@@ -2777,6 +2784,11 @@
     <string name="lfs_sub_n">%1$dটি ফিল্টার বাছা হয়েছে</string>
     <string name="lfs_sub_none">লিড লিস্টে কী দেখাবে বেছে নিন</string>
     <string name="lfs_title">ফিল্টার</string>
+    <string name="lfs_v_missed">আসেনি</string>
+    <string name="lfs_v_never">কখনো ঠিক হয়নি</string>
+    <string name="lfs_v_overdue">সময় পেরিয়েছে</string>
+    <string name="lfs_v_planned">ঠিক করা আছে</string>
+    <string name="lfs_v_visited">✓ এসেছিল</string>
     <string name="lock_body">%1$d মিনিট ধরে ফোনে। কল শেষ হলে আবার চেষ্টা করুন।</string>
     <string name="lock_body_warn">%1$d মিনিট ধরে ফোনে। একসাথে দুটো কল লিডকে বিরক্ত করে। তবুও কল করবেন?</string>
     <string name="lock_title">%1$s এই লিডের সাথে কলে আছেন</string>

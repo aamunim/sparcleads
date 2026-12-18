@@ -2739,6 +2739,8 @@
     <string name="lf_sub">Which filters the Leads list offers, in this order</string>
     <string name="lf_title">Lead filters</string>
     <string name="lf_up_a11y">Move %1$s up</string>
+    <string name="lfs_ad_last_month">Last month</string>
+    <string name="lfs_ad_year">This year</string>
     <string name="lfs_ai_cold">🔮 Cold</string>
     <string name="lfs_ai_hot">🔮 Hot</string>
     <string name="lfs_ai_warm">🔮 Warm</string>
@@ -2766,6 +2768,11 @@
     <string name="lfs_nc_tomorrow">Tomorrow</string>
     <string name="lfs_nc_week">Next 7 days</string>
     <string name="lfs_nobody">Nobody</string>
+    <string name="lfs_p_all">✓ All received</string>
+    <string name="lfs_p_missing">Some missing</string>
+    <string name="lfs_p_no_place">Place not written</string>
+    <string name="lfs_p_none">None yet</string>
+    <string name="lfs_p_originals">Originals with us</string>
     <string name="lfs_rating_none">No rating</string>
     <string name="lfs_save">Save this filter</string>
     <string name="lfs_saved_cap">Saved filters</string>
@@ -2777,6 +2784,11 @@
     <string name="lfs_sub_n">%1$d filters picked</string>
     <string name="lfs_sub_none">Pick what to show on the Leads list</string>
     <string name="lfs_title">Filters</string>
+    <string name="lfs_v_missed">Didn\'t come</string>
+    <string name="lfs_v_never">Never planned</string>
+    <string name="lfs_v_overdue">Overdue</string>
+    <string name="lfs_v_planned">Planned</string>
+    <string name="lfs_v_visited">✓ Visited</string>
     <string name="lock_body">On the phone for %1$d minutes. Try again when the call is over.</string>
     <string name="lock_body_warn">On the phone for %1$d minutes. Two calls at once upset the lead. Call anyway?</string>
     <string name="lock_title">%1$s is on a call with this lead</string>

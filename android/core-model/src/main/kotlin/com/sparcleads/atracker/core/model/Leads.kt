@@ -28,11 +28,17 @@ data class LeadRow(
     val match: String? = null,
     /** 🔮 AI chance (§7.1 6.4), only for people who may see it. */
     @SerialName("ai_chance") val aiChance: Int? = null,
-    @SerialName("ai_level") val aiLevel: String? = null
+    @SerialName("ai_level") val aiLevel: String? = null,
+    /** Required papers and how many came in (D237); null when the lead is closed or needs none. */
+    val papers: PaperCount? = null,
+    @SerialName("admitted_at") val admittedAt: String? = null
 ) {
     /** What the card shows under the name: phone, else WhatsApp number or @username. */
     val contact: String? get() = phone ?: whatsappNumber ?: whatsappUsername?.let { "@$it" }
 }
+
+@Serializable
+data class PaperCount(val required: Int = 0, val received: Int = 0)
 
 @Serializable
 data class LeadPage(val rows: List<LeadRow> = emptyList(), val total: Int = 0, val offset: Int = 0, val limit: Int = 30)

@@ -23,7 +23,12 @@ data class LeadFilters(
     val leadTypeIds: List<String> = emptyList(),
     val added: String? = null,
     val lastContacted: String? = null,
-    val contactBy: String? = null
+    val contactBy: String? = null,
+    val admitted: String? = null,
+    val lostReasonIds: List<String> = emptyList(),
+    val papers: String? = null,
+    val visit: String? = null,
+    val batchIds: List<String> = emptyList()
 ) {
     /** How many filter groups are in use (the number on the Filters chip). */
     val count: Int get() = active().size
@@ -45,6 +50,11 @@ data class LeadFilters(
         if (added != null) add("added")
         if (lastContacted != null) add("last_contacted")
         if (contactBy != null) add("contact_by")
+        if (admitted != null) add("admitted")
+        if (lostReasonIds.isNotEmpty()) add("not_now_reason")
+        if (papers != null) add("papers")
+        if (visit != null) add("visit")
+        if (batchIds.isNotEmpty()) add("batch")
     }
 
     /** Clears one group (by its `lead_filters` key). */
@@ -62,6 +72,11 @@ data class LeadFilters(
         "added" -> copy(added = null)
         "last_contacted" -> copy(lastContacted = null)
         "contact_by" -> copy(contactBy = null)
+        "admitted" -> copy(admitted = null)
+        "not_now_reason" -> copy(lostReasonIds = emptyList())
+        "papers" -> copy(papers = null)
+        "visit" -> copy(visit = null)
+        "batch" -> copy(batchIds = emptyList())
         else -> this
     }
 
@@ -84,6 +99,11 @@ data class LeadFilters(
             added?.let { put("added", JsonPrimitive(it)) }
             lastContacted?.let { put("last_contacted", JsonPrimitive(it)) }
             contactBy?.let { put("contact_by", JsonPrimitive(it)) }
+            admitted?.let { put("admitted", JsonPrimitive(it)) }
+            list("lost_reason_ids", lostReasonIds)
+            papers?.let { put("papers", JsonPrimitive(it)) }
+            visit?.let { put("visit", JsonPrimitive(it)) }
+            list("batch_ids", batchIds)
         }
     )
 
@@ -91,7 +111,7 @@ data class LeadFilters(
         /** The filters this version of the app can show, as `lead_filters` keys. */
         val SUPPORTED = setOf(
             "next_call", "rating", "ai_chance", "stage", "tags", "assigned_to", "source", "course", "campaign",
-            "lead_type", "added", "last_contacted", "contact_by"
+            "lead_type", "added", "last_contacted", "contact_by", "admitted", "not_now_reason", "papers", "visit", "batch"
         )
         val NEXT_CALL = listOf("overdue", "today", "tomorrow", "week", "not_set")
         val RATINGS = listOf("hot", "warm", "cold", "none")
@@ -99,6 +119,9 @@ data class LeadFilters(
         val ADDED = listOf("today", "7d", "30d", "month")
         val LAST_CONTACTED = listOf("never", "today", "7d", "no_7d", "no_30d")
         val CONTACT_BY = listOf("has_phone", "wa_only", "wa_number", "wa_username")
+        val ADMITTED = listOf("this_month", "last_month", "30d", "year")
+        val PAPERS = listOf("all", "missing", "none", "originals", "no_place")
+        val VISIT = listOf("planned", "today", "overdue", "visited", "missed", "never")
 
         /** Reads a saved filter; unknown keys and values are ignored, date ranges are not kept. */
         fun from(o: JsonObject): LeadFilters {
@@ -117,7 +140,12 @@ data class LeadFilters(
                 leadTypeIds = list("lead_type_ids"),
                 added = one("added", ADDED),
                 lastContacted = one("last_contacted", LAST_CONTACTED),
-                contactBy = one("contact_by", CONTACT_BY)
+                contactBy = one("contact_by", CONTACT_BY),
+                admitted = one("admitted", ADMITTED),
+                lostReasonIds = list("lost_reason_ids"),
+                papers = one("papers", PAPERS),
+                visit = one("visit", VISIT),
+                batchIds = list("batch_ids")
             )
         }
 
@@ -142,5 +170,32 @@ data class FilterLists(
     val tags: List<TagItem> = emptyList(),
     val campaigns: List<LookupItem> = emptyList(),
     val leadTypes: List<LookupItem> = emptyList(),
-    val people: List<HandoverPerson> = emptyList()
+    val people: List<HandoverPerson> = emptyList(),
+    val batches: List<BatchChoice> = emptyList()
 )
+
+/** An open batch, for the Batch filter ("course · batch"). */
+@Serializable
+data class BatchChoice(
+    val id: String,
+    val name: String,
+    @SerialName("course_id") val courseId: String? = null,
+    @SerialName("is_active") val isActive: Boolean = true,
+    @SerialName("sort_order") val sortOrder: Int = 0
+)
+
+/**
+ * Whether the 📄 papers badge shows on a lead's card (§2.4, `lead_cards.papers_from`): on admitted
+ * leads, and on open leads from the start stage onward ("all" = every stage; "auto" = the stage
+ * named Partial…, or every stage when there is none).
+ */
+fun papersBadgeShown(stage: Stage?, admitted: Boolean, papersFrom: String, stages: List<Stage>): Boolean {
+    if (admitted) return true
+    if (stage == null || !stage.isOpen) return false
+    val start = when (papersFrom) {
+        LeadCardsConfig.ALL -> null
+        LeadCardsConfig.AUTO -> LeadCardsConfig.autoStage(stages)
+        else -> stages.firstOrNull { it.id == papersFrom } ?: LeadCardsConfig.autoStage(stages)
+    } ?: return true
+    return stage.sortOrder >= start.sortOrder
+}

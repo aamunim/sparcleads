@@ -21,6 +21,7 @@ import com.sparcleads.atracker.core.model.BankPullResult
 import com.sparcleads.atracker.core.model.BankReturnResult
 import com.sparcleads.atracker.core.model.BankRow
 import com.sparcleads.atracker.core.model.BankSummary
+import com.sparcleads.atracker.core.model.BatchChoice
 import com.sparcleads.atracker.core.model.BillingQuote
 import com.sparcleads.atracker.core.model.BillingStatus
 import com.sparcleads.atracker.core.model.BlockImport
@@ -308,7 +309,8 @@ class LeadRepository(private val api: SupabaseRpc) {
             leadTypes = db.from("lead_types").select {
                 order("sort_order", Order.ASCENDING)
             }.decodeList<LookupItem>().filter { it.isActive },
-            people = handoverPeople().getOrDefault(emptyList())
+            people = handoverPeople().getOrDefault(emptyList()),
+            batches = db.from("batches").select { order("sort_order", Order.ASCENDING) }.decodeList<BatchChoice>().filter { it.isActive }
         )
     }
 

@@ -4824,5 +4824,17 @@
   "lfs_cb_phone": "Has a phone",
   "lfs_cb_wa_only": "WhatsApp only",
   "lfs_cb_wa_number": "WhatsApp number",
-  "lfs_cb_wa_username": "WhatsApp username"
+  "lfs_cb_wa_username": "WhatsApp username",
+  "lfs_ad_last_month": "Last month",
+  "lfs_ad_year": "This year",
+  "lfs_p_all": "✓ All received",
+  "lfs_p_missing": "Some missing",
+  "lfs_p_none": "None yet",
+  "lfs_p_originals": "Originals with us",
+  "lfs_p_no_place": "Place not written",
+  "lfs_v_planned": "Planned",
+  "lfs_v_overdue": "Overdue",
+  "lfs_v_visited": "✓ Visited",
+  "lfs_v_missed": "Didn't come",
+  "lfs_v_never": "Never planned"
 }

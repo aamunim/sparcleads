@@ -4824,5 +4824,17 @@
   "lfs_cb_phone": "ফোন নম্বর আছে",
   "lfs_cb_wa_only": "শুধু হোয়াটসঅ্যাপ",
   "lfs_cb_wa_number": "হোয়াটসঅ্যাপ নম্বর",
-  "lfs_cb_wa_username": "হোয়াটসঅ্যাপ ইউজারনেম"
+  "lfs_cb_wa_username": "হোয়াটসঅ্যাপ ইউজারনেম",
+  "lfs_ad_last_month": "গত মাসে",
+  "lfs_ad_year": "এই বছরে",
+  "lfs_p_all": "✓ সব জমা হয়েছে",
+  "lfs_p_missing": "কিছু বাকি",
+  "lfs_p_none": "এখনো কিছু না",
+  "lfs_p_originals": "মূল কাগজ আমাদের কাছে",
+  "lfs_p_no_place": "কোথায় রাখা লেখা নেই",
+  "lfs_v_planned": "ঠিক করা আছে",
+  "lfs_v_overdue": "সময় পেরিয়েছে",
+  "lfs_v_visited": "✓ এসেছিল",
+  "lfs_v_missed": "আসেনি",
+  "lfs_v_never": "কখনো ঠিক হয়নি"
 }
