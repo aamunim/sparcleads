@@ -43,6 +43,8 @@ object SettingsHub {
         HubTile("list:lead_sources", "leads", listOf("settings.manage"), needsWrite = true),
         HubTile("boardsettings", "leads", listOf("settings.manage"), needsWrite = true),
         HubTile("visitsettings", "leads", listOf("settings.manage"), needsWrite = true),
+        HubTile("leadcards", "leads", listOf("settings.manage"), needsWrite = true),
+        HubTile("leadfilters", "leads", listOf("settings.manage")),
         HubTile("notnow", "leads", listOf("settings.manage"), needsWrite = true),
         HubTile("list:tags", "leads", listOf("settings.manage"), needsWrite = true),
         HubTile("list:lead_types", "leads", listOf("settings.manage"), needsWrite = true),

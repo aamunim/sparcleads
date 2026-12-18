@@ -99,6 +99,7 @@ import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadDocuments
 import com.sparcleads.atracker.core.model.LeadEmails
 import com.sparcleads.atracker.core.model.LeadFee
+import com.sparcleads.atracker.core.model.LeadFilterSettings
 import com.sparcleads.atracker.core.model.LeadGuardians
 import com.sparcleads.atracker.core.model.LeadPage
 import com.sparcleads.atracker.core.model.LeadPapers
@@ -2497,6 +2498,23 @@ class LeadRepository(private val api: SupabaseRpc) {
     )
 
     // --- Settings → Messaging rules (D233) ---
+
+    /** Settings → Lead filters (D235): the whole list, its version, and the filters shared with everyone. */
+    suspend fun leadFilterSettings(): Result<LeadFilterSettings> = api.rpc("lead_filter_settings")
+
+    suspend fun leadFiltersSave(value: JsonObject, version: Int): Result<LeadFilterSettings> = api.rpc(
+        "lead_filters_save",
+        buildJsonObject {
+            put("p", value)
+            put("p_version", version)
+        }
+    )
+
+    suspend fun savedFilterDelete(id: String): Result<Unit> = api.rpcUnit("saved_filter_delete", buildJsonObject { put("p_id", id) })
+
+    /** Every active member's list design (§4.2); returns how many people it reached. */
+    suspend fun setListDesignAll(design: String): Result<Int> =
+        api.rpc<JsonPrimitive>("set_list_design_all", buildJsonObject { put("p_design", design) }).map { it.content.toIntOrNull() ?: 0 }
 
     suspend fun messagingRules(): Result<MessagingRulesInfo> = api.rpc("messaging_rules")
 

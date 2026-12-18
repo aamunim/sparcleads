@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sparcleads.atracker.core.data.LeadQuery
 import com.sparcleads.atracker.core.data.LeadRepository
+import com.sparcleads.atracker.core.model.LeadCardsConfig
 import com.sparcleads.atracker.core.model.LeadRow
 import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.Lookups
@@ -24,7 +25,9 @@ data class LeadsState(
     val loading: Boolean = true,
     val error: Boolean = false,
     /** This person may see the AI chance (module on and in "who sees"). */
-    val aiChance: Boolean = false
+    val aiChance: Boolean = false,
+    /** Settings → Lead cards (D235): days without contact before "⏳ No contact for N days"; 0 = off. */
+    val staleDays: Int = 7
 ) {
     val endReached: Boolean get() = rows.size >= total
     val filtered: Boolean get() = query.search.isNotBlank() || query.mine || query.starred || query.includeClosed || query.aiHot
@@ -39,6 +42,11 @@ class LeadsViewModel(private val repo: LeadRepository, private val me: String?) 
     init {
         viewModelScope.launch { repo.lookups().onSuccess { l -> _state.value = _state.value.copy(lookups = l) } }
         viewModelScope.launch { repo.aiChanceCanView().onSuccess { v -> _state.value = _state.value.copy(aiChance = v) } }
+        viewModelScope.launch {
+            repo.settings().onSuccess { all ->
+                all["lead_cards"]?.let { (v, _) -> _state.value = _state.value.copy(staleDays = LeadCardsConfig.from(v).staleDays) }
+            }
+        }
         refresh()
     }
 
