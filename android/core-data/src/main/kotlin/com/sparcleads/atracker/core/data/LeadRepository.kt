@@ -118,6 +118,7 @@ import com.sparcleads.atracker.core.model.LotteriesPage
 import com.sparcleads.atracker.core.model.Lottery
 import com.sparcleads.atracker.core.model.LotteryImportResult
 import com.sparcleads.atracker.core.model.MadeLink
+import com.sparcleads.atracker.core.model.Members
 import com.sparcleads.atracker.core.model.MergePreview
 import com.sparcleads.atracker.core.model.MeritPreview
 import com.sparcleads.atracker.core.model.MessagingInbound
@@ -1125,6 +1126,10 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     /** The institution's roles (Settings → Reports "Only some roles"). */
     suspend fun roleChoices(): Result<List<RoleChoice>> = api.rpc<RoleList>("members_list", buildJsonObject {}).map { it.roles }
+
+    /** Active members and the roles (Settings → Pipeline board "Only some people"). */
+    suspend fun memberChoices(): Result<Members> = api.rpc<Members>("members_list", buildJsonObject {})
+        .map { m -> m.copy(members = m.members.filter { it.status == "active" }) }
 
     suspend fun leadReport(from: String, to: String, user: String? = null, course: String? = null): Result<LeadReport> = api.rpc(
         "lead_report",
