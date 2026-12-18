@@ -76,12 +76,15 @@ reset role;
 select private.report_schedule_tick();
 select alike((select body from public.notifications where user_id = 'a0000000-0000-4000-8000-00000000000a' and kind = 'report'),
     '% 3 · B.Ed 3', 'the owner sees all three leads');
-select alike((select body from public.notifications where user_id = 'd0000000-0000-4000-8000-00000000000d' and kind = 'report'),
+-- (Dipu's own 21:00 schedule also fires when the test runs between 21:00 and 22:00 Dhaka time)
+select alike((select body from public.notifications where user_id = 'd0000000-0000-4000-8000-00000000000d' and kind = 'report'
+        and data ->> 'report_id' = pg_temp.s('r')::text),
     '% 1 · B.Ed 1', 'Dipu sees only his lead');
 select is((select data ->> 'report_id' from public.notifications where user_id = 'a0000000-0000-4000-8000-00000000000a' and kind = 'report'),
     pg_temp.s('r')::text, 'a tap opens the report');
 select private.report_schedule_tick();
-select is((select count(*)::int from public.notifications where kind = 'report'), 2, 'sent once a day');
+select is((select count(*)::int from public.notifications where kind = 'report' and data ->> 'report_id' = pg_temp.s('r')::text), 2,
+    'sent once a day');
 select is((select count(*)::int from public.session_context where user_id = 'd0000000-0000-4000-8000-00000000000d'
     and session_id <> '5e550000-0000-4000-8000-00000000000d'), 0, 'no session is left behind');
 
