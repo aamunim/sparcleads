@@ -27,7 +27,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Settings → Leads: Pipeline board and Campus visit (D234) in Bangla, with made-up sample data. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "bn-w390dp-h1700dp-xhdpi")
+@Config(sdk = [34], qualifiers = "bn-w390dp-h2300dp-xhdpi")
 class LeadsSettingsShots {
     @get:Rule val rule = createComposeRule()
 
