@@ -41,6 +41,8 @@ object SettingsHub {
         HubTile("forms", "leads", listOf("config.forms"), needsWrite = true),
         HubTile("list:pipeline_stages", "leads", listOf("settings.manage"), needsWrite = true),
         HubTile("list:lead_sources", "leads", listOf("settings.manage"), needsWrite = true),
+        HubTile("boardsettings", "leads", listOf("settings.manage"), needsWrite = true),
+        HubTile("visitsettings", "leads", listOf("settings.manage"), needsWrite = true),
         HubTile("notnow", "leads", listOf("settings.manage"), needsWrite = true),
         HubTile("list:tags", "leads", listOf("settings.manage"), needsWrite = true),
         HubTile("list:lead_types", "leads", listOf("settings.manage"), needsWrite = true),
