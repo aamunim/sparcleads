@@ -5,7 +5,7 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 ## 1. Server built, no screen (app / console)
 - Institution type & preset: done in D225 (Settings → Type & levels, Home card, four new packs, stages added by packs). Still open: key fields, rules and templates inside packs; the type step inside the create-institution flow; checking each pack against two real institutions (§0.13.9).
 - Form builder (`get_form`). Custom field builder for leads: done in D229 (other records, file/photo/formula kinds still open). Terminology editor and module on/off: done in D228.
-- Data export (`export_start`), saved filters (`saved_filter_save`), unmerge (`unmerge_lead`), bulk mark lost (`bulk_mark_lost`).
+- Data export (`export_start`), unmerge (`unmerge_lead`), bulk mark lost (`bulk_mark_lost`).
 - Consent / opt-out page. Block list: done in D229.
 - Help, tours, practice mode. What's new: done in D227.
 - 2FA recovery codes, staff security. Login sessions & devices: done in D226/D227.
@@ -15,7 +15,7 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 - Platform console: config editor (`platform_set_config`), restore institution, gateway events, help editor, manual payment settle.
 
 ## 2. Spec features not built
-- Builders: pipeline, list views, automation rules, scoring rules, SLA (spec 2.30–2.35).
+- Builders: pipeline and list views (spec 2.30–2.35). Automation rules, scoring rules and SLA are done (D231, D232).
 - Voice notes with transcription (2.44), Google Drive files (2.45), phone contact groups (2.47).
 - Full offline field work (2.56), Google Calendar sync (2.57), call-tracking numbers (2.58).
 - Alumni (6.1–6.2).
