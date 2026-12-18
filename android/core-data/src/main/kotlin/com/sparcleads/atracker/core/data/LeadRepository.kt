@@ -120,6 +120,8 @@ import com.sparcleads.atracker.core.model.LotteryImportResult
 import com.sparcleads.atracker.core.model.MadeLink
 import com.sparcleads.atracker.core.model.MergePreview
 import com.sparcleads.atracker.core.model.MeritPreview
+import com.sparcleads.atracker.core.model.MessagingInbound
+import com.sparcleads.atracker.core.model.MessagingRulesInfo
 import com.sparcleads.atracker.core.model.ModuleRow
 import com.sparcleads.atracker.core.model.MoveResult
 import com.sparcleads.atracker.core.model.NextYearPlan
@@ -2486,6 +2488,31 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_key", key)
             put("p_value", value)
             put("p_expected_version", version)
+        }
+    )
+
+    // --- Settings → Messaging rules (D233) ---
+
+    suspend fun messagingRules(): Result<MessagingRulesInfo> = api.rpc("messaging_rules")
+
+    /** Checks and saves the policy; fails with the server's words (a bad window, a word in two lists, a newer save). */
+    suspend fun messagingRulesSave(policy: JsonObject, version: Int): Result<MessagingRulesInfo> = api.rpc(
+        "messaging_rules_save",
+        buildJsonObject {
+            put("p", policy)
+            put("p_version", version)
+        }
+    )
+
+    /** Where SMS companies forward replies; the institution's token goes at the end. */
+    fun smsInboundBase(): String = IntegrationText.apiUrl(api.supabase.supabaseUrl).removeSuffix("lead-api") + "sms-inbound/"
+
+    /** A new reply link; the old one stops working at once. */
+    suspend fun inboundLinkRotate(): Result<MessagingInbound> = api.rpc(
+        "inbound_link",
+        buildJsonObject {
+            put("p_channel", "sms")
+            put("p_rotate", true)
         }
     )
 

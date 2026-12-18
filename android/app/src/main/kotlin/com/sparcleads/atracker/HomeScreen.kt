@@ -501,6 +501,7 @@ fun HomeScreen(
             canConfigCalendar = status.bootstrap.institution.writable && ("*" in permissions || "settings.manage" in permissions),
             canConfigRules = status.bootstrap.institution.writable &&
                 ("*" in permissions || "config.rules" in permissions || "settings.manage" in permissions),
+            canConfigMessaging = status.bootstrap.institution.writable && ("*" in permissions || "config.messaging" in permissions),
             canManageYears = status.bootstrap.institution.writable && ("*" in permissions || "year.manage" in permissions),
             canCloseYears = "*" in permissions || "year.close" in permissions,
             resultsBase = BuildConfig.WEB_HOST.takeIf { it.isNotEmpty() && it != "join.invalid" }

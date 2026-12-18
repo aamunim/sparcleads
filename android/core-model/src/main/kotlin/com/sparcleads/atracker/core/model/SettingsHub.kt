@@ -11,7 +11,7 @@ data class HubTile(
 )
 
 object SettingsHub {
-    val sections = listOf("institution", "admissions", "leads", "rules", "office", "data", "team")
+    val sections = listOf("institution", "admissions", "leads", "rules", "communication", "office", "data", "team")
 
     val tiles = listOf(
         HubTile("instprofile", "institution", listOf("settings.manage"), needsWrite = true),
@@ -45,8 +45,9 @@ object SettingsHub {
         HubTile("list:tags", "leads", listOf("settings.manage"), needsWrite = true),
         HubTile("list:lead_types", "leads", listOf("settings.manage"), needsWrite = true),
         HubTile("templates", "leads", listOf("settings.manage", "config.templates")),
-        HubTile("smssettings", "leads", listOf("settings.manage"), needsWrite = true),
-        HubTile("emailsettings", "leads", listOf("settings.manage"), needsWrite = true),
+        HubTile("smssettings", "communication", listOf("settings.manage"), needsWrite = true),
+        HubTile("emailsettings", "communication", listOf("settings.manage"), needsWrite = true),
+        HubTile("messaging", "communication", listOf("config.messaging"), needsWrite = true),
         HubTile("referralsettings", "leads", listOf("settings.manage"), needsWrite = true),
         HubTile("aisettings", "leads", listOf("settings.manage"), needsWrite = true),
         HubTile("supsettings", "team", listOf("settings.manage"), needsWrite = true),
