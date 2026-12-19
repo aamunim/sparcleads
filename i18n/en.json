@@ -4883,5 +4883,15 @@
   "lfs_range_pick": "📅 Pick dates",
   "lfs_range_title": "Pick one day or a range",
   "lfs_range_use": "Use these days",
-  "lfs_range_clear": "Clear"
+  "lfs_range_clear": "Clear",
+  "settings_campaigns": "Campaigns",
+  "settings_campaigns_hint": "Ads, seminars and their cost",
+  "camp_source": "Source",
+  "camp_no_source": "No source",
+  "camp_cost": "Cost (৳)",
+  "camp_days": "Runs on",
+  "camp_leads": "%1$d leads",
+  "camp_admitted": "%1$d admitted",
+  "camp_per_admission": "%1$s per admission",
+  "camp_per_lead": "%1$s per lead"
 }

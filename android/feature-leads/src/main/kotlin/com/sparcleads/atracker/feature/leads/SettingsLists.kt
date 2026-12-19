@@ -40,6 +40,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.CampaignStat
+import com.sparcleads.atracker.core.model.DayRange
 import com.sparcleads.atracker.core.model.ListItem
 import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.StageColors
@@ -94,9 +96,16 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
     var error by remember { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf<ListItem?>(null) }
     var adding by remember { mutableStateOf(false) }
+    // campaigns (D240): the sources to pick from and each campaign's leads
+    var sources by remember { mutableStateOf<List<ListItem>>(emptyList()) }
+    var stats by remember { mutableStateOf<Map<String, CampaignStat>>(emptyMap()) }
 
     fun reload() {
         scope.launch { repo.listItems(list).onSuccess { items = it }.onFailure { e -> error = e.message } }
+        if (list == SettingsList.CAMPAIGNS) {
+            scope.launch { repo.listItems(SettingsList.SOURCES).onSuccess { sources = it } }
+            scope.launch { repo.campaignStats().onSuccess { r -> stats = r.associateBy { it.campaignId } } }
+        }
     }
     LaunchedEffect(list) { reload() }
 
@@ -131,6 +140,7 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
         ItemDialog(
             list = list,
             item = editing,
+            sources = sources,
             onSave = { row ->
                 save(editing?.id, row) {
                     adding = false
@@ -181,6 +191,8 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
                                         ItemRow(
                                             item,
                                             list,
+                                            sources = sources,
+                                            stat = stats[item.id],
                                             onClick = { editing = item },
                                             onUp = if (list == SettingsList.STAGES) ({ move(item, true) }) else null,
                                             onDown = if (list == SettingsList.STAGES) ({ move(item, false) }) else null
@@ -207,7 +219,15 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
 }
 
 @Composable
-private fun ItemRow(item: ListItem, list: SettingsList, onClick: () -> Unit, onUp: (() -> Unit)? = null, onDown: (() -> Unit)? = null) {
+internal fun ItemRow(
+    item: ListItem,
+    list: SettingsList,
+    onClick: () -> Unit,
+    sources: List<ListItem> = emptyList(),
+    stat: CampaignStat? = null,
+    onUp: (() -> Unit)? = null,
+    onDown: (() -> Unit)? = null
+) {
     val c = At.colors
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
@@ -225,6 +245,22 @@ private fun ItemRow(item: ListItem, list: SettingsList, onClick: () -> Unit, onU
                 item.followUpDays?.let { stringResource(S.string.settings_next_call_days, it) }
             )
             if (marks.isNotEmpty()) Text(marks.joinToString(" · "), style = At.type.bodySmall, color = c.textMuted)
+            if (list == SettingsList.CAMPAIGNS) {
+                val about = listOfNotNull(
+                    item.sourceId?.let { id -> sources.firstOrNull { it.id == id }?.let { localName(it.name, it.nameBn) } },
+                    item.cost?.takeIf { it > 0 }?.let { taka(it) },
+                    campaignDays(item)
+                )
+                if (about.isNotEmpty()) Text(about.joinToString(" · "), style = At.type.bodySmall, color = c.textMuted)
+                val s = stat ?: CampaignStat(item.id)
+                val numbers = listOfNotNull(
+                    stringResource(S.string.camp_leads, s.leads),
+                    stringResource(S.string.camp_admitted, s.admitted),
+                    s.perAdmission(item.cost)?.let { stringResource(S.string.camp_per_admission, taka(kotlin.math.round(it))) }
+                        ?: s.perLead(item.cost)?.let { stringResource(S.string.camp_per_lead, taka(kotlin.math.round(it))) }
+                )
+                Text(numbers.joinToString(" · "), style = At.type.bodySmall, color = if (s.admitted > 0) c.ok.fg else c.textMuted)
+            }
         }
         if (!item.isActive) Pill(stringResource(S.string.settings_off), c.neutral)
         if (onUp != null) IconAction(AtIcons.ChevronUp, stringResource(S.string.ho_move_up), onUp)
@@ -239,6 +275,7 @@ private fun ItemRow(item: ListItem, list: SettingsList, onClick: () -> Unit, onU
 private fun ItemDialog(
     list: SettingsList,
     item: ListItem?,
+    sources: List<ListItem>,
     onSave: (kotlinx.serialization.json.JsonObject) -> Unit,
     onDelete: (() -> Unit)?,
     nextSort: Int,
@@ -254,6 +291,23 @@ private fun ItemDialog(
     var followUp by remember { mutableStateOf(item?.followUpDays) }
     var confirmDelete by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf(false) }
+    val campaign = list == SettingsList.CAMPAIGNS
+    var sourceId by remember { mutableStateOf(item?.sourceId) }
+    var cost by remember {
+        mutableStateOf(item?.cost?.takeIf { it > 0 }?.let { String.format(java.util.Locale.ENGLISH, "%.0f", it) }.orEmpty())
+    }
+    var days by remember {
+        mutableStateOf(
+            DayRange.day(item?.startDate ?: item?.endDate)?.let { DayRange.of(it, DayRange.day(item?.endDate ?: item?.startDate)) }
+        )
+    }
+    var pickDays by remember { mutableStateOf(false) }
+    if (pickDays) {
+        DayRangeDialog(days, onDismiss = { pickDays = false }) {
+            pickDays = false
+            days = it
+        }
+    }
     val stage = list == SettingsList.STAGES
     val system = item?.isSystem == true
 
@@ -289,6 +343,14 @@ private fun ItemDialog(
                         }
                         if (!system) put("is_active", active)
                         if (item == null) put("sort_order", nextSort)
+                        if (campaign) {
+                            if (sourceId == null) put("source_id", JsonNull) else put("source_id", sourceId)
+                            val amount = cost.toDoubleOrNull()?.takeIf { it > 0 }
+                            if (amount == null) put("cost", JsonNull) else put("cost", amount)
+                            val r = DayRange.parse(days)
+                            if (r == null) put("start_date", JsonNull) else put("start_date", r.first.toString())
+                            if (r == null) put("end_date", JsonNull) else put("end_date", r.second.toString())
+                        }
                         if (stage) {
                             put("color", color)
                             if (item == null) put("kind", "open")
@@ -325,6 +387,31 @@ private fun ItemDialog(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
+        }
+        if (campaign) {
+            CapText(stringResource(S.string.camp_source))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(sourceId == null, onClick = { sourceId = null }, label = { Text(stringResource(S.string.camp_no_source)) })
+                sources.filter { it.isActive || it.id == sourceId }.forEach { src ->
+                    FilterChip(sourceId == src.id, onClick = { sourceId = src.id }, label = { Text(localName(src.name, src.nameBn)) })
+                }
+            }
+            OutlinedTextField(
+                value = cost,
+                onValueChange = { v -> cost = v.filter { it.isDigit() }.take(9) },
+                label = { Text(stringResource(S.string.camp_cost)) },
+                singleLine = true,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+            CapText(stringResource(S.string.camp_days))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(days != null, onClick = { pickDays = true }, label = {
+                    Text(rangeText(days) ?: stringResource(S.string.lfs_range_pick))
+                })
+            }
         }
         if (stage) {
             CapText(stringResource(S.string.settings_colour))
@@ -388,6 +475,7 @@ private fun ItemDialog(
 private fun listTitle(list: SettingsList) = when (list) {
     SettingsList.COURSES -> S.string.settings_courses
     SettingsList.SOURCES -> S.string.settings_sources
+    SettingsList.CAMPAIGNS -> S.string.settings_campaigns
     SettingsList.LOST_REASONS -> S.string.settings_lost_reasons
     SettingsList.TAGS -> S.string.settings_tags
     SettingsList.LEAD_TYPES -> S.string.settings_lead_types
@@ -397,8 +485,15 @@ private fun listTitle(list: SettingsList) = when (list) {
 private fun listHint(list: SettingsList) = when (list) {
     SettingsList.COURSES -> S.string.settings_courses_hint
     SettingsList.SOURCES -> S.string.settings_sources_hint
+    SettingsList.CAMPAIGNS -> S.string.settings_campaigns_hint
     SettingsList.LOST_REASONS -> S.string.settings_lost_reasons_hint
     SettingsList.TAGS -> S.string.settings_tags_hint
     SettingsList.LEAD_TYPES -> S.string.settings_lead_types_hint
     SettingsList.STAGES -> S.string.settings_stages_hint
+}
+
+/** "1 Dec – 31 Dec" when a campaign has days. */
+private fun campaignDays(item: ListItem): String? {
+    val a = DayRange.day(item.startDate ?: item.endDate) ?: return null
+    return rangeText(DayRange.of(a, DayRange.day(item.endDate ?: item.startDate)))?.removePrefix("📅 ")
 }

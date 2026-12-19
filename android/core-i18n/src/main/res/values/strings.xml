@@ -995,6 +995,14 @@
     <string name="callsync_turned_on">I\'ve turned it on</string>
     <string name="callsync_waiting">Waiting on this phone: %1$d</string>
     <string name="callsync_waiting_label">Waiting to send</string>
+    <string name="camp_admitted">%1$d admitted</string>
+    <string name="camp_cost">Cost (৳)</string>
+    <string name="camp_days">Runs on</string>
+    <string name="camp_leads">%1$d leads</string>
+    <string name="camp_no_source">No source</string>
+    <string name="camp_per_admission">%1$s per admission</string>
+    <string name="camp_per_lead">%1$s per lead</string>
+    <string name="camp_source">Source</string>
     <string name="cancel_done">Admission cancelled.</string>
     <string name="cancel_err_reason">Please choose or write why.</string>
     <string name="cancel_hint">The seat is freed. The student ID stays with the lead and is used again if they are admitted later.</string>
@@ -4022,6 +4030,8 @@
     <string name="settings_add_short">Add</string>
     <string name="settings_ask_date">Ask for a date &amp; time</string>
     <string name="settings_asks_date">Asks a date %1$s</string>
+    <string name="settings_campaigns">Campaigns</string>
+    <string name="settings_campaigns_hint">Ads, seminars and their cost</string>
     <string name="settings_colour">Colour</string>
     <string name="settings_courses">Courses</string>
     <string name="settings_courses_hint">What applicants can be interested in</string>
