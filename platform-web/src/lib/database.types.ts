@@ -3219,6 +3219,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"mfa_codes": {
+                  Row: {
+                    "code_hash": string,"expires_at": string,"id": number,"method": string,"sent_at": string,"sent_to": string,"session_id": string,"used_at": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code_hash": string,"expires_at": string,"id"?: never,"method": string,"sent_at"?: string,"sent_to": string,"session_id": string,"used_at"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "code_hash"?: string,"expires_at"?: string,"id"?: never,"method"?: string,"sent_at"?: string,"sent_to"?: string,"session_id"?: string,"used_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"mfa_recovery_codes": {
                   Row: {
                     "code_hash": string,"created_at": string,"used_at": string | null,"user_id": string
@@ -3450,6 +3464,20 @@ isOneToOne: false
       referencedRelation: "institutions"
       referencedColumns: ["id"]
     }
+                  ]
+                },"password_history": {
+                  Row: {
+                    "hash": string,"id": number,"replaced_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "hash": string,"id"?: never,"replaced_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "hash"?: string,"id"?: never,"replaced_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"payment_links": {
                   Row: {
@@ -3721,14 +3749,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_url": string | null,"created_at": string,"date_style": string | null,"deleted_at": string | null,"digits": string | null,"email": string | null,"full_name": string | null,"id": string,"last_institution_id": string | null,"list_design": string,"must_change_password": boolean,"phone": string | null,"ui_language": string | null,"updated_at": string,"whatsapp_number": string | null
+                    "avatar_url": string | null,"created_at": string,"date_style": string | null,"deleted_at": string | null,"digits": string | null,"email": string | null,"full_name": string | null,"id": string,"last_institution_id": string | null,"list_design": string,"must_change_password": boolean,"password_changed_at": string | null,"phone": string | null,"ui_language": string | null,"updated_at": string,"whatsapp_number": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"created_at"?: string,"date_style"?: string | null,"deleted_at"?: string | null,"digits"?: string | null,"email"?: string | null,"full_name"?: string | null,"id": string,"last_institution_id"?: string | null,"list_design"?: string,"must_change_password"?: boolean,"phone"?: string | null,"ui_language"?: string | null,"updated_at"?: string,"whatsapp_number"?: string | null
+                    "avatar_url"?: string | null,"created_at"?: string,"date_style"?: string | null,"deleted_at"?: string | null,"digits"?: string | null,"email"?: string | null,"full_name"?: string | null,"id": string,"last_institution_id"?: string | null,"list_design"?: string,"must_change_password"?: boolean,"password_changed_at"?: string | null,"phone"?: string | null,"ui_language"?: string | null,"updated_at"?: string,"whatsapp_number"?: string | null
                   }
                   Update: {
-                    "avatar_url"?: string | null,"created_at"?: string,"date_style"?: string | null,"deleted_at"?: string | null,"digits"?: string | null,"email"?: string | null,"full_name"?: string | null,"id"?: string,"last_institution_id"?: string | null,"list_design"?: string,"must_change_password"?: boolean,"phone"?: string | null,"ui_language"?: string | null,"updated_at"?: string,"whatsapp_number"?: string | null
+                    "avatar_url"?: string | null,"created_at"?: string,"date_style"?: string | null,"deleted_at"?: string | null,"digits"?: string | null,"email"?: string | null,"full_name"?: string | null,"id"?: string,"last_institution_id"?: string | null,"list_design"?: string,"must_change_password"?: boolean,"password_changed_at"?: string | null,"phone"?: string | null,"ui_language"?: string | null,"updated_at"?: string,"whatsapp_number"?: string | null
                   }
                   Relationships: [
                     {
@@ -6172,11 +6200,20 @@ isOneToOne: false
 "messaging_rules_save":
 { Args: { "p": Json,"p_version": number }; Returns: Json
                            },
+"mfa_methods":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "mfa_satisfied":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"mfa_send_code":
+{ Args: { "p_method": string }; Returns: Json
+                           },
 "mfa_turned_off":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"mfa_verify_code":
+{ Args: { "p_code": string }; Returns: Json
                            },
 "module_on":
 { Args: { "p_key": string }; Returns: boolean
@@ -6321,6 +6358,9 @@ isOneToOne: false
                            },
 "password_changed":
 { Args: { "p_sign_out_others"?: boolean }; Returns: number
+                           },
+"password_check":
+{ Args: { "p_password": string }; Returns: Json
                            },
 "payment_link_cancel":
 { Args: { "p_id": string }; Returns: undefined

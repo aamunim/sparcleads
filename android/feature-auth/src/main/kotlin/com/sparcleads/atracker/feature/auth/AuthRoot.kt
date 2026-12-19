@@ -95,7 +95,7 @@ private fun AuthContent(
             TextButton(onClick = vm::refresh) { Text(stringResource(S.string.common_retry)) }
             TextButton(onClick = vm::signOut) { Text(stringResource(S.string.auth_sign_out)) }
         }
-        BootStatus.MustChangePassword -> ChangePasswordScreen(vm)
+        is BootStatus.MustChangePassword -> ChangePasswordScreen(vm, status.expired)
         BootStatus.NoInstitution -> NoInstitutionScreen(vm)
         is BootStatus.PendingApproval -> MessageScreen(
             stringResource(S.string.boot_pending_title),

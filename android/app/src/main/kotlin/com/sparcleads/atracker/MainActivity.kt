@@ -54,32 +54,36 @@ class MainActivity : ComponentActivity() {
         setContent {
             val openLead by pendingLead.collectAsState()
             AuthRoot(vm = boot, onOpenStore = ::openStore) { status, onSwitch, onSignOut ->
-                WithTerms(status.bootstrap.institution.id, container.leadRepository) {
-                    HomeScreen(
-                        status = status,
-                        notifications = container.notificationRepository,
-                        security = container.securityRepository,
-                        leads = container.leadRepository,
-                        tenant = container.tenantRepository,
-                        me = container.currentUserId(),
-                        callSync = container.callSync,
-                        openLead = openLead,
-                        onLeadOpened = { pendingLead.value = null },
-                        setupChecklist = { container.tenantRepository.setupChecklist() },
-                        onSwitch = onSwitch,
-                        onEnterInstitution = { boot.choose(it) },
-                        onSignOut = {
-                            // drafts never outlive the session (§2.55 item 8)
-                            runCatching { DraftStore(this).clearAll() }
-                            runCatching { HomeCache(this).clearAll() }
-                            onSignOut()
-                        },
-                        onLanguageSaved = { language, digits ->
-                            LocalePrefs.save(this, language, digits)
-                            boot.saveLanguage(language, digits)
-                            recreate()
-                        }
-                    )
+                val signOutHere = {
+                    // drafts, the cache and the app lock PIN never outlive the session (§2.55 item 8, D247)
+                    runCatching { DraftStore(this).clearAll() }
+                    runCatching { HomeCache(this).clearAll() }
+                    AppLockStore.clear(this)
+                    onSignOut()
+                }
+                AppLockGate(container.securityRepository, status.bootstrap.institution.id, onSignOut = signOutHere) {
+                    WithTerms(status.bootstrap.institution.id, container.leadRepository) {
+                        HomeScreen(
+                            status = status,
+                            notifications = container.notificationRepository,
+                            security = container.securityRepository,
+                            leads = container.leadRepository,
+                            tenant = container.tenantRepository,
+                            me = container.currentUserId(),
+                            callSync = container.callSync,
+                            openLead = openLead,
+                            onLeadOpened = { pendingLead.value = null },
+                            setupChecklist = { container.tenantRepository.setupChecklist() },
+                            onSwitch = onSwitch,
+                            onEnterInstitution = { boot.choose(it) },
+                            onSignOut = signOutHere,
+                            onLanguageSaved = { language, digits ->
+                                LocalePrefs.save(this, language, digits)
+                                boot.saveLanguage(language, digits)
+                                recreate()
+                            }
+                        )
+                    }
                 }
             }
         }

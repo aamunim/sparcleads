@@ -10,6 +10,8 @@ import com.sparcleads.atracker.core.model.InvitePreview
 import com.sparcleads.atracker.core.model.LevelDraft
 import com.sparcleads.atracker.core.model.Members
 import com.sparcleads.atracker.core.model.PackPreview
+import com.sparcleads.atracker.core.model.PasswordCheck
+import com.sparcleads.atracker.core.model.PasswordRejected
 import com.sparcleads.atracker.core.model.TypesState
 import com.sparcleads.atracker.core.model.VersionPolicy
 import io.github.jan.supabase.SupabaseClient
@@ -48,6 +50,11 @@ class TenantRepository(private val api: SupabaseRpc, private val devicePrefs: De
     suspend fun sendPasswordReset(email: String) = api.guard { supabase.auth.resetPasswordForEmail(email.trim()) }
 
     suspend fun changePassword(newPassword: String) = api.guard {
+        // the institution's rules first (D247): length, easy passwords, reuse
+        val check = api.json.decodeFromString<PasswordCheck>(
+            supabase.postgrest.rpc("password_check", buildJsonObject { put("p_password", newPassword) }).data
+        )
+        if (!check.ok) throw PasswordRejected(check)
         supabase.auth.updateUser { password = newPassword }
         // clears "must change password" (before D226 nothing did)
         supabase.postgrest.rpc("password_changed", buildJsonObject { put("p_sign_out_others", false) })

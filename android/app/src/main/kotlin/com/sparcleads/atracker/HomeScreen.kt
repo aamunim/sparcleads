@@ -466,6 +466,7 @@ fun HomeScreen(
                 onBack = back
             )
             "security" -> SecurityScreen(security, status.bootstrap.institution.name, onSignedOutEverywhere = onSignOut, onBack = back)
+            "applock" -> AppLockSettingsScreen(security, onBack = back)
             else -> DeleteAccountScreen(security, myProfile?.email, onDeleted = onSignOut, onBack = back)
         }
         return
@@ -785,7 +786,7 @@ fun HomeScreen(
                             "appearance" -> appearanceOpen = true
                             "switch" -> onSwitch()
                             "signout" -> onSignOut()
-                            "profile", "password", "security" -> accountOpen = key
+                            "profile", "password", "security", "applock" -> accountOpen = key
                             "deleteaccount" -> accountOpen = "delete"
                             "pushcheck", "pushhealth", "whatsnew", "optouts", "forminbox", "speed", "help" -> toolOpen = key
                             "listdesign:new", "listdesign:classic" -> {

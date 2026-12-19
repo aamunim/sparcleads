@@ -72,6 +72,7 @@ import com.sparcleads.atracker.core.ui.OutlinedTextField
 import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.RowGroup
 import com.sparcleads.atracker.core.ui.TextButton
+import com.sparcleads.atracker.feature.auth.rememberPasswordProblem
 import com.sparcleads.atracker.feature.notifications.NoticeFormat
 import com.sparcleads.atracker.feature.notifications.NoticeTime
 import com.sparcleads.atracker.shared.BdMobile
@@ -335,6 +336,7 @@ fun ChangeMyPasswordScreen(security: SecurityRepository, email: String?, avoid: 
     var done by remember { mutableStateOf(false) }
     val wrong = stringResource(S.string.acc_password_wrong)
     val same = stringResource(S.string.acc_password_same)
+    val problem = rememberPasswordProblem()
     val scope = rememberCoroutineScope()
     if (done) {
         AlertDialog(
@@ -374,7 +376,7 @@ fun ChangeMyPasswordScreen(security: SecurityRepository, email: String?, avoid: 
                                 ) {
                                     same
                                 } else {
-                                    e.message
+                                    problem(e)
                                 }
                         }
                 }

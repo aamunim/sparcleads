@@ -9,7 +9,9 @@ sealed interface BootStatus {
     data class UpdateRequired(val androidPackage: String?) : BootStatus
     data object SignedOut : BootStatus
     data class Error(val message: String?) : BootStatus
-    data object MustChangePassword : BootStatus
+
+    /** [expired]: the institution's password expiry ran out (D247), not a reset by an admin. */
+    data class MustChangePassword(val expired: Boolean = false) : BootStatus
     data object NoInstitution : BootStatus
     data class PendingApproval(val institutionNames: List<String>) : BootStatus
     data class ChooseInstitution(val memberships: List<Membership>) : BootStatus
@@ -51,7 +53,7 @@ object BootResolver {
         if (!input.signedIn) return show(BootStatus.SignedOut)
         val info = input.bootInfo
             ?: return show(if (input.bootInfoError != null) BootStatus.Error(input.bootInfoError) else BootStatus.Loading)
-        if (info.profile.mustChangePassword) return show(BootStatus.MustChangePassword)
+        if (info.profile.mustChangePassword) return show(BootStatus.MustChangePassword(info.profile.passwordExpired))
 
         val active = info.memberships.filter { it.membershipStatus == "active" }
         if (active.isEmpty()) {

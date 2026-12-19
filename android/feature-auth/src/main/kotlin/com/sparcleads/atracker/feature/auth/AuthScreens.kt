@@ -306,7 +306,7 @@ private fun ResetForm(vm: BootViewModel, onBack: () -> Unit) {
 }
 
 @Composable
-fun ChangePasswordScreen(vm: BootViewModel) {
+fun ChangePasswordScreen(vm: BootViewModel, expired: Boolean = false) {
     var first by remember { mutableStateOf("") }
     var second by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -314,7 +314,11 @@ fun ChangePasswordScreen(vm: BootViewModel) {
     val scope = rememberCoroutineScope()
     val errShort = stringResource(S.string.auth_error_password_short)
     val errMatch = stringResource(S.string.auth_error_password_match)
-    AuthPage(stringResource(S.string.auth_change_password_title), stringResource(S.string.auth_change_password_note)) {
+    val problem = rememberPasswordProblem()
+    AuthPage(
+        stringResource(S.string.auth_change_password_title),
+        stringResource(if (expired) S.string.auth_password_expired_note else S.string.auth_change_password_note)
+    ) {
         PasswordField(stringResource(S.string.auth_new_password), first, { first = it })
         PasswordField(stringResource(S.string.auth_new_password_again), second, { second = it }, done = true)
         ErrorText(error)
@@ -327,7 +331,7 @@ fun ChangePasswordScreen(vm: BootViewModel) {
             if (error != null) return@BusyButton
             busy = true
             scope.launch {
-                vm.changePassword(first).onFailure { error = it.message }
+                vm.changePassword(first).onFailure { error = problem(it) }
                 busy = false
             }
         }

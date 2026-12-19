@@ -27,7 +27,7 @@ class BootResolverTest {
     @Test fun errorWhenBootInfoFailed() = assertEquals(show(BootStatus.Error("offline")), decide(signedIn.copy(bootInfoError = "offline")))
 
     @Test fun mustChangePasswordComesFirst() =
-        assertEquals(show(BootStatus.MustChangePassword), decide(signedIn.copy(bootInfo = info(membership("a"), mustChange = true))))
+        assertEquals(show(BootStatus.MustChangePassword()), decide(signedIn.copy(bootInfo = info(membership("a"), mustChange = true))))
 
     @Test fun noInstitution() = assertEquals(show(BootStatus.NoInstitution), decide(signedIn.copy(bootInfo = info())))
 

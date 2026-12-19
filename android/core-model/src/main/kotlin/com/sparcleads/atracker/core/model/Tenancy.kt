@@ -19,6 +19,7 @@ data class Profile(
     val email: String? = null,
     val phone: String? = null,
     @SerialName("must_change_password") val mustChangePassword: Boolean = false,
+    @SerialName("password_expired") val passwordExpired: Boolean = false,
     @SerialName("last_institution_id") val lastInstitutionId: String? = null
 )
 
