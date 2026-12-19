@@ -48,6 +48,37 @@ class LeadFiltersTest {
     }
 
     @Test
+    fun activityAndFeeRoundTrip() {
+        val f = LeadFilters(
+            activity = ActivityFilter("call", outcome = "no_answer", whenSel = "7d", by = "u1", min = 3, not = true),
+            fee = "paid"
+        )
+        assertEquals(listOf("activity", "fee"), f.active())
+        assertEquals(f, LeadFilters.from(f.toJson()))
+        assertEquals(LeadFilters(), f.without("activity").without("fee"))
+    }
+
+    @Test
+    fun activityDropsWhatItsKindDoesNotUse() {
+        val j = ActivityFilter("note", outcome = "connected", words = " fee ", from = "s1").toJson()
+        assertEquals(setOf("kind", "words", "when"), j.keys)
+        assertEquals(
+            null,
+            ActivityFilter.from(
+                kotlinx.serialization.json.buildJsonObject {
+                    put("kind", kotlinx.serialization.json.JsonPrimitive("bogus"))
+                }
+            )
+        )
+        val broken = kotlinx.serialization.json.buildJsonObject {
+            put("kind", kotlinx.serialization.json.JsonPrimitive("call"))
+            put("when", kotlinx.serialization.json.JsonPrimitive("someday"))
+            put("min", kotlinx.serialization.json.JsonPrimitive(500))
+        }
+        assertEquals(ActivityFilter("call", min = 100), ActivityFilter.from(broken))
+    }
+
+    @Test
     fun papersBadgeFromStage() {
         val stages = listOf(
             Stage("s1", "new", "New", sortOrder = 1),

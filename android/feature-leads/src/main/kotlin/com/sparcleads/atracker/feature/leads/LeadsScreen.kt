@@ -28,6 +28,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -50,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sparcleads.atracker.core.data.ListDesignPrefs
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.ActivityFilter
 import com.sparcleads.atracker.core.model.LeadFilters
 import com.sparcleads.atracker.core.model.LeadRow
 import com.sparcleads.atracker.core.model.LeadSort
@@ -296,6 +298,41 @@ fun LeadsContent(
                     FilterPill(stringResource(S.string.leads_closed_too), state.query.includeClosed, actions.toggleClosed)
                     if (state.aiChance) FilterPill(stringResource(S.string.chance_ai_hot), state.query.aiHot, actions.toggleAiHot)
                 }
+                // ⚡ quick activity chips (§6.4), and the strip that says what an activity filter is looking for
+                val act = state.query.filters.activity
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = AtSpace.screen),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ActivityFilter.QUICK.forEach { (key, q) ->
+                        FilterPill(stringResource(quickLabel(key)), act == q, {
+                            actions.setFilters(state.query.filters.copy(activity = if (act == q) null else q))
+                        })
+                    }
+                }
+                if (act != null) {
+                    Row(
+                        Modifier
+                            .padding(horizontal = AtSpace.screen)
+                            .fillMaxWidth()
+                            .clip(AtShape.card)
+                            .background(c.info.bg)
+                            .padding(start = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "⚡ " + activityWords(act, state),
+                            style = At.type.bodySmall,
+                            color = c.info.fg,
+                            modifier = Modifier.weight(1f),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        IconButton(onClick = { actions.setFilters(state.query.filters.copy(activity = null)) }) {
+                            Icon(AtIcons.X, stringResource(S.string.lfs_a_clear_a11y), tint = c.info.fg)
+                        }
+                    }
+                }
             }
             HorizontalDivider(color = c.outline)
             when {
@@ -470,6 +507,27 @@ private fun LeadCard(
             } else if (!closed) {
                 DotLine(stringResource(S.string.lcard_not_called), c.textFaint)
             }
+            row.activity?.let { h ->
+                val kind = state.query.filters.activity?.kind
+                val what = if (kind == "call" && h.info != null && h.info in ActivityFilter.OUTCOMES) {
+                    stringResource(activityOutcomeLabel(h.info!!))
+                } else {
+                    stringResource(activityKindLabel(kind ?: "call"))
+                }
+                // today: the time only; earlier: the day only, so the line stays short
+                val atTime = LeadTime.parse(h.at)?.atZone(zone)
+                val whenText = when {
+                    atTime == null -> ""
+                    atTime.toLocalDate() == now.atZone(zone).toLocalDate() ->
+                        atTime.format(java.time.format.DateTimeFormatter.ofPattern("h:mm a", java.util.Locale.ENGLISH))
+                    else -> LeadTime.day(h.at, zone).orEmpty()
+                }
+                val line = stringResource(S.string.lcard_act_line, what, h.n, whenText) + (h.by?.let { " · $it" } ?: "")
+                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.padding(top = 6.dp).size(8.dp).clip(CircleShape).background(c.primary))
+                    Text(line, style = At.type.bodySmall, color = c.textBody, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
             val chips = buildList {
                 matchLabel(row.match)?.let { add(stringResource(it) to c.info) }
                 row.papers?.takeIf {
@@ -629,4 +687,33 @@ internal fun matchLabel(match: String?) = when (match) {
     "area" -> S.string.lead_match_area
     "notes" -> S.string.lead_match_notes
     else -> null
+}
+
+private fun quickLabel(key: String) = when (key) {
+    "called_today" -> S.string.lfs_a_q_called_today
+    "notes_today" -> S.string.lfs_a_q_notes_today
+    "no_answer_3" -> S.string.lfs_a_q_no_answer_3
+    else -> S.string.lfs_a_q_moved_week
+}
+
+/** The activity filter in words, for the strip above the list, e.g. "📵 No answer · 3+ times · 30 days". */
+@Composable
+private fun activityWords(a: ActivityFilter, state: LeadsState): String {
+    val fromName = a.from?.let { state.lookups.stage(it) }?.displayName()
+    val toName = a.to?.let { state.lookups.stage(it) }?.displayName()
+    val parts = buildList {
+        add(
+            if (a.kind == "call" && a.outcome != null) {
+                stringResource(activityOutcomeLabel(a.outcome!!))
+            } else {
+                stringResource(activityKindLabel(a.kind))
+            }
+        )
+        if (a.kind == "stage" && (a.from != null || a.to != null)) add("${fromName ?: "…"} → ${toName ?: "…"}")
+        if (a.kind == "note") a.words?.trim()?.takeIf { it.length >= 2 }?.let { add("“$it”") }
+        if (a.min > 1) add(stringResource(S.string.lfs_a_times, a.min))
+        add(stringResource(activityWhenLabel(a.whenSel)))
+        a.by?.let { id -> state.filterLists.people.firstOrNull { it.userId == id }?.name?.let { add(it) } }
+    }.joinToString(" · ")
+    return if (a.not) stringResource(S.string.lfs_a_not, parts) else parts
 }

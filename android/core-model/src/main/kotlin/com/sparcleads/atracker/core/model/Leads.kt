@@ -31,7 +31,9 @@ data class LeadRow(
     @SerialName("ai_level") val aiLevel: String? = null,
     /** Required papers and how many came in (D237); null when the lead is closed or needs none. */
     val papers: PaperCount? = null,
-    @SerialName("admitted_at") val admittedAt: String? = null
+    @SerialName("admitted_at") val admittedAt: String? = null,
+    /** What the ⚡ Activity filter found (D238); only while that filter is on. */
+    val activity: ActivityHit? = null
 ) {
     /** What the card shows under the name: phone, else WhatsApp number or @username. */
     val contact: String? get() = phone ?: whatsappNumber ?: whatsappUsername?.let { "@$it" }

@@ -28,7 +28,9 @@ data class LeadFilters(
     val lostReasonIds: List<String> = emptyList(),
     val papers: String? = null,
     val visit: String? = null,
-    val batchIds: List<String> = emptyList()
+    val batchIds: List<String> = emptyList(),
+    val activity: ActivityFilter? = null,
+    val fee: String? = null
 ) {
     /** How many filter groups are in use (the number on the Filters chip). */
     val count: Int get() = active().size
@@ -38,6 +40,7 @@ data class LeadFilters(
     /** The `lead_filters` keys in use. */
     fun active(): List<String> = buildList {
         if (nextCall != null) add("next_call")
+        if (activity != null) add("activity")
         if (ratings.isNotEmpty()) add("rating")
         if (aiLevels.isNotEmpty()) add("ai_chance")
         if (stageIds.isNotEmpty()) add("stage")
@@ -54,12 +57,15 @@ data class LeadFilters(
         if (lostReasonIds.isNotEmpty()) add("not_now_reason")
         if (papers != null) add("papers")
         if (visit != null) add("visit")
+        if (fee != null) add("fee")
         if (batchIds.isNotEmpty()) add("batch")
     }
 
     /** Clears one group (by its `lead_filters` key). */
     fun without(key: String): LeadFilters = when (key) {
         "next_call" -> copy(nextCall = null)
+        "activity" -> copy(activity = null)
+        "fee" -> copy(fee = null)
         "rating" -> copy(ratings = emptyList())
         "ai_chance" -> copy(aiLevels = emptyList())
         "stage" -> copy(stageIds = emptyList())
@@ -104,6 +110,8 @@ data class LeadFilters(
             papers?.let { put("papers", JsonPrimitive(it)) }
             visit?.let { put("visit", JsonPrimitive(it)) }
             list("batch_ids", batchIds)
+            activity?.let { put("activity", it.toJson()) }
+            fee?.let { put("fee", JsonPrimitive(it)) }
         }
     )
 
@@ -111,7 +119,8 @@ data class LeadFilters(
         /** The filters this version of the app can show, as `lead_filters` keys. */
         val SUPPORTED = setOf(
             "next_call", "rating", "ai_chance", "stage", "tags", "assigned_to", "source", "course", "campaign",
-            "lead_type", "added", "last_contacted", "contact_by", "admitted", "not_now_reason", "papers", "visit", "batch"
+            "lead_type", "added", "last_contacted", "contact_by", "admitted", "not_now_reason", "papers", "visit", "batch",
+            "activity", "fee"
         )
         val NEXT_CALL = listOf("overdue", "today", "tomorrow", "week", "not_set")
         val RATINGS = listOf("hot", "warm", "cold", "none")
@@ -122,6 +131,9 @@ data class LeadFilters(
         val ADMITTED = listOf("this_month", "last_month", "30d", "year")
         val PAPERS = listOf("all", "missing", "none", "originals", "no_place")
         val VISIT = listOf("planned", "today", "overdue", "visited", "missed", "never")
+
+        /** Fee / payment (§2.5); payment due and installment late are out of scope (product boundary). */
+        val FEE = listOf("negotiating", "discount_waiting", "discount_given", "final", "none", "paid")
 
         /** Reads a saved filter; unknown keys and values are ignored, date ranges are not kept. */
         fun from(o: JsonObject): LeadFilters {
@@ -145,7 +157,9 @@ data class LeadFilters(
                 lostReasonIds = list("lost_reason_ids"),
                 papers = one("papers", PAPERS),
                 visit = one("visit", VISIT),
-                batchIds = list("batch_ids")
+                batchIds = list("batch_ids"),
+                activity = (o["activity"] as? JsonObject)?.let { ActivityFilter.from(it) },
+                fee = one("fee", FEE)
             )
         }
 
@@ -153,6 +167,75 @@ data class LeadFilters(
         fun toggle(list: List<String>, v: String) = if (v in list) list - v else list + v
     }
 }
+
+/**
+ * The ⚡ Activity filter (§6.4): what happened ([kind], a call [outcome], a stage move [from] → [to],
+ * [words] in a note), [whenSel] (today, yesterday, 7d, 30d), [by] whom, at least [min] times, or
+ * [not] happened.
+ */
+data class ActivityFilter(
+    val kind: String,
+    val outcome: String? = null,
+    val from: String? = null,
+    val to: String? = null,
+    val words: String? = null,
+    val whenSel: String = "30d",
+    val by: String? = null,
+    val min: Int = 1,
+    val not: Boolean = false
+) {
+    fun toJson(): JsonObject = JsonObject(
+        buildMap {
+            put("kind", JsonPrimitive(kind))
+            if (kind == "call") outcome?.let { put("outcome", JsonPrimitive(it)) }
+            if (kind == "stage") {
+                from?.let { put("from", JsonPrimitive(it)) }
+                to?.let { put("to", JsonPrimitive(it)) }
+            }
+            if (kind == "note") words?.trim()?.takeIf { it.length >= 2 }?.let { put("words", JsonPrimitive(it)) }
+            put("when", JsonPrimitive(whenSel))
+            by?.let { put("by", JsonPrimitive(it)) }
+            if (min > 1) put("min", JsonPrimitive(min))
+            if (not) put("not", JsonPrimitive(true))
+        }
+    )
+
+    companion object {
+        val KINDS = listOf("call", "note", "stage", "visit", "handover", "whatsapp", "fee", "payment", "papers")
+        val OUTCOMES = listOf("connected", "no_answer", "busy", "missed")
+        val WHEN = listOf("today", "yesterday", "7d", "30d")
+        val MINS = listOf(1, 2, 3, 5, 10)
+
+        /** ⚡ Quick chips of the Leads list (§6.4). */
+        val QUICK = listOf(
+            "called_today" to ActivityFilter("call", whenSel = "today"),
+            "notes_today" to ActivityFilter("note", whenSel = "today"),
+            "no_answer_3" to ActivityFilter("call", outcome = "no_answer", min = 3),
+            "moved_week" to ActivityFilter("stage", whenSel = "7d")
+        )
+
+        /** Reads a saved filter; an unknown kind is no filter, broken values fall back to the defaults. */
+        fun from(o: JsonObject): ActivityFilter? {
+            fun s(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
+            val kind = s("kind")?.takeIf { it in KINDS } ?: return null
+            return ActivityFilter(
+                kind = kind,
+                outcome = s("outcome")?.takeIf { it in OUTCOMES },
+                from = s("from"),
+                to = s("to"),
+                words = s("words"),
+                whenSel = s("when")?.takeIf { it in WHEN } ?: "30d",
+                by = s("by"),
+                min = s("min")?.toIntOrNull()?.coerceIn(1, 100) ?: 1,
+                not = s("not") == "true"
+            )
+        }
+    }
+}
+
+/** What the ⚡ Activity filter found on one lead (`leads_list` row `activity`): count, last time, by whom. */
+@Serializable
+data class ActivityHit(val n: Int = 0, val at: String? = null, val by: String? = null, val info: String? = null)
 
 /** A row of `saved_filters`: the person's own and the ones shared with everyone. */
 @Serializable
