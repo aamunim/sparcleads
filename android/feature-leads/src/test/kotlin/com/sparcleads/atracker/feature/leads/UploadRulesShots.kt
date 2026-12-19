@@ -3,10 +3,14 @@ package com.sparcleads.atracker.feature.leads
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.LeadFile
+import com.sparcleads.atracker.core.model.LeadFiles
 import com.sparcleads.atracker.core.model.PaperRule
 import com.sparcleads.atracker.core.model.UploadDefaults
 import com.sparcleads.atracker.core.model.UploadRules
 import com.sparcleads.atracker.core.ui.AppTheme
+import java.time.ZoneId
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -14,7 +18,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Settings → Upload rules (D251) in Bangla. */
+/** Settings → Upload rules (D251) and the lead Files card (D252) in Bangla. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "bn-w390dp-h1800dp-xhdpi")
@@ -46,5 +50,38 @@ class UploadRulesShots {
             AppTheme { PaperRuleBody(photo, true, null, false, {}, {}, {}) }
         }
         rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/upload-paper-rule.png")
+    }
+
+    private val files = LeadFiles(
+        canEdit = true,
+        folder = "i/l",
+        files = listOf(
+            LeadFile(
+                "f1", "photo.jpg", "image/jpeg", 58_000, 2_400_000, 300, 300, "i/l/a.jpg", "p1", "Passport size photos",
+                "পাসপোর্ট সাইজ ছবি", "Asha", "2026-12-18T09:30:00Z"
+            ),
+            LeadFile(
+                "f2", "ssc-certificate.pdf", "application/pdf", 820_000, null, null, null, "i/l/b.pdf", "p0", "SSC certificate",
+                "এসএসসি সনদ", "Asha", "2026-12-17T11:00:00Z"
+            )
+        )
+    )
+
+    @Test
+    fun leadFiles() {
+        rule.setContent {
+            AppTheme {
+                LeadFilesBody(files, ZoneId.of("Asia/Dhaka"), null, FilesNote(S.string.lfile_added, "২"), {}, {}, {})
+            }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/lead-files.png")
+    }
+
+    @Test
+    fun addFile() {
+        rule.setContent {
+            AppTheme { AddFileBody(rules, "p1", {}, {}, {}) }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/lead-file-add.png")
     }
 }
