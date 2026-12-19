@@ -17,7 +17,9 @@ from (values
     ('1e000000-0000-4000-8000-000000000001', 'Anis', '01300006251', now() - interval '10 days', now() + interval '3 days'),
     ('1e000000-0000-4000-8000-000000000002', 'Bina', '01300006252', now(), null::timestamptz)) v(id, name, phone, added, nc)
 join public.pipeline_stages s on s.institution_id = '11111111-1111-4111-8111-111111111111' and s.key = 'new';
+set local session_replication_role = replica;
 update public.leads set created_at = now() - interval '10 days' where id = '1e000000-0000-4000-8000-000000000001';
+set local session_replication_role = origin;
 insert into public.lead_visits (institution_id, lead_id, status, planned_at) values
     ('11111111-1111-4111-8111-111111111111', '1e000000-0000-4000-8000-000000000002', 'planned', now() + interval '2 days');
 
