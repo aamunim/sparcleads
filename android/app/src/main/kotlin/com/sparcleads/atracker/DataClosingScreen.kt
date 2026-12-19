@@ -490,7 +490,7 @@ private fun DcJobCard(
                 { onDownload(job) },
                 Modifier.fillMaxWidth(),
                 kind = ButtonKind.Tonal,
-                icon = AtIcons.Share,
+                icon = AtIcons.Share2,
                 enabled = !busy
             )
         }
