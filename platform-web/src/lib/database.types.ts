@@ -105,14 +105,14 @@ isOneToOne: true
                   ]
                 },"admission_papers": {
                   Row: {
-                    "course_ids": (string)[],"created_at": string,"description": string | null,"id": string,"img_height": number | null,"img_max_kb": number | null,"img_width": number | null,"institution_id": string,"is_active": boolean,"is_required": boolean,"name": string,"name_bn": string | null,"passport": boolean,"passport_bg": string,"passport_face_pct": number,"pdf_max_kb": number | null,"sort_order": number,"updated_at": string,"upload_accept": string
+                    "course_ids": (string)[],"created_at": string,"description": string | null,"id": string,"institution_id": string,"is_active": boolean,"is_required": boolean,"name": string,"name_bn": string | null,"sort_order": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "course_ids"?: (string)[],"created_at"?: string,"description"?: string | null,"id"?: string,"img_height"?: number | null,"img_max_kb"?: number | null,"img_width"?: number | null,"institution_id": string,"is_active"?: boolean,"is_required"?: boolean,"name": string,"name_bn"?: string | null,"passport"?: boolean,"passport_bg"?: string,"passport_face_pct"?: number,"pdf_max_kb"?: number | null,"sort_order"?: number,"updated_at"?: string,"upload_accept"?: string
+                    "course_ids"?: (string)[],"created_at"?: string,"description"?: string | null,"id"?: string,"institution_id": string,"is_active"?: boolean,"is_required"?: boolean,"name": string,"name_bn"?: string | null,"sort_order"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "course_ids"?: (string)[],"created_at"?: string,"description"?: string | null,"id"?: string,"img_height"?: number | null,"img_max_kb"?: number | null,"img_width"?: number | null,"institution_id"?: string,"is_active"?: boolean,"is_required"?: boolean,"name"?: string,"name_bn"?: string | null,"passport"?: boolean,"passport_bg"?: string,"passport_face_pct"?: number,"pdf_max_kb"?: number | null,"sort_order"?: number,"updated_at"?: string,"upload_accept"?: string
+                    "course_ids"?: (string)[],"created_at"?: string,"description"?: string | null,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"is_required"?: boolean,"name"?: string,"name_bn"?: string | null,"sort_order"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1717,26 +1717,6 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"file_service_status": {
-                  Row: {
-                    "credits": number | null,"id": string,"institution_id": string,"key_hint": string | null,"key_set_at": string | null,"key_set_by": string | null,"last_error": string | null,"last_ok_at": string | null,"last_problem": string | null,"service": string,"test_at": string | null,"test_requested_at": string | null,"test_started_at": string | null,"test_state": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "credits"?: number | null,"id"?: string,"institution_id": string,"key_hint"?: string | null,"key_set_at"?: string | null,"key_set_by"?: string | null,"last_error"?: string | null,"last_ok_at"?: string | null,"last_problem"?: string | null,"service": string,"test_at"?: string | null,"test_requested_at"?: string | null,"test_started_at"?: string | null,"test_state"?: string
-                  }
-                  Update: {
-                    "credits"?: number | null,"id"?: string,"institution_id"?: string,"key_hint"?: string | null,"key_set_at"?: string | null,"key_set_by"?: string | null,"last_error"?: string | null,"last_ok_at"?: string | null,"last_problem"?: string | null,"service"?: string,"test_at"?: string | null,"test_requested_at"?: string | null,"test_started_at"?: string | null,"test_state"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "file_service_status_institution_id_fkey"
-      columns: ["institution_id"]
-isOneToOne: false
-      referencedRelation: "institutions"
-      referencedColumns: ["id"]
-    }
-                  ]
                 },"follow_ups": {
                   Row: {
                     "call_id": string | null,"completed_at": string | null,"completed_by": string | null,"created_at": string,"created_by": string | null,"due_at": string,"id": string,"institution_id": string,"late_reminded_at": string | null,"lead_id": string,"note": string | null,"purpose": string | null,"reminded_at": string | null,"status": string
@@ -2452,38 +2432,6 @@ isOneToOne: false
       columns: ["lead_id"]
 isOneToOne: false
       referencedRelation: "leads"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"lead_files": {
-                  Row: {
-                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"height": number | null,"id": string,"institution_id": string,"lead_id": string,"mime": string,"name": string,"original_bytes": number | null,"paper_id": string | null,"process_error": string | null,"process_started_at": string | null,"process_state": string | null,"process_tries": number,"size_bytes": number,"storage_path": string,"width": number | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"height"?: number | null,"id"?: string,"institution_id": string,"lead_id": string,"mime": string,"name": string,"original_bytes"?: number | null,"paper_id"?: string | null,"process_error"?: string | null,"process_started_at"?: string | null,"process_state"?: string | null,"process_tries"?: number,"size_bytes": number,"storage_path": string,"width"?: number | null
-                  }
-                  Update: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"height"?: number | null,"id"?: string,"institution_id"?: string,"lead_id"?: string,"mime"?: string,"name"?: string,"original_bytes"?: number | null,"paper_id"?: string | null,"process_error"?: string | null,"process_started_at"?: string | null,"process_state"?: string | null,"process_tries"?: number,"size_bytes"?: number,"storage_path"?: string,"width"?: number | null
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "lead_files_institution_id_fkey"
-      columns: ["institution_id"]
-isOneToOne: false
-      referencedRelation: "institutions"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "lead_files_lead_id_fkey"
-      columns: ["lead_id"]
-isOneToOne: false
-      referencedRelation: "leads"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "lead_files_paper_id_fkey"
-      columns: ["paper_id"]
-isOneToOne: false
-      referencedRelation: "admission_papers"
       referencedColumns: ["id"]
     }
                   ]
@@ -5910,30 +5858,6 @@ isOneToOne: false
 "fields_reorder":
 { Args: { "p_entity": string,"p_ids": (string)[] }; Returns: undefined
                            },
-"file_service_key_remove":
-{ Args: { "p_service": string }; Returns: Json
-                           },
-"file_service_key_set":
-{ Args: { "p_key": string,"p_service": string }; Returns: Json
-                           },
-"file_service_test":
-{ Args: { "p_service": string }; Returns: Json
-                           },
-"file_services":
-{ Args: Record<PropertyKey, never>; Returns: Json
-                           },
-"file_worker_claim":
-{ Args: { "p_limit"?: number }; Returns: Json
-                           },
-"file_worker_pdf_done":
-{ Args: { "p_credits"?: number,"p_error"?: string,"p_id": string,"p_ok": boolean,"p_path"?: string,"p_size"?: number }; Returns: undefined
-                           },
-"file_worker_problem":
-{ Args: { "p_error"?: string,"p_institution_id": string,"p_problem": string,"p_service": string }; Returns: undefined
-                           },
-"file_worker_test_done":
-{ Args: { "p_credits"?: number,"p_error"?: string,"p_institution_id": string,"p_ok": boolean,"p_problem"?: string,"p_service": string }; Returns: undefined
-                           },
 "find_leads_by_contact":
 { Args: { "p_exclude"?: string,"p_phone"?: string,"p_username"?: string,"p_whatsapp"?: string }; Returns: Json
                            },
@@ -6098,18 +6022,6 @@ isOneToOne: false
                            },
 "lead_fee":
 { Args: { "p_lead_id": string }; Returns: Json
-                           },
-"lead_file_add":
-{ Args: { "p_height": number,"p_lead": string,"p_mime": string,"p_name": string,"p_original_bytes"?: number,"p_paper": string,"p_path": string,"p_size": number,"p_width": number }; Returns: Json
-                           },
-"lead_file_delete":
-{ Args: { "p_id": string }; Returns: undefined
-                           },
-"lead_file_path_ok":
-{ Args: { "p_name": string,"p_write": boolean }; Returns: boolean
-                           },
-"lead_files_list":
-{ Args: { "p_lead": string }; Returns: Json
                            },
 "lead_filter_settings":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -6998,14 +6910,8 @@ isOneToOne: false
 "set_paper_folder":
 { Args: { "p_kept_at": string,"p_lead_id": string }; Returns: undefined
                            },
-"set_paper_passport":
-{ Args: { "p_bg": string,"p_face_pct": number,"p_paper": string,"p_passport": boolean }; Returns: undefined
-                           },
 "set_paper_returned":
 { Args: { "p_lead_id": string,"p_paper_id": string,"p_returned": boolean }; Returns: undefined
-                           },
-"set_paper_upload_rule":
-{ Args: { "p_accept": string,"p_img_height": number,"p_img_max_kb": number,"p_img_width": number,"p_paper": string,"p_pdf_max_kb": number }; Returns: undefined
                            },
 "set_pipeline_course":
 { Args: { "p_course_id": string,"p_lead_id": string }; Returns: undefined
@@ -7015,9 +6921,6 @@ isOneToOne: false
                            },
 "set_terms":
 { Args: { "p_items": Json }; Returns: number
-                           },
-"set_upload_defaults":
-{ Args: { "p_auto_tick"?: boolean,"p_img_max_kb": number,"p_img_max_side": number,"p_pdf_max_kb": number }; Returns: Json
                            },
 "set_wa_open_result":
 { Args: { "p_away_sec"?: number,"p_ref": string,"p_result": string,"p_returned_at"?: string }; Returns: string
@@ -7303,9 +7206,6 @@ isOneToOne: false
                            },
 "update_my_profile":
 { Args: { "p_full_name": string,"p_phone": string,"p_whatsapp": string }; Returns: Json
-                           },
-"upload_rules":
-{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "use_recovery_code":
 { Args: { "p_code": string }; Returns: Json

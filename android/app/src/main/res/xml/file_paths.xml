@@ -4,6 +4,4 @@
     <cache-path name="exports" path="exports/" />
     <!-- and printed documents (receipts, letters) -->
     <cache-path name="documents" path="documents/" />
-    <!-- and the camera's photo for a lead file, before it is shrunk and sent -->
-    <cache-path name="camera" path="camera/" />
 </paths>

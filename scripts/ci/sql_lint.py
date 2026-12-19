@@ -26,6 +26,7 @@ FUNC = re.compile(r"create\s+(?:or\s+replace\s+)?function\s+([\w.\"]+)", re.I)
 TRIGGER_STMT = re.compile(r"create\s+(?:or\s+replace\s+)?trigger\s+(\w+).*for\s+each\s+statement", re.I | re.S)
 INDEX = re.compile(r"create\s+(unique\s+)?index\s+(?:concurrently\s+)?(?:if\s+not\s+exists\s+)?(\w*)\s*on\s+(?:only\s+)?([\w.\"]+)[^(]*\(([^)]*)\)(.*)", re.I | re.S)
 UNIQUE_CONSTRAINT = re.compile(r"unique\s*\(([^)]*)\)", re.I)
+DROP_TABLE = re.compile(r"drop\s+table\s+(?:if\s+exists\s+)?([\w.\"]+)", re.I)
 POLICY = re.compile(r"create\s+policy\s+\"?([\w ]+?)\"?\s+on\s+([\w.\"]+)", re.I)
 
 
@@ -89,6 +90,10 @@ def lint_file(path: Path) -> list:
             if "current_institution_id()" not in low and name not in platform_policies:
                 errors.append(f"P1 policy \"{name}\" on {norm(m.group(2))} does not use current_institution_id()")
     tenant_tables_global.update(tenant_tables)
+    # a later migration that drops a table takes it out of the generated isolation tests
+    for s in statements:
+        if m := DROP_TABLE.match(s):
+            tenant_tables_global.discard(norm(m.group(1)))
     return errors
 
 
