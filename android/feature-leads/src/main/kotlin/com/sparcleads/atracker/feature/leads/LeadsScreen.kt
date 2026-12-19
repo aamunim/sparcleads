@@ -514,9 +514,19 @@ private fun LeadCard(
                 } else {
                     stringResource(activityKindLabel(kind ?: "call"))
                 }
-                val line = stringResource(S.string.lcard_act_line, what, h.n, LeadTime.dayTime(h.at, zone).orEmpty()) +
-                    (h.by?.let { " · $it" } ?: "")
-                DotLine(line, c.primary)
+                // today: the time only; earlier: the day only, so the line stays short
+                val atTime = LeadTime.parse(h.at)?.atZone(zone)
+                val whenText = when {
+                    atTime == null -> ""
+                    atTime.toLocalDate() == now.atZone(zone).toLocalDate() ->
+                        atTime.format(java.time.format.DateTimeFormatter.ofPattern("h:mm a", java.util.Locale.ENGLISH))
+                    else -> LeadTime.day(h.at, zone).orEmpty()
+                }
+                val line = stringResource(S.string.lcard_act_line, what, h.n, whenText) + (h.by?.let { " · $it" } ?: "")
+                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.padding(top = 6.dp).size(8.dp).clip(CircleShape).background(c.primary))
+                    Text(line, style = At.type.bodySmall, color = c.textBody, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
             }
             val chips = buildList {
                 matchLabel(row.match)?.let { add(stringResource(it) to c.info) }

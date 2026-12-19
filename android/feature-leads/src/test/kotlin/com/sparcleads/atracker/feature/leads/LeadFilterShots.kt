@@ -25,7 +25,7 @@ import org.robolectric.annotation.GraphicsMode
 /** The Leads filter screen (D236) in Bangla, with made-up sample data. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "bn-w390dp-h4300dp-xhdpi")
+@Config(sdk = [34], qualifiers = "bn-w390dp-h3700dp-xhdpi")
 class LeadFilterShots {
     @get:Rule val rule = createComposeRule()
 
