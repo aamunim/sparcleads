@@ -4955,6 +4955,44 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"wa_opens": {
+                  Row: {
+                    "away_sec": number | null,"call_log_id": string | null,"client_id": string,"created_at": string,"edited": boolean,"estimated_sent": boolean | null,"id": string,"institution_id": string,"lead_id": string,"opened_at": string,"result": string,"returned_at": string | null,"source": string,"template_id": string | null,"user_id": string,"with_text": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "away_sec"?: number | null,"call_log_id"?: string | null,"client_id": string,"created_at"?: string,"edited"?: boolean,"estimated_sent"?: never,"id"?: string,"institution_id": string,"lead_id": string,"opened_at": string,"result"?: string,"returned_at"?: string | null,"source"?: string,"template_id"?: string | null,"user_id"?: string,"with_text"?: boolean
+                  }
+                  Update: {
+                    "away_sec"?: number | null,"call_log_id"?: string | null,"client_id"?: string,"created_at"?: string,"edited"?: boolean,"estimated_sent"?: never,"id"?: string,"institution_id"?: string,"lead_id"?: string,"opened_at"?: string,"result"?: string,"returned_at"?: string | null,"source"?: string,"template_id"?: string | null,"user_id"?: string,"with_text"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "wa_opens_call_log_id_fkey"
+      columns: ["call_log_id"]
+isOneToOne: false
+      referencedRelation: "call_logs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "wa_opens_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "wa_opens_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "wa_opens_template_id_fkey"
+      columns: ["template_id"]
+isOneToOne: false
+      referencedRelation: "message_templates"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"waitlist_entries": {
                   Row: {
                     "academic_year_id": string | null,"added_at": string,"added_by": string | null,"batch_id": string | null,"close_note": string | null,"closed_at": string | null,"closed_by": string | null,"course_id": string,"id": string,"institution_id": string,"lead_id": string,"note": string | null,"offer_expires_at": string | null,"offered_at": string | null,"priority": boolean,"status": string
@@ -5999,6 +6037,9 @@ isOneToOne: false
 "lead_visits_of":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
+"lead_wa_summary":
+{ Args: { "p_lead": string }; Returns: Json
+                           },
 "lead_waitlist":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
@@ -6034,6 +6075,9 @@ isOneToOne: false
                            },
 "log_template_sent":
 { Args: { "p_at"?: string,"p_channel": string,"p_edited"?: boolean,"p_lead_id": string,"p_template_id": string }; Returns: string
+                           },
+"log_wa_open":
+{ Args: { "p_client_id": string,"p_edited"?: boolean,"p_lead": string,"p_opened_at"?: string,"p_source": string,"p_template"?: string,"p_with_text"?: boolean }; Returns: string
                            },
 "lookup_delete":
 { Args: { "p_id": string,"p_table": string }; Returns: undefined
@@ -6816,6 +6860,9 @@ isOneToOne: false
                            },
 "set_terms":
 { Args: { "p_items": Json }; Returns: number
+                           },
+"set_wa_open_result":
+{ Args: { "p_away_sec"?: number,"p_ref": string,"p_result": string,"p_returned_at"?: string }; Returns: string
                            },
 "share_people":
 { Args: Record<PropertyKey, never>; Returns: Json
