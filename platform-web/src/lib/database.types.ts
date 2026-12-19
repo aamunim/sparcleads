@@ -413,6 +413,38 @@ isOneToOne: false
       referencedColumns: ["key"]
     }
                   ]
+                },"applicant_feedback_requests": {
+                  Row: {
+                    "channel": string | null,"comment": string | null,"contact_ok": boolean | null,"created_at": string,"deliver_after": string,"expires_at": string | null,"host_user_id": string | null,"id": string,"institution_id": string,"kind": string,"lang": string | null,"lead_id": string,"message_id": number | null,"opened_at": string | null,"rating": number | null,"sent_at": string | null,"skip_reason": string | null,"source_id": string,"status": string,"submitted_at": string | null,"token_hash": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "channel"?: string | null,"comment"?: string | null,"contact_ok"?: boolean | null,"created_at"?: string,"deliver_after": string,"expires_at"?: string | null,"host_user_id"?: string | null,"id"?: string,"institution_id": string,"kind": string,"lang"?: string | null,"lead_id": string,"message_id"?: number | null,"opened_at"?: string | null,"rating"?: number | null,"sent_at"?: string | null,"skip_reason"?: string | null,"source_id": string,"status"?: string,"submitted_at"?: string | null,"token_hash"?: string | null
+                  }
+                  Update: {
+                    "channel"?: string | null,"comment"?: string | null,"contact_ok"?: boolean | null,"created_at"?: string,"deliver_after"?: string,"expires_at"?: string | null,"host_user_id"?: string | null,"id"?: string,"institution_id"?: string,"kind"?: string,"lang"?: string | null,"lead_id"?: string,"message_id"?: number | null,"opened_at"?: string | null,"rating"?: number | null,"sent_at"?: string | null,"skip_reason"?: string | null,"source_id"?: string,"status"?: string,"submitted_at"?: string | null,"token_hash"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "applicant_feedback_requests_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "applicant_feedback_requests_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "applicant_feedback_requests_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: false
+      referencedRelation: "sms_messages"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"approval_decisions": {
                   Row: {
                     "approver_id": string | null,"comment": string | null,"decided_at": string,"decision": string,"id": string,"institution_id": string,"request_id": string,"step": number
@@ -5223,6 +5255,12 @@ isOneToOne: false
 "app_version_policy":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"applicant_feedback_save":
+{ Args: { "p": Json,"p_version": number }; Returns: Json
+                           },
+"applicant_feedback_settings":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "apply_pack":
 { Args: { "p_level_key": string,"p_pack_id": string,"p_preview"?: boolean }; Returns: Json
                            },
@@ -6451,6 +6489,12 @@ isOneToOne: false
                            },
 "public_event_register":
 { Args: { "p": Json,"p_code": string,"p_honeypot"?: string }; Returns: Json
+                           },
+"public_feedback_info":
+{ Args: { "p_token": string }; Returns: Json
+                           },
+"public_feedback_submit":
+{ Args: { "p_comment"?: string,"p_contact_ok"?: boolean,"p_rating": number,"p_token": string }; Returns: Json
                            },
 "public_form_info":
 { Args: { "p_form_key": string,"p_ref"?: string,"p_slug": string }; Returns: Json
