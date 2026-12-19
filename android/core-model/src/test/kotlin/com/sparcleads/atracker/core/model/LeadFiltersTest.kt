@@ -24,13 +24,13 @@ class LeadFiltersTest {
     }
 
     @Test
-    fun unknownValuesAreDropped() {
+    fun unknownValuesAreDroppedRangesKept() {
         val f = LeadFilters.from(
             Json.parseToJsonElement(
                 """{"next_call": "someday", "ratings": ["hot", "boiling"], "added": {"from": "2026-01-01", "to": "2026-01-31"}, "sort": "name"}"""
             ).jsonObject
         )
-        assertEquals(LeadFilters(ratings = listOf("hot")), f)
+        assertEquals(LeadFilters(ratings = listOf("hot"), added = "2026-01-01..2026-01-31"), f)
     }
 
     @Test
@@ -76,6 +76,36 @@ class LeadFiltersTest {
             put("min", kotlinx.serialization.json.JsonPrimitive(500))
         }
         assertEquals(ActivityFilter("call", min = 100), ActivityFilter.from(broken))
+    }
+
+    @Test
+    fun dayRangesRoundTrip() {
+        val f = LeadFilters(added = "2026-12-01..2026-12-10", nextCall = "today", visit = "2026-12-24..2026-12-24")
+        val j = f.toJson()
+        assertEquals("{\"from\":\"2026-12-01\",\"to\":\"2026-12-10\"}", j["added"].toString())
+        assertEquals("\"today\"", j["next_call"].toString())
+        assertEquals(f, LeadFilters.from(j))
+        val a = ActivityFilter("call", whenSel = ActivityFilter.CUSTOM, fromDay = "2026-12-01", toDay = "2026-12-05")
+        assertEquals(a, ActivityFilter.from(a.toJson()))
+    }
+
+    @Test
+    fun dayRangeRules() {
+        val d = java.time.LocalDate.parse("2026-12-10")
+        assertEquals("2026-12-01..2026-12-10", DayRange.of(d, java.time.LocalDate.parse("2026-12-01")))
+        assertEquals("2026-12-10..2026-12-10", DayRange.of(d))
+        assertEquals(null, DayRange.parse("today"))
+        fun obj(vararg kv: Pair<String, String>) = kotlinx.serialization.json.JsonObject(
+            kv.associate {
+                it.first to
+                    kotlinx.serialization.json.JsonPrimitive(it.second)
+            }
+        )
+        assertEquals("2026-12-10..2026-12-10", DayRange.from(obj("to" to "2026-12-10")))
+        assertEquals(null, DayRange.from(obj("from" to "2026-02-31")))
+        // a broken saved range is no filter; custom activity days without days fall back to 30 days
+        assertEquals(null, LeadFilters.from(kotlinx.serialization.json.JsonObject(mapOf("added" to obj("from" to "someday")))).added)
+        assertEquals("30d", ActivityFilter.from(obj("kind" to "call", "when" to "custom"))?.whenSel)
     }
 
     @Test

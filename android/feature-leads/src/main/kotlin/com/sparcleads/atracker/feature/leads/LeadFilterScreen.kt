@@ -7,15 +7,20 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DateRangePicker
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.ActivityFilter
+import com.sparcleads.atracker.core.model.DayRange
 import com.sparcleads.atracker.core.model.FilterField
 import com.sparcleads.atracker.core.model.FilterLists
 import com.sparcleads.atracker.core.model.LeadFilters
@@ -45,6 +51,12 @@ import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.FilterPill
 import com.sparcleads.atracker.core.ui.ListLine
 import com.sparcleads.atracker.core.ui.RowGroup
+import com.sparcleads.atracker.core.ui.TextButton
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 // The Leads filter sheet (§2.5, D236): the filters of Settings → Lead filters in their order, saved
 // filters on top, Clear and Show leads at the bottom. Shown full screen; nothing applies until "Show leads".
@@ -151,6 +163,13 @@ fun activityWhenLabel(v: String) = when (v) {
     else -> S.string.lfs_a_w_30d
 }
 
+private val rangeDay = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)
+
+/** "📅 1 Dec – 10 Dec" for a range, "📅 1 Dec" for one day, or null when [v] is not a range. */
+fun rangeText(v: String?): String? = DayRange.parse(v)?.let { (a, b) ->
+    "📅 " + if (a == b) a.format(rangeDay) else "${a.format(rangeDay)} – ${b.format(rangeDay)}"
+}
+
 /** The leads_list filters this sheet can show for [order], in order. */
 fun sheetKeys(order: List<FilterField>, aiChance: Boolean): List<String> =
     order.filter { it.enabled && it.key in LeadFilters.SUPPORTED && (aiChance || it.key != "ai_chance") }.map { it.key }
@@ -177,6 +196,15 @@ fun LeadFilterBody(
     var f by remember { mutableStateOf(start) }
     var naming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<SavedFilter?>(null) }
+    // 📅 custom days (§2.5): the range being picked and where it goes
+    var picking by remember { mutableStateOf<Pair<String?, (String?) -> Unit>?>(null) }
+    val pickLabel = stringResource(S.string.lfs_range_pick)
+    picking?.let { (v, set) ->
+        DayRangeDialog(v, onDismiss = { picking = null }) {
+            picking = null
+            set(it)
+        }
+    }
 
     if (naming) {
         SaveFilterDialog(canShare, onDismiss = { naming = false }) { name, shared ->
@@ -264,11 +292,17 @@ fun LeadFilterBody(
             fun single(values: List<Pair<String, String>>, picked: String?, set: (String?) -> Unit) =
                 values.map { (v, label) -> Triple(label, v == picked, { set(if (v == picked) null else v) }) }
 
+            // the plain choices, then 📅 for a range of days
+            fun withRange(values: List<Pair<String, String>>, picked: String?, set: (String?) -> Unit) =
+                single(values, picked, set) + Triple(rangeText(picked) ?: pickLabel, DayRange.parse(picked) != null, {
+                    picking = picked to set
+                })
+
             sheetKeys(order, aiChance).forEach { key ->
                 when (key) {
                     "next_call" -> section(
                         key,
-                        single(LeadFilters.NEXT_CALL.map { it to stringResource(ncLabel(it)) }, f.nextCall) {
+                        withRange(LeadFilters.NEXT_CALL.map { it to stringResource(ncLabel(it)) }, f.nextCall) {
                             f =
                                 f.copy(nextCall = it)
                         }
@@ -335,21 +369,21 @@ fun LeadFilterBody(
                     )
                     "added" -> section(
                         key,
-                        single(LeadFilters.ADDED.map { it to stringResource(addedLabel(it)) }, f.added) {
+                        withRange(LeadFilters.ADDED.map { it to stringResource(addedLabel(it)) }, f.added) {
                             f =
                                 f.copy(added = it)
                         }
                     )
                     "last_contacted" -> section(
                         key,
-                        single(LeadFilters.LAST_CONTACTED.map { it to stringResource(lastLabel(it)) }, f.lastContacted) {
+                        withRange(LeadFilters.LAST_CONTACTED.map { it to stringResource(lastLabel(it)) }, f.lastContacted) {
                             f =
                                 f.copy(lastContacted = it)
                         }
                     )
                     "admitted" -> section(
                         key,
-                        single(LeadFilters.ADMITTED.map { it to stringResource(admittedLabel(it)) }, f.admitted) {
+                        withRange(LeadFilters.ADMITTED.map { it to stringResource(admittedLabel(it)) }, f.admitted) {
                             f =
                                 f.copy(admitted = it)
                         }
@@ -370,7 +404,7 @@ fun LeadFilterBody(
                     )
                     "visit" -> section(
                         key,
-                        single(LeadFilters.VISIT.map { it to stringResource(visitLabel(it)) }, f.visit) {
+                        withRange(LeadFilters.VISIT.map { it to stringResource(visitLabel(it)) }, f.visit) {
                             f =
                                 f.copy(visit = it)
                         }
@@ -390,7 +424,9 @@ fun LeadFilterBody(
                             f.batchIds
                         ) { f = f.copy(batchIds = it) }
                     )
-                    "activity" -> ActivitySection(f.activity, lookups, lists) { f = f.copy(activity = it) }
+                    "activity" -> ActivitySection(f.activity, lookups, lists, pickLabel, { v, set -> picking = v to set }) {
+                        f = f.copy(activity = it)
+                    }
                     "fee" -> section(
                         key,
                         single(LeadFilters.FEE.map { it to stringResource(feeLabel(it)) }, f.fee) { f = f.copy(fee = it) }
@@ -419,7 +455,14 @@ fun LeadFilterBody(
 /** ⚡ Activity (§6.4): pick what happened; the rest shows once a kind is picked. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ActivitySection(a: ActivityFilter?, lookups: Lookups, lists: FilterLists, onChange: (ActivityFilter?) -> Unit) {
+private fun ActivitySection(
+    a: ActivityFilter?,
+    lookups: Lookups,
+    lists: FilterLists,
+    pickLabel: String,
+    onPick: (String?, (String?) -> Unit) -> Unit,
+    onChange: (ActivityFilter?) -> Unit
+) {
     val c = At.colors
 
     @Composable
@@ -477,7 +520,25 @@ private fun ActivitySection(a: ActivityFilter?, lookups: Lookups, lists: FilterL
         }
         row(
             stringResource(S.string.lfs_a_when),
-            ActivityFilter.WHEN.map { w -> Triple(stringResource(activityWhenLabel(w)), a.whenSel == w, { onChange(a.copy(whenSel = w)) }) }
+            ActivityFilter.WHEN.map { w ->
+                Triple(stringResource(activityWhenLabel(w)), a.whenSel == w, {
+                    onChange(a.copy(whenSel = w, fromDay = null, toDay = null))
+                })
+            } + run {
+                val cur = if (a.whenSel == ActivityFilter.CUSTOM) "${a.fromDay}..${a.toDay}" else null
+                Triple(rangeText(cur) ?: pickLabel, a.whenSel == ActivityFilter.CUSTOM, {
+                    onPick(cur) { v ->
+                        val r = DayRange.parse(v)
+                        onChange(
+                            if (r == null) {
+                                a.copy(whenSel = "30d", fromDay = null, toDay = null)
+                            } else {
+                                a.copy(whenSel = ActivityFilter.CUSTOM, fromDay = r.first.toString(), toDay = r.second.toString())
+                            }
+                        )
+                    }
+                })
+            }
         )
         if (lists.people.isNotEmpty()) {
             row(
@@ -507,6 +568,35 @@ private fun ActivitySection(a: ActivityFilter?, lookups: Lookups, lists: FilterL
                 Triple(stringResource(S.string.lfs_a_not_happened), a.not, { onChange(a.copy(not = true)) })
             )
         )
+    }
+}
+
+/** Picks one day or a range of days; "Clear" removes the range. Days are local dates (picker millis are UTC). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DayRangeDialog(value: String?, onDismiss: () -> Unit, onPick: (String?) -> Unit) {
+    val now = DayRange.parse(value)
+    fun millis(d: LocalDate) = d.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    fun day(m: Long) = Instant.ofEpochMilli(m).atZone(ZoneOffset.UTC).toLocalDate()
+    val state = rememberDateRangePickerState(
+        initialSelectedStartDateMillis = now?.first?.let(::millis),
+        initialSelectedEndDateMillis = now?.second?.let(::millis)
+    )
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = {
+                val a = state.selectedStartDateMillis?.let(::day)
+                onPick(a?.let { DayRange.of(it, state.selectedEndDateMillis?.let(::day)) })
+            }, enabled = state.selectedStartDateMillis != null) { Text(stringResource(S.string.lfs_range_use)) }
+        },
+        dismissButton = {
+            TextButton(onClick = { onPick(null) }) { Text(stringResource(S.string.lfs_range_clear)) }
+        }
+    ) {
+        DateRangePicker(state = state, modifier = Modifier.height(520.dp), title = {
+            Text(stringResource(S.string.lfs_range_title), Modifier.padding(start = 24.dp, top = 16.dp))
+        })
     }
 }
 

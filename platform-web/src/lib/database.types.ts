@@ -5586,6 +5586,9 @@ isOneToOne: false
 "dashboard_trend":
 { Args: { "p_from": string,"p_to": string,"p_user"?: string }; Returns: Json
                            },
+"day_range":
+{ Args: { "p": Json }; Returns: unknown
+                           },
 "decide_discount":
 { Args: { "p_approve": boolean,"p_id": string,"p_note"?: string }; Returns: undefined
                            },

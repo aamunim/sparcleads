@@ -4879,5 +4879,9 @@
   "lfs_f_discount_given": "Discount given",
   "lfs_f_final": "🔒 Final fee (admitted)",
   "lfs_f_none": "No fee talk yet",
-  "lfs_f_paid": "✓ Paid in full"
+  "lfs_f_paid": "✓ Paid in full",
+  "lfs_range_pick": "📅 Pick dates",
+  "lfs_range_title": "Pick one day or a range",
+  "lfs_range_use": "Use these days",
+  "lfs_range_clear": "Clear"
 }

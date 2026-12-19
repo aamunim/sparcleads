@@ -2816,6 +2816,10 @@
     <string name="lfs_p_no_place">Place not written</string>
     <string name="lfs_p_none">None yet</string>
     <string name="lfs_p_originals">Originals with us</string>
+    <string name="lfs_range_clear">Clear</string>
+    <string name="lfs_range_pick">📅 Pick dates</string>
+    <string name="lfs_range_title">Pick one day or a range</string>
+    <string name="lfs_range_use">Use these days</string>
     <string name="lfs_rating_none">No rating</string>
     <string name="lfs_save">Save this filter</string>
     <string name="lfs_saved_cap">Saved filters</string>

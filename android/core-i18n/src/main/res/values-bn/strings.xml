@@ -2816,6 +2816,10 @@
     <string name="lfs_p_no_place">কোথায় রাখা লেখা নেই</string>
     <string name="lfs_p_none">এখনো কিছু না</string>
     <string name="lfs_p_originals">মূল কাগজ আমাদের কাছে</string>
+    <string name="lfs_range_clear">মুছুন</string>
+    <string name="lfs_range_pick">📅 তারিখ বাছুন</string>
+    <string name="lfs_range_title">একটি দিন বা কয়েক দিন বাছুন</string>
+    <string name="lfs_range_use">এই দিনগুলো নিন</string>
     <string name="lfs_rating_none">রেটিং নেই</string>
     <string name="lfs_save">এই ফিল্টার সেভ করুন</string>
     <string name="lfs_saved_cap">সেভ করা ফিল্টার</string>
