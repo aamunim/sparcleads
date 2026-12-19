@@ -564,6 +564,11 @@ fun HomeScreen(
             "fields" -> FieldsScreen(leads, onBack = back)
             "blocklist" -> BlockListScreen(leads, onBack = back)
             "forms" -> FormsScreen(leads, onBack = back)
+            "dataclosing" -> DataClosingScreen(leads, security, onSecurity = {
+                instOpen = null
+                hubOpen = false
+                accountOpen = "security"
+            }, onBack = back)
             else -> SecurityPolicyScreen(leads, tenant, onBack = back)
         }
         return

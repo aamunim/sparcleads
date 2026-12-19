@@ -17,6 +17,8 @@ class SettingsHubTest {
         // read-only institutions keep only what does not write
         assertFalse(SettingsHub.visible(listOf("*"), writable = false).any { it.key == "calendar" })
         assertTrue(SettingsHub.visible(listOf("*"), writable = false).any { it.key == "export" })
+        // a closing institution can still export and cancel closing
+        assertTrue(SettingsHub.visible(listOf("*"), writable = false).any { it.key == "dataclosing" })
     }
 
     @Test
