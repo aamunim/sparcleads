@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.ActivityFilter
 import com.sparcleads.atracker.core.model.FilterField
 import com.sparcleads.atracker.core.model.FilterLists
 import com.sparcleads.atracker.core.model.LeadFilters
@@ -113,6 +114,41 @@ private fun visitLabel(v: String) = when (v) {
     "visited" -> S.string.lfs_v_visited
     "missed" -> S.string.lfs_v_missed
     else -> S.string.lfs_v_never
+}
+
+private fun feeLabel(v: String) = when (v) {
+    "negotiating" -> S.string.lfs_f_negotiating
+    "discount_waiting" -> S.string.lfs_f_discount_waiting
+    "discount_given" -> S.string.lfs_f_discount_given
+    "final" -> S.string.lfs_f_final
+    "none" -> S.string.lfs_f_none
+    else -> S.string.lfs_f_paid
+}
+
+fun activityKindLabel(v: String) = when (v) {
+    "call" -> S.string.lfs_a_k_call
+    "note" -> S.string.lfs_a_k_note
+    "stage" -> S.string.lfs_a_k_stage
+    "visit" -> S.string.lfs_a_k_visit
+    "handover" -> S.string.lfs_a_k_handover
+    "whatsapp" -> S.string.lfs_a_k_whatsapp
+    "fee" -> S.string.lfs_a_k_fee
+    "payment" -> S.string.lfs_a_k_payment
+    else -> S.string.lfs_a_k_papers
+}
+
+fun activityOutcomeLabel(v: String) = when (v) {
+    "connected" -> S.string.lfs_a_o_connected
+    "no_answer" -> S.string.lfs_a_o_no_answer
+    "busy" -> S.string.lfs_a_o_busy
+    else -> S.string.lfs_a_o_missed
+}
+
+fun activityWhenLabel(v: String) = when (v) {
+    "today" -> S.string.lfs_d_today
+    "yesterday" -> S.string.lfs_a_w_yesterday
+    "7d" -> S.string.lfs_a_w_7d
+    else -> S.string.lfs_a_w_30d
 }
 
 /** The leads_list filters this sheet can show for [order], in order. */
@@ -354,6 +390,11 @@ fun LeadFilterBody(
                             f.batchIds
                         ) { f = f.copy(batchIds = it) }
                     )
+                    "activity" -> ActivitySection(f.activity, lookups, lists) { f = f.copy(activity = it) }
+                    "fee" -> section(
+                        key,
+                        single(LeadFilters.FEE.map { it to stringResource(feeLabel(it)) }, f.fee) { f = f.copy(fee = it) }
+                    )
                     "contact_by" -> section(
                         key,
                         single(LeadFilters.CONTACT_BY.map { it to stringResource(contactLabel(it)) }, f.contactBy) {
@@ -372,6 +413,100 @@ fun LeadFilterBody(
                 enabled = !f.isEmpty
             )
         }
+    }
+}
+
+/** ⚡ Activity (§6.4): pick what happened; the rest shows once a kind is picked. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ActivitySection(a: ActivityFilter?, lookups: Lookups, lists: FilterLists, onChange: (ActivityFilter?) -> Unit) {
+    val c = At.colors
+
+    @Composable
+    fun row(label: String?, chips: List<Triple<String, Boolean, () -> Unit>>) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (label != null) Text(label, style = At.type.bodySmall, color = c.textMuted)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                chips.forEach { (text, on, click) -> FilterPill(text, on, click) }
+            }
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        CapText(stringResource(filterLabel("activity")))
+        row(
+            null,
+            ActivityFilter.KINDS.map { k ->
+                Triple(stringResource(activityKindLabel(k)), a?.kind == k, {
+                    onChange(if (a?.kind == k) null else (a?.copy(kind = k) ?: ActivityFilter(k)))
+                })
+            }
+        )
+        if (a == null) return@Column
+        val stages = lookups.stages.filter { it.isActive }.sortedBy { it.sortOrder }
+        when (a.kind) {
+            "call" -> row(
+                stringResource(S.string.lfs_a_result),
+                listOf(Triple(stringResource(S.string.lfs_a_any), a.outcome == null, { onChange(a.copy(outcome = null)) })) +
+                    ActivityFilter.OUTCOMES.map { o ->
+                        Triple(stringResource(activityOutcomeLabel(o)), a.outcome == o, {
+                            onChange(a.copy(outcome = if (a.outcome == o) null else o))
+                        })
+                    }
+            )
+            "stage" -> {
+                row(
+                    stringResource(S.string.lfs_a_from),
+                    stages.map { st ->
+                        Triple(st.displayName(), a.from == st.id, { onChange(a.copy(from = if (a.from == st.id) null else st.id)) })
+                    }
+                )
+                row(
+                    stringResource(S.string.lfs_a_to),
+                    stages.map { st ->
+                        Triple(st.displayName(), a.to == st.id, { onChange(a.copy(to = if (a.to == st.id) null else st.id)) })
+                    }
+                )
+            }
+            "note" -> OutlinedTextField(
+                value = a.words.orEmpty(),
+                onValueChange = { onChange(a.copy(words = it.take(60))) },
+                placeholder = { Text(stringResource(S.string.lfs_a_words)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        row(
+            stringResource(S.string.lfs_a_when),
+            ActivityFilter.WHEN.map { w -> Triple(stringResource(activityWhenLabel(w)), a.whenSel == w, { onChange(a.copy(whenSel = w)) }) }
+        )
+        if (lists.people.isNotEmpty()) {
+            row(
+                stringResource(S.string.lfs_a_by),
+                listOf(Triple(stringResource(S.string.lfs_a_anyone), a.by == null, { onChange(a.copy(by = null)) })) +
+                    lists.people.map { p ->
+                        Triple(if (p.isMe) stringResource(S.string.lfs_me, p.name) else p.name, a.by == p.userId, {
+                            onChange(a.copy(by = if (a.by == p.userId) null else p.userId))
+                        })
+                    }
+            )
+        }
+        row(
+            stringResource(S.string.lfs_a_min),
+            ActivityFilter.MINS.map { m ->
+                Triple(
+                    if (m == 1) stringResource(S.string.lfs_a_any) else stringResource(S.string.lfs_a_times, m),
+                    a.min == m,
+                    { onChange(a.copy(min = m)) }
+                )
+            }
+        )
+        row(
+            stringResource(S.string.lfs_a_match),
+            listOf(
+                Triple(stringResource(S.string.lfs_a_happened), !a.not, { onChange(a.copy(not = false)) }),
+                Triple(stringResource(S.string.lfs_a_not_happened), a.not, { onChange(a.copy(not = true)) })
+            )
+        )
     }
 }
 

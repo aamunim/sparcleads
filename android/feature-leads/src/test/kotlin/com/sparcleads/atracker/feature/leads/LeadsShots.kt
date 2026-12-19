@@ -130,6 +130,26 @@ class LeadsShots {
         )
     )
 
+    /** The ⚡ 3× no answer quick chip (D238): the strip says what it looks for, each card what it found. */
+    @Test fun listActivity() = shot(
+        "leads-activity",
+        state = LeadsState(
+            rows = rows.take(3).mapIndexed { i, r ->
+                r.copy(
+                    activity = com.sparcleads.atracker.core.model.ActivityHit(n = 5 - i, at = at(-2L - i), by = "Karim", info = "no_answer")
+                )
+            },
+            total = 3,
+            lookups = lookups,
+            loading = false,
+            query = com.sparcleads.atracker.core.data.LeadQuery(
+                filters = com.sparcleads.atracker.core.model.LeadFilters(
+                    activity = com.sparcleads.atracker.core.model.ActivityFilter.QUICK[2].second
+                )
+            )
+        )
+    )
+
     @Test fun empty() = shot("leads-empty", state = LeadsState(lookups = lookups, loading = false))
 
     // Add lead, Import numbers and Drafts (D224)

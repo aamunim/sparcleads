@@ -3,6 +3,7 @@ package com.sparcleads.atracker.feature.leads
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.sparcleads.atracker.core.model.ActivityFilter
 import com.sparcleads.atracker.core.model.BatchChoice
 import com.sparcleads.atracker.core.model.FilterLists
 import com.sparcleads.atracker.core.model.HandoverPerson
@@ -24,7 +25,7 @@ import org.robolectric.annotation.GraphicsMode
 /** The Leads filter screen (D236) in Bangla, with made-up sample data. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "bn-w390dp-h3200dp-xhdpi")
+@Config(sdk = [34], qualifiers = "bn-w390dp-h4300dp-xhdpi")
 class LeadFilterShots {
     @get:Rule val rule = createComposeRule()
 
@@ -37,7 +38,9 @@ class LeadFilterShots {
                         nextCall = "today",
                         ratings = listOf("hot", "warm"),
                         stageIds = listOf("s2"),
-                        assignedTo = listOf("u1")
+                        assignedTo = listOf("u1"),
+                        activity = ActivityFilter("call", outcome = "no_answer", min = 3, by = "u2"),
+                        fee = "negotiating"
                     ),
                     order = LeadFiltersConfig.DEFAULT,
                     lookups = Lookups(
