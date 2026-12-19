@@ -33,12 +33,12 @@ select is(public.file_service_key_set('removebg', 'AbCdEfGh12345678WxYz9876') ->
 select is(public.file_services() -> 'services' -> 1 ->> 'test_state', 'pending', 'a saved key waits for its test');
 select pg_temp.as_user('c');
 select throws_ok($$select public.file_services()$$, '42501', null, 'a caller cannot see the services');
+select pg_temp.as_user('a');
 
 -- 5–8. a big PDF: refused without iLovePDF, kept for shrinking with it
 select is(public.lead_file_add('1ead0000-0000-4000-8000-000000000001', null, 'Big.pdf', 'application/pdf', 3000 * 1024,
     null, null, '11111111-1111-4111-8111-111111111111/1ead0000-0000-4000-8000-000000000001/big.pdf') ->> 'error',
     'pdf_too_big', 'without iLovePDF a big PDF is refused');
-select pg_temp.as_user('a');
 select lives_ok($$select public.file_service_key_set('ilovepdf', 'project_public_0123456789abcdef0123456789abcdef')$$,
     'an admin saves the iLovePDF key');
 select is((public.lead_file_add('1ead0000-0000-4000-8000-000000000001', null, 'Big.pdf', 'application/pdf', 3000 * 1024,
