@@ -89,6 +89,8 @@ import com.sparcleads.atracker.core.model.Handover
 import com.sparcleads.atracker.core.model.HandoverPerson
 import com.sparcleads.atracker.core.model.HandoverResult
 import com.sparcleads.atracker.core.model.HeatCell
+import com.sparcleads.atracker.core.model.HelpBundle
+import com.sparcleads.atracker.core.model.HelpNote
 import com.sparcleads.atracker.core.model.HolidaySaved
 import com.sparcleads.atracker.core.model.HomeSummary
 import com.sparcleads.atracker.core.model.ImportBatch
@@ -151,6 +153,7 @@ import com.sparcleads.atracker.core.model.PersonActivity
 import com.sparcleads.atracker.core.model.PhoneHint
 import com.sparcleads.atracker.core.model.PlanStatus
 import com.sparcleads.atracker.core.model.PortalImportResult
+import com.sparcleads.atracker.core.model.PracticeStatus
 import com.sparcleads.atracker.core.model.Receipt
 import com.sparcleads.atracker.core.model.RecentContact
 import com.sparcleads.atracker.core.model.ReferralAccess
@@ -2659,6 +2662,54 @@ class LeadRepository(private val api: SupabaseRpc) {
     )
 
     // --- Settings → Institution (D228) ---
+
+    /** Help articles, tips, tours, the institution's notes and the tours already seen (§1.32, D245). */
+    suspend fun helpBundle(versionCode: Int): Result<HelpBundle> =
+        api.rpc("help_bundle", buildJsonObject { put("p_version_code", versionCode) })
+
+    suspend fun markTourSeen(key: String, version: Int): Result<Unit> = api.rpcUnit(
+        "mark_tour_seen",
+        buildJsonObject {
+            put("p_key", key)
+            put("p_version", version)
+        }
+    )
+
+    suspend fun helpVote(articleKey: String, helpful: Boolean, comment: String?): Result<Unit> = api.rpcUnit(
+        "help_vote",
+        buildJsonObject {
+            put("p_article_key", articleKey)
+            put("p_helpful", helpful)
+            put("p_comment", comment)
+        }
+    )
+
+    /** Adds (id null) or changes an institution help note; help.manage. */
+    suspend fun helpNoteSave(id: String?, note: HelpNote): Result<String> = api.rpc(
+        "help_note_save",
+        buildJsonObject {
+            put("p_id", id)
+            put(
+                "p_note",
+                buildJsonObject {
+                    put("title_en", note.titleEn)
+                    put("title_bn", note.titleBn)
+                    put("body_en", note.bodyEn)
+                    put("body_bn", note.bodyBn)
+                    put("status", note.status)
+                    put("roles", kotlinx.serialization.json.JsonArray(note.roles.map { kotlinx.serialization.json.JsonPrimitive(it) }))
+                }
+            )
+        }
+    )
+
+    suspend fun practiceStatus(): Result<PracticeStatus> = api.rpc("practice_status")
+
+    /** Makes (first time) and joins the practice space; returns its institution id. */
+    suspend fun practiceEnter(): Result<String> = api.rpc("practice_enter")
+
+    /** Inside practice: 12 sample leads when I have none; fresh = start over. */
+    suspend fun practiceSeedMine(fresh: Boolean): Result<Int> = api.rpc("practice_seed_mine", buildJsonObject { put("p_fresh", fresh) })
 
     /** Settings → Institution → Data & closing (D244). */
     suspend fun institutionLifecycle(): Result<InstitutionLifecycle> = api.rpc("institution_lifecycle")

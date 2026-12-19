@@ -7,7 +7,7 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 - Form builder (`get_form`). Custom field builder for leads: done in D229 (other records, file/photo/formula kinds still open). Terminology editor and module on/off: done in D228.
 - Data export (`export_start`): done in D244 (Settings → Institution → Data & closing). Unmerge (`unmerge_lead`), bulk mark lost (`bulk_mark_lost`).
 - Consent / opt-out page. Block list: done in D229.
-- Help, tours, practice mode. What's new: done in D227.
+- Help, tours, practice mode: done in D245 (tour anchors not highlighted; practice records beyond sample leads later). What's new: done in D227.
 - 2FA recovery codes, staff security. Login sessions & devices: done in D226/D227.
 - Change invitation role, request/cancel closing (done in D244), "not me" report, team report view (`reports_team_view`), money compare (`compare_money`).
 - Lead year, admission placement, student ID rule (`set_lead_year`, `set_admission_placement`, `student_id_rule_save`).
@@ -39,7 +39,7 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 ## 5. Found in the second audit (2026-12-07)
 
 ### Settings tiles the spec asks for that the app does not have (§2.28)
-- Institution: profile, branches, branding, terminology, modules and security policy done in D228. Data export & closing done in D244. Still open: help & tours; the app using renamed words in its own screens; security policy parts not built (app lock, password expiry and reuse, email/SMS two-step codes).
+- Institution: profile, branches, branding, terminology, modules and security policy done in D228. Data export & closing done in D244, help & tours in D245. Still open: the app using renamed words in its own screens; security policy parts not built (app lock, password expiry and reuse, email/SMS two-step codes).
 - Forms & fields: custom lead fields and blocked numbers & words done in D229; form layouts (Add / Edit lead, online admission form) and public form protection and texts done in D230. Still open: conditional fields (`show_if`) and sections, the admission / guardian / payment / test-mark forms, phone codes on forms (queue the code SMS, then make `sms_provider_ready` real), captcha, fields for other records.
 - Rules: scoring and Reminders & SLA done in D231, automation rules in D232 (fee plans and payment methods were already in Settings → Fees). Still open: rule Wait / Branch steps and AND/OR conditions, WhatsApp rule sends (needs a server-side WhatsApp send), per-person quiet hours, staff SMS alerts.
 - Communication: section with SMS, Email and Messaging rules (consent, stop words, sending hours, limits, STOP link) done in D233. Still open: calendar sync, hotline & tracking numbers, WhatsApp / email provider pages, the batch total counting the STOP link.

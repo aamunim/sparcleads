@@ -98,6 +98,7 @@ fun HomeScreen(
     onLeadOpened: () -> Unit,
     setupChecklist: suspend () -> Result<Pair<Int, Int>>,
     onSwitch: () -> Unit,
+    onEnterInstitution: (String) -> Unit,
     onSignOut: () -> Unit,
     onLanguageSaved: (language: String?, digits: String?) -> Unit
 ) {
@@ -179,6 +180,20 @@ fun HomeScreen(
         val label = "${Build.MANUFACTURER} ${Build.MODEL}".trim()
         security.reportSession(label, info.versionName ?: "").onSuccess { revoked -> if (revoked) onSignOut() }
     }
+
+    // help tours and practice mode (D245): the bundle and the practice state per institution
+    var helpBundle by remember(institutionId) { mutableStateOf<com.sparcleads.atracker.core.model.HelpBundle?>(null) }
+    var practice by remember(institutionId) { mutableStateOf<com.sparcleads.atracker.core.model.PracticeStatus?>(null) }
+    var tourClosed by remember(institutionId) { mutableStateOf(false) }
+    LaunchedEffect(institutionId) {
+        leads.helpBundle(BuildConfig.VERSION_CODE).onSuccess { helpBundle = it }
+        leads.practiceStatus().onSuccess { p ->
+            practice = p
+            // the first time in practice: my sample leads
+            if (p.inPractice && p.myLeads == 0) leads.practiceSeedMine(false).onSuccess { practice = p.copy(myLeads = it) }
+        }
+    }
+    val leavePractice: () -> Unit = { practice?.liveId?.let(onEnterInstitution) }
 
     TrackAppTime(institutionId, leads)
     WhatsAppReturn(institutionId, leads)
@@ -382,6 +397,24 @@ fun HomeScreen(
                 toolOpen = null
                 leadStart = "lead/$id"
             }, onBack = back)
+            "help" -> HelpScreen(
+                leads,
+                practice,
+                onEnterPractice = onEnterInstitution,
+                onLeavePractice = leavePractice,
+                onPracticeReset = {
+                    toolScope.launch {
+                        leads.practiceSeedMine(true)
+                        leads.practiceStatus().onSuccess { practice = it }
+                        android.widget.Toast.makeText(
+                            context,
+                            context.getString(S.string.pr_reset_done),
+                            android.widget.Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                },
+                onBack = back
+            )
             "forminbox" -> {
                 val p = status.bootstrap.permissions
                 FormInboxScreen(leads, canBlock = "*" in p || "forms.block" in p, onBack = {
@@ -564,6 +597,7 @@ fun HomeScreen(
             "fields" -> FieldsScreen(leads, onBack = back)
             "blocklist" -> BlockListScreen(leads, onBack = back)
             "forms" -> FormsScreen(leads, onBack = back)
+            "helpsettings" -> HelpSettingsScreen(leads, onBack = back)
             "dataclosing" -> DataClosingScreen(leads, security, onSecurity = {
                 instOpen = null
                 hubOpen = false
@@ -593,6 +627,16 @@ fun HomeScreen(
         return
     }
 
+    // the Home tour, once per version (§1.32.3)
+    if (tab == "home" && !tourClosed && !whatsNewSheet) {
+        helpBundle?.tourFor("home")?.let { t ->
+            TourSheet(t) {
+                tourClosed = true
+                helpBundle = helpBundle?.let { b -> b.copy(seen = b.seen + t.seenKey) }
+                toolScope.launch { leads.markTourSeen(t.key, t.version) }
+            }
+        }
+    }
     val institution = status.bootstrap.institution
     val perms = status.bootstrap.permissions
     val tabs = listOf(
@@ -627,6 +671,7 @@ fun HomeScreen(
     val role = roleLabel(status.bootstrap.roleKey)
     // notices go under the header, inside the scrolling page (D223)
     val banners: @Composable ColumnScope.() -> Unit = {
+        practice?.takeIf { it.inPractice }?.let { p -> PracticeBanner(p, onLeave = leavePractice) }
         supportBanner?.let { b ->
             Banner(
                 stringResource(
@@ -742,7 +787,7 @@ fun HomeScreen(
                             "signout" -> onSignOut()
                             "profile", "password", "security" -> accountOpen = key
                             "deleteaccount" -> accountOpen = "delete"
-                            "pushcheck", "pushhealth", "whatsnew", "optouts", "forminbox", "speed" -> toolOpen = key
+                            "pushcheck", "pushhealth", "whatsnew", "optouts", "forminbox", "speed", "help" -> toolOpen = key
                             "listdesign:new", "listdesign:classic" -> {
                                 val d = key.substringAfter(':')
                                 ListDesignPrefs.save(context, d)
