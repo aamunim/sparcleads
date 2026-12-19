@@ -148,6 +148,7 @@ import com.sparcleads.atracker.core.model.OpenNudge
 import com.sparcleads.atracker.core.model.OptOut
 import com.sparcleads.atracker.core.model.PackPartDiff
 import com.sparcleads.atracker.core.model.PaperResult
+import com.sparcleads.atracker.core.model.PaperRule
 import com.sparcleads.atracker.core.model.PaymentDone
 import com.sparcleads.atracker.core.model.PaymentLink
 import com.sparcleads.atracker.core.model.PersonActivity
@@ -243,6 +244,8 @@ import com.sparcleads.atracker.core.model.TopReferrer
 import com.sparcleads.atracker.core.model.Trend
 import com.sparcleads.atracker.core.model.UndoResult
 import com.sparcleads.atracker.core.model.UpdateResult
+import com.sparcleads.atracker.core.model.UploadDefaults
+import com.sparcleads.atracker.core.model.UploadRules
 import com.sparcleads.atracker.core.model.VisitResult
 import com.sparcleads.atracker.core.model.WaLog
 import com.sparcleads.atracker.core.model.WaOpen
@@ -2557,6 +2560,53 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     /** Settings → Web access (D250): is the website add-on on, and may I use it. */
     suspend fun webAccessInfo(): Result<WebAccessInfo> = api.rpc("web_access_info")
+
+    /** Upload rules (D251): defaults and each paper's own rule. */
+    suspend fun uploadRules(): Result<UploadRules> = api.rpc("upload_rules")
+
+    suspend fun setUploadDefaults(d: UploadDefaults): Result<Unit> = api.rpc<JsonObject>(
+        "set_upload_defaults",
+        buildJsonObject {
+            put("p_img_max_side", d.imgMaxSide)
+            put("p_img_max_kb", d.imgMaxKb)
+            put("p_pdf_max_kb", d.pdfMaxKb)
+            put("p_auto_tick", d.autoTick)
+        }
+    ).map { }
+
+    /** Saves a paper's size rule, then its passport options. */
+    suspend fun setPaperRule(r: PaperRule): Result<Unit> = api.rpcUnit(
+        "set_paper_passport",
+        buildJsonObject {
+            put("p_paper", r.id)
+            put("p_passport", false)
+            put("p_bg", r.passportBg)
+            put("p_face_pct", r.passportFacePct)
+        }
+    ).mapCatching {
+        api.rpcUnit(
+            "set_paper_upload_rule",
+            buildJsonObject {
+                put("p_paper", r.id)
+                put("p_accept", r.accept)
+                put("p_img_width", r.imgWidth)
+                put("p_img_height", r.imgHeight)
+                put("p_img_max_kb", r.imgMaxKb)
+                put("p_pdf_max_kb", r.pdfMaxKb)
+            }
+        ).getOrThrow()
+        if (r.passport) {
+            api.rpcUnit(
+                "set_paper_passport",
+                buildJsonObject {
+                    put("p_paper", r.id)
+                    put("p_passport", true)
+                    put("p_bg", r.passportBg)
+                    put("p_face_pct", r.passportFacePct)
+                }
+            ).getOrThrow()
+        }
+    }
 
     /** Every notification kind, in order (a platform list, D248). */
     suspend fun notificationKinds(): Result<List<NotificationKind>> = api.guard {
