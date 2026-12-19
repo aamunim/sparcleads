@@ -10,6 +10,7 @@ import com.sparcleads.atracker.core.model.AiAdmin
 import com.sparcleads.atracker.core.model.AiCredit
 import com.sparcleads.atracker.core.model.Announcement
 import com.sparcleads.atracker.core.model.AppTimeReport
+import com.sparcleads.atracker.core.model.ApplicantFeedbackInfo
 import com.sparcleads.atracker.core.model.ApprovalAnswer
 import com.sparcleads.atracker.core.model.ApprovalFlows
 import com.sparcleads.atracker.core.model.ApprovalRequest
@@ -2548,6 +2549,17 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     suspend fun leadFiltersSave(value: JsonObject, version: Int): Result<LeadFilterSettings> = api.rpc(
         "lead_filters_save",
+        buildJsonObject {
+            put("p", value)
+            put("p_version", version)
+        }
+    )
+
+    /** Settings → Applicant feedback (D241): the setting, SMS and link readiness, and the last 30 days. */
+    suspend fun applicantFeedbackSettings(): Result<ApplicantFeedbackInfo> = api.rpc("applicant_feedback_settings")
+
+    suspend fun applicantFeedbackSave(value: JsonObject, version: Int): Result<ApplicantFeedbackInfo> = api.rpc(
+        "applicant_feedback_save",
         buildJsonObject {
             put("p", value)
             put("p_version", version)

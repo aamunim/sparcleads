@@ -1,0 +1,124 @@
+package com.sparcleads.atracker.core.model
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+
+// Settings → Applicant feedback (§2.59 D, decisions D241).
+
+/** `app_settings.applicant_feedback`. Unknown values fall back to the defaults. */
+data class ApplicantFeedbackConfig(
+    val enabled: Boolean = false,
+    val askAfter: List<String> = listOf("visit", "counselling"),
+    val delay: String = "3h",
+    val messageEn: String = DEFAULT_MESSAGE_EN,
+    val messageBn: String = DEFAULT_MESSAGE_BN,
+    val questionEn: String = DEFAULT_QUESTION_EN,
+    val questionBn: String = DEFAULT_QUESTION_BN,
+    val askComment: Boolean = true,
+    val lowAlert: Int = 2,
+    val capDays: Int = 30
+) {
+    enum class Problem { NO_LINK, MESSAGE_LONG, QUESTION_EMPTY, QUESTION_LONG, NO_ASK }
+
+    val afterVisit get() = VISIT in askAfter
+
+    fun withVisit(on: Boolean) = copy(askAfter = if (on) (askAfter + VISIT).distinct() else askAfter - VISIT)
+
+    /** The first thing that stops a save, checked as the server checks it. */
+    fun problem(): Problem? = when {
+        LINK !in messageEn || LINK !in messageBn -> Problem.NO_LINK
+        messageEn.length > MESSAGE_MAX || messageBn.length > MESSAGE_MAX -> Problem.MESSAGE_LONG
+        questionEn.isBlank() || questionBn.isBlank() -> Problem.QUESTION_EMPTY
+        questionEn.length > QUESTION_MAX || questionBn.length > QUESTION_MAX -> Problem.QUESTION_LONG
+        enabled && askAfter.isEmpty() -> Problem.NO_ASK
+        else -> null
+    }
+
+    fun toJson(): JsonObject = JsonObject(
+        mapOf(
+            "enabled" to JsonPrimitive(enabled),
+            "ask_after" to JsonArray(askAfter.map { JsonPrimitive(it) }),
+            "delay" to JsonPrimitive(delay),
+            "channel" to JsonPrimitive("sms"),
+            "message_en" to JsonPrimitive(messageEn.trim()),
+            "message_bn" to JsonPrimitive(messageBn.trim()),
+            "question_en" to JsonPrimitive(questionEn.trim()),
+            "question_bn" to JsonPrimitive(questionBn.trim()),
+            "ask_comment" to JsonPrimitive(askComment),
+            "low_alert" to JsonPrimitive(lowAlert),
+            "cap_days" to JsonPrimitive(capDays)
+        )
+    )
+
+    companion object {
+        const val LINK = "{feedback_link}"
+        const val VISIT = "visit"
+        const val MESSAGE_MAX = 300
+        const val QUESTION_MAX = 120
+        val KINDS = listOf("visit", "counselling", "tour", "test")
+        val DELAYS = listOf("1h", "3h", "next_morning")
+        val LOW_ALERTS = listOf(2, 1, 0)
+        val CAPS = listOf(7, 14, 30, 60, 90)
+        const val DEFAULT_MESSAGE_EN = "Thank you for visiting {institution_name}. Please tell us how it went: {feedback_link}"
+        const val DEFAULT_MESSAGE_BN = "{institution_name}-এ আসার জন্য ধন্যবাদ। আপনার অভিজ্ঞতা জানান: {feedback_link}"
+        const val DEFAULT_QUESTION_EN = "How was your visit to {institution_name}?"
+        const val DEFAULT_QUESTION_BN = "{institution_name}-এ আপনার ভিজিট কেমন ছিল?"
+
+        private fun JsonObject.text(key: String) = (this[key] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
+
+        fun from(o: JsonObject): ApplicantFeedbackConfig {
+            val d = ApplicantFeedbackConfig()
+            return ApplicantFeedbackConfig(
+                enabled = (o["enabled"] as? JsonPrimitive)?.booleanOrNull ?: d.enabled,
+                askAfter = (o["ask_after"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+                    ?.filter { it in KINDS }?.distinct() ?: d.askAfter,
+                delay = o.text("delay")?.takeIf { it in DELAYS } ?: d.delay,
+                messageEn = o.text("message_en") ?: d.messageEn,
+                messageBn = o.text("message_bn") ?: d.messageBn,
+                questionEn = o.text("question_en") ?: d.questionEn,
+                questionBn = o.text("question_bn") ?: d.questionBn,
+                askComment = (o["ask_comment"] as? JsonPrimitive)?.booleanOrNull ?: d.askComment,
+                lowAlert = (o["low_alert"] as? JsonPrimitive)?.intOrNull?.takeIf { it in LOW_ALERTS } ?: d.lowAlert,
+                capDays = (o["cap_days"] as? JsonPrimitive)?.intOrNull?.takeIf { it in 1..365 } ?: d.capDays
+            )
+        }
+    }
+}
+
+/** The last 30 days: requests sent, answers, the average and how many gave 1…5 stars. */
+@Serializable
+data class FeedbackSummary(val sent: Int = 0, val answered: Int = 0, val average: Double? = null, val counts: List<Int> = emptyList()) {
+    /** Answers as a whole percent of requests sent; null before anything was sent. */
+    val responseRate: Int? get() = if (sent > 0) Math.round(answered * 100.0 / sent).toInt() else null
+
+    fun count(stars: Int): Int = counts.getOrNull(stars - 1) ?: 0
+}
+
+/** One recent answer on a lead the person may see. */
+@Serializable
+data class FeedbackAnswer(
+    @SerialName("lead_id") val leadId: String = "",
+    val lead: String? = null,
+    val rating: Int = 0,
+    val comment: String? = null,
+    @SerialName("contact_ok") val contactOk: Boolean = false,
+    val at: String? = null
+)
+
+/** What `applicant_feedback_settings()` returns. */
+@Serializable
+data class ApplicantFeedbackInfo(
+    val value: JsonObject = JsonObject(emptyMap()),
+    val version: Int = 0,
+    @SerialName("can_edit") val canEdit: Boolean = false,
+    @SerialName("sms_ready") val smsReady: Boolean = false,
+    @SerialName("link_ready") val linkReady: Boolean = false,
+    val summary: FeedbackSummary = FeedbackSummary(),
+    val latest: List<FeedbackAnswer> = emptyList()
+)
