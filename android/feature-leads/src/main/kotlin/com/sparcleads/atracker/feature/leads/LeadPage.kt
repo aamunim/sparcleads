@@ -664,6 +664,7 @@ fun LeadPageScreen(
                     if (lead.deletedAt == null) SelectionCard(vm.repository, lead.id, lead.courseIds, zone) { vm.refresh() }
                     LeadApprovalsCard(vm.repository, lead.id, state.detail, zone) { vm.refresh() }
                     if (lead.deletedAt == null) ChanceCard(vm.repository, lead.id, closed = lead.closedAt != null)
+                    if (lead.deletedAt == null) WaSummaryCard(vm.repository, lead.id, zone)
                     ScoreRow(lead)
                     VisitCard(vm, state, lookups, zone)
                     PapersCard(vm, state, lookups, zone)

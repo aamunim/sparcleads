@@ -73,6 +73,7 @@ import com.sparcleads.atracker.feature.leads.ChanceTodayCard
 import com.sparcleads.atracker.feature.leads.LeadsRoot
 import com.sparcleads.atracker.feature.leads.SettingsListsScreen
 import com.sparcleads.atracker.feature.leads.SupervisorHomeCard
+import com.sparcleads.atracker.feature.leads.WhatsAppReturn
 import com.sparcleads.atracker.feature.notifications.InboxScreen
 import com.sparcleads.atracker.feature.notifications.InboxViewModel
 import java.time.LocalDate
@@ -180,6 +181,7 @@ fun HomeScreen(
     }
 
     TrackAppTime(institutionId, leads)
+    WhatsAppReturn(institutionId, leads)
 
     // Call log sync runs on every app open while it is on (§5.3 automatic sync)
     LaunchedEffect(institutionId) {

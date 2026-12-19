@@ -150,6 +150,27 @@ class LeadsShots {
         )
     )
 
+    /** ⚡ WhatsApp opens · sent (D242): today's opens on each card ("📲 আজ ×3 (✓2)"). */
+    @Test fun listWaOpens() = shot(
+        "leads-wa-opens",
+        state = LeadsState(
+            rows = rows.take(3).mapIndexed { i, r ->
+                r.copy(
+                    activity = com.sparcleads.atracker.core.model.ActivityHit(n = 3 - i, at = at(-1L - i), by = "Karim", info = "sent"),
+                    wa = com.sparcleads.atracker.core.model.WaToday(opens = 3 - i, sent = 2 - i)
+                )
+            },
+            total = 3,
+            lookups = lookups,
+            loading = false,
+            query = com.sparcleads.atracker.core.data.LeadQuery(
+                filters = com.sparcleads.atracker.core.model.LeadFilters(
+                    activity = com.sparcleads.atracker.core.model.ActivityFilter("wa_open", outcome = "sent", whenSel = "7d")
+                )
+            )
+        )
+    )
+
     @Test fun empty() = shot("leads-empty", state = LeadsState(lookups = lookups, loading = false))
 
     // Add lead, Import numbers and Drafts (D224)

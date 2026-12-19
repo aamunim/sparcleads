@@ -144,6 +144,7 @@ fun activityKindLabel(v: String) = when (v) {
     "visit" -> S.string.lfs_a_k_visit
     "handover" -> S.string.lfs_a_k_handover
     "whatsapp" -> S.string.lfs_a_k_whatsapp
+    "wa_open" -> S.string.lfs_a_k_wa_open
     "fee" -> S.string.lfs_a_k_fee
     "payment" -> S.string.lfs_a_k_payment
     else -> S.string.lfs_a_k_papers
@@ -153,6 +154,9 @@ fun activityOutcomeLabel(v: String) = when (v) {
     "connected" -> S.string.lfs_a_o_connected
     "no_answer" -> S.string.lfs_a_o_no_answer
     "busy" -> S.string.lfs_a_o_busy
+    "sent" -> S.string.lfs_a_o_wa_sent
+    "unsent" -> S.string.lfs_a_o_wa_unsent
+    "replied" -> S.string.lfs_a_o_wa_replied
     else -> S.string.lfs_a_o_missed
 }
 
@@ -480,17 +484,17 @@ private fun ActivitySection(
             null,
             ActivityFilter.KINDS.map { k ->
                 Triple(stringResource(activityKindLabel(k)), a?.kind == k, {
-                    onChange(if (a?.kind == k) null else (a?.copy(kind = k) ?: ActivityFilter(k)))
+                    onChange(if (a?.kind == k) null else (a?.copy(kind = k, outcome = null) ?: ActivityFilter(k)))
                 })
             }
         )
         if (a == null) return@Column
         val stages = lookups.stages.filter { it.isActive }.sortedBy { it.sortOrder }
         when (a.kind) {
-            "call" -> row(
+            "call", "wa_open" -> row(
                 stringResource(S.string.lfs_a_result),
                 listOf(Triple(stringResource(S.string.lfs_a_any), a.outcome == null, { onChange(a.copy(outcome = null)) })) +
-                    ActivityFilter.OUTCOMES.map { o ->
+                    ActivityFilter.outcomesFor(a.kind).map { o ->
                         Triple(stringResource(activityOutcomeLabel(o)), a.outcome == o, {
                             onChange(a.copy(outcome = if (a.outcome == o) null else o))
                         })

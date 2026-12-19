@@ -33,7 +33,9 @@ data class LeadRow(
     val papers: PaperCount? = null,
     @SerialName("admitted_at") val admittedAt: String? = null,
     /** What the ⚡ Activity filter found (D238); only while that filter is on. */
-    val activity: ActivityHit? = null
+    val activity: ActivityHit? = null,
+    /** Today's WhatsApp opens (D242); null when none. */
+    val wa: WaToday? = null
 ) {
     /** What the card shows under the name: phone, else WhatsApp number or @username. */
     val contact: String? get() = phone ?: whatsappNumber ?: whatsappUsername?.let { "@$it" }

@@ -10,6 +10,13 @@
          disclosure; nothing leaves the phone unless the user picks a number and saves it. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
 
+    <!-- WhatsApp and WhatsApp Business: opening a lead's chat by @username and the share sheet
+         need to see whether they are installed (Android 11+ package visibility). -->
+    <queries>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+    </queries>
+
     <application
         android:name=".AdmissionTrackerApp"
         android:allowBackup="false"

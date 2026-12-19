@@ -42,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadRepository
+import com.sparcleads.atracker.core.data.WaOpens
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.Lead
 import com.sparcleads.atracker.core.model.MessageTemplate
@@ -87,7 +88,35 @@ private fun tryStart(context: Context, intent: Intent): Boolean = try {
 /** Opening a lead's chat: [opened] and the message to show, if any. */
 internal data class OpenResult(val opened: Boolean, val message: String?)
 
-internal fun openLeadWhatsApp(context: Context, number: String?, username: String?, text: String?): OpenResult {
+/** A lead's WhatsApp open to record (D242): who, from where, and the template sent, if any. */
+internal data class WaTrack(
+    val leadId: String,
+    val leadName: String,
+    val source: String,
+    val templateId: String? = null,
+    val templateName: String? = null,
+    val edited: Boolean = false
+)
+
+/** Opens the chat and, with [track], records the open so the app can ask on return what happened. */
+internal fun openLeadWhatsApp(context: Context, number: String?, username: String?, text: String?, track: WaTrack? = null): OpenResult {
+    val r = openChat(context, number, username, text)
+    if (r.opened && track != null) {
+        WaOpens.opened(
+            context,
+            track.leadId,
+            track.leadName,
+            track.source,
+            withText = !text.isNullOrBlank(),
+            templateId = track.templateId,
+            templateName = track.templateName,
+            edited = track.edited
+        )
+    }
+    return r
+}
+
+private fun openChat(context: Context, number: String?, username: String?, text: String?): OpenResult {
     val digits = WhatsAppLink.digits(number)
     if (digits != null) {
         val enc = text?.takeIf { it.isNotEmpty() }?.let { WhatsAppLink.encode(it) }
@@ -187,7 +216,13 @@ fun ContactBar(
             leading()
             if (hasWa && lead.deletedAt == null) {
                 fun plain() {
-                    message = openLeadWhatsApp(context, lead.whatsappNumber ?: lead.phone, lead.whatsappUsername, null).message
+                    message = openLeadWhatsApp(
+                        context,
+                        lead.whatsappNumber ?: lead.phone,
+                        lead.whatsappUsername,
+                        null,
+                        WaTrack(lead.id, lead.name, "lead_page")
+                    ).message
                 }
                 ActionCircle(
                     AtIcons.MessageCircle,
@@ -305,7 +340,13 @@ private fun TemplateSheet(
                         if (channel == "sms") {
                             lead.phone?.let { openSms(context, it, null) }
                         } else {
-                            openLeadWhatsApp(context, lead.whatsappNumber ?: lead.phone, lead.whatsappUsername, null)
+                            openLeadWhatsApp(
+                                context,
+                                lead.whatsappNumber ?: lead.phone,
+                                lead.whatsappUsername,
+                                null,
+                                WaTrack(lead.id, lead.name, "lead_page")
+                            )
                         }
                     }) { Text(stringResource(S.string.tpl_open_chat)) }
                 }
@@ -393,14 +434,21 @@ private fun TemplateSheet(
                     val r = if (channel == "sms") {
                         openSms(context, lead.phone.orEmpty(), text)
                     } else {
-                        openLeadWhatsApp(context, lead.whatsappNumber ?: lead.phone, lead.whatsappUsername, text)
+                        openLeadWhatsApp(
+                            context,
+                            lead.whatsappNumber ?: lead.phone,
+                            lead.whatsappUsername,
+                            text,
+                            WaTrack(lead.id, lead.name, "template", t.id, t.name, edited)
+                        )
                     }
                     if (!r.opened) {
                         error = r.message
                         picked = null
                     } else {
                         scope.launch {
-                            repo.logTemplateSent(lead.id, t.id, channel, edited)
+                            // WhatsApp: the server writes the template row from the open's answer (D242)
+                            if (channel == "sms") repo.logTemplateSent(lead.id, t.id, channel, edited)
                             onSent(r.message ?: context.getString(S.string.tpl_sent, t.name))
                         }
                     }

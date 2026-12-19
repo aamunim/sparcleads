@@ -508,9 +508,12 @@ private fun LeadCard(
                 DotLine(stringResource(S.string.lcard_not_called), c.textFaint)
             }
             row.activity?.let { h ->
-                val kind = state.query.filters.activity?.kind
+                val af = state.query.filters.activity
+                val kind = af?.kind
                 val what = if (kind == "call" && h.info != null && h.info in ActivityFilter.OUTCOMES) {
                     stringResource(activityOutcomeLabel(h.info!!))
+                } else if (kind == "wa_open" && af?.outcome != null) {
+                    stringResource(activityOutcomeLabel(af.outcome!!))
                 } else {
                     stringResource(activityKindLabel(kind ?: "call"))
                 }
@@ -527,6 +530,18 @@ private fun LeadCard(
                     Box(Modifier.padding(top = 6.dp).size(8.dp).clip(CircleShape).background(c.primary))
                     Text(line, style = At.type.bodySmall, color = c.textBody, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
+            }
+            row.wa?.takeIf { it.opens > 0 }?.let { w ->
+                DotLine(
+                    if (w.sent >
+                        0
+                    ) {
+                        stringResource(S.string.lcard_wa_today_sent, w.opens, w.sent)
+                    } else {
+                        stringResource(S.string.lcard_wa_today, w.opens)
+                    },
+                    c.whatsapp.fg
+                )
             }
             val chips = buildList {
                 matchLabel(row.match)?.let { add(stringResource(it) to c.info) }
@@ -560,7 +575,7 @@ private fun LeadCard(
                         AtIcons.MessageCircle,
                         stringResource(S.string.lcard_wa_a11y, row.name),
                         {
-                            openLeadWhatsApp(context, wa, row.whatsappUsername, null).message?.let {
+                            openLeadWhatsApp(context, wa, row.whatsappUsername, null, WaTrack(row.id, row.name, "lead_list")).message?.let {
                                 Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
                             }
                         },
@@ -703,7 +718,7 @@ private fun activityWords(a: ActivityFilter, state: LeadsState): String {
     val toName = a.to?.let { state.lookups.stage(it) }?.displayName()
     val parts = buildList {
         add(
-            if (a.kind == "call" && a.outcome != null) {
+            if (a.outcome != null && a.outcome in ActivityFilter.outcomesFor(a.kind)) {
                 stringResource(activityOutcomeLabel(a.outcome!!))
             } else {
                 stringResource(activityKindLabel(a.kind))
