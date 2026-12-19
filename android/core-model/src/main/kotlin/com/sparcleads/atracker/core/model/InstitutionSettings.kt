@@ -153,16 +153,23 @@ data class BrandingForm(
     }
 }
 
-/** The `security_policy` setting (§1.26.2): the parts built so far. App lock, password expiry and reuse are kept untouched. */
+/** The `security_policy` setting (§1.26.2). Parts this form does not show (integrity) are kept untouched. */
 data class SecurityForm(
     val mode: String = "optional",
     val roles: List<String> = listOf("owner", "admin"),
     val graceDays: Int = 7,
     val askOnNewDevice: Boolean = true,
+    val byAuthenticator: Boolean = true,
+    val byEmail: Boolean = true,
+    val bySms: Boolean = false,
+    val appLockMode: String = "optional",
+    val appLockMaxMin: Int = 15,
     val absoluteDays: Int = 30,
     val idleDays: Int = 0,
     val minLength: Int = 8,
     val blockCommon: Boolean = true,
+    val noReuseLast: Int = 0,
+    val expiryDays: Int = 0,
     val lockAfter: Int = 5,
     val lockMinutes: Int = 15,
     val blockScreenshots: Boolean = false
@@ -176,10 +183,24 @@ data class SecurityForm(
                     "mode" to JsonPrimitive(mode),
                     "roles" to JsonArray(roles.distinct().map { JsonPrimitive(it) }),
                     "grace_days" to JsonPrimitive(graceDays),
-                    "ask_on_new_device" to JsonPrimitive(askOnNewDevice)
+                    "ask_on_new_device" to JsonPrimitive(askOnNewDevice),
+                    "methods" to JsonObject(
+                        mapOf(
+                            "authenticator" to JsonPrimitive(byAuthenticator),
+                            "email" to JsonPrimitive(byEmail),
+                            "sms" to JsonPrimitive(bySms)
+                        )
+                    )
                 ),
+                "app_lock" to part("app_lock", "mode" to JsonPrimitive(appLockMode), "max_timeout_min" to JsonPrimitive(appLockMaxMin)),
                 "sessions" to part("sessions", "absolute_days" to JsonPrimitive(absoluteDays), "idle_days" to JsonPrimitive(idleDays)),
-                "passwords" to part("passwords", "min_length" to JsonPrimitive(minLength), "block_common" to JsonPrimitive(blockCommon)),
+                "passwords" to part(
+                    "passwords",
+                    "min_length" to JsonPrimitive(minLength),
+                    "block_common" to JsonPrimitive(blockCommon),
+                    "no_reuse_last" to JsonPrimitive(noReuseLast),
+                    "expiry_days" to JsonPrimitive(expiryDays)
+                ),
                 "failed_sign_ins" to part(
                     "failed_sign_ins",
                     "lock_after" to JsonPrimitive(lockAfter),
@@ -196,6 +217,8 @@ data class SecurityForm(
         val absoluteChoices = listOf(7, 30, 90)
         val idleChoices = listOf(0, 7, 14)
         val lockMinuteChoices = listOf(15, 30, 60)
+        val reuseChoices = listOf(0, 3, 5, 10)
+        val expiryChoices = listOf(0, 90, 180)
 
         fun from(o: JsonObject?): SecurityForm {
             val d = SecurityForm()
@@ -204,15 +227,24 @@ data class SecurityForm(
             val pw = o?.get("passwords") as? JsonObject
             val fail = o?.get("failed_sign_ins") as? JsonObject
             val scr = o?.get("screen_protection") as? JsonObject
+            val ways = two?.get("methods") as? JsonObject
+            val lock = o?.get("app_lock") as? JsonObject
             return SecurityForm(
                 mode = two.str("mode").ifBlank { d.mode },
                 roles = (two?.get("roles") as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull } ?: d.roles,
                 graceDays = two.int("grace_days") ?: d.graceDays,
                 askOnNewDevice = two?.get("ask_on_new_device")?.jsonPrimitive?.booleanOrNull ?: d.askOnNewDevice,
+                byAuthenticator = ways?.get("authenticator")?.jsonPrimitive?.booleanOrNull ?: d.byAuthenticator,
+                byEmail = ways?.get("email")?.jsonPrimitive?.booleanOrNull ?: d.byEmail,
+                bySms = ways?.get("sms")?.jsonPrimitive?.booleanOrNull ?: d.bySms,
+                appLockMode = lock.str("mode").ifBlank { d.appLockMode },
+                appLockMaxMin = lock.int("max_timeout_min") ?: d.appLockMaxMin,
                 absoluteDays = ses.int("absolute_days") ?: d.absoluteDays,
                 idleDays = ses.int("idle_days") ?: d.idleDays,
                 minLength = pw.int("min_length") ?: d.minLength,
                 blockCommon = pw?.get("block_common")?.jsonPrimitive?.booleanOrNull ?: d.blockCommon,
+                noReuseLast = pw.int("no_reuse_last") ?: d.noReuseLast,
+                expiryDays = pw.int("expiry_days") ?: d.expiryDays,
                 lockAfter = fail.int("lock_after") ?: d.lockAfter,
                 lockMinutes = fail.int("lock_minutes") ?: d.lockMinutes,
                 blockScreenshots = scr?.get("block_screenshots")?.jsonPrimitive?.booleanOrNull ?: d.blockScreenshots

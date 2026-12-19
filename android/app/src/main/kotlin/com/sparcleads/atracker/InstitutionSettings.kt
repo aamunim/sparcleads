@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.data.TenantRepository
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.AppLockPolicy
 import com.sparcleads.atracker.core.model.Branch
 import com.sparcleads.atracker.core.model.BrandingForm
 import com.sparcleads.atracker.core.model.InstitutionProfile
@@ -1261,12 +1262,13 @@ internal fun SecurityPolicyBody(
 ) {
     val c = At.colors
     val rolesOk = form == null || form.mode != "required_some_roles" || form.roles.isNotEmpty()
+    val waysOk = form == null || form.mode == "off" || form.byAuthenticator || form.byEmail || form.bySms
     AtScreen(
         stringResource(S.string.is_sec_title),
         onBack = onBack,
         subtitle = stringResource(S.string.is_sec_sub),
         bottomBar = if (form != null) {
-            { SetSaveBar(saved, changed && rolesOk, busy, onSave) }
+            { SetSaveBar(saved, changed && rolesOk && waysOk, busy, onSave) }
         } else {
             null
         }
@@ -1330,7 +1332,39 @@ internal fun SecurityPolicyBody(
                             }
                         )
                     }
-                    Text(stringResource(S.string.is_sec_methods), style = At.type.caption, color = c.textMuted)
+                }
+                if (form.mode != "off") {
+                    CapText(stringResource(S.string.is_sec_ways), Modifier.padding(start = 4.dp, top = 4.dp))
+                    RowGroup(
+                        rows = listOf(
+                            {
+                                SetSwitchLine(stringResource(S.string.is_sec_way_app), null, form.byAuthenticator) {
+                                    onChange(form.copy(byAuthenticator = it))
+                                }
+                            },
+                            {
+                                SetSwitchLine(
+                                    stringResource(S.string.is_sec_way_email),
+                                    stringResource(S.string.is_sec_way_email_sub),
+                                    form.byEmail
+                                ) {
+                                    onChange(form.copy(byEmail = it))
+                                }
+                            },
+                            {
+                                SetSwitchLine(
+                                    stringResource(S.string.is_sec_way_sms),
+                                    stringResource(S.string.is_sec_way_sms_sub),
+                                    form.bySms
+                                ) {
+                                    onChange(form.copy(bySms = it))
+                                }
+                            }
+                        )
+                    )
+                    if (!form.byAuthenticator && !form.byEmail && !form.bySms) {
+                        Text(stringResource(S.string.is_sec_way_none), style = At.type.caption, color = c.danger.fg)
+                    }
                 }
                 if (form.mode != "off") {
                     RowGroup(
@@ -1340,6 +1374,41 @@ internal fun SecurityPolicyBody(
                             }
                         }
                     )
+                }
+                CapText(stringResource(S.string.is_sec_app_lock), Modifier.padding(start = 4.dp, top = 4.dp))
+                AtCard {
+                    Segmented(
+                        AppLockPolicy.modes.map {
+                            it to stringResource(
+                                when (it) {
+                                    "off" -> S.string.is_sec_lock_off
+                                    "optional" -> S.string.is_sec_lock_optional
+                                    else -> S.string.is_sec_lock_required
+                                }
+                            )
+                        },
+                        form.appLockMode,
+                        { onChange(form.copy(appLockMode = it)) }
+                    )
+                    Text(
+                        stringResource(
+                            when (form.appLockMode) {
+                                "off" -> S.string.is_sec_lock_off_d
+                                "optional" -> S.string.is_sec_lock_optional_d
+                                else -> S.string.is_sec_lock_required_d
+                            }
+                        ),
+                        style = At.type.bodySmall,
+                        color = c.textMuted
+                    )
+                    if (form.appLockMode != "off") {
+                        Text(stringResource(S.string.is_sec_lock_max), style = At.type.label, color = c.text)
+                        Segmented(
+                            AppLockPolicy.maxChoices.map { "$it" to stringResource(S.string.is_sec_minutes, it) },
+                            "${form.appLockMaxMin}",
+                            { onChange(form.copy(appLockMaxMin = it.toInt())) }
+                        )
+                    }
                 }
                 CapText(stringResource(S.string.is_sec_sessions), Modifier.padding(start = 4.dp, top = 4.dp))
                 AtCard {
@@ -1367,6 +1436,21 @@ internal fun SecurityPolicyBody(
                         }
                     )
                 )
+                AtCard {
+                    Text(stringResource(S.string.is_sec_reuse), style = At.type.label, color = c.text)
+                    Segmented(
+                        SecurityForm.reuseChoices.map {
+                            "$it" to if (it == 0) stringResource(S.string.is_sec_reuse_any) else stringResource(S.string.is_sec_reuse_n, it)
+                        },
+                        "${form.noReuseLast}",
+                        { onChange(form.copy(noReuseLast = it.toInt())) }
+                    )
+                    Text(stringResource(S.string.is_sec_expiry), style = At.type.label, color = c.text)
+                    Segmented(SecurityForm.expiryChoices.map { "$it" to days(it) }, "${form.expiryDays}", {
+                        onChange(form.copy(expiryDays = it.toInt()))
+                    })
+                    Text(stringResource(S.string.is_sec_password_note), style = At.type.caption, color = c.textMuted)
+                }
                 CapText(stringResource(S.string.is_sec_failed), Modifier.padding(start = 4.dp, top = 4.dp))
                 AtCard {
                     Stepper(stringResource(S.string.is_sec_lock_after), form.lockAfter, 3..10, inset = false) {
@@ -1393,7 +1477,6 @@ internal fun SecurityPolicyBody(
                         ) { onChange(form.copy(blockScreenshots = it)) }
                     }
                 )
-                Text(stringResource(S.string.is_sec_not_built), style = At.type.caption, color = c.textMuted)
                 if (error != null) Banner(error, c.danger, icon = AtIcons.TriangleAlert)
             }
         }

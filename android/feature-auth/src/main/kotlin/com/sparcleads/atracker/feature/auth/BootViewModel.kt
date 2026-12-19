@@ -18,6 +18,7 @@ import com.sparcleads.atracker.core.model.Bootstrap
 import com.sparcleads.atracker.core.model.Brand
 import com.sparcleads.atracker.core.model.InvitePreview
 import com.sparcleads.atracker.core.model.Membership
+import com.sparcleads.atracker.core.model.MfaMethods
 import io.github.jan.supabase.auth.status.SessionStatus
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -180,6 +181,16 @@ class BootViewModel(
 
     suspend fun useRecoveryCode(code: String): Result<Int?> =
         (security?.useRecoveryCode(code) ?: Result.success(null)).onSuccess { left -> if (left != null) reenterCurrent() }
+
+    suspend fun mfaMethods(): Result<MfaMethods> = security?.mfaMethods() ?: Result.success(MfaMethods())
+
+    /** Sends an email or SMS code: (masked address, null) or (null, error key). */
+    suspend fun sendCode(method: String): Result<Pair<String?, String?>> =
+        security?.sendCode(method) ?: Result.failure(IllegalStateException("not available"))
+
+    /** Null when the code worked (and the institution is entered again), else the error key. */
+    suspend fun verifySentCode(code: String): Result<String?> =
+        (security?.verifySentCode(code) ?: Result.success("wrong")).onSuccess { err -> if (err == null) reenterCurrent() }
 
     private fun reenterCurrent() {
         input.bootstrap?.institution?.id?.let { choose(it) }

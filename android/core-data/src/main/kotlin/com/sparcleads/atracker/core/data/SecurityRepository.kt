@@ -1,7 +1,10 @@
 package com.sparcleads.atracker.core.data
 
 import com.sparcleads.atracker.core.model.DeleteResult
+import com.sparcleads.atracker.core.model.MfaMethods
 import com.sparcleads.atracker.core.model.MyProfile
+import com.sparcleads.atracker.core.model.PasswordCheck
+import com.sparcleads.atracker.core.model.PasswordRejected
 import com.sparcleads.atracker.core.model.SecurityStatus
 import com.sparcleads.atracker.core.model.UserSession
 import io.github.jan.supabase.auth.auth
@@ -98,8 +101,41 @@ class SecurityRepository(private val api: SupabaseRpc, private val devicePrefs: 
         buildJsonObject { put("p_password", password) }
     )
 
-    /** Sets a new password in Auth, then records it (clears "must change", may end my other sessions). */
+    /** The institution's password rules for [password] (D247): length, easy passwords, reuse. */
+    suspend fun passwordCheck(password: String): Result<PasswordCheck> = api.rpc(
+        "password_check",
+        buildJsonObject { put("p_password", password) }
+    )
+
+    /** Ways to get a two-step code here: authenticator, email, SMS (D247). */
+    suspend fun mfaMethods(): Result<MfaMethods> = api.rpc("mfa_methods")
+
+    /** Sends a code by "email" or "sms". Returns where it went (masked), or the error key: off, not_ready, too_many. */
+    suspend fun sendCode(method: String): Result<Pair<String?, String?>> = api.rpc<JsonObject>(
+        "mfa_send_code",
+        buildJsonObject { put("p_method", method) }
+    ).map { r ->
+        if (r["ok"]?.jsonPrimitive?.content ==
+            "true"
+        ) {
+            r["to"]?.jsonPrimitive?.content to null
+        } else {
+            null to r["error"]?.jsonPrimitive?.content
+        }
+    }
+
+    /** Checks an email or SMS code. Null when it worked, else the error key: wrong, expired, locked. */
+    suspend fun verifySentCode(code: String): Result<String?> = api.rpc<JsonObject>(
+        "mfa_verify_code",
+        buildJsonObject { put("p_code", code) }
+    ).map { r -> if (r["ok"]?.jsonPrimitive?.content == "true") null else r["error"]?.jsonPrimitive?.content ?: "wrong" }
+
+    /** Sets a new password in Auth, then records it (clears "must change", may end my other sessions). The server checks the rules first. */
     suspend fun changePassword(newPassword: String, signOutOthers: Boolean): Result<Unit> = api.guard {
+        val check = api.json.decodeFromString<PasswordCheck>(
+            api.supabase.postgrest.rpc("password_check", buildJsonObject { put("p_password", newPassword) }).data
+        )
+        if (!check.ok) throw PasswordRejected(check)
         api.supabase.auth.updateUser { password = newPassword }
         api.supabase.postgrest.rpc("password_changed", buildJsonObject { put("p_sign_out_others", signOutOthers) })
         Unit

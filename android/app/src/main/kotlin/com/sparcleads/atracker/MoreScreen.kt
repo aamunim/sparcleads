@@ -538,6 +538,15 @@ private fun MoreBody(data: MoreData, onOpen: (String) -> Unit, banners: @Composa
                 },
                 {
                     NavRow(
+                        stringResource(S.string.alock_settings_title),
+                        subtitle = stringResource(S.string.alock_settings_sub),
+                        icon = AtIcons.Lock,
+                        tone = c.ok,
+                        onClick = { onOpen("applock") }
+                    )
+                },
+                {
+                    NavRow(
                         stringResource(S.string.callsync_title),
                         subtitle = stringResource(S.string.more_callsync_sub),
                         icon = AtIcons.Smartphone,
