@@ -24,13 +24,13 @@ class LeadFiltersTest {
     }
 
     @Test
-    fun unknownValuesAreDropped() {
+    fun unknownValuesAreDroppedRangesKept() {
         val f = LeadFilters.from(
             Json.parseToJsonElement(
                 """{"next_call": "someday", "ratings": ["hot", "boiling"], "added": {"from": "2026-01-01", "to": "2026-01-31"}, "sort": "name"}"""
             ).jsonObject
         )
-        assertEquals(LeadFilters(ratings = listOf("hot")), f)
+        assertEquals(LeadFilters(ratings = listOf("hot"), added = "2026-01-01..2026-01-31"), f)
     }
 
     @Test
