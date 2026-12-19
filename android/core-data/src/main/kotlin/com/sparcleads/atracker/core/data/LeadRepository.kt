@@ -236,6 +236,8 @@ import com.sparcleads.atracker.core.model.UndoResult
 import com.sparcleads.atracker.core.model.UpdateResult
 import com.sparcleads.atracker.core.model.VisitResult
 import com.sparcleads.atracker.core.model.WaLog
+import com.sparcleads.atracker.core.model.WaOpen
+import com.sparcleads.atracker.core.model.WaOpenSummary
 import com.sparcleads.atracker.core.model.WaReport
 import com.sparcleads.atracker.core.model.WaitlistEntry
 import com.sparcleads.atracker.core.model.WaitlistPage
@@ -3065,6 +3067,33 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_edited", edited)
         }
     )
+
+    /** D242: one WhatsApp open, idempotent on its client id. */
+    suspend fun logWaOpen(o: WaOpen): Result<Unit> = api.rpcUnit(
+        "log_wa_open",
+        buildJsonObject {
+            put("p_client_id", o.clientId)
+            put("p_lead", o.leadId)
+            put("p_source", o.source)
+            put("p_template", o.templateId)
+            put("p_with_text", o.withText)
+            put("p_opened_at", java.time.Instant.ofEpochMilli(o.openedAt).toString())
+            put("p_edited", o.edited)
+        }
+    )
+
+    /** D242: the answer to "What happened on WhatsApp?"; [ref] is the client id or the open's id. */
+    suspend fun setWaOpenResult(ref: String, result: String, awaySec: Int? = null, returnedAt: Long? = null): Result<Unit> = api.rpcUnit(
+        "set_wa_open_result",
+        buildJsonObject {
+            put("p_ref", ref)
+            put("p_result", result)
+            put("p_away_sec", awaySec)
+            put("p_returned_at", returnedAt?.let { java.time.Instant.ofEpochMilli(it).toString() })
+        }
+    )
+
+    suspend fun leadWaSummary(leadId: String): Result<WaOpenSummary> = api.rpc("lead_wa_summary", buildJsonObject { put("p_lead", leadId) })
 
     suspend fun shareInfo(ids: List<String>): Result<List<ShareLead>> = api.rpc(
         "lead_share_info",

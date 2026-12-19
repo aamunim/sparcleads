@@ -664,6 +664,10 @@
     "rule_runs": {
       "insert": "with r as (insert into public.rules (institution_id, name, trigger) values ('{inst}', 'Fixture {tag}', '{\"type\": \"lead_added\"}') returning id) insert into public.rule_runs (institution_id, rule_id, rule_version, status) select '{inst}', id, 1, 'done' from r",
       "readable_by_member": false
+    },
+    "wa_opens": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000962', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.wa_opens (institution_id, user_id, lead_id, opened_at, client_id) select '{inst}', '{user}', l.id, now(), 'fx-{tag}-0001' from l",
+      "readable_by_member": true
     }
   }
 }

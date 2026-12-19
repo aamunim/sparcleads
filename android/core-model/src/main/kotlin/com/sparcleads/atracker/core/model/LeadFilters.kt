@@ -192,7 +192,7 @@ data class ActivityFilter(
     fun toJson(): JsonObject = JsonObject(
         buildMap {
             put("kind", JsonPrimitive(kind))
-            if (kind == "call") outcome?.let { put("outcome", JsonPrimitive(it)) }
+            outcome?.takeIf { it in outcomesFor(kind) }?.let { put("outcome", JsonPrimitive(it)) }
             if (kind == "stage") {
                 from?.let { put("from", JsonPrimitive(it)) }
                 to?.let { put("to", JsonPrimitive(it)) }
@@ -210,8 +210,17 @@ data class ActivityFilter(
     )
 
     companion object {
-        val KINDS = listOf("call", "note", "stage", "visit", "handover", "whatsapp", "fee", "payment", "papers")
+        val KINDS = listOf("call", "note", "stage", "visit", "handover", "whatsapp", "wa_open", "fee", "payment", "papers")
         val OUTCOMES = listOf("connected", "no_answer", "busy", "missed")
+
+        /** WhatsApp opens from the app (D242): sent, opened but not sent, the lead replied after an open. */
+        val WA_OUTCOMES = listOf("sent", "unsent", "replied")
+
+        fun outcomesFor(kind: String): List<String> = when (kind) {
+            "call" -> OUTCOMES
+            "wa_open" -> WA_OUTCOMES
+            else -> emptyList()
+        }
         val WHEN = listOf("today", "yesterday", "7d", "30d")
         const val CUSTOM = "custom"
         val MINS = listOf(1, 2, 3, 5, 10)
@@ -230,7 +239,7 @@ data class ActivityFilter(
             val kind = s("kind")?.takeIf { it in KINDS } ?: return null
             return ActivityFilter(
                 kind = kind,
-                outcome = s("outcome")?.takeIf { it in OUTCOMES },
+                outcome = s("outcome")?.takeIf { it in outcomesFor(kind) },
                 from = s("from"),
                 to = s("to"),
                 words = s("words"),
