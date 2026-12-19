@@ -75,6 +75,7 @@ import com.sparcleads.atracker.core.model.EventReport
 import com.sparcleads.atracker.core.model.EventRow
 import com.sparcleads.atracker.core.model.EventsAccess
 import com.sparcleads.atracker.core.model.ExternalAppsPage
+import com.sparcleads.atracker.core.model.FeedbackReport
 import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.FieldDraft
 import com.sparcleads.atracker.core.model.FilterLists
@@ -2941,6 +2942,14 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_to", to)
             put("p_kind", kind)
             put("p_before", before)
+        }
+    )
+
+    suspend fun feedbackReport(from: String, to: String): Result<FeedbackReport> = api.rpc(
+        "feedback_report",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
         }
     )
 

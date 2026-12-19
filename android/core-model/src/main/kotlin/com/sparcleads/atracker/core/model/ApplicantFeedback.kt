@@ -122,3 +122,80 @@ data class ApplicantFeedbackInfo(
     val summary: FeedbackSummary = FeedbackSummary(),
     val latest: List<FeedbackAnswer> = emptyList()
 )
+
+// Reports → Applicant feedback (§2.59 9, decisions D243).
+
+/** `feedback_report`: one period of applicant feedback. */
+@Serializable
+data class FeedbackReport(
+    val sent: Int = 0,
+    @SerialName("answered_of_sent") val answeredOfSent: Int = 0,
+    val expired: Int = 0,
+    val answered: Int = 0,
+    val average: Double? = null,
+    val before: Double? = null,
+    val low: Int = 0,
+    @SerialName("contact_ok") val contactOk: Int = 0,
+    @SerialName("comments_n") val commentsN: Int = 0,
+    val counts: List<Int> = emptyList(),
+    val days: List<FeedbackDay> = emptyList(),
+    val hosts: List<FeedbackHost> = emptyList(),
+    val kinds: List<FeedbackKind> = emptyList(),
+    val skipped: List<FeedbackSkip> = emptyList(),
+    val answers: List<FeedbackReportAnswer> = emptyList()
+) {
+    fun count(stars: Int): Int = counts.getOrNull(stars - 1) ?: 0
+
+    /** Answered out of those sent in the period, in percent. */
+    val responseRate: Int? get() = if (sent > 0) Math.round(answeredOfSent * 100.0 / sent).toInt() else null
+
+    /** The change of the average against the period before, one decimal; null when either is missing. */
+    val change: Double? get() = if (average != null && before != null) Math.round((average - before) * 10) / 10.0 else null
+
+    /** The answers to show: low ratings only, or with a comment only, or all. */
+    fun answersFor(filter: String): List<FeedbackReportAnswer> = when (filter) {
+        LOW -> answers.filter { it.rating <= 2 }
+        COMMENTS -> answers.filter { !it.comment.isNullOrBlank() }
+        CALL_ME -> answers.filter { it.contactOk }
+        else -> answers
+    }
+
+    companion object {
+        const val ALL = "all"
+        const val LOW = "low"
+        const val COMMENTS = "comments"
+        const val CALL_ME = "call_me"
+        val FILTERS = listOf(ALL, LOW, COMMENTS, CALL_ME)
+    }
+}
+
+@Serializable
+data class FeedbackDay(val day: String, val answered: Int = 0, val average: Double? = null)
+
+@Serializable
+data class FeedbackHost(
+    @SerialName("user_id") val userId: String? = null,
+    val name: String? = null,
+    val sent: Int = 0,
+    val answered: Int = 0,
+    val average: Double? = null,
+    val low: Int = 0
+)
+
+@Serializable
+data class FeedbackKind(val kind: String, val answered: Int = 0, val average: Double? = null)
+
+@Serializable
+data class FeedbackSkip(val reason: String, val n: Int = 0)
+
+@Serializable
+data class FeedbackReportAnswer(
+    @SerialName("lead_id") val leadId: String = "",
+    val lead: String? = null,
+    val rating: Int = 0,
+    val comment: String? = null,
+    @SerialName("contact_ok") val contactOk: Boolean = false,
+    val at: String? = null,
+    val kind: String? = null,
+    val host: String? = null
+)

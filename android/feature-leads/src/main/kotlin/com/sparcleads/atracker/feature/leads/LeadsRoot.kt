@@ -40,7 +40,7 @@ import kotlinx.coroutines.delay
 /**
  * The leads area: list → lead page → add / edit (§2.4, §2.8, §2.10), and hand overs (§2.16).
  * A small back stack of "list", "lead/<id>", "leaddial/<id>", "edit/<id>", "edit/new",
- * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "automation", "scoring", "sla", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "collection", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "importnums/<calls|contacts>", "deleted", "changes", "activity", "person/<id>", "activitysettings", "reports", "reportsettings", "contribution", "contrib/<id>", "contribperson/<id>", "scorecard", "leaderboard", "creditsettings", "templatereport", "compare", "smssettings", "sms", "smshistory", "smsbatch/<id>", "synchealth", "emailsettings", "messaging", "boardsettings", "visitsettings", "leadcards", "leadfilters", "feedbacksettings", "teams", "builder", "builder/<report id>", "referrers", "referrer/<id>[?thank=<lead>]", "referrals", "referrerstop", "referrerimport", "referrerdups", "referralsettings", "events", "event/<id>", "eventedit/<id|new>", "eventcapture/<id>", "aisettings", "supervisor[?tab=<tab>]", "supsettings", "supchat", "supchat/<id|new>[?q=<question>]", "support", "confighistory", "plan", "supportaccess" and "integrations" entries, kept across rotation.
+ * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "automation", "scoring", "sla", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "collection", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "importnums/<calls|contacts>", "deleted", "changes", "activity", "person/<id>", "activitysettings", "reports", "reportsettings", "contribution", "contrib/<id>", "contribperson/<id>", "scorecard", "leaderboard", "creditsettings", "templatereport", "compare", "smssettings", "sms", "smshistory", "smsbatch/<id>", "synchealth", "emailsettings", "messaging", "boardsettings", "visitsettings", "leadcards", "leadfilters", "feedbacksettings", "feedbackreport", "teams", "builder", "builder/<report id>", "referrers", "referrer/<id>[?thank=<lead>]", "referrals", "referrerstop", "referrerimport", "referrerdups", "referralsettings", "events", "event/<id>", "eventedit/<id|new>", "eventcapture/<id>", "aisettings", "supervisor[?tab=<tab>]", "supsettings", "supchat", "supchat/<id|new>[?q=<question>]", "support", "confighistory", "plan", "supportaccess" and "integrations" entries, kept across rotation.
  */
 @Composable
 fun LeadsRoot(
@@ -375,6 +375,13 @@ fun LeadsRoot(
                     onBack = { pop() }
                 )
                 top == "templatereport" -> TemplateReportScreen(repo, zone, onBack = { pop() })
+                top == "feedbackreport" -> FeedbackReportScreen(
+                    repo,
+                    zone,
+                    onOpenLead = { push("lead/$it") },
+                    onSettings = if (canConfigCalendar) ({ push("feedbacksettings") }) else null,
+                    onBack = { pop() }
+                )
                 top == "whatsapp" -> WhatsAppScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
                 top == "templates" -> TemplatesScreen(repo, listState.lookups, onBack = { pop() })
                 top == "notnow" -> NotNowReportScreen(

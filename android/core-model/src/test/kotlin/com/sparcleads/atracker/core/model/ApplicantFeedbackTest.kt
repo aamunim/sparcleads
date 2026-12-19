@@ -69,3 +69,28 @@ class ApplicantFeedbackTest {
         assertNull(FeedbackSummary().responseRate)
     }
 }
+
+class FeedbackReportTest {
+    private val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+
+    @Test
+    fun readsTheReport() {
+        val r = json.decodeFromString(
+            FeedbackReport.serializer(),
+            """{"from": "2026-11-20", "to": "2026-12-19", "sent": 10, "answered_of_sent": 4, "answered": 5, "average": 3.4,
+               "before": 4.1, "low": 2, "contact_ok": 1, "counts": [1, 1, 0, 1, 2],
+               "hosts": [{"user_id": "u1", "name": "Karim", "sent": 6, "answered": 3, "average": 3.0, "low": 1}],
+               "answers": [{"lead_id": "l1", "lead": "Rahim", "rating": 1, "comment": "Closed", "contact_ok": true},
+                           {"lead_id": "l2", "lead": "Nila", "rating": 5}]}"""
+        )
+        org.junit.Assert.assertEquals(40, r.responseRate)
+        org.junit.Assert.assertEquals(-0.7, r.change!!, 0.0001)
+        org.junit.Assert.assertEquals(2, r.count(5))
+        org.junit.Assert.assertEquals(listOf("l1"), r.answersFor(FeedbackReport.LOW).map { it.leadId })
+        org.junit.Assert.assertEquals(listOf("l1"), r.answersFor(FeedbackReport.COMMENTS).map { it.leadId })
+        org.junit.Assert.assertEquals(listOf("l1"), r.answersFor(FeedbackReport.CALL_ME).map { it.leadId })
+        org.junit.Assert.assertEquals(2, r.answersFor(FeedbackReport.ALL).size)
+        org.junit.Assert.assertEquals(null, FeedbackReport().responseRate)
+        org.junit.Assert.assertEquals(null, FeedbackReport(average = 4.0).change)
+    }
+}
