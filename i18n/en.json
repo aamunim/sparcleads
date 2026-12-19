@@ -4054,7 +4054,7 @@
   "is_terms_pipeline": "Pipeline",
   "is_terms_money": "Admission",
   "is_terms_changed_pill": "Changed",
-  "is_terms_note": "A word changes in its own language only. Everyone gets it at the next refresh.",
+  "is_terms_note": "A word changes in its own language only. The app's own screens use it at once; everyone else gets it at the next refresh.",
   "is_terms_reset_all": "Back to all built-in words",
   "is_terms_reset_all_q": "Use the built-in words again?",
   "is_terms_reset_all_body": "Every changed word goes back to the app's own word.",
