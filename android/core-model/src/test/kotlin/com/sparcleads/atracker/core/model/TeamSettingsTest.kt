@@ -61,4 +61,18 @@ class TeamSettingsTest {
         assertTrue(out["kinds"]!!.jsonObject["lead_assigned"]!!.jsonPrimitive.boolean)
         assertFalse(out["kinds"]!!.jsonObject["feedback_new"]!!.jsonPrimitive.boolean)
     }
+
+    @Test
+    fun webAccessNeedsAPickAndWritesWho() {
+        val d = WebAccessConfig.from(JsonObject(emptyMap()))
+        assertEquals("roles", d.mode)
+        assertEquals(listOf("team_leader"), d.roles)
+        assertFalse(d.problem)
+        assertTrue(d.copy(mode = "users").problem)
+        assertFalse(d.copy(mode = "users", enabled = false).problem)
+        val out = d.copy(mode = "users").toggleUser("u1").toJson()
+        assertEquals("users", out["who"]!!.jsonObject["mode"]!!.jsonPrimitive.content)
+        assertEquals("u1", WebAccessConfig.from(out).userIds.single())
+        assertTrue(WebAccessConfig.from(out).toggleRole("team_leader").roles.isEmpty())
+    }
 }

@@ -51,6 +51,8 @@ import com.sparcleads.atracker.core.model.RoleChoice
 import com.sparcleads.atracker.core.model.SharedFilter
 import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.model.VisitConfig
+import com.sparcleads.atracker.core.model.WebAccessConfig
+import com.sparcleads.atracker.core.model.WebAccessInfo
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -1130,6 +1132,137 @@ fun NotificationSettingsBody(
                     }
                 )
                 Text(stringResource(S.string.ts_nt_note), style = At.type.bodySmall, color = c.textMuted)
+            }
+        }
+    }
+}
+
+/** Settings → Team → Web access (§9.5, D250). Only does something once the platform turned the add-on on. */
+@Composable
+fun WebAccessSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
+    BackHandler(onBack = onBack)
+    val s = rememberSetting(repo, "web", WebAccessConfig::from) { it.toJson() }
+    var info by remember { mutableStateOf<WebAccessInfo?>(null) }
+    var roles by remember { mutableStateOf<List<RoleChoice>>(emptyList()) }
+    var people by remember { mutableStateOf<List<MemberRow>>(emptyList()) }
+    LaunchedEffect(s.tries) {
+        repo.webAccessInfo().onSuccess { info = it }
+        repo.memberChoices().onSuccess {
+            roles = it.roles
+            people = it.members
+        }
+    }
+    WebAccessSettingsBody(
+        cfg = s.draft,
+        info = info,
+        roles = roles,
+        people = people,
+        changed = s.draft != null && s.draft != s.loaded,
+        loadError = s.loadError,
+        error = s.error,
+        saved = s.saved,
+        busy = s.busy,
+        onChange = { s.edit(it) },
+        onSave = s.save,
+        onRetry = { s.tries++ },
+        onBack = onBack
+    )
+}
+
+@Composable
+fun WebAccessSettingsBody(
+    cfg: WebAccessConfig?,
+    info: WebAccessInfo?,
+    roles: List<RoleChoice>,
+    people: List<MemberRow>,
+    changed: Boolean,
+    loadError: String?,
+    error: String?,
+    saved: Boolean,
+    busy: Boolean,
+    onChange: (WebAccessConfig) -> Unit,
+    onSave: () -> Unit,
+    onRetry: () -> Unit,
+    onBack: () -> Unit
+) {
+    val c = At.colors
+    val on = info?.webEnabled == true
+    AtScreen(
+        stringResource(S.string.ts_web_title),
+        onBack = onBack,
+        subtitle = stringResource(S.string.ts_dc_sub),
+        bottomBar = if (cfg != null && on) {
+            { SettingsSaveBar(saved, if (cfg.problem) S.string.ts_web_pick_one else null, changed && !busy, onSave) }
+        } else {
+            null
+        }
+    ) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(AtSpace.screen),
+            verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
+        ) {
+            if (loadError != null) LoadFailed(loadError, onRetry)
+            if ((cfg == null || info == null) && loadError == null) Loading()
+            if (cfg != null && info != null && !on) {
+                Banner(stringResource(S.string.ts_web_off_platform), c.info, icon = AtIcons.Info)
+                Text(stringResource(S.string.ts_web_off_note), style = At.type.bodySmall, color = c.textMuted)
+            }
+            if (cfg != null && on) {
+                if (error != null) Banner(error, c.danger, icon = AtIcons.TriangleAlert)
+                RowGroup(
+                    rows = listOf {
+                        SwitchLine(
+                            stringResource(S.string.ts_web_on),
+                            stringResource(if (cfg.enabled) S.string.ts_web_on_yes else S.string.ts_web_on_no),
+                            cfg.enabled
+                        ) { onChange(cfg.copy(enabled = it)) }
+                    }
+                )
+                if (cfg.enabled) {
+                    CapText(stringResource(S.string.ts_web_who))
+                    Segmented(
+                        listOf(
+                            "everyone" to stringResource(S.string.ls_board_who_all),
+                            "roles" to stringResource(S.string.ls_board_who_roles),
+                            "users" to stringResource(S.string.ls_board_who_users)
+                        ),
+                        cfg.mode,
+                        { onChange(cfg.copy(mode = it)) }
+                    )
+                    when (cfg.mode) {
+                        "roles" -> RowGroup(
+                            rows = roles.filter { it.key != "owner" && it.key != "admin" }.map<RoleChoice, @Composable () -> Unit> { r ->
+                                {
+                                    ListLine(title = localName(r.name, r.nameBn), sub = null) {
+                                        Switch(checked = r.key in cfg.roles, onCheckedChange = { onChange(cfg.toggleRole(r.key)) })
+                                    }
+                                }
+                            }
+                        )
+                        "users" -> RowGroup(
+                            rows = people.filter { it.roleKey != "owner" && it.roleKey != "admin" }
+                                .map<MemberRow, @Composable () -> Unit> { p ->
+                                    {
+                                        ListLine(
+                                            title = p.name ?: p.email ?: p.phone ?: "—",
+                                            sub = p.roleNameBn?.takeIf { bnUi() } ?: p.roleName
+                                        ) {
+                                            Switch(checked = p.userId in cfg.userIds, onCheckedChange = {
+                                                onChange(cfg.toggleUser(p.userId))
+                                            })
+                                        }
+                                    }
+                                }
+                        )
+                        else -> Unit
+                    }
+                }
+                Text(stringResource(S.string.ts_web_admins), style = At.type.bodySmall, color = c.textMuted)
+                Text(
+                    stringResource(if (info?.allowed == true) S.string.ts_web_me_yes else S.string.ts_web_me_no),
+                    style = At.type.bodySmall,
+                    color = c.textMuted
+                )
             }
         }
     }

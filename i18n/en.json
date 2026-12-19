@@ -5323,5 +5323,18 @@
   "ro_g_config": "SETTINGS",
   "ro_g_security": "SECURITY",
   "ro_g_admin": "ADMIN",
-  "ro_g_help": "HELP"
+  "ro_g_help": "HELP",
+  "hub_webaccess_t": "Web access",
+  "hub_webaccess_d": "Who may use the website on a computer",
+  "ts_web_title": "Web access",
+  "ts_web_on": "Website for the team",
+  "ts_web_on_yes": "On. People below can sign in on a computer.",
+  "ts_web_on_no": "Off. Only admins can use the website.",
+  "ts_web_who": "WHO MAY USE IT",
+  "ts_web_pick_one": "Choose at least one role or person.",
+  "ts_web_admins": "Admins can always use the website. The website checks this when someone opens it.",
+  "ts_web_me_yes": "You can use the website now.",
+  "ts_web_me_no": "You can't use the website now.",
+  "ts_web_off_platform": "Web access is not turned on for your institution.",
+  "ts_web_off_note": "The website is an add-on. Ask sparcleads support to turn it on; then you can choose who may use it here. Until then everyone uses the Android app."
 }

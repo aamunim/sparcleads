@@ -7228,6 +7228,12 @@ isOneToOne: false
 "waitlist_list":
 { Args: { "p_course_id"?: string,"p_year_id"?: string }; Returns: Json
                            },
+"web_access_info":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"web_allowed":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "webhook_delete":
 { Args: { "p_id": string }; Returns: undefined
                            },
