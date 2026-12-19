@@ -8,6 +8,9 @@ import com.sparcleads.atracker.core.model.DoubleCallConfig
 import com.sparcleads.atracker.core.model.NotificationKind
 import com.sparcleads.atracker.core.model.NotificationsConfig
 import com.sparcleads.atracker.core.model.QuietHours
+import com.sparcleads.atracker.core.model.RoleChoice
+import com.sparcleads.atracker.core.model.WebAccessConfig
+import com.sparcleads.atracker.core.model.WebAccessInfo
 import com.sparcleads.atracker.core.ui.AppTheme
 import org.junit.Rule
 import org.junit.Test
@@ -95,5 +98,59 @@ class TeamSettingsShots {
             }
         }
         rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/team-notifications.png")
+    }
+
+    @Test
+    fun webAccess() {
+        rule.setContent {
+            AppTheme {
+                WebAccessSettingsBody(
+                    cfg = WebAccessConfig(mode = "roles", roles = listOf("team_leader")),
+                    info = WebAccessInfo(webEnabled = true, allowed = true),
+                    roles = listOf(
+                        RoleChoice("owner", "Owner", "মালিক"),
+                        RoleChoice("admin", "Admin", "অ্যাডমিন"),
+                        RoleChoice("team_leader", "Team Leader", "টিম লিডার"),
+                        RoleChoice("counsellor", "Counsellor", "কাউন্সেলর"),
+                        RoleChoice("accounts", "Accounts", "হিসাব")
+                    ),
+                    people = emptyList(),
+                    changed = true,
+                    loadError = null,
+                    error = null,
+                    saved = false,
+                    busy = false,
+                    onChange = {},
+                    onSave = {},
+                    onRetry = {},
+                    onBack = {}
+                )
+            }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/team-web-access.png")
+    }
+
+    @Test
+    fun webAccessOff() {
+        rule.setContent {
+            AppTheme {
+                WebAccessSettingsBody(
+                    cfg = WebAccessConfig(),
+                    info = WebAccessInfo(webEnabled = false),
+                    roles = emptyList(),
+                    people = emptyList(),
+                    changed = false,
+                    loadError = null,
+                    error = null,
+                    saved = false,
+                    busy = false,
+                    onChange = {},
+                    onSave = {},
+                    onRetry = {},
+                    onBack = {}
+                )
+            }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/team-web-access-off.png")
     }
 }

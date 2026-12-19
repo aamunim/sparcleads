@@ -250,6 +250,7 @@ import com.sparcleads.atracker.core.model.WaOpenSummary
 import com.sparcleads.atracker.core.model.WaReport
 import com.sparcleads.atracker.core.model.WaitlistEntry
 import com.sparcleads.atracker.core.model.WaitlistPage
+import com.sparcleads.atracker.core.model.WebAccessInfo
 import com.sparcleads.atracker.core.model.WebhookDelivery
 import com.sparcleads.atracker.core.model.WfBulk
 import com.sparcleads.atracker.core.model.WfPreset
@@ -2553,6 +2554,9 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     suspend fun deleteRole(key: String): Result<RoleOutcome> =
         api.rpc<JsonObject>("delete_role", buildJsonObject { put("p_key", key) }).map { RoleOutcome.from(it) }
+
+    /** Settings → Web access (D250): is the website add-on on, and may I use it. */
+    suspend fun webAccessInfo(): Result<WebAccessInfo> = api.rpc("web_access_info")
 
     /** Every notification kind, in order (a platform list, D248). */
     suspend fun notificationKinds(): Result<List<NotificationKind>> = api.guard {
