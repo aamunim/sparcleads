@@ -318,7 +318,7 @@ private fun SummaryCard(s: FeedbackSummary, latest: List<FeedbackAnswer>, onOpen
             CapText(stringResource(S.string.af_latest))
             latest.forEach { a ->
                 Column(
-                    Modifier.fillMaxWidth().clip(AtShape.chip)
+                    Modifier.fillMaxWidth()
                         .clickable(enabled = a.leadId.isNotEmpty()) { onOpenLead(a.leadId) }
                         .padding(vertical = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
