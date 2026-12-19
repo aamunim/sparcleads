@@ -5385,6 +5385,9 @@ isOneToOne: false
 "call_sync_health":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"campaign_stats":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "can_cancel_admission":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },

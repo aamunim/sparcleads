@@ -30,6 +30,7 @@ import com.sparcleads.atracker.core.model.Branch
 import com.sparcleads.atracker.core.model.BuilderResult
 import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.CallLock
+import com.sparcleads.atracker.core.model.CampaignStat
 import com.sparcleads.atracker.core.model.CaptureResult
 import com.sparcleads.atracker.core.model.ChanceCounts
 import com.sparcleads.atracker.core.model.ChanceToday
@@ -2276,6 +2277,9 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun listItems(list: SettingsList): Result<List<ListItem>> = api.guard {
         api.supabase.postgrest.from(list.table).select { order("sort_order", Order.ASCENDING) }.decodeList<ListItem>()
     }
+
+    /** Leads, open leads and admissions per campaign (D240). */
+    suspend fun campaignStats(): Result<List<CampaignStat>> = api.rpc<List<CampaignStat>>("campaign_stats")
 
     /** Adds ([id] null) or changes a row; only the given fields are written. Returns the row id. */
     suspend fun saveItem(list: SettingsList, id: String?, row: JsonObject): Result<String> = api.rpc(

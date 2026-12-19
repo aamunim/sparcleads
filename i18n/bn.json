@@ -4883,5 +4883,15 @@
   "lfs_range_pick": "📅 তারিখ বাছুন",
   "lfs_range_title": "একটি দিন বা কয়েক দিন বাছুন",
   "lfs_range_use": "এই দিনগুলো নিন",
-  "lfs_range_clear": "মুছুন"
+  "lfs_range_clear": "মুছুন",
+  "settings_campaigns": "ক্যাম্পেইন",
+  "settings_campaigns_hint": "বিজ্ঞাপন, সেমিনার ও তার খরচ",
+  "camp_source": "উৎস",
+  "camp_no_source": "কোনো উৎস নয়",
+  "camp_cost": "খরচ (৳)",
+  "camp_days": "কবে চলেছে",
+  "camp_leads": "%1$dটি লিড",
+  "camp_admitted": "%1$d জন ভর্তি",
+  "camp_per_admission": "প্রতি ভর্তিতে %1$s",
+  "camp_per_lead": "প্রতি লিডে %1$s"
 }

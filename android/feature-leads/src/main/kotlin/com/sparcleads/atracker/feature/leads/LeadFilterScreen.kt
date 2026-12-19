@@ -574,7 +574,7 @@ private fun ActivitySection(
 /** Picks one day or a range of days; "Clear" removes the range. Days are local dates (picker millis are UTC). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DayRangeDialog(value: String?, onDismiss: () -> Unit, onPick: (String?) -> Unit) {
+internal fun DayRangeDialog(value: String?, onDismiss: () -> Unit, onPick: (String?) -> Unit) {
     val now = DayRange.parse(value)
     fun millis(d: LocalDate) = d.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
     fun day(m: Long) = Instant.ofEpochMilli(m).atZone(ZoneOffset.UTC).toLocalDate()

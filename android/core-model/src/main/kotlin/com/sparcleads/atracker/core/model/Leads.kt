@@ -499,13 +499,27 @@ data class ListItem(
     @SerialName("ask_date") val askDate: Boolean = false,
     @SerialName("date_label") val dateLabel: String? = null,
     @SerialName("note_required") val noteRequired: Boolean = false,
-    @SerialName("follow_up_days") val followUpDays: Int? = null
+    @SerialName("follow_up_days") val followUpDays: Int? = null,
+    /** Campaigns (D240): where the leads come from, what it cost and when it ran. */
+    @SerialName("source_id") val sourceId: String? = null,
+    val cost: Double? = null,
+    @SerialName("start_date") val startDate: String? = null,
+    @SerialName("end_date") val endDate: String? = null
 )
+
+/** One campaign's leads in `campaign_stats` (D240): all, still open, and admitted (not cancelled). */
+@Serializable
+data class CampaignStat(@SerialName("campaign_id") val campaignId: String, val leads: Int = 0, val open: Int = 0, val admitted: Int = 0) {
+    /** Cost per lead and per admission for a campaign that cost [cost]; null when nothing to divide by. */
+    fun perLead(cost: Double?): Double? = cost?.takeIf { it > 0 && leads > 0 }?.let { it / leads }
+    fun perAdmission(cost: Double?): Double? = cost?.takeIf { it > 0 && admitted > 0 }?.let { it / admitted }
+}
 
 /** The lists an admin edits, and the fields each has (§2.12; `lookup_save` checks the same). */
 enum class SettingsList(val table: String, val hasBangla: Boolean) {
     COURSES("courses", true),
     SOURCES("lead_sources", true),
+    CAMPAIGNS("campaigns", false),
     LOST_REASONS("lost_reasons", true),
     TAGS("tags", false),
     LEAD_TYPES("lead_types", false),
