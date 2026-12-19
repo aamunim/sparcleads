@@ -107,6 +107,8 @@ import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadDocuments
 import com.sparcleads.atracker.core.model.LeadEmails
 import com.sparcleads.atracker.core.model.LeadFee
+import com.sparcleads.atracker.core.model.LeadFileAdded
+import com.sparcleads.atracker.core.model.LeadFiles
 import com.sparcleads.atracker.core.model.LeadFilterSettings
 import com.sparcleads.atracker.core.model.LeadFilters
 import com.sparcleads.atracker.core.model.LeadGuardians
@@ -2607,6 +2609,47 @@ class LeadRepository(private val api: SupabaseRpc) {
             ).getOrThrow()
         }
     }
+
+    /** A lead's files and the storage folder for new ones (D252). */
+    suspend fun leadFiles(leadId: String): Result<LeadFiles> = api.rpc("lead_files_list", buildJsonObject { put("p_lead", leadId) })
+
+    /** Puts the bytes in the `lead-files` bucket under the lead's folder; returns the stored path. */
+    suspend fun leadFileUpload(folder: String, bytes: ByteArray, extension: String, contentType: String): Result<String> = api.guard {
+        val path = "$folder/${java.util.UUID.randomUUID()}.$extension"
+        storageCall("object/lead-files/$path", "POST", bytes, contentType)
+        path
+    }
+
+    /** Records an uploaded file on the lead; the answer says if a rule refused it or the picture is still over. */
+    suspend fun leadFileAdd(
+        leadId: String,
+        paperId: String?,
+        name: String,
+        mime: String,
+        size: Int,
+        width: Int?,
+        height: Int?,
+        path: String,
+        originalBytes: Int?
+    ): Result<LeadFileAdded> = api.rpc(
+        "lead_file_add",
+        buildJsonObject {
+            put("p_lead", leadId)
+            put("p_paper", paperId)
+            put("p_name", name)
+            put("p_mime", mime)
+            put("p_size", size)
+            put("p_width", width)
+            put("p_height", height)
+            put("p_path", path)
+            put("p_original_bytes", originalBytes)
+        }
+    )
+
+    suspend fun leadFileDelete(id: String): Result<Unit> = api.rpcUnit("lead_file_delete", buildJsonObject { put("p_id", id) })
+
+    /** A stored lead file's bytes, for opening it. */
+    suspend fun leadFileBytes(path: String): Result<ByteArray> = api.guard { storageCall("object/authenticated/lead-files/$path", "GET") }
 
     /** Every notification kind, in order (a platform list, D248). */
     suspend fun notificationKinds(): Result<List<NotificationKind>> = api.guard {

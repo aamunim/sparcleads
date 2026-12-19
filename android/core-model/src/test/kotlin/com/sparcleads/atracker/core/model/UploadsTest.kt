@@ -40,4 +40,44 @@ class UploadsTest {
         assertFalse(p.copy(imgMaxKb = 5).ok)
         assertFalse(UploadDefaults(imgMaxSide = 100).ok)
     }
+
+    @Test
+    fun exactSizeCropsTheMiddle() {
+        val r = rules.ruleFor("p1") // 300×300
+        val wide = UploadPlan.plan(4000, 3000, r)
+        assertEquals(ImagePlan(500, 0, 3000, 3000, 300, 300), wide)
+        val tall = UploadPlan.plan(3000, 4000, r)
+        assertEquals(ImagePlan(0, 500, 3000, 3000, 300, 300), tall)
+    }
+
+    @Test
+    fun otherPicturesShrinkTheLongestSideOnly() {
+        val r = rules.ruleFor(null) // 1600 longest side
+        assertEquals(ImagePlan(0, 0, 4000, 3000, 1600, 1200), UploadPlan.plan(4000, 3000, r))
+        assertEquals(ImagePlan(0, 0, 800, 600, 800, 600), UploadPlan.plan(800, 600, r))
+        assertEquals(4, UploadPlan.sampleSize(4000, 3000, 900, 700))
+        assertEquals(1, UploadPlan.sampleSize(800, 600, 800, 600))
+    }
+
+    @Test
+    fun kindsAndAccept() {
+        assertEquals(FileKind.Pdf, UploadPlan.kindOf("application/pdf"))
+        assertEquals(FileKind.Image, UploadPlan.kindOf(null, "photo.JPG"))
+        assertEquals(FileKind.Other, UploadPlan.kindOf("text/plain", "a.txt"))
+        assertEquals("only_image", UploadPlan.acceptError(rules.ruleFor("p1"), FileKind.Pdf))
+        assertNull(UploadPlan.acceptError(rules.ruleFor(null), FileKind.Pdf))
+        assertEquals("bad_type", UploadPlan.acceptError(rules.ruleFor(null), FileKind.Other))
+        assertEquals("340 KB", UploadPlan.sizeText(340 * 1024L))
+        assertEquals("1.5 MB", UploadPlan.sizeText(1536 * 1024L))
+    }
+
+    @Test
+    fun leadFilesParse() {
+        val f = Json { ignoreUnknownKeys = true }.decodeFromString<LeadFiles>(
+            """{"can_edit":true,"folder":"i/l","files":[{"id":"f1","name":"Photo.jpg","mime":"image/jpeg",
+               "size_bytes":58000,"width":300,"height":300,"path":"i/l/a.jpg","paper":"Photo"}]}"""
+        )
+        assertEquals("i/l", f.folder)
+        assertFalse(f.files[0].isPdf)
+    }
 }

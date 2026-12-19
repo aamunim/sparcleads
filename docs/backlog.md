@@ -62,4 +62,4 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 - D190 (email): SMTP, platform default sender, bulk email, attachments, SPF/DKIM check, bounce/complaint webhooks, the public unsubscribe page.
 - D202 (self-service): form completion, paper upload, test booking, offer acceptance, payment inside the page, downloads, QR, auto-send, "Continue your application".
 - D203 (events): offline capture queue, after-fair follow-up recipes, Home "Live event" card, morning notices, QR poster, event compare.
-- App lock (1.26) is built in D247 (fingerprint unlock still open); upload pipeline (2.48) part 1 in D251 (rules, lead files in Supabase Storage); the Files card, PDF compression and the passport editor follow.
+- App lock (1.26) is built in D247 (fingerprint unlock still open); upload pipeline (2.48) part 1 in D251 (rules, lead files in Supabase Storage), the lead Files card in D252; PDF compression, multi-page scans and the passport editor follow.
