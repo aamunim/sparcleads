@@ -48,8 +48,10 @@ set local role authenticated;
 select set_config('request.jwt.claims',
     '{"sub": "c0000000-0000-4000-8000-00000000000c", "session_id": "5e550000-0000-4000-8000-00000000000c", "role": "authenticated", "aal": "aal1"}', true);
 select throws_ok($$select public.platform_help_save('tip', '{}')$$, '42501', null, 'members cannot edit platform help');
-select is(jsonb_array_length((public.help_bundle(100)) -> 'articles'), 1, 'a counsellor gets the articles for their role');
-select is(jsonb_array_length((public.help_bundle(100)) #> '{tours,0,steps}'), 2, 'a step for a module that is off is left out');
+select is((select count(*)::int from jsonb_array_elements((public.help_bundle(100)) -> 'articles') a
+           where a ->> 'key' in ('import-leads', 'admin-only')), 1, 'a counsellor gets the articles for their role');
+select is((select jsonb_array_length(t -> 'steps') from jsonb_array_elements((public.help_bundle(100)) -> 'tours') t
+           where t ->> 'key' = 'caller'), 2, 'a step for a module that is off is left out');
 select lives_ok($$select public.mark_tour_seen('caller', 2)$$, 'the tour is marked seen');
 select is((public.help_bundle(100)) -> 'seen', '["tour:caller:2"]'::jsonb, 'and listed as seen');
 select lives_ok($$select public.help_vote('import-leads', false, 'Too short')$$, 'a 👎 with a comment');
