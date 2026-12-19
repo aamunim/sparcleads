@@ -44,7 +44,7 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 - Rules: scoring and Reminders & SLA done in D231, automation rules in D232 (fee plans and payment methods were already in Settings → Fees). Still open: rule Wait / Branch steps and AND/OR conditions, WhatsApp rule sends (needs a server-side WhatsApp send), per-person quiet hours, staff SMS alerts.
 - Communication: section with SMS, Email and Messaging rules (consent, stop words, sending hours, limits, STOP link) done in D233. Still open: calendar sync, hotline & tracking numbers, WhatsApp / email provider pages, the batch total counting the STOP link.
 - Leads: pipeline board and campus visit settings done in D234; lead cards and lead filters settings done in D235. Campaigns list done in D240. Applicant feedback (visit → SMS → public page, settings with 30-day summary) done in D241; its Reports page done in D243; WhatsApp/email channels later. WhatsApp opens (return sheet, lead page card, card line, Activity filter row) done in D242; its Home/person cards and report section later. Still open: offline & sync.
-- Team: double-call warning, call lock and notification settings done in D248 (quiet hours stay in Reminders & SLA). Still open: roles editor, web access, upload rules, Photo Studio.
+- Team: double-call warning, call lock and notification settings done in D248 (quiet hours stay in Reminders & SLA). Roles editor done in D249. Still open: web access, upload rules, Photo Studio.
 - Students tab settings, Google Drive, phone contacts access.
 
 ### More tab rows missing (§1.20)

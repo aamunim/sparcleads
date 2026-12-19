@@ -169,7 +169,10 @@ import com.sparcleads.atracker.core.model.ReportSchedule
 import com.sparcleads.atracker.core.model.ReportsCfg
 import com.sparcleads.atracker.core.model.RestoreResult
 import com.sparcleads.atracker.core.model.RoleChoice
+import com.sparcleads.atracker.core.model.RoleDraft
 import com.sparcleads.atracker.core.model.RoleList
+import com.sparcleads.atracker.core.model.RoleOutcome
+import com.sparcleads.atracker.core.model.RolesOverview
 import com.sparcleads.atracker.core.model.RuleOptions
 import com.sparcleads.atracker.core.model.RuleRuns
 import com.sparcleads.atracker.core.model.RuleTestResult
@@ -2532,6 +2535,24 @@ class LeadRepository(private val api: SupabaseRpc) {
     // --- Settings (get_settings / set_setting, §1.17) ---
 
     /** Every setting of the institution: key → (value, version). */
+
+    /** Settings → Roles (D249): every role with counts, what I may change, and the permission list. */
+    suspend fun rolesOverview(): Result<RolesOverview> = api.rpc("roles_overview")
+
+    suspend fun saveRole(d: RoleDraft): Result<RoleOutcome> = api.rpc<JsonObject>(
+        "save_role",
+        buildJsonObject {
+            put("p_key", d.key)
+            put("p_name_en", d.nameEn.trim())
+            put("p_name_bn", d.nameBn.trim())
+            put("p_description", d.description.trim())
+            put("p_acts_as", d.actsAs)
+            put("p_permissions", JsonArray(d.permissions.sorted().map { JsonPrimitive(it) }))
+        }
+    ).map { RoleOutcome.from(it) }
+
+    suspend fun deleteRole(key: String): Result<RoleOutcome> =
+        api.rpc<JsonObject>("delete_role", buildJsonObject { put("p_key", key) }).map { RoleOutcome.from(it) }
 
     /** Every notification kind, in order (a platform list, D248). */
     suspend fun notificationKinds(): Result<List<NotificationKind>> = api.guard {
