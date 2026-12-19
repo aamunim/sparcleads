@@ -597,6 +597,15 @@ private fun MoreBody(data: MoreData, onOpen: (String) -> Unit, banners: @Composa
                 },
                 {
                     NavRow(
+                        stringResource(S.string.help_title),
+                        subtitle = stringResource(S.string.help_more_sub),
+                        icon = AtIcons.CircleHelp,
+                        tone = c.info,
+                        onClick = { onOpen("help") }
+                    )
+                },
+                {
+                    NavRow(
                         stringResource(S.string.mt_new_title),
                         subtitle = stringResource(S.string.mt_new_more_sub),
                         icon = AtIcons.Sparkles,

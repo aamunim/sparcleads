@@ -66,6 +66,7 @@ class MainActivity : ComponentActivity() {
                     onLeadOpened = { pendingLead.value = null },
                     setupChecklist = { container.tenantRepository.setupChecklist() },
                     onSwitch = onSwitch,
+                    onEnterInstitution = { boot.choose(it) },
                     onSignOut = {
                         // drafts never outlive the session (§2.55 item 8)
                         runCatching { DraftStore(this).clearAll() }

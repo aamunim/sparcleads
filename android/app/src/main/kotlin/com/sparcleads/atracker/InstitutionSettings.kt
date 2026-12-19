@@ -90,7 +90,8 @@ import kotlinx.serialization.json.JsonObject
 private fun bangla() = java.util.Locale.getDefault().language == "bn"
 
 /** The Settings hub tiles that open a screen in this file. */
-internal val INSTITUTION_TILES = setOf("instprofile", "branches", "branding", "terms", "modules", "securitypolicy", "dataclosing")
+internal val INSTITUTION_TILES =
+    setOf("instprofile", "branches", "branding", "terms", "modules", "securitypolicy", "helpsettings", "dataclosing")
 
 @Composable
 internal fun SetLoading() {

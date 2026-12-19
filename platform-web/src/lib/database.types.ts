@@ -6531,6 +6531,12 @@ isOneToOne: false
 "practice_reset":
 { Args: { "p_scope"?: string }; Returns: undefined
                            },
+"practice_seed_mine":
+{ Args: { "p_fresh"?: boolean }; Returns: number
+                           },
+"practice_status":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "preview_student_ref":
 { Args: { "p_batch_id"?: string,"p_course_id": string,"p_section_id"?: string }; Returns: Json
                            },
