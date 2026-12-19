@@ -93,6 +93,7 @@ import com.sparcleads.atracker.core.model.HolidaySaved
 import com.sparcleads.atracker.core.model.HomeSummary
 import com.sparcleads.atracker.core.model.ImportBatch
 import com.sparcleads.atracker.core.model.ImportChunk
+import com.sparcleads.atracker.core.model.InstitutionLifecycle
 import com.sparcleads.atracker.core.model.InstitutionProfile
 import com.sparcleads.atracker.core.model.IntegrationText
 import com.sparcleads.atracker.core.model.Integrations
@@ -2658,6 +2659,44 @@ class LeadRepository(private val api: SupabaseRpc) {
     )
 
     // --- Settings → Institution (D228) ---
+
+    /** Settings → Institution → Data & closing (D244). */
+    suspend fun institutionLifecycle(): Result<InstitutionLifecycle> = api.rpc("institution_lifecycle")
+
+    /** Starts a full CSV export; needs two-step on this sign-in. */
+    suspend fun exportStart(): Result<String> = api.rpc(
+        "export_start",
+        buildJsonObject {
+            put("p_scope", buildJsonObject {})
+            put("p_format", "csv")
+        }
+    )
+
+    suspend fun exportCancel(jobId: String): Result<Unit> = api.rpcUnit("export_cancel", buildJsonObject { put("p_job_id", jobId) })
+
+    /** Counts a download (audited); call once before fetching a job's files. */
+    suspend fun exportMarkDownloaded(jobId: String): Result<Unit> =
+        api.rpcUnit("export_mark_downloaded", buildJsonObject { put("p_job_id", jobId) })
+
+    /** One file of a ready export from the private `exports` bucket. */
+    suspend fun exportFile(path: String): Result<ByteArray> = api.guard {
+        storageCall(
+            "object/authenticated/exports/" + path.split('/').joinToString("/") {
+                java.net.URLEncoder.encode(it, "UTF-8")
+            },
+            "GET"
+        )
+    }
+
+    suspend fun requestClosing(nameConfirm: String, now: Boolean): Result<JsonObject> = api.rpc(
+        "request_closing",
+        buildJsonObject {
+            put("p_name_confirm", nameConfirm)
+            put("p_now", now)
+        }
+    )
+
+    suspend fun cancelClosing(): Result<Unit> = api.rpcUnit("cancel_closing")
 
     suspend fun institutionProfile(): Result<InstitutionProfile> = api.rpc("institution_profile")
 

@@ -5932,6 +5932,9 @@ isOneToOne: false
 "inbound_receive":
 { Args: { "p_body": string,"p_channel": string,"p_from": string,"p_provider_msg_id": string,"p_token": string }; Returns: Json
                            },
+"institution_lifecycle":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "institution_profile":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },

@@ -20,6 +20,7 @@ object SettingsHub {
         HubTile("terms", "institution", listOf("config.terminology"), needsWrite = true),
         HubTile("modules", "institution", listOf("config.modules"), needsWrite = true),
         HubTile("securitypolicy", "institution", listOf("security.manage"), needsWrite = true),
+        HubTile("dataclosing", "institution", listOf("institution.export", "institution.close")),
         HubTile("members", "institution", listOf("members.invite", "users.manage", "members.deactivate")),
         HubTile("language", "institution"),
         HubTile("types", "institution", listOf("onboarding.manage"), needsWrite = true),

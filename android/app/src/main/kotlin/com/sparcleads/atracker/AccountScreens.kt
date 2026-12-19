@@ -880,7 +880,7 @@ private fun lastSeen(at: String, now: Instant): String = when (val t = NoticeFor
 }
 
 @Composable
-private fun CodeDialog(title: String, busy: Boolean, error: String?, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
+internal fun CodeDialog(title: String, busy: Boolean, error: String?, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var code by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
