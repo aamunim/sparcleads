@@ -137,7 +137,7 @@ fun AppLockGate(security: SecurityRepository, institutionId: String, onSignOut: 
             AppLockStore.setPin(context, pin)
             hasPin = true
         }, onCancel = null)
-        locked && hasPin && policy.allowed -> LockScreen(
+        locked && hasPin && policy.allowed -> AppLockPad(
             check = { AppLockStore.check(context, it) },
             onUnlocked = { locked = false },
             onSignOut = {
@@ -151,7 +151,7 @@ fun AppLockGate(security: SecurityRepository, institutionId: String, onSignOut: 
 
 /** The PIN pad shown when the app is locked. Five wrong PINs → wait 30 seconds; ten → signed out. */
 @Composable
-internal fun LockScreen(check: (String) -> Boolean, onUnlocked: () -> Unit, onSignOut: () -> Unit) {
+internal fun AppLockPad(check: (String) -> Boolean, onUnlocked: () -> Unit, onSignOut: () -> Unit) {
     val context = LocalContext.current
     val length = remember { AppLockStore.pinLength(context) }
     var pin by remember { mutableStateOf("") }

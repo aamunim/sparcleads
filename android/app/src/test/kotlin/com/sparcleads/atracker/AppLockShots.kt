@@ -25,7 +25,7 @@ class AppLockShots {
         rule.onRoot().captureRoboImage("build/outputs/roborazzi/app/$name.png")
     }
 
-    @Test fun locked() = shot("applock-locked") { LockScreen(check = { false }, onUnlocked = {}, onSignOut = {}) }
+    @Test fun locked() = shot("applock-locked") { AppLockPad(check = { false }, onUnlocked = {}, onSignOut = {}) }
 
     @Test fun setupRequired() = shot("applock-setup-required") { PinSetup(required = true, onDone = {}, onCancel = null) }
 
