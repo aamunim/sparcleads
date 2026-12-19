@@ -236,4 +236,4 @@ end
 $$;
 
 
-drop function if exists private.activity_window(jsonb, text);
+drop function if exists public.activity_window(jsonb, text);

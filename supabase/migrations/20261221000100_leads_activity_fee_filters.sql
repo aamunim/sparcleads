@@ -6,7 +6,7 @@
 
 -- "When" of the activity filter in local days (§2.29): today, yesterday, 7d, 30d (default) or custom
 -- {from_day, to_day}; a missing side copies the other, an empty or broken custom range is 30 days.
-create or replace function private.activity_window(p_spec jsonb, p_tz text)
+create or replace function public.activity_window(p_spec jsonb, p_tz text)
 returns table (lo timestamptz, hi timestamptz)
 language plpgsql
 stable
@@ -42,8 +42,8 @@ begin
     return next;
 end
 $$;
-revoke all on function private.activity_window(jsonb, text) from public;
-grant execute on function private.activity_window(jsonb, text) to authenticated;
+revoke all on function public.activity_window(jsonb, text) from public;
+grant execute on function public.activity_window(jsonb, text) to authenticated;
 
 create or replace function public.leads_list(p jsonb default '{}')
 returns jsonb
@@ -86,7 +86,7 @@ begin
     end if;
     if a is not null then
         a_min := least(greatest(coalesce((a ->> 'min')::int, 1), 1), 100);
-        select x.lo, x.hi into a_from, a_to from private.activity_window(a, tz) x;
+        select x.lo, x.hi into a_from, a_to from public.activity_window(a, tz) x;
     end if;
     -- search: text fields, and numbers from 3 digits up; closed leads always included
     if q is not null then
@@ -111,7 +111,7 @@ begin
           and p -> 'admitted' is null and p -> 'lost_reason_ids' is null and p -> 'papers' is null
           and p -> 'batch_ids' is null and jsonb_typeof(p -> 'added') is distinct from 'string'
           and coalesce(p ->> 'fee', '') not in ('final', 'paid')
-          and not (a_kind in ('payment', 'papers', 'stage') and not a_not) then
+          and not (coalesce(a_kind, '') in ('payment', 'papers', 'stage') and not a_not) then
         w := w || ' and l.closed_at is null';
     end if;
     if jsonb_typeof(p -> 'stage_ids') = 'array' then

@@ -74,7 +74,7 @@ select is(pg_temp.names('{"fee": "none"}'), 'Chaya', 'fee: no fee talk yet');
 select is(pg_temp.names('{"fee": "paid"}'), 'Bina', 'fee: paid in full');
 
 reset role;
-select is((select array[x.lo, x.hi] from private.activity_window('{"when": "custom", "to_day": "2026-03-10"}', 'Asia/Dhaka') x),
+select is((select array[x.lo, x.hi] from public.activity_window('{"when": "custom", "to_day": "2026-03-10"}', 'Asia/Dhaka') x),
     array['2026-03-10 00:00+06'::timestamptz, '2026-03-11 00:00+06'::timestamptz], 'a missing side copies the other');
 
 select * from finish();

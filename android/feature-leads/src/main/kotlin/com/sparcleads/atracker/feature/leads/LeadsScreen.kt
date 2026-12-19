@@ -689,7 +689,8 @@ private fun quickLabel(key: String) = when (key) {
 /** The activity filter in words, for the strip above the list, e.g. "📵 No answer · 3+ times · 30 days". */
 @Composable
 private fun activityWords(a: ActivityFilter, state: LeadsState): String {
-    val stage = { id: String? -> id?.let { state.lookups.stage(it)?.displayName() } }
+    val fromName = a.from?.let { state.lookups.stage(it) }?.displayName()
+    val toName = a.to?.let { state.lookups.stage(it) }?.displayName()
     val parts = buildList {
         add(
             if (a.kind == "call" && a.outcome != null) {
@@ -698,7 +699,7 @@ private fun activityWords(a: ActivityFilter, state: LeadsState): String {
                 stringResource(activityKindLabel(a.kind))
             }
         )
-        if (a.kind == "stage" && (a.from != null || a.to != null)) add("${stage(a.from) ?: "…"} → ${stage(a.to) ?: "…"}")
+        if (a.kind == "stage" && (a.from != null || a.to != null)) add("${fromName ?: "…"} → ${toName ?: "…"}")
         if (a.kind == "note") a.words?.trim()?.takeIf { it.length >= 2 }?.let { add("“$it”") }
         if (a.min > 1) add(stringResource(S.string.lfs_a_times, a.min))
         add(stringResource(activityWhenLabel(a.whenSel)))
