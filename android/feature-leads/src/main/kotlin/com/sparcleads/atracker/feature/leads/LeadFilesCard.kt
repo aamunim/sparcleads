@@ -98,7 +98,7 @@ internal fun LeadFilesCard(repo: LeadRepository, leadId: String, zone: ZoneId, o
                     val r = repo.leadFileAdd(leadId, paper, f.name, f.mime, f.bytes.size, f.width, f.height, path, f.originalBytes)
                         .getOrThrow()
                     when {
-                        r.error != null -> FilesNote(errorText(r.error), r.limitKb?.toString().orEmpty(), bad = true)
+                        r.error != null -> FilesNote(errorText(r.error!!), r.limitKb?.toString().orEmpty(), bad = true)
                         r.over -> FilesNote(S.string.lfile_still_over, r.limitKb?.toString().orEmpty(), bad = true)
                         else -> null.also { added++ }
                     }
