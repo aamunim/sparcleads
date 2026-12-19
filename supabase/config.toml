@@ -56,6 +56,10 @@ verify_jwt = false
 [functions.ai-worker]
 verify_jwt = false
 
+# Woken by private.file_kick() (cron file-tick and right after an action) with the shared secret header.
+[functions.file-worker]
+verify_jwt = false
+
 [functions.sms-inbound]
 verify_jwt = false
 

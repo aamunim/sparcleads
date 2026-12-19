@@ -60,7 +60,9 @@ internal suspend fun prepareFile(context: Context, uri: Uri, rule: EffectiveRule
         UploadPlan.acceptError(rule, kind)?.let { throw PrepError(it) }
         if (kind == FileKind.Pdf) {
             val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: throw PrepError("unreadable")
-            if (bytes.size > rule.pdfMaxKb * 1024L) throw PrepError("pdf_too_big", rule.pdfMaxKb)
+            // Over its limit: the server shrinks it when iLovePDF is ready, up to what storage takes.
+            val limitKb = if (rule.pdfCompress) UploadPlan.MAX_FILE_KB else rule.pdfMaxKb
+            if (bytes.size > limitKb * 1024L) throw PrepError("pdf_too_big", limitKb)
             return@withContext PreparedFile(name, "application/pdf", "pdf", bytes, null, null, null)
         }
         val image = prepareImage(context, uri, rule)

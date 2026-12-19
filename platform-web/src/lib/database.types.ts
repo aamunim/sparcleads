@@ -1717,6 +1717,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"file_service_status": {
+                  Row: {
+                    "credits": number | null,"id": string,"institution_id": string,"key_hint": string | null,"key_set_at": string | null,"key_set_by": string | null,"last_error": string | null,"last_ok_at": string | null,"last_problem": string | null,"service": string,"test_at": string | null,"test_requested_at": string | null,"test_started_at": string | null,"test_state": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "credits"?: number | null,"id"?: string,"institution_id": string,"key_hint"?: string | null,"key_set_at"?: string | null,"key_set_by"?: string | null,"last_error"?: string | null,"last_ok_at"?: string | null,"last_problem"?: string | null,"service": string,"test_at"?: string | null,"test_requested_at"?: string | null,"test_started_at"?: string | null,"test_state"?: string
+                  }
+                  Update: {
+                    "credits"?: number | null,"id"?: string,"institution_id"?: string,"key_hint"?: string | null,"key_set_at"?: string | null,"key_set_by"?: string | null,"last_error"?: string | null,"last_ok_at"?: string | null,"last_problem"?: string | null,"service"?: string,"test_at"?: string | null,"test_requested_at"?: string | null,"test_started_at"?: string | null,"test_state"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "file_service_status_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"follow_ups": {
                   Row: {
                     "call_id": string | null,"completed_at": string | null,"completed_by": string | null,"created_at": string,"created_by": string | null,"due_at": string,"id": string,"institution_id": string,"late_reminded_at": string | null,"lead_id": string,"note": string | null,"purpose": string | null,"reminded_at": string | null,"status": string
@@ -2437,14 +2457,14 @@ isOneToOne: false
                   ]
                 },"lead_files": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"height": number | null,"id": string,"institution_id": string,"lead_id": string,"mime": string,"name": string,"original_bytes": number | null,"paper_id": string | null,"size_bytes": number,"storage_path": string,"width": number | null
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"height": number | null,"id": string,"institution_id": string,"lead_id": string,"mime": string,"name": string,"original_bytes": number | null,"paper_id": string | null,"process_error": string | null,"process_started_at": string | null,"process_state": string | null,"process_tries": number,"size_bytes": number,"storage_path": string,"width": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"height"?: number | null,"id"?: string,"institution_id": string,"lead_id": string,"mime": string,"name": string,"original_bytes"?: number | null,"paper_id"?: string | null,"size_bytes": number,"storage_path": string,"width"?: number | null
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"height"?: number | null,"id"?: string,"institution_id": string,"lead_id": string,"mime": string,"name": string,"original_bytes"?: number | null,"paper_id"?: string | null,"process_error"?: string | null,"process_started_at"?: string | null,"process_state"?: string | null,"process_tries"?: number,"size_bytes": number,"storage_path": string,"width"?: number | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"height"?: number | null,"id"?: string,"institution_id"?: string,"lead_id"?: string,"mime"?: string,"name"?: string,"original_bytes"?: number | null,"paper_id"?: string | null,"size_bytes"?: number,"storage_path"?: string,"width"?: number | null
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"height"?: number | null,"id"?: string,"institution_id"?: string,"lead_id"?: string,"mime"?: string,"name"?: string,"original_bytes"?: number | null,"paper_id"?: string | null,"process_error"?: string | null,"process_started_at"?: string | null,"process_state"?: string | null,"process_tries"?: number,"size_bytes"?: number,"storage_path"?: string,"width"?: number | null
                   }
                   Relationships: [
                     {
@@ -5889,6 +5909,30 @@ isOneToOne: false
                            },
 "fields_reorder":
 { Args: { "p_entity": string,"p_ids": (string)[] }; Returns: undefined
+                           },
+"file_service_key_remove":
+{ Args: { "p_service": string }; Returns: Json
+                           },
+"file_service_key_set":
+{ Args: { "p_key": string,"p_service": string }; Returns: Json
+                           },
+"file_service_test":
+{ Args: { "p_service": string }; Returns: Json
+                           },
+"file_services":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"file_worker_claim":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
+"file_worker_pdf_done":
+{ Args: { "p_credits"?: number,"p_error"?: string,"p_id": string,"p_ok": boolean,"p_path"?: string,"p_size"?: number }; Returns: undefined
+                           },
+"file_worker_problem":
+{ Args: { "p_error"?: string,"p_institution_id": string,"p_problem": string,"p_service": string }; Returns: undefined
+                           },
+"file_worker_test_done":
+{ Args: { "p_credits"?: number,"p_error"?: string,"p_institution_id": string,"p_ok": boolean,"p_problem"?: string,"p_service": string }; Returns: undefined
                            },
 "find_leads_by_contact":
 { Args: { "p_exclude"?: string,"p_phone"?: string,"p_username"?: string,"p_whatsapp"?: string }; Returns: Json

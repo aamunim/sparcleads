@@ -53,7 +53,10 @@ select is((select visit_status from public.leads where id = pg_temp.s('l2')), 'v
 
 -- cancel and today
 select lives_ok($$select public.plan_visit(pg_temp.s('l2'), now() + interval '10 minutes')$$, 'planned for soon');
-select is(jsonb_array_length(public.today_visits()), 1, 'it is in today''s visits');
+-- in today's visits, unless "soon" is already tomorrow in Dhaka (a run just before midnight)
+select is(jsonb_array_length(public.today_visits()),
+    case when ((now() + interval '10 minutes') at time zone 'Asia/Dhaka')::date = (now() at time zone 'Asia/Dhaka')::date
+         then 1 else 0 end, 'it is in today''s visits');
 reset role;
 select ok(private.visit_reminders_tick() >= 1, 'an hour before, the owner is reminded');
 set local role authenticated;

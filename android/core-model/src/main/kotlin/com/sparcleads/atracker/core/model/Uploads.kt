@@ -50,6 +50,8 @@ data class PaperRule(
 @Serializable
 data class UploadRules(
     @SerialName("can_edit") val canEdit: Boolean = false,
+    /** iLovePDF is ready: a PDF over its limit is kept and shrunk on the server (D253). */
+    @SerialName("pdf_compress") val pdfCompress: Boolean = false,
     val defaults: UploadDefaults = UploadDefaults(),
     val papers: List<PaperRule> = emptyList()
 ) {
@@ -63,7 +65,8 @@ data class UploadRules(
             maxSide = defaults.imgMaxSide,
             imgMaxKb = p?.imgMaxKb ?: defaults.imgMaxKb,
             pdfMaxKb = p?.pdfMaxKb ?: defaults.pdfMaxKb,
-            passport = p?.passport == true && p.exactSize
+            passport = p?.passport == true && p.exactSize,
+            pdfCompress = pdfCompress
         )
     }
 }
@@ -75,7 +78,8 @@ data class EffectiveRule(
     val maxSide: Int,
     val imgMaxKb: Int,
     val pdfMaxKb: Int,
-    val passport: Boolean
+    val passport: Boolean,
+    val pdfCompress: Boolean = false
 )
 
 @Serializable
@@ -92,9 +96,13 @@ data class LeadFile(
     val paper: String? = null,
     @SerialName("paper_bn") val paperBn: String? = null,
     val by: String? = null,
-    @SerialName("created_at") val createdAt: String? = null
+    @SerialName("created_at") val createdAt: String? = null,
+    /** compress | working | failed while the server shrinks a PDF (D253). */
+    @SerialName("process_state") val processState: String? = null,
+    @SerialName("process_error") val processError: String? = null
 ) {
     val isPdf: Boolean get() = mime == "application/pdf"
+    val shrinking: Boolean get() = processState == "compress" || processState == "working"
 }
 
 @Serializable
@@ -110,7 +118,8 @@ data class LeadFileAdded(
     val id: String? = null,
     val over: Boolean = false,
     @SerialName("limit_kb") val limitKb: Int? = null,
-    val error: String? = null
+    val error: String? = null,
+    val compressing: Boolean = false
 )
 
 /** Where a picked file goes before upload. */
@@ -122,6 +131,9 @@ data class ImagePlan(val cropX: Int, val cropY: Int, val cropW: Int, val cropH: 
 object UploadPlan {
     /** JPEG quality, highest first; the app stops at the first one under the limit. */
     val QUALITY_STEPS = listOf(90, 82, 74, 66, 58, 50, 42, 35)
+
+    /** The storage bucket's limit; a PDF over its rule but under this may go to the server to be shrunk. */
+    const val MAX_FILE_KB = 25 * 1024
 
     private val IMAGE_MIMES = setOf("image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "image/bmp", "image/gif")
 
@@ -180,4 +192,49 @@ object UploadPlan {
     } else {
         "${(bytes + 1023) / 1024} KB"
     }
+}
+
+/** One of the institution's file service accounts (D253); the key itself never comes back. */
+@Serializable
+data class FileService(
+    val service: String,
+    @SerialName("key_hint") val keyHint: String? = null,
+    @SerialName("key_set_at") val keySetAt: String? = null,
+    @SerialName("test_state") val testState: String = "none",
+    @SerialName("test_at") val testAt: String? = null,
+    @SerialName("last_ok_at") val lastOkAt: String? = null,
+    @SerialName("last_problem") val lastProblem: String? = null,
+    @SerialName("last_error") val lastError: String? = null,
+    val credits: Int? = null,
+    val ready: Boolean = false
+) {
+    val keySet: Boolean get() = keyHint != null
+    val testing: Boolean get() = testState == "pending" || testState == "working"
+
+    /** ok | testing | refused | no_credit | failed | no_key */
+    val state: String
+        get() = when {
+            !keySet -> "no_key"
+            testing -> "testing"
+            lastProblem == "key_refused" -> "refused"
+            lastProblem == "no_credit" -> "no_credit"
+            testState == "failed" || lastProblem != null -> "failed"
+            else -> "ok"
+        }
+
+    companion object {
+        val SERVICES = listOf("ilovepdf", "removebg")
+
+        /** The same shapes the server checks. */
+        fun looksRight(service: String, key: String): Boolean = when (service) {
+            "ilovepdf" -> Regex("^project_public_[A-Za-z0-9_]{20,250}$").matches(key)
+            "removebg" -> Regex("^[A-Za-z0-9]{16,64}$").matches(key)
+            else -> false
+        }
+    }
+}
+
+@Serializable
+data class FileServices(val services: List<FileService> = emptyList()) {
+    fun of(service: String): FileService = services.firstOrNull { it.service == service } ?: FileService(service)
 }

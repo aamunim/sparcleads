@@ -106,6 +106,7 @@ private fun tileText(key: String): Pair<Int, Int> = when (key) {
     "roles" -> S.string.hub_roles_t to S.string.hub_roles_d
     "webaccess" -> S.string.hub_webaccess_t to S.string.hub_webaccess_d
     "uploadrules" -> S.string.hub_uploadrules_t to S.string.hub_uploadrules_d
+    "fileservices" -> S.string.hub_fileservices_t to S.string.hub_fileservices_d
     "doublecall" -> S.string.hub_doublecall_t to S.string.hub_doublecall_d
     "calllock" -> S.string.hub_calllock_t to S.string.hub_calllock_d
     "notifsettings" -> S.string.hub_notifsettings_t to S.string.hub_notifsettings_d

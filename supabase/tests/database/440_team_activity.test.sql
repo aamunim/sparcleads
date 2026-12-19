@@ -70,7 +70,8 @@ select pg_temp.as_user('a');
 select is(jsonb_array_length(public.team_activity(pg_temp.today(), pg_temp.today()) -> 'people'), 4, 'an admin sees everyone');
 
 -- the numbers
-select is((pg_temp.person(public.team_activity(pg_temp.today(), pg_temp.today()), 'c0000000-0000-4000-8000-00000000000c') ->> 'app_sec')::int, 1260, 'app time');
+-- yesterday and today: the session started 20 minutes ago, which is yesterday in Dhaka just after midnight
+select is((pg_temp.person(public.team_activity(pg_temp.today() - 1, pg_temp.today()), 'c0000000-0000-4000-8000-00000000000c') ->> 'app_sec')::int, 1260, 'app time');
 select is((pg_temp.person(public.team_activity(pg_temp.today(), pg_temp.today()), 'c0000000-0000-4000-8000-00000000000c') ->> 'calls')::int, 1, 'calls');
 select is((pg_temp.person(public.team_activity(pg_temp.today(), pg_temp.today()), 'c0000000-0000-4000-8000-00000000000c') ->> 'talk_sec')::int, 120, 'talk time');
 select is((pg_temp.person(public.team_activity(pg_temp.today(), pg_temp.today()), 'c0000000-0000-4000-8000-00000000000c') ->> 'leads_added')::int, 2, 'leads added');

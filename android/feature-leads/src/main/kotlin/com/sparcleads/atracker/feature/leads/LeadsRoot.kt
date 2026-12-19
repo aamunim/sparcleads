@@ -255,6 +255,7 @@ fun LeadsRoot(
                 top == "creditsettings" && canConfigCalendar -> CreditSettingsScreen(repo, onBack = { pop() })
                 top == "roles" -> RolesScreen(repo, onBack = { pop() })
                 top == "uploadrules" -> UploadRulesScreen(repo, onBack = { pop() })
+                top == "fileservices" -> FileServicesScreen(repo, onBack = { pop() })
                 top == "webaccess" && canConfigCalendar -> WebAccessSettingsScreen(repo, onBack = { pop() })
                 top == "doublecall" && canConfigCalendar -> DoubleCallSettingsScreen(repo, onBack = { pop() })
                 top == "calllock" && canConfigCalendar -> CallLockSettingsScreen(repo, onBack = { pop() })

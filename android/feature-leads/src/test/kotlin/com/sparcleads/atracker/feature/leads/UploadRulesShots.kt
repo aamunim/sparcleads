@@ -4,6 +4,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.FileService
+import com.sparcleads.atracker.core.model.FileServices
 import com.sparcleads.atracker.core.model.LeadFile
 import com.sparcleads.atracker.core.model.LeadFiles
 import com.sparcleads.atracker.core.model.PaperRule
@@ -18,7 +20,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Settings → Upload rules (D251) and the lead Files card (D252) in Bangla. */
+/** Settings → Upload rules (D251), the lead Files card (D252) and File services (D253) in Bangla. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "bn-w390dp-h1800dp-xhdpi")
@@ -71,7 +73,15 @@ class UploadRulesShots {
     fun leadFiles() {
         rule.setContent {
             AppTheme {
-                LeadFilesBody(files, ZoneId.of("Asia/Dhaka"), null, FilesNote(S.string.lfile_added, "২"), {}, {}, {})
+                val shrinking = files.copy(
+                    files = listOf(
+                        LeadFile(
+                            "f3", "transcript.pdf", "application/pdf", 6_300_000, null, null, null, "i/l/c.pdf", null, null, null,
+                            "Asha", "2026-12-19T08:00:00Z", processState = "working"
+                        )
+                    ) + files.files
+                )
+                LeadFilesBody(shrinking, ZoneId.of("Asia/Dhaka"), null, FilesNote(S.string.lfile_shrinking_note), {}, {}, {})
             }
         }
         rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/lead-files.png")
@@ -83,5 +93,19 @@ class UploadRulesShots {
             AppTheme { AddFileBody(rules, "p1", {}, {}, {}) }
         }
         rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/lead-file-add.png")
+    }
+
+    @Test
+    fun fileServices() {
+        val data = FileServices(
+            listOf(
+                FileService("ilovepdf", keyHint = "••••9f3a", testState = "ok", lastOkAt = "2026-12-19T09:10:00Z", credits = 236),
+                FileService("removebg")
+            )
+        )
+        rule.setContent {
+            AppTheme { FileServicesBody(data, false, null, { _, _ -> }, {}, {}) }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/file-services.png")
     }
 }
