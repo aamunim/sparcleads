@@ -185,4 +185,4 @@ $$;
 
 revoke execute on function public.practice_status(), public.practice_seed_mine(boolean) from public, anon;
 grant execute on function public.practice_status(), public.practice_seed_mine(boolean) to authenticated;
-revoke execute on all functions in schema private from public, anon, authenticated;
+revoke execute on function private.practice_tick(uuid, uuid) from public, anon, authenticated;

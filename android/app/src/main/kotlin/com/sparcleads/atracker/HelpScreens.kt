@@ -249,7 +249,7 @@ internal fun HelpBody(
                     CapText(stringResource(S.string.help_ours), Modifier.padding(start = 4.dp, top = 4.dp))
                     RowGroup(
                         rows = bundle.notes.map<HelpNote, @Composable () -> Unit> { n ->
-                            { NavRow(n.title(bangla), icon = AtIcons.Building, tone = c.ok, onClick = { onNote(n) }) }
+                            { NavRow(n.title(bangla), icon = AtIcons.Building2, tone = c.ok, onClick = { onNote(n) }) }
                         }
                     )
                 }
