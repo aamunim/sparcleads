@@ -36,7 +36,7 @@ import com.sparcleads.atracker.core.data.WaOpens
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.WaDay
 import com.sparcleads.atracker.core.model.WaOpen
-import com.sparcleads.atracker.core.model.WaSummary
+import com.sparcleads.atracker.core.model.WaOpenSummary
 import com.sparcleads.atracker.core.model.WaUnsure
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtCard
@@ -133,7 +133,7 @@ internal fun WaReturnBody(open: WaOpen, onAnswer: (String) -> Unit) {
 internal fun WaSummaryCard(repo: LeadRepository, leadId: String, zone: ZoneId) {
     val changes by WaOpens.changes.collectAsState()
     var reload by remember(leadId) { mutableIntStateOf(0) }
-    var data by remember(leadId) { mutableStateOf<WaSummary?>(null) }
+    var data by remember(leadId) { mutableStateOf<WaOpenSummary?>(null) }
     var fixing by remember { mutableStateOf(false) }
     LaunchedEffect(leadId, changes, reload) { repo.leadWaSummary(leadId).onSuccess { data = it } }
     val d = data ?: return
@@ -159,7 +159,7 @@ private fun dayLabel(day: String, zone: ZoneId): String {
 }
 
 @Composable
-internal fun WaSummaryBody(d: WaSummary, zone: ZoneId, onFix: () -> Unit) {
+internal fun WaSummaryBody(d: WaOpenSummary, zone: ZoneId, onFix: () -> Unit) {
     val c = At.colors
     var open by remember { mutableStateOf(false) }
     AtCard {

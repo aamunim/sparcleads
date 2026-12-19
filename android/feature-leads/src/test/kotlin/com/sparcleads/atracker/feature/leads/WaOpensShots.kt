@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.sparcleads.atracker.core.model.WaDay
 import com.sparcleads.atracker.core.model.WaOpen
-import com.sparcleads.atracker.core.model.WaSummary
+import com.sparcleads.atracker.core.model.WaOpenSummary
 import com.sparcleads.atracker.core.model.WaTemplateRef
 import com.sparcleads.atracker.core.model.WaUnsure
 import com.sparcleads.atracker.core.ui.AppTheme
@@ -59,7 +59,7 @@ class WaOpensShots {
     fun summaryCard() = shot("wa-lead-card") {
         Column(Modifier.padding(16.dp)) {
             WaSummaryBody(
-                WaSummary(
+                WaOpenSummary(
                     opens = 6,
                     sent = 3,
                     called = 1,

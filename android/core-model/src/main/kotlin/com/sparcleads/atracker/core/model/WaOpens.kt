@@ -86,7 +86,7 @@ object WaRules {
 
 /** `lead_wa_summary`: the lead page's 📲 WhatsApp card. */
 @Serializable
-data class WaSummary(
+data class WaOpenSummary(
     val opens: Int = 0,
     val sent: Int = 0,
     val called: Int = 0,

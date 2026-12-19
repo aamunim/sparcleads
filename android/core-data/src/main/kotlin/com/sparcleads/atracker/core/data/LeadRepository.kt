@@ -237,8 +237,8 @@ import com.sparcleads.atracker.core.model.UpdateResult
 import com.sparcleads.atracker.core.model.VisitResult
 import com.sparcleads.atracker.core.model.WaLog
 import com.sparcleads.atracker.core.model.WaOpen
+import com.sparcleads.atracker.core.model.WaOpenSummary
 import com.sparcleads.atracker.core.model.WaReport
-import com.sparcleads.atracker.core.model.WaSummary
 import com.sparcleads.atracker.core.model.WaitlistEntry
 import com.sparcleads.atracker.core.model.WaitlistPage
 import com.sparcleads.atracker.core.model.WebhookDelivery
@@ -3093,7 +3093,7 @@ class LeadRepository(private val api: SupabaseRpc) {
         }
     )
 
-    suspend fun leadWaSummary(leadId: String): Result<WaSummary> = api.rpc("lead_wa_summary", buildJsonObject { put("p_lead", leadId) })
+    suspend fun leadWaSummary(leadId: String): Result<WaOpenSummary> = api.rpc("lead_wa_summary", buildJsonObject { put("p_lead", leadId) })
 
     suspend fun shareInfo(ids: List<String>): Result<List<ShareLead>> = api.rpc(
         "lead_share_info",
