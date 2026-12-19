@@ -390,28 +390,6 @@ object AtIcons {
             "M12 3L12 15"
         )
     }
-    val Camera: ImageVector by lazy {
-        icon(
-            "Camera",
-            "M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z",
-            "M9 13a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"
-        )
-    }
-    val Image: ImageVector by lazy {
-        icon(
-            "Image",
-            "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z",
-            "M7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
-            "M21 15l-3.086-3.086a2 2 0 0 0-2.828 0L6 21"
-        )
-    }
-    val Paperclip: ImageVector by lazy {
-        icon(
-            "Paperclip",
-            "M13.234 20.252 21 12.3",
-            "M16 6l-8.414 8.586a2 2 0 0 0 0 2.828 2 2 0 0 0 2.828 0l8.414-8.586a4 4 0 0 0 0-5.656 4 4 0 0 0-5.656 0l-8.415 8.585a6 6 0 1 0 8.486 8.486"
-        )
-    }
     val EllipsisVertical: ImageVector by lazy {
         icon(
             "EllipsisVertical",

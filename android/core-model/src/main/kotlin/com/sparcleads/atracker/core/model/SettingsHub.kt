@@ -76,8 +76,6 @@ object SettingsHub {
         HubTile("calllock", "team", listOf("settings.manage"), needsWrite = true),
         HubTile("notifsettings", "team", listOf("settings.manage"), needsWrite = true),
         HubTile("webaccess", "team", listOf("settings.manage"), needsWrite = true),
-        HubTile("uploadrules", "team", listOf("settings.manage"), needsWrite = true),
-        HubTile("fileservices", "team", listOf("settings.manage"), needsWrite = true),
         HubTile("callsync", "team")
     )
 
