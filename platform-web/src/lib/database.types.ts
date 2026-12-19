@@ -5815,6 +5815,9 @@ isOneToOne: false
 "feedback_old_files":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"feedback_report":
+{ Args: { "p_from": string,"p_to": string,"p_user"?: string }; Returns: Json
+                           },
 "fees_on":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
