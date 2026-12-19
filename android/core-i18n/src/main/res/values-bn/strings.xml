@@ -2697,7 +2697,7 @@
     <string name="is_terms_changed_pill">বদলানো</string>
     <string name="is_terms_money">ভর্তি</string>
     <string name="is_terms_none_changed">অ্যাপের নিজের শব্দ</string>
-    <string name="is_terms_note">শব্দ শুধু নিজের ভাষায় বদলায়। সবাই পরের রিফ্রেশে পাবে।</string>
+    <string name="is_terms_note">শব্দ শুধু নিজের ভাষাতেই বদলায়। অ্যাপের নিজের স্ক্রিনে সঙ্গে সঙ্গে দেখায়; বাকিরা পরের রিফ্রেশে পাবেন।</string>
     <string name="is_terms_people">মানুষ</string>
     <string name="is_terms_pipeline">পাইপলাইন</string>
     <string name="is_terms_reset_all">সব মূল শব্দে ফেরান</string>

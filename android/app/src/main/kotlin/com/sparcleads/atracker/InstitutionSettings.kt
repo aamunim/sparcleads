@@ -859,6 +859,7 @@ fun TermsScreen(leads: LeadRepository, onBack: () -> Unit) {
             block().onSuccess {
                 open = null
                 tries++
+                TermsBus.changed()
             }.onFailure { sheetError = it.message }
             busy = false
         }
@@ -900,7 +901,12 @@ fun TermsScreen(leads: LeadRepository, onBack: () -> Unit) {
             confirmButton = {
                 TextButton(onClick = {
                     confirmAll = false
-                    scope.launch { leads.resetTerms(null).onSuccess { tries++ }.onFailure { error = it.message } }
+                    scope.launch {
+                        leads.resetTerms(null).onSuccess {
+                            tries++
+                            TermsBus.changed()
+                        }.onFailure { error = it.message }
+                    }
                 }) { Text(stringResource(S.string.is_terms_reset_all)) }
             },
             dismissButton = { TextButton(onClick = { confirmAll = false }) { Text(stringResource(S.string.common_cancel)) } }

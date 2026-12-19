@@ -2697,7 +2697,7 @@
     <string name="is_terms_changed_pill">Changed</string>
     <string name="is_terms_money">Admission</string>
     <string name="is_terms_none_changed">Built-in words</string>
-    <string name="is_terms_note">A word changes in its own language only. Everyone gets it at the next refresh.</string>
+    <string name="is_terms_note">A word changes in its own language only. The app\'s own screens use it at once; everyone else gets it at the next refresh.</string>
     <string name="is_terms_people">People</string>
     <string name="is_terms_pipeline">Pipeline</string>
     <string name="is_terms_reset_all">Back to all built-in words</string>
