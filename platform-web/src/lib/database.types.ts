@@ -105,14 +105,14 @@ isOneToOne: true
                   ]
                 },"admission_papers": {
                   Row: {
-                    "course_ids": (string)[],"created_at": string,"description": string | null,"id": string,"institution_id": string,"is_active": boolean,"is_required": boolean,"name": string,"name_bn": string | null,"sort_order": number,"updated_at": string
+                    "course_ids": (string)[],"created_at": string,"description": string | null,"id": string,"img_height": number | null,"img_max_kb": number | null,"img_width": number | null,"institution_id": string,"is_active": boolean,"is_required": boolean,"name": string,"name_bn": string | null,"passport": boolean,"passport_bg": string,"passport_face_pct": number,"pdf_max_kb": number | null,"sort_order": number,"updated_at": string,"upload_accept": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "course_ids"?: (string)[],"created_at"?: string,"description"?: string | null,"id"?: string,"institution_id": string,"is_active"?: boolean,"is_required"?: boolean,"name": string,"name_bn"?: string | null,"sort_order"?: number,"updated_at"?: string
+                    "course_ids"?: (string)[],"created_at"?: string,"description"?: string | null,"id"?: string,"img_height"?: number | null,"img_max_kb"?: number | null,"img_width"?: number | null,"institution_id": string,"is_active"?: boolean,"is_required"?: boolean,"name": string,"name_bn"?: string | null,"passport"?: boolean,"passport_bg"?: string,"passport_face_pct"?: number,"pdf_max_kb"?: number | null,"sort_order"?: number,"updated_at"?: string,"upload_accept"?: string
                   }
                   Update: {
-                    "course_ids"?: (string)[],"created_at"?: string,"description"?: string | null,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"is_required"?: boolean,"name"?: string,"name_bn"?: string | null,"sort_order"?: number,"updated_at"?: string
+                    "course_ids"?: (string)[],"created_at"?: string,"description"?: string | null,"id"?: string,"img_height"?: number | null,"img_max_kb"?: number | null,"img_width"?: number | null,"institution_id"?: string,"is_active"?: boolean,"is_required"?: boolean,"name"?: string,"name_bn"?: string | null,"passport"?: boolean,"passport_bg"?: string,"passport_face_pct"?: number,"pdf_max_kb"?: number | null,"sort_order"?: number,"updated_at"?: string,"upload_accept"?: string
                   }
                   Relationships: [
                     {
@@ -2432,6 +2432,38 @@ isOneToOne: false
       columns: ["lead_id"]
 isOneToOne: false
       referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lead_files": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"height": number | null,"id": string,"institution_id": string,"lead_id": string,"mime": string,"name": string,"original_bytes": number | null,"paper_id": string | null,"size_bytes": number,"storage_path": string,"width": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"height"?: number | null,"id"?: string,"institution_id": string,"lead_id": string,"mime": string,"name": string,"original_bytes"?: number | null,"paper_id"?: string | null,"size_bytes": number,"storage_path": string,"width"?: number | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"height"?: number | null,"id"?: string,"institution_id"?: string,"lead_id"?: string,"mime"?: string,"name"?: string,"original_bytes"?: number | null,"paper_id"?: string | null,"size_bytes"?: number,"storage_path"?: string,"width"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_files_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_files_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_files_paper_id_fkey"
+      columns: ["paper_id"]
+isOneToOne: false
+      referencedRelation: "admission_papers"
       referencedColumns: ["id"]
     }
                   ]
@@ -6023,6 +6055,18 @@ isOneToOne: false
 "lead_fee":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
+"lead_file_add":
+{ Args: { "p_height": number,"p_lead": string,"p_mime": string,"p_name": string,"p_original_bytes"?: number,"p_paper": string,"p_path": string,"p_size": number,"p_width": number }; Returns: Json
+                           },
+"lead_file_delete":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"lead_file_path_ok":
+{ Args: { "p_name": string,"p_write": boolean }; Returns: boolean
+                           },
+"lead_files_list":
+{ Args: { "p_lead": string }; Returns: Json
+                           },
 "lead_filter_settings":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -6910,8 +6954,14 @@ isOneToOne: false
 "set_paper_folder":
 { Args: { "p_kept_at": string,"p_lead_id": string }; Returns: undefined
                            },
+"set_paper_passport":
+{ Args: { "p_bg": string,"p_face_pct": number,"p_paper": string,"p_passport": boolean }; Returns: undefined
+                           },
 "set_paper_returned":
 { Args: { "p_lead_id": string,"p_paper_id": string,"p_returned": boolean }; Returns: undefined
+                           },
+"set_paper_upload_rule":
+{ Args: { "p_accept": string,"p_img_height": number,"p_img_max_kb": number,"p_img_width": number,"p_paper": string,"p_pdf_max_kb": number }; Returns: undefined
                            },
 "set_pipeline_course":
 { Args: { "p_course_id": string,"p_lead_id": string }; Returns: undefined
@@ -6921,6 +6971,9 @@ isOneToOne: false
                            },
 "set_terms":
 { Args: { "p_items": Json }; Returns: number
+                           },
+"set_upload_defaults":
+{ Args: { "p_auto_tick"?: boolean,"p_img_max_kb": number,"p_img_max_side": number,"p_pdf_max_kb": number }; Returns: Json
                            },
 "set_wa_open_result":
 { Args: { "p_away_sec"?: number,"p_ref": string,"p_result": string,"p_returned_at"?: string }; Returns: string
@@ -7206,6 +7259,9 @@ isOneToOne: false
                            },
 "update_my_profile":
 { Args: { "p_full_name": string,"p_phone": string,"p_whatsapp": string }; Returns: Json
+                           },
+"upload_rules":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "use_recovery_code":
 { Args: { "p_code": string }; Returns: Json
