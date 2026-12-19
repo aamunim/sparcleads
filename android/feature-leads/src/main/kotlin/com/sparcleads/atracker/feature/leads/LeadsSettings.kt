@@ -37,11 +37,16 @@ import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.data.ListDesignPrefs
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BoardConfig
+import com.sparcleads.atracker.core.model.CallLockConfig
+import com.sparcleads.atracker.core.model.DoubleCallConfig
 import com.sparcleads.atracker.core.model.FilterField
 import com.sparcleads.atracker.core.model.LeadCardsConfig
 import com.sparcleads.atracker.core.model.LeadFilterSettings
 import com.sparcleads.atracker.core.model.LeadFiltersConfig
 import com.sparcleads.atracker.core.model.MemberRow
+import com.sparcleads.atracker.core.model.NotificationKind
+import com.sparcleads.atracker.core.model.NotificationsConfig
+import com.sparcleads.atracker.core.model.QuietHours
 import com.sparcleads.atracker.core.model.RoleChoice
 import com.sparcleads.atracker.core.model.SharedFilter
 import com.sparcleads.atracker.core.model.Stage
@@ -786,6 +791,345 @@ fun LeadFiltersSettingsBody(
                         }
                     )
                 }
+            }
+        }
+    }
+}
+
+// --------------------------------------------------------------------------------- Team (D248)
+
+/** A small "minutes" label: 10 min, 1 hour, 2 hours. */
+@Composable
+private fun minutesLabel(m: Int): String =
+    if (m >= 60 && m % 60 == 0) stringResource(S.string.ts_hours, m / 60) else stringResource(S.string.ts_minutes, m)
+
+/** Settings → Team → Double-call warning (§2.39). */
+@Composable
+fun DoubleCallSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
+    BackHandler(onBack = onBack)
+    val s = rememberSetting(repo, "double_call", DoubleCallConfig::from) { it.toJson() }
+    DoubleCallSettingsBody(
+        cfg = s.draft,
+        changed = s.draft != null && s.draft != s.loaded,
+        loadError = s.loadError,
+        error = s.error,
+        saved = s.saved,
+        busy = s.busy,
+        onChange = { s.edit(it) },
+        onSave = s.save,
+        onRetry = { s.tries++ },
+        onBack = onBack
+    )
+}
+
+@Composable
+fun DoubleCallSettingsBody(
+    cfg: DoubleCallConfig?,
+    changed: Boolean,
+    loadError: String?,
+    error: String?,
+    saved: Boolean,
+    busy: Boolean,
+    onChange: (DoubleCallConfig) -> Unit,
+    onSave: () -> Unit,
+    onRetry: () -> Unit,
+    onBack: () -> Unit
+) {
+    val c = At.colors
+    AtScreen(
+        stringResource(S.string.ts_dc_title),
+        onBack = onBack,
+        subtitle = stringResource(S.string.ts_dc_sub),
+        bottomBar = if (cfg != null) {
+            { SettingsSaveBar(saved, null, changed && !busy, onSave) }
+        } else {
+            null
+        }
+    ) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(AtSpace.screen),
+            verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
+        ) {
+            if (loadError != null) LoadFailed(loadError, onRetry)
+            if (cfg == null && loadError == null) Loading()
+            if (cfg != null) {
+                if (error != null) Banner(error, c.danger, icon = AtIcons.TriangleAlert)
+                RowGroup(
+                    rows = listOf {
+                        SwitchLine(
+                            stringResource(S.string.ts_dc_on),
+                            stringResource(if (cfg.enabled) S.string.ts_dc_on_yes else S.string.ts_dc_on_no),
+                            cfg.enabled
+                        ) { onChange(cfg.copy(enabled = it)) }
+                    }
+                )
+                if (cfg.enabled) {
+                    CapText(stringResource(S.string.ts_dc_within))
+                    val choices = (DoubleCallConfig.MINUTES + cfg.minutes).distinct().sorted()
+                    Segmented(choices.map { "$it" to minutesLabel(it) }, "${cfg.minutes}", { onChange(cfg.copy(minutes = it.toInt())) })
+                    CapText(stringResource(S.string.ts_dc_counts))
+                    RowGroup(
+                        rows = listOf<@Composable () -> Unit>(
+                            { SwitchLine(stringResource(S.string.ts_dc_talked), stringResource(S.string.ts_dc_talked_sub), true) {} },
+                            {
+                                SwitchLine(stringResource(S.string.ts_dc_attempts), null, cfg.countAttempts) {
+                                    onChange(cfg.copy(countAttempts = it))
+                                }
+                            },
+                            {
+                                SwitchLine(stringResource(S.string.ts_dc_notes), null, cfg.countNotes) {
+                                    onChange(cfg.copy(countNotes = it))
+                                }
+                            },
+                            {
+                                SwitchLine(stringResource(S.string.ts_dc_whatsapp), null, cfg.countWhatsapp) {
+                                    onChange(cfg.copy(countWhatsapp = it))
+                                }
+                            },
+                            { SwitchLine(stringResource(S.string.ts_dc_own), null, cfg.own) { onChange(cfg.copy(own = it)) } }
+                        )
+                    )
+                    CapText(stringResource(S.string.ts_dc_log_cap))
+                    RowGroup(
+                        rows = listOf {
+                            SwitchLine(stringResource(S.string.ts_dc_log), stringResource(S.string.ts_dc_log_sub), cfg.logAnyway) {
+                                onChange(cfg.copy(logAnyway = it))
+                            }
+                        }
+                    )
+                }
+                Text(stringResource(S.string.ts_dc_note), style = At.type.bodySmall, color = c.textMuted)
+            }
+        }
+    }
+}
+
+/** Settings → Team → Call lock (§2.40). */
+@Composable
+fun CallLockSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
+    BackHandler(onBack = onBack)
+    val s = rememberSetting(repo, "call_lock", CallLockConfig::from) { it.toJson() }
+    CallLockSettingsBody(
+        cfg = s.draft,
+        changed = s.draft != null && s.draft != s.loaded,
+        loadError = s.loadError,
+        error = s.error,
+        saved = s.saved,
+        busy = s.busy,
+        onChange = { s.edit(it) },
+        onSave = s.save,
+        onRetry = { s.tries++ },
+        onBack = onBack
+    )
+}
+
+@Composable
+fun CallLockSettingsBody(
+    cfg: CallLockConfig?,
+    changed: Boolean,
+    loadError: String?,
+    error: String?,
+    saved: Boolean,
+    busy: Boolean,
+    onChange: (CallLockConfig) -> Unit,
+    onSave: () -> Unit,
+    onRetry: () -> Unit,
+    onBack: () -> Unit
+) {
+    val c = At.colors
+    AtScreen(
+        stringResource(S.string.ts_cl_title),
+        onBack = onBack,
+        subtitle = stringResource(S.string.ts_cl_sub),
+        bottomBar = if (cfg != null) {
+            { SettingsSaveBar(saved, null, changed && !busy, onSave) }
+        } else {
+            null
+        }
+    ) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(AtSpace.screen),
+            verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
+        ) {
+            if (loadError != null) LoadFailed(loadError, onRetry)
+            if (cfg == null && loadError == null) Loading()
+            if (cfg != null) {
+                if (error != null) Banner(error, c.danger, icon = AtIcons.TriangleAlert)
+                RowGroup(
+                    rows = listOf {
+                        SwitchLine(
+                            stringResource(S.string.ts_cl_on),
+                            stringResource(if (cfg.enabled) S.string.ts_cl_on_yes else S.string.ts_cl_on_no),
+                            cfg.enabled
+                        ) { onChange(cfg.copy(enabled = it)) }
+                    }
+                )
+                if (cfg.enabled) {
+                    CapText(stringResource(S.string.ts_cl_when))
+                    Segmented(
+                        listOf("block" to stringResource(S.string.ts_cl_block), "warn" to stringResource(S.string.ts_cl_warn)),
+                        cfg.mode,
+                        { onChange(cfg.copy(mode = it)) }
+                    )
+                    Text(
+                        stringResource(if (cfg.mode == "block") S.string.ts_cl_block_d else S.string.ts_cl_warn_d),
+                        style = At.type.bodySmall,
+                        color = c.textMuted
+                    )
+                    if (cfg.mode == "block") {
+                        CapText(stringResource(S.string.ts_cl_override))
+                        Segmented(
+                            listOf(
+                                "none" to stringResource(S.string.ts_cl_ov_none),
+                                "admin" to stringResource(S.string.ts_cl_ov_admin),
+                                "admin_tl" to stringResource(S.string.ts_cl_ov_tl)
+                            ),
+                            cfg.override,
+                            { onChange(cfg.copy(override = it)) }
+                        )
+                    }
+                    CapText(stringResource(S.string.ts_cl_ends))
+                    val choices = (CallLockConfig.MINUTES + cfg.minutes).distinct().sorted()
+                    Segmented(choices.map { "$it" to minutesLabel(it) }, "${cfg.minutes}", { onChange(cfg.copy(minutes = it.toInt())) })
+                    CapText(stringResource(S.string.ts_cl_more))
+                    RowGroup(
+                        rows = listOf<@Composable () -> Unit>(
+                            {
+                                SwitchLine(
+                                    stringResource(S.string.ts_cl_whatsapp),
+                                    stringResource(S.string.ts_cl_whatsapp_sub),
+                                    cfg.whatsapp
+                                ) {
+                                    onChange(cfg.copy(whatsapp = it))
+                                }
+                            },
+                            {
+                                SwitchLine(stringResource(S.string.ts_cl_cards), stringResource(S.string.ts_cl_cards_sub), cfg.cards) {
+                                    onChange(cfg.copy(cards = it))
+                                }
+                            }
+                        )
+                    )
+                }
+                Text(stringResource(S.string.ts_cl_note), style = At.type.bodySmall, color = c.textMuted)
+            }
+        }
+    }
+}
+
+/** Settings → Team → Notifications (§1.15): which kinds send for everyone; quiet hours live in Reminders & SLA. */
+@Composable
+fun NotificationSettingsScreen(repo: LeadRepository, onOpenSla: () -> Unit, onBack: () -> Unit) {
+    BackHandler(onBack = onBack)
+    val s = rememberSetting(repo, "notifications", NotificationsConfig::from) { it.toJson() }
+    var kinds by remember { mutableStateOf<List<NotificationKind>?>(null) }
+    var quiet by remember { mutableStateOf<QuietHours?>(null) }
+    LaunchedEffect(s.tries) {
+        repo.notificationKinds().onSuccess { kinds = it }
+        repo.settings().onSuccess { all -> quiet = QuietHours.from(all["quiet_hours"]?.first ?: JsonObject(emptyMap())) }
+    }
+    NotificationSettingsBody(
+        cfg = s.draft,
+        kinds = kinds,
+        quiet = quiet,
+        changed = s.draft != null && s.draft != s.loaded,
+        loadError = s.loadError,
+        error = s.error,
+        saved = s.saved,
+        busy = s.busy,
+        onChange = { s.edit(it) },
+        onSave = s.save,
+        onRetry = { s.tries++ },
+        onOpenSla = onOpenSla,
+        onBack = onBack
+    )
+}
+
+@Composable
+fun NotificationSettingsBody(
+    cfg: NotificationsConfig?,
+    kinds: List<NotificationKind>?,
+    quiet: QuietHours?,
+    changed: Boolean,
+    loadError: String?,
+    error: String?,
+    saved: Boolean,
+    busy: Boolean,
+    onChange: (NotificationsConfig) -> Unit,
+    onSave: () -> Unit,
+    onRetry: () -> Unit,
+    onOpenSla: () -> Unit,
+    onBack: () -> Unit
+) {
+    val c = At.colors
+    AtScreen(
+        stringResource(S.string.ts_nt_title),
+        onBack = onBack,
+        subtitle = stringResource(S.string.ts_nt_sub),
+        bottomBar = if (cfg != null) {
+            { SettingsSaveBar(saved, null, changed && !busy, onSave) }
+        } else {
+            null
+        }
+    ) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(AtSpace.screen),
+            verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
+        ) {
+            if (loadError != null) LoadFailed(loadError, onRetry)
+            if ((cfg == null || kinds == null) && loadError == null) Loading()
+            if (cfg != null && kinds != null) {
+                if (error != null) Banner(error, c.danger, icon = AtIcons.TriangleAlert)
+                Text(stringResource(S.string.ts_nt_intro), style = At.type.bodySmall, color = c.textMuted)
+                val bn = bnUi()
+                val byGroup = kinds.groupBy { NotificationsConfig.groupOf(it) }
+                NotificationsConfig.GROUPS.forEach { g ->
+                    val rows = byGroup[g].orEmpty()
+                    if (rows.isEmpty()) return@forEach
+                    CapText(
+                        stringResource(
+                            when (g) {
+                                "leads" -> S.string.ts_nt_g_leads
+                                "handover" -> S.string.ts_nt_g_handover
+                                "admission" -> S.string.ts_nt_g_admission
+                                else -> S.string.ts_nt_g_system
+                            }
+                        )
+                    )
+                    RowGroup(
+                        rows = rows.map<NotificationKind, @Composable () -> Unit> { k ->
+                            {
+                                ListLine(
+                                    title = if (bn) k.titleBn else k.titleEn,
+                                    sub = if (k.switchable) null else stringResource(S.string.ts_nt_always)
+                                ) {
+                                    Switch(
+                                        checked = !k.switchable || cfg.isOn(k.key),
+                                        onCheckedChange = { onChange(cfg.with(k.key, it)) },
+                                        enabled = k.switchable
+                                    )
+                                }
+                            }
+                        }
+                    )
+                }
+                CapText(stringResource(S.string.ts_nt_quiet_cap))
+                RowGroup(
+                    rows = listOf {
+                        ListLine(
+                            title = stringResource(S.string.ts_nt_quiet),
+                            sub = when {
+                                quiet == null -> null
+                                quiet.off -> stringResource(S.string.ts_nt_quiet_off)
+                                else -> stringResource(S.string.ts_nt_quiet_at, QuietHours.clock(quiet.start), QuietHours.clock(quiet.end))
+                            },
+                            onClick = onOpenSla
+                        ) {
+                            Icon(AtIcons.ChevronRight, null, tint = c.textMuted)
+                        }
+                    }
+                )
+                Text(stringResource(S.string.ts_nt_note), style = At.type.bodySmall, color = c.textMuted)
             }
         }
     }

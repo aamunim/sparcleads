@@ -71,6 +71,9 @@ object SettingsHub {
         HubTile("teams", "team", listOf("users.manage")),
         HubTile("activitysettings", "team", listOf("settings.manage"), needsWrite = true),
         HubTile("creditsettings", "team", listOf("settings.manage"), needsWrite = true),
+        HubTile("doublecall", "team", listOf("settings.manage"), needsWrite = true),
+        HubTile("calllock", "team", listOf("settings.manage"), needsWrite = true),
+        HubTile("notifsettings", "team", listOf("settings.manage"), needsWrite = true),
         HubTile("callsync", "team")
     )
 
