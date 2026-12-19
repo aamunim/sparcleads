@@ -1,7 +1,7 @@
 -- Settings → Roles (D249, §2.4): list, save and delete roles, with the rank and rights rules.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(18);
 
 insert into auth.users (id, email) values
     ('a0000000-0000-4000-8000-00000000000a', 'owner@test.invalid'),
