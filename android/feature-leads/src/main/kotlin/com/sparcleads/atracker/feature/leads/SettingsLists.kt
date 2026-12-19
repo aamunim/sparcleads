@@ -256,8 +256,8 @@ internal fun ItemRow(
                 val numbers = listOfNotNull(
                     stringResource(S.string.camp_leads, s.leads),
                     stringResource(S.string.camp_admitted, s.admitted),
-                    s.perAdmission(item.cost)?.let { stringResource(S.string.camp_per_admission, taka(it)) }
-                        ?: s.perLead(item.cost)?.let { stringResource(S.string.camp_per_lead, taka(it)) }
+                    s.perAdmission(item.cost)?.let { stringResource(S.string.camp_per_admission, taka(kotlin.math.round(it))) }
+                        ?: s.perLead(item.cost)?.let { stringResource(S.string.camp_per_lead, taka(kotlin.math.round(it))) }
                 )
                 Text(numbers.joinToString(" · "), style = At.type.bodySmall, color = if (s.admitted > 0) c.ok.fg else c.textMuted)
             }
