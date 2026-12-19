@@ -718,7 +718,9 @@ private fun activityWords(a: ActivityFilter, state: LeadsState): String {
     val toName = a.to?.let { state.lookups.stage(it) }?.displayName()
     val parts = buildList {
         add(
-            if (a.outcome != null && a.outcome in ActivityFilter.outcomesFor(a.kind)) {
+            if (a.kind == "wa_open" && a.outcome != null) {
+                stringResource(activityKindLabel(a.kind)) + " · " + stringResource(activityOutcomeLabel(a.outcome!!))
+            } else if (a.outcome != null && a.outcome in ActivityFilter.outcomesFor(a.kind)) {
                 stringResource(activityOutcomeLabel(a.outcome!!))
             } else {
                 stringResource(activityKindLabel(a.kind))

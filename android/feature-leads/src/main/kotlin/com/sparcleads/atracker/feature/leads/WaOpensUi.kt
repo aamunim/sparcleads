@@ -2,6 +2,8 @@ package com.sparcleads.atracker.feature.leads
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -158,6 +160,7 @@ private fun dayLabel(day: String, zone: ZoneId): String {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun WaSummaryBody(d: WaOpenSummary, zone: ZoneId, onFix: () -> Unit) {
     val c = At.colors
@@ -174,7 +177,7 @@ internal fun WaSummaryBody(d: WaOpenSummary, zone: ZoneId, onFix: () -> Unit) {
                 )
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Pill(stringResource(S.string.wao_opens_n, d.opens), c.whatsapp)
             if (d.sent > 0) Pill(stringResource(S.string.wao_sent_n, d.sent), c.ok)
             if (d.called > 0) Pill(stringResource(S.string.wao_called_n, d.called), c.info)
