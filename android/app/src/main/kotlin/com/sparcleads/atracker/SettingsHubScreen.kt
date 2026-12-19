@@ -103,6 +103,9 @@ private fun tileText(key: String): Pair<Int, Int> = when (key) {
     "automation" -> S.string.hub_automation_t to S.string.hub_automation_d
     "scoring" -> S.string.hub_scoring_t to S.string.hub_scoring_d
     "sla" -> S.string.hub_sla_t to S.string.hub_sla_d
+    "doublecall" -> S.string.hub_doublecall_t to S.string.hub_doublecall_d
+    "calllock" -> S.string.hub_calllock_t to S.string.hub_calllock_d
+    "notifsettings" -> S.string.hub_notifsettings_t to S.string.hub_notifsettings_d
     else -> S.string.hub_callsync_t to S.string.hub_callsync_d
 }
 

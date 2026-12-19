@@ -138,6 +138,7 @@ import com.sparcleads.atracker.core.model.MoveResult
 import com.sparcleads.atracker.core.model.NextYearPlan
 import com.sparcleads.atracker.core.model.NotNowLead
 import com.sparcleads.atracker.core.model.NotNowReport
+import com.sparcleads.atracker.core.model.NotificationKind
 import com.sparcleads.atracker.core.model.NudgeResult
 import com.sparcleads.atracker.core.model.NumberLead
 import com.sparcleads.atracker.core.model.NumberPatterns
@@ -2531,6 +2532,12 @@ class LeadRepository(private val api: SupabaseRpc) {
     // --- Settings (get_settings / set_setting, §1.17) ---
 
     /** Every setting of the institution: key → (value, version). */
+
+    /** Every notification kind, in order (a platform list, D248). */
+    suspend fun notificationKinds(): Result<List<NotificationKind>> = api.guard {
+        api.supabase.postgrest.from("notification_kinds").select { order("sort", Order.ASCENDING) }.decodeList<NotificationKind>()
+    }
+
     suspend fun settings(): Result<Map<String, Pair<JsonObject, Int>>> = api.rpc<JsonObject>("get_settings").map { all ->
         all.mapNotNull { (k, v) ->
             val o = v as? JsonObject ?: return@mapNotNull null
