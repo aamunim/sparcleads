@@ -1,5 +1,6 @@
 package com.sparcleads.atracker.core.model
 
+import java.time.LocalDate
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
@@ -92,7 +93,7 @@ data class LeadFilters(
             fun list(k: String, v: List<String>) {
                 if (v.isNotEmpty()) put(k, JsonArray(v.map { JsonPrimitive(it) }))
             }
-            nextCall?.let { put("next_call", JsonPrimitive(it)) }
+            nextCall?.let { put("next_call", DayRange.json(it)) }
             list("ratings", ratings)
             list("ai_levels", aiLevels)
             list("stage_ids", stageIds)
@@ -102,13 +103,13 @@ data class LeadFilters(
             list("course_ids", courseIds)
             list("campaign_ids", campaignIds)
             list("lead_type_ids", leadTypeIds)
-            added?.let { put("added", JsonPrimitive(it)) }
-            lastContacted?.let { put("last_contacted", JsonPrimitive(it)) }
+            added?.let { put("added", DayRange.json(it)) }
+            lastContacted?.let { put("last_contacted", DayRange.json(it)) }
             contactBy?.let { put("contact_by", JsonPrimitive(it)) }
-            admitted?.let { put("admitted", JsonPrimitive(it)) }
+            admitted?.let { put("admitted", DayRange.json(it)) }
             list("lost_reason_ids", lostReasonIds)
             papers?.let { put("papers", JsonPrimitive(it)) }
-            visit?.let { put("visit", JsonPrimitive(it)) }
+            visit?.let { put("visit", DayRange.json(it)) }
             list("batch_ids", batchIds)
             activity?.let { put("activity", it.toJson()) }
             fee?.let { put("fee", JsonPrimitive(it)) }
@@ -135,10 +136,11 @@ data class LeadFilters(
         /** Fee / payment (§2.5); payment due and installment late are out of scope (product boundary). */
         val FEE = listOf("negotiating", "discount_waiting", "discount_given", "final", "none", "paid")
 
-        /** Reads a saved filter; unknown keys and values are ignored, date ranges are not kept. */
+        /** Reads a saved filter; unknown keys and values are ignored, a broken date range is dropped. */
         fun from(o: JsonObject): LeadFilters {
             fun list(k: String) = (o[k] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
-            fun one(k: String, allowed: List<String>) = (o[k] as? JsonPrimitive)?.contentOrNull?.takeIf { it in allowed }
+            fun one(k: String, allowed: List<String>) =
+                (o[k] as? JsonPrimitive)?.contentOrNull?.takeIf { it in allowed } ?: (o[k] as? JsonObject)?.let { DayRange.from(it) }
             return LeadFilters(
                 nextCall = one("next_call", NEXT_CALL),
                 ratings = list("ratings").filter { it in RATINGS },
@@ -182,7 +184,10 @@ data class ActivityFilter(
     val whenSel: String = "30d",
     val by: String? = null,
     val min: Int = 1,
-    val not: Boolean = false
+    val not: Boolean = false,
+    /** With [whenSel] "custom": the first and last local day (YYYY-MM-DD). */
+    val fromDay: String? = null,
+    val toDay: String? = null
 ) {
     fun toJson(): JsonObject = JsonObject(
         buildMap {
@@ -194,6 +199,10 @@ data class ActivityFilter(
             }
             if (kind == "note") words?.trim()?.takeIf { it.length >= 2 }?.let { put("words", JsonPrimitive(it)) }
             put("when", JsonPrimitive(whenSel))
+            if (whenSel == CUSTOM) {
+                fromDay?.let { put("from_day", JsonPrimitive(it)) }
+                toDay?.let { put("to_day", JsonPrimitive(it)) }
+            }
             by?.let { put("by", JsonPrimitive(it)) }
             if (min > 1) put("min", JsonPrimitive(min))
             if (not) put("not", JsonPrimitive(true))
@@ -204,6 +213,7 @@ data class ActivityFilter(
         val KINDS = listOf("call", "note", "stage", "visit", "handover", "whatsapp", "fee", "payment", "papers")
         val OUTCOMES = listOf("connected", "no_answer", "busy", "missed")
         val WHEN = listOf("today", "yesterday", "7d", "30d")
+        const val CUSTOM = "custom"
         val MINS = listOf(1, 2, 3, 5, 10)
 
         /** ⚡ Quick chips of the Leads list (§6.4). */
@@ -224,12 +234,52 @@ data class ActivityFilter(
                 from = s("from"),
                 to = s("to"),
                 words = s("words"),
-                whenSel = s("when")?.takeIf { it in WHEN } ?: "30d",
+                whenSel = s("when")?.takeIf { it in WHEN || (it == CUSTOM && DayRange.day(s("from_day") ?: s("to_day")) != null) } ?: "30d",
                 by = s("by"),
                 min = s("min")?.toIntOrNull()?.coerceIn(1, 100) ?: 1,
-                not = s("not") == "true"
-            )
+                not = s("not") == "true",
+                fromDay = DayRange.day(s("from_day"))?.toString(),
+                toDay = DayRange.day(s("to_day"))?.toString()
+            ).let { if (it.whenSel == CUSTOM) it else it.copy(fromDay = null, toDay = null) }
         }
+    }
+}
+
+/**
+ * A custom range of local days in a filter (§2.5 📅), kept in the filter's string as
+ * "2026-12-01..2026-12-10" and sent to `leads_list` as {from, to}. Both ends count.
+ */
+object DayRange {
+    private const val SEP = ".."
+
+    fun day(s: String?): LocalDate? = s?.takeIf {
+        Regex("\\d{4}-\\d{2}-\\d{2}").matches(it)
+    }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+
+    /** The range string for two days, in order; one day when [to] is null. */
+    fun of(from: LocalDate, to: LocalDate? = null): String {
+        val b = to ?: from
+        return if (b < from) "$b$SEP$from" else "$from$SEP$b"
+    }
+
+    /** The two days of a range string, or null for a plain choice such as "today". */
+    fun parse(v: String?): Pair<LocalDate, LocalDate>? {
+        val parts = v?.split(SEP)?.takeIf { it.size == 2 } ?: return null
+        val a = day(parts[0]) ?: return null
+        val b = day(parts[1]) ?: return null
+        return a to b
+    }
+
+    fun json(v: String): kotlinx.serialization.json.JsonElement = parse(v)?.let { (a, b) ->
+        JsonObject(mapOf("from" to JsonPrimitive(a.toString()), "to" to JsonPrimitive(b.toString())))
+    } ?: JsonPrimitive(v)
+
+    /** Reads {from, to}; a missing side copies the other, broken values give null. */
+    fun from(o: JsonObject): String? {
+        val a = day((o["from"] as? JsonPrimitive)?.contentOrNull)
+        val b = day((o["to"] as? JsonPrimitive)?.contentOrNull)
+        val first = a ?: b ?: return null
+        return of(first, b ?: a)
     }
 }
 

@@ -39,7 +39,16 @@ class LeadFilterShots {
                         ratings = listOf("hot", "warm"),
                         stageIds = listOf("s2"),
                         assignedTo = listOf("u1"),
-                        activity = ActivityFilter("call", outcome = "no_answer", min = 3, by = "u2"),
+                        activity = ActivityFilter(
+                            "call",
+                            outcome = "no_answer",
+                            min = 3,
+                            by = "u2",
+                            whenSel = ActivityFilter.CUSTOM,
+                            fromDay = "2026-12-01",
+                            toDay = "2026-12-15"
+                        ),
+                        added = "2026-11-20..2026-12-05",
                         fee = "negotiating"
                     ),
                     order = LeadFiltersConfig.DEFAULT,

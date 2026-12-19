@@ -4879,5 +4879,9 @@
   "lfs_f_discount_given": "ছাড় দেওয়া হয়েছে",
   "lfs_f_final": "🔒 চূড়ান্ত ফি (ভর্তি)",
   "lfs_f_none": "এখনো ফি নিয়ে কথা হয়নি",
-  "lfs_f_paid": "✓ পুরো টাকা দেওয়া"
+  "lfs_f_paid": "✓ পুরো টাকা দেওয়া",
+  "lfs_range_pick": "📅 তারিখ বাছুন",
+  "lfs_range_title": "একটি দিন বা কয়েক দিন বাছুন",
+  "lfs_range_use": "এই দিনগুলো নিন",
+  "lfs_range_clear": "মুছুন"
 }

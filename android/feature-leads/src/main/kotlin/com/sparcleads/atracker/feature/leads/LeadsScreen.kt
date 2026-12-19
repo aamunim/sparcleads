@@ -712,7 +712,13 @@ private fun activityWords(a: ActivityFilter, state: LeadsState): String {
         if (a.kind == "stage" && (a.from != null || a.to != null)) add("${fromName ?: "…"} → ${toName ?: "…"}")
         if (a.kind == "note") a.words?.trim()?.takeIf { it.length >= 2 }?.let { add("“$it”") }
         if (a.min > 1) add(stringResource(S.string.lfs_a_times, a.min))
-        add(stringResource(activityWhenLabel(a.whenSel)))
+        add(
+            if (a.whenSel == ActivityFilter.CUSTOM) {
+                rangeText("${a.fromDay}..${a.toDay}") ?: stringResource(activityWhenLabel("30d"))
+            } else {
+                stringResource(activityWhenLabel(a.whenSel))
+            }
+        )
         a.by?.let { id -> state.filterLists.people.firstOrNull { it.userId == id }?.name?.let { add(it) } }
     }.joinToString(" · ")
     return if (a.not) stringResource(S.string.lfs_a_not, parts) else parts
