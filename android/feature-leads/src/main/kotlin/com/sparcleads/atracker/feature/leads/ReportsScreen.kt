@@ -289,6 +289,7 @@ private fun OverviewTab(r: LeadReport, trend: Trend?, cfg: ReportsCfg, onOpen: (
                 }
             }
             add { ListLine(title = stringResource(S.string.rep_open_notnow), sub = null, onClick = { onOpen("notnow") }) { Chev() } }
+            add { ListLine(title = stringResource(S.string.fbr_title), sub = null, onClick = { onOpen("feedbackreport") }) { Chev() } }
         }
     )
 }
