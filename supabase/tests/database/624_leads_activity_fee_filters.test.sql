@@ -66,7 +66,7 @@ select is(pg_temp.names(jsonb_build_object('activity', jsonb_build_object('kind'
 select is((select r -> 'activity' from jsonb_array_elements(public.leads_list(
         '{"activity": {"kind": "call", "outcome": "no_answer"}}') -> 'rows') r where r ->> 'name' = 'Anis') - 'at',
     '{"n": 3, "by": "Babu", "info": "no_answer"}'::jsonb, 'each row says what the filter found');
-select is((select r -> 'activity' from jsonb_array_elements(public.leads_list('{}') -> 'rows') r limit 1), null,
+select is((select r -> 'activity' from jsonb_array_elements(public.leads_list('{}') -> 'rows') r limit 1), 'null'::jsonb,
     'no activity line without the filter');
 select is(pg_temp.names('{"activity": {"kind": "bogus"}}'), 'Anis, Bina, Chaya', 'an unknown kind is no filter');
 select is(pg_temp.names('{"fee": "negotiating"}'), 'Anis', 'fee: negotiating');
