@@ -55,6 +55,7 @@ import com.sparcleads.atracker.core.ui.TextButton
 import java.io.File
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -82,6 +83,16 @@ internal fun LeadFilesCard(repo: LeadRepository, leadId: String, zone: ZoneId, o
         repo.leadFiles(leadId).onSuccess { files = it }
         if (rules == null) repo.uploadRules().onSuccess { rules = it }
     }
+    // while the server shrinks a PDF, look again every few seconds (up to about five minutes)
+    var looks by remember(leadId) { mutableIntStateOf(0) }
+    val waiting = files?.files?.any { it.shrinking } == true
+    LaunchedEffect(waiting, tick) {
+        if (waiting && looks < 60) {
+            delay(5000)
+            looks++
+            tick++
+        }
+    }
 
     fun send(uris: List<Pair<Uri, String?>>) {
         val folder = files?.folder ?: return
@@ -100,6 +111,7 @@ internal fun LeadFilesCard(repo: LeadRepository, leadId: String, zone: ZoneId, o
                     when {
                         r.error != null -> FilesNote(errorText(r.error!!), r.limitKb?.toString().orEmpty(), bad = true)
                         r.over -> FilesNote(S.string.lfile_still_over, r.limitKb?.toString().orEmpty(), bad = true)
+                        r.compressing -> FilesNote(S.string.lfile_shrinking_note).also { added++ }
                         else -> null.also { added++ }
                     }
                 }.getOrElse { e ->
@@ -240,6 +252,7 @@ internal fun LeadFilesBody(
                             ListLine(
                                 title = file.name,
                                 sub = fileLine(file, zone),
+                                subColor = if (file.processState == "failed") c.warn.fg else c.textMuted,
                                 leading = {
                                     Icon(
                                         if (file.isPdf) AtIcons.FileText else AtIcons.Image,
@@ -288,6 +301,11 @@ internal fun LeadFilesBody(
 
 @Composable
 private fun fileLine(file: LeadFile, zone: ZoneId): String = listOfNotNull(
+    when {
+        file.shrinking -> stringResource(S.string.lfile_shrinking)
+        file.processState == "failed" -> stringResource(S.string.lfile_shrink_failed)
+        else -> null
+    },
     file.paper?.let { localName(it, file.paperBn) },
     UploadPlan.sizeText(file.sizeBytes),
     if (file.width != null && file.height != null) "${file.width}×${file.height}" else null,

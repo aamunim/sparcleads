@@ -2135,6 +2135,29 @@
     <string name="fs_who_hint">Admins can always see the fee card and approve.</string>
     <string name="fs_who_take">Who can take payments</string>
     <string name="fs_who_void">Who can void a payment or refund</string>
+    <string name="fsv_change_key">Change key</string>
+    <string name="fsv_credits_left">Credits left: %1$d</string>
+    <string name="fsv_files_left">Files left this month: %1$d</string>
+    <string name="fsv_ilovepdf_about">Shrinks PDFs that are over their limit, on the server.</string>
+    <string name="fsv_intro">Your own iLovePDF and remove.bg accounts. Keys stay on the server and are never shown again.</string>
+    <string name="fsv_key_ilovepdf">Project public key (project_public_…)</string>
+    <string name="fsv_key_removebg">API key</string>
+    <string name="fsv_key_shape">This key does not look right.</string>
+    <string name="fsv_keys_note">Get the iLovePDF key from developer.ilovepdf.com (Projects) and the remove.bg key from remove.bg (API keys).</string>
+    <string name="fsv_last_ok">Last worked: %1$s</string>
+    <string name="fsv_remove">Remove</string>
+    <string name="fsv_remove_q">Remove the %1$s key?</string>
+    <string name="fsv_remove_text">The app stops using this account until a new key is saved.</string>
+    <string name="fsv_removebg_about">Removes photo backgrounds for passport photos.</string>
+    <string name="fsv_save_key">Save key</string>
+    <string name="fsv_state_failed">Problem</string>
+    <string name="fsv_state_no_credit">Out of credit</string>
+    <string name="fsv_state_no_key">No key</string>
+    <string name="fsv_state_ok">Working</string>
+    <string name="fsv_state_refused">Key refused</string>
+    <string name="fsv_state_testing">Testing…</string>
+    <string name="fsv_test">Test</string>
+    <string name="fsv_title">File services</string>
     <string name="gd_add">Add a guardian</string>
     <string name="gd_call">Call</string>
     <string name="gd_edit">Change the guardian</string>
@@ -2385,6 +2408,8 @@
     <string name="hub_fees_t">Fee &amp; discount</string>
     <string name="hub_fields_d">Extra details on leads: GPA, blood group, hostel</string>
     <string name="hub_fields_t">Own fields</string>
+    <string name="hub_fileservices_d">iLovePDF and remove.bg accounts</string>
+    <string name="hub_fileservices_t">File services</string>
     <string name="hub_filters_d">Which filters the Leads list shows and in what order, shared filters</string>
     <string name="hub_filters_t">Lead filters</string>
     <string name="hub_forms_d">Which fields show or are required; web form protection</string>
@@ -3011,7 +3036,7 @@
     <string name="lfile_deleted">Deleted \"%1$s\".</string>
     <string name="lfile_err_only_image">This paper takes pictures only.</string>
     <string name="lfile_err_only_pdf">This paper takes PDF only.</string>
-    <string name="lfile_err_pdf_big">The PDF is over %1$s KB. PDF compression is coming soon.</string>
+    <string name="lfile_err_pdf_big">The PDF is over %1$s KB. An admin can add iLovePDF in Settings → File services to shrink big PDFs.</string>
     <string name="lfile_err_type">Only pictures and PDF files can be added.</string>
     <string name="lfile_err_unreadable">This file could not be read.</string>
     <string name="lfile_failed">Could not send the file. %1$s</string>
@@ -3024,6 +3049,9 @@
     <string name="lfile_rule_exact">Picture %1$d×%2$d px, up to %3$d KB</string>
     <string name="lfile_rule_pdf">PDF up to %1$d KB</string>
     <string name="lfile_rule_side">Picture up to %1$d px, %2$d KB</string>
+    <string name="lfile_shrink_failed">Could not shrink</string>
+    <string name="lfile_shrinking">Shrinking…</string>
+    <string name="lfile_shrinking_note">Added. The PDF is being shrunk on the server.</string>
     <string name="lfile_still_over">Added, but the picture is still over %1$s KB.</string>
     <string name="lfile_title">Files</string>
     <string name="lfile_uploading">Sending %1$d of %2$d…</string>
@@ -5175,7 +5203,7 @@
     <string name="up_passport_sub">Opens the photo editor: background and face size.</string>
     <string name="up_pdf_kb">PDF (KB)</string>
     <string name="up_pdf_kb_own">PDF limit (KB, empty = default)</string>
-    <string name="up_phone_note">PDFs over their limit are refused for now; automatic PDF compression comes next.</string>
+    <string name="up_phone_note">A PDF over its limit is shrunk on the server when iLovePDF is added in File services; otherwise it is refused.</string>
     <string name="up_picture_cap">PICTURE</string>
     <string name="up_read_only">Only admins and the Admission Officer can change upload rules.</string>
     <string name="up_save_hint">Saving changes it for everyone.</string>

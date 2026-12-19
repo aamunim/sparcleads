@@ -80,4 +80,25 @@ class UploadsTest {
         assertEquals("i/l", f.folder)
         assertFalse(f.files[0].isPdf)
     }
+
+    @Test
+    fun fileServiceStates() {
+        assertEquals("no_key", FileService("ilovepdf").state)
+        assertEquals("testing", FileService("ilovepdf", keyHint = "••••abcd", testState = "pending").state)
+        assertEquals("refused", FileService("removebg", keyHint = "••••abcd", testState = "failed", lastProblem = "key_refused").state)
+        assertEquals("ok", FileService("removebg", keyHint = "••••abcd", testState = "ok").state)
+        assertTrue(FileService.looksRight("ilovepdf", "project_public_0123456789abcdef0123456789"))
+        assertFalse(FileService.looksRight("ilovepdf", "secret_key_0123456789abcdef"))
+        assertTrue(FileService.looksRight("removebg", "AbCdEfGh12345678WxYz9876"))
+        assertEquals("removebg", FileServices().of("removebg").service)
+    }
+
+    @Test
+    fun pdfCompressReachesTheRule() {
+        val r = Json { ignoreUnknownKeys = true }.decodeFromString<UploadRules>("""{"pdf_compress":true}""")
+        assertTrue(r.ruleFor(null).pdfCompress)
+        assertFalse(rules.ruleFor(null).pdfCompress)
+        val f = LeadFile("f", "a.pdf", "application/pdf", path = "i/l/a.pdf", processState = "working")
+        assertTrue(f.shrinking)
+    }
 }

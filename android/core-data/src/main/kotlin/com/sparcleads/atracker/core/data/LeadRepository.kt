@@ -78,6 +78,8 @@ import com.sparcleads.atracker.core.model.ExternalAppsPage
 import com.sparcleads.atracker.core.model.FeedbackReport
 import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.FieldDraft
+import com.sparcleads.atracker.core.model.FileService
+import com.sparcleads.atracker.core.model.FileServices
 import com.sparcleads.atracker.core.model.FilterLists
 import com.sparcleads.atracker.core.model.FormEntry
 import com.sparcleads.atracker.core.model.FormReviewResult
@@ -2609,6 +2611,23 @@ class LeadRepository(private val api: SupabaseRpc) {
             ).getOrThrow()
         }
     }
+
+    /** The institution's iLovePDF and remove.bg accounts (admins, D253). */
+    suspend fun fileServices(): Result<FileServices> = api.rpc("file_services")
+
+    suspend fun fileServiceKeySet(service: String, key: String): Result<FileService> = api.rpc(
+        "file_service_key_set",
+        buildJsonObject {
+            put("p_service", service)
+            put("p_key", key)
+        }
+    )
+
+    suspend fun fileServiceKeyRemove(service: String): Result<FileService> =
+        api.rpc("file_service_key_remove", buildJsonObject { put("p_service", service) })
+
+    suspend fun fileServiceTest(service: String): Result<FileService> =
+        api.rpc("file_service_test", buildJsonObject { put("p_service", service) })
 
     /** A lead's files and the storage folder for new ones (D252). */
     suspend fun leadFiles(leadId: String): Result<LeadFiles> = api.rpc("lead_files_list", buildJsonObject { put("p_lead", leadId) })
