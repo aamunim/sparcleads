@@ -17,7 +17,7 @@ const info: FeedbackInfo = {
   question_bn: "স্যাম্পল কলেজে আপনার ভিজিট কেমন ছিল?",
   ask_comment: true,
 };
-const token = "Ab12Cd34Ef56Gh78Ij90Kl";
+const token = "Ab12".repeat(5) + "Cd";
 
 describe("feedbackForm", () => {
   afterEach(() => vi.unstubAllEnvs());
