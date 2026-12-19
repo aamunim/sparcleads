@@ -5714,6 +5714,9 @@ isOneToOne: false
 "delete_my_account":
 { Args: { "p_password": string,"p_reason"?: string }; Returns: Json
                            },
+"delete_role":
+{ Args: { "p_key": string }; Returns: Json
+                           },
 "deleted_leads":
 { Args: { "p_offset"?: number,"p_q"?: string }; Returns: Json
                            },
@@ -6763,6 +6766,9 @@ isOneToOne: false
 "revoke_my_sessions":
 { Args: { "p_session_id"?: string }; Returns: number
                            },
+"roles_overview":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "rule_delete":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -6798,6 +6804,9 @@ isOneToOne: false
                            },
 "save_phone_call":
 { Args: { "p_called_at": string,"p_device_call_id": string,"p_device_id": string,"p_direction": string,"p_duration_sec": number,"p_lead_id": string,"p_notes": string,"p_outcome": string,"p_sim_label"?: string }; Returns: string
+                           },
+"save_role":
+{ Args: { "p_acts_as": string,"p_description": string,"p_key": string,"p_name_bn": string,"p_name_en": string,"p_permissions": (string)[] }; Returns: Json
                            },
 "saved_filter_delete":
 { Args: { "p_id": string }; Returns: undefined
