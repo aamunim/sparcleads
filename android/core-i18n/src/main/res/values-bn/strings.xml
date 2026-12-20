@@ -933,10 +933,13 @@
     <string name="bld_m_rate_leads">ভর্তি %</string>
     <string name="bld_m_sum_calls">কথার মিনিট</string>
     <string name="bld_m_sum_money">মোট টাকা</string>
+    <string name="bld_many_note">%1$s-এ একাধিক পছন্দ থাকতে পারে, তাই একটি রেকর্ড একাধিক সারিতে গোনা হতে পারে। মোটে সেটি একবারই গোনা হয়।</string>
     <string name="bld_me">আমি</string>
     <string name="bld_measure">কী মাপবে</string>
+    <string name="bld_no">না</string>
     <string name="bld_none">কিছু না</string>
     <string name="bld_other">অন্যান্য</string>
+    <string name="bld_own_fields">নিজস্ব ফিল্ড</string>
     <string name="bld_period">সময়</string>
     <string name="bld_prev_x">এক বছর আগে: %1$s (%2$d টি রেকর্ড)</string>
     <string name="bld_prev_year">এক বছর আগের একই সময়ও দেখাও</string>
@@ -965,6 +968,7 @@
     <string name="bld_weekdays">সোম,মঙ্গল,বুধ,বৃহস্পতি,শুক্র,শনি,রবি</string>
     <string name="bld_weekdays_sun">রবি,সোম,মঙ্গল,বুধ,বৃহস্পতি,শুক্র,শনি</string>
     <string name="bld_year_before">এক বছর আগে</string>
+    <string name="bld_yes">হ্যাঁ</string>
     <string name="board_empty">এখানে কোনো লিড নেই</string>
     <string name="board_load_error">লিড লোড হয়নি।</string>
     <string name="board_more">+ আরও %1$dটি</string>

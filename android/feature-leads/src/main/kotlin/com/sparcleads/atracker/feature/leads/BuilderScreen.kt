@@ -277,7 +277,13 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, openReportId: String? = nu
             if (running) {
                 Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             }
-            result?.let { BuilderTable(it, cfg.chart) { ch -> cfg = cfg.copy(chart = ch) } }
+            result?.let { r ->
+                // a many-choice grouping can put one record under several rows (D269)
+                fields.firstOrNull { it.many && it.dim in r.groupBy }?.let { m ->
+                    Text(stringResource(S.string.bld_many_note, m.label(bn)), style = At.type.caption, color = c.textMuted)
+                }
+                BuilderTable(r, cfg.chart) { ch -> cfg = cfg.copy(chart = ch) }
+            }
         }
     }
     if (filtering) {
@@ -299,6 +305,25 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, openReportId: String? = nu
                         l?.stages.orEmpty().filter { it.isActive }.map { LookupItem(it.id, it.name, it.nameBn) },
                         cfg.stageIds
                     ) { cfg = cfg.copy(stageIds = it) }
+                    // own choice, many-choice and yes/no fields that fit the source (D269)
+                    val own = fields.filter { BuilderSpec.fieldFits(it.dim, cfg.source) }
+                    if (own.isNotEmpty()) {
+                        Text(stringResource(S.string.bld_own_fields), style = At.type.label, color = c.textMuted)
+                    }
+                    val yes = stringResource(S.string.bld_yes)
+                    val no = stringResource(S.string.bld_no)
+                    own.forEach { fd ->
+                        val items = if (fd.type == "yes_no") {
+                            listOf(LookupItem("true", yes, yes), LookupItem("false", no, no))
+                        } else {
+                            fd.options.map { o -> LookupItem(o.key, o.label(false), o.label(true)) }
+                        }
+                        FilterSection(fd.label(bn), items, cfg.fieldFilters[fd.dim].orEmpty()) { picked ->
+                            cfg = cfg.copy(
+                                fieldFilters = if (picked.isEmpty()) cfg.fieldFilters - fd.dim else cfg.fieldFilters + (fd.dim to picked)
+                            )
+                        }
+                    }
                 }
             },
             confirmButton = { TextButton(onClick = { filtering = false }) { Text(stringResource(S.string.common_close)) } }

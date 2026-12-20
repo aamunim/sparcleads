@@ -60,15 +60,25 @@ data class BuilderConfig(
     val courseIds: List<String> = emptyList(),
     val sourceIds: List<String> = emptyList(),
     val branchIds: List<String> = emptyList(),
-    val stageIds: List<String> = emptyList()
+    val stageIds: List<String> = emptyList(),
+    /** Own-field filters (D269): `field:<record>.<key>` → the picked option keys, or "true" / "false". */
+    val fieldFilters: Map<String, List<String>> = emptyMap()
 ) {
-    val filterCount get() = courseIds.size + sourceIds.size + branchIds.size + stageIds.size
+    val filterCount get() = courseIds.size + sourceIds.size + branchIds.size + stageIds.size + fieldFilters.values.sumOf { it.size }
+
+    /** Picks or unpicks [value] of the own field [dim]; a field with nothing picked is dropped. */
+    fun toggleField(dim: String, value: String): BuilderConfig {
+        val now = fieldFilters[dim].orEmpty()
+        val next = if (value in now) now - value else now + value
+        return copy(fieldFilters = if (next.isEmpty()) fieldFilters - dim else fieldFilters + (dim to next))
+    }
 
     /** Changing the source keeps only what still fits it. */
     fun withSource(s: String): BuilderConfig = copy(
         source = s,
         measure = if (measure in BuilderSpec.measures(s)) measure else "count",
-        groupBy = groupBy.filter { it in BuilderSpec.dims(s) || BuilderSpec.fieldFits(it, s) }
+        groupBy = groupBy.filter { it in BuilderSpec.dims(s) || BuilderSpec.fieldFits(it, s) },
+        fieldFilters = fieldFilters.filterKeys { BuilderSpec.fieldFits(it, s) }
     )
 
     private fun filters(): JsonObject = buildJsonObject {
@@ -79,6 +89,10 @@ data class BuilderConfig(
         arr("source_ids", sourceIds)
         arr("branch_ids", branchIds)
         arr("stage_ids", stageIds)
+        val own = fieldFilters.filterValues { it.isNotEmpty() }
+        if (own.isNotEmpty()) {
+            put("fields", JsonObject(own.mapValues { (_, v) -> JsonArray(v.map { JsonPrimitive(it) }) }))
+        }
     }
 
     fun request(from: String, to: String): JsonObject = buildJsonObject {
@@ -116,21 +130,40 @@ data class BuilderConfig(
                 courseIds = strings(f?.get("course_ids")),
                 sourceIds = strings(f?.get("source_ids")),
                 branchIds = strings(f?.get("branch_ids")),
-                stageIds = strings(f?.get("stage_ids"))
+                stageIds = strings(f?.get("stage_ids")),
+                fieldFilters = (f?.get("fields") as? JsonObject)
+                    ?.mapValues { (_, v) -> strings(v) }
+                    ?.filterValues { it.isNotEmpty() }
+                    .orEmpty()
             ).withSource(source)
         }
     }
 }
 
-/** An own choice or yes/no field the builder can group by (D262). */
+/** An own choice, many-choice or yes/no field the builder can group and filter by (D262, D269). */
 @Serializable
 data class BuilderField(
     val dim: String,
     val entity: String = "lead",
+    val type: String = "dropdown",
+    @SerialName("label_en") val labelEn: String = "",
+    @SerialName("label_bn") val labelBn: String = "",
+    val options: List<BuilderOption> = emptyList()
+) {
+    fun label(bangla: Boolean) = if (bangla && labelBn.isNotBlank()) labelBn else labelEn
+
+    /** A many-choice field puts a row under each of its choices, so groups can add up to more than the total. */
+    val many get() = type == "multi_select"
+}
+
+/** One choice of an own field. */
+@Serializable
+data class BuilderOption(
+    val key: String,
     @SerialName("label_en") val labelEn: String = "",
     @SerialName("label_bn") val labelBn: String = ""
 ) {
-    fun label(bangla: Boolean) = if (bangla && labelBn.isNotBlank()) labelBn else labelEn
+    fun label(bangla: Boolean) = if (bangla && labelBn.isNotBlank()) labelBn else labelEn.ifBlank { key }
 }
 
 @Serializable

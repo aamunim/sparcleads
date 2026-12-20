@@ -63,4 +63,20 @@ class BuilderConfigTest {
         val cfg = BuilderConfig(source = "payments", measure = "sum", groupBy = listOf("field:payment.paid_by", "field:lead.hostel"))
         assertEquals(listOf("field:lead.hostel"), cfg.withSource("leads").groupBy)
     }
+
+    @Test
+    fun ownFieldFiltersRoundTripAndFollowTheSource() {
+        // D269: own-field filters are saved, counted, toggled, and dropped when the source no longer fits
+        val c = BuilderConfig(source = "admissions")
+            .toggleField("field:lead.blood_group", "b_pos")
+            .toggleField("field:student.shift", "day")
+            .toggleField("field:student.shift", "night")
+        assertEquals(3, c.filterCount)
+        assertEquals(c, BuilderConfig.fromJson(c.toJson()))
+        val fields = (c.request("2026-12-01", "2026-12-05")["filters"] as kotlinx.serialization.json.JsonObject)["fields"]
+            as kotlinx.serialization.json.JsonObject
+        assertEquals(2, (fields["field:student.shift"] as JsonArray).size)
+        assertEquals(mapOf("field:lead.blood_group" to listOf("b_pos")), c.withSource("leads").fieldFilters)
+        assertTrue(c.toggleField("field:lead.blood_group", "b_pos").fieldFilters.keys == setOf("field:student.shift"))
+    }
 }
