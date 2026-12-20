@@ -4,9 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.sparcleads.atracker.core.model.FieldCondition
 import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.FieldMode
 import com.sparcleads.atracker.core.model.FormRules
+import com.sparcleads.atracker.core.model.FormSection
 import com.sparcleads.atracker.core.model.FormSettings
 import com.sparcleads.atracker.core.model.FormSummary
 import com.sparcleads.atracker.core.model.FormTestResult
@@ -105,6 +107,42 @@ class FormLayoutShots {
             },
             changed = true, busy = false, saved = false, error = null, test = null,
             onChange = {}, onReset = {}, onTest = {}, onPublish = {}, onRetry = {}, onBack = {}
+        )
+    }
+
+    @Config(qualifiers = "bn-w390dp-h2600dp-xhdpi")
+    @Test
+    fun sections() = shot("fl-sections") {
+        val draft = formDraftOf(leadSettings, defs).let {
+            it.copy(
+                modes = it.modes + ("birth_date" to FieldMode.SHOW),
+                conditions = mapOf(
+                    "ssc_gpa" to FieldCondition("hostel", listOf("true")),
+                    "birth_date" to FieldCondition("rating", listOf("hot"))
+                ),
+                sections = mapOf("blood_group" to FormSection("স্বাস্থ্য ও থাকা", "Health and stay", collapsed = true)),
+                clearHidden = true
+            )
+        }
+        FormEditBody(
+            "add_lead", leadSettings, defs, draft,
+            changed = true, busy = false, saved = false, error = null, test = null,
+            onChange = {}, onReset = {}, onTest = {}, onPublish = {}, onRetry = {}, onBack = {}
+        )
+    }
+
+    @Test fun conditionSheet() = shot("fl-condition") {
+        ConditionSheet(
+            field = defs[0],
+            current = FieldCondition("blood_group", listOf("a")),
+            controllers = listOf(
+                Controller("rating", "রেটিং", listOf("hot" to "গরম", "warm" to "উষ্ণ", "cold" to "ঠান্ডা")),
+                Controller("blood_group", "রক্তের গ্রুপ", listOf("a" to "A+", "b" to "B+", "o" to "O+")),
+                Controller("hostel", "হোস্টেল লাগবে", listOf("true" to "হ্যাঁ", "false" to "না"))
+            ),
+            bangla = true,
+            onSave = {},
+            onDismiss = {}
         )
     }
 

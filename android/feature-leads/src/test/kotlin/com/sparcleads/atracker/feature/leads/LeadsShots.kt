@@ -4,6 +4,11 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.sparcleads.atracker.core.model.DuplicateLead
+import com.sparcleads.atracker.core.model.FieldCondition
+import com.sparcleads.atracker.core.model.FieldDef
+import com.sparcleads.atracker.core.model.FieldMode
+import com.sparcleads.atracker.core.model.FormRules
+import com.sparcleads.atracker.core.model.FormSection
 import com.sparcleads.atracker.core.model.LeadDraft
 import com.sparcleads.atracker.core.model.LeadForm
 import com.sparcleads.atracker.core.model.LeadRow
@@ -18,6 +23,8 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -175,8 +182,9 @@ class LeadsShots {
 
     // Add lead, Import numbers and Drafts (D224)
 
-    private class FixedEditor(form: LeadForm, lookups: Lookups) : LeadEditor {
-        override val state = MutableStateFlow(LeadEditState(form = form, lookups = lookups))
+    private class FixedEditor(form: LeadForm, lookups: Lookups, rules: FormRules = FormRules(), fields: List<FieldDef> = emptyList()) :
+        LeadEditor {
+        override val state = MutableStateFlow(LeadEditState(form = form, lookups = lookups, fields = fields, rules = rules))
         override fun edit(change: (LeadForm) -> LeadForm) {
             state.value = state.value.copy(form = change(state.value.form))
         }
@@ -213,6 +221,46 @@ class LeadsShots {
     @Test fun addLead() = addLead("add-lead", false)
 
     @Test fun addLeadDark() = addLead("add-lead-dark", true)
+
+    // Sections and conditional fields of the layout (D255): Group shows for class 9 or 10, Room only with a hostel
+    @Config(qualifiers = "bn-w390dp-h2400dp-xhdpi")
+    @Test
+    fun addLeadSections() {
+        val opts = """{"options":[{"key":"c9","label_en":"Nine","label_bn":"নবম"},{"key":"c10","label_en":"Ten","label_bn":"দশম"},""" +
+            """{"key":"c6","label_en":"Six","label_bn":"ষষ্ঠ"}]}"""
+        val fields = listOf(
+            FieldDef("1", "class", "dropdown", "Class", "শ্রেণি", sort = 1, config = Json.parseToJsonElement(opts).jsonObject),
+            FieldDef("2", "group_name", "text", "Group", "বিভাগ", sort = 2),
+            FieldDef("3", "hostel", "yes_no", "Needs hostel", "হোস্টেল লাগবে", sort = 3),
+            FieldDef("4", "room", "text", "Room type", "রুমের ধরন", sort = 4),
+            FieldDef("5", "blood_group", "text", "Blood group", "রক্তের গ্রুপ", sort = 5)
+        )
+        val rules = FormRules(
+            mapOf("group_name" to FieldMode.REQUIRED),
+            listOf("class", "group_name", "hostel", "room", "blood_group"),
+            conditions = mapOf(
+                "group_name" to FieldCondition("class", listOf("c9", "c10")),
+                "room" to FieldCondition("hostel", listOf("true"))
+            ),
+            sections = mapOf(
+                "hostel" to FormSection("থাকা", "Stay"),
+                "blood_group" to FormSection("স্বাস্থ্য", "Health", collapsed = true)
+            )
+        )
+        rule.setContent {
+            AppTheme {
+                LeadEditScreen(
+                    FixedEditor(form.copy(custom = mapOf("class" to "c9", "hostel" to "false")), lookups, rules, fields),
+                    isNew = true,
+                    onSaved = {},
+                    onOpenLead = {},
+                    onBack = {},
+                    onImport = {}
+                )
+            }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/add-lead-sections.png")
+    }
 
     private val hour = 60L * 60 * 1000
     private val entries = listOf(

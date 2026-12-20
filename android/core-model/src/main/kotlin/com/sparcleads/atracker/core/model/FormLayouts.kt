@@ -14,15 +14,41 @@ import kotlinx.serialization.json.jsonPrimitive
 /** How a form treats one field (D230). */
 enum class FieldMode { SHOW, REQUIRED, HIDDEN }
 
+/** "Show only when [key] is one of [values]" (D255); [key] is `rating` or an own choice / yes-no field. */
+data class FieldCondition(val key: String, val values: List<String>) {
+    /** Holds for these typed values ([raw] as the form keeps them; several choices joined with ","). */
+    fun holds(raw: Map<String, String>, rating: String? = null): Boolean {
+        val v = if (key == "rating") rating.orEmpty() else raw[key].orEmpty()
+        return v.split(',').map { it.trim() }.any { it.isNotEmpty() && it in values }
+    }
+
+    fun toJson(): JsonObject = JsonObject(mapOf("key" to JsonPrimitive(key), "values" to JsonArray(values.map { JsonPrimitive(it) })))
+}
+
+/** A titled group of own fields that starts at one field (D255); the first, untitled group holds the rest. */
+data class FormSection(val titleBn: String = "", val titleEn: String = "", val collapsed: Boolean = false) {
+    fun title(bangla: Boolean): String = (if (bangla) titleBn else titleEn).ifBlank { titleBn.ifBlank { titleEn } }
+}
+
 /**
- * A form's published layout as the app uses it (D230): one section of fields, each shown, required or
- * hidden. Fields the layout does not name keep their defaults: the course is required (§2.10.2), the
- * rest shown, custom fields after the named ones in their own order.
+ * A form's published layout as the app uses it (D230, D255): fields shown, required or hidden; own fields that
+ * show only on a condition; titled sections of own fields, each starting at a field ([sections] by that key);
+ * and whether answers a condition hides are cleared on save. Fields the layout does not name keep their
+ * defaults: the course is required (§2.10.2), the rest shown, custom fields after the named ones in their own order.
  */
-data class FormRules(val modes: Map<String, FieldMode> = emptyMap(), val order: List<String> = emptyList()) {
+data class FormRules(
+    val modes: Map<String, FieldMode> = emptyMap(),
+    val order: List<String> = emptyList(),
+    val conditions: Map<String, FieldCondition> = emptyMap(),
+    val sections: Map<String, FormSection> = emptyMap(),
+    val clearHidden: Boolean = false
+) {
     fun mode(key: String): FieldMode = modes[key] ?: if (key == "course") FieldMode.REQUIRED else FieldMode.SHOW
     fun hidden(key: String) = mode(key) == FieldMode.HIDDEN
     fun required(key: String) = mode(key) == FieldMode.REQUIRED
+
+    /** Whether [key]'s condition (if any) holds for these values. */
+    fun shows(key: String, raw: Map<String, String>, rating: String? = null): Boolean = conditions[key]?.holds(raw, rating) ?: true
 
     /** Custom fields this form shows, in the layout's order; a field the layout requires reads as required. */
     fun apply(defs: List<FieldDef>): List<FieldDef> {
@@ -40,6 +66,29 @@ data class FormRules(val modes: Map<String, FieldMode> = emptyMap(), val order: 
             }
     }
 
+    /** The fields of [apply] whose conditions hold for these values (D255). */
+    fun visible(defs: List<FieldDef>, raw: Map<String, String>, rating: String? = null): List<FieldDef> =
+        apply(defs).filter { shows(it.key, raw, rating) }
+
+    /** [fields] split into their sections, in order; the first group has no section. Empty groups are left out. */
+    fun grouped(fields: List<FieldDef>): List<Pair<FormSection?, List<FieldDef>>> {
+        val sectionOf = HashMap<String, String>()
+        var current: String? = null
+        order.forEach { k ->
+            if (k in sections) current = k
+            current?.let { sectionOf[k] = it }
+        }
+        val groups = LinkedHashMap<String?, MutableList<FieldDef>>()
+        groups[null] = mutableListOf()
+        order.filter { it in sections }.forEach { groups[it] = mutableListOf() }
+        fields.forEach { f -> groups.getValue(sectionOf[f.key]).add(f) }
+        return groups.filterValues { it.isNotEmpty() }.map { (k, v) -> (k?.let { sections[it] }) to v }
+    }
+
+    /** Raw values with the answers of fields a condition hides removed, when the layout says so. */
+    fun cleared(raw: Map<String, String>, rating: String? = null): Map<String, String> =
+        if (!clearHidden) raw else raw.filterKeys { shows(it, raw, rating) }
+
     /** Built-in fields the form requires that [form] leaves empty, for the "fill these" line. */
     fun missing(form: LeadForm): List<String> = LEAD_BUILTINS.filter { k ->
         k != "course" && required(k) && when (k) {
@@ -56,20 +105,42 @@ data class FormRules(val modes: Map<String, FieldMode> = emptyMap(), val order: 
         }
     }
 
-    /** The layout to publish: these rules over the fields [keys], in that order. Keeps [base]'s other keys. */
+    /**
+     * The layout to publish: these rules over the fields [keys], in that order, split where a section starts.
+     * Keeps [base]'s other keys.
+     */
     fun toLayout(keys: List<String>, base: JsonObject? = null): JsonObject {
-        val fields = keys.map { k ->
+        fun field(k: String): JsonObject {
             val m = mode(k)
-            JsonObject(
+            return JsonObject(
                 buildMap {
                     put("key", JsonPrimitive(k))
                     if (m == FieldMode.HIDDEN) put("hidden", JsonPrimitive(true))
                     put("required", JsonPrimitive(m == FieldMode.REQUIRED))
+                    val c = conditions[k]
+                    if (c != null && m != FieldMode.HIDDEN) put("show_if", c.toJson())
                 }
             )
         }
-        val section = JsonObject(mapOf("title_en" to JsonPrimitive(""), "title_bn" to JsonPrimitive(""), "fields" to JsonArray(fields)))
-        return JsonObject((base ?: JsonObject(emptyMap())) + ("sections" to JsonArray(listOf(section))))
+        val groups = mutableListOf<Pair<FormSection, MutableList<String>>>(FormSection() to mutableListOf())
+        keys.forEach { k ->
+            val sec = sections[k]
+            if (sec != null && groups.last().second.isNotEmpty()) groups += sec to mutableListOf()
+            groups.last().second += k
+        }
+        val list = groups.map { (sec, ks) ->
+            JsonObject(
+                buildMap {
+                    put("title_en", JsonPrimitive(sec.titleEn.trim()))
+                    put("title_bn", JsonPrimitive(sec.titleBn.trim()))
+                    if (sec.collapsed) put("collapsed", JsonPrimitive(true))
+                    put("fields", JsonArray(ks.map { field(it) }))
+                }
+            )
+        }
+        var out = (base ?: JsonObject(emptyMap())) + ("sections" to JsonArray(list))
+        out = if (clearHidden) out + ("clear_hidden_on_save" to JsonPrimitive(true)) else out - "clear_hidden_on_save"
+        return JsonObject(out)
     }
 
     companion object {
@@ -81,20 +152,38 @@ data class FormRules(val modes: Map<String, FieldMode> = emptyMap(), val order: 
         /** Built-in fields of the public apply form, in the page's order. */
         val PUBLIC_BUILTINS = listOf("name", "phone", "course", "education", "call_time", "area", "note")
 
+        /** Own field kinds a condition can use (D255). */
+        val CONDITION_TYPES = setOf("dropdown", "multi_select", "yes_no")
+
         fun from(layout: JsonObject?): FormRules {
-            val fields = (layout?.get("sections") as? JsonArray).orEmpty()
-                .flatMap { s -> ((s as? JsonObject)?.get("fields") as? JsonArray).orEmpty() }
-                .mapNotNull { it as? JsonObject }
             val modes = LinkedHashMap<String, FieldMode>()
-            fields.forEach { f ->
-                val key = f["key"]?.jsonPrimitive?.contentOrNull ?: return@forEach
-                modes[key] = when {
-                    f["hidden"]?.jsonPrimitive?.booleanOrNull == true -> FieldMode.HIDDEN
-                    f["required"]?.jsonPrimitive?.booleanOrNull == true -> FieldMode.REQUIRED
-                    else -> FieldMode.SHOW
+            val conditions = HashMap<String, FieldCondition>()
+            val sections = HashMap<String, FormSection>()
+            (layout?.get("sections") as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.forEachIndexed { i, s ->
+                val fields = (s["fields"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
+                fields.forEachIndexed { j, f ->
+                    val key = f["key"]?.jsonPrimitive?.contentOrNull ?: return@forEachIndexed
+                    modes[key] = when {
+                        f["hidden"]?.jsonPrimitive?.booleanOrNull == true -> FieldMode.HIDDEN
+                        f["required"]?.jsonPrimitive?.booleanOrNull == true -> FieldMode.REQUIRED
+                        else -> FieldMode.SHOW
+                    }
+                    (f["show_if"] as? JsonObject)?.let { c ->
+                        val ck = c["key"]?.jsonPrimitive?.contentOrNull
+                        val vs = (c["values"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+                        if (ck != null && vs.isNotEmpty()) conditions[key] = FieldCondition(ck, vs)
+                    }
+                    if (i > 0 && j == 0) {
+                        sections[key] = FormSection(
+                            s["title_bn"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                            s["title_en"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                            s["collapsed"]?.jsonPrimitive?.booleanOrNull == true
+                        )
+                    }
                 }
             }
-            return FormRules(modes, modes.keys.toList())
+            val clear = layout?.get("clear_hidden_on_save")?.jsonPrimitive?.booleanOrNull == true
+            return FormRules(modes, modes.keys.toList(), conditions, sections, clear)
         }
     }
 }

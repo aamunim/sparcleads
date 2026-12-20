@@ -6,11 +6,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
@@ -18,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -25,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.CustomFields
 import com.sparcleads.atracker.core.model.FieldDef
+import com.sparcleads.atracker.core.model.FormSection
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtCard
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -59,11 +64,33 @@ internal fun CustomFieldInputs(
     fields: List<FieldDef>,
     values: Map<String, String>,
     problems: Map<String, String>,
+    section: FormSection? = null,
     onChange: (String, String) -> Unit
 ) {
     val bn = bangla()
     val c = At.colors
-    CapText(stringResource(S.string.cf_section))
+    // a titled section of the layout (D255) folds; one with a problem opens
+    var open by remember(section) { mutableStateOf(section?.collapsed != true) }
+    val hasProblem = fields.any { it.key in problems }
+    if (section == null) {
+        CapText(stringResource(S.string.cf_section))
+    } else {
+        Row(
+            Modifier.fillMaxWidth().clickable { open = !open }.padding(vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            CapText(section.title(bn), Modifier.weight(1f))
+            Icon(
+                if (open || hasProblem) AtIcons.ChevronUp else AtIcons.ChevronDown,
+                stringResource(if (open || hasProblem) S.string.cf_fold else S.string.cf_unfold),
+                tint = c.textMuted
+            )
+        }
+    }
+    if (!open && !hasProblem) {
+        Text(stringResource(S.string.cf_folded, fields.size), style = At.type.bodySmall, color = c.textMuted)
+        return
+    }
     AtCard(padding = PaddingValues(16.dp)) {
         fields.forEach { f ->
             val v = values[f.key].orEmpty()

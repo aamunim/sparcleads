@@ -1,6 +1,7 @@
 package com.sparcleads.atracker
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -30,10 +31,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.FieldCondition
 import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.FieldMode
 import com.sparcleads.atracker.core.model.FormProtection
 import com.sparcleads.atracker.core.model.FormRules
+import com.sparcleads.atracker.core.model.FormSection
 import com.sparcleads.atracker.core.model.FormSettings
 import com.sparcleads.atracker.core.model.FormSummary
 import com.sparcleads.atracker.core.model.FormTestResult
@@ -43,6 +46,7 @@ import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtCard
 import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtScreen
+import com.sparcleads.atracker.core.ui.AtSheet
 import com.sparcleads.atracker.core.ui.AtSpace
 import com.sparcleads.atracker.core.ui.Banner
 import com.sparcleads.atracker.core.ui.BottomActionBar
@@ -53,6 +57,7 @@ import com.sparcleads.atracker.core.ui.NavRow
 import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.RowGroup
 import com.sparcleads.atracker.core.ui.Segmented
+import com.sparcleads.atracker.core.ui.TextButton
 import com.sparcleads.atracker.feature.leads.LeadFieldLabels
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
@@ -188,8 +193,20 @@ internal data class FormDraft(
     val modes: Map<String, FieldMode>,
     val customOrder: List<String>,
     val protection: FormProtection,
-    val texts: Map<String, String>
-)
+    val texts: Map<String, String>,
+    val conditions: Map<String, FieldCondition> = emptyMap(),
+    val sections: Map<String, FormSection> = emptyMap(),
+    val clearHidden: Boolean = false
+) {
+    /** Sets [key]'s mode; hiding a field also drops the conditions that use it and its own. */
+    fun withMode(key: String, m: FieldMode): FormDraft = copy(
+        modes = modes + (key to m),
+        conditions = if (m == FieldMode.HIDDEN) conditions.filter { (k, c) -> k != key && c.key != key } else conditions
+    )
+
+    /** Fields whose condition uses [key]. */
+    fun dependents(key: String): List<String> = conditions.filterValues { it.key == key }.keys.toList()
+}
 
 internal fun formDraftOf(s: FormSettings, defs: List<FieldDef>): FormDraft {
     val rules = FormRules.from(s.layout)
@@ -200,13 +217,22 @@ internal fun formDraftOf(s: FormSettings, defs: List<FieldDef>): FormDraft {
         // a public form starts without the custom fields; the lead forms show them
         custom.forEach { put(it.key, rules.modes[it.key] ?: if (s.isPublic) FieldMode.HIDDEN else FieldMode.SHOW) }
     }
-    return FormDraft(modes, custom.map { it.key }, FormProtection.from(s.protection), TEXT_KEYS.associateWith { s.text(it) })
+    val keys = custom.map { it.key }.toSet()
+    return FormDraft(
+        modes,
+        custom.map { it.key },
+        FormProtection.from(s.protection),
+        TEXT_KEYS.associateWith { s.text(it) },
+        conditions = rules.conditions.filterKeys { it in keys },
+        sections = rules.sections.filterKeys { it in keys },
+        clearHidden = rules.clearHidden
+    )
 }
 
 /** The layout to publish: fields, and for a public form its protection and texts. */
 internal fun FormDraft.toLayout(s: FormSettings): JsonObject {
     val keys = s.builtinFields + customOrder
-    var layout = FormRules(modes, keys).toLayout(keys)
+    var layout = FormRules(modes, keys, conditions, sections, clearHidden).toLayout(keys)
     if (s.isPublic) {
         layout = JsonObject(layout + mapOf("protection" to protection.toJson(), "texts" to formTexts(texts)))
     }
@@ -374,7 +400,7 @@ internal fun FormEditBody(
 private fun FieldsTab(formKey: String, s: FormSettings, defs: List<FieldDef>, d: FormDraft, onChange: (FormDraft) -> Unit) {
     val c = At.colors
     val bangla = java.util.Locale.getDefault().language == "bn"
-    fun set(key: String, m: FieldMode) = onChange(d.copy(modes = d.modes + (key to m)))
+    fun set(key: String, m: FieldMode) = onChange(d.withMode(key, m))
     Text(stringResource(S.string.fl_fields_note), style = At.type.bodySmall, color = c.textMuted)
     CapText(stringResource(S.string.fl_builtin))
     RowGroup(
@@ -393,37 +419,102 @@ private fun FieldsTab(formKey: String, s: FormSettings, defs: List<FieldDef>, d:
     Text(stringResource(S.string.fl_builtin_note), style = At.type.caption, color = c.textMuted)
     val byKey = defs.associateBy { it.key }
     val custom = d.customOrder.mapNotNull { byKey[it] }
+    var conditionFor by remember { mutableStateOf<String?>(null) }
+    var sectionAt by remember { mutableStateOf<String?>(null) }
     CapText(stringResource(S.string.fl_custom))
     if (custom.isEmpty()) {
         Text(stringResource(S.string.fl_custom_none), style = At.type.bodySmall, color = c.textMuted)
     } else {
-        RowGroup(
-            rows = custom.mapIndexed<FieldDef, @Composable () -> Unit> { i, f ->
-                {
-                    ModeRow(
-                        title = f.label(bangla),
-                        sub = if (f.required) stringResource(S.string.fl_own_required) else null,
-                        locked = false,
-                        mode = d.modes[f.key] ?: FieldMode.SHOW,
-                        onMode = { set(f.key, it) },
-                        onMove = { up ->
-                            val list = d.customOrder.toMutableList()
-                            val j = if (up) i - 1 else i + 1
-                            if (j in list.indices) {
-                                list.add(j, list.removeAt(i))
-                                onChange(d.copy(customOrder = list))
-                            }
-                        },
-                        first = i == 0,
-                        last = i == custom.lastIndex
-                    )
-                }
+        // the fields split where a section starts (D255); the first group has no title
+        val groups = mutableListOf<MutableList<IndexedValue<FieldDef>>>(mutableListOf())
+        custom.withIndex().forEach { iv ->
+            if (iv.value.key in d.sections && groups.last().isNotEmpty()) groups += mutableListOf<IndexedValue<FieldDef>>()
+            groups.last() += iv
+        }
+        groups.forEach { group ->
+            val start = group.firstOrNull()?.value?.key
+            val sec = start?.let { d.sections[it] }
+            if (sec != null) {
+                SectionHeader(sec, bangla, onEdit = { sectionAt = start })
             }
-        )
+            RowGroup(
+                rows = group.map<IndexedValue<FieldDef>, @Composable () -> Unit> { (i, f) ->
+                    {
+                        val mode = d.modes[f.key] ?: FieldMode.SHOW
+                        val cond = d.conditions[f.key]
+                        ModeRow(
+                            title = f.label(bangla),
+                            sub = if (f.required) stringResource(S.string.fl_own_required) else null,
+                            locked = false,
+                            mode = mode,
+                            onMode = { onChange(d.withMode(f.key, it)) },
+                            onMove = { up ->
+                                val list = d.customOrder.toMutableList()
+                                val j = if (up) i - 1 else i + 1
+                                if (j in list.indices) {
+                                    list.add(j, list.removeAt(i))
+                                    onChange(d.copy(customOrder = list))
+                                }
+                            },
+                            first = i == 0,
+                            last = i == custom.lastIndex,
+                            extra = {
+                                if (mode != FieldMode.HIDDEN) {
+                                    FieldExtras(
+                                        condition = cond?.let { conditionText(it, byKey, bangla) },
+                                        controls = d.dependents(f.key).isNotEmpty(),
+                                        sectionStart = f.key in d.sections,
+                                        onCondition = { conditionFor = f.key },
+                                        onSection = { sectionAt = f.key }
+                                    )
+                                }
+                            }
+                        )
+                    }
+                }
+            )
+        }
         Text(
             stringResource(if (s.isPublic) S.string.fl_custom_note_public else S.string.fl_custom_note),
             style = At.type.caption,
             color = c.textMuted
+        )
+        if (d.conditions.isNotEmpty()) {
+            RowGroup(
+                rows = listOf<@Composable () -> Unit>({
+                    SetSwitchLine(
+                        stringResource(S.string.fl_clear_hidden),
+                        stringResource(S.string.fl_clear_hidden_sub),
+                        d.clearHidden
+                    ) { onChange(d.copy(clearHidden = it)) }
+                })
+            )
+        }
+    }
+    conditionFor?.let { key ->
+        val f = byKey[key]
+        if (f != null) {
+            ConditionSheet(
+                field = f,
+                current = d.conditions[key],
+                controllers = conditionControllers(formKey, key, d, custom),
+                bangla = bangla,
+                onSave = { cond ->
+                    onChange(d.copy(conditions = if (cond == null) d.conditions - key else d.conditions + (key to cond)))
+                    conditionFor = null
+                },
+                onDismiss = { conditionFor = null }
+            )
+        }
+    }
+    sectionAt?.let { key ->
+        SectionSheet(
+            current = d.sections[key],
+            onSave = { sec ->
+                onChange(d.copy(sections = if (sec == null) d.sections - key else d.sections + (key to sec)))
+                sectionAt = null
+            },
+            onDismiss = { sectionAt = null }
         )
     }
     Banner(stringResource(S.string.fl_hidden_kept), c.info, icon = AtIcons.Info)
@@ -439,7 +530,8 @@ private fun ModeRow(
     onMode: (FieldMode) -> Unit,
     onMove: ((Boolean) -> Unit)? = null,
     first: Boolean = false,
-    last: Boolean = false
+    last: Boolean = false,
+    extra: (@Composable () -> Unit)? = null
 ) {
     val c = At.colors
     Row(
@@ -463,6 +555,7 @@ private fun ModeRow(
                     ).forEach { (m, label) -> FilterPill(stringResource(label), mode == m, { onMode(m) }) }
                 }
             }
+            extra?.invoke()
         }
         if (onMove != null) {
             Column {
@@ -474,6 +567,180 @@ private fun ModeRow(
                 }
             }
         }
+    }
+}
+
+// ------------------------------------------------------------------------------------------- Sections and conditions (D255)
+
+@Composable
+private fun SectionHeader(sec: FormSection, bangla: Boolean, onEdit: () -> Unit) {
+    val c = At.colors
+    Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(sec.title(bangla), style = At.type.name, color = c.text)
+            Text(
+                stringResource(if (sec.collapsed) S.string.fl_sec_folded else S.string.fl_sec_open),
+                style = At.type.caption,
+                color = c.textMuted
+            )
+        }
+        TextButton(onClick = onEdit) { Text(stringResource(S.string.fl_sec_edit)) }
+    }
+}
+
+/** Under a shown own field: its condition and its section start. */
+@Composable
+private fun FieldExtras(condition: String?, controls: Boolean, sectionStart: Boolean, onCondition: () -> Unit, onSection: () -> Unit) {
+    val c = At.colors
+    if (condition != null) {
+        Row(
+            Modifier.fillMaxWidth().clickable(onClick = onCondition),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(AtIcons.Eye, null, tint = c.info.fg)
+            Text(condition, style = At.type.bodySmall, color = c.info.fg)
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (condition == null && !controls) {
+            TextButton(onClick = onCondition) { Text(stringResource(S.string.fl_cond_add), style = At.type.bodySmall) }
+        }
+        if (!sectionStart) {
+            TextButton(onClick = onSection) { Text(stringResource(S.string.fl_sec_add), style = At.type.bodySmall) }
+        }
+    }
+    if (controls) Text(stringResource(S.string.fl_cond_controls), style = At.type.caption, color = c.textMuted)
+}
+
+/** A field a condition can use: rating on the lead forms, or a shown own choice / yes-no field without a condition. */
+internal data class Controller(val key: String, val label: String, val options: List<Pair<String, String>>)
+
+@Composable
+private fun conditionControllers(formKey: String, self: String, d: FormDraft, custom: List<FieldDef>): List<Controller> {
+    val bangla = java.util.Locale.getDefault().language == "bn"
+    val yes = stringResource(S.string.cf_yes)
+    val no = stringResource(S.string.cf_no)
+    val out = mutableListOf<Controller>()
+    if (formKey in listOf("add_lead", "edit_lead") && d.modes["rating"] != FieldMode.HIDDEN) {
+        out += Controller(
+            "rating",
+            stringResource(S.string.lead_rating),
+            listOf(
+                "hot" to stringResource(S.string.rating_hot),
+                "warm" to stringResource(S.string.rating_warm),
+                "cold" to stringResource(S.string.rating_cold)
+            )
+        )
+    }
+    custom.filter {
+        it.key != self && it.type in FormRules.CONDITION_TYPES && d.modes[it.key] != FieldMode.HIDDEN && it.key !in d.conditions
+    }.forEach { f ->
+        out += Controller(
+            f.key,
+            f.label(bangla),
+            if (f.type == "yes_no") listOf("true" to yes, "false" to no) else f.options.map { it.key to it.label(bangla) }
+        )
+    }
+    return out
+}
+
+@Composable
+private fun conditionText(cond: FieldCondition, byKey: Map<String, FieldDef>, bangla: Boolean): String {
+    val f = byKey[cond.key]
+    val name = if (cond.key == "rating") stringResource(S.string.lead_rating) else f?.label(bangla) ?: cond.key
+    val yes = stringResource(S.string.cf_yes)
+    val no = stringResource(S.string.cf_no)
+    val ratings = mapOf(
+        "hot" to stringResource(S.string.rating_hot),
+        "warm" to stringResource(S.string.rating_warm),
+        "cold" to stringResource(S.string.rating_cold)
+    )
+    val opts = f?.options?.associate { it.key to it.label(bangla) }.orEmpty()
+    val values = cond.values.map { v ->
+        when {
+            cond.key == "rating" -> ratings[v] ?: v
+            f?.type == "yes_no" -> if (v == "true") yes else no
+            else -> opts[v] ?: v
+        }
+    }
+    return stringResource(S.string.fl_cond_line, name, values.joinToString(", "))
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ConditionSheet(
+    field: FieldDef,
+    current: FieldCondition?,
+    controllers: List<Controller>,
+    bangla: Boolean,
+    onSave: (FieldCondition?) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val c = At.colors
+    var key by remember { mutableStateOf(current?.key ?: controllers.firstOrNull()?.key) }
+    var values by remember { mutableStateOf(current?.values?.toSet().orEmpty()) }
+    val ctl = controllers.firstOrNull { it.key == key }
+    AtSheet(
+        stringResource(S.string.fl_cond_title, field.label(bangla)),
+        onDismiss = onDismiss,
+        buttons = {
+            if (current != null) AtButton(stringResource(S.string.fl_cond_remove), { onSave(null) }, kind = ButtonKind.Outline)
+            AtButton(
+                stringResource(S.string.fl_cond_save),
+                { onSave(FieldCondition(key!!, ctl!!.options.map { it.first }.filter { it in values })) },
+                enabled = ctl != null && values.any { v -> ctl.options.any { it.first == v } }
+            )
+        }
+    ) {
+        if (controllers.isEmpty()) {
+            Text(stringResource(S.string.fl_cond_none), style = At.type.bodySmall, color = c.textMuted)
+            return@AtSheet
+        }
+        Text(stringResource(S.string.fl_cond_when), style = At.type.label, color = c.text)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            controllers.forEach { o ->
+                FilterPill(o.label, key == o.key, {
+                    if (key != o.key) {
+                        key = o.key
+                        values = emptySet()
+                    }
+                })
+            }
+        }
+        if (ctl != null) {
+            Text(stringResource(S.string.fl_cond_is), style = At.type.label, color = c.text)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ctl.options.forEach { (v, label) ->
+                    FilterPill(label, v in values, { values = if (v in values) values - v else values + v })
+                }
+            }
+            Text(stringResource(S.string.fl_cond_note), style = At.type.caption, color = c.textMuted)
+        }
+    }
+}
+
+@Composable
+internal fun SectionSheet(current: FormSection?, onSave: (FormSection?) -> Unit, onDismiss: () -> Unit) {
+    var bn by remember { mutableStateOf(current?.titleBn.orEmpty()) }
+    var en by remember { mutableStateOf(current?.titleEn.orEmpty()) }
+    var folded by remember { mutableStateOf(current?.collapsed ?: false) }
+    AtSheet(
+        stringResource(if (current == null) S.string.fl_sec_new else S.string.fl_sec_edit_title),
+        onDismiss = onDismiss,
+        subtitle = stringResource(S.string.fl_sec_sub),
+        buttons = {
+            if (current != null) AtButton(stringResource(S.string.fl_sec_remove), { onSave(null) }, kind = ButtonKind.Outline)
+            AtButton(
+                stringResource(S.string.fl_cond_save),
+                { onSave(FormSection(bn.trim(), en.trim(), folded)) },
+                enabled = bn.isNotBlank() || en.isNotBlank()
+            )
+        }
+    ) {
+        SetField(stringResource(S.string.fl_sec_title_bn), bn, { bn = it.take(60) })
+        SetField(stringResource(S.string.fl_sec_title_en), en, { en = it.take(60) })
+        SetSwitchLine(stringResource(S.string.fl_sec_fold), stringResource(S.string.fl_sec_fold_sub), folded) { folded = it }
     }
 }
 

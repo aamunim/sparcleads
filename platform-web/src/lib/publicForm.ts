@@ -45,6 +45,12 @@ export type PublicField = {
   help_bn?: string | null;
   options?: PublicFieldOption[];
   required?: boolean;
+  /** Shown only when another own field holds one of these values (D255). */
+  show_if?: { key: string; values: string[] } | null;
+  /** The titled section the field starts or belongs to (D255); absent for the first section. */
+  section?: number | null;
+  section_bn?: string | null;
+  section_en?: string | null;
 };
 
 export type FieldRule = "show" | "required" | "hidden";
@@ -65,6 +71,44 @@ export type CustomRaw = Record<string, string | string[] | boolean | undefined>;
 
 const NUMBER_TYPES = new Set(["integer", "decimal", "currency", "rating"]);
 
+/** Whether a field's condition holds for the answers so far (a field without one always shows). */
+export function fieldShows(f: PublicField, raw: CustomRaw): boolean {
+  const c = f.show_if;
+  if (!c) return true;
+  const v = raw[c.key];
+  const picked =
+    v === undefined
+      ? []
+      : Array.isArray(v)
+        ? v
+        : typeof v === "boolean"
+          ? [String(v)]
+          : [v];
+  return picked.some((p) => c.values.includes(p));
+}
+
+/** The fields to show now, grouped by section in order: [title or null, fields]. */
+export function fieldGroups(
+  fields: PublicField[],
+  raw: CustomRaw,
+): [string | null, PublicField[]][] {
+  const out: [string | null, PublicField[]][] = [];
+  let last: number | null | undefined = undefined;
+  for (const f of fields) {
+    if (!fieldShows(f, raw)) continue;
+    const sec = f.section ?? null;
+    if (out.length === 0 || sec !== last) {
+      out.push([
+        sec === null ? null : (f.section_bn ?? f.section_en ?? ""),
+        [],
+      ]);
+      last = sec;
+    }
+    out[out.length - 1][1].push(f);
+  }
+  return out;
+}
+
 /** The values to send, typed the way the server checks them; empty ones left out. Null when a number is not a number. */
 export function customValues(
   fields: PublicField[],
@@ -72,6 +116,7 @@ export function customValues(
 ): Record<string, unknown> | null {
   const out: Record<string, unknown> = {};
   for (const f of fields) {
+    if (!fieldShows(f, raw)) continue;
     const v = raw[f.key];
     if (v === undefined || v === "" || (Array.isArray(v) && v.length === 0))
       continue;
@@ -99,6 +144,7 @@ export function missingCustom(
   raw: CustomRaw,
 ): string | null {
   for (const f of fields) {
+    if (!fieldShows(f, raw)) continue;
     const v = raw[f.key];
     if (
       f.required &&

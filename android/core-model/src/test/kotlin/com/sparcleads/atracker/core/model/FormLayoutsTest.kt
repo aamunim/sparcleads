@@ -46,6 +46,47 @@ class FormLayoutsTest {
         assertEquals(emptyList<String>(), rules.missing(LeadForm(email = "a@b.co", guardianPhone = "01300000123")))
     }
 
+    @Test fun conditionsAndSections() {
+        val rules = FormRules(
+            mapOf("hostel" to FieldMode.SHOW, "ssc_gpa" to FieldMode.REQUIRED, "birth_date" to FieldMode.SHOW),
+            conditions = mapOf(
+                "ssc_gpa" to FieldCondition("hostel", listOf("true")),
+                "birth_date" to FieldCondition("rating", listOf("hot", "warm"))
+            ),
+            sections = mapOf("ssc_gpa" to FormSection("পড়াশোনা", "Study", collapsed = true)),
+            clearHidden = true
+        )
+        val keys = listOf("name", "phone", "rating", "hostel", "ssc_gpa", "birth_date")
+        val back = FormRules.from(rules.toLayout(keys))
+        assertEquals(keys, back.order)
+        assertEquals(rules.conditions, back.conditions)
+        assertEquals(rules.sections, back.sections)
+        assertTrue(back.clearHidden)
+
+        // hostel not yes and rating cold: both conditional fields stay hidden
+        assertEquals(listOf("hostel"), back.visible(defs, mapOf("hostel" to "false"), "cold").map { it.key })
+        assertEquals(listOf("hostel", "ssc_gpa", "birth_date"), back.visible(defs, mapOf("hostel" to "true"), "hot").map { it.key })
+        // several choices count when one of them is picked
+        assertTrue(FieldCondition("x", listOf("b")).holds(mapOf("x" to "a,b")))
+
+        val groups = back.grouped(back.visible(defs, mapOf("hostel" to "true"), "warm"))
+        assertEquals(listOf(null, "পড়াশোনা"), groups.map { it.first?.titleBn })
+        assertEquals(listOf(listOf("hostel"), listOf("ssc_gpa", "birth_date")), groups.map { g -> g.second.map { it.key } })
+
+        // answers a condition hides are cleared only when the layout says so
+        val raw = mapOf("hostel" to "false", "ssc_gpa" to "4.5")
+        assertEquals(mapOf("hostel" to "false"), back.cleared(raw))
+        assertEquals(raw, back.copy(clearHidden = false).cleared(raw))
+    }
+
+    @Test fun hiddenFieldDropsItsCondition() {
+        val rules = FormRules(
+            mapOf("ssc_gpa" to FieldMode.HIDDEN),
+            conditions = mapOf("ssc_gpa" to FieldCondition("hostel", listOf("true")))
+        )
+        assertNull(FormRules.from(rules.toLayout(listOf("name", "hostel", "ssc_gpa"))).conditions["ssc_gpa"])
+    }
+
     @Test fun protection() {
         val p = FormProtection.from(null)
         assertNull(p.problem())

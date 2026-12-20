@@ -449,12 +449,12 @@ fun LeadEditScreen(
                         }
                     }
                 }
-                val custom = state.formFields
-                if (custom.isNotEmpty()) {
+                state.formGroups.forEach { (section, custom) ->
                     CustomFieldInputs(
                         custom,
                         form.custom,
-                        if (state.showProblems) state.customProblems else emptyMap()
+                        if (state.showProblems) state.customProblems else emptyMap(),
+                        section = section
                     ) { key, v -> vm.edit { f -> f.copy(custom = f.custom + (key to v)) } }
                 }
                 if (isNew && LeadDrafts.keepable(form)) {

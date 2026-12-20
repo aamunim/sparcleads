@@ -8,6 +8,7 @@ import {
   customValues,
   EDUCATION,
   errorText,
+  fieldGroups,
   fieldRule,
   missingCustom,
   rpcHeaders,
@@ -491,13 +492,20 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
               />
             </div>
           )}
-          {custom.map((cf) => (
-            <CustomInput
-              key={cf.key}
-              f={cf}
-              value={cv[cf.key]}
-              onChange={(v) => setCv((o) => ({ ...o, [cf.key]: v }))}
-            />
+          {fieldGroups(custom, cv).map(([title, group], gi) => (
+            <div key={gi} style={{ display: "contents" }}>
+              {title && (
+                <h3 style={{ margin: "12px 0 0", fontSize: 16 }}>{title}</h3>
+              )}
+              {group.map((cf) => (
+                <CustomInput
+                  key={cf.key}
+                  f={cf}
+                  value={cv[cf.key]}
+                  onChange={(v) => setCv((o) => ({ ...o, [cf.key]: v }))}
+                />
+              ))}
+            </div>
           ))}
           {shown("area") && (
             <label>
