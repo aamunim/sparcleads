@@ -763,10 +763,12 @@ class LeadRepository(private val api: SupabaseRpc) {
         sectionId: String?,
         admittedAt: String?,
         studentRef: String?,
-        note: String?
+        note: String?,
+        custom: JsonObject? = null
     ): Result<AdmitResult> = api.rpc(
         "mark_admitted",
         buildJsonObject {
+            if (custom != null) put("p_custom", custom)
             put("p_lead_id", leadId)
             put("p_course_id", courseId)
             put("p_batch_id", batchId)
@@ -776,6 +778,22 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_section_id", sectionId)
         }
     )
+
+    /** The student's own values (D258). */
+    suspend fun studentFields(leadId: String): Result<com.sparcleads.atracker.core.model.StudentFields> =
+        api.rpc("student_fields", buildJsonObject { put("p_lead_id", leadId) })
+
+    suspend fun saveStudentFields(leadId: String, custom: JsonObject): Result<Unit> = api.rpcUnit(
+        "student_fields_save",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_custom", custom)
+        }
+    )
+
+    /** Own values of the lead's payments, by payment id (D258). */
+    suspend fun paymentFields(leadId: String): Result<Map<String, JsonObject>> =
+        api.rpc("payment_fields", buildJsonObject { put("p_lead_id", leadId) })
 
     suspend fun cancelAdmission(leadId: String, reason: String, note: String?): Result<Unit> = api.rpcUnit(
         "cancel_admission",

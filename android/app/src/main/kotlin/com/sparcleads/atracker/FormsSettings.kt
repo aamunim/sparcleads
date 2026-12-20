@@ -107,9 +107,12 @@ fun FieldsScreen(leads: LeadRepository, onBack: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var editError by remember { mutableStateOf<String?>(null) }
     var tries by remember { mutableIntStateOf(0) }
+    // a tab per record type (D258)
+    var entity by remember { mutableStateOf("lead") }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(tries) {
-        leads.fieldsList("lead").onSuccess {
+    LaunchedEffect(tries, entity) {
+        rows = null
+        leads.fieldsList(entity).onSuccess {
             rows = it
             error = null
         }.onFailure { error = it.message }
@@ -141,7 +144,7 @@ fun FieldsScreen(leads: LeadRepository, onBack: () -> Unit) {
                 busy = true
                 editError = null
                 scope.launch {
-                    leads.saveField("lead", d).onSuccess {
+                    leads.saveField(entity, d).onSuccess {
                         back()
                         tries++
                     }.onFailure { editError = it.message }
@@ -178,6 +181,8 @@ fun FieldsScreen(leads: LeadRepository, onBack: () -> Unit) {
     FieldsBody(
         rows = rows,
         error = error,
+        entity = entity,
+        onEntity = { entity = it },
         onAdd = { editing = FieldDraft() },
         onOpen = { editing = FieldDraft.from(it) },
         onMove = { f, up ->
@@ -188,7 +193,7 @@ fun FieldsScreen(leads: LeadRepository, onBack: () -> Unit) {
                 val moved = active.removeAt(i)
                 active.add(j, moved)
                 rows = active.mapIndexed { n, d -> d.copy(sort = n + 1) } + rows.orEmpty().filter { it.archived }
-                scope.launch { leads.fieldsReorder("lead", active.map { it.id }).onFailure { error = it.message } }
+                scope.launch { leads.fieldsReorder(entity, active.map { it.id }).onFailure { error = it.message } }
             }
         },
         onRetry = { tries++ },
@@ -200,6 +205,8 @@ fun FieldsScreen(leads: LeadRepository, onBack: () -> Unit) {
 internal fun FieldsBody(
     rows: List<FieldDef>?,
     error: String?,
+    entity: String = "lead",
+    onEntity: (String) -> Unit = {},
     onAdd: () -> Unit,
     onOpen: (FieldDef) -> Unit,
     onMove: (FieldDef, Boolean) -> Unit,
@@ -222,7 +229,28 @@ internal fun FieldsBody(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(AtSpace.screen),
             verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
         ) {
-            Text(stringResource(S.string.ff_fields_note), style = At.type.bodySmall, color = c.textMuted)
+            Segmented(
+                listOf(
+                    "lead" to stringResource(S.string.ff_ent_lead),
+                    "student" to stringResource(S.string.ff_ent_student),
+                    "guardian" to stringResource(S.string.ff_ent_guardian),
+                    "payment" to stringResource(S.string.ff_ent_payment)
+                ),
+                entity,
+                onEntity
+            )
+            Text(
+                stringResource(
+                    when (entity) {
+                        "student" -> S.string.ff_note_student
+                        "guardian" -> S.string.ff_note_guardian
+                        "payment" -> S.string.ff_note_payment
+                        else -> S.string.ff_fields_note
+                    }
+                ),
+                style = At.type.bodySmall,
+                color = c.textMuted
+            )
             if (error != null) SetLoadFailed(error, onRetry)
             if (rows == null && error == null) SetLoading()
             if (rows != null && rows.isEmpty()) {

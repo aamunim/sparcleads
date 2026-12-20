@@ -30,6 +30,8 @@ import com.sparcleads.atracker.core.model.AdmissionBatch
 import com.sparcleads.atracker.core.model.AdmissionForm
 import com.sparcleads.atracker.core.model.AdmissionInfo
 import com.sparcleads.atracker.core.model.AdmitResult
+import com.sparcleads.atracker.core.model.CustomFields
+import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.FormRules
 import com.sparcleads.atracker.core.model.StudentRefPreview
 import com.sparcleads.atracker.core.ui.At
@@ -52,6 +54,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
+import kotlinx.serialization.json.JsonObject
 
 /** What the Mark admitted sheet hands back. */
 data class AdmitChoice(
@@ -60,7 +63,9 @@ data class AdmitChoice(
     val sectionId: String?,
     val admittedAt: String?,
     val studentRef: String?,
-    val note: String?
+    val note: String?,
+    /** The student's own values (D258), or null when the form shows none. */
+    val custom: JsonObject? = null
 )
 
 /**
@@ -76,6 +81,7 @@ internal fun AdmitSheet(
     error: String?,
     papersMissing: Int,
     rules: FormRules = FormRules(),
+    studentFields: List<FieldDef> = emptyList(),
     loadForm: suspend () -> Result<AdmissionForm>,
     loadBatches: suspend (String, String?) -> List<AdmissionBatch>,
     preview: suspend (String, String?, String?) -> StudentRefPreview?,
@@ -97,6 +103,11 @@ internal fun AdmitSheet(
     var picking by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf("") }
     var problem by remember { mutableStateOf<String?>(null) }
+    // the student's own fields the Admission form shows (D258)
+    val shownFields = remember(studentFields, rules) { rules.apply(studentFields) }
+    var raw by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var tried by remember { mutableStateOf(false) }
+    val fieldProblems = shownFields.mapNotNull { f -> CustomFields.problem(f, raw[f.key])?.let { f.key to it } }.toMap()
 
     LaunchedEffect(Unit) {
         loadForm().onSuccess { f ->
@@ -128,6 +139,7 @@ internal fun AdmitSheet(
     val errRef = stringResource(S.string.admit_err_ref)
     val errFull = stringResource(S.string.admit_err_full)
     val errNote = stringResource(S.string.rec_err_note)
+    val errFields = stringResource(S.string.rf_err_fields)
     AtSheet(
         title = stringResource(S.string.admit_title),
         subtitle = leadName + (f?.year?.let { " · " + it.name } ?: ""),
@@ -144,11 +156,14 @@ internal fun AdmitSheet(
                     chosenBatch != null && chosenBatch.full && !form0.allowOverbooking -> errFull
                     form0.idMode == "manual" && form0.keptRef == null && typedRef == null -> errRef
                     rules.required("note") && note.isBlank() -> errNote
+                    fieldProblems.isNotEmpty() -> errFields
                     else -> null
                 }
+                tried = true
                 if (problem == null) {
                     val at = if (day == today) null else day.atTime(LocalTime.NOON).atZone(zone).toInstant().toString()
-                    onSave(AdmitChoice(course!!, batch, section, at, typedRef, note.trim().ifEmpty { null }))
+                    val custom = if (shownFields.isEmpty()) null else CustomFields.merge(shownFields, raw, JsonObject(emptyMap()))
+                    onSave(AdmitChoice(course!!, batch, section, at, typedRef, note.trim().ifEmpty { null }, custom))
                 }
             }) { Text(stringResource(S.string.admit_button)) }
         }
@@ -315,6 +330,13 @@ internal fun AdmitSheet(
                 minLines = 2,
                 modifier = Modifier.fillMaxWidth()
             )
+        }
+        if (shownFields.isNotEmpty()) {
+            CustomFieldInputs(
+                shownFields,
+                raw,
+                if (tried) fieldProblems else fieldProblems.filterValues { it != "required" }
+            ) { k, v -> raw = raw + (k to v) }
         }
         Text(stringResource(S.string.admit_hint), style = At.type.bodySmall, color = At.colors.textMuted)
         (problem ?: error)?.let { Text(it, color = At.colors.danger.fg) }

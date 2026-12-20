@@ -117,8 +117,16 @@ data class LeadPageState(
     /** The institution's lead fields (D229). */
     val fields: List<com.sparcleads.atracker.core.model.FieldDef> = emptyList(),
     /** Settings → Forms rules of the Admission, Guardian and Payment sheets (D257). */
-    val recordForms: Map<String, com.sparcleads.atracker.core.model.FormRules> = emptyMap()
+    val recordForms: Map<String, com.sparcleads.atracker.core.model.FormRules> = emptyMap(),
+    /** Own fields of students, guardians and payments, by record type (D258). */
+    val recordFields: Map<String, List<com.sparcleads.atracker.core.model.FieldDef>> = emptyMap(),
+    /** The student's own values (D258); null until loaded. */
+    val student: com.sparcleads.atracker.core.model.StudentFields? = null,
+    /** Own values of the payments, by payment id (D258). */
+    val paymentValues: Map<String, kotlinx.serialization.json.JsonObject> = emptyMap()
 ) {
+    fun recordDefs(entity: String) = recordFields[entity].orEmpty()
+
     fun rules(formKey: String) = recordForms[formKey] ?: com.sparcleads.atracker.core.model.FormRules()
 }
 
@@ -136,7 +144,8 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
             val rules = com.sparcleads.atracker.core.model.RECORD_FORMS.associateWith { k ->
                 repo.formRules(k).getOrDefault(com.sparcleads.atracker.core.model.FormRules())
             }
-            _state.value = _state.value.copy(recordForms = rules)
+            val defs = listOf("student", "guardian", "payment").associateWith { e -> repo.fieldsList(e).getOrDefault(emptyList()) }
+            _state.value = _state.value.copy(recordForms = rules, recordFields = defs)
         }
     }
 
@@ -164,6 +173,8 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
             repo.leadWaitlist(id).onSuccess { w -> _state.value = _state.value.copy(waitlist = w) }
             repo.leadGuardians(id).onSuccess { g -> _state.value = _state.value.copy(guardians = g) }
             repo.fieldsList("lead").onSuccess { f -> _state.value = _state.value.copy(fields = f) }
+            repo.studentFields(id).onSuccess { s -> _state.value = _state.value.copy(student = s) }
+            repo.paymentFields(id).onSuccess { m -> _state.value = _state.value.copy(paymentValues = m) }
         }
     }
 
@@ -216,6 +227,9 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
     fun waitlistAdd(courseId: String, batchId: String?, note: String?, onDone: () -> Unit) =
         act(S.string.wl_added_toast to "", onDone) { repo.waitlistAdd(id, courseId, batchId, note?.ifBlank { null }) }
 
+    fun saveStudentFields(custom: kotlinx.serialization.json.JsonObject, onDone: () -> Unit) =
+        act(null, onDone) { repo.saveStudentFields(id, custom) }
+
     fun saveGuardian(guardianId: String?, row: kotlinx.serialization.json.JsonObject, onDone: () -> Unit) =
         act(null, onDone) { repo.saveGuardian(id, guardianId, row) }
 
@@ -231,7 +245,16 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
         if (_state.value.busy) return
         _state.value = _state.value.copy(busy = true, error = null, toast = null)
         viewModelScope.launch {
-            repo.markAdmitted(id, choice.courseId, choice.batchId, choice.sectionId, choice.admittedAt, choice.studentRef, choice.note)
+            repo.markAdmitted(
+                id,
+                choice.courseId,
+                choice.batchId,
+                choice.sectionId,
+                choice.admittedAt,
+                choice.studentRef,
+                choice.note,
+                choice.custom
+            )
                 .onSuccess { r ->
                     _state.value = _state.value.copy(busy = false, toast = S.string.admit_done_toast to "")
                     onDone(r)
@@ -670,6 +693,7 @@ fun LeadPageScreen(
                     handovers(lead.id)
                     PipelineCard(vm, state, lookups, zone)
                     GuardiansCard(vm, state, onOpenLead)
+                    StudentFieldsCard(vm, state)
                     if (lead.deletedAt == null) referrer(lead.id)
                     if (lead.deletedAt == null) SelectionCard(vm.repository, lead.id, lead.courseIds, zone) { vm.refresh() }
                     LeadApprovalsCard(vm.repository, lead.id, state.detail, zone) { vm.refresh() }
