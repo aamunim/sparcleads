@@ -209,6 +209,7 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
             busy = state.busy,
             error = state.error,
             papersMissing = state.papers?.missing ?: 0,
+            rules = state.rules("admission"),
             loadForm = { vm.admissionForm() },
             loadBatches = { c, y -> vm.admissionBatches(c, y) },
             onWaitlist = { c, b, note -> vm.waitlistAdd(c, b, note) { admitOpen = false } },

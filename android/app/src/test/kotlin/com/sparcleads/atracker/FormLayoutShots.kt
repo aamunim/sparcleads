@@ -87,6 +87,9 @@ class FormLayoutShots {
             listOf(
                 FormSummary("add_lead", 4, hidden = 3, required = 4),
                 FormSummary("edit_lead"),
+                FormSummary("admission", 1, hidden = 1, required = 2),
+                FormSummary("guardian", 2, hidden = 1, required = 1),
+                FormSummary("payment"),
                 FormSummary("public_apply", 2, hidden = 1, protection = publicSettings.protection),
                 FormSummary("public_refer", protection = publicSettings.protection)
             ),
@@ -94,6 +97,37 @@ class FormLayoutShots {
             onOpen = {},
             onRetry = {},
             onBack = {}
+        )
+    }
+
+    @Test fun guardianForm() = shot("fl-guardian") {
+        val s = FormSettings(
+            "guardian",
+            version = 2,
+            layout = FormRules(mapOf("occupation" to FieldMode.REQUIRED, "whatsapp" to FieldMode.HIDDEN))
+                .toLayout(listOf("relation", "name", "phone", "whatsapp", "occupation", "nid")),
+            builtinFields = listOf("relation", "name", "phone", "whatsapp", "occupation", "nid")
+        )
+        FormEditBody(
+            "guardian", s, emptyList(), formDraftOf(s, emptyList()),
+            changed = false, busy = false, saved = false, error = null, test = null,
+            onChange = {}, onReset = {}, onTest = {}, onPublish = {}, onRetry = {}, onBack = {}
+        )
+    }
+
+    @Test fun paymentForm() = shot("fl-payment") {
+        val s = FormSettings(
+            "payment",
+            version = 1,
+            layout = FormRules(mapOf("note" to FieldMode.REQUIRED)).toLayout(listOf("amount", "method", "paid_at", "note")),
+            systemFields = listOf("amount", "method"),
+            builtinFields = listOf("amount", "method", "paid_at", "note"),
+            showOnly = listOf("paid_at")
+        )
+        FormEditBody(
+            "payment", s, emptyList(), formDraftOf(s, emptyList()),
+            changed = true, busy = false, saved = false, error = null, test = null,
+            onChange = {}, onReset = {}, onTest = {}, onPublish = {}, onRetry = {}, onBack = {}
         )
     }
 

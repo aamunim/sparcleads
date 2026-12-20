@@ -40,6 +40,7 @@ import com.sparcleads.atracker.core.model.FormSection
 import com.sparcleads.atracker.core.model.FormSettings
 import com.sparcleads.atracker.core.model.FormSummary
 import com.sparcleads.atracker.core.model.FormTestResult
+import com.sparcleads.atracker.core.model.RECORD_FORMS
 import com.sparcleads.atracker.core.model.formTexts
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
@@ -75,12 +76,31 @@ private val TEXT_KEYS = listOf("thanks_bn", "thanks_en", "intro_bn", "intro_en")
 private fun formName(key: String): Int = when (key) {
     "add_lead" -> S.string.fl_add_lead
     "edit_lead" -> S.string.fl_edit_lead
+    "admission" -> S.string.fl_admission
+    "guardian" -> S.string.fl_guardian
+    "payment" -> S.string.fl_payment
     "public_apply" -> S.string.fl_public_apply
     else -> S.string.fl_public_refer
 }
 
-/** Labels of built-in fields: the lead form's, or the public page's. */
-private fun builtinLabel(formKey: String, key: String): Int? = if (formKey.startsWith("public")) {
+/** Labels of built-in fields: the record forms', the public page's, or the lead form's. */
+private fun builtinLabel(formKey: String, key: String): Int? = if (formKey in RECORD_FORMS) {
+    when (key) {
+        "course" -> S.string.admit_course
+        "admitted_at" -> S.string.fl_f_admitted_at
+        "note" -> S.string.fl_f_note
+        "relation" -> S.string.gd_relation
+        "name" -> S.string.gd_name
+        "phone" -> S.string.gd_phone
+        "whatsapp" -> S.string.fl_f_whatsapp
+        "occupation" -> S.string.gd_occupation
+        "nid" -> S.string.fl_f_nid
+        "amount" -> S.string.fl_f_amount
+        "method" -> S.string.fl_f_method
+        "paid_at" -> S.string.fl_f_paid_at
+        else -> null
+    }
+} else if (formKey.startsWith("public")) {
     when (key) {
         "name" -> S.string.fl_pb_name
         "phone" -> S.string.fl_pb_phone
@@ -148,6 +168,8 @@ internal fun FormsBody(rows: List<FormSummary>?, error: String?, onOpen: (String
             if (rows != null) {
                 CapText(stringResource(S.string.fl_app_forms))
                 FormGroup(rows.filter { it.formKey in APP_FORMS }, onOpen)
+                CapText(stringResource(S.string.fl_record_forms))
+                FormGroup(rows.filter { it.formKey in RECORD_FORMS }, onOpen)
                 CapText(stringResource(S.string.fl_web_forms))
                 FormGroup(rows.filter { it.formKey in WEB_FORMS }, onOpen)
                 Text(stringResource(S.string.fl_later), style = At.type.bodySmall, color = c.textMuted)
@@ -252,7 +274,7 @@ fun FormEditScreen(leads: LeadRepository, formKey: String, onBack: () -> Unit) {
     var tries by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(tries) {
-        val f = leads.fieldsList("lead").getOrNull().orEmpty()
+        val f = if (formKey in RECORD_FORMS) emptyList() else leads.fieldsList("lead").getOrNull().orEmpty()
         leads.formSettings(formKey).onSuccess { s ->
             defs = f
             settings = s
@@ -410,6 +432,7 @@ private fun FieldsTab(formKey: String, s: FormSettings, defs: List<FieldDef>, d:
                     title = builtinLabel(formKey, key)?.let { stringResource(it) } ?: key,
                     sub = null,
                     locked = key in s.systemFields,
+                    showOnly = key in s.showOnly,
                     mode = d.modes[key] ?: FieldMode.SHOW,
                     onMode = { set(key, it) }
                 )
@@ -417,6 +440,16 @@ private fun FieldsTab(formKey: String, s: FormSettings, defs: List<FieldDef>, d:
         }
     )
     Text(stringResource(S.string.fl_builtin_note), style = At.type.caption, color = c.textMuted)
+    if (s.isRecord) {
+        // own fields for these records come later (D257); some fields follow other settings
+        val note = when (formKey) {
+            "admission" -> S.string.fl_rec_note_admission
+            "payment" -> S.string.fl_rec_note_payment
+            else -> S.string.fl_rec_note_guardian
+        }
+        Banner(stringResource(note), c.info, icon = AtIcons.Info)
+        return
+    }
     val byKey = defs.associateBy { it.key }
     val custom = d.customOrder.mapNotNull { byKey[it] }
     var conditionFor by remember { mutableStateOf<String?>(null) }
@@ -528,6 +561,7 @@ private fun ModeRow(
     locked: Boolean,
     mode: FieldMode,
     onMode: (FieldMode) -> Unit,
+    showOnly: Boolean = false,
     onMove: ((Boolean) -> Unit)? = null,
     first: Boolean = false,
     last: Boolean = false,
@@ -548,9 +582,9 @@ private fun ModeRow(
                 Pill(stringResource(S.string.fl_m_required), c.info)
             } else {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(
+                    listOfNotNull(
                         FieldMode.SHOW to S.string.fl_m_show,
-                        FieldMode.REQUIRED to S.string.fl_m_required,
+                        if (showOnly) null else FieldMode.REQUIRED to S.string.fl_m_required,
                         FieldMode.HIDDEN to S.string.fl_m_hidden
                     ).forEach { (m, label) -> FilterPill(stringResource(label), mode == m, { onMode(m) }) }
                 }

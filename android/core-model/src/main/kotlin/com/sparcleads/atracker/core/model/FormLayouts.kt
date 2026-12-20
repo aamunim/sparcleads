@@ -267,6 +267,10 @@ data class FormSummary(
 )
 
 /** One form for its editor (D230). */
+
+/** The forms of other records than leads (D257). */
+val RECORD_FORMS = listOf("admission", "guardian", "payment")
+
 @Serializable
 data class FormSettings(
     @SerialName("form_key") val formKey: String,
@@ -277,11 +281,16 @@ data class FormSettings(
     val protection: JsonObject? = null,
     @SerialName("system_fields") val systemFields: List<String> = emptyList(),
     @SerialName("builtin_fields") val builtinFields: List<String> = emptyList(),
+    /** Fields that can be shown or hidden but not required (D257). */
+    @SerialName("show_only") val showOnly: List<String> = emptyList(),
     @SerialName("sms_ready") val smsReady: Boolean = false,
     @SerialName("captcha_ready") val captchaReady: Boolean = false,
     val slug: String? = null
 ) {
     val isPublic: Boolean get() = formKey == "public_apply" || formKey == "public_refer"
+
+    /** Admission, Guardian and Payment take only their built-in fields for now (D257). */
+    val isRecord: Boolean get() = formKey in RECORD_FORMS
 
     fun text(key: String): String = (layout?.get("texts") as? JsonObject)?.get(key)?.jsonPrimitive?.contentOrNull.orEmpty()
 }

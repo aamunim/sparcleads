@@ -115,8 +115,12 @@ data class LeadPageState(
     /** Campus visits of this lead (§2.43). */
     val visits: LeadVisits = LeadVisits(),
     /** The institution's lead fields (D229). */
-    val fields: List<com.sparcleads.atracker.core.model.FieldDef> = emptyList()
-)
+    val fields: List<com.sparcleads.atracker.core.model.FieldDef> = emptyList(),
+    /** Settings → Forms rules of the Admission, Guardian and Payment sheets (D257). */
+    val recordForms: Map<String, com.sparcleads.atracker.core.model.FormRules> = emptyMap()
+) {
+    fun rules(formKey: String) = recordForms[formKey] ?: com.sparcleads.atracker.core.model.FormRules()
+}
 
 /** The lead page (§2.8): the lead, its courses and the timeline; opening it marks it "recent". */
 class LeadPageViewModel(private val repo: LeadRepository, private var id: String, starred: Boolean) : ViewModel() {
@@ -128,6 +132,12 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
     init {
         refresh()
         viewModelScope.launch { repo.touch(id) }
+        viewModelScope.launch {
+            val rules = com.sparcleads.atracker.core.model.RECORD_FORMS.associateWith { k ->
+                repo.formRules(k).getOrDefault(com.sparcleads.atracker.core.model.FormRules())
+            }
+            _state.value = _state.value.copy(recordForms = rules)
+        }
     }
 
     fun refresh() {

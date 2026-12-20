@@ -30,6 +30,7 @@ import com.sparcleads.atracker.core.model.AdmissionBatch
 import com.sparcleads.atracker.core.model.AdmissionForm
 import com.sparcleads.atracker.core.model.AdmissionInfo
 import com.sparcleads.atracker.core.model.AdmitResult
+import com.sparcleads.atracker.core.model.FormRules
 import com.sparcleads.atracker.core.model.StudentRefPreview
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
@@ -74,6 +75,7 @@ internal fun AdmitSheet(
     busy: Boolean,
     error: String?,
     papersMissing: Int,
+    rules: FormRules = FormRules(),
     loadForm: suspend () -> Result<AdmissionForm>,
     loadBatches: suspend (String, String?) -> List<AdmissionBatch>,
     preview: suspend (String, String?, String?) -> StudentRefPreview?,
@@ -125,6 +127,7 @@ internal fun AdmitSheet(
     val errSection = stringResource(S.string.admit_err_section)
     val errRef = stringResource(S.string.admit_err_ref)
     val errFull = stringResource(S.string.admit_err_full)
+    val errNote = stringResource(S.string.rec_err_note)
     AtSheet(
         title = stringResource(S.string.admit_title),
         subtitle = leadName + (f?.year?.let { " · " + it.name } ?: ""),
@@ -140,6 +143,7 @@ internal fun AdmitSheet(
                     chosenBatch != null && chosenBatch.sections.isNotEmpty() && section == null -> errSection
                     chosenBatch != null && chosenBatch.full && !form0.allowOverbooking -> errFull
                     form0.idMode == "manual" && form0.keptRef == null && typedRef == null -> errRef
+                    rules.required("note") && note.isBlank() -> errNote
                     else -> null
                 }
                 if (problem == null) {
@@ -286,27 +290,32 @@ internal fun AdmitSheet(
             }
         }
 
-        CapText(stringResource(S.string.admit_date))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilterPill(stringResource(S.string.preset_today), selected = day == today, onClick = { day = today })
-            FilterPill(stringResource(S.string.admit_yesterday), selected = day == today.minusDays(1), onClick = {
-                day = today.minusDays(1)
-            })
-            FilterPill(
-                if (day.isBefore(today.minusDays(1))) day.toString() else stringResource(S.string.move_pick_date),
-                selected = day.isBefore(today.minusDays(1)),
-                onClick = { picking = true },
-                icon = AtIcons.Calendar
+        // Settings → Forms (D257): the day and the note can be hidden, the note required
+        if (!rules.hidden("admitted_at")) {
+            CapText(stringResource(S.string.admit_date))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterPill(stringResource(S.string.preset_today), selected = day == today, onClick = { day = today })
+                FilterPill(stringResource(S.string.admit_yesterday), selected = day == today.minusDays(1), onClick = {
+                    day = today.minusDays(1)
+                })
+                FilterPill(
+                    if (day.isBefore(today.minusDays(1))) day.toString() else stringResource(S.string.move_pick_date),
+                    selected = day.isBefore(today.minusDays(1)),
+                    onClick = { picking = true },
+                    icon = AtIcons.Calendar
+                )
+            }
+        }
+        if (!rules.hidden("note")) {
+            OutlinedTextField(
+                value = note,
+                onValueChange = { note = it.take(1000) },
+                label = { Text(stringResource(if (rules.required("note")) S.string.rec_note_required else S.string.move_note_optional)) },
+                placeholder = { Text(stringResource(S.string.admit_note_hint)) },
+                minLines = 2,
+                modifier = Modifier.fillMaxWidth()
             )
         }
-        OutlinedTextField(
-            value = note,
-            onValueChange = { note = it.take(1000) },
-            label = { Text(stringResource(S.string.move_note_optional)) },
-            placeholder = { Text(stringResource(S.string.admit_note_hint)) },
-            minLines = 2,
-            modifier = Modifier.fillMaxWidth()
-        )
         Text(stringResource(S.string.admit_hint), style = At.type.bodySmall, color = At.colors.textMuted)
         (problem ?: error)?.let { Text(it, color = At.colors.danger.fg) }
     }
