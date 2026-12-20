@@ -1771,14 +1771,14 @@ isOneToOne: false
                   ]
                 },"form_verifications": {
                   Row: {
-                    "code_hash": string,"created_at": string,"entry_id": string,"expires_at": string,"id": string,"institution_id": string,"ledger_id": number | null,"phone_norm": string,"sent_count": number,"tries": number
+                    "code_hash": string,"created_at": string,"entry_id": string,"expires_at": string,"id": string,"institution_id": string,"ledger_id": number | null,"phone_norm": string,"sent_at": string,"sent_count": number,"tries": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "code_hash": string,"created_at"?: string,"entry_id": string,"expires_at": string,"id"?: string,"institution_id": string,"ledger_id"?: number | null,"phone_norm": string,"sent_count"?: number,"tries"?: number
+                    "code_hash": string,"created_at"?: string,"entry_id": string,"expires_at": string,"id"?: string,"institution_id": string,"ledger_id"?: number | null,"phone_norm": string,"sent_at"?: string,"sent_count"?: number,"tries"?: number
                   }
                   Update: {
-                    "code_hash"?: string,"created_at"?: string,"entry_id"?: string,"expires_at"?: string,"id"?: string,"institution_id"?: string,"ledger_id"?: number | null,"phone_norm"?: string,"sent_count"?: number,"tries"?: number
+                    "code_hash"?: string,"created_at"?: string,"entry_id"?: string,"expires_at"?: string,"id"?: string,"institution_id"?: string,"ledger_id"?: number | null,"phone_norm"?: string,"sent_at"?: string,"sent_count"?: number,"tries"?: number
                   }
                   Relationships: [
                     {
@@ -6600,6 +6600,9 @@ isOneToOne: false
                            },
 "public_refer_open":
 { Args: { "p_code": string,"p_slug": string }; Returns: undefined
+                           },
+"public_resend_code":
+{ Args: { "p_verification_id": string }; Returns: Json
                            },
 "public_results":
 { Args: { "p_token": string }; Returns: Json
