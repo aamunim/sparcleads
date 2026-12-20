@@ -893,6 +893,7 @@ private fun reasonLabel(r: String): Int = when (r) {
     "number_other_name" -> S.string.mt_reason_number_other
     "disposable_email" -> S.string.mt_reason_email
     "too_fast" -> S.string.mt_reason_too_fast
+    "code_not_sent" -> S.string.mt_reason_code_not_sent
     else -> S.string.mt_reason_other
 }
 

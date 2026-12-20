@@ -2093,7 +2093,7 @@
     <string name="fl_sec_title_en">ইংরেজিতে নাম</string>
     <string name="fl_seconds">%1$d সে.</string>
     <string name="fl_sms_code">ফোনে কোড পাঠিয়ে যাচাই</string>
-    <string name="fl_sms_code_off">কোড পাঠানো এখনো চালু হয়নি, তাই বন্ধ।</string>
+    <string name="fl_sms_code_off">কোড পাঠাতে সেটিংস → SMS-এ SMS চালু, একটি SMS কোম্পানি আর একটি সেন্ডার লাগবে। ততদিন এটা বন্ধ থাকবে।</string>
     <string name="fl_sub">কোন ঘর দেখাবে, কোনটা লাগবেই</string>
     <string name="fl_tab_fields">ঘর</string>
     <string name="fl_tab_protect">সুরক্ষা</string>
@@ -3496,6 +3496,7 @@
     <string name="mt_reason_bad_name">অদ্ভুত নাম</string>
     <string name="mt_reason_blocked_word">ব্লক করা শব্দ</string>
     <string name="mt_reason_busy_device">এক ডিভাইস থেকে অনেক</string>
+    <string name="mt_reason_code_not_sent">কোডের SMS পাঠানো যায়নি</string>
     <string name="mt_reason_email">সাময়িক ইমেইল</string>
     <string name="mt_reason_link">নোটে লিংক</string>
     <string name="mt_reason_number_other">নম্বরে অন্য নাম</string>

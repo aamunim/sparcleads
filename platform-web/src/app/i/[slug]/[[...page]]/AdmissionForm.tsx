@@ -258,6 +258,13 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
     null,
   );
   const [code, setCode] = useState("");
+  // seconds until a new code may be asked for (D256)
+  const [resendIn, setResendIn] = useState(0);
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const t = setTimeout(() => setResendIn((n) => n - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendIn]);
   const college = collegeName(info);
   const inviter = info.inviter;
 
@@ -303,11 +310,13 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
     setBusy(false);
     if (!out) return setError(errorText("network"));
     if (out.ok !== true) return setError(errorText(out.error as string));
-    if (out.need_code)
+    if (out.need_code) {
+      setResendIn(60);
       return setVerify({
         id: out.verification_id as string,
         masked: out.masked as string,
       });
+    }
     setDone(true);
   }
 
@@ -323,6 +332,23 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
     if (!out) return setError(errorText("network"));
     if (out.ok !== true) return setError(errorText("wrong_code"));
     setDone(true);
+  }
+
+  async function resendCode() {
+    if (!verify) return;
+    setBusy(true);
+    setError(null);
+    const out = await rpc("public_resend_code", {
+      p_verification_id: verify.id,
+    });
+    setBusy(false);
+    if (!out) return setError(errorText("network"));
+    if (out.ok !== true) {
+      if (out.error === "wait") setResendIn(Number(out.seconds) || 60);
+      return setError(errorText(out.error as string));
+    }
+    setCode("");
+    setResendIn(60);
   }
 
   if (done) {
@@ -415,6 +441,22 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
             style={{ ...box, marginTop: 12 }}
           >
             নিশ্চিত করুন
+          </button>
+          <button
+            type="button"
+            onClick={resendCode}
+            disabled={busy || resendIn > 0}
+            style={{
+              marginTop: 8,
+              background: "none",
+              border: "none",
+              color: resendIn > 0 ? "#888" : "#1d4ed8",
+              cursor: resendIn > 0 ? "default" : "pointer",
+            }}
+          >
+            {resendIn > 0
+              ? `নতুন কোড চাইতে পারবেন ${resendIn} সেকেন্ড পরে`
+              : "কোড পাননি? নতুন কোড পাঠান"}
           </button>
         </form>
       ) : (
