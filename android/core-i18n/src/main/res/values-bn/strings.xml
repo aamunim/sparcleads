@@ -490,6 +490,8 @@
     <string name="ar_a_assign_team">টিম %1$s-এ দাও (যার খোলা লিড কম)</string>
     <string name="ar_a_assign_turns">টিম %1$s-এ পালা করে দাও</string>
     <string name="ar_a_assign_user">%1$s-কে দায়িত্ব দাও</string>
+    <string name="ar_a_branch">যদি %1$s: %2$s; নইলে: %3$s</string>
+    <string name="ar_a_branch_head">যদি %1$s</string>
     <string name="ar_a_call_days">%1$d দিন পরে %2$s-এ কল সেট করো</string>
     <string name="ar_a_call_hours">%1$d ঘণ্টায় কল সেট করো</string>
     <string name="ar_a_call_minutes">%1$d মিনিটে কল সেট করো</string>
@@ -506,12 +508,17 @@
     <string name="ar_a_stage">\"%1$s\" ধাপে নাও</string>
     <string name="ar_a_tag_add">ট্যাগ \"%1$s\" যোগ করো</string>
     <string name="ar_a_tag_remove">ট্যাগ \"%1$s\" বাদ দাও</string>
+    <string name="ar_a_wait_days">%1$d দিন অপেক্ষা করো</string>
+    <string name="ar_a_wait_hours">%1$d ঘণ্টা অপেক্ষা করো</string>
+    <string name="ar_a_wait_minutes">%1$d মিনিট অপেক্ষা করো</string>
     <string name="ar_add">যোগ করুন</string>
     <string name="ar_add_action">+ কাজ যোগ করুন</string>
     <string name="ar_add_condition">+ শর্ত যোগ করুন</string>
     <string name="ar_after">পরে</string>
+    <string name="ar_and">এবং</string>
     <string name="ar_any">যেকোনো</string>
     <string name="ar_at_assign">দায়িত্ব দাও</string>
+    <string name="ar_at_branch">যদি / নইলে</string>
     <string name="ar_at_email">ইমেইল</string>
     <string name="ar_at_escalate">টিম লিডের কাছে পাঠাও</string>
     <string name="ar_at_field">ফিল্ড সেট</string>
@@ -522,6 +529,9 @@
     <string name="ar_at_tag_add">ট্যাগ যোগ</string>
     <string name="ar_at_tag_remove">ট্যাগ বাদ</string>
     <string name="ar_at_time">সময়</string>
+    <string name="ar_at_wait">অপেক্ষা</string>
+    <string name="ar_branch_no">নইলে</string>
+    <string name="ar_branch_yes">মিললে</string>
     <string name="ar_c_field_empty">%1$s খালি</string>
     <string name="ar_c_field_filled">%1$s দেওয়া আছে</string>
     <string name="ar_c_holiday">ছুটির দিন</string>
@@ -552,6 +562,7 @@
     <string name="ar_code_tag_gone">ট্যাগটা মুছে গেছে</string>
     <string name="ar_code_template_gone">টেমপ্লেট বন্ধ বা মুছে গেছে</string>
     <string name="ar_consent_note">শুধু সবার টেমপ্লেট। পাঠানোর আগে সম্মতি দেখা হয়; যারা মানা করেছে তারা বাদ।</string>
+    <string name="ar_ct_any">এগুলোর যেকোনো একটা</string>
     <string name="ar_ct_branch">শাখা</string>
     <string name="ar_ct_course">কোর্স</string>
     <string name="ar_ct_day">কাজের দিন বা ছুটি</string>
@@ -578,6 +589,7 @@
     <string name="ar_f_skipped">বাদ গেছে</string>
     <string name="ar_fee_any">যেকোনো পেমেন্ট</string>
     <string name="ar_fee_full">পুরো ফি</string>
+    <string name="ar_for">কতক্ষণ</string>
     <string name="ar_from">থেকে</string>
     <string name="ar_has">আছে</string>
     <string name="ar_has_not">নেই</string>
@@ -587,9 +599,12 @@
     <string name="ar_if">শুধু যদি</string>
     <string name="ar_if_note">শর্ত: ধাপ, আগ্রহ, কোর্স, সূত্র, শাখা, দায়িত্বে কে, ট্যাগ, নিজের ফিল্ড, দিনের সময়, কাজের দিন বা ছুটি।</string>
     <string name="ar_if_sub">সবগুলো মিললে</string>
+    <string name="ar_if_sub_any">যেকোনো একটা মিললে</string>
     <string name="ar_keep_draft">খসড়া রাখুন</string>
     <string name="ar_limits">সীমা</string>
     <string name="ar_limits_sub">কতবার</string>
+    <string name="ar_match_all">সবগুলো মিললে</string>
+    <string name="ar_match_any">যেকোনো একটা মিললে</string>
     <string name="ar_max_messages">দিনে সর্বোচ্চ মেসেজ</string>
     <string name="ar_meta_errors">আজ %1$d বার · %2$d ভুল</string>
     <string name="ar_meta_never">কখনো চলেনি</string>
@@ -612,6 +627,7 @@
     <string name="ar_op_eq">হলো</string>
     <string name="ar_op_filled">দেওয়া আছে</string>
     <string name="ar_open_rule">নিয়ম খুলুন</string>
+    <string name="ar_or">অথবা</string>
     <string name="ar_paused_body">শেষ ভুল: \"%1$s\"। ঠিক করে আবার চালু করুন।</string>
     <string name="ar_paused_title">পরপর ৫ বার ভুল হওয়ায় নিয়মটা নিজে থেমেছে</string>
     <string name="ar_pick">(বাছুন)</string>
@@ -631,6 +647,8 @@
     <string name="ar_stat_on">চালু</string>
     <string name="ar_stat_paused">নিজে থেমে গেছে</string>
     <string name="ar_stat_runs">আজ চলেছে</string>
+    <string name="ar_step_branch_no">শর্ত মেলেনি</string>
+    <string name="ar_step_branch_yes">শর্ত মিলেছে</string>
     <string name="ar_step_failed">%1$s হয়নি: %2$s</string>
     <string name="ar_step_skipped">%1$s বাদ: %2$s</string>
     <string name="ar_sub">যখন এটা হবে, তখন এটা করো</string>
@@ -688,6 +706,8 @@
     <string name="ar_visit_missed">না-আসা</string>
     <string name="ar_visit_planned">ঠিক হলো</string>
     <string name="ar_visit_visited">হয়েছে</string>
+    <string name="ar_wait_last">অপেক্ষার পরে একটা কাজ যোগ করুন।</string>
+    <string name="ar_wait_note">অপেক্ষার পরের ধাপগুলো পরে চলবে (৯০ দিন পর্যন্ত), শুরুর সময়ের নিয়ম মেনে। নিয়ম বন্ধ করলে সেগুলো বাদ যাবে। শাখা লিডকে সেই ধাপের সময়ের অবস্থায় দেখে।</string>
     <string name="ar_when">যখন</string>
     <string name="ar_when_pick">কখন চলবে?</string>
     <string name="ar_when_sub">একটা ঘটনা</string>

@@ -490,6 +490,8 @@
     <string name="ar_a_assign_team">give it to team %1$s (fewest open leads)</string>
     <string name="ar_a_assign_turns">give it to team %1$s in turns</string>
     <string name="ar_a_assign_user">give it to %1$s</string>
+    <string name="ar_a_branch">if %1$s: %2$s; otherwise: %3$s</string>
+    <string name="ar_a_branch_head">If %1$s</string>
     <string name="ar_a_call_days">set the next call in %1$d days at %2$s</string>
     <string name="ar_a_call_hours">set the next call in %1$d hours</string>
     <string name="ar_a_call_minutes">set the next call in %1$d minutes</string>
@@ -506,12 +508,17 @@
     <string name="ar_a_stage">move to \"%1$s\"</string>
     <string name="ar_a_tag_add">add the tag \"%1$s\"</string>
     <string name="ar_a_tag_remove">remove the tag \"%1$s\"</string>
+    <string name="ar_a_wait_days">wait %1$d days</string>
+    <string name="ar_a_wait_hours">wait %1$d hours</string>
+    <string name="ar_a_wait_minutes">wait %1$d minutes</string>
     <string name="ar_add">Add</string>
     <string name="ar_add_action">+ Add an action</string>
     <string name="ar_add_condition">+ Add a condition</string>
     <string name="ar_after">After</string>
+    <string name="ar_and">and</string>
     <string name="ar_any">Any</string>
     <string name="ar_at_assign">Give to someone</string>
+    <string name="ar_at_branch">If / otherwise</string>
     <string name="ar_at_email">Email</string>
     <string name="ar_at_escalate">Send to Team Leader</string>
     <string name="ar_at_field">Set a field</string>
@@ -522,6 +529,9 @@
     <string name="ar_at_tag_add">Add tag</string>
     <string name="ar_at_tag_remove">Remove tag</string>
     <string name="ar_at_time">At</string>
+    <string name="ar_at_wait">Wait</string>
+    <string name="ar_branch_no">Otherwise</string>
+    <string name="ar_branch_yes">If it matches</string>
     <string name="ar_c_field_empty">%1$s is empty</string>
     <string name="ar_c_field_filled">%1$s is filled in</string>
     <string name="ar_c_holiday">it is a holiday or day off</string>
@@ -552,6 +562,7 @@
     <string name="ar_code_tag_gone">the tag was deleted</string>
     <string name="ar_code_template_gone">the template is off or deleted</string>
     <string name="ar_consent_note">Only shared templates. Consent is checked before sending; people who said no are skipped.</string>
+    <string name="ar_ct_any">any of these</string>
     <string name="ar_ct_branch">Branch</string>
     <string name="ar_ct_course">Course</string>
     <string name="ar_ct_day">Working day or holiday</string>
@@ -578,6 +589,7 @@
     <string name="ar_f_skipped">Skipped</string>
     <string name="ar_fee_any">Any payment</string>
     <string name="ar_fee_full">Paid in full</string>
+    <string name="ar_for">For</string>
     <string name="ar_from">From</string>
     <string name="ar_has">Has</string>
     <string name="ar_has_not">Does not have</string>
@@ -587,9 +599,12 @@
     <string name="ar_if">ONLY IF</string>
     <string name="ar_if_note">Conditions: stage, interest, course, source, branch, owner, tag, own field, time of day, working day or holiday.</string>
     <string name="ar_if_sub">all must match</string>
+    <string name="ar_if_sub_any">any one is enough</string>
     <string name="ar_keep_draft">Keep as draft</string>
     <string name="ar_limits">LIMITS</string>
     <string name="ar_limits_sub">how often</string>
+    <string name="ar_match_all">All must match</string>
+    <string name="ar_match_any">Any one is enough</string>
     <string name="ar_max_messages">Most messages a day</string>
     <string name="ar_meta_errors">%1$d times today · %2$d errors</string>
     <string name="ar_meta_never">Never ran</string>
@@ -612,6 +627,7 @@
     <string name="ar_op_eq">Is</string>
     <string name="ar_op_filled">Filled</string>
     <string name="ar_open_rule">Open rule</string>
+    <string name="ar_or">or</string>
     <string name="ar_paused_body">Last error: \"%1$s\". Fix it and turn it on again.</string>
     <string name="ar_paused_title">The rule stopped itself after 5 errors in a row</string>
     <string name="ar_pick">(pick)</string>
@@ -631,6 +647,8 @@
     <string name="ar_stat_on">On</string>
     <string name="ar_stat_paused">Paused itself</string>
     <string name="ar_stat_runs">Ran today</string>
+    <string name="ar_step_branch_no">the condition did not match</string>
+    <string name="ar_step_branch_yes">the condition matched</string>
     <string name="ar_step_failed">%1$s failed: %2$s</string>
     <string name="ar_step_skipped">%1$s skipped: %2$s</string>
     <string name="ar_sub">When this happens, do that</string>
@@ -688,6 +706,8 @@
     <string name="ar_visit_missed">No-show</string>
     <string name="ar_visit_planned">Planned</string>
     <string name="ar_visit_visited">Done</string>
+    <string name="ar_wait_last">Add an action after the wait.</string>
+    <string name="ar_wait_note">Steps after a wait run later (up to 90 days), as the rule was when it started. Turning the rule off drops them. A branch checks the lead as it is at that step.</string>
     <string name="ar_when">WHEN</string>
     <string name="ar_when_pick">When should it run?</string>
     <string name="ar_when_sub">one event</string>

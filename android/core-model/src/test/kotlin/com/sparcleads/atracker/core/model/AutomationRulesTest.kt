@@ -58,4 +58,39 @@ class AutomationRulesTest {
         assertEquals(listOf("notify", "escalate"), d.move(0, 1).actions.map { it.type })
         assertEquals(d, d.move(0, -1))
     }
+
+    @Test
+    fun anyConditionsAndBranchesGoToJsonAndBack() {
+        val branch = RuleAction(
+            "branch",
+            op = "any",
+            conditions = listOf(RuleCondition("rating", values = listOf("hot")), RuleCondition("day", working = false)),
+            then = listOf(RuleAction("escalate")),
+            otherwise = listOf(RuleAction("tag_remove", tagId = "t1"))
+        )
+        val d = RuleDraft(
+            name = "x",
+            conditions = listOf(RuleCondition("rating", values = listOf("hot")), RuleCondition("tag", id = "t1")),
+            match = "any",
+            actions = listOf(RuleAction("tag_add", tagId = "t1"), RuleAction("wait", unit = "days", n = 2), branch)
+        )
+        val j = d.toJson()
+        val conds = (j["conditions"] as JsonArray).map { it as JsonObject }
+        assertEquals(1, conds.size)
+        assertEquals("group", conds[0]["type"]!!.jsonPrimitive.content)
+        val back = RuleDraft.from(
+            AutoRule(id = "r", name = "x", conditions = conds, actions = (j["actions"] as JsonArray).map { it as JsonObject })
+        )
+        assertEquals("any", back.match)
+        assertEquals(d.conditions, back.conditions)
+        assertEquals(d.actions, back.actions)
+        assertEquals(5, d.actionCount)
+        assertNull(d.missing)
+    }
+
+    @Test
+    fun aWaitNeedsAnActionAfterIt() {
+        assertEquals("wait", RuleDraft(name = "x", actions = listOf(RuleAction("escalate"), RuleAction("wait"))).missing)
+        assertEquals("choice", RuleDraft(name = "x", actions = listOf(RuleAction("branch"))).missing)
+    }
 }

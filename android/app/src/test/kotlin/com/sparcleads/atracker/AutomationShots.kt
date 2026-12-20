@@ -203,4 +203,58 @@ class AutomationShots {
             onBack = {}
         )
     }
+
+    @Test fun editorWaitBranch() = shot("ar-editor-wait-branch") {
+        RuleEditorBody(
+            draft = RuleDraft(
+                id = "r5",
+                name = "কল না ধরলে ২ দিন পরে দেখো",
+                trigger = RuleTrigger("call_saved", outcome = "no_answer"),
+                conditions = listOf(RuleCondition("rating", values = listOf("hot")), RuleCondition("source", ids = listOf("f"))),
+                match = "any",
+                actions = listOf(
+                    RuleAction("tag_add", tagId = "t1"),
+                    RuleAction("wait", unit = "days", n = 2),
+                    RuleAction(
+                        "branch",
+                        conditions = listOf(RuleCondition("stage", ids = listOf("s1", "s2"))),
+                        then = listOf(RuleAction("next_call", unit = "hours", n = 2), RuleAction("notify", to = "owner")),
+                        otherwise = listOf(RuleAction("tag_remove", tagId = "t1"))
+                    )
+                ),
+                version = 2,
+                status = "active"
+            ),
+            options = options,
+            error = null,
+            busy = false,
+            query = "",
+            found = emptyList(),
+            testLead = LeadRow(
+                id = "l1",
+                name = "রাফিয়া ইসলাম",
+                phone = "01300000123",
+                stageId = "s2",
+                createdAt = "2026-12-01T04:00:00Z"
+            ),
+            test = RuleTestResult(
+                lead = "রাফিয়া ইসলাম",
+                steps = listOf(
+                    RuleStepResult("tag_add", "would", text = "দেরি"),
+                    RuleStepResult("wait", "would", text = "2026-12-22 10:00"),
+                    RuleStepResult("branch", "would", "yes"),
+                    RuleStepResult("next_call", "would", text = "2026-12-22 12:00"),
+                    RuleStepResult("notify", "would", text = "রাকিব হাসান")
+                )
+            ),
+            onChange = {},
+            onQuery = {},
+            onTest = {},
+            onSaveDraft = {},
+            onActivate = {},
+            onDelete = {},
+            onRuns = {},
+            onBack = {}
+        )
+    }
 }

@@ -4095,14 +4095,14 @@ isOneToOne: false
                   ]
                 },"rule_queue": {
                   Row: {
-                    "created_at": string,"dedupe_key": string,"depth": number,"event": NonNullable<Json>,"id": number,"institution_id": string,"lead_id": string,"rule_id": string,"run_after": string,"status": string
+                    "created_at": string,"dedupe_key": string,"depth": number,"event": NonNullable<Json>,"id": number,"institution_id": string,"lead_id": string,"rule_id": string,"rule_version": number | null,"run_after": string,"status": string,"step": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"dedupe_key": string,"depth"?: number,"event"?: NonNullable<Json>,"id"?: never,"institution_id": string,"lead_id": string,"rule_id": string,"run_after"?: string,"status"?: string
+                    "created_at"?: string,"dedupe_key": string,"depth"?: number,"event"?: NonNullable<Json>,"id"?: never,"institution_id": string,"lead_id": string,"rule_id": string,"rule_version"?: number | null,"run_after"?: string,"status"?: string,"step"?: number
                   }
                   Update: {
-                    "created_at"?: string,"dedupe_key"?: string,"depth"?: number,"event"?: NonNullable<Json>,"id"?: never,"institution_id"?: string,"lead_id"?: string,"rule_id"?: string,"run_after"?: string,"status"?: string
+                    "created_at"?: string,"dedupe_key"?: string,"depth"?: number,"event"?: NonNullable<Json>,"id"?: never,"institution_id"?: string,"lead_id"?: string,"rule_id"?: string,"rule_version"?: number | null,"run_after"?: string,"status"?: string,"step"?: number
                   }
                   Relationships: [
                     {
