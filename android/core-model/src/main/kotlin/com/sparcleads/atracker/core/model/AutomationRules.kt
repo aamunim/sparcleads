@@ -14,13 +14,15 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 
 // Settings → Rules, second part (D232): automation rules. A rule reads WHEN (one trigger) → ONLY IF
-// (conditions, all must match) → THEN (actions, in order) → LIMITS.
+// (conditions, all or any must match) → THEN (actions, in order, with Wait and Branch steps; D266) → LIMITS.
 
 private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
 private fun JsonObject.num(key: String): Int? = (this[key] as? JsonPrimitive)?.intOrNull
 private fun JsonObject.bool(key: String): Boolean? = (this[key] as? JsonPrimitive)?.booleanOrNull
 private fun JsonObject.list(key: String): List<String> =
     (this[key] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: emptyList()
+
+private fun JsonObject.objects(key: String): List<JsonObject> = (this[key] as? JsonArray)?.mapNotNull { it as? JsonObject } ?: emptyList()
 
 private fun strings(v: List<String>) = buildJsonArray { v.forEach { add(JsonPrimitive(it)) } }
 
@@ -158,11 +160,26 @@ data class RuleAction(
     val key: String? = null,
     val value: String? = null,
     val templateId: String? = null,
-    val text: String? = null
+    val text: String? = null,
+    /** Branch: how its conditions combine (all / any), the conditions, and the yes / otherwise actions. */
+    val op: String = "all",
+    val conditions: List<RuleCondition> = emptyList(),
+    val then: List<RuleAction> = emptyList(),
+    val otherwise: List<RuleAction> = emptyList()
 ) {
     fun toJson(): JsonObject = buildJsonObject {
         put("type", type)
         when (type) {
+            "wait" -> {
+                put("unit", unit)
+                put("n", n)
+            }
+            "branch" -> {
+                put("op", op)
+                put("conditions", JsonArray(conditions.map { it.toJson() }))
+                put("then", JsonArray(then.map { it.toJson() }))
+                put("else", JsonArray(otherwise.map { it.toJson() }))
+            }
             "next_call" -> {
                 put("unit", unit)
                 put("n", n)
@@ -196,15 +213,34 @@ data class RuleAction(
             "field" -> key != null && !value.isNullOrBlank()
             "sms", "email" -> templateId != null
             "notify" -> to != "user" || userId != null
+            "wait" -> n in waitRange(unit)
+            "branch" -> conditions.isNotEmpty() && conditions.all { it.complete } && (then + otherwise).isNotEmpty() &&
+                (then + otherwise).all { it.complete }
             else -> true
         }
 
-    val sendsMessage: Boolean get() = type == "sms" || type == "email"
+    val sendsMessage: Boolean get() = type == "sms" || type == "email" || (then + otherwise).any { it.sendsMessage }
+
+    /** How many actions this step counts as (a branch counts itself and the actions on both sides). */
+    val weight: Int get() = 1 + then.size + otherwise.size
 
     companion object {
-        val TYPES = listOf("next_call", "stage", "assign", "tag_add", "tag_remove", "field", "sms", "email", "notify", "escalate")
+        val TYPES = listOf(
+            "next_call", "stage", "assign", "tag_add", "tag_remove", "field", "sms", "email", "notify", "escalate", "wait", "branch"
+        )
 
-        /** A new action of a type; next call defaults to tomorrow 10 AM, notify to the lead's owner. */
+        /** What a branch side may hold: no waits and no branches inside a branch. */
+        val PLAIN = TYPES - setOf("wait", "branch")
+        const val MAX_SIDE = 10
+        const val MAX_BRANCH_CONDITIONS = 5
+
+        fun waitRange(unit: String) = when (unit) {
+            "minutes" -> 1..1440
+            "hours" -> 1..720
+            else -> 1..90
+        }
+
+        /** A new action of a type; next call defaults to tomorrow 10 AM, notify to the lead's owner, a wait to 1 day. */
         fun of(type: String) = when (type) {
             "assign" -> RuleAction(type, to = "round_robin")
             "notify" -> RuleAction(type, to = "owner")
@@ -225,7 +261,11 @@ data class RuleAction(
             key = o.str("key"),
             value = o.str("value"),
             templateId = o.str("template_id"),
-            text = o.str("text")
+            text = o.str("text"),
+            op = o.str("op") ?: "all",
+            conditions = o.objects("conditions").map { RuleCondition.from(it) },
+            then = o.objects("then").map { from(it) },
+            otherwise = o.objects("else").map { from(it) }
         )
     }
 }
@@ -236,6 +276,8 @@ data class RuleDraft(
     val name: String = "",
     val trigger: RuleTrigger = RuleTrigger("lead_added"),
     val conditions: List<RuleCondition> = emptyList(),
+    /** all: every condition must match; any: one is enough. */
+    val match: String = "all",
     val actions: List<RuleAction> = emptyList(),
     val onceDays: Int = 0,
     val maxMessages: Int = 500,
@@ -252,14 +294,35 @@ data class RuleDraft(
             actions.isEmpty() -> "action"
             conditions.any { !it.complete } -> "condition"
             actions.any { !it.complete } -> "choice"
+            actions.last().type == "wait" -> "wait"
             else -> null
         }
+
+    /** Actions counted as the server counts them (up to 20). */
+    val actionCount: Int get() = actions.sumOf { it.weight }
+
+    val waits: Int get() = actions.count { it.type == "wait" }
+
+    /** The conditions as sent: a plain list, or one any-group. */
+    fun conditionsJson(): JsonArray = if (match == "any" && conditions.size > 1) {
+        buildJsonArray {
+            add(
+                buildJsonObject {
+                    put("type", "group")
+                    put("op", "any")
+                    put("items", JsonArray(conditions.map { it.toJson() }))
+                }
+            )
+        }
+    } else {
+        JsonArray(conditions.map { it.toJson() })
+    }
 
     fun toJson(status: String? = null): JsonObject = buildJsonObject {
         id?.let { put("id", it) }
         put("name", name.trim())
         put("trigger", trigger.toJson())
-        put("conditions", JsonArray(conditions.map { it.toJson() }))
+        put("conditions", conditionsJson())
         put("actions", JsonArray(actions.map { it.toJson() }))
         put(
             "limits",
@@ -286,12 +349,22 @@ data class RuleDraft(
         val MAX_MESSAGES = 1..500
         const val MAX_CONDITIONS = 10
         const val MAX_ACTIONS = 20
+        const val MAX_WAITS = 5
+
+        /** Reads saved conditions: a plain list, or groups (their items are taken in, with the first group's op). */
+        fun readConditions(l: List<JsonObject>): Pair<String, List<RuleCondition>> {
+            val group = l.firstOrNull { it.str("type") == "group" }
+            val items = l.flatMap { if (it.str("type") == "group") it.objects("items") else listOf(it) }.map { RuleCondition.from(it) }
+            val match = if (group != null && l.size == 1 && group.str("op") == "any") "any" else "all"
+            return match to items
+        }
 
         fun from(r: AutoRule) = RuleDraft(
             id = r.id,
             name = r.name,
             trigger = RuleTrigger.from(r.trigger),
-            conditions = r.conditions.map { RuleCondition.from(it) },
+            match = readConditions(r.conditions).first,
+            conditions = readConditions(r.conditions).second,
             actions = r.actions.map { RuleAction.from(it) },
             onceDays = r.limits.num("once_days") ?: 0,
             maxMessages = r.limits.num("max_messages") ?: 500,
@@ -303,7 +376,8 @@ data class RuleDraft(
         fun from(s: RuleStarter, bangla: Boolean) = RuleDraft(
             name = if (bangla) s.nameBn else s.nameEn,
             trigger = RuleTrigger.from(s.trigger),
-            conditions = s.conditions.map { RuleCondition.from(it) },
+            match = readConditions(s.conditions).first,
+            conditions = readConditions(s.conditions).second,
             actions = s.actions.map { RuleAction.from(it) },
             onceDays = s.limits.num("once_days") ?: 0,
             maxMessages = s.limits.num("max_messages") ?: 500,

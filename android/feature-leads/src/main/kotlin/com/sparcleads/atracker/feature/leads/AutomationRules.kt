@@ -134,6 +134,7 @@ private fun conditionTitle(type: String) = when (type) {
     "tag" -> S.string.ar_ct_tag
     "field" -> S.string.ar_ct_field
     "time" -> S.string.ar_ct_time
+    "any" -> S.string.ar_ct_any
     else -> S.string.ar_ct_day
 }
 
@@ -147,6 +148,8 @@ private fun actionTitle(type: String) = when (type) {
     "sms" -> S.string.ar_at_sms
     "email" -> S.string.ar_at_email
     "notify" -> S.string.ar_at_notify
+    "wait" -> S.string.ar_at_wait
+    "branch" -> S.string.ar_at_branch
     else -> S.string.ar_at_escalate
 }
 
@@ -182,10 +185,33 @@ internal fun conditionText(c: RuleCondition, o: RuleOptions?): String = when (c.
     else -> stringResource(if (c.working) S.string.ar_c_working else S.string.ar_c_holiday)
 }
 
+/** Conditions joined by "and" (all must match) or "or" (any one is enough). */
+@Composable
+internal fun conditionsText(l: List<RuleCondition>, match: String, o: RuleOptions?): String {
+    if (l.isEmpty()) return stringResource(S.string.ar_pick)
+    val w = stringResource(if (match == "any") S.string.ar_or else S.string.ar_and)
+    return l.map { conditionText(it, o) }.joinToString(" $w ")
+}
+
+@Composable
+private fun sideText(l: List<RuleAction>, o: RuleOptions?): String =
+    if (l.isEmpty()) stringResource(S.string.ar_nothing_yet) else l.map { actionText(it, o) }.joinToString(", ")
+
 @Composable
 internal fun actionText(a: RuleAction, o: RuleOptions?): String {
     val pick = stringResource(S.string.ar_pick)
     return when (a.type) {
+        "wait" -> when (a.unit) {
+            "minutes" -> stringResource(S.string.ar_a_wait_minutes, a.n)
+            "hours" -> stringResource(S.string.ar_a_wait_hours, a.n)
+            else -> stringResource(S.string.ar_a_wait_days, a.n)
+        }
+        "branch" -> stringResource(
+            S.string.ar_a_branch,
+            conditionsText(a.conditions, a.op, o),
+            sideText(a.then, o),
+            sideText(a.otherwise, o)
+        )
         "next_call" -> when (a.unit) {
             "minutes" -> stringResource(S.string.ar_a_call_minutes, a.n)
             "hours" -> stringResource(S.string.ar_a_call_hours, a.n)
@@ -228,7 +254,7 @@ internal fun ruleSentence(d: RuleDraft, o: RuleOptions?): String {
     return if (d.conditions.isEmpty()) {
         stringResource(S.string.ar_sentence, w, then)
     } else {
-        stringResource(S.string.ar_sentence_if, w, d.conditions.map { conditionText(it, o) }.joinToString(", "), then)
+        stringResource(S.string.ar_sentence_if, w, conditionsText(d.conditions, d.match, o), then)
     }
 }
 
@@ -263,6 +289,9 @@ private fun codeText(code: String?) = when (code) {
 
 @Composable
 private fun stepLine(s: RuleStepResult): String {
+    if (s.type == "branch") {
+        return "↳ " + stringResource(if (s.code == "yes") S.string.ar_step_branch_yes else S.string.ar_step_branch_no)
+    }
     val what = stringResource(actionTitle(s.type))
     val detail = s.text?.takeIf { it.isNotBlank() }?.let { "$what: ${digits(it)}" } ?: what
     return when (s.status) {
@@ -610,6 +639,68 @@ private fun AddLink(text: String, onClick: () -> Unit) {
     Text(text, style = At.type.label, color = At.colors.primary, modifier = Modifier.clickable(onClick = onClick).padding(vertical = 4.dp))
 }
 
+/** Which condition the sheet edits: one of the rule's (branch null) or one of a branch's. */
+private data class CondSpot(val branch: Int?, val j: Int)
+
+/** Which action the sheet edits: a step of the rule (side null), or action j on one side of the branch at step i. */
+private data class ActSpot(val i: Int, val side: String?, val j: Int)
+
+private fun RuleAction.withSide(side: String, l: List<RuleAction>) = if (side == "then") copy(then = l) else copy(otherwise = l)
+
+@Composable
+private fun MatchToggle(match: String, onPick: (String) -> Unit) {
+    Segmented(
+        listOf("all" to stringResource(S.string.ar_match_all), "any" to stringResource(S.string.ar_match_any)),
+        match,
+        onPick
+    )
+}
+
+/** Under a branch step: its conditions, then what happens if they match and otherwise. */
+@Composable
+private fun BranchBody(
+    a: RuleAction,
+    o: RuleOptions?,
+    canAdd: Boolean,
+    onChange: (RuleAction) -> Unit,
+    onCond: (Int) -> Unit,
+    onAddCond: () -> Unit,
+    onAct: (String, Int) -> Unit,
+    onAdd: (String) -> Unit
+) {
+    val c = At.colors
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = 26.dp)
+            .border(1.dp, c.outline, RoundedCornerShape(12.dp))
+            .padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        if (a.conditions.size > 1) MatchToggle(a.op) { onChange(a.copy(op = it)) }
+        a.conditions.forEachIndexed { j, cond ->
+            RuleBox(conditionText(cond, o), onClick = { onCond(j) }) {
+                SmallIcon(AtIcons.X, stringResource(S.string.ar_remove)) {
+                    onChange(a.copy(conditions = a.conditions.filterIndexed { k, _ -> k != j }))
+                }
+            }
+        }
+        if (a.conditions.size < RuleAction.MAX_BRANCH_CONDITIONS) AddLink(stringResource(S.string.ar_add_condition), onAddCond)
+        listOf("then" to S.string.ar_branch_yes, "else" to S.string.ar_branch_no).forEach { (side, label) ->
+            val l = if (side == "then") a.then else a.otherwise
+            Text(stringResource(label), style = At.type.label, color = if (side == "then") c.ok.fg else c.textMuted)
+            l.forEachIndexed { j, x ->
+                RuleBox(actionText(x, o), onClick = { onAct(side, j) }) {
+                    SmallIcon(AtIcons.X, stringResource(S.string.ar_remove)) {
+                        onChange(a.withSide(side, l.filterIndexed { k, _ -> k != j }))
+                    }
+                }
+            }
+            if (canAdd && l.size < RuleAction.MAX_SIDE) AddLink(stringResource(S.string.ar_add_action)) { onAdd(side) }
+        }
+    }
+}
+
 @Composable
 fun RuleEditorBody(
     draft: RuleDraft,
@@ -631,8 +722,12 @@ fun RuleEditorBody(
 ) {
     val c = At.colors
     var sheet by remember { mutableStateOf<String?>(null) }
-    var condAt by remember { mutableStateOf<Int?>(null) }
-    var actAt by remember { mutableStateOf<Int?>(null) }
+    var condAt by remember { mutableStateOf<CondSpot?>(null) }
+    var actAt by remember { mutableStateOf<ActSpot?>(null) }
+    // Where the add sheets put the new item: null is the rule itself, else a branch (and its side).
+    var condTo by remember { mutableStateOf<Int?>(null) }
+    var actTo by remember { mutableStateOf<Pair<Int, String>?>(null) }
+    fun setAction(i: Int, a: RuleAction) = onChange(draft.copy(actions = draft.actions.mapIndexed { k, x -> if (k == i) a else x }))
     var confirmDelete by remember { mutableStateOf(false) }
     val title = if (draft.id == null) stringResource(S.string.ar_new_title) else draft.name
     val subtitle = if (draft.version != null) {
@@ -687,9 +782,15 @@ fun RuleEditorBody(
             }
             // ONLY IF
             AtCard {
-                BlockHead(stringResource(S.string.ar_if), stringResource(S.string.ar_if_sub), c.warn.strong)
+                val anyOne = draft.match == "any" && draft.conditions.size > 1
+                BlockHead(
+                    stringResource(S.string.ar_if),
+                    stringResource(if (anyOne) S.string.ar_if_sub_any else S.string.ar_if_sub),
+                    c.warn.strong
+                )
+                if (draft.conditions.size > 1) MatchToggle(draft.match) { onChange(draft.copy(match = it)) }
                 draft.conditions.forEachIndexed { i, cond ->
-                    RuleBox(conditionText(cond, options), onClick = { condAt = i }) {
+                    RuleBox(conditionText(cond, options), onClick = { condAt = CondSpot(null, i) }) {
                         SmallIcon(AtIcons.X, stringResource(S.string.ar_remove)) {
                             onChange(draft.copy(conditions = draft.conditions.filterIndexed { j, _ -> j != i }))
                         }
@@ -698,7 +799,10 @@ fun RuleEditorBody(
                 if (draft.conditions.size <
                     RuleDraft.MAX_CONDITIONS
                 ) {
-                    AddLink(stringResource(S.string.ar_add_condition)) { sheet = "condition" }
+                    AddLink(stringResource(S.string.ar_add_condition)) {
+                        condTo = null
+                        sheet = "condition"
+                    }
                 }
                 Text(stringResource(S.string.ar_if_note), style = At.type.caption, color = c.textMuted)
             }
@@ -706,7 +810,12 @@ fun RuleEditorBody(
             AtCard {
                 BlockHead(stringResource(S.string.ar_then), stringResource(S.string.ar_then_sub), c.ok.strong)
                 draft.actions.forEachIndexed { i, a ->
-                    RuleBox(actionText(a, options), number = i + 1, onClick = { actAt = i }) {
+                    val head = if (a.type == "branch") {
+                        stringResource(S.string.ar_a_branch_head, conditionsText(a.conditions, a.op, options))
+                    } else {
+                        actionText(a, options)
+                    }
+                    RuleBox(head, number = i + 1, onClick = { if (a.type != "branch") actAt = ActSpot(i, null, 0) }) {
                         SmallIcon(AtIcons.ChevronUp, stringResource(S.string.ar_up), enabled = i > 0) { onChange(draft.move(i, -1)) }
                         SmallIcon(AtIcons.ChevronDown, stringResource(S.string.ar_down), enabled = i < draft.actions.lastIndex) {
                             onChange(draft.move(i, 1))
@@ -715,8 +824,33 @@ fun RuleEditorBody(
                             onChange(draft.copy(actions = draft.actions.filterIndexed { j, _ -> j != i }))
                         }
                     }
+                    if (a.type == "branch") {
+                        BranchBody(
+                            a,
+                            options,
+                            canAdd = draft.actionCount < RuleDraft.MAX_ACTIONS,
+                            onChange = { setAction(i, it) },
+                            onCond = { j -> condAt = CondSpot(i, j) },
+                            onAddCond = {
+                                condTo = i
+                                sheet = "condition"
+                            },
+                            onAct = { side, j -> actAt = ActSpot(i, side, j) },
+                            onAdd = { side ->
+                                actTo = i to side
+                                sheet = "action"
+                            }
+                        )
+                    }
                 }
-                if (draft.actions.size < RuleDraft.MAX_ACTIONS) AddLink(stringResource(S.string.ar_add_action)) { sheet = "action" }
+                if (draft.actionCount < RuleDraft.MAX_ACTIONS) {
+                    AddLink(stringResource(S.string.ar_add_action)) {
+                        actTo = null
+                        sheet = "action"
+                    }
+                }
+                if (draft.missing == "wait") Text(stringResource(S.string.ar_wait_last), style = At.type.caption, color = c.danger.fg)
+                if (draft.waits > 0) Text(stringResource(S.string.ar_wait_note), style = At.type.caption, color = c.textMuted)
                 Text(stringResource(S.string.ar_then_note), style = At.type.caption, color = c.textMuted)
             }
             // LIMITS
@@ -796,41 +930,75 @@ fun RuleEditorBody(
             selected = emptySet(),
             multi = false,
             onDone = { s ->
-                s.firstOrNull()?.let {
-                    onChange(draft.copy(conditions = draft.conditions + RuleCondition(it)))
-                    condAt = draft.conditions.size
-                }
                 sheet = null
+                s.firstOrNull()?.let {
+                    val b = condTo?.let { i -> draft.actions.getOrNull(i) }
+                    if (b == null) {
+                        onChange(draft.copy(conditions = draft.conditions + RuleCondition(it)))
+                        condAt = CondSpot(null, draft.conditions.size)
+                    } else {
+                        setAction(condTo!!, b.copy(conditions = b.conditions + RuleCondition(it)))
+                        condAt = CondSpot(condTo, b.conditions.size)
+                    }
+                }
             },
             onDismiss = { sheet = null }
         )
         "action" -> PickSheet(
             title = stringResource(S.string.ar_add_action),
-            items = RuleAction.TYPES.filter { options?.allows(it) != false }.map { it to stringResource(actionTitle(it)) },
+            items = (if (actTo == null) RuleAction.TYPES else RuleAction.PLAIN)
+                .filter { options?.allows(it) != false && (it != "wait" || draft.waits < RuleDraft.MAX_WAITS) }
+                .map { it to stringResource(actionTitle(it)) },
             selected = emptySet(),
             multi = false,
             onDone = { s ->
-                s.firstOrNull()?.let {
-                    onChange(draft.copy(actions = draft.actions + RuleAction.of(it)))
-                    if (it != "escalate") actAt = draft.actions.size
-                }
                 sheet = null
+                s.firstOrNull()?.let {
+                    val to = actTo
+                    val b = to?.let { (i, _) -> draft.actions.getOrNull(i) }
+                    if (to == null || b == null) {
+                        onChange(draft.copy(actions = draft.actions + RuleAction.of(it)))
+                        when (it) {
+                            "escalate" -> Unit
+                            "branch" -> {
+                                condTo = draft.actions.size
+                                sheet = "condition"
+                            }
+                            else -> actAt = ActSpot(draft.actions.size, null, 0)
+                        }
+                    } else {
+                        val side = if (to.second == "then") b.then else b.otherwise
+                        setAction(to.first, b.withSide(to.second, side + RuleAction.of(it)))
+                        if (it != "escalate") actAt = ActSpot(to.first, to.second, side.size)
+                    }
+                }
             },
             onDismiss = { sheet = null }
         )
     }
-    condAt?.let { i ->
-        draft.conditions.getOrNull(i)?.let { cond ->
+    condAt?.let { spot ->
+        val b = spot.branch?.let { draft.actions.getOrNull(it) }
+        val list = if (spot.branch == null) draft.conditions else b?.conditions.orEmpty()
+        list.getOrNull(spot.j)?.let { cond ->
             ConditionSheet(cond, options, onDone = { n ->
-                onChange(draft.copy(conditions = draft.conditions.mapIndexed { j, x -> if (j == i) n else x }))
+                val l = list.mapIndexed { j, x -> if (j == spot.j) n else x }
+                if (b == null) onChange(draft.copy(conditions = l)) else setAction(spot.branch!!, b.copy(conditions = l))
                 condAt = null
             }, onDismiss = { condAt = null })
         }
     }
-    actAt?.let { i ->
-        draft.actions.getOrNull(i)?.let { a ->
+    actAt?.let { spot ->
+        val top = draft.actions.getOrNull(spot.i)
+        val side = spot.side
+        val a = if (side == null) top else top?.let { if (side == "then") it.then else it.otherwise }?.getOrNull(spot.j)
+        if (top != null && a != null) {
             ActionSheet(a, options, onDone = { n ->
-                onChange(draft.copy(actions = draft.actions.mapIndexed { j, x -> if (j == i) n else x }))
+                if (side == null) {
+                    setAction(spot.i, n)
+                } else {
+                    val l = if (side == "then") top.then else top.otherwise
+                    setAction(spot.i, top.withSide(side, l.mapIndexed { j, x -> if (j == spot.j) n else x }))
+                }
                 actAt = null
             }, onDismiss = { actAt = null })
         }
@@ -1205,6 +1373,40 @@ private fun ActionSheet(start: RuleAction, o: RuleOptions?, onDone: (RuleAction)
                     Modifier.fillMaxWidth(),
                     label = { Text(stringResource(S.string.ar_notice_opt)) }
                 )
+            }
+            "wait" -> {
+                Segmented(
+                    listOf(
+                        "minutes" to stringResource(S.string.ar_unit_minutes),
+                        "hours" to stringResource(S.string.ar_unit_hours),
+                        "days" to stringResource(S.string.ar_unit_days)
+                    ),
+                    a.unit,
+                    {
+                        a = a.copy(
+                            unit = it,
+                            n = if (it == "minutes") {
+                                30
+                            } else if (it == "hours") {
+                                2
+                            } else {
+                                1
+                            }
+                        )
+                    }
+                )
+                val range = RuleAction.waitRange(a.unit).let { if (a.unit == "minutes") 5..it.last else it }
+                RuleStep(
+                    stringResource(S.string.ar_for),
+                    null,
+                    digits(a.n.toString()),
+                    a.n,
+                    range,
+                    if (a.unit == "minutes") 5 else 1,
+                    inCard = true
+                ) { a = a.copy(n = it) }
+                Text(actionText(a, o), style = At.type.bodySmall, color = At.colors.textMuted)
+                Text(stringResource(S.string.ar_wait_note), style = At.type.caption, color = At.colors.textMuted)
             }
             else -> Text(stringResource(S.string.ar_escalate_note), style = At.type.bodySmall, color = At.colors.textMuted)
         }
