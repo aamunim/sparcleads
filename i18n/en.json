@@ -5489,5 +5489,6 @@
   "ssms_no_phone": "No phone number on the profile, so no SMS: %1$s (%2$s people)",
   "ssms_sms_off": "SMS is not set up. Set it up in Settings → SMS first; until then nothing is sent.",
   "ssms_cost": "These SMS use your SMS company and count toward your SMS use. They show in SMS history as \"Staff alerts\". Staff messages do not need applicant consent.",
-  "smsc_staff": "Staff alerts"
+  "smsc_staff": "Staff alerts",
+  "smsc_stop_note": "STOP link adds %1$d letters"
 }

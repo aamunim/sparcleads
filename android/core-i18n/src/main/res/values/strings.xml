@@ -4732,6 +4732,7 @@
     <string name="smsc_st_stopped">Stopped</string>
     <string name="smsc_st_waiting">Waiting</string>
     <string name="smsc_staff">Staff alerts</string>
+    <string name="smsc_stop_note">STOP link adds %1$d letters</string>
     <string name="smsc_stop_rest">Stop the rest</string>
     <string name="smsc_stopped_n">%1$d SMS will not be sent.</string>
     <string name="smsc_taken_out">%1$d taken out</string>

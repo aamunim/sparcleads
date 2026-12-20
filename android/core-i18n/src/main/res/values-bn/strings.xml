@@ -4732,6 +4732,7 @@
     <string name="smsc_st_stopped">থামানো</string>
     <string name="smsc_st_waiting">অপেক্ষায়</string>
     <string name="smsc_staff">স্টাফ সতর্কতা</string>
+    <string name="smsc_stop_note">STOP লিংকে আরও %1$d অক্ষর</string>
     <string name="smsc_stop_rest">বাকিগুলো থামান</string>
     <string name="smsc_stopped_n">%1$d এসএমএস পাঠানো হবে না।</string>
     <string name="smsc_taken_out">%1$d জন বাদ</string>
