@@ -4282,7 +4282,7 @@
   "fl_pb_note": "Question or note",
   "fl_check": "CHECKS",
   "fl_sms_code": "Check the phone with an SMS code",
-  "fl_sms_code_off": "Sending codes is not available yet, so this stays off.",
+  "fl_sms_code_off": "Codes need SMS turned on in Settings → SMS, with an SMS company and a sender. Until then this stays off.",
   "fl_off": "Off",
   "fl_always": "Always",
   "fl_when_doubtful": "When doubtful",
@@ -5363,5 +5363,6 @@
   "fl_clear_hidden_sub": "Off: an answer stays on the lead when its field gets hidden. On: it is removed when the lead is saved.",
   "cf_fold": "Fold",
   "cf_unfold": "Open",
-  "cf_folded": "%1$d fields · tap to open"
+  "cf_folded": "%1$d fields · tap to open",
+  "mt_reason_code_not_sent": "Code SMS could not be sent"
 }

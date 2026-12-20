@@ -2093,7 +2093,7 @@
     <string name="fl_sec_title_en">Title in English</string>
     <string name="fl_seconds">%1$d s</string>
     <string name="fl_sms_code">Check the phone with an SMS code</string>
-    <string name="fl_sms_code_off">Sending codes is not available yet, so this stays off.</string>
+    <string name="fl_sms_code_off">Codes need SMS turned on in Settings → SMS, with an SMS company and a sender. Until then this stays off.</string>
     <string name="fl_sub">Which fields show and which are required</string>
     <string name="fl_tab_fields">Fields</string>
     <string name="fl_tab_protect">Protection</string>
@@ -3496,6 +3496,7 @@
     <string name="mt_reason_bad_name">Odd name</string>
     <string name="mt_reason_blocked_word">Blocked word</string>
     <string name="mt_reason_busy_device">Many from one device</string>
+    <string name="mt_reason_code_not_sent">Code SMS could not be sent</string>
     <string name="mt_reason_email">Throwaway email</string>
     <string name="mt_reason_link">Link in note</string>
     <string name="mt_reason_number_other">Number has another name</string>
