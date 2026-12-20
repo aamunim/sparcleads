@@ -719,7 +719,7 @@ fun LeadPageScreen(
                     WorkflowCard(vm, state, zone)
                     CallsCard(vm, state, lookups, zone, sheetRequest, onRequestHandled = { sheetRequest = null })
                     if (state.fields.isNotEmpty()) {
-                        CustomFieldsCard(state.fields, lead.custom, d.canEdit && lead.deletedAt == null, onEdit)
+                        CustomFieldsCard(state.fields, lead.custom, d.canEdit && lead.deletedAt == null, onFill = onEdit)
                     }
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(AtSpace.inCard), verticalArrangement = Arrangement.spacedBy(10.dp)) {
