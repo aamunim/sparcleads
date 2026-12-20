@@ -172,4 +172,29 @@ class TenantRepository(private val api: SupabaseRpc, private val devicePrefs: De
         )
 
     suspend fun revokeInvite(id: String): Result<Unit> = api.rpcUnit("revoke_invitation", buildJsonObject { put("p_id", id) })
+
+    /** A pending invite gets another role (no more rights than the admin's own). */
+    suspend fun changeInviteRole(id: String, roleKey: String): Result<Unit> = api.rpcUnit(
+        "change_invitation_role",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_role_key", roleKey)
+        }
+    )
+
+    // --- staff security (20261202000200_login_security.sql) ---
+
+    suspend fun staffSecurity(): Result<com.sparcleads.atracker.core.model.StaffSecurity> = api.rpc("staff_security")
+
+    /** Signs the member out of this institution's devices; returns how many were signed out. */
+    suspend fun signOutMember(userId: String): Result<Int> = api.rpc("sign_out_member", buildJsonObject { put("p_user_id", userId) })
+
+    /** Clears the member's two-step sign-in and recovery codes and signs them out everywhere. */
+    suspend fun resetMemberTwoStep(userId: String): Result<Unit> = api.rpcUnit(
+        "reset_member_two_step",
+        buildJsonObject {
+            put("p_user_id", userId)
+            put("p_sign_out", true)
+        }
+    )
 }

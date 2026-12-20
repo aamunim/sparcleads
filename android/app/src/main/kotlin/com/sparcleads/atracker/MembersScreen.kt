@@ -68,13 +68,26 @@ import kotlinx.coroutines.launch
  * follow the server's membership rules.
  */
 @Composable
-fun MembersScreen(repo: TenantRepository, canInvite: Boolean, onBack: () -> Unit) {
+fun MembersScreen(
+    repo: TenantRepository,
+    canInvite: Boolean,
+    onBack: () -> Unit,
+    canSeeSecurity: Boolean = false,
+    canSignOut: Boolean = false,
+    canReset: Boolean = false
+) {
     val scope = rememberCoroutineScope()
     var data by remember { mutableStateOf<Members?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var inviting by remember { mutableStateOf(false) }
     var created by remember { mutableStateOf<CreatedInvite?>(null) }
     var editing by remember { mutableStateOf<MemberRow?>(null) }
+    var inviteRole by remember { mutableStateOf<PendingInvite?>(null) }
+    var security by remember { mutableStateOf(false) }
+    if (security) {
+        StaffSecurityScreen(repo, canSignOut, canReset, onBack = { security = false })
+        return
+    }
     BackHandler(onBack = onBack)
 
     fun reload() {
@@ -96,6 +109,22 @@ fun MembersScreen(repo: TenantRepository, canInvite: Boolean, onBack: () -> Unit
         }, onDismiss = { inviting = false })
     }
     created?.let { CreatedDialog(it, onDismiss = { created = null }) }
+    inviteRole?.let { inv ->
+        InviteRoleDialog(inv, data?.roles.orEmpty(), onSave = { role ->
+            scope.launch {
+                repo.changeInviteRole(inv.id, role)
+                    .onSuccess {
+                        inviteRole = null
+                        error = null
+                        reload()
+                    }
+                    .onFailure { e ->
+                        inviteRole = null
+                        error = e.message
+                    }
+            }
+        }, onDismiss = { inviteRole = null })
+    }
     editing?.let { m ->
         MemberDialog(m, data?.roles.orEmpty(), onSave = { role, active ->
             scope.launch {
@@ -113,6 +142,11 @@ fun MembersScreen(repo: TenantRepository, canInvite: Boolean, onBack: () -> Unit
     val c = At.colors
     Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
         AtTopBar(stringResource(S.string.members_title), onBack = onBack) {
+            if (canSeeSecurity) {
+                androidx.compose.material3.IconButton(onClick = { security = true }) {
+                    androidx.compose.material3.Icon(AtIcons.ShieldCheck, stringResource(S.string.stsec_title))
+                }
+            }
             if (canInvite) {
                 AtButton(stringResource(S.string.members_invite_short), { inviting = true }, icon = AtIcons.Plus, compact = true)
             }
@@ -137,7 +171,8 @@ fun MembersScreen(repo: TenantRepository, canInvite: Boolean, onBack: () -> Unit
                                         name = inv.nameHint ?: inv.target ?: stringResource(S.string.members_code_invite),
                                         sub = (d.roles.firstOrNull { it.key == inv.roleKey }?.name ?: inv.roleKey) + " · " +
                                             stringResource(S.string.members_expires, inv.expiresAt.take(10)),
-                                        avatar = { Avatar("?", tone = c.neutral) }
+                                        avatar = { Avatar("?", tone = c.neutral) },
+                                        onClick = if (canInvite) ({ inviteRole = inv }) else null
                                     ) {
                                         AtButton(
                                             stringResource(S.string.members_revoke),
@@ -317,5 +352,28 @@ private fun MemberDialog(m: MemberRow, roles: List<RoleChoice>, onSave: (String,
             Text(stringResource(S.string.members_active), modifier = Modifier.weight(1f))
             androidx.compose.material3.Switch(active, onCheckedChange = { active = it })
         }
+    }
+}
+
+/** A pending invite's role, changed before it is accepted (`change_invitation_role`, D270). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun InviteRoleDialog(inv: PendingInvite, roles: List<RoleChoice>, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    var role by remember { mutableStateOf(inv.roleKey) }
+    AtSheet(
+        title = stringResource(S.string.members_invite_role),
+        subtitle = inv.nameHint ?: inv.target,
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
+            Button(enabled = role != inv.roleKey, onClick = { onSave(role) }) { Text(stringResource(S.string.common_save)) }
+        }
+    ) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            roles.filter { it.canOffer || it.key == inv.roleKey }.forEach { r ->
+                FilterChip(role == r.key, onClick = { role = r.key }, label = { Text(r.name) })
+            }
+        }
+        Text(stringResource(S.string.members_invite_role_hint), style = MaterialTheme.typography.bodySmall)
     }
 }
