@@ -35,6 +35,7 @@ import com.sparcleads.atracker.core.model.AcademicYear
 import com.sparcleads.atracker.core.model.AdmissionBatch
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.SectionRef
+import com.sparcleads.atracker.core.model.StudentIdRule
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -255,6 +256,7 @@ fun AdmissionRulesScreen(repo: LeadRepository, lookups: Lookups, onBack: () -> U
                     }
                 }
             )
+            if (idMode == "auto") StudentIdRules(repo, lookups, pattern)
             CapText(stringResource(S.string.papers_title))
             RowGroup(
                 rows = listOf<@Composable () -> Unit>({
@@ -346,6 +348,199 @@ private fun ApplicantAndWaitlist(repo: LeadRepository) {
         }
     }
     error?.let { Banner(it, At.colors.danger, icon = AtIcons.TriangleAlert) }
+}
+
+/**
+ * Student ID rules (§3.5, D272): for one course at a time, the course itself, each batch and each section can have
+ * its own pattern or number range, or use the wider rule. Each change saves at once (`student_id_rule_save`).
+ */
+@Composable
+private fun StudentIdRules(repo: LeadRepository, lookups: Lookups, general: String) {
+    val scope = rememberCoroutineScope()
+    val courses = lookups.courses.filter { it.isActive }
+    var course by remember { mutableStateOf(courses.firstOrNull()?.id) }
+    var batches by remember { mutableStateOf<List<AdmissionBatch>?>(null) }
+    var rules by remember { mutableStateOf<List<StudentIdRule>>(emptyList()) }
+    var reload by remember { mutableIntStateOf(0) }
+    var error by remember { mutableStateOf<String?>(null) }
+    // (level, id, name) being edited
+    var editing by remember { mutableStateOf<Triple<String, String, String>?>(null) }
+    LaunchedEffect(reload) { repo.studentIdRules().onSuccess { rules = it }.onFailure { error = it.message } }
+    LaunchedEffect(course) {
+        batches = null
+        course?.let { batches = repo.admissionBatches(it).getOrDefault(emptyList()) }
+    }
+    val c = At.colors
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        CapText(stringResource(S.string.sid_rules))
+        if (courses.isEmpty()) return@Column
+        ChoiceButton("", courses.map { it.id to it.displayName() }, course, null, Modifier.fillMaxWidth()) { course = it }
+        val cid = course ?: return@Column
+        val courseName = courses.firstOrNull { it.id == cid }?.displayName().orEmpty()
+        val places = buildList {
+            add(Triple("course", cid, stringResource(S.string.sid_whole_course)) to 0)
+            batches.orEmpty().forEach { b ->
+                add(Triple("batch", b.id, b.name) to 1)
+                b.sections.forEach { sec -> add(Triple("section", sec.id, b.name + " · " + sec.name) to 2) }
+            }
+        }
+        RowGroup(
+            rows = places.map<Pair<Triple<String, String, String>, Int>, @Composable () -> Unit> { (place, depth) ->
+                {
+                    val own = StudentIdRule.at(rules, place.first, place.second)
+                    ListLine(
+                        title = place.third,
+                        sub = ruleText(own) ?: stringResource(S.string.sid_uses_wider),
+                        onClick = { editing = place },
+                        modifier = Modifier.padding(start = (depth * 16).dp)
+                    ) {
+                        if (own !=
+                            null
+                        ) {
+                            Pill(
+                                stringResource(
+                                    if (own.kind ==
+                                        "range"
+                                    ) {
+                                        S.string.sid_kind_range
+                                    } else {
+                                        S.string.sid_kind_pattern
+                                    }
+                                ),
+                                c.info
+                            )
+                        }
+                    }
+                }
+            }
+        )
+        if (batches == null) CircularProgressIndicator()
+        Text(stringResource(S.string.sid_rules_hint), style = At.type.bodySmall, color = c.textMuted)
+        error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
+        editing?.let { place ->
+            StudentIdRuleSheet(place, courseName, StudentIdRule.at(rules, place.first, place.second), general, onDismiss = {
+                editing = null
+            }) { kind, pattern, start, end, done ->
+                scope.launch {
+                    repo.saveStudentIdRule(place.first, place.second, kind, pattern, start, end)
+                        .onSuccess {
+                            editing = null
+                            error = null
+                            reload++
+                        }
+                        .onFailure { done(it.message) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ruleText(r: StudentIdRule?): String? = when {
+    r == null -> null
+    r.kind == "range" -> stringResource(S.string.sid_range_x, r.rangeStart?.toString().orEmpty(), r.rangeEnd?.toString().orEmpty())
+    else -> stringResource(S.string.sid_pattern_x, r.pattern.orEmpty())
+}
+
+@Composable
+private fun StudentIdRuleSheet(
+    place: Triple<String, String, String>,
+    courseName: String,
+    own: StudentIdRule?,
+    general: String,
+    onDismiss: () -> Unit,
+    onSave: (String, String?, Long?, Long?, (String?) -> Unit) -> Unit
+) {
+    val c = At.colors
+    var kind by remember { mutableStateOf(own?.kind ?: "inherit") }
+    var pattern by remember { mutableStateOf(own?.pattern ?: general) }
+    var start by remember { mutableStateOf(own?.rangeStart?.toString().orEmpty()) }
+    var end by remember { mutableStateOf(own?.rangeEnd?.toString().orEmpty()) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val problem = StudentIdRule.problem(kind, pattern, start, end)
+    AtSheet(
+        title = place.third,
+        subtitle = courseName,
+        onDismiss = onDismiss,
+        buttons = {
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
+            Button(enabled = !busy && problem == null, onClick = {
+                busy = true
+                onSave(
+                    kind,
+                    pattern.trim().takeIf { kind == "pattern" },
+                    start.trim().toLongOrNull().takeIf { kind == "range" },
+                    end.trim().toLongOrNull().takeIf { kind == "range" }
+                ) { e ->
+                    error = e
+                    busy = false
+                }
+            }) { Text(stringResource(S.string.common_save)) }
+        }
+    ) {
+        Segmented(
+            listOf(
+                "inherit" to stringResource(S.string.sid_kind_inherit),
+                "pattern" to stringResource(S.string.sid_kind_pattern),
+                "range" to stringResource(S.string.sid_kind_range)
+            ),
+            selected = kind,
+            onSelect = { kind = it }
+        )
+        when (kind) {
+            "pattern" -> {
+                OutlinedTextField(
+                    value = pattern,
+                    onValueChange = { pattern = it.take(40) },
+                    label = { Text(stringResource(S.string.adm_pattern)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text(
+                    if (problem == null) {
+                        stringResource(S.string.adm_pattern_sample, samplePattern(pattern, LocalDate.now().year))
+                    } else {
+                        stringResource(S.string.adm_pattern_bad)
+                    },
+                    style = At.type.bodySmall,
+                    color = if (problem == null) c.textMuted else c.danger.fg
+                )
+                Text(stringResource(S.string.adm_pattern_help), style = At.type.bodySmall, color = c.textMuted)
+            }
+            "range" -> {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = start,
+                        onValueChange = { v -> start = v.filter { it.isDigit() }.take(12) },
+                        label = { Text(stringResource(S.string.sid_first)) },
+                        singleLine = true,
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                            keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+                        ),
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = end,
+                        onValueChange = { v -> end = v.filter { it.isDigit() }.take(12) },
+                        label = { Text(stringResource(S.string.sid_last)) },
+                        singleLine = true,
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                            keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+                        ),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Text(
+                    stringResource(if (problem == null) S.string.sid_range_hint else S.string.sid_range_bad),
+                    style = At.type.bodySmall,
+                    color = if (problem == null || start.isBlank() || end.isBlank()) c.textMuted else c.danger.fg
+                )
+            }
+            else -> Text(stringResource(S.string.sid_rules_hint), style = At.type.bodySmall, color = c.textMuted)
+        }
+        error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
+    }
 }
 
 /** Sections of the batches of one course (§3.6 4.6): add, rename, switch off. */

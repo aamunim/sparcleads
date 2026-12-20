@@ -5519,5 +5519,18 @@
   "chg_unmerge": "Undo merge",
   "chg_unmerge_title": "Undo this merge?",
   "chg_unmerge_body": "The other leads come back with their calls, follow-ups and stars. The main lead's details go back to how they were before the merge, unless someone changed them since. A merge can be undone for 30 days.",
-  "chg_unmerged_done": "Merge undone"
+  "chg_unmerged_done": "Merge undone",
+  "sid_rules": "Student IDs by course, batch or section",
+  "sid_rules_hint": "The most exact rule wins: section, then batch, then course. Where none is set, the pattern above is used. Changes save at once.",
+  "sid_whole_course": "Whole course",
+  "sid_uses_wider": "Uses the wider rule",
+  "sid_pattern_x": "Pattern %1$s",
+  "sid_range_x": "Numbers %1$s–%2$s",
+  "sid_kind_inherit": "Wider rule",
+  "sid_kind_pattern": "Own pattern",
+  "sid_kind_range": "Number range",
+  "sid_first": "First number",
+  "sid_last": "Last number",
+  "sid_range_bad": "The last number must not be smaller than the first, and a range holds at most 100,000 IDs.",
+  "sid_range_hint": "Plain numbers in order, skipping any already used."
 }

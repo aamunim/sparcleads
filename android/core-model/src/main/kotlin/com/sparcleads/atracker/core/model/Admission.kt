@@ -209,3 +209,45 @@ data class AdmissionPaper(
     @SerialName("sort_order") val sortOrder: Int = 0,
     @SerialName("is_active") val isActive: Boolean = true
 )
+
+/**
+ * A student ID rule for one course, batch or section (`student_id_rules`, §3.5, D272): its own pattern, or a range
+ * of plain numbers. The most exact rule wins (section → batch → course); without one, the general pattern is used.
+ */
+@Serializable
+data class StudentIdRule(
+    val id: String,
+    @SerialName("course_id") val courseId: String? = null,
+    @SerialName("batch_id") val batchId: String? = null,
+    @SerialName("section_id") val sectionId: String? = null,
+    val kind: String = "pattern",
+    val pattern: String? = null,
+    @SerialName("range_start") val rangeStart: Long? = null,
+    @SerialName("range_end") val rangeEnd: Long? = null
+) {
+    companion object {
+        /** The rule set on exactly this place ("course", "batch" or "section"), not one it inherits. */
+        fun at(rules: List<StudentIdRule>, level: String, id: String): StudentIdRule? = rules.firstOrNull {
+            when (level) {
+                "course" -> it.courseId == id
+                "batch" -> it.batchId == id
+                else -> it.sectionId == id
+            }
+        }
+
+        /** The rule that gives IDs for a place: its section's, else its batch's, else its course's. */
+        fun effective(rules: List<StudentIdRule>, courseId: String, batchId: String?, sectionId: String?): StudentIdRule? =
+            sectionId?.let { at(rules, "section", it) } ?: batchId?.let { at(rules, "batch", it) } ?: at(rules, "course", courseId)
+
+        /** Why a rule cannot be saved: "pattern" (needs {000}, at most 40 letters) or "range"; null when it can. */
+        fun problem(kind: String, pattern: String, start: String, end: String): String? = when (kind) {
+            "pattern" -> if (Regex("\\{0+\\}").containsMatchIn(pattern) && pattern.trim().length <= 40) null else "pattern"
+            "range" -> {
+                val a = start.trim().toLongOrNull()
+                val b = end.trim().toLongOrNull()
+                if (a == null || b == null || a < 0 || b < a || b - a >= 100_000) "range" else null
+            }
+            else -> null
+        }
+    }
+}
