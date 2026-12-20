@@ -8,12 +8,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.MotionEvent
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.fragment.app.FragmentActivity
 import com.sparcleads.atracker.core.data.DraftStore
 import com.sparcleads.atracker.core.data.HomeCache
 import com.sparcleads.atracker.core.data.LocalePrefs
@@ -27,7 +27,7 @@ import com.sparcleads.atracker.feature.auth.LIGHT_WINDOW
 import io.github.jan.supabase.auth.handleDeeplinks
 import kotlinx.coroutines.flow.MutableStateFlow
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     private val container get() = (application as AdmissionTrackerApp).container
     private val pendingLead = MutableStateFlow<String?>(null)
 

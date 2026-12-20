@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -84,7 +85,16 @@ internal object AppLockStore {
 
     fun pinLength(context: Context) = prefs(context).getInt("len", 4)
 
-    fun clear(context: Context) = prefs(context).edit().clear().apply()
+    /** Removes the PIN, the choices and the fingerprint key (turning off, sign-out). */
+    fun clear(context: Context) {
+        prefs(context).edit().clear().apply()
+        AppLockFinger.forget(context)
+    }
+
+    /** Fingerprint unlock turned on for this phone (D263). */
+    fun useFinger(context: Context) = prefs(context).getBoolean("finger", false)
+
+    fun setUseFinger(context: Context, on: Boolean) = prefs(context).edit().putBoolean("finger", on).apply()
 
     /** The wait the person chose, in minutes (5 unless changed). */
     fun chosenMin(context: Context) = prefs(context).getInt("minutes", 5)
@@ -139,6 +149,7 @@ fun AppLockGate(security: SecurityRepository, institutionId: String, onSignOut: 
         }, onCancel = null)
         locked && hasPin && policy.allowed -> AppLockPad(
             check = { AppLockStore.check(context, it) },
+            finger = fingerAsk(context),
             onUnlocked = { locked = false },
             onSignOut = {
                 AppLockStore.clear(context)
@@ -149,16 +160,51 @@ fun AppLockGate(security: SecurityRepository, institutionId: String, onSignOut: 
     }
 }
 
-/** The PIN pad shown when the app is locked. Five wrong PINs → wait 30 seconds; ten → signed out. */
+/** Asks for a fingerprint and reports back; null when fingerprint unlock is off or cannot be used here. */
+fun interface FingerAsk {
+    fun ask(done: (FingerResult) -> Unit)
+}
+
 @Composable
-internal fun AppLockPad(check: (String) -> Boolean, onUnlocked: () -> Unit, onSignOut: () -> Unit) {
+private fun fingerAsk(context: Context): FingerAsk? {
+    val activity = context.fragmentActivity() ?: return null
+    if (!AppLockFinger.usable(context)) return null
+    val title = stringResource(S.string.alock_finger_prompt)
+    val cancel = stringResource(S.string.alock_finger_pin)
+    return FingerAsk { done -> AppLockFinger.ask(activity, title, cancel, fresh = false, onResult = done) }
+}
+
+/**
+ * The PIN pad shown when the app is locked. Five wrong PINs → wait 30 seconds; ten → signed out.
+ * With fingerprint unlock on, the fingerprint is asked first; the PIN always works too.
+ */
+@Composable
+internal fun AppLockPad(check: (String) -> Boolean, onUnlocked: () -> Unit, onSignOut: () -> Unit, finger: FingerAsk? = null) {
     val context = LocalContext.current
     val length = remember { AppLockStore.pinLength(context) }
     var pin by remember { mutableStateOf("") }
     var wrong by remember { mutableIntStateOf(AppLockStore.wrong(context)) }
     var waitSec by remember { mutableIntStateOf(0) }
     var error by remember { mutableStateOf<String?>(null) }
+    var fingerOn by remember { mutableStateOf(finger != null) }
     val wrongText = stringResource(S.string.alock_wrong)
+    val changedText = stringResource(S.string.alock_finger_changed)
+    val askFinger = {
+        finger?.ask { r ->
+            when (r) {
+                FingerResult.OK -> {
+                    AppLockStore.setWrong(context, 0)
+                    onUnlocked()
+                }
+                FingerResult.CHANGED -> {
+                    fingerOn = false
+                    error = changedText
+                }
+                FingerResult.CANCELLED, FingerResult.FAILED -> Unit
+            }
+        }
+    }
+    LaunchedEffect(Unit) { if (fingerOn) askFinger() }
     LaunchedEffect(waitSec) {
         if (waitSec > 0) {
             delay(1000)
@@ -191,6 +237,15 @@ internal fun AppLockPad(check: (String) -> Boolean, onUnlocked: () -> Unit, onSi
             }
         },
         extra = {
+            if (fingerOn) {
+                AtButton(
+                    stringResource(S.string.alock_finger_use),
+                    { askFinger() },
+                    kind = ButtonKind.Outline,
+                    icon = AtIcons.Fingerprint,
+                    enabled = waitSec == 0
+                )
+            }
             TextButton(onClick = onSignOut) { Text(stringResource(S.string.alock_forgot)) }
         }
     )
@@ -320,6 +375,17 @@ fun AppLockSettingsScreen(security: SecurityRepository, onBack: () -> Unit) {
     var hasPin by remember { mutableStateOf(AppLockStore.hasPin(context)) }
     var minutes by remember { mutableIntStateOf(AppLockStore.chosenMin(context)) }
     var setting by remember { mutableStateOf(false) }
+    var finger by remember { mutableStateOf(AppLockFinger.state(context)) }
+    var fingerOn by remember { mutableStateOf(AppLockFinger.usable(context)) }
+    var fingerError by remember { mutableStateOf<String?>(null) }
+    val fingerTitle = stringResource(S.string.alock_finger_confirm)
+    val fingerCancel = stringResource(S.string.common_cancel)
+    val fingerFailed = stringResource(S.string.alock_finger_failed)
+    // a fingerprint may have been added in the phone's settings meanwhile
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        finger = AppLockFinger.state(context)
+        fingerOn = AppLockFinger.usable(context)
+    }
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
         scope.launch {
@@ -345,6 +411,30 @@ fun AppLockSettingsScreen(security: SecurityRepository, onBack: () -> Unit) {
         onTurnOff = {
             AppLockStore.clear(context)
             hasPin = false
+            fingerOn = false
+        },
+        finger = finger,
+        fingerOn = fingerOn,
+        fingerError = fingerError,
+        onFinger = { on ->
+            fingerError = null
+            val activity = context.fragmentActivity()
+            if (!on) {
+                AppLockFinger.forget(context)
+                fingerOn = false
+            } else if (activity != null) {
+                // the person proves the fingerprint once before it can open the app
+                AppLockFinger.ask(activity, fingerTitle, fingerCancel, fresh = true) { r ->
+                    when (r) {
+                        FingerResult.OK -> {
+                            AppLockStore.setUseFinger(context, true)
+                            fingerOn = true
+                        }
+                        FingerResult.CANCELLED -> Unit
+                        FingerResult.CHANGED, FingerResult.FAILED -> fingerError = fingerFailed
+                    }
+                }
+            }
         },
         onMinutes = {
             minutes = it
@@ -362,7 +452,11 @@ internal fun AppLockSettingsBody(
     onSetPin: () -> Unit,
     onTurnOff: () -> Unit,
     onMinutes: (Int) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    finger: FingerState = FingerState.NO_READER,
+    fingerOn: Boolean = false,
+    fingerError: String? = null,
+    onFinger: (Boolean) -> Unit = {}
 ) {
     val c = At.colors
     BackHandler(onBack = onBack)
@@ -412,6 +506,25 @@ internal fun AppLockSettingsBody(
                             { onMinutes(it.toInt()) }
                         )
                         Text(stringResource(S.string.alock_after_note, policy.maxTimeoutMin), style = At.type.caption, color = c.textMuted)
+                    }
+                }
+                if (hasPin && finger != FingerState.NO_READER) {
+                    AtCard {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Icon(AtIcons.Fingerprint, null, Modifier.size(22.dp), tint = if (fingerOn) c.ok.fg else c.textMuted)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(stringResource(S.string.alock_finger_title), style = At.type.label, color = c.text)
+                                Text(
+                                    stringResource(
+                                        if (finger == FingerState.READY) S.string.alock_finger_sub else S.string.alock_finger_none
+                                    ),
+                                    style = At.type.bodySmall,
+                                    color = c.textMuted
+                                )
+                            }
+                            Switch(fingerOn, onCheckedChange = onFinger, enabled = finger == FingerState.READY)
+                        }
+                        if (fingerError != null) Text(fingerError, style = At.type.bodySmall, color = c.danger.fg)
                     }
                 }
             }
