@@ -977,6 +977,9 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun deleteCall(callId: String, noteOnly: Boolean): Result<Long> =
         api.rpc(if (noteOnly) "delete_call_note" else "delete_call_log", buildJsonObject { put("p_call_id", callId) })
 
+    /** Undoes a merge within 30 days (D271): the other leads, their calls, follow-ups and stars come back. */
+    suspend fun unmergeLead(mergeId: String): Result<Unit> = api.rpcUnit("unmerge_lead", buildJsonObject { put("p_merge_id", mergeId) })
+
     suspend fun restore(activityId: Long): Result<Unit> = api.rpcUnit(
         "restore_deleted",
         buildJsonObject {

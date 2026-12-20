@@ -5,7 +5,7 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 ## 1. Server built, no screen (app / console)
 - Institution type & preset: done in D225 (Settings → Type & levels, Home card, four new packs, stages added by packs). Still open: key fields, rules and templates inside packs; the type step inside the create-institution flow; checking each pack against two real institutions (§0.13.9).
 - Form builder (`get_form`). Custom field builder for leads: done in D229 (other records, file/photo/formula kinds still open). Terminology editor and module on/off: done in D228.
-- Data export (`export_start`): done in D244 (Settings → Institution → Data & closing). Unmerge (`unmerge_lead`), bulk mark lost (`bulk_mark_lost`).
+- Data export (`export_start`): done in D244 (Settings → Institution → Data & closing). Unmerge (`unmerge_lead`) done in D271; bulk mark lost was dropped from the server.
 - Consent / opt-out page. Block list: done in D229.
 - Help, tours, practice mode: done in D245 (tour anchors not highlighted; practice records beyond sample leads later). What's new: done in D227.
 - 2FA recovery codes; staff security done in D270. Login sessions & devices: done in D226/D227.
@@ -55,7 +55,7 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 ### Left "for later" in decisions
 - D23/D24: Hilt and the AGP 9 / Gradle 9 upgrade (libraries held below their latest versions).
 - D95: voice notes in hand over (waits for file uploads); branch rule in lead visibility.
-- D120: grouped "N leads" lines and the merge-undo button in the change log.
+- D120: grouped "N leads" lines in the change log (the merge-undo button done in D271).
 - D131: per-level academic years.
 - D167: AI shares for admission contribution; its Excel export.
 - D183: OTP login by SMS; SMS delivery reports.

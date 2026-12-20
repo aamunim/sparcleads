@@ -54,6 +54,7 @@ import com.sparcleads.atracker.core.ui.ListLine
 import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.RowGroup
+import com.sparcleads.atracker.core.ui.TextButton
 import com.sparcleads.atracker.core.ui.Tone
 import java.time.LocalDate
 import java.time.ZoneId
@@ -221,7 +222,7 @@ private fun kindLabel(k: ChangeKind): String = stringResource(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ChangeLogScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit, onBack: () -> Unit) {
+fun ChangeLogScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit, onBack: () -> Unit, canUndoMerge: Boolean = false) {
     val scope = rememberCoroutineScope()
     var period by remember { mutableStateOf(ChangePeriod.TODAY) }
     var person by remember { mutableStateOf<String?>(null) }
@@ -233,7 +234,30 @@ fun ChangeLogScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit
     var more by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableIntStateOf(0) }
+    var undoing by remember { mutableStateOf<ChangeLine?>(null) }
+    var undone by remember { mutableStateOf(false) }
     BackHandler(onBack = onBack)
+    undoing?.let { line ->
+        AlertDialog(
+            onDismissRequest = { undoing = null },
+            title = { Text(stringResource(S.string.chg_unmerge_title)) },
+            text = { Text(stringResource(S.string.chg_unmerge_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    undoing = null
+                    scope.launch {
+                        repo.unmergeLead(line.mergeId ?: return@launch)
+                            .onSuccess {
+                                undone = true
+                                reload++
+                            }
+                            .onFailure { error = it.message }
+                    }
+                }) { Text(stringResource(S.string.chg_unmerge)) }
+            },
+            dismissButton = { TextButton(onClick = { undoing = null }) { Text(stringResource(S.string.common_cancel)) } }
+        )
+    }
     val (from, to) = period.range(LocalDate.now(zone))
     LaunchedEffect(Unit) { repo.changePeople().onSuccess { people = it } }
     LaunchedEffect(period, person, kind, q, reload) {
@@ -294,7 +318,9 @@ fun ChangeLogScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit
                 }
             }
             error?.let { e -> item { Banner(e, c.danger, icon = AtIcons.TriangleAlert) } }
+            if (undone) item { Banner(stringResource(S.string.chg_unmerged_done), c.ok, icon = AtIcons.Check) }
             val list = rows
+            val now = java.time.Instant.now()
             when {
                 list == null -> if (error == null) item { Loading() }
                 list.isEmpty() -> item { EmptyState(stringResource(S.string.chg_empty), icon = AtIcons.History) }
@@ -309,7 +335,14 @@ fun ChangeLogScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit
                                         sub = listOfNotNull(line.user, LeadTime.dayTime(line.at, zone)).joinToString(" · "),
                                         onClick = { onOpen(line.leadId) }
                                     ) {
-                                        if (line.canRestore) {
+                                        if (canUndoMerge && line.canUndoMerge(list.orEmpty(), now)) {
+                                            AtButton(
+                                                stringResource(S.string.chg_unmerge),
+                                                { undoing = line },
+                                                kind = ButtonKind.Outline,
+                                                compact = true
+                                            )
+                                        } else if (line.canRestore) {
                                             AtButton(
                                                 stringResource(S.string.lead_restore),
                                                 {

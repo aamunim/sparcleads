@@ -5515,5 +5515,9 @@
   "stsec_reset_done": "Two-step sign-in was reset",
   "stsec_empty": "No active members.",
   "members_invite_role": "Change the invite's role",
-  "members_invite_role_hint": "The person gets this role when they accept."
+  "members_invite_role_hint": "The person gets this role when they accept.",
+  "chg_unmerge": "Undo merge",
+  "chg_unmerge_title": "Undo this merge?",
+  "chg_unmerge_body": "The other leads come back with their calls, follow-ups and stars. The main lead's details go back to how they were before the merge, unless someone changed them since. A merge can be undone for 30 days.",
+  "chg_unmerged_done": "Merge undone"
 }
