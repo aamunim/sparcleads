@@ -150,6 +150,7 @@ import com.sparcleads.atracker.core.model.PackPartDiff
 import com.sparcleads.atracker.core.model.PaperResult
 import com.sparcleads.atracker.core.model.PaymentDone
 import com.sparcleads.atracker.core.model.PaymentLink
+import com.sparcleads.atracker.core.model.PaymentsTable
 import com.sparcleads.atracker.core.model.PersonActivity
 import com.sparcleads.atracker.core.model.PhoneHint
 import com.sparcleads.atracker.core.model.PlanStatus
@@ -1182,6 +1183,32 @@ class LeadRepository(private val api: SupabaseRpc) {
     )
 
     suspend fun cancelPaymentLink(id: String): Result<Unit> = api.rpcUnit("payment_link_cancel", buildJsonObject { put("p_id", id) })
+
+    /** The payments of a date range as table cells, for the Collection export (D261). */
+    suspend fun collectionPayments(from: String, to: String): Result<PaymentsTable> = api.rpc<JsonObject>(
+        "collection_payments",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+        }
+    ).map { o ->
+        fun text(e: kotlinx.serialization.json.JsonElement?, k: String) =
+            ((e as? JsonObject)?.get(k) as? JsonPrimitive)?.contentOrNull.orEmpty()
+        PaymentsTable(
+            columns = (o["columns"] as? JsonArray).orEmpty().map { text(it, "label_en") to text(it, "label_bn") },
+            rows = (o["rows"] as? JsonArray).orEmpty().map { r ->
+                (r as JsonArray).map { c ->
+                    val p = c as? JsonPrimitive
+                    when {
+                        p == null || p is JsonNull -> null
+                        p.isString -> p.content
+                        else -> p.content.toDoubleOrNull() ?: p.content
+                    }
+                }
+            },
+            more = (o["more"] as? JsonPrimitive)?.content == "true"
+        )
+    }
 
     suspend fun collectionReport(from: String, to: String): Result<CollectionReport> = api.rpc(
         "collection_report",

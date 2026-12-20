@@ -66,3 +66,9 @@ data class CollectionReport(
     @SerialName("by_course") val byCourse: List<CollectionGroup> = emptyList(),
     val latest: List<CollectionLine> = emptyList()
 )
+
+/**
+ * The payments of a date range for the Collection export (D261): base cells as `collection_payments` orders
+ * them, then one per own payment field ([columns], English and Bangla labels). [more] when over 5,000.
+ */
+data class PaymentsTable(val columns: List<Pair<String, String>>, val rows: List<List<Any?>>, val more: Boolean)

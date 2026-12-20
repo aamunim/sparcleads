@@ -5393,5 +5393,21 @@
   "rf_student_edit": "Change student details",
   "exp_own_title": "Also %1$d own field columns",
   "exp_own_note": "They come after the usual columns. Student and guardian fields start with \"Student:\" and \"Guardian:\"; the guardian is the main one.",
-  "fl_clear_hidden_sub_rec": "Off: an answer stays on the record when its field gets hidden. On: it is removed when the record is saved."
+  "fl_clear_hidden_sub_rec": "Off: an answer stays on the record when its field gets hidden. On: it is removed when the record is saved.",
+  "coll_export": "Export payments",
+  "coll_export_title": "Payments %1$s to %2$s",
+  "coll_export_more": "Only the newest 5,000 payments are in the file. Pick a shorter range for the rest.",
+  "coll_h_when": "Date and time",
+  "coll_h_receipt": "Receipt",
+  "coll_h_lead": "Name",
+  "coll_h_phone": "Phone",
+  "coll_h_kind": "Kind",
+  "coll_h_amount": "Amount",
+  "coll_h_method": "Method",
+  "coll_h_txn": "Transaction ID",
+  "coll_h_college": "College receipt",
+  "coll_h_course": "Course",
+  "coll_h_by": "Received by",
+  "coll_h_void": "Voided",
+  "coll_h_note": "Note"
 }

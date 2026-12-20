@@ -145,6 +145,10 @@ fun CollectionScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Uni
     var range by rememberSaveable { mutableStateOf("today") }
     var data by remember { mutableStateOf<CollectionReport?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    var exporting by remember { mutableStateOf(false) }
+    var exportNote by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     BackHandler(onBack = onBack)
     val today = LocalDate.now(zone)
     val (from, to) = when (range) {
@@ -160,7 +164,12 @@ fun CollectionScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Uni
     }
     val c = At.colors
     Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
-        AtTopBar(stringResource(S.string.coll_title), onBack = onBack)
+        AtTopBar(stringResource(S.string.coll_title), onBack = onBack) {
+            // every payment of the range as a table (D261)
+            if ((data?.let { it.payments + it.refunds + it.voided } ?: 0) > 0) {
+                IconAction(AtIcons.Download, stringResource(S.string.coll_export), onClick = { exporting = true })
+            }
+        }
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -175,6 +184,7 @@ fun CollectionScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Uni
             }
             Text(stringResource(S.string.coll_hint), style = At.type.bodySmall, color = c.textMuted)
             error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
+            exportNote?.let { Banner(it, c.warn, icon = AtIcons.Info) }
             val d = data
             if (d == null) {
                 if (error == null) {
@@ -226,6 +236,26 @@ fun CollectionScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Uni
                 )
             }
             if (d.payments == 0 && d.refunds == 0) Text(stringResource(S.string.coll_none), style = At.type.bodySmall, color = c.textMuted)
+        }
+    }
+    if (exporting) {
+        val header = listOf(
+            S.string.coll_h_when, S.string.coll_h_receipt, S.string.coll_h_lead, S.string.coll_h_phone, S.string.coll_h_kind,
+            S.string.coll_h_amount, S.string.coll_h_method, S.string.coll_h_txn, S.string.coll_h_college, S.string.coll_h_course,
+            S.string.coll_h_by, S.string.coll_h_void, S.string.coll_h_note
+        ).map { stringResource(it) }
+        val title = stringResource(S.string.coll_export_title, from.toString(), to.toString())
+        val tooMany = stringResource(S.string.coll_export_more)
+        val bn = java.util.Locale.getDefault().language == "bn"
+        ExportDialog(onDismiss = { exporting = false }) { fmt ->
+            exporting = false
+            scope.launch {
+                repo.collectionPayments(from.toString(), to.toString()).onSuccess { t ->
+                    exportNote = if (t.more) tooMany else null
+                    val own = t.columns.map { (en, b) -> if (bn) b.ifBlank { en } else en }
+                    ReportExport.share(context, ReportTable(title, "", header + own, t.rows), "payments-$from-$to", fmt)
+                }.onFailure { error = it.message }
+            }
         }
     }
 }
