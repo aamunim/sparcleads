@@ -23,7 +23,9 @@ data class Guardian(
     val whatsapp: String? = null,
     val occupation: String? = null,
     val nid: String? = null,
-    @SerialName("is_primary") val isPrimary: Boolean = false
+    @SerialName("is_primary") val isPrimary: Boolean = false,
+    /** Own guardian fields (D258). */
+    val custom: kotlinx.serialization.json.JsonObject = kotlinx.serialization.json.JsonObject(emptyMap())
 )
 
 /** Another lead sharing a guardian phone. */
@@ -37,4 +39,11 @@ data class Sibling(
     @SerialName("stage_kind") val stageKind: String? = null,
     val course: String? = null,
     @SerialName("student_ref") val studentRef: String? = null
+)
+
+/** The student's own values on the lead page (`student_fields`, D258). */
+@Serializable
+data class StudentFields(
+    val values: kotlinx.serialization.json.JsonObject = kotlinx.serialization.json.JsonObject(emptyMap()),
+    @SerialName("can_edit") val canEdit: Boolean = false
 )

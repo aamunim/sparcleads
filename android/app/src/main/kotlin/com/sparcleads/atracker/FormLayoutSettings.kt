@@ -274,7 +274,12 @@ fun FormEditScreen(leads: LeadRepository, formKey: String, onBack: () -> Unit) {
     var tries by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(tries) {
-        val f = if (formKey in RECORD_FORMS) emptyList() else leads.fieldsList("lead").getOrNull().orEmpty()
+        val entity = when (formKey) {
+            "admission" -> "student"
+            "guardian", "payment" -> formKey
+            else -> "lead"
+        }
+        val f = leads.fieldsList(entity).getOrNull().orEmpty()
         leads.formSettings(formKey).onSuccess { s ->
             defs = f
             settings = s
@@ -448,7 +453,6 @@ private fun FieldsTab(formKey: String, s: FormSettings, defs: List<FieldDef>, d:
             else -> S.string.fl_rec_note_guardian
         }
         Banner(stringResource(note), c.info, icon = AtIcons.Info)
-        return
     }
     val byKey = defs.associateBy { it.key }
     val custom = d.customOrder.mapNotNull { byKey[it] }
@@ -492,7 +496,8 @@ private fun FieldsTab(formKey: String, s: FormSettings, defs: List<FieldDef>, d:
                             first = i == 0,
                             last = i == custom.lastIndex,
                             extra = {
-                                if (mode != FieldMode.HIDDEN) {
+                                // the record forms keep one section and no conditions for now (D258)
+                                if (mode != FieldMode.HIDDEN && !s.isRecord) {
                                     FieldExtras(
                                         condition = cond?.let { conditionText(it, byKey, bangla) },
                                         controls = d.dependents(f.key).isNotEmpty(),
@@ -512,7 +517,7 @@ private fun FieldsTab(formKey: String, s: FormSettings, defs: List<FieldDef>, d:
             style = At.type.caption,
             color = c.textMuted
         )
-        if (d.conditions.isNotEmpty()) {
+        if (d.conditions.isNotEmpty() && !s.isRecord) {
             RowGroup(
                 rows = listOf<@Composable () -> Unit>({
                     SetSwitchLine(

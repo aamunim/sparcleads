@@ -200,7 +200,7 @@ private fun DateInput(value: String, error: Boolean, onPick: (String) -> Unit) {
 /** "More information" on the lead page (D229): filled fields, and how many are still empty. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun CustomFieldsCard(fields: List<FieldDef>, custom: JsonObject, canEdit: Boolean, onFill: () -> Unit) {
+internal fun CustomFieldsCard(fields: List<FieldDef>, custom: JsonObject, canEdit: Boolean, title: String? = null, onFill: () -> Unit) {
     val bn = bangla()
     val c = At.colors
     val yes = stringResource(S.string.cf_yes)
@@ -209,7 +209,7 @@ internal fun CustomFieldsCard(fields: List<FieldDef>, custom: JsonObject, canEdi
     val shown = active.mapNotNull { f -> CustomFields.display(f, custom[f.key], bn, yes, no)?.let { f to it } }
     val empty = active.count { f -> f.editable && shown.none { it.first.key == f.key } }
     if (shown.isEmpty() && (empty == 0 || !canEdit)) return
-    CapText(stringResource(S.string.cf_section))
+    CapText(title ?: stringResource(S.string.cf_section))
     AtCard(padding = PaddingValues(16.dp)) {
         shown.forEach { (f, text) ->
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {

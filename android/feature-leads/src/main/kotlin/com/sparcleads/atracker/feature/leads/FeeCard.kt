@@ -34,8 +34,10 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.ConcessionOption
+import com.sparcleads.atracker.core.model.CustomFields
 import com.sparcleads.atracker.core.model.FeeDiscount
 import com.sparcleads.atracker.core.model.FeePayment
+import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.FormRules
 import com.sparcleads.atracker.core.model.LeadFee
 import com.sparcleads.atracker.core.model.Negotiation
@@ -249,6 +251,7 @@ internal fun FeeCard(vm: LeadPageViewModel, state: LeadPageState, zone: ZoneId, 
             PaymentLine(
                 p,
                 zone,
+                values = paymentValueLines(state.recordDefs("payment"), state.paymentValues[p.id]),
                 canVoid = f.canVoid && p.voidedAt == null && !busy,
                 canCollege = (f.canTake || f.canVoid) && p.voidedAt == null && p.kind == "payment" && f.collegeReceipt != "hide" && !busy,
                 onShare = { sharing = p },
@@ -285,6 +288,7 @@ internal fun FeeCard(vm: LeadPageViewModel, state: LeadPageState, zone: ZoneId, 
             busy,
             state.error,
             state.rules("payment"),
+            state.recordDefs("payment"),
             onSave = { row ->
                 vm.takePayment(row) { r ->
                     sheet = null
@@ -468,6 +472,7 @@ private fun eventLine(e: NegotiationEvent, zone: ZoneId): String {
 private fun PaymentLine(
     p: FeePayment,
     zone: ZoneId,
+    values: List<String> = emptyList(),
     canVoid: Boolean,
     canCollege: Boolean,
     onShare: () -> Unit,
@@ -495,6 +500,7 @@ private fun PaymentLine(
                     style = At.type.caption,
                     color = c.textMuted
                 )
+                values.forEach { Text(it, style = At.type.caption, color = c.textBody) }
                 if (void) {
                     Text(
                         stringResource(S.string.fee_void_line, p.voidReason.orEmpty(), p.voidedBy ?: "—"),
@@ -673,10 +679,15 @@ private fun PaymentSheet(
     busy: Boolean,
     error: String?,
     rules: FormRules,
+    fields: List<FieldDef>,
     onSave: (kotlinx.serialization.json.JsonObject) -> Unit,
     onDismiss: () -> Unit
 ) {
     var amount by remember { mutableStateOf("") }
+    // own payment fields (D258)
+    val shownFields = remember(fields, rules) { rules.apply(fields) }
+    var raw by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    val fieldProblems = shownFields.mapNotNull { f -> CustomFields.problem(f, raw[f.key])?.let { f.key to it } }.toMap()
     var method by remember { mutableStateOf<String?>(null) }
     var txn by remember { mutableStateOf("") }
     var college by remember { mutableStateOf("") }
@@ -691,6 +702,7 @@ private fun PaymentSheet(
         needsTxn && txn.isBlank() -> stringResource(S.string.fee_err_txn, method!!)
         f.collegeReceipt == "required" && college.isBlank() -> stringResource(S.string.fee_err_college)
         rules.required("note") && note.isBlank() -> stringResource(S.string.rec_err_note)
+        fieldProblems.isNotEmpty() -> stringResource(S.string.rf_err_fields)
         else -> null
     }
     AtSheet(
@@ -708,6 +720,12 @@ private fun PaymentSheet(
                         put("college_receipt_no", college.trim().ifEmpty { null })
                         put("note", note.trim().ifEmpty { null })
                         if (daysBack > 0) put("paid_at", Instant.now().minus(daysBack.toLong(), ChronoUnit.DAYS).toString())
+                        if (shownFields.isNotEmpty()) {
+                            put(
+                                "custom",
+                                CustomFields.merge(shownFields, raw, kotlinx.serialization.json.JsonObject(emptyMap()))
+                            )
+                        }
                     }
                 )
             }) { Text(stringResource(S.string.fee_save_payment)) }
@@ -768,6 +786,9 @@ private fun PaymentSheet(
                 label = { Text(stringResource(if (rules.required("note")) S.string.rec_note_required else S.string.move_note_optional)) },
                 modifier = Modifier.fillMaxWidth()
             )
+        }
+        if (shownFields.isNotEmpty()) {
+            CustomFieldInputs(shownFields, raw, fieldProblems.filterValues { it != "required" }) { k, v -> raw = raw + (k to v) }
         }
         if (amount.isNotEmpty() && method != null) problem?.let { Text(it, style = At.type.bodySmall, color = At.colors.warn.fg) }
         error?.let { Text(it, color = At.colors.danger.fg) }

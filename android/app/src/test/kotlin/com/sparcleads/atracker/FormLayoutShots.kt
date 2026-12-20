@@ -108,8 +108,9 @@ class FormLayoutShots {
                 .toLayout(listOf("relation", "name", "phone", "whatsapp", "occupation", "nid")),
             builtinFields = listOf("relation", "name", "phone", "whatsapp", "occupation", "nid")
         )
+        val g = listOf(FieldDef("g1", "income", "integer", "Monthly income", "মাসিক আয়", sort = 1))
         FormEditBody(
-            "guardian", s, emptyList(), formDraftOf(s, emptyList()),
+            "guardian", s, g, formDraftOf(s, g).let { it.copy(modes = it.modes + ("income" to FieldMode.REQUIRED)) },
             changed = false, busy = false, saved = false, error = null, test = null,
             onChange = {}, onReset = {}, onTest = {}, onPublish = {}, onRetry = {}, onBack = {}
         )

@@ -50,6 +50,22 @@ class FormsShots {
         FieldsBody(fields, null, onAdd = {}, onOpen = {}, onMove = { _, _ -> }, onRetry = {}, onBack = {})
     }
 
+    @Test fun guardianFields() = shot("ff-fields-guardian") {
+        FieldsBody(
+            listOf(
+                FieldDef("g1", "income", "integer", "Monthly income", "মাসিক আয়", sort = 1),
+                FieldDef("g2", "edu", "text", "Education", "শিক্ষাগত যোগ্যতা", sort = 2)
+            ),
+            null,
+            entity = "guardian",
+            onAdd = {},
+            onOpen = {},
+            onMove = { _, _ -> },
+            onRetry = {},
+            onBack = {}
+        )
+    }
+
     @Config(qualifiers = "bn-w390dp-h1900dp-xhdpi")
     @Test
     fun edit() = shot("ff-field-edit") {

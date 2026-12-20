@@ -24,6 +24,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.CustomFields
+import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.FormRules
 import com.sparcleads.atracker.core.model.Guardian
 import com.sparcleads.atracker.core.model.Sibling
@@ -151,6 +153,7 @@ internal fun GuardiansCard(vm: LeadPageViewModel, state: LeadPageState, onOpenLe
             busy = state.busy,
             error = state.error,
             rules = state.rules("guardian"),
+            fields = state.recordDefs("guardian"),
             onSave = { row ->
                 vm.saveGuardian(editing?.id, row) {
                     adding = false
@@ -183,6 +186,7 @@ private fun GuardianSheet(
     busy: Boolean,
     error: String?,
     rules: FormRules,
+    fields: List<FieldDef>,
     onSave: (kotlinx.serialization.json.JsonObject) -> Unit,
     onDelete: (() -> Unit)?,
     onDismiss: () -> Unit
@@ -203,7 +207,12 @@ private fun GuardianSheet(
         "occupation" to occupation,
         "nid" to nid
     )
-    val missing = values.any { (k, v) -> rules.required(k) && v.isBlank() }
+    // own guardian fields (D258): hidden ones keep their saved values
+    val shownFields = remember(fields, rules) { rules.apply(fields) }
+    val base = guardian?.custom ?: kotlinx.serialization.json.JsonObject(emptyMap())
+    var raw by remember { mutableStateOf(CustomFields.toRaw(base)) }
+    val fieldProblems = shownFields.mapNotNull { f -> CustomFields.problem(f, raw[f.key])?.let { f.key to it } }.toMap()
+    val missing = values.any { (k, v) -> rules.required(k) && v.isBlank() } || fieldProblems.isNotEmpty()
     AtSheet(
         title = stringResource(if (guardian == null) S.string.gd_add else S.string.gd_edit),
         onDismiss = onDismiss,
@@ -223,6 +232,7 @@ private fun GuardianSheet(
                         put("occupation", occupation.trim().ifEmpty { null })
                         put("nid", nid.trim().ifEmpty { null })
                         put("is_primary", primary)
+                        put("custom", CustomFields.merge(shownFields, raw, base))
                     }
                 )
             }) { Text(stringResource(S.string.common_save)) }
@@ -296,6 +306,9 @@ private fun GuardianSheet(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth()
             )
+        }
+        if (shownFields.isNotEmpty()) {
+            CustomFieldInputs(shownFields, raw, fieldProblems.filterValues { it != "required" }) { k, v -> raw = raw + (k to v) }
         }
         if (guardian?.isPrimary != true) {
             Toggle(stringResource(S.string.gd_make_primary), primary, stringResource(S.string.gd_primary_hint)) { primary = it }
