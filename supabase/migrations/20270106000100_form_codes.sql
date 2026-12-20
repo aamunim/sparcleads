@@ -179,7 +179,7 @@ begin
         -- the code goes out by SMS now; if it cannot (blocked number, no sender) the entry waits for review
         if not coalesce((led ->> 'allow')::boolean, false)
            or not private.form_code_send(inst, phone, code, (led ->> 'ledger_id')::bigint) then
-            update public.public_form_entries set status = 'held', reasons = reasons || 'code_not_sent' where id = entry;
+            update public.public_form_entries set status = 'held', reasons = array_append(reasons, 'code_not_sent') where id = entry;
             return ok;
         end if;
         insert into public.form_verifications (institution_id, entry_id, phone_norm, code_hash, expires_at, ledger_id)
