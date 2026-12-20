@@ -74,14 +74,14 @@ internal fun WhoAccessPicker(who: WhoAccess, roles: List<RoleChoice>, people: Li
     Text(stringResource(S.string.acc_admins_always), style = At.type.bodySmall, color = c.textMuted)
 }
 
-private fun whoProblem(p: String?): Int? = when (p) {
+internal fun whoProblem(p: String?): Int? = when (p) {
     "roles" -> S.string.acc_need_role
     "users" -> S.string.acc_need_person
     else -> null
 }
 
 @Composable
-private fun rememberChoices(repo: LeadRepository): Pair<List<RoleChoice>, List<MemberRow>> {
+internal fun rememberChoices(repo: LeadRepository): Pair<List<RoleChoice>, List<MemberRow>> {
     var roles by remember { mutableStateOf<List<RoleChoice>>(emptyList()) }
     var people by remember { mutableStateOf<List<MemberRow>>(emptyList()) }
     LaunchedEffect(Unit) {

@@ -7,10 +7,13 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.sparcleads.atracker.core.model.ContactsAccessConfig
 import com.sparcleads.atracker.core.model.MemberRow
 import com.sparcleads.atracker.core.model.RoleChoice
+import com.sparcleads.atracker.core.model.StaffSmsConfig
+import com.sparcleads.atracker.core.model.StaffSmsStatus
 import com.sparcleads.atracker.core.model.StudentsTabConfig
 import com.sparcleads.atracker.core.model.WhoAccess
 import com.sparcleads.atracker.core.ui.AppTheme
 import com.sparcleads.atracker.feature.leads.ContactsAccessSettingsBody
+import com.sparcleads.atracker.feature.leads.StaffSmsSettingsBody
 import com.sparcleads.atracker.feature.leads.StudentsTabSettingsBody
 import org.junit.Rule
 import org.junit.Test
@@ -53,6 +56,24 @@ class AccessSettingsShots {
     @Test fun contactsAccess() = shot("acc-contacts") {
         ContactsAccessSettingsBody(
             cfg = ContactsAccessConfig(WhoAccess("users", userIds = listOf("u1"))),
+            roles = roles, people = people, changed = false, loadError = null, error = null, saved = false, busy = false,
+            onChange = {}, onSave = {}, onRetry = {}, onBack = {}
+        )
+    }
+
+    @Test fun staffSms() = shot("staff-sms") {
+        StaffSmsSettingsBody(
+            cfg = StaffSmsConfig(enabled = true, dailyCap = 20, who = WhoAccess("roles", roles = listOf("team_leader", "counsellor"))),
+            status = StaffSmsStatus(smsReady = true, today = 7, noPhone = listOf("নুসরাত জাহান")),
+            roles = roles, people = people, changed = true, loadError = null, error = null, saved = false, busy = false,
+            onChange = {}, onSave = {}, onRetry = {}, onBack = {}
+        )
+    }
+
+    @Test fun staffSmsOff() = shot("staff-sms-off") {
+        StaffSmsSettingsBody(
+            cfg = StaffSmsConfig(),
+            status = StaffSmsStatus(smsReady = false),
             roles = roles, people = people, changed = false, loadError = null, error = null, saved = false, busy = false,
             onChange = {}, onSave = {}, onRetry = {}, onBack = {}
         )

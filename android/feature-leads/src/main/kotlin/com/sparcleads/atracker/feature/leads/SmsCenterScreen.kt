@@ -551,7 +551,11 @@ private fun BatchCard(b: SmsBatch, zone: ZoneId, onClick: (() -> Unit)?) {
     val c = At.colors
     AtCard(Modifier.fillMaxWidth(), onClick = onClick) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            val who = if (b.audience == "test") "🧪 " + stringResource(S.string.sms_test) else "👥 " + groupName(b.group)
+            val who = when (b.audience) {
+                "test" -> "🧪 " + stringResource(S.string.sms_test)
+                "staff" -> "🧑‍💼 " + stringResource(S.string.smsc_staff)
+                else -> "👥 " + groupName(b.group)
+            }
             Text(b.name ?: b.message.take(40), style = At.type.name, color = c.text, maxLines = 1)
             Text(
                 who + (b.scheduledAt?.takeIf { b.waiting > 0 }?.let { " · ⏰ " + (LeadTime.dayTime(it, zone) ?: "") } ?: ""),
