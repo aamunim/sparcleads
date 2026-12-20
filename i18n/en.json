@@ -5409,5 +5409,14 @@
   "coll_h_course": "Course",
   "coll_h_by": "Received by",
   "coll_h_void": "Voided",
-  "coll_h_note": "Note"
+  "coll_h_note": "Note",
+  "alock_finger_title": "Unlock with fingerprint",
+  "alock_finger_sub": "Your PIN still works. Adding or removing a fingerprint on this phone turns this off.",
+  "alock_finger_none": "Add a fingerprint in the phone's settings first.",
+  "alock_finger_use": "Use fingerprint",
+  "alock_finger_prompt": "Open the app",
+  "alock_finger_confirm": "Confirm your fingerprint",
+  "alock_finger_pin": "Use PIN",
+  "alock_finger_changed": "Fingerprints on this phone changed, so fingerprint unlock is off. Enter your PIN, then turn it on again in More → App lock.",
+  "alock_finger_failed": "Could not turn on fingerprint unlock. Try again."
 }

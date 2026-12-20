@@ -99,6 +99,9 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
+    // fingerprint unlock for the app lock (D263); BiometricPrompt needs a FragmentActivity
+    implementation(libs.androidx.biometric)
+    implementation(libs.androidx.fragment.ktx)
     // installs the start-up profiles Compose ships, so first screens draw faster on every install (D223)
     implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.lifecycle.runtime.ktx)

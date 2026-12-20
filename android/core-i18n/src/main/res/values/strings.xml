@@ -385,6 +385,15 @@
     <string name="alock_again_title">Type the PIN again</string>
     <string name="alock_change_pin">Change PIN</string>
     <string name="alock_erase">Erase</string>
+    <string name="alock_finger_changed">Fingerprints on this phone changed, so fingerprint unlock is off. Enter your PIN, then turn it on again in More → App lock.</string>
+    <string name="alock_finger_confirm">Confirm your fingerprint</string>
+    <string name="alock_finger_failed">Could not turn on fingerprint unlock. Try again.</string>
+    <string name="alock_finger_none">Add a fingerprint in the phone\'s settings first.</string>
+    <string name="alock_finger_pin">Use PIN</string>
+    <string name="alock_finger_prompt">Open the app</string>
+    <string name="alock_finger_sub">Your PIN still works. Adding or removing a fingerprint on this phone turns this off.</string>
+    <string name="alock_finger_title">Unlock with fingerprint</string>
+    <string name="alock_finger_use">Use fingerprint</string>
     <string name="alock_forgot">Forgot PIN? Sign out</string>
     <string name="alock_is_off">App lock is off</string>
     <string name="alock_is_on">App lock is on</string>

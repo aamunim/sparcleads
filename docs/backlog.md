@@ -39,7 +39,7 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 ## 5. Found in the second audit (2026-12-07)
 
 ### Settings tiles the spec asks for that the app does not have (§2.28)
-- Institution: profile, branches, branding, terminology, modules and security policy done in D228. Data export & closing done in D244, help & tours in D245, the app using renamed words in D246, the rest of the security policy in D247 (fingerprint unlock for the app lock still open).
+- Institution: profile, branches, branding, terminology, modules and security policy done in D228. Data export & closing done in D244, help & tours in D245, the app using renamed words in D246, the rest of the security policy in D247, fingerprint unlock for the app lock in D263.
 - Forms & fields: custom lead fields and blocked numbers & words done in D229; form layouts (Add / Edit lead, online admission form) and public form protection and texts done in D230. Conditional fields (`show_if`) and sections of own fields done in D255 (course / built-in conditions later). Phone codes on public forms done in D256. Admission / Guardian / Payment forms (built-in fields) done in D257, and their own fields (student, guardian, payment) in D258, their sections and conditions in D259; own fields in the lead CSV export in D260. The payments export with own payment fields in D261. Own choice and yes/no fields as Report Builder groupings in D262 (filters by them and many-choice fields later). Still open: captcha (the test-mark form has no optional fields, so it needs no settings).
 - Rules: scoring and Reminders & SLA done in D231, automation rules in D232 (fee plans and payment methods were already in Settings → Fees). Still open: rule Wait / Branch steps and AND/OR conditions, WhatsApp rule sends (needs a server-side WhatsApp send), per-person quiet hours, staff SMS alerts.
 - Communication: section with SMS, Email and Messaging rules (consent, stop words, sending hours, limits, STOP link) done in D233. Still open: calendar sync, hotline & tracking numbers, WhatsApp / email provider pages, the batch total counting the STOP link.
@@ -62,4 +62,4 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 - D190 (email): SMTP, platform default sender, bulk email, attachments, SPF/DKIM check, bounce/complaint webhooks, the public unsubscribe page.
 - D202 (self-service): form completion, paper upload, test booking, offer acceptance, payment inside the page, downloads, QR, auto-send, "Continue your application".
 - D203 (events): offline capture queue, after-fair follow-up recipes, Home "Live event" card, morning notices, QR poster, event compare.
-- App lock (1.26) is built in D247 (fingerprint unlock still open). The upload pipeline (2.48) was dropped in D254.
+- App lock (1.26) is built in D247, fingerprint unlock in D263. The upload pipeline (2.48) was dropped in D254.

@@ -385,6 +385,15 @@
     <string name="alock_again_title">পিনটা আবার লিখুন</string>
     <string name="alock_change_pin">পিন বদলান</string>
     <string name="alock_erase">মুছুন</string>
+    <string name="alock_finger_changed">এই ফোনের আঙুলের ছাপ বদলেছে, তাই আঙুলের ছাপে খোলা বন্ধ হয়েছে। পিন দিন, তারপর আরো → অ্যাপ লক থেকে আবার চালু করুন।</string>
+    <string name="alock_finger_confirm">আঙুলের ছাপ মিলিয়ে নিন</string>
+    <string name="alock_finger_failed">আঙুলের ছাপে খোলা চালু করা গেল না। আবার চেষ্টা করুন।</string>
+    <string name="alock_finger_none">আগে ফোনের সেটিংসে একটা আঙুলের ছাপ যোগ করুন।</string>
+    <string name="alock_finger_pin">পিন দিন</string>
+    <string name="alock_finger_prompt">অ্যাপ খুলুন</string>
+    <string name="alock_finger_sub">পিন দিয়েও খোলা যাবে। এই ফোনে আঙুলের ছাপ যোগ করলে বা মুছলে এটা বন্ধ হয়ে যাবে।</string>
+    <string name="alock_finger_title">আঙুলের ছাপ দিয়ে খুলুন</string>
+    <string name="alock_finger_use">আঙুলের ছাপ দিন</string>
     <string name="alock_forgot">পিন ভুলে গেছেন? সাইন-আউট</string>
     <string name="alock_is_off">অ্যাপ লক বন্ধ</string>
     <string name="alock_is_on">অ্যাপ লক চালু</string>

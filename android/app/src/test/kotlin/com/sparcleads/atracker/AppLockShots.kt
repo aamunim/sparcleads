@@ -13,7 +13,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** App lock (D247): the PIN pad, choosing a PIN when the institution requires it, and More → App lock. */
+/** App lock (D247, fingerprint D263): the PIN pad, choosing a PIN when the institution requires it, and More → App lock. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "bn-w390dp-h900dp-xhdpi")
@@ -27,11 +27,25 @@ class AppLockShots {
 
     @Test fun locked() = shot("applock-locked") { AppLockPad(check = { false }, onUnlocked = {}, onSignOut = {}) }
 
+    @Test fun lockedFinger() = shot("applock-locked-finger") {
+        AppLockPad(check = { false }, onUnlocked = {}, onSignOut = {}, finger = FingerAsk { })
+    }
+
     @Test fun setupRequired() = shot("applock-setup-required") { PinSetup(required = true, onDone = {}, onCancel = null) }
 
     @Test fun settings() = shot("applock-settings") {
         AppLockSettingsBody(AppLockPolicy("optional", 15), hasPin = true, minutes = 5, onSetPin = {
         }, onTurnOff = {}, onMinutes = {}, onBack = {})
+    }
+
+    @Test fun settingsFinger() = shot("applock-settings-finger") {
+        AppLockSettingsBody(AppLockPolicy("optional", 15), hasPin = true, minutes = 5, onSetPin = {
+        }, onTurnOff = {}, onMinutes = {}, onBack = {}, finger = FingerState.READY, fingerOn = true)
+    }
+
+    @Test fun settingsFingerNone() = shot("applock-settings-finger-none") {
+        AppLockSettingsBody(AppLockPolicy("required", 5), hasPin = true, minutes = 5, onSetPin = {
+        }, onTurnOff = {}, onMinutes = {}, onBack = {}, finger = FingerState.NONE_ADDED)
     }
 
     @Test fun settingsRequired() = shot("applock-settings-required") {
