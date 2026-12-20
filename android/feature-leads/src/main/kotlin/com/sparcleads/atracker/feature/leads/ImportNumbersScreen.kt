@@ -109,12 +109,16 @@ fun ImportNumbersScreen(
     val permission = if (tab == "calls") Manifest.permission.READ_CALL_LOG else Manifest.permission.READ_CONTACTS
     val canRead = (if (tab == "calls") book.canReadCalls() else book.canReadContacts()) || granted < 0
     var denied by remember { mutableStateOf(false) }
+    // Settings → Phone contacts access (D264); offline it stays allowed, as the list is read on the phone
+    var contactsAllowed by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(Unit) { contactsAllowed = repo.canImportContacts().getOrDefault(true) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         denied = !ok
         granted++
     }
-    LaunchedEffect(tab, granted) {
+    LaunchedEffect(tab, granted, contactsAllowed) {
         val state = if (tab == "calls") calls else contacts
+        if (tab == "contacts" && contactsAllowed != true) return@LaunchedEffect
         if (state.value == null && (if (tab == "calls") book.canReadCalls() else book.canReadContacts())) {
             val list = if (tab == "calls") book.calls() else book.contacts()
             state.value = list
@@ -145,6 +149,7 @@ fun ImportNumbersScreen(
     ImportNumbersBody(
         tab = tab,
         onTab = { tab = it },
+        contactsOff = contactsAllowed == false,
         canRead = canRead,
         denied = denied,
         onAllow = { ask.launch(permission) },
@@ -181,6 +186,7 @@ fun ImportNumbersScreen(
 internal fun ImportNumbersBody(
     tab: String,
     onTab: (String) -> Unit,
+    contactsOff: Boolean = false,
     canRead: Boolean,
     denied: Boolean,
     onAllow: () -> Unit,
@@ -223,7 +229,12 @@ internal fun ImportNumbersBody(
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.outline))
 
-        if (!canRead) {
+        if (tab == "contacts" && contactsOff) {
+            Column(Modifier.weight(1f).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                EmptyState(stringResource(S.string.phn_contacts_off), icon = AtIcons.Contact)
+                Text(stringResource(S.string.phn_contacts_off_note), style = At.type.bodySmall, color = c.textMuted)
+            }
+        } else if (!canRead) {
             Column(Modifier.weight(1f).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 EmptyState(
                     stringResource(if (tab == "calls") S.string.phn_need_calls else S.string.phn_need_contacts),

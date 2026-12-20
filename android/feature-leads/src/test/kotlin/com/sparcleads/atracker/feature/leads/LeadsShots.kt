@@ -293,6 +293,20 @@ class LeadsShots {
 
     @Test fun importNumbersDark() = importShot("import-numbers-dark", true)
 
+    @Test fun importContactsOff() {
+        rule.setContent {
+            AppTheme {
+                ImportNumbersBody(
+                    tab = "contacts", onTab = {}, contactsOff = true, canRead = true, denied = false, onAllow = {}, onSettings = {},
+                    query = "", onQuery = {}, filters = emptySet(), onFilter = {}, shown = emptyList(), leads = emptyMap(),
+                    picked = emptyMap(), zone = zone, onToggle = {}, onEdit = { _, _, _ -> }, onOpenLead = {}, onDrafts = {},
+                    onMakeLeads = {}, onBack = {}
+                )
+            }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/import-contacts-off.png")
+    }
+
     private fun draftsShot(name: String, dark: Boolean) {
         val t = now.toEpochMilli()
         val drafts = listOf(
