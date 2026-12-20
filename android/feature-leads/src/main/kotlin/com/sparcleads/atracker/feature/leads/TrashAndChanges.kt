@@ -121,9 +121,7 @@ fun DeletedLeadsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> U
             item { AtSearchField(q, { q = it.take(60) }, stringResource(S.string.trash_search)) }
             message?.let { m -> item { Banner(m, c.ok, icon = AtIcons.CircleCheck) } }
             error?.let { e -> item { Banner(e, c.danger, icon = AtIcons.TriangleAlert) } }
-            if (undone) item { Banner(stringResource(S.string.chg_unmerged_done), c.ok, icon = AtIcons.Check) }
             val list = rows
-            val now = java.time.Instant.now()
             when {
                 list == null -> if (error == null) item { Loading() }
                 list.isEmpty() -> item { EmptyState(stringResource(S.string.trash_empty), icon = AtIcons.Trash2) }
@@ -320,7 +318,9 @@ fun ChangeLogScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit
                 }
             }
             error?.let { e -> item { Banner(e, c.danger, icon = AtIcons.TriangleAlert) } }
+            if (undone) item { Banner(stringResource(S.string.chg_unmerged_done), c.ok, icon = AtIcons.Check) }
             val list = rows
+            val now = java.time.Instant.now()
             when {
                 list == null -> if (error == null) item { Loading() }
                 list.isEmpty() -> item { EmptyState(stringResource(S.string.chg_empty), icon = AtIcons.History) }
