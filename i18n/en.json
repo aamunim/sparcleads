@@ -5473,5 +5473,21 @@
   "ar_step_branch_no": "the condition did not match",
   "ar_for": "For",
   "ar_wait_note": "Steps after a wait run later (up to 90 days), as the rule was when it started. Turning the rule off drops them. A branch checks the lead as it is at that step.",
-  "ar_wait_last": "Add an action after the wait."
+  "ar_wait_last": "Add an action after the wait.",
+  "hub_staffsms_t": "Staff SMS alerts",
+  "hub_staffsms_d": "Urgent notices also by SMS",
+  "ssms_title": "Staff SMS alerts",
+  "ssms_sub": "Urgent notices by SMS",
+  "ssms_on": "Send urgent notices by SMS too",
+  "ssms_on_yes": "On: urgent notices also go to the person's phone",
+  "ssms_on_no": "Off: notices come only in the app",
+  "ssms_what": "Only notices marked urgent go by SMS: an escalation, an urgent hand over, a lead given in quiet hours and the like. They go to the phone number on each person's profile.",
+  "ssms_cap": "SMS per person per day",
+  "ssms_cap_sub": "After this, notices come only in the app",
+  "ssms_who_cap": "Who gets them",
+  "ssms_today": "Staff alerts sent today: %1$s",
+  "ssms_no_phone": "No phone number on the profile, so no SMS: %1$s (%2$s people)",
+  "ssms_sms_off": "SMS is not set up. Set it up in Settings → SMS first; until then nothing is sent.",
+  "ssms_cost": "These SMS use your SMS company and count toward your SMS use. They show in SMS history as \"Staff alerts\". Staff messages do not need applicant consent.",
+  "smsc_staff": "Staff alerts"
 }

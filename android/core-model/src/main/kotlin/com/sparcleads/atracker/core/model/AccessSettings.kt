@@ -1,10 +1,13 @@
 package com.sparcleads.atracker.core.model
 
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 
 // Settings → Students tab (§3.4 2.2) and Settings → Phone contacts access (§2.13 13.3), D264.
 
@@ -69,3 +72,30 @@ data class ContactsAccessConfig(val who: WhoAccess = WhoAccess()) {
         fun from(o: JsonObject): ContactsAccessConfig = ContactsAccessConfig(WhoAccess.from(o["who"] as? JsonObject))
     }
 }
+
+/** `app_settings.staff_sms` (D267): urgent notices also by SMS to staff, capped per person per day. Off by default. */
+data class StaffSmsConfig(val enabled: Boolean = false, val dailyCap: Int = 20, val who: WhoAccess = WhoAccess()) {
+    fun problem(): String? = if (enabled) who.problem() else null
+
+    fun toJson(): JsonObject = JsonObject(
+        mapOf("enabled" to JsonPrimitive(enabled), "daily_cap" to JsonPrimitive(dailyCap.coerceIn(CAPS)), "who" to who.toJson())
+    )
+
+    companion object {
+        val CAPS = 1..50
+
+        fun from(o: JsonObject): StaffSmsConfig = StaffSmsConfig(
+            enabled = (o["enabled"] as? JsonPrimitive)?.booleanOrNull ?: false,
+            dailyCap = (o["daily_cap"] as? JsonPrimitive)?.intOrNull?.coerceIn(CAPS) ?: 20,
+            who = WhoAccess.from(o["who"] as? JsonObject)
+        )
+    }
+}
+
+/** `staff_sms_status()`: whether SMS is ready, today's staff alerts and active members with no phone number. */
+@Serializable
+data class StaffSmsStatus(
+    @SerialName("sms_ready") val smsReady: Boolean = false,
+    val today: Int = 0,
+    @SerialName("no_phone") val noPhone: List<String> = emptyList()
+)

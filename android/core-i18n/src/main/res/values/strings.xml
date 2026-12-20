@@ -2559,6 +2559,8 @@
     <string name="hub_smssettings_t">SMS</string>
     <string name="hub_sources_d">Where leads come from</string>
     <string name="hub_sources_t">Lead sources</string>
+    <string name="hub_staffsms_d">Urgent notices also by SMS</string>
+    <string name="hub_staffsms_t">Staff SMS alerts</string>
     <string name="hub_stages_d">Steps a lead goes through, order and rules</string>
     <string name="hub_stages_t">Pipeline stages</string>
     <string name="hub_studentstab_d">The admitted students\' own tab: on or off, who sees it</string>
@@ -4729,6 +4731,7 @@
     <string name="smsc_st_sent">Sent</string>
     <string name="smsc_st_stopped">Stopped</string>
     <string name="smsc_st_waiting">Waiting</string>
+    <string name="smsc_staff">Staff alerts</string>
     <string name="smsc_stop_rest">Stop the rest</string>
     <string name="smsc_stopped_n">%1$d SMS will not be sent.</string>
     <string name="smsc_taken_out">%1$d taken out</string>
@@ -4769,6 +4772,19 @@
     <string name="ss_session_x">%1$s · %2$s</string>
     <string name="ss_sessions">Unlocked browsers</string>
     <string name="ss_title">🔗 Self-service</string>
+    <string name="ssms_cap">SMS per person per day</string>
+    <string name="ssms_cap_sub">After this, notices come only in the app</string>
+    <string name="ssms_cost">These SMS use your SMS company and count toward your SMS use. They show in SMS history as \"Staff alerts\". Staff messages do not need applicant consent.</string>
+    <string name="ssms_no_phone">No phone number on the profile, so no SMS: %1$s (%2$s people)</string>
+    <string name="ssms_on">Send urgent notices by SMS too</string>
+    <string name="ssms_on_no">Off: notices come only in the app</string>
+    <string name="ssms_on_yes">On: urgent notices also go to the person\'s phone</string>
+    <string name="ssms_sms_off">SMS is not set up. Set it up in Settings → SMS first; until then nothing is sent.</string>
+    <string name="ssms_sub">Urgent notices by SMS</string>
+    <string name="ssms_title">Staff SMS alerts</string>
+    <string name="ssms_today">Staff alerts sent today: %1$s</string>
+    <string name="ssms_what">Only notices marked urgent go by SMS: an escalation, an urgent hand over, a lead given in quiet hours and the like. They go to the phone number on each person\'s profile.</string>
+    <string name="ssms_who_cap">Who gets them</string>
     <string name="students_admitted_on">admitted %1$s</string>
     <string name="students_all_years">All years</string>
     <string name="students_bulk_apply">Mark %1$d</string>

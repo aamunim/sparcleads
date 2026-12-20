@@ -2559,6 +2559,8 @@
     <string name="hub_smssettings_t">এসএমএস</string>
     <string name="hub_sources_d">লিড কোথা থেকে আসে</string>
     <string name="hub_sources_t">লিডের উৎস</string>
+    <string name="hub_staffsms_d">জরুরি খবর SMS-এও যাবে</string>
+    <string name="hub_staffsms_t">স্টাফকে SMS সতর্কতা</string>
     <string name="hub_stages_d">লিড যেসব ধাপ পার হয়, ক্রম ও নিয়ম</string>
     <string name="hub_stages_t">পাইপলাইনের ধাপ</string>
     <string name="hub_studentstab_d">ভর্তি হওয়া শিক্ষার্থীদের আলাদা ট্যাব: চালু বা বন্ধ, কে দেখবে</string>
@@ -4729,6 +4731,7 @@
     <string name="smsc_st_sent">পাঠানো</string>
     <string name="smsc_st_stopped">থামানো</string>
     <string name="smsc_st_waiting">অপেক্ষায়</string>
+    <string name="smsc_staff">স্টাফ সতর্কতা</string>
     <string name="smsc_stop_rest">বাকিগুলো থামান</string>
     <string name="smsc_stopped_n">%1$d এসএমএস পাঠানো হবে না।</string>
     <string name="smsc_taken_out">%1$d জন বাদ</string>
@@ -4769,6 +4772,19 @@
     <string name="ss_session_x">%1$s · %2$s</string>
     <string name="ss_sessions">যেসব ব্রাউজারে খোলা হয়েছে</string>
     <string name="ss_title">🔗 নিজের লিংক</string>
+    <string name="ssms_cap">জনপ্রতি দিনে SMS</string>
+    <string name="ssms_cap_sub">এর পরে খবর শুধু অ্যাপে আসবে</string>
+    <string name="ssms_cost">এই SMS আপনার SMS কোম্পানি দিয়ে যায় এবং SMS খরচে গোনা হয়। SMS ইতিহাসে \"স্টাফ সতর্কতা\" নামে দেখা যাবে। স্টাফের বার্তায় আবেদনকারীর সম্মতি লাগে না।</string>
+    <string name="ssms_no_phone">প্রোফাইলে ফোন নম্বর নেই, তাই SMS যাবে না: %1$s (%2$s জন)</string>
+    <string name="ssms_on">জরুরি খবর SMS-এও পাঠাও</string>
+    <string name="ssms_on_no">বন্ধ: খবর শুধু অ্যাপে আসবে</string>
+    <string name="ssms_on_yes">চালু: জরুরি খবর তার ফোনেও যাবে</string>
+    <string name="ssms_sms_off">SMS চালু নেই। আগে সেটিংস → SMS ঠিক করুন; ততক্ষণ কিছু যাবে না।</string>
+    <string name="ssms_sub">জরুরি খবর SMS-এ</string>
+    <string name="ssms_title">স্টাফকে SMS সতর্কতা</string>
+    <string name="ssms_today">আজ পাঠানো স্টাফ সতর্কতা: %1$s</string>
+    <string name="ssms_what">শুধু জরুরি চিহ্নিত খবর SMS-এ যায়: উপরে জানানো, জরুরি হাতবদল, নীরব সময়ে লিড দেওয়া ইত্যাদি। প্রত্যেকের প্রোফাইলের ফোন নম্বরে যায়।</string>
+    <string name="ssms_who_cap">কারা পাবে</string>
     <string name="students_admitted_on">ভর্তি %1$s</string>
     <string name="students_all_years">সব বছর</string>
     <string name="students_bulk_apply">%1$d জনের সম্পন্ন করুন</string>

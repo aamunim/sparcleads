@@ -56,6 +56,7 @@ object SettingsHub {
         HubTile("smssettings", "communication", listOf("settings.manage"), needsWrite = true),
         HubTile("emailsettings", "communication", listOf("settings.manage"), needsWrite = true),
         HubTile("messaging", "communication", listOf("config.messaging"), needsWrite = true),
+        HubTile("staffsms", "communication", listOf("settings.manage"), needsWrite = true),
         HubTile("referralsettings", "leads", listOf("settings.manage"), needsWrite = true),
         HubTile("aisettings", "leads", listOf("settings.manage"), needsWrite = true),
         HubTile("supsettings", "team", listOf("settings.manage"), needsWrite = true),
