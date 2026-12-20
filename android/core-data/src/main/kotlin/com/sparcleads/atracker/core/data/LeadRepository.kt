@@ -489,6 +489,30 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun admissionForm(leadId: String): Result<AdmissionForm> =
         api.rpc("admission_form", buildJsonObject { put("p_lead_id", leadId) })
 
+    /** Student ID rules of every course, batch and section (D272); the table is readable by members. */
+    suspend fun studentIdRules(): Result<List<com.sparcleads.atracker.core.model.StudentIdRule>> = api.guard {
+        api.supabase.postgrest.from("student_id_rules").select().decodeList<com.sparcleads.atracker.core.model.StudentIdRule>()
+    }
+
+    /** Sets the rule of one place; kind "inherit" removes it. */
+    suspend fun saveStudentIdRule(level: String, targetId: String, kind: String, pattern: String?, start: Long?, end: Long?): Result<Unit> =
+        api.rpcUnit(
+            "student_id_rule_save",
+            buildJsonObject {
+                put("p_level", level)
+                put("p_target", targetId)
+                put(
+                    "p_row",
+                    buildJsonObject {
+                        put("kind", kind)
+                        put("pattern", pattern)
+                        put("start", start)
+                        put("end", end)
+                    }
+                )
+            }
+        )
+
     suspend fun admissionBatches(courseId: String, yearId: String? = null): Result<List<AdmissionBatch>> = api.rpc(
         "admission_batches",
         buildJsonObject {
