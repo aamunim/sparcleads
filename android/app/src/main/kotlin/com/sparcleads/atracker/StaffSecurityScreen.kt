@@ -188,17 +188,19 @@ private fun StaffLine(m: StaffMember, now: Instant, onClick: () -> Unit) {
 @Composable
 private fun StaffPill(m: StaffMember, now: Instant) {
     val c = At.colors
-    val from = m.twoStepRequiredFrom?.let { runCatching { Instant.parse(it) }.getOrNull() }
+    val from = m.twoStepRequiredFrom?.let(::parseAt)
     when {
         !m.meetsRules -> Pill(stringResource(S.string.stsec_missing), c.danger)
         from != null && from.isAfter(now) && m.recoveryCodesLeft == 0 ->
-            Pill(stringResource(S.string.stsec_due, m.twoStepRequiredFrom.orEmpty().take(10)), c.warn)
+            Pill(stringResource(S.string.stsec_due), c.warn)
         else -> Pill(stringResource(S.string.stsec_ok), c.ok)
     }
 }
 
 @Composable
 private fun staffFacts(m: StaffMember, now: Instant): String = listOfNotNull(
+    m.twoStepRequiredFrom?.takeIf { m.meetsRules && m.recoveryCodesLeft == 0 && parseAt(it)?.isAfter(now) == true }
+        ?.let { stringResource(S.string.stsec_due_by, it.take(10)) },
     stringResource(S.string.stsec_codes, m.recoveryCodesLeft),
     stringResource(S.string.stsec_devices, m.sessions),
     m.lastSeenAt?.let { stringResource(S.string.stsec_seen, agoText(it, now)) } ?: stringResource(S.string.stsec_never)
@@ -250,3 +252,6 @@ internal fun StaffMemberSheet(
         }
     }
 }
+
+/** A server time ("…Z" or "…+00:00"), or null. */
+private fun parseAt(at: String): Instant? = runCatching { java.time.OffsetDateTime.parse(at).toInstant() }.getOrNull()

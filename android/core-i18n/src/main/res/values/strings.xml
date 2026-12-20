@@ -4794,7 +4794,8 @@
     <string name="ssms_who_cap">Who gets them</string>
     <string name="stsec_codes">%1$d codes left</string>
     <string name="stsec_devices">%1$d devices here</string>
-    <string name="stsec_due">Two-step due %1$s</string>
+    <string name="stsec_due">Two-step due</string>
+    <string name="stsec_due_by">Two-step by %1$s</string>
     <string name="stsec_empty">No active members.</string>
     <string name="stsec_missing">Two-step missing</string>
     <string name="stsec_never">Not seen yet</string>

@@ -4794,7 +4794,8 @@
     <string name="ssms_who_cap">কারা পাবে</string>
     <string name="stsec_codes">%1$dটি কোড বাকি</string>
     <string name="stsec_devices">এখানে %1$dটি ডিভাইস</string>
-    <string name="stsec_due">দুই ধাপ চালু করতে হবে %1$s-এর মধ্যে</string>
+    <string name="stsec_due">দুই ধাপ বাকি</string>
+    <string name="stsec_due_by">দুই ধাপ চালু করতে হবে %1$s-এর মধ্যে</string>
     <string name="stsec_empty">কোনো সক্রিয় সদস্য নেই।</string>
     <string name="stsec_missing">দুই ধাপ নেই</string>
     <string name="stsec_never">এখনো দেখা যায়নি</string>
