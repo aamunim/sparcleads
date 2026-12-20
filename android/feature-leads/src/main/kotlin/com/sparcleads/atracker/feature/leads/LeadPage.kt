@@ -668,7 +668,6 @@ fun LeadPageScreen(
                     ScoreRow(lead)
                     VisitCard(vm, state, lookups, zone)
                     PapersCard(vm, state, lookups, zone)
-                    if (lead.deletedAt == null) LeadFilesCard(vm.repository, lead.id, zone) { vm.refresh() }
                     FeeCard(vm, state, zone, verifyBase)
                     if (lead.deletedAt == null) {
                         LeadDocumentsCard(

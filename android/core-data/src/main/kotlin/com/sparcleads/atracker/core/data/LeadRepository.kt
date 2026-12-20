@@ -78,8 +78,6 @@ import com.sparcleads.atracker.core.model.ExternalAppsPage
 import com.sparcleads.atracker.core.model.FeedbackReport
 import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.FieldDraft
-import com.sparcleads.atracker.core.model.FileService
-import com.sparcleads.atracker.core.model.FileServices
 import com.sparcleads.atracker.core.model.FilterLists
 import com.sparcleads.atracker.core.model.FormEntry
 import com.sparcleads.atracker.core.model.FormReviewResult
@@ -109,8 +107,6 @@ import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadDocuments
 import com.sparcleads.atracker.core.model.LeadEmails
 import com.sparcleads.atracker.core.model.LeadFee
-import com.sparcleads.atracker.core.model.LeadFileAdded
-import com.sparcleads.atracker.core.model.LeadFiles
 import com.sparcleads.atracker.core.model.LeadFilterSettings
 import com.sparcleads.atracker.core.model.LeadFilters
 import com.sparcleads.atracker.core.model.LeadGuardians
@@ -152,7 +148,6 @@ import com.sparcleads.atracker.core.model.OpenNudge
 import com.sparcleads.atracker.core.model.OptOut
 import com.sparcleads.atracker.core.model.PackPartDiff
 import com.sparcleads.atracker.core.model.PaperResult
-import com.sparcleads.atracker.core.model.PaperRule
 import com.sparcleads.atracker.core.model.PaymentDone
 import com.sparcleads.atracker.core.model.PaymentLink
 import com.sparcleads.atracker.core.model.PersonActivity
@@ -248,8 +243,6 @@ import com.sparcleads.atracker.core.model.TopReferrer
 import com.sparcleads.atracker.core.model.Trend
 import com.sparcleads.atracker.core.model.UndoResult
 import com.sparcleads.atracker.core.model.UpdateResult
-import com.sparcleads.atracker.core.model.UploadDefaults
-import com.sparcleads.atracker.core.model.UploadRules
 import com.sparcleads.atracker.core.model.VisitResult
 import com.sparcleads.atracker.core.model.WaLog
 import com.sparcleads.atracker.core.model.WaOpen
@@ -2564,111 +2557,6 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     /** Settings → Web access (D250): is the website add-on on, and may I use it. */
     suspend fun webAccessInfo(): Result<WebAccessInfo> = api.rpc("web_access_info")
-
-    /** Upload rules (D251): defaults and each paper's own rule. */
-    suspend fun uploadRules(): Result<UploadRules> = api.rpc("upload_rules")
-
-    suspend fun setUploadDefaults(d: UploadDefaults): Result<Unit> = api.rpc<JsonObject>(
-        "set_upload_defaults",
-        buildJsonObject {
-            put("p_img_max_side", d.imgMaxSide)
-            put("p_img_max_kb", d.imgMaxKb)
-            put("p_pdf_max_kb", d.pdfMaxKb)
-            put("p_auto_tick", d.autoTick)
-        }
-    ).map { }
-
-    /** Saves a paper's size rule, then its passport options. */
-    suspend fun setPaperRule(r: PaperRule): Result<Unit> = api.rpcUnit(
-        "set_paper_passport",
-        buildJsonObject {
-            put("p_paper", r.id)
-            put("p_passport", false)
-            put("p_bg", r.passportBg)
-            put("p_face_pct", r.passportFacePct)
-        }
-    ).mapCatching {
-        api.rpcUnit(
-            "set_paper_upload_rule",
-            buildJsonObject {
-                put("p_paper", r.id)
-                put("p_accept", r.accept)
-                put("p_img_width", r.imgWidth)
-                put("p_img_height", r.imgHeight)
-                put("p_img_max_kb", r.imgMaxKb)
-                put("p_pdf_max_kb", r.pdfMaxKb)
-            }
-        ).getOrThrow()
-        if (r.passport) {
-            api.rpcUnit(
-                "set_paper_passport",
-                buildJsonObject {
-                    put("p_paper", r.id)
-                    put("p_passport", true)
-                    put("p_bg", r.passportBg)
-                    put("p_face_pct", r.passportFacePct)
-                }
-            ).getOrThrow()
-        }
-    }
-
-    /** The institution's iLovePDF and remove.bg accounts (admins, D253). */
-    suspend fun fileServices(): Result<FileServices> = api.rpc("file_services")
-
-    suspend fun fileServiceKeySet(service: String, key: String): Result<FileService> = api.rpc(
-        "file_service_key_set",
-        buildJsonObject {
-            put("p_service", service)
-            put("p_key", key)
-        }
-    )
-
-    suspend fun fileServiceKeyRemove(service: String): Result<FileService> =
-        api.rpc("file_service_key_remove", buildJsonObject { put("p_service", service) })
-
-    suspend fun fileServiceTest(service: String): Result<FileService> =
-        api.rpc("file_service_test", buildJsonObject { put("p_service", service) })
-
-    /** A lead's files and the storage folder for new ones (D252). */
-    suspend fun leadFiles(leadId: String): Result<LeadFiles> = api.rpc("lead_files_list", buildJsonObject { put("p_lead", leadId) })
-
-    /** Puts the bytes in the `lead-files` bucket under the lead's folder; returns the stored path. */
-    suspend fun leadFileUpload(folder: String, bytes: ByteArray, extension: String, contentType: String): Result<String> = api.guard {
-        val path = "$folder/${java.util.UUID.randomUUID()}.$extension"
-        storageCall("object/lead-files/$path", "POST", bytes, contentType)
-        path
-    }
-
-    /** Records an uploaded file on the lead; the answer says if a rule refused it or the picture is still over. */
-    suspend fun leadFileAdd(
-        leadId: String,
-        paperId: String?,
-        name: String,
-        mime: String,
-        size: Int,
-        width: Int?,
-        height: Int?,
-        path: String,
-        originalBytes: Int?
-    ): Result<LeadFileAdded> = api.rpc(
-        "lead_file_add",
-        buildJsonObject {
-            put("p_lead", leadId)
-            put("p_paper", paperId)
-            put("p_name", name)
-            put("p_mime", mime)
-            put("p_size", size)
-            put("p_width", width)
-            put("p_height", height)
-            put("p_path", path)
-            put("p_original_bytes", originalBytes)
-        }
-    )
-
-    suspend fun leadFileDelete(id: String): Result<Unit> = api.rpcUnit("lead_file_delete", buildJsonObject { put("p_id", id) })
-
-    /** A stored lead file's bytes, for opening it. */
-    suspend fun leadFileBytes(path: String): Result<ByteArray> = api.guard { storageCall("object/authenticated/lead-files/$path", "GET") }
 
     /** Every notification kind, in order (a platform list, D248). */
     suspend fun notificationKinds(): Result<List<NotificationKind>> = api.guard {
