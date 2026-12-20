@@ -3381,6 +3381,7 @@
     <string name="mq_own">My own quiet hours</string>
     <string name="mq_own_sub">Only adds to the institution\'s, never shortens it</string>
     <string name="mq_same">Start and end are the same. Choose different times.</string>
+    <string name="mq_save_hint">Only for you.</string>
     <string name="mq_sub">When your notifications wait</string>
     <string name="mq_title">My quiet hours</string>
     <string name="mr_add">Add</string>

@@ -105,7 +105,21 @@ fun MyQuietHoursBody(
         onBack = onBack,
         subtitle = stringResource(S.string.mq_sub),
         bottomBar = data?.let {
-            { SettingsSaveBar(saved, if (draft?.off == true) S.string.mq_same else null, changed && !busy, onSave) }
+            {
+                SettingsSaveBar(
+                    saved,
+                    if (draft?.off ==
+                        true
+                    ) {
+                        S.string.mq_same
+                    } else {
+                        null
+                    },
+                    changed && !busy,
+                    onSave,
+                    hint = S.string.mq_save_hint
+                )
+            }
         }
     ) {
         Column(

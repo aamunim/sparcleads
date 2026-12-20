@@ -3381,6 +3381,7 @@
     <string name="mq_own">আমার নিজের নীরব সময়</string>
     <string name="mq_own_sub">শুধু প্রতিষ্ঠানের সময়ের সাথে যোগ হয়, কখনো কমায় না</string>
     <string name="mq_same">শুরু আর শেষ একই। আলাদা সময় বেছে নিন।</string>
+    <string name="mq_save_hint">শুধু আপনার জন্য।</string>
     <string name="mq_sub">কখন আপনার নোটিফিকেশন অপেক্ষা করবে</string>
     <string name="mq_title">আমার নীরব সময়</string>
     <string name="mr_add">যোগ করুন</string>

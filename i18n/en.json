@@ -5452,5 +5452,6 @@
   "mq_own_sub": "Only adds to the institution's, never shortens it",
   "mq_mine_cap": "My quiet hours",
   "mq_same": "Start and end are the same. Choose different times.",
-  "mq_note": "Ordinary notifications wait until both quiet times are over. Urgent ones, like an urgent hand over, still come at once."
+  "mq_note": "Ordinary notifications wait until both quiet times are over. Urgent ones, like an urgent hand over, still come at once.",
+  "mq_save_hint": "Only for you."
 }
