@@ -483,10 +483,14 @@ fun HomeScreen(
 
     if (membersOpen) {
         val p = status.bootstrap.permissions
-        MembersScreen(tenant, canInvite = status.bootstrap.institution.writable && ("*" in p || "members.invite" in p), onBack = {
-            membersOpen =
-                false
-        })
+        MembersScreen(
+            tenant,
+            canInvite = status.bootstrap.institution.writable && ("*" in p || "members.invite" in p),
+            onBack = { membersOpen = false },
+            canSeeSecurity = "*" in p || "security.view_staff" in p,
+            canSignOut = "*" in p || "security.sign_out_others" in p,
+            canReset = "*" in p || "security.reset_2fa" in p
+        )
         return
     }
 

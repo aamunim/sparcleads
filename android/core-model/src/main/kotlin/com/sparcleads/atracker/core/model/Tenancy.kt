@@ -173,3 +173,23 @@ data class CreatedInvite(
     @SerialName("expires_at") val expiresAt: String,
     @SerialName("institution_name") val institutionName: String? = null
 )
+
+/** One active member's sign-in safety (`staff_security`, §1.26): two-step, codes left, devices, last seen. */
+@Serializable
+data class StaffMember(
+    @SerialName("user_id") val userId: String,
+    val name: String = "",
+    @SerialName("role_key") val roleKey: String = "",
+    @SerialName("two_step_required_from") val twoStepRequiredFrom: String? = null,
+    @SerialName("recovery_codes_left") val recoveryCodesLeft: Int = 0,
+    val sessions: Int = 0,
+    @SerialName("other_sessions") val otherSessions: Int = 0,
+    @SerialName("last_seen_at") val lastSeenAt: String? = null,
+    @SerialName("meets_rules") val meetsRules: Boolean = true
+)
+
+@Serializable
+data class StaffSecurity(val members: List<StaffMember> = emptyList(), val meeting: Int = 0, val total: Int = 0) {
+    /** Members who do not meet the two-step rule come first. */
+    val sorted get() = members.sortedBy { it.meetsRules }
+}
