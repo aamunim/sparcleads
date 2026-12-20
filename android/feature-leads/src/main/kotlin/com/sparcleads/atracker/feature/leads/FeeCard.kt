@@ -36,6 +36,7 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.ConcessionOption
 import com.sparcleads.atracker.core.model.FeeDiscount
 import com.sparcleads.atracker.core.model.FeePayment
+import com.sparcleads.atracker.core.model.FormRules
 import com.sparcleads.atracker.core.model.LeadFee
 import com.sparcleads.atracker.core.model.Negotiation
 import com.sparcleads.atracker.core.model.NegotiationEvent
@@ -276,12 +277,22 @@ internal fun FeeCard(vm: LeadPageViewModel, state: LeadPageState, zone: ZoneId, 
                 }
             }, onDismiss = { sheet = null })
         }
-        "pay" -> PaymentSheet(f, (n!!.numbers.final - n.paid).coerceAtLeast(0.0), busy, state.error, onSave = { row ->
-            vm.takePayment(row) { r ->
-                sheet = null
-                answer = "paid:" + r.receiptNo.orEmpty()
-            }
-        }, onDismiss = { sheet = null })
+        "pay" -> PaymentSheet(
+            f,
+            (n!!.numbers.final - n.paid).coerceAtLeast(
+                0.0
+            ),
+            busy,
+            state.error,
+            state.rules("payment"),
+            onSave = { row ->
+                vm.takePayment(row) { r ->
+                    sheet = null
+                    answer = "paid:" + r.receiptNo.orEmpty()
+                }
+            },
+            onDismiss = { sheet = null }
+        )
         "refund" -> RefundSheet(f, busy, state.error, onSave = { row ->
             vm.refund(row) { r ->
                 sheet = null
@@ -661,6 +672,7 @@ private fun PaymentSheet(
     due: Double,
     busy: Boolean,
     error: String?,
+    rules: FormRules,
     onSave: (kotlinx.serialization.json.JsonObject) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -678,6 +690,7 @@ private fun PaymentSheet(
         method == null -> stringResource(S.string.fee_err_method)
         needsTxn && txn.isBlank() -> stringResource(S.string.fee_err_txn, method!!)
         f.collegeReceipt == "required" && college.isBlank() -> stringResource(S.string.fee_err_college)
+        rules.required("note") && note.isBlank() -> stringResource(S.string.rec_err_note)
         else -> null
     }
     AtSheet(
@@ -731,26 +744,31 @@ private fun PaymentSheet(
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        CapText(stringResource(S.string.fee_date))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            (0..minOf(f.backdateDays, 7)).forEach { d ->
-                FilterPill(
-                    when (d) {
-                        0 -> stringResource(S.string.fee_today)
-                        1 -> stringResource(S.string.fee_yesterday)
-                        else -> stringResource(S.string.fee_days_ago, d)
-                    },
-                    selected = daysBack == d,
-                    onClick = { daysBack = d }
-                )
+        // Settings → Forms (D257): the day and the note can be hidden, the note required
+        if (!rules.hidden("paid_at")) {
+            CapText(stringResource(S.string.fee_date))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                (0..minOf(f.backdateDays, 7)).forEach { d ->
+                    FilterPill(
+                        when (d) {
+                            0 -> stringResource(S.string.fee_today)
+                            1 -> stringResource(S.string.fee_yesterday)
+                            else -> stringResource(S.string.fee_days_ago, d)
+                        },
+                        selected = daysBack == d,
+                        onClick = { daysBack = d }
+                    )
+                }
             }
         }
-        OutlinedTextField(
-            value = note,
-            onValueChange = { note = it.take(500) },
-            label = { Text(stringResource(S.string.move_note_optional)) },
-            modifier = Modifier.fillMaxWidth()
-        )
+        if (!rules.hidden("note")) {
+            OutlinedTextField(
+                value = note,
+                onValueChange = { note = it.take(500) },
+                label = { Text(stringResource(if (rules.required("note")) S.string.rec_note_required else S.string.move_note_optional)) },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
         if (amount.isNotEmpty() && method != null) problem?.let { Text(it, style = At.type.bodySmall, color = At.colors.warn.fg) }
         error?.let { Text(it, color = At.colors.danger.fg) }
     }

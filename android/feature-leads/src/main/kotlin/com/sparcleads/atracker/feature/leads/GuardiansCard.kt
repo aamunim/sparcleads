@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.FormRules
 import com.sparcleads.atracker.core.model.Guardian
 import com.sparcleads.atracker.core.model.Sibling
 import com.sparcleads.atracker.core.ui.At
@@ -149,6 +150,7 @@ internal fun GuardiansCard(vm: LeadPageViewModel, state: LeadPageState, onOpenLe
             guardian = editing,
             busy = state.busy,
             error = state.error,
+            rules = state.rules("guardian"),
             onSave = { row ->
                 vm.saveGuardian(editing?.id, row) {
                     adding = false
@@ -180,6 +182,7 @@ private fun GuardianSheet(
     guardian: Guardian?,
     busy: Boolean,
     error: String?,
+    rules: FormRules,
     onSave: (kotlinx.serialization.json.JsonObject) -> Unit,
     onDelete: (() -> Unit)?,
     onDismiss: () -> Unit
@@ -191,6 +194,16 @@ private fun GuardianSheet(
     var occupation by remember { mutableStateOf(guardian?.occupation.orEmpty()) }
     var nid by remember { mutableStateOf(guardian?.nid.orEmpty()) }
     var primary by remember { mutableStateOf(guardian?.isPrimary ?: false) }
+    // Settings → Forms (D257): each field can be hidden or required
+    val values = mapOf(
+        "relation" to relation,
+        "name" to name,
+        "phone" to phone,
+        "whatsapp" to whatsapp,
+        "occupation" to occupation,
+        "nid" to nid
+    )
+    val missing = values.any { (k, v) -> rules.required(k) && v.isBlank() }
     AtSheet(
         title = stringResource(if (guardian == null) S.string.gd_add else S.string.gd_edit),
         onDismiss = onDismiss,
@@ -200,7 +213,7 @@ private fun GuardianSheet(
             } else {
                 OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
             }
-            Button(enabled = !busy && (name.isNotBlank() || phone.isNotBlank()), onClick = {
+            Button(enabled = !busy && (name.isNotBlank() || phone.isNotBlank()) && !missing, onClick = {
                 onSave(
                     buildJsonObject {
                         put("relation", relation.trim().ifEmpty { null })
@@ -220,54 +233,70 @@ private fun GuardianSheet(
             stringResource(S.string.gd_r_father),
             stringResource(S.string.gd_r_other)
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            relations.forEach { r -> FilterPill(r, selected = relation == r, onClick = { relation = r }) }
+
+        @Composable
+        fun label(key: String, res: Int): String =
+            stringResource(res).let { if (rules.required(key)) it.substringBefore(" (") + " *" else it }
+        if (!rules.hidden("relation")) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                relations.forEach { r -> FilterPill(r, selected = relation == r, onClick = { relation = r }) }
+            }
+            OutlinedTextField(
+                value = relation,
+                onValueChange = { relation = it.take(40) },
+                label = { Text(label("relation", S.string.gd_relation)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
-        OutlinedTextField(
-            value = relation,
-            onValueChange = { relation = it.take(40) },
-            label = { Text(stringResource(S.string.gd_relation)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-        OutlinedTextField(
-            value = name,
-            onValueChange = { name = it.take(120) },
-            label = { Text(stringResource(S.string.gd_name)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-        OutlinedTextField(
-            value = phone,
-            onValueChange = { phone = it.take(20) },
-            label = { Text(stringResource(S.string.gd_phone)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-            modifier = Modifier.fillMaxWidth()
-        )
-        OutlinedTextField(
-            value = whatsapp,
-            onValueChange = { whatsapp = it.take(20) },
-            label = { Text(stringResource(S.string.gd_whatsapp_no)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-            modifier = Modifier.fillMaxWidth()
-        )
-        OutlinedTextField(
-            value = occupation,
-            onValueChange = { occupation = it.take(80) },
-            label = { Text(stringResource(S.string.gd_occupation)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-        OutlinedTextField(
-            value = nid,
-            onValueChange = { v -> nid = v.filter { it.isDigit() }.take(17) },
-            label = { Text(stringResource(S.string.gd_nid)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            modifier = Modifier.fillMaxWidth()
-        )
+        if (!rules.hidden("name")) {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.take(120) },
+                label = { Text(label("name", S.string.gd_name)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        if (!rules.hidden("phone")) {
+            OutlinedTextField(
+                value = phone,
+                onValueChange = { phone = it.take(20) },
+                label = { Text(label("phone", S.string.gd_phone)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        if (!rules.hidden("whatsapp")) {
+            OutlinedTextField(
+                value = whatsapp,
+                onValueChange = { whatsapp = it.take(20) },
+                label = { Text(label("whatsapp", S.string.gd_whatsapp_no)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        if (!rules.hidden("occupation")) {
+            OutlinedTextField(
+                value = occupation,
+                onValueChange = { occupation = it.take(80) },
+                label = { Text(label("occupation", S.string.gd_occupation)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        if (!rules.hidden("nid")) {
+            OutlinedTextField(
+                value = nid,
+                onValueChange = { v -> nid = v.filter { it.isDigit() }.take(17) },
+                label = { Text(label("nid", S.string.gd_nid)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
         if (guardian?.isPrimary != true) {
             Toggle(stringResource(S.string.gd_make_primary), primary, stringResource(S.string.gd_primary_hint)) { primary = it }
         }
