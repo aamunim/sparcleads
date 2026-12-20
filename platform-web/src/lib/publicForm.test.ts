@@ -4,7 +4,9 @@ import {
   customValues,
   errorText,
   fetchFormInfo,
+  fieldGroups,
   fieldRule,
+  fieldShows,
   missingCustom,
   tabTitle,
   validate,
@@ -148,5 +150,55 @@ describe("form layout (D230)", () => {
       customValues(custom, { ssc_gpa: "৪.৫", hostel: false, subjects: [] }),
     ).toEqual({ ssc_gpa: 4.5, hostel: false });
     expect(customValues(custom, { ssc_gpa: "abc" })).toBeNull();
+  });
+});
+
+describe("conditions and sections (D255)", () => {
+  const cf: PublicField[] = [
+    {
+      key: "class",
+      type: "dropdown",
+      label_bn: "শ্রেণি",
+      options: [{ key: "c9" }, { key: "c10" }, { key: "c6" }],
+    },
+    {
+      key: "group_name",
+      type: "text",
+      label_bn: "বিভাগ",
+      required: true,
+      show_if: { key: "class", values: ["c9", "c10"] },
+      section: 2,
+      section_bn: "পড়াশোনা",
+    },
+    {
+      key: "hostel",
+      type: "yes_no",
+      label_bn: "হোস্টেল",
+      section: 2,
+      section_bn: "পড়াশোনা",
+    },
+  ];
+
+  it("shows a field only while its condition holds", () => {
+    expect(fieldShows(cf[1], { class: "c6" })).toBe(false);
+    expect(fieldShows(cf[1], { class: "c10" })).toBe(true);
+    expect(fieldShows(cf[1], {})).toBe(false);
+    expect(fieldShows(cf[0], {})).toBe(true);
+  });
+
+  it("does not ask for or send a hidden field", () => {
+    expect(missingCustom(cf, { class: "c6" })).toBeNull();
+    expect(missingCustom(cf, { class: "c9" })).toBe("group_name");
+    expect(customValues(cf, { class: "c6", group_name: "Science" })).toEqual({
+      class: "c6",
+    });
+  });
+
+  it("groups shown fields by section", () => {
+    const g = fieldGroups(cf, { class: "c9" });
+    expect(g.map(([t, f]) => [t, f.map((x) => x.key)])).toEqual([
+      [null, ["class"]],
+      ["পড়াশোনা", ["group_name", "hostel"]],
+    ]);
   });
 });
