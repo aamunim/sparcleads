@@ -820,6 +820,26 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun paymentFields(leadId: String): Result<Map<String, JsonObject>> =
         api.rpc("payment_fields", buildJsonObject { put("p_lead_id", leadId) })
 
+    /** Moves a lead that is not admitted to another academic year (D273). */
+    suspend fun setLeadYear(leadId: String, yearId: String): Result<Unit> = api.rpcUnit(
+        "set_lead_year",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_year_id", yearId)
+        }
+    )
+
+    /** Moves an admitted student to another course, batch or section (D273, the Admission Officer). */
+    suspend fun setAdmissionPlacement(leadId: String, courseId: String, batchId: String, sectionId: String?): Result<Unit> = api.rpcUnit(
+        "set_admission_placement",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_course_id", courseId)
+            put("p_batch_id", batchId)
+            put("p_section_id", sectionId)
+        }
+    )
+
     suspend fun cancelAdmission(leadId: String, reason: String, note: String?): Result<Unit> = api.rpcUnit(
         "cancel_admission",
         buildJsonObject {

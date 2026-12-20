@@ -264,6 +264,15 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
         }
     }
 
+    /** Years a lead can move to: not closed or archived (D273). */
+    suspend fun openYears(): List<com.sparcleads.atracker.core.model.AcademicYear> =
+        repo.academicYears().getOrDefault(emptyList()).filter { it.status !in setOf("closed", "archived") }
+
+    fun setYear(yearId: String, onDone: () -> Unit) = act(S.string.yr_moved_toast to "", onDone) { repo.setLeadYear(id, yearId) }
+
+    fun setPlacement(courseId: String, batchId: String, sectionId: String?, onDone: () -> Unit) =
+        act(S.string.place_moved_toast to "", onDone) { repo.setAdmissionPlacement(id, courseId, batchId, sectionId) }
+
     fun cancelAdmission(reason: String, note: String?, onDone: () -> Unit) =
         act(S.string.cancel_done to "", onDone) { repo.cancelAdmission(id, reason, note) }
 
