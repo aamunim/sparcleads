@@ -43,9 +43,10 @@ select is(pg_temp.until('2027-01-05 12:00'), '2027-01-05 12:00', 'outside the wi
 -- 7. notify(): an urgent notice goes now even in own quiet hours
 update public.notification_prefs set quiet_start = '00:00', quiet_end = '23:59'
 where user_id = 'c0000000-0000-4000-8000-00000000000c';
-select ok((select deliver_after <= now() + interval '1 second' from public.notifications
-           where id = private.notify('11111111-1111-4111-8111-111111111111', 'c0000000-0000-4000-8000-00000000000c',
-                                     'assigned', 'Test', '', '{}', 'u1', true)), 'urgent notices go at once');
+select private.notify('11111111-1111-4111-8111-111111111111', 'c0000000-0000-4000-8000-00000000000c',
+    'assigned', 'Test', '', '{}', 'u1', true);
+select ok((select deliver_after <= now() + interval '1 second' from public.notifications where dedupe = 'u1'),
+    'urgent notices go at once');
 
 -- 8. bad times are refused
 set local role authenticated;
