@@ -5390,5 +5390,8 @@
   "ff_note_payment": "Payment fields are filled when taking a payment and show under it.",
   "rf_err_fields": "Check the fields below.",
   "rf_student_title": "STUDENT DETAILS",
-  "rf_student_edit": "Change student details"
+  "rf_student_edit": "Change student details",
+  "exp_own_title": "Also %1$d own field columns",
+  "exp_own_note": "They come after the usual columns. Student and guardian fields start with \"Student:\" and \"Guardian:\"; the guardian is the main one.",
+  "fl_clear_hidden_sub_rec": "Off: an answer stays on the record when its field gets hidden. On: it is removed when the record is saved."
 }

@@ -521,7 +521,7 @@ private fun FieldsTab(formKey: String, s: FormSettings, defs: List<FieldDef>, d:
                 rows = listOf<@Composable () -> Unit>({
                     SetSwitchLine(
                         stringResource(S.string.fl_clear_hidden),
-                        stringResource(S.string.fl_clear_hidden_sub),
+                        stringResource(if (s.isRecord) S.string.fl_clear_hidden_sub_rec else S.string.fl_clear_hidden_sub),
                         d.clearHidden
                     ) { onChange(d.copy(clearHidden = it)) }
                 })
