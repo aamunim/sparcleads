@@ -3373,6 +3373,17 @@
     <string name="move_pick_date">Pick a date</string>
     <string name="move_reminder">%1$s · a reminder is set for this time</string>
     <string name="move_title">Move to %1$s</string>
+    <string name="mq_inst">The institution\'s quiet hours: %1$s – %2$s</string>
+    <string name="mq_inst_off">The institution has no quiet hours.</string>
+    <string name="mq_mine_cap">My quiet hours</string>
+    <string name="mq_more_sub">Add your own quiet time to the institution\'s</string>
+    <string name="mq_note">Ordinary notifications wait until both quiet times are over. Urgent ones, like an urgent hand over, still come at once.</string>
+    <string name="mq_own">My own quiet hours</string>
+    <string name="mq_own_sub">Only adds to the institution\'s, never shortens it</string>
+    <string name="mq_same">Start and end are the same. Choose different times.</string>
+    <string name="mq_save_hint">Only for you.</string>
+    <string name="mq_sub">When your notifications wait</string>
+    <string name="mq_title">My quiet hours</string>
     <string name="mr_add">Add</string>
     <string name="mr_add_word">Add</string>
     <string name="mr_block_tx">Stopped also blocks important messages</string>

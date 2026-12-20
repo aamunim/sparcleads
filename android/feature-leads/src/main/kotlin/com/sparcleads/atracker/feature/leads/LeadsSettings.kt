@@ -76,7 +76,7 @@ import kotlinx.serialization.json.JsonObject
 
 /** The save bar of a settings screen: a note (saved / problem / hint) and Save. */
 @Composable
-internal fun SettingsSaveBar(saved: Boolean, problem: Int?, enabled: Boolean, onSave: () -> Unit) {
+internal fun SettingsSaveBar(saved: Boolean, problem: Int?, enabled: Boolean, onSave: () -> Unit, hint: Int = S.string.is_save_hint) {
     val c = At.colors
     BottomActionBar {
         Text(
@@ -84,7 +84,7 @@ internal fun SettingsSaveBar(saved: Boolean, problem: Int?, enabled: Boolean, on
                 when {
                     saved -> S.string.ls_saved
                     problem != null -> problem
-                    else -> S.string.is_save_hint
+                    else -> hint
                 }
             ),
             style = At.type.bodySmall,

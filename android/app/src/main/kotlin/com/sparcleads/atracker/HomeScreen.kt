@@ -71,6 +71,7 @@ import com.sparcleads.atracker.core.ui.NavTab
 import com.sparcleads.atracker.core.ui.TextButton
 import com.sparcleads.atracker.feature.leads.ChanceTodayCard
 import com.sparcleads.atracker.feature.leads.LeadsRoot
+import com.sparcleads.atracker.feature.leads.MyQuietHoursScreen
 import com.sparcleads.atracker.feature.leads.SettingsListsScreen
 import com.sparcleads.atracker.feature.leads.SupervisorHomeCard
 import com.sparcleads.atracker.feature.leads.WhatsAppReturn
@@ -109,7 +110,7 @@ fun HomeScreen(
     var accountOpen by rememberSaveable { mutableStateOf<String?>(null) }
     var myProfile by remember { mutableStateOf<com.sparcleads.atracker.core.model.MyProfile?>(null) }
     var twoStepOn by remember { mutableStateOf<Boolean?>(null) }
-    // More tools (D227): "pushcheck", "pushhealth", "whatsnew", "optouts", "forminbox" or "speed"
+    // More tools (D227, D265): "pushcheck", "quiet", "pushhealth", "whatsnew", "optouts", "forminbox" or "speed"
     var toolOpen by rememberSaveable { mutableStateOf<String?>(null) }
     var formHeld by remember { mutableStateOf<Int?>(null) }
     var flags by remember { mutableStateOf<Map<String, Boolean>>(emptyMap()) }
@@ -388,6 +389,7 @@ fun HomeScreen(
         val back = { toolOpen = null }
         when (which) {
             "pushcheck" -> PushCheckScreen(notifications, onBack = back)
+            "quiet" -> MyQuietHoursScreen(notifications, onBack = back)
             "pushhealth" -> PushHealthScreen(notifications, roleName = { roleLabel(it) }, onBack = back)
             "whatsnew" -> WhatsNewScreen(leads, onBack = {
                 whatsNew = null
@@ -788,7 +790,7 @@ fun HomeScreen(
                             "signout" -> onSignOut()
                             "profile", "password", "security", "applock" -> accountOpen = key
                             "deleteaccount" -> accountOpen = "delete"
-                            "pushcheck", "pushhealth", "whatsnew", "optouts", "forminbox", "speed", "help" -> toolOpen = key
+                            "pushcheck", "quiet", "pushhealth", "whatsnew", "optouts", "forminbox", "speed", "help" -> toolOpen = key
                             "listdesign:new", "listdesign:classic" -> {
                                 val d = key.substringAfter(':')
                                 ListDesignPrefs.save(context, d)

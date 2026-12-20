@@ -28,4 +28,10 @@ class AccessSettingsTest {
         // a turned-off Students tab needs no pick
         assertNull(StudentsTabConfig(enabled = false, who = WhoAccess(mode = "roles")).problem())
     }
+
+    @Test fun quietWindowReadsMinutes() {
+        assertEquals(QuietHours(21 * 60, 9 * 60), QuietWindow("21:00", "09:00").hours())
+        assertNull(QuietWindow("08:00", "08:00").hours())
+        assertNull(QuietWindow(null, "08:00").hours())
+    }
 }

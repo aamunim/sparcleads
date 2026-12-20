@@ -3355,14 +3355,14 @@ isOneToOne: false
                   ]
                 },"notification_prefs": {
                   Row: {
-                    "institution_id": string,"muted": (string)[],"updated_at": string,"user_id": string
+                    "institution_id": string,"muted": (string)[],"quiet_end": string | null,"quiet_start": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "institution_id": string,"muted"?: (string)[],"updated_at"?: string,"user_id": string
+                    "institution_id": string,"muted"?: (string)[],"quiet_end"?: string | null,"quiet_start"?: string | null,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "institution_id"?: string,"muted"?: (string)[],"updated_at"?: string,"user_id"?: string
+                    "institution_id"?: string,"muted"?: (string)[],"quiet_end"?: string | null,"quiet_start"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -6289,6 +6289,9 @@ isOneToOne: false
 "my_push_status":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"my_quiet_hours":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "my_security_status":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -6924,6 +6927,9 @@ isOneToOne: false
                            },
 "set_my_muted_notifications":
 { Args: { "p_kinds": (string)[] }; Returns: undefined
+                           },
+"set_my_quiet_hours":
+{ Args: { "p_end": string,"p_start": string }; Returns: Json
                            },
 "set_paper_folder":
 { Args: { "p_kept_at": string,"p_lead_id": string }; Returns: undefined

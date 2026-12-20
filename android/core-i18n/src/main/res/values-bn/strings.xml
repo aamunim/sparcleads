@@ -3373,6 +3373,17 @@
     <string name="move_pick_date">তারিখ বেছে নিন</string>
     <string name="move_reminder">%1$s · এই সময়ে রিমাইন্ডার থাকবে</string>
     <string name="move_title">%1$s-এ নিন</string>
+    <string name="mq_inst">প্রতিষ্ঠানের নীরব সময়: %1$s – %2$s</string>
+    <string name="mq_inst_off">প্রতিষ্ঠানের কোনো নীরব সময় নেই।</string>
+    <string name="mq_mine_cap">আমার নীরব সময়</string>
+    <string name="mq_more_sub">প্রতিষ্ঠানের নীরব সময়ের সাথে নিজের সময় যোগ করুন</string>
+    <string name="mq_note">সাধারণ নোটিফিকেশন দুটো নীরব সময়ই শেষ হওয়া পর্যন্ত অপেক্ষা করবে। জরুরিগুলো, যেমন জরুরি হ্যান্ড ওভার, তখনই আসবে।</string>
+    <string name="mq_own">আমার নিজের নীরব সময়</string>
+    <string name="mq_own_sub">শুধু প্রতিষ্ঠানের সময়ের সাথে যোগ হয়, কখনো কমায় না</string>
+    <string name="mq_same">শুরু আর শেষ একই। আলাদা সময় বেছে নিন।</string>
+    <string name="mq_save_hint">শুধু আপনার জন্য।</string>
+    <string name="mq_sub">কখন আপনার নোটিফিকেশন অপেক্ষা করবে</string>
+    <string name="mq_title">আমার নীরব সময়</string>
     <string name="mr_add">যোগ করুন</string>
     <string name="mr_add_word">যোগ</string>
     <string name="mr_block_tx">বন্ধ করলে জরুরি মেসেজও আটকাও</string>
