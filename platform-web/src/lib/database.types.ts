@@ -5591,6 +5591,9 @@ isOneToOne: false
 "check_my_password":
 { Args: { "p_password": string }; Returns: boolean
                            },
+"collection_payments":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
+                           },
 "collection_report":
 { Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
