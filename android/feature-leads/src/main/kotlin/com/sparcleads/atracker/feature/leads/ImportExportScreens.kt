@@ -590,7 +590,12 @@ fun ExportScreen(repo: LeadRepository, lookups: Lookups, zone: ZoneId, onBack: (
     var progress by remember { mutableStateOf<Int?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    // own fields of the lead, student and main guardian as extra columns (D260)
+    var own by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
     BackHandler(onBack = onBack)
+    LaunchedEffect(Unit) {
+        repo.exportOwnColumns().onSuccess { own = it }.onFailure { error = it.message }
+    }
 
     val today = LocalDate.now(zone)
     val filters: JsonObject = buildJsonObject {
@@ -615,7 +620,7 @@ fun ExportScreen(repo: LeadRepository, lookups: Lookups, zone: ZoneId, onBack: (
             val rows = mutableListOf<List<String?>>()
             var offset = 0
             while (offset < total) {
-                val page = repo.exportPage(filters, offset).getOrElse {
+                val page = repo.exportPage(filters, offset, own = true).getOrElse {
                     error = it.message
                     progress = null
                     return@launch
@@ -625,13 +630,14 @@ fun ExportScreen(repo: LeadRepository, lookups: Lookups, zone: ZoneId, onBack: (
                 offset += page.size
                 progress = rows.size
             }
+            val header = EXPORT_HEADER + own.orEmpty().map { it.first }
             val stamp = LocalDateTime.now(zone).format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmm"))
             val file = withContext(Dispatchers.IO) {
                 val dir = File(context.cacheDir, "exports").apply { mkdirs() }
                 dir.listFiles()?.forEach { it.delete() } // only the newest export is kept on the phone
-                File(dir, "leads-$stamp.csv").apply { writeText(Csv.write(EXPORT_HEADER, rows), Charsets.UTF_8) }
+                File(dir, "leads-$stamp.csv").apply { writeText(Csv.write(header, rows), Charsets.UTF_8) }
             }
-            repo.logExport(rows.size, filters, EXPORT_HEADER, Build.MANUFACTURER + " " + Build.MODEL)
+            repo.logExport(rows.size, filters, header, Build.MANUFACTURER + " " + Build.MODEL)
             progress = null
             message = context.getString(S.string.exp_ready, rows.size)
             val uri = FileProvider.getUriForFile(context, context.packageName + ".files", file)
@@ -685,6 +691,7 @@ fun ExportScreen(repo: LeadRepository, lookups: Lookups, zone: ZoneId, onBack: (
                     }
                 }
             }
+            own?.takeIf { it.isNotEmpty() }?.let { cols -> ExportOwnColumns(cols.map { it.second }) }
             Banner(stringResource(S.string.exp_privacy), c.info, icon = AtIcons.Shield)
             message?.let { Banner(it, c.ok, icon = AtIcons.CircleCheck) }
         }
@@ -694,8 +701,19 @@ fun ExportScreen(repo: LeadRepository, lookups: Lookups, zone: ZoneId, onBack: (
                 { n?.let { export(it) } },
                 Modifier.weight(1f),
                 icon = AtIcons.Download,
-                enabled = n != null && n > 0 && progress == null
+                enabled = n != null && n > 0 && own != null && progress == null
             )
         }
+    }
+}
+
+/** The own-field columns the file gets after the usual ones (D260), by their Bangla names. */
+@Composable
+internal fun ExportOwnColumns(labels: List<String>) {
+    val c = At.colors
+    AtCard {
+        Text(stringResource(S.string.exp_own_title, labels.size), style = At.type.label, color = c.text)
+        Text(labels.joinToString(" · "), style = At.type.bodySmall, color = c.textBody)
+        Text(stringResource(S.string.exp_own_note), style = At.type.caption, color = c.textMuted)
     }
 }

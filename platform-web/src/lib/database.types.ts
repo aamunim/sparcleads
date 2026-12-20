@@ -5808,10 +5808,13 @@ isOneToOne: false
 { Args: { "p_filters"?: Json }; Returns: number
                            },
 "export_leads":
-{ Args: { "p_filters"?: Json,"p_limit"?: number,"p_offset"?: number }; Returns: Json
+{ Args: { "p_filters"?: Json,"p_limit"?: number,"p_offset"?: number,"p_own"?: boolean }; Returns: Json
                            },
 "export_mark_downloaded":
 { Args: { "p_job_id": string }; Returns: undefined
+                           },
+"export_own_columns":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "export_page":
 { Args: { "p_after"?: string,"p_job_id": string,"p_limit"?: number,"p_table": string }; Returns: Json

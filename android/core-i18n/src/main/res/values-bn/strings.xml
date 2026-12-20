@@ -1768,6 +1768,8 @@
     <string name="exp_count">%1$dটি লিড</string>
     <string name="exp_intro">লিডগুলো CSV ফাইলে সেভ করুন, যা Excel বা Google Sheets-এ খোলে।</string>
     <string name="exp_last_30">গত ৩০ দিনে</string>
+    <string name="exp_own_note">সাধারণ কলামগুলোর পরে আসে। শিক্ষার্থী ও অভিভাবকের ফিল্ডের নামের আগে \"Student:\" ও \"Guardian:\" থাকে; অভিভাবক মানে প্রধান অভিভাবক।</string>
+    <string name="exp_own_title">সাথে নিজের ফিল্ডের %1$dটি কলাম</string>
     <string name="exp_privacy">ফাইলে ফোন নম্বর আছে। শুধু যাদের দেখা উচিত তাদের সাথেই শেয়ার করুন। প্রতিটি এক্সপোর্ট রেকর্ড থাকে।</string>
     <string name="exp_progress">লিড আনা হচ্ছে… %2$d-এর মধ্যে %1$d</string>
     <string name="exp_range">যোগ হয়েছে</string>
@@ -2011,6 +2013,7 @@
     <string name="fl_check">যাচাই</string>
     <string name="fl_clear_hidden">শর্তে লুকানো উত্তর মুছে দাও</string>
     <string name="fl_clear_hidden_sub">বন্ধ: ফিল্ড লুকালেও উত্তর লিডে থেকে যায়। চালু: লিড সেভ করলে উত্তর মুছে যায়।</string>
+    <string name="fl_clear_hidden_sub_rec">বন্ধ: ফিল্ড লুকালেও উত্তর রেকর্ডে থেকে যায়। চালু: সেভ করলে উত্তর মুছে যায়।</string>
     <string name="fl_cond_add">শর্তে দেখাও…</string>
     <string name="fl_cond_controls">অন্য ফিল্ড এই ফিল্ডের উত্তর দেখে দেখায়।</string>
     <string name="fl_cond_is">…এগুলোর যেকোনোটা</string>

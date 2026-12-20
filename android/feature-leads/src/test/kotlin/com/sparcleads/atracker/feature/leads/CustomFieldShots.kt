@@ -132,4 +132,16 @@ class CustomFieldShots {
         }
         rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/rf-guardian-inputs.png")
     }
+
+    /** The export screen's own-field columns card (D260). */
+    @Test fun exportOwnColumns() {
+        rule.setContent {
+            AppTheme {
+                Column(Modifier.padding(16.dp)) {
+                    ExportOwnColumns(listOf("রক্তের গ্রুপ", "হোস্টেল লাগবে", "শিক্ষার্থী: জন্ম নিবন্ধন", "অভিভাবক: মাসিক আয়"))
+                }
+            }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/exp-own-columns.png")
+    }
 }

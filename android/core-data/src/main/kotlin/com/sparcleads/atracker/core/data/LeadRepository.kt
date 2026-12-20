@@ -2451,13 +2451,24 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     suspend fun exportCount(filters: JsonObject): Result<Int> = api.rpc("export_count", buildJsonObject { put("p_filters", filters) })
 
-    /** One page of text cells (≤ 1,000 rows), newest first. */
-    suspend fun exportPage(filters: JsonObject, offset: Int): Result<List<List<String?>>> = api.rpc<JsonArray>(
+    /** The own-field columns the export adds (D260): English header for the file, Bangla for the screen. */
+    suspend fun exportOwnColumns(): Result<List<Pair<String, String>>> = api.rpc<JsonArray>("export_own_columns", buildJsonObject { })
+        .map { a ->
+            a.map { e ->
+                val o = e as JsonObject
+                fun text(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull.orEmpty()
+                text("header") to text("header_bn")
+            }
+        }
+
+    /** One page of text cells (≤ 1,000 rows), newest first; [own] adds the own-field cells (D260). */
+    suspend fun exportPage(filters: JsonObject, offset: Int, own: Boolean = false): Result<List<List<String?>>> = api.rpc<JsonArray>(
         "export_leads",
         buildJsonObject {
             put("p_filters", filters)
             put("p_offset", offset)
             put("p_limit", 1000)
+            if (own) put("p_own", true)
         }
     ).map { rows ->
         rows.map { r -> (r as JsonArray).map { c -> (c as? JsonPrimitive)?.takeUnless { it is JsonNull }?.content } }

@@ -1768,6 +1768,8 @@
     <string name="exp_count">%1$d leads</string>
     <string name="exp_intro">Save leads as a CSV file that opens in Excel or Google Sheets.</string>
     <string name="exp_last_30">Last 30 days</string>
+    <string name="exp_own_note">They come after the usual columns. Student and guardian fields start with \"Student:\" and \"Guardian:\"; the guardian is the main one.</string>
+    <string name="exp_own_title">Also %1$d own field columns</string>
     <string name="exp_privacy">The file has phone numbers. Share it only with people who should see them. Every export is recorded.</string>
     <string name="exp_progress">Getting leads… %1$d of %2$d</string>
     <string name="exp_range">Added</string>
@@ -2011,6 +2013,7 @@
     <string name="fl_check">CHECKS</string>
     <string name="fl_clear_hidden">Clear answers a condition hides</string>
     <string name="fl_clear_hidden_sub">Off: an answer stays on the lead when its field gets hidden. On: it is removed when the lead is saved.</string>
+    <string name="fl_clear_hidden_sub_rec">Off: an answer stays on the record when its field gets hidden. On: it is removed when the record is saved.</string>
     <string name="fl_cond_add">Show only when…</string>
     <string name="fl_cond_controls">Other fields show by this field\'s answer.</string>
     <string name="fl_cond_is">…is one of these</string>
