@@ -1,6 +1,7 @@
 package com.sparcleads.atracker.core.data
 
 import com.sparcleads.atracker.core.model.MyPushStatus
+import com.sparcleads.atracker.core.model.MyQuietHours
 import com.sparcleads.atracker.core.model.Notice
 import com.sparcleads.atracker.core.model.PushHealthRow
 import com.sparcleads.atracker.core.model.UnreadCounts
@@ -41,6 +42,18 @@ class NotificationRepository(private val api: SupabaseRpc, private val devicePre
 
     /** The Notification check's server half: my phones and how my last notification went (§3.7). */
     suspend fun myPushStatus(): Result<MyPushStatus?> = api.rpc("my_push_status")
+
+    /** The institution's quiet hours and my own (D265). */
+    suspend fun myQuietHours(): Result<MyQuietHours> = api.rpc("my_quiet_hours")
+
+    /** Sets my own quiet hours ("HH:MM"); nulls clear them. */
+    suspend fun setMyQuietHours(start: String?, end: String?): Result<MyQuietHours> = api.rpc(
+        "set_my_quiet_hours",
+        buildJsonObject {
+            put("p_start", start?.let { JsonPrimitive(it) } ?: JsonNull)
+            put("p_end", end?.let { JsonPrimitive(it) } ?: JsonNull)
+        }
+    )
 
     /** Admins: whose phone gets no notifications, and why (§3.8). */
     suspend fun pushHealth(): Result<List<PushHealthRow>> = api.rpc("push_health")

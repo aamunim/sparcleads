@@ -5442,5 +5442,15 @@
   "acc_contacts_what": "On Add lead → Phonebook, people pick numbers from their phone's contacts and save them as leads.",
   "acc_contacts_privacy": "Contacts are read on the phone only. Only the numbers someone picks and saves reach the server.",
   "phn_contacts_off": "Not available for you",
-  "phn_contacts_off_note": "An admin can turn this on for you in Settings → Phone contacts access."
+  "phn_contacts_off_note": "An admin can turn this on for you in Settings → Phone contacts access.",
+  "mq_title": "My quiet hours",
+  "mq_sub": "When your notifications wait",
+  "mq_more_sub": "Add your own quiet time to the institution's",
+  "mq_inst": "The institution's quiet hours: %1$s – %2$s",
+  "mq_inst_off": "The institution has no quiet hours.",
+  "mq_own": "My own quiet hours",
+  "mq_own_sub": "Only adds to the institution's, never shortens it",
+  "mq_mine_cap": "My quiet hours",
+  "mq_same": "Start and end are the same. Choose different times.",
+  "mq_note": "Ordinary notifications wait until both quiet times are over. Urgent ones, like an urgent hand over, still come at once."
 }

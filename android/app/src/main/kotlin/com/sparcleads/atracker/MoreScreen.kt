@@ -650,6 +650,15 @@ private fun MoreBody(data: MoreData, onOpen: (String) -> Unit, banners: @Composa
                         onClick = { onOpen("pushcheck") }
                     )
                 },
+                {
+                    NavRow(
+                        stringResource(S.string.mq_title),
+                        subtitle = stringResource(S.string.mq_more_sub),
+                        icon = AtIcons.Moon,
+                        tone = c.info,
+                        onClick = { onOpen("quiet") }
+                    )
+                },
                 if (data.speedCheck) {
                     {
                         NavRow(

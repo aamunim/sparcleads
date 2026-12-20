@@ -153,3 +153,18 @@ object SpeedRules {
         append("Overall: ").append(overall(steps).name.lowercase())
     }
 }
+
+/** A quiet window as the server sends it ("HH:MM"). */
+@Serializable
+data class QuietWindow(val start: String? = null, val end: String? = null) {
+    /** As minutes, or null when missing or off (start = end). */
+    fun hours(): QuietHours? {
+        val s = QuietHours.parse(start) ?: return null
+        val e = QuietHours.parse(end) ?: return null
+        return QuietHours(s, e).takeIf { !it.off }
+    }
+}
+
+/** `my_quiet_hours()`: the institution's quiet hours and the person's own (D265). */
+@Serializable
+data class MyQuietHours(val institution: QuietWindow? = null, val mine: QuietWindow? = null)
