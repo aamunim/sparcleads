@@ -23,10 +23,11 @@ select public.save_field('lead', 'room', 'text', 'Room type', 'রুমের �
 
 -- a section of own fields, with conditions on a choice field and on yes / no
 select is(public.publish_form('add_lead', null, '{"sections": [
-    {"fields": [{"key": "name", "required": true}, {"key": "phone", "required": true}, {"key": "rating"}, {"key": "class"}]},
+    {"fields": [{"key": "name", "required": true}, {"key": "phone", "required": true}, {"key": "rating"}, {"key": "class"},
+        {"key": "notes"}]},
     {"title_bn": "পড়াশোনা", "title_en": "Study", "collapsed": true, "fields": [
         {"key": "group_name", "required": true, "show_if": {"key": "class", "values": ["c9", "c10"]}},
-        {"key": "hostel", "show_if": {"key": "rating", "values": ["hot"]}},
+        {"key": "hostel"},
         {"key": "room", "show_if": {"key": "hostel", "values": ["true"]}}]}],
     "clear_hidden_on_save": true}', 0), 1, 'a form with a section and conditions is published');
 
