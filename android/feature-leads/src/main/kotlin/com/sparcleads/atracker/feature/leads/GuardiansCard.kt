@@ -207,10 +207,10 @@ private fun GuardianSheet(
         "occupation" to occupation,
         "nid" to nid
     )
-    // own guardian fields (D258): hidden ones keep their saved values
-    val shownFields = remember(fields, rules) { rules.apply(fields) }
+    // own guardian fields (D258): hidden ones keep their saved values; conditions and sections (D259)
     val base = guardian?.custom ?: kotlinx.serialization.json.JsonObject(emptyMap())
     var raw by remember { mutableStateOf(CustomFields.toRaw(base)) }
+    val shownFields = rules.visible(fields, raw)
     val fieldProblems = shownFields.mapNotNull { f -> CustomFields.problem(f, raw[f.key])?.let { f.key to it } }.toMap()
     val missing = values.any { (k, v) -> rules.required(k) && v.isBlank() } || fieldProblems.isNotEmpty()
     AtSheet(
@@ -232,7 +232,7 @@ private fun GuardianSheet(
                         put("occupation", occupation.trim().ifEmpty { null })
                         put("nid", nid.trim().ifEmpty { null })
                         put("is_primary", primary)
-                        put("custom", CustomFields.merge(shownFields, raw, base))
+                        put("custom", rules.recordValues(fields, raw, base))
                     }
                 )
             }) { Text(stringResource(S.string.common_save)) }
@@ -308,7 +308,7 @@ private fun GuardianSheet(
             )
         }
         if (shownFields.isNotEmpty()) {
-            CustomFieldInputs(shownFields, raw, fieldProblems.filterValues { it != "required" }) { k, v -> raw = raw + (k to v) }
+            RecordFieldInputs(rules, shownFields, raw, fieldProblems.filterValues { it != "required" }) { k, v -> raw = raw + (k to v) }
         }
         if (guardian?.isPrimary != true) {
             Toggle(stringResource(S.string.gd_make_primary), primary, stringResource(S.string.gd_primary_hint)) { primary = it }

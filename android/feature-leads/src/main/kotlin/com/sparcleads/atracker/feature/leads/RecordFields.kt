@@ -10,6 +10,7 @@ import androidx.compose.ui.res.stringResource
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.CustomFields
 import com.sparcleads.atracker.core.model.FieldDef
+import com.sparcleads.atracker.core.model.FormRules
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtSheet
 import com.sparcleads.atracker.core.ui.Button
@@ -33,7 +34,8 @@ internal fun StudentFieldsCard(vm: LeadPageViewModel, state: LeadPageState) {
     }
     if (editing) {
         StudentFieldsSheet(
-            fields = state.rules("admission").apply(defs),
+            rules = state.rules("admission"),
+            defs = defs,
             values = student.values,
             busy = state.busy,
             error = state.error,
@@ -45,7 +47,8 @@ internal fun StudentFieldsCard(vm: LeadPageViewModel, state: LeadPageState) {
 
 @Composable
 internal fun StudentFieldsSheet(
-    fields: List<FieldDef>,
+    rules: FormRules,
+    defs: List<FieldDef>,
     values: JsonObject,
     busy: Boolean,
     error: String?,
@@ -53,19 +56,34 @@ internal fun StudentFieldsSheet(
     onDismiss: () -> Unit
 ) {
     var raw by remember { mutableStateOf(CustomFields.toRaw(values)) }
+    val fields = rules.visible(defs, raw)
     val problems = fields.mapNotNull { f -> CustomFields.problem(f, raw[f.key])?.let { f.key to it } }.toMap()
     AtSheet(
         title = stringResource(S.string.rf_student_title),
         onDismiss = onDismiss,
         buttons = {
             OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
-            Button(enabled = !busy && problems.isEmpty(), onClick = { onSave(CustomFields.merge(fields, raw, values)) }) {
+            Button(enabled = !busy && problems.isEmpty(), onClick = { onSave(rules.recordValues(defs, raw, values)) }) {
                 Text(stringResource(S.string.common_save))
             }
         }
     ) {
-        CustomFieldInputs(fields, raw, problems.filterValues { it != "required" }) { k, v -> raw = raw + (k to v) }
+        RecordFieldInputs(rules, fields, raw, problems.filterValues { it != "required" }) { k, v -> raw = raw + (k to v) }
         error?.let { Text(it, color = At.colors.danger.fg) }
+    }
+}
+
+/** A record form's own fields (D259): split into the layout's sections; [fields] are the ones shown now. */
+@Composable
+internal fun RecordFieldInputs(
+    rules: FormRules,
+    fields: List<FieldDef>,
+    raw: Map<String, String>,
+    problems: Map<String, String>,
+    onChange: (String, String) -> Unit
+) {
+    rules.grouped(fields).forEach { (section, group) ->
+        CustomFieldInputs(group, raw, problems, section = section, onChange = onChange)
     }
 }
 

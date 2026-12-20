@@ -684,9 +684,9 @@ private fun PaymentSheet(
     onDismiss: () -> Unit
 ) {
     var amount by remember { mutableStateOf("") }
-    // own payment fields (D258)
-    val shownFields = remember(fields, rules) { rules.apply(fields) }
+    // own payment fields (D258), with their sections and conditions (D259)
     var raw by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    val shownFields = rules.visible(fields, raw)
     val fieldProblems = shownFields.mapNotNull { f -> CustomFields.problem(f, raw[f.key])?.let { f.key to it } }.toMap()
     var method by remember { mutableStateOf<String?>(null) }
     var txn by remember { mutableStateOf("") }
@@ -720,11 +720,8 @@ private fun PaymentSheet(
                         put("college_receipt_no", college.trim().ifEmpty { null })
                         put("note", note.trim().ifEmpty { null })
                         if (daysBack > 0) put("paid_at", Instant.now().minus(daysBack.toLong(), ChronoUnit.DAYS).toString())
-                        if (shownFields.isNotEmpty()) {
-                            put(
-                                "custom",
-                                CustomFields.merge(shownFields, raw, kotlinx.serialization.json.JsonObject(emptyMap()))
-                            )
+                        if (rules.apply(fields).isNotEmpty()) {
+                            put("custom", rules.recordValues(fields, raw, kotlinx.serialization.json.JsonObject(emptyMap())))
                         }
                     }
                 )
@@ -788,7 +785,7 @@ private fun PaymentSheet(
             )
         }
         if (shownFields.isNotEmpty()) {
-            CustomFieldInputs(shownFields, raw, fieldProblems.filterValues { it != "required" }) { k, v -> raw = raw + (k to v) }
+            RecordFieldInputs(rules, shownFields, raw, fieldProblems.filterValues { it != "required" }) { k, v -> raw = raw + (k to v) }
         }
         if (amount.isNotEmpty() && method != null) problem?.let { Text(it, style = At.type.bodySmall, color = At.colors.warn.fg) }
         error?.let { Text(it, color = At.colors.danger.fg) }

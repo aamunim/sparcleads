@@ -85,6 +85,15 @@ data class FormRules(
         return groups.filterValues { it.isNotEmpty() }.map { (k, v) -> (k?.let { sections[it] }) to v }
     }
 
+    /**
+     * A record's own values to save (D259): the shown fields from [raw] over [base]; answers a condition now
+     * hides stay as they were in [base], or go when the layout clears hidden answers.
+     */
+    fun recordValues(defs: List<FieldDef>, raw: Map<String, String>, base: JsonObject): JsonObject {
+        val kept = if (clearHidden) JsonObject(base.filterKeys { shows(it, raw) }) else base
+        return CustomFields.merge(visible(defs, raw), raw, kept)
+    }
+
     /** Raw values with the answers of fields a condition hides removed, when the layout says so. */
     fun cleared(raw: Map<String, String>, rating: String? = null): Map<String, String> =
         if (!clearHidden) raw else raw.filterKeys { shows(it, raw, rating) }
