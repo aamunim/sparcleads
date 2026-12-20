@@ -55,8 +55,12 @@ reset role;
 select is(private.sms_provider_ready('11111111-1111-4111-8111-111111111111'), true, 'SMS is ready once on with a sender');
 
 -- 5–8. a code goes out
+create temp table t2 as select pg_temp.tok() as t;
+grant select on t2 to anon;
+create temp table r (j jsonb);
+grant all on r to anon;
 set local role anon;
-create temp table r as select public.public_submit(pg_temp.tok(), '{"name": "Karim Hasan", "phone": "01300000002"}') as j;
+insert into r select public.public_submit((select t from t2), '{"name": "Karim Hasan", "phone": "01300000002"}');
 reset role;
 select is((select j ->> 'need_code' from r), 'true', 'the page asks for a code');
 select is((pg_temp.entry('01300000002')).status, 'pending_code', 'the entry waits for the code');
