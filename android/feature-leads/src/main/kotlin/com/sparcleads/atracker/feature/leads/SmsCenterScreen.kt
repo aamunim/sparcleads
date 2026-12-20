@@ -318,8 +318,9 @@ fun SmsCenterScreen(
                 minLines = 4
             )
             Text(
-                stringResource(S.string.smsc_counter, message.length, 1000, SmsLength.parts(message)) +
-                    if (SmsLength.unicode(message)) " · " + stringResource(S.string.sms_unicode) else "",
+                stringResource(S.string.smsc_counter, message.length, 1000, SmsLength.parts(message + "x".repeat(p?.stopLen ?: 0))) +
+                    (if (SmsLength.unicode(message)) " · " + stringResource(S.string.sms_unicode) else "") +
+                    (p?.stopLen?.takeIf { it > 0 }?.let { " · " + stringResource(S.string.smsc_stop_note, it) } ?: ""),
                 style = At.type.bodySmall,
                 color = c.textMuted
             )
@@ -449,7 +450,7 @@ fun SmsCenterScreen(
                         groupLabel,
                         s?.senderId ?: "",
                         p?.parts ?: 0,
-                        SmsLength.parts(message),
+                        SmsLength.parts(message + "x".repeat(p?.stopLen ?: 0)),
                         whenText
                     )
                 )

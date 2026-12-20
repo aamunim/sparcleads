@@ -108,6 +108,8 @@ data class SmsPreview(
     val capped: Boolean = false,
     val limit: Int = 5000,
     val parts: Int = 0,
+    /** Letters of the STOP link added at the end of each SMS (0 when Messaging rules have it off). */
+    @SerialName("stop_len") val stopLen: Int = 0,
     val first: SmsFirst? = null,
     val names: List<SmsName> = emptyList()
 )
