@@ -5504,6 +5504,9 @@ isOneToOne: false
 "can_edit_lead":
 { Args: { "p_assigned_to": string,"p_institution_id": string }; Returns: boolean
                            },
+"can_import_contacts":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "can_mark_admitted":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },

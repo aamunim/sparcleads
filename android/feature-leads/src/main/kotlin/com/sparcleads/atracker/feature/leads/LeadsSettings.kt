@@ -76,7 +76,7 @@ import kotlinx.serialization.json.JsonObject
 
 /** The save bar of a settings screen: a note (saved / problem / hint) and Save. */
 @Composable
-private fun SettingsSaveBar(saved: Boolean, problem: Int?, enabled: Boolean, onSave: () -> Unit) {
+internal fun SettingsSaveBar(saved: Boolean, problem: Int?, enabled: Boolean, onSave: () -> Unit) {
     val c = At.colors
     BottomActionBar {
         Text(
@@ -101,7 +101,7 @@ private fun SettingsSaveBar(saved: Boolean, problem: Int?, enabled: Boolean, onS
 
 /** Loads one setting, keeps a draft, saves with its version. */
 @Composable
-private fun <T> rememberSetting(repo: LeadRepository, key: String, parse: (JsonObject) -> T, write: (T) -> JsonObject): SettingState<T> {
+internal fun <T> rememberSetting(repo: LeadRepository, key: String, parse: (JsonObject) -> T, write: (T) -> JsonObject): SettingState<T> {
     val state = remember { SettingState<T>() }
     val scope = rememberCoroutineScope()
     LaunchedEffect(state.tries) {
@@ -129,7 +129,7 @@ private fun <T> rememberSetting(repo: LeadRepository, key: String, parse: (JsonO
     return state
 }
 
-private class SettingState<T> {
+internal class SettingState<T> {
     var loaded by mutableStateOf<T?>(null)
     var draft by mutableStateOf<T?>(null)
     var version by mutableIntStateOf(0)

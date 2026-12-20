@@ -861,6 +861,9 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     suspend fun canSeeStudents(): Result<Boolean> = api.rpc("can_see_students")
 
+    /** Settings → Phone contacts access (D264): may this person make leads from the phone's contacts. */
+    suspend fun canImportContacts(): Result<Boolean> = api.rpc("can_import_contacts")
+
     suspend fun students(q: String?, chip: String, sort: String, yearId: String?, offset: Int, limit: Int = 30): Result<StudentsPage> =
         api.rpc(
             "students_list",
