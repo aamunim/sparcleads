@@ -247,7 +247,7 @@ data class RuleAction(
             else -> RuleAction(type)
         }
 
-        fun from(o: JsonObject) = RuleAction(
+        fun from(o: JsonObject): RuleAction = RuleAction(
             type = o.str("type") ?: "notify",
             unit = o.str("unit") ?: "days",
             n = o.num("n") ?: 1,
