@@ -614,8 +614,27 @@ data class ChangeLine(
     val kind: String = "other",
     @SerialName("lead_id") val leadId: String,
     val lead: String? = null,
-    @SerialName("can_restore") val canRestore: Boolean = false
-)
+    @SerialName("can_restore") val canRestore: Boolean = false,
+    val details: kotlinx.serialization.json.JsonObject? = null
+) {
+    /** The merge a "merged" line records (`lead_merges.id`), or null. */
+    val mergeId: String?
+        get() = if (action == "merged") (details?.get("merge_id") as? kotlinx.serialization.json.JsonPrimitive)?.content else null
+
+    /**
+     * Whether this line's merge can still be undone (`unmerge_lead`, D271): a "merged" line under 30 days old
+     * whose merge no "unmerged" line in [all] has undone already. The server checks again.
+     */
+    fun canUndoMerge(all: List<ChangeLine>, now: java.time.Instant): Boolean {
+        val id = mergeId ?: return false
+        val at = runCatching { java.time.OffsetDateTime.parse(this.at).toInstant() }.getOrNull() ?: return false
+        if (at.isBefore(now.minus(java.time.Duration.ofDays(30)))) return false
+        return all.none {
+            it.action == "unmerged" &&
+                (it.details?.get("merge_id") as? kotlinx.serialization.json.JsonPrimitive)?.content == id
+        }
+    }
+}
 
 /** The change-log chips in screen order, with their timeline actions (§2.22). */
 enum class ChangeKind(val key: String) {

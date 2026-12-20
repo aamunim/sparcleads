@@ -551,6 +551,10 @@ fun HomeScreen(
             canRestore = "*" in permissions || "leads.delete" in permissions,
             canSeeChanges = "*" in permissions || "leads.view_all" in permissions || "settings.manage" in permissions ||
                 "leads.view_team" in permissions,
+            canUndoMerge = status.bootstrap.institution.writable && (
+                "*" in permissions || "settings.manage" in permissions ||
+                    ("leads.edit_all" in permissions && "leads.merge" in permissions)
+                ),
             start = start,
             bottomBar = bar,
             onExit = exit

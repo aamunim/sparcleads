@@ -1261,6 +1261,10 @@
     <string name="chg_tag">Tag</string>
     <string name="chg_this_week">This week</string>
     <string name="chg_title">Change log</string>
+    <string name="chg_unmerge">Undo merge</string>
+    <string name="chg_unmerge_body">The other leads come back with their calls, follow-ups and stars. The main lead\'s details go back to how they were before the merge, unless someone changed them since. A merge can be undone for 30 days.</string>
+    <string name="chg_unmerge_title">Undo this merge?</string>
+    <string name="chg_unmerged_done">Merge undone</string>
     <string name="chg_visit">Visit</string>
     <string name="chg_whose">Whose changes?</string>
     <string name="chg_yesterday">Yesterday</string>
