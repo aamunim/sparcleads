@@ -100,7 +100,9 @@ class FormLayoutShots {
         )
     }
 
-    @Test fun guardianForm() = shot("fl-guardian") {
+    @Config(qualifiers = "bn-w390dp-h1800dp-xhdpi")
+    @Test
+    fun guardianForm() = shot("fl-guardian") {
         val s = FormSettings(
             "guardian",
             version = 2,
@@ -108,9 +110,32 @@ class FormLayoutShots {
                 .toLayout(listOf("relation", "name", "phone", "whatsapp", "occupation", "nid")),
             builtinFields = listOf("relation", "name", "phone", "whatsapp", "occupation", "nid")
         )
-        val g = listOf(FieldDef("g1", "income", "integer", "Monthly income", "মাসিক আয়", sort = 1))
+        val g = listOf(
+            FieldDef("g1", "income", "integer", "Monthly income", "মাসিক আয়", sort = 1),
+            FieldDef(
+                "g2",
+                "job_kind",
+                "dropdown",
+                "Job kind",
+                "চাকরির ধরন",
+                sort = 2,
+                config = Json.parseToJsonElement(
+                    """{"options":[{"key":"govt","label_en":"Government","label_bn":"সরকারি"},""" +
+                        """{"key":"pvt","label_en":"Private","label_bn":"বেসরকারি"}]}"""
+                ).jsonObject
+            ),
+            FieldDef("g3", "office", "text", "Office", "অফিসের নাম", sort = 3)
+        )
+        // a section and a condition on the guardian's own fields (D259)
+        val draft = formDraftOf(s, g).let {
+            it.copy(
+                modes = it.modes + ("income" to FieldMode.REQUIRED) + ("office" to FieldMode.REQUIRED),
+                conditions = mapOf("office" to FieldCondition("job_kind", listOf("govt"))),
+                sections = mapOf("job_kind" to FormSection("চাকরি", "Job"))
+            )
+        }
         FormEditBody(
-            "guardian", s, g, formDraftOf(s, g).let { it.copy(modes = it.modes + ("income" to FieldMode.REQUIRED)) },
+            "guardian", s, g, draft,
             changed = false, busy = false, saved = false, error = null, test = null,
             onChange = {}, onReset = {}, onTest = {}, onPublish = {}, onRetry = {}, onBack = {}
         )

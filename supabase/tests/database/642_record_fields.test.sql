@@ -27,14 +27,13 @@ select is(jsonb_array_length(public.fields_list('guardian')), 1, 'the guardian t
 select is((public.fields_list('student') -> 0 ->> 'key'), 'birth_reg', 'the student tab has its field');
 select is(jsonb_array_length(public.fields_list('lead')), 0, 'lead fields stay apart');
 
--- 4–6. forms take their record's fields, one section, no conditions
+-- 4–6. forms take their record's fields (sections too since D259)
 select is(public.publish_form('guardian', null, '{"sections": [{"fields": [{"key": "relation"}, {"key": "name"}, {"key": "phone"},
     {"key": "income", "required": true}]}]}', 0), 1, 'the guardian form takes the guardian field');
 select throws_ok($$ select public.publish_form('payment', null, '{"sections": [{"fields": [{"key": "amount"}, {"key": "method"},
     {"key": "birth_reg"}]}]}', 0) $$, '22023', 'Unknown field: birth_reg', 'not another record''s field');
-select throws_ok($$ select public.publish_form('admission', null, '{"sections": [{"fields": [{"key": "course"}]},
-    {"title_en": "More", "fields": [{"key": "birth_reg"}]}]}', 0) $$, '22023', 'Sections are for the lead forms for now.',
-    'one section on the record forms');
+select is(public.publish_form('admission', null, '{"sections": [{"fields": [{"key": "course"}]},
+    {"title_en": "More", "fields": [{"key": "birth_reg"}]}]}', 0), 1, 'a record form takes a section');
 
 -- 7–10. guardian values
 select throws_ok($$ select public.guardian_save(pg_temp.s('l1'), null, '{"name": "Karim"}') $$, '22023',

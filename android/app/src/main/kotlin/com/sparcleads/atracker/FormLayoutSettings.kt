@@ -496,8 +496,7 @@ private fun FieldsTab(formKey: String, s: FormSettings, defs: List<FieldDef>, d:
                             first = i == 0,
                             last = i == custom.lastIndex,
                             extra = {
-                                // the record forms keep one section and no conditions for now (D258)
-                                if (mode != FieldMode.HIDDEN && !s.isRecord) {
+                                if (mode != FieldMode.HIDDEN) {
                                     FieldExtras(
                                         condition = cond?.let { conditionText(it, byKey, bangla) },
                                         controls = d.dependents(f.key).isNotEmpty(),
@@ -517,7 +516,7 @@ private fun FieldsTab(formKey: String, s: FormSettings, defs: List<FieldDef>, d:
             style = At.type.caption,
             color = c.textMuted
         )
-        if (d.conditions.isNotEmpty() && !s.isRecord) {
+        if (d.conditions.isNotEmpty()) {
             RowGroup(
                 rows = listOf<@Composable () -> Unit>({
                     SetSwitchLine(
