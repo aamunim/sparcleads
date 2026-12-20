@@ -4447,14 +4447,14 @@ isOneToOne: false
                   ]
                 },"sms_messages": {
                   Row: {
-                    "batch_id": string,"body": string,"created_at": string,"done_at": string | null,"error": string | null,"http_status": number | null,"id": number,"institution_id": string,"lead_id": string | null,"ledger_id": number | null,"name": string | null,"not_before": string | null,"parts": number,"phone": string,"request_id": number | null,"response": string | null,"sent_at": string | null,"status": string,"tries": number
+                    "batch_id": string,"body": string,"created_at": string,"done_at": string | null,"error": string | null,"http_status": number | null,"id": number,"institution_id": string,"lead_id": string | null,"ledger_id": number | null,"name": string | null,"not_before": string | null,"parts": number,"phone": string,"request_id": number | null,"response": string | null,"sent_at": string | null,"status": string,"tries": number,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "batch_id": string,"body": string,"created_at"?: string,"done_at"?: string | null,"error"?: string | null,"http_status"?: number | null,"id"?: never,"institution_id": string,"lead_id"?: string | null,"ledger_id"?: number | null,"name"?: string | null,"not_before"?: string | null,"parts"?: number,"phone": string,"request_id"?: number | null,"response"?: string | null,"sent_at"?: string | null,"status"?: string,"tries"?: number
+                    "batch_id": string,"body": string,"created_at"?: string,"done_at"?: string | null,"error"?: string | null,"http_status"?: number | null,"id"?: never,"institution_id": string,"lead_id"?: string | null,"ledger_id"?: number | null,"name"?: string | null,"not_before"?: string | null,"parts"?: number,"phone": string,"request_id"?: number | null,"response"?: string | null,"sent_at"?: string | null,"status"?: string,"tries"?: number,"user_id"?: string | null
                   }
                   Update: {
-                    "batch_id"?: string,"body"?: string,"created_at"?: string,"done_at"?: string | null,"error"?: string | null,"http_status"?: number | null,"id"?: never,"institution_id"?: string,"lead_id"?: string | null,"ledger_id"?: number | null,"name"?: string | null,"not_before"?: string | null,"parts"?: number,"phone"?: string,"request_id"?: number | null,"response"?: string | null,"sent_at"?: string | null,"status"?: string,"tries"?: number
+                    "batch_id"?: string,"body"?: string,"created_at"?: string,"done_at"?: string | null,"error"?: string | null,"http_status"?: number | null,"id"?: never,"institution_id"?: string,"lead_id"?: string | null,"ledger_id"?: number | null,"name"?: string | null,"not_before"?: string | null,"parts"?: number,"phone"?: string,"request_id"?: number | null,"response"?: string | null,"sent_at"?: string | null,"status"?: string,"tries"?: number,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -7019,6 +7019,9 @@ isOneToOne: false
 { Args: { "p_id": string,"p_solved": boolean }; Returns: undefined
                            },
 "staff_security":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"staff_sms_status":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "star_lead":
