@@ -5465,6 +5465,9 @@ isOneToOne: false
 "branches_list":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"builder_fields":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "builder_report":
 { Args: { "p": Json }; Returns: Json
                            },

@@ -91,8 +91,9 @@ internal fun builderMeasureName(source: String, key: String): String = stringRes
     }
 )
 
+/** A grouping's name; own fields (D262) by their name in [fields]. */
 @Composable
-private fun builderDimName(source: String, key: String): String = stringResource(
+private fun builderDimName(source: String, key: String, fields: Map<String, String> = emptyMap()): String = fields[key] ?: stringResource(
     when (key) {
         "stage" -> S.string.bld_d_stage
         "course" -> S.string.bld_d_course
@@ -151,10 +152,12 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, openReportId: String? = nu
     var scheduling by remember { mutableStateOf(false) }
     var savedId by remember { mutableStateOf<String?>(null) }
     var savedName by remember { mutableStateOf("") }
+    var fields by remember { mutableStateOf<List<com.sparcleads.atracker.core.model.BuilderField>>(emptyList()) }
     val scope = rememberCoroutineScope()
     BackHandler(onBack = onBack)
     LaunchedEffect(Unit) {
         repo.reportsCfg().onSuccess { rcfg = it }.onFailure { error = it.message }
+        repo.builderFields().onSuccess { fields = it }
         repo.lookups().onSuccess { lookups = it }
         repo.branches().onSuccess { branches = it.filter { b -> b.isActive } }
     }
@@ -184,6 +187,10 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, openReportId: String? = nu
     }
 
     val c = At.colors
+    val bn = LocalConfiguration.current.locales[0].language == "bn"
+    // own fields that fit the source come after the usual groupings (D262)
+    val fieldNames = fields.associate { it.dim to it.label(bn) }
+    val dims = BuilderSpec.dims(cfg.source) + fields.filter { BuilderSpec.fieldFits(it.dim, cfg.source) }.map { it.dim }
     Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
         AtTopBar(stringResource(S.string.bld_title), onBack = onBack) {
             if (savedId != null) {
@@ -223,8 +230,8 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, openReportId: String? = nu
                 FilterPill(stringResource(S.string.bld_none), selected = cfg.groupBy.isEmpty(), onClick = {
                     cfg = cfg.copy(groupBy = emptyList())
                 })
-                BuilderSpec.dims(cfg.source).forEach { d ->
-                    FilterPill(builderDimName(cfg.source, d), selected = cfg.groupBy.firstOrNull() == d, onClick = {
+                dims.forEach { d ->
+                    FilterPill(builderDimName(cfg.source, d, fieldNames), selected = cfg.groupBy.firstOrNull() == d, onClick = {
                         cfg = cfg.copy(groupBy = listOf(d) + cfg.groupBy.drop(1).filter { it != d })
                     })
                 }
@@ -235,8 +242,8 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, openReportId: String? = nu
                     FilterPill(stringResource(S.string.bld_none), selected = cfg.groupBy.size < 2, onClick = {
                         cfg = cfg.copy(groupBy = cfg.groupBy.take(1))
                     })
-                    BuilderSpec.dims(cfg.source).filter { it != cfg.groupBy.first() }.forEach { d ->
-                        FilterPill(builderDimName(cfg.source, d), selected = cfg.groupBy.getOrNull(1) == d, onClick = {
+                    dims.filter { it != cfg.groupBy.first() }.forEach { d ->
+                        FilterPill(builderDimName(cfg.source, d, fieldNames), selected = cfg.groupBy.getOrNull(1) == d, onClick = {
                             cfg = cfg.copy(groupBy = listOf(cfg.groupBy.first(), d))
                         })
                     }
@@ -315,7 +322,7 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, openReportId: String? = nu
     }
     result?.takeIf { exporting }?.let { r ->
         val context = LocalContext.current
-        val table = builderTable(r, savedName.ifBlank { stringResource(S.string.bld_title) })
+        val table = builderTable(r, savedName.ifBlank { stringResource(S.string.bld_title) }, fieldNames)
         ExportDialog(onDismiss = { exporting = false }) { format ->
             exporting = false
             scope.launch { ReportExport.share(context, table, "report-${r.source}-${r.from}", format) }
@@ -394,14 +401,22 @@ private fun BuilderTable(r: BuilderResult, chart: String, onChart: (String) -> U
 
 /** The result as a table: the group names, the measure, the records, and the year before when asked. */
 @Composable
-private fun builderTable(r: BuilderResult, title: String): ReportTable {
+private fun builderTable(r: BuilderResult, title: String, fields: Map<String, String>): ReportTable {
     val d1 = r.groupBy.getOrNull(0)
     val d2 = r.groupBy.getOrNull(1)
     val measure = builderMeasureName(r.source, r.measure)
     val records = stringResource(S.string.bld_records)
     val before = stringResource(S.string.bld_year_before)
-    val header = listOfNotNull(d1?.let { builderDimName(r.source, it) }, d2?.let { builderDimName(r.source, it) }, measure, records) +
-        (if (r.prevYear) listOf("$measure · $before", "$records · $before") else emptyList())
+    val header =
+        listOfNotNull(
+            d1?.let {
+                builderDimName(r.source, it, fields)
+            },
+            d2?.let { builderDimName(r.source, it, fields) },
+            measure,
+            records
+        ) +
+            (if (r.prevYear) listOf("$measure · $before", "$records · $before") else emptyList())
     fun tail(v: Double?, n: Int?, pv: Double?, pn: Int?): List<Any?> =
         listOf<Any?>(v, n) + (if (r.prevYear) listOf(pv, pn) else emptyList())
     val rows = r.rows.map { x ->
