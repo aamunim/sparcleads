@@ -2077,6 +2077,10 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     // ---------------------------------------------------------------- report builder (§4.7)
 
+    /** Own fields the builder can group by (D262). */
+    suspend fun builderFields(): Result<List<com.sparcleads.atracker.core.model.BuilderField>> =
+        api.rpc("builder_fields", buildJsonObject { })
+
     suspend fun builderReport(request: JsonObject): Result<BuilderResult> = api.rpc(
         "builder_report",
         buildJsonObject { put("p", request) }

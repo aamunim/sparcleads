@@ -26,6 +26,20 @@ object BuilderSpec {
 
     val timeDims = setOf("day", "week", "month", "weekday", "hour")
 
+    /**
+     * Whether an own-field grouping (`field:<record>.<key>`, D262) fits [source]: lead fields every source,
+     * student fields admissions and payments, payment fields payments.
+     */
+    fun fieldFits(dim: String, source: String): Boolean {
+        if (!dim.startsWith("field:")) return false
+        return when (dim.removePrefix("field:").substringBefore('.')) {
+            "lead" -> true
+            "student" -> source in setOf("admissions", "payments")
+            "payment" -> source == "payments"
+            else -> false
+        }
+    }
+
     /** The charts that fit a result grouped by [groupBy]: a line needs time first; two groups make a heatmap. */
     fun charts(groupBy: List<String>): List<String> = when {
         groupBy.isEmpty() -> listOf("table")
@@ -54,7 +68,7 @@ data class BuilderConfig(
     fun withSource(s: String): BuilderConfig = copy(
         source = s,
         measure = if (measure in BuilderSpec.measures(s)) measure else "count",
-        groupBy = groupBy.filter { it in BuilderSpec.dims(s) }
+        groupBy = groupBy.filter { it in BuilderSpec.dims(s) || BuilderSpec.fieldFits(it, s) }
     )
 
     private fun filters(): JsonObject = buildJsonObject {
@@ -106,6 +120,17 @@ data class BuilderConfig(
             ).withSource(source)
         }
     }
+}
+
+/** An own choice or yes/no field the builder can group by (D262). */
+@Serializable
+data class BuilderField(
+    val dim: String,
+    val entity: String = "lead",
+    @SerialName("label_en") val labelEn: String = "",
+    @SerialName("label_bn") val labelBn: String = ""
+) {
+    fun label(bangla: Boolean) = if (bangla && labelBn.isNotBlank()) labelBn else labelEn
 }
 
 @Serializable

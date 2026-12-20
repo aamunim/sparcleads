@@ -3,6 +3,8 @@ package com.sparcleads.atracker.core.model
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BuilderConfigTest {
@@ -48,5 +50,17 @@ class BuilderConfigTest {
         val r = BuilderConfig(branchIds = listOf("b1")).request("2026-12-01", "2026-12-05")
         assertEquals("2026-12-01", r["from"]!!.jsonPrimitive.content)
         assertEquals(1, ((r["filters"] as kotlinx.serialization.json.JsonObject)["branch_ids"] as JsonArray).size)
+    }
+
+    @Test
+    fun ownFieldsFitTheirSources() {
+        // lead fields everywhere, student fields with admissions and payments, payment fields with payments (D262)
+        assertTrue(BuilderSpec.fieldFits("field:lead.blood_group", "calls"))
+        assertFalse(BuilderSpec.fieldFits("field:student.shift", "leads"))
+        assertTrue(BuilderSpec.fieldFits("field:student.shift", "admissions"))
+        assertFalse(BuilderSpec.fieldFits("field:payment.paid_by", "admissions"))
+        assertFalse(BuilderSpec.fieldFits("course", "leads"))
+        val cfg = BuilderConfig(source = "payments", measure = "sum", groupBy = listOf("field:payment.paid_by", "field:lead.hostel"))
+        assertEquals(listOf("field:lead.hostel"), cfg.withSource("leads").groupBy)
     }
 }
