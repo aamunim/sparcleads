@@ -145,6 +145,10 @@
       "insert": "insert into public.courses (institution_id, name) values ('{inst}', 'Fixture {tag}')",
       "readable_by_member": true
     },
+    "departments": {
+      "insert": "insert into public.departments (institution_id, name) values ('{inst}', 'FxD {tag}')",
+      "readable_by_member": true
+    },
     "pipeline_stages": {
       "insert": "insert into public.pipeline_stages (institution_id, key, name) values ('{inst}', 'fx_{tag}', 'Fixture {tag}')",
       "readable_by_member": true
