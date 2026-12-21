@@ -35,14 +35,17 @@ insert into k values ('l2', public.create_lead('{"name": "Borna", "phone": "0130
 -- 1. nothing yet
 select is(pg_temp.lr('l1') -> 'last_touch', 'null'::jsonb, 'no call or note: no last touch');
 
--- 2. a call with its note
-insert into k values ('c1', public.log_call(pg_temp.s('l1'), 'connected', 'Wants hostel', 95));
+-- 2. a call with its note (written an hour back; call history cannot be edited afterwards)
+reset role;
+select set_config('request.jwt.claims', '', true);
+insert into public.call_logs (id, institution_id, lead_id, user_id, called_at, outcome, direction, source, channel, notes, duration_sec)
+values ('ca000000-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', pg_temp.s('l1'),
+        'a0000000-0000-4000-8000-00000000000a', now() - interval '1 hour', 'connected', 'outgoing', 'app', 'phone', 'Wants hostel', 95);
+select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-00000000000a", "session_id": "5e550000-0000-4000-8000-00000000000a", "role": "authenticated", "aal": "aal1"}', true);
+set local role authenticated;
 select is((select jsonb_build_array(r ->> 'kind', r ->> 'outcome', r ->> 'text', (r ->> 'duration_sec')::int, r ->> 'by')
     from (select pg_temp.lr('l1') -> 'last_touch' as r) x),
     '["call", "connected", "Wants hostel", 95, "Asha"]'::jsonb, 'the call, its note, length and who');
-reset role;
-update public.call_logs set called_at = now() - interval '1 hour' where id = pg_temp.s('c1');
-set local role authenticated;
 
 -- 3. a later note wins
 select public.add_lead_note(array[pg_temp.s('l1')], 'Father will visit on Sunday');
