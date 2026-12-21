@@ -23,7 +23,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
   - [x] Restore an institution and the gateway log (D285).
   - [x] Config editor: covered by Settings (D216); only the Android package name stays SQL-only. Manual settle: Confirm payment already does it; `billing_payment_settle` is for the gateway callback only (D285).
   - [x] Help editor and its feedback (D292).
-- Part 8, public web: the opt-out page behind the STOP link (`optout_page_submit`).
+- [x] Part 8, public web: the opt-out page behind the STOP link (D294).
 
 **Spec features not built**
 - Pipeline and list view builders (2.30–2.35).
@@ -52,7 +52,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Institution type & preset: done in D225 (Settings → Type & levels, Home card, four new packs, stages added by packs). Key fields, templates and draft rules inside packs: done in D286. The type step when creating an institution: done in D291. Still open: checking each pack against two real institutions (§0.13.9).
 - Form builder (`get_form`). Custom field builder for leads: done in D229 (other records, file/photo/formula kinds still open). Terminology editor and module on/off: done in D228.
 - Data export (`export_start`): done in D244 (Settings → Institution → Data & closing). Unmerge (`unmerge_lead`) done in D271; bulk mark lost was dropped from the server.
-- Consent card and the apply form's agreement text done in D275; the public opt-out page is part 8. Block list: done in D229.
+- Consent card and the apply form's agreement text done in D275; the public opt-out page in D294. Block list: done in D229.
 - Help, tours, practice mode: done in D245 (tour anchors not highlighted; practice records beyond sample leads later); practice progress in Members and reset for everyone in D275. What's new: done in D227.
 - 2FA recovery codes and staff security (D270), login sessions & devices (D226/D227): done.
 - Change invitation role (D270), request/cancel closing (D244) and the "not me" report are done. (`reports_team_view` and `compare_money` are permission checks the app already makes; no screen needed.)

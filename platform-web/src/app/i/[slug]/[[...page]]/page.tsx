@@ -1,9 +1,13 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { isValidSlug } from '@/lib/publicPath';
 import { fetchResults, resultsView, type ResultRow } from '@/lib/publicResults';
 import { collegeName, fetchFormInfo, tabTitle, type FormInfo } from '@/lib/publicForm';
+import { fetchOptout } from '@/lib/optout';
+import { allowLookup } from '@/lib/verifyDocument';
 import AdmissionForm from './AdmissionForm';
+import StopForm from './StopForm';
 
 type Props = {
   params: Promise<{ slug: string; page?: string[] }>;
@@ -25,6 +29,8 @@ function firstRef(v: string | string[] | undefined): string | undefined {
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const robots = { index: false, follow: false };
   const { slug, page } = await params;
+  // the stop token never leaves in a Referer header
+  if (page?.[0] === 'stop') return { robots, referrer: 'no-referrer', title: 'মেসেজ বন্ধ করুন' };
   const route = isValidSlug(slug) ? formRoute(page, firstRef((await searchParams).ref)) : null;
   if (!route) return { robots };
   const info = await fetchFormInfo(slug, route.key, route.ref);
@@ -74,8 +80,49 @@ function Rows({ rows, label, waiting }: { rows: ResultRow[]; label: string; wait
   );
 }
 
+// The STOP link in promotional SMS and email (/stop/<token>, D294): stop promotional or every message.
+async function StopPage({ slug, token }: { slug: string; token: string }) {
+  const h = await headers();
+  const ip = (h.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown';
+  if (!allowLookup(ip)) {
+    return (
+      <main lang="bn">
+        <h1>অনেকবার চেষ্টা হয়েছে</h1>
+        <p>এক মিনিট পর আবার চেষ্টা করুন।</p>
+      </main>
+    );
+  }
+  const info = await fetchOptout(token);
+  if (info === null) {
+    return (
+      <main lang="bn">
+        <h1>সংযোগ করা যায়নি</h1>
+        <p>ইন্টারনেট দেখে আবার চেষ্টা করুন।</p>
+      </main>
+    );
+  }
+  if (info === 'unknown' || info.slug !== slug) return <Closed />;
+  return (
+    <main lang="bn" style={{ maxWidth: 480 }}>
+      <header style={{ background: '#1f6f4a', color: '#fff', padding: '12px 16px', margin: '-8px -8px 12px' }}>
+        <strong>{info.institution}</strong>
+      </header>
+      <h1 style={{ fontSize: 22 }}>
+        মেসেজ বন্ধ করুন <span lang="en">· Stop messages</span>
+      </h1>
+      {info.masked && (
+        <p>
+          {info.kind === 'email' ? 'ইমেইল' : 'নম্বর'}: <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{info.masked}</strong>
+        </p>
+      )}
+      <StopForm token={token} info={info} />
+    </main>
+  );
+}
+
 // Public institution pages: the lottery result and merit list (/i/<slug>/results/<token>);
-// the refer and apply forms (/refer/<code>, /apply); receipt check and others arrive with their stages.
+// the refer and apply forms (/refer/<code>, /apply); the STOP link (/stop/<token>);
+// receipt check and others arrive with their stages.
 export default async function PublicInstitutionPage({ params, searchParams }: Props) {
   const { slug, page } = await params;
   if (!isValidSlug(slug)) notFound();
@@ -85,6 +132,7 @@ export default async function PublicInstitutionPage({ params, searchParams }: Pr
     if (!info?.open) return <Closed />;
     return <FormPage slug={slug} info={info} refCode={info.inviter?.code ?? null} />;
   }
+  if (page?.[0] === 'stop' && page.length === 2) return <StopPage slug={slug} token={page[1]} />;
   if (page?.[0] === 'results' && page.length === 2) {
     const data = await fetchResults(slug, page[1]);
     if (!data) notFound();
