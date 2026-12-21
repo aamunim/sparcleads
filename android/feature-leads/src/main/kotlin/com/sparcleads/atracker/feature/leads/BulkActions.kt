@@ -1,16 +1,19 @@
 package com.sparcleads.atracker.feature.leads
 
 import android.content.Context
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -31,6 +34,7 @@ import com.sparcleads.atracker.core.model.BulkResult
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.TagItem
 import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtSheet
 import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.FilterChip
@@ -220,18 +224,52 @@ fun BulkBar(
         })
     }
 
-    Surface(color = At.colors.info.bg, modifier = Modifier.fillMaxWidth()) {
-        FlowRow(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedButton(onClick = { dialog = BulkDialog.RATING }) { Text(stringResource(S.string.bulk_rating)) }
-            OutlinedButton(onClick = { dialog = BulkDialog.NOTE }) { Text(stringResource(S.string.bulk_note)) }
-            OutlinedButton(onClick = { dialog = BulkDialog.TAGS }) { Text(stringResource(S.string.bulk_tags)) }
-            OutlinedButton(onClick = { dialog = BulkDialog.STAGE }) { Text(stringResource(S.string.bulk_stage)) }
-            onGive?.let { OutlinedButton(onClick = it) { Text(stringResource(S.string.ho_give_to)) } }
-            onSms?.let { OutlinedButton(onClick = it) { Text(stringResource(S.string.smsc_bulk)) } }
-            OutlinedButton(onClick = {
-                if (ids.size > 50) onDone(context.getString(S.string.bulk_share_max)) else sharing = true
-            }) { Text(stringResource(S.string.share_button)) }
-            if (canDelete) OutlinedButton(onClick = { dialog = BulkDialog.DELETE }) { Text(stringResource(S.string.bulk_delete)) }
+    BulkTiles(
+        onRating = { dialog = BulkDialog.RATING },
+        onNote = { dialog = BulkDialog.NOTE },
+        onTags = { dialog = BulkDialog.TAGS },
+        onStage = { dialog = BulkDialog.STAGE },
+        onGive = onGive,
+        onSms = onSms,
+        onShare = { if (ids.size > 50) onDone(context.getString(S.string.bulk_share_max)) else sharing = true },
+        onDelete = if (canDelete) {
+            { dialog = BulkDialog.DELETE }
+        } else {
+            null
+        }
+    )
+}
+
+/** The bulk bar (D279): icon tiles in one scrolling row, like the long-press sheet. */
+@Composable
+internal fun BulkTiles(
+    onRating: () -> Unit,
+    onNote: () -> Unit,
+    onTags: () -> Unit,
+    onStage: () -> Unit,
+    onGive: (() -> Unit)?,
+    onSms: (() -> Unit)?,
+    onShare: () -> Unit,
+    onDelete: (() -> Unit)?
+) {
+    val c = At.colors
+    Surface(color = c.surface, modifier = Modifier.fillMaxWidth()) {
+        Column {
+            HorizontalDivider(color = c.outline)
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                val w = 76.dp
+                ActionTile(AtIcons.Flame, stringResource(S.string.bulk_rating), c.warn, onRating, width = w)
+                ActionTile(AtIcons.FileText, stringResource(S.string.bulk_note), c.info, onNote, width = w)
+                ActionTile(AtIcons.Tag, stringResource(S.string.bulk_tags), c.sky, onTags, width = w)
+                ActionTile(AtIcons.Layers, stringResource(S.string.bulk_stage), c.info, onStage, width = w)
+                onGive?.let { ActionTile(AtIcons.Handshake, stringResource(S.string.la_give), c.ai, it, width = w) }
+                onSms?.let { ActionTile(AtIcons.MessageSquare, stringResource(S.string.smsc_bulk), c.sky, it, width = w) }
+                ActionTile(AtIcons.Share2, stringResource(S.string.share_button), c.ok, onShare, width = w)
+                onDelete?.let { ActionTile(AtIcons.Trash2, stringResource(S.string.bulk_delete), c.danger, it, width = w) }
+            }
         }
     }
 }

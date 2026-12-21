@@ -76,6 +76,7 @@ fun LeadsRoot(
     var mergeLeads by remember { mutableStateOf<List<DupLead>>(emptyList()) }
     // the name shown on the Give-to screen
     var giveName by rememberSaveable { mutableStateOf("") }
+    var boardTick by remember { mutableStateOf(0) }
     // the marked leads given to someone from the list (kept in memory)
     var giveIds by remember { mutableStateOf<List<String>>(emptyList()) }
     // marked leads handed to the SMS Center (kept in memory)
@@ -173,13 +174,51 @@ fun LeadsRoot(
                         )
                     },
                     board = if (boardAllowed) {
-                        {
+                        { onLongPress ->
                             val board: BoardViewModel = viewModel(key = "board-$institutionId", factory = BoardViewModel.factory(repo, me))
-                            BoardView(board, listState.lookups, listState.query, zone, onOpen = { push("lead/$it") })
+                            BoardView(
+                                board,
+                                listState.lookups,
+                                listState.query,
+                                zone,
+                                onOpen = { push("lead/$it") },
+                                onLongPress = onLongPress,
+                                refreshKey = boardTick
+                            )
                         }
                     } else {
                         null
-                    }
+                    },
+                    // the long-press action sheet (D279), on the list and on the board
+                    rowActions = LeadActionHandlers(
+                        onCall = { push("leaddial/$it") },
+                        onSms = if (canSms) {
+                            { row ->
+                                smsDraft = SmsDraft(listOf(row.id), row.name)
+                                push("sms")
+                            }
+                        } else {
+                            null
+                        },
+                        onGive = if (canHandOver) {
+                            { row ->
+                                giveName = row.name
+                                push("give/${row.id}")
+                            }
+                        } else {
+                            null
+                        },
+                        onNotNow = { push("lead/$it?notnow") },
+                        onOpen = { push("lead/$it") },
+                        onStar = list::star,
+                        schedule = { leadId, at -> repo.scheduleFollowUp(leadId, at, null) },
+                        move = { leadId, stageId -> repo.moveStage(leadId, stageId, null, null) },
+                        onChanged = { msg ->
+                            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                            list.refresh()
+                            boardTick++
+                        }
+                    )
                 )
                 top == "dups" -> DuplicatesScreen(
                     repo = repo,
@@ -512,7 +551,7 @@ fun LeadsRoot(
                     onBack = { pop() }
                 )
                 top.startsWith("lead/") || top.startsWith("leaddial/") -> {
-                    val id = top.substringAfter("/")
+                    val id = top.substringAfter("/").substringBefore("?")
                     val starred = listState.rows.firstOrNull { it.id == id }?.starred ?: false
                     val page: LeadPageViewModel = viewModel(key = "lead-$id", factory = LeadPageViewModel.factory(repo, id, starred))
                     LeadPageScreen(
@@ -540,6 +579,7 @@ fun LeadsRoot(
                         },
                         canBank = canBank,
                         autoDial = top.startsWith("leaddial/"),
+                        startNotNow = top.endsWith("?notnow"),
                         handovers = { leadId -> LeadHandoverCard(repo, leadId, zone, onOpen = { push("handover/$it") }) },
                         referrer = { leadId ->
                             LeadReferrerLine(repo, leadId, onOpenReferrer = { push("referrer/$it") })

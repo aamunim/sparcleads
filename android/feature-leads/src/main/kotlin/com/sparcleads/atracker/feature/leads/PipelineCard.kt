@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,13 +68,19 @@ import java.time.ZoneOffset
 /** The lead page's pipeline card (§2.25 A1.2): step bar, course chips, Not Now, reopen. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: Lookups, zone: ZoneId) {
+internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: Lookups, zone: ZoneId, startNotNow: Boolean = false) {
     val d = state.detail ?: return
     val lead = d.lead ?: return
     val canEdit = d.canEdit && lead.deletedAt == null
     val current = lookups.stage(lead.stageId) ?: return
     var moveTo by remember { mutableStateOf<Stage?>(null) }
     var lostOpen by remember { mutableStateOf(false) }
+    // from the long-press sheet's Not Now (D279): open the Not Now sheet once, not again after it is closed
+    var notNowAsked by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(startNotNow) {
+        if (startNotNow && !notNowAsked && current.kind == "open" && canEdit) lostOpen = true
+        notNowAsked = true
+    }
     var reopenOpen by remember { mutableStateOf(false) }
     var admitOpen by remember { mutableStateOf(false) }
     var cancelOpen by remember { mutableStateOf(false) }

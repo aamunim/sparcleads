@@ -541,6 +541,8 @@ fun LeadPageScreen(
     onGiveTo: ((name: String) -> Unit)? = null,
     canBank: Boolean = false,
     autoDial: Boolean = false,
+    /** Opened from the long-press sheet's Not Now (D279): the Not Now sheet opens once. */
+    startNotNow: Boolean = false,
     handovers: @Composable (leadId: String) -> Unit = {},
     referrer: @Composable (leadId: String) -> Unit = {},
     contact: @Composable (lead: Lead, leading: @Composable () -> Unit) -> Unit = { _, leading -> leading() },
@@ -700,7 +702,7 @@ fun LeadPageScreen(
                     }
                     NextCallCard(vm, state, lookups, zone)
                     handovers(lead.id)
-                    PipelineCard(vm, state, lookups, zone)
+                    PipelineCard(vm, state, lookups, zone, startNotNow)
                     GuardiansCard(vm, state, onOpenLead)
                     StudentFieldsCard(vm, state)
                     if (lead.deletedAt == null) referrer(lead.id)

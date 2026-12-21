@@ -1,9 +1,11 @@
 package com.sparcleads.atracker.feature.leads
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -94,9 +96,18 @@ class BoardViewModel(private val repo: LeadRepository, private val me: String?) 
 }
 
 @Composable
-fun BoardView(vm: BoardViewModel, lookups: Lookups, query: LeadQuery, zone: ZoneId, onOpen: (String) -> Unit) {
+@OptIn(ExperimentalFoundationApi::class)
+fun BoardView(
+    vm: BoardViewModel,
+    lookups: Lookups,
+    query: LeadQuery,
+    zone: ZoneId,
+    onOpen: (String) -> Unit,
+    onLongPress: ((LeadRow) -> Unit)? = null,
+    refreshKey: Int = 0
+) {
     val columns by vm.columns.collectAsStateWithLifecycle()
-    LaunchedEffect(lookups, query) { vm.load(lookups, query) }
+    LaunchedEffect(lookups, query, refreshKey) { vm.load(lookups, query) }
     val c = At.colors
     LazyRow(
         Modifier.fillMaxSize(),
@@ -133,7 +144,9 @@ fun BoardView(vm: BoardViewModel, lookups: Lookups, query: LeadQuery, zone: Zone
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(col.rows, key = { it.id }) { row ->
                         Column(
-                            Modifier.fillMaxWidth().clip(AtShape.tile).background(c.surface).clickable { onOpen(row.id) }
+                            Modifier.fillMaxWidth().clip(AtShape.tile).background(c.surface).combinedClickable(onClick = {
+                                onOpen(row.id)
+                            }, onLongClick = onLongPress?.let { f -> { f(row) } })
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                             verticalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
