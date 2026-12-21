@@ -41,10 +41,13 @@ select is((select jsonb_array_length(config -> 'options') from public.custom_fie
 select is((select body from public.message_templates where name = 'বৃত্তি ও ছাড়'), 'Our own text', 'an existing template is kept');
 select ok(exists (select 1 from public.message_templates where name = 'আবেদনের ফর্ম ফি' and is_shared and category = 'fee'),
     'a new shared template is added');
+-- rules are read through RPCs only, so look as the test owner
+reset role;
 select is((select string_agg(starter_key, ',' order by starter_key) from public.rules),
     'form_fee_stage,papers_reminder,speed_escalate,welcome_sms', 'the starters arrive, the Applied one once its stage exists');
 select is((select count(*)::int from public.rules where status <> 'draft'), 0, 'every rule is a draft');
 select is((select count(*)::int from public.rule_versions), 4, 'each rule has its first version');
+set local role authenticated;
 
 select is((public.apply_pack('university', 'university', false)) ->> 'already_applied', 'true', 'applying again changes nothing');
 select is((public.apply_pack('college', 'college', false)) ->> 'fields_added', '3',
