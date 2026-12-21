@@ -336,16 +336,8 @@ private fun BoardCard(
                 val days = Duration.between(at, now).toDays()
                 if (days < 1) stringResource(S.string.board_talked_today) else stringResource(S.string.board_talked_days, days.toInt())
             } ?: stringResource(S.string.lc_never)
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                due?.let { (text, t) -> Text(text, style = At.type.bodySmall, color = t.fg, maxLines = 1) }
-                Text(
-                    (if (due != null) "· " else "") + talked,
-                    style = At.type.bodySmall,
-                    color = c.textMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            due?.let { (text, t) -> Text(text, style = At.type.bodySmall, color = t.fg, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            Text(talked, style = At.type.caption, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (onCall != null && row.phone != null && row.closedAt == null) {
             CircleIconButton(
