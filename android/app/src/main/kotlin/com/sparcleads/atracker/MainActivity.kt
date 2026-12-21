@@ -7,17 +7,20 @@ import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.MotionEvent
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import com.sparcleads.atracker.core.data.DraftStore
 import com.sparcleads.atracker.core.data.HomeCache
 import com.sparcleads.atracker.core.data.LocalePrefs
 import com.sparcleads.atracker.core.data.ThemePrefs
+import com.sparcleads.atracker.core.model.BootStatus
 import com.sparcleads.atracker.core.model.NoticeRoute
 import com.sparcleads.atracker.feature.auth.AuthRoot
 import com.sparcleads.atracker.feature.auth.BootViewModel
@@ -46,6 +49,11 @@ class MainActivity : FragmentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // the splash (cap on brand blue) stays while the session is read, at most 2.5 s (D299)
+        val started = SystemClock.uptimeMillis()
+        installSplashScreen().setKeepOnScreenCondition {
+            boot.state.value.status is BootStatus.Loading && SystemClock.uptimeMillis() - started < 2_500
+        }
         super.onCreate(savedInstanceState)
         // the chosen theme's background from the first frame, so there is no light flash in dark mode (D223)
         window.setBackgroundDrawable(ColorDrawable(if (ThemePrefs.isDark(this)) DARK_WINDOW else LIGHT_WINDOW))

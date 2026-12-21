@@ -225,7 +225,7 @@ update public.platform_config set value = 'true' where key = 'self_serve_signup'
 | SMS কোডে লগইন, ফোনে আমন্ত্রণ, ফর্মের OTP | প্ল্যাটফর্ম SMS কোম্পানি বাছাই (D7) |
 | ইমেইলে আমন্ত্রণ, এক্সপোর্টের ইমেইল | প্ল্যাটফর্মের ইমেইল কী (`PLATFORM_EMAIL_*`)। Supabase-এর নিজের Auth ইমেইল (নিশ্চিতকরণ/রিসেট) SMTP থাকলে চলে |
 | পাবলিক ফর্মে ক্যাপচা | `CAPTCHA_SECRET` (Stage 6) |
-| Play Store-এ প্রকাশ | Play Console অ্যাকাউন্ট, প্রথম আপলোড হাতে, কল লগের **Permissions Declaration** (CRM কাজ), গোপনীয়তা নীতির পাতা |
+| Play Store-এ প্রকাশ | Play Console অ্যাকাউন্ট, প্রথম আপলোড হাতে, কল লগের **Permissions Declaration** (CRM কাজ), গোপনীয়তা নীতির পাতা। আইকন, ফিচার গ্রাফিক আর বিবরণের খসড়া: [`play/`](play/README.md) |
 | SMS / হোয়াটসঅ্যাপ মেসেজ পাঠানো | Stage 5 (প্রতিষ্ঠান নিজের প্রোভাইডার দেবে) |
 | লিড ভাগের নিয়ম আর ভূমিকার (role) অনুমতি সম্পাদনার স্ক্রিন | অ্যাপে এখনো নেই; আপাতত শুরুর মান দিয়ে চলবে |
 
