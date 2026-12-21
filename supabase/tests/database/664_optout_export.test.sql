@@ -42,7 +42,7 @@ select is((select r ->> 'lead_name' from jsonb_array_elements(public.optouts_exp
     'with the lead''s name');
 select throws_ok($$select public.optouts_export('fax')$$, '22023', null, 'an unknown channel is refused');
 reset role;
-select is((select count(*)::int from public.audit_log where action = 'optouts.export'), 3, 'each export is in the audit log');
+select is((select count(*)::int from public.audit_log where action = 'optouts.export'), 4, 'each export is in the audit log');
 
 select * from finish();
 rollback;
