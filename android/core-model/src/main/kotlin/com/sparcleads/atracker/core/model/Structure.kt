@@ -1,0 +1,193 @@
+package com.sparcleads.atracker.core.model
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+
+// Settings → Structure (D288): branch → department → class → section, read from `structure_get()` (D287).
+
+/** `app_settings.structure`: the department level on or off, the batch level shown or hidden, staff in one or many branches. */
+@Serializable
+data class StructureSettings(
+    @SerialName("use_departments") val useDepartments: Boolean = false,
+    @SerialName("show_batches") val showBatches: Boolean = true,
+    @SerialName("staff_many_branches") val staffManyBranches: Boolean = true
+) {
+    fun toJson(): JsonObject = JsonObject(
+        mapOf(
+            "use_departments" to JsonPrimitive(useDepartments),
+            "show_batches" to JsonPrimitive(showBatches),
+            "staff_many_branches" to JsonPrimitive(staffManyBranches)
+        )
+    )
+
+    companion object {
+        fun from(o: JsonObject): StructureSettings {
+            fun flag(k: String, d: Boolean) = (o[k] as? JsonPrimitive)?.booleanOrNull ?: d
+            return StructureSettings(flag("use_departments", false), flag("show_batches", true), flag("staff_many_branches", true))
+        }
+    }
+}
+
+@Serializable
+data class StructBranch(val id: String, val name: String, val code: String? = null, val active: Boolean = true)
+
+@Serializable
+data class Department(
+    val id: String,
+    @SerialName("branch_id") val branchId: String? = null,
+    @SerialName("level_id") val levelId: String? = null,
+    val name: String,
+    val code: String? = null,
+    val active: Boolean = true,
+    val sort: Int = 0
+)
+
+/** A class (a `courses` row) with its seats over its active batches and the students admitted to it. */
+@Serializable
+data class StructClass(
+    val id: String,
+    val name: String,
+    @SerialName("name_bn") val nameBn: String? = null,
+    @SerialName("branch_id") val branchId: String? = null,
+    @SerialName("department_id") val departmentId: String? = null,
+    @SerialName("level_id") val levelId: String? = null,
+    val active: Boolean = true,
+    val sort: Int = 0,
+    val batches: Int = 0,
+    val seats: Int? = null,
+    val taken: Int = 0
+) {
+    fun label(bangla: Boolean): String = if (bangla) nameBn?.takeIf { it.isNotBlank() } ?: name else name
+}
+
+@Serializable
+data class StructSection(
+    val id: String,
+    @SerialName("class_id") val classId: String,
+    @SerialName("batch_id") val batchId: String,
+    @SerialName("batch_name") val batchName: String? = null,
+    val name: String,
+    val active: Boolean = true,
+    val taken: Int = 0
+)
+
+/** All of `structure_get()`. A null branch id means "every branch" (not tied to one). */
+@Serializable
+data class Structure(
+    val settings: StructureSettings = StructureSettings(),
+    val branches: List<StructBranch> = emptyList(),
+    val departments: List<Department> = emptyList(),
+    val classes: List<StructClass> = emptyList(),
+    val sections: List<StructSection> = emptyList()
+) {
+    fun departmentsIn(branchId: String?): List<Department> = departments.filter { it.branchId == branchId }
+
+    /** Classes placed right in the branch: no department, or (with departments off) all of them. */
+    fun classesIn(branchId: String?, departmentId: String?): List<StructClass> = classes.filter {
+        it.branchId == branchId && (!settings.useDepartments || it.departmentId == departmentId)
+    }
+
+    fun sectionsOf(classId: String): List<StructSection> = sections.filter { it.classId == classId }
+
+    fun branch(id: String?): StructBranch? = branches.firstOrNull { it.id == id }
+
+    /** Counts for one branch (or every branch when [branchId] is null and [all] is true). */
+    fun counts(branchId: String?, all: Boolean = false): StructCounts {
+        val cls = if (all) classes else classes.filter { it.branchId == branchId }
+        val ids = cls.map { it.id }.toSet()
+        return StructCounts(
+            branches = branches.count { it.active },
+            departments = if (all) departments.size else departments.count { it.branchId == branchId },
+            classes = cls.size,
+            sections = sections.count { it.classId in ids }
+        )
+    }
+
+    /** Classes with this name already under the same place, ignoring case: the server refuses a second one. */
+    fun nameTaken(name: String, branchId: String?, departmentId: String?, exceptId: String? = null): Boolean {
+        val n = name.trim().lowercase()
+        return n.isNotEmpty() && classes.any {
+            it.id != exceptId && it.branchId == branchId && it.departmentId == departmentId && it.name.trim().lowercase() == n
+        }
+    }
+
+    companion object {
+        /** "Class 6, Class 7\nClass 8" → distinct names, in order. */
+        fun splitNames(text: String): List<String> = text.split(',', '\n', '،')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinctBy { it.lowercase() }
+            .take(40)
+
+        /** A department code: upper-case letters, digits and dashes, at most 12; blank = none, null = invalid. */
+        fun code(raw: String): String? {
+            val c = raw.trim().uppercase()
+            return when {
+                c.isEmpty() -> ""
+                Regex("^[A-Z0-9-]{1,12}$").matches(c) -> c
+                else -> null
+            }
+        }
+    }
+}
+
+data class StructCounts(val branches: Int, val departments: Int, val classes: Int, val sections: Int)
+
+/** `structure_copy()`: what was (or would be) added to the other branch. */
+@Serializable
+data class StructCopyResult(
+    val preview: Boolean = true,
+    val departments: Int = 0,
+    val classes: Int = 0,
+    val batches: Int = 0,
+    val sections: Int = 0,
+    val fees: Int = 0
+) {
+    val nothing: Boolean get() = departments == 0 && classes == 0 && batches == 0 && sections == 0 && fees == 0
+}
+
+/** The names of the four levels in both languages: `term.branch`, `term.department`, `term.course`, `term.section`. */
+data class LevelName(val key: String, val en: String, val bn: String)
+
+/** Quick picks on the Level names screen. */
+data class StructPreset(val key: String, val useDepartments: Boolean, val showBatches: Boolean, val names: List<LevelName>)
+
+object StructurePresets {
+    val LEVEL_KEYS = listOf("term.branch", "term.department", "term.course", "term.section")
+
+    private fun names(vararg p: Pair<String, String>) = LEVEL_KEYS.zip(p.toList()).map { (k, v) -> LevelName(k, v.first, v.second) }
+
+    val all = listOf(
+        StructPreset("school", true, false, names("Branch" to "ব্রাঞ্চ", "Version" to "ভার্সন", "Class" to "ক্লাস", "Section" to "সেকশন")),
+        StructPreset("college", true, false, names("Campus" to "ক্যাম্পাস", "Group" to "বিভাগ", "Class" to "শ্রেণি", "Section" to "সেকশন")),
+        StructPreset(
+            "university",
+            true,
+            true,
+            names("Campus" to "ক্যাম্পাস", "Department" to "ডিপার্টমেন্ট", "Program" to "প্রোগ্রাম", "Section" to "সেকশন")
+        ),
+        StructPreset(
+            "coaching",
+            false,
+            true,
+            names(
+                "Branch" to "ব্রাঞ্চ",
+                "Department" to "বিভাগ",
+                "Course" to "কোর্স",
+                "Section" to "সেকশন"
+            )
+        )
+    )
+
+    fun of(key: String): StructPreset? = all.firstOrNull { it.key == key }
+
+    /** The level names from the institution's words, with the built-in word where it has none. */
+    fun fromTerms(terms: Map<String, TermValue>): List<LevelName> = LEVEL_KEYS.map { k ->
+        val t = terms[k]
+        val base = all.last().names.first { it.key == k }
+        LevelName(k, t?.en ?: base.en, t?.bn ?: base.bn)
+    }
+}

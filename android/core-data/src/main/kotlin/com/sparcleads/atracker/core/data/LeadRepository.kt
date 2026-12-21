@@ -201,6 +201,8 @@ import com.sparcleads.atracker.core.model.SmsSender
 import com.sparcleads.atracker.core.model.SmsTestResult
 import com.sparcleads.atracker.core.model.SmsTestSent
 import com.sparcleads.atracker.core.model.Stage
+import com.sparcleads.atracker.core.model.StructCopyResult
+import com.sparcleads.atracker.core.model.Structure
 import com.sparcleads.atracker.core.model.StudentRefPreview
 import com.sparcleads.atracker.core.model.StudentsPage
 import com.sparcleads.atracker.core.model.StudentsSummary
@@ -3030,6 +3032,70 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun resetTerms(keys: List<String>?): Result<Unit> = api.rpcUnit(
         "reset_terms",
         buildJsonObject { put("p_keys", keys?.let { strings(it) } ?: JsonNull) }
+    )
+
+    // --- Settings → Structure (D288) ---
+
+    suspend fun structure(): Result<Structure> = api.rpc("structure_get")
+
+    /** Adds or edits a department; [classes] are new classes made under it, each with section A. */
+    suspend fun departmentSave(
+        id: String?,
+        branchId: String?,
+        name: String,
+        code: String?,
+        active: Boolean,
+        classes: List<String>
+    ): Result<String> = api.rpc(
+        "department_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_branch_id", branchId)
+            put("p_name", name)
+            put("p_code", code)
+            put("p_level_id", JsonNull)
+            put("p_active", active)
+            put("p_classes", if (classes.isEmpty()) JsonNull else strings(classes))
+        }
+    )
+
+    suspend fun classSave(id: String?, name: String, branchId: String?, departmentId: String?, active: Boolean): Result<String> = api.rpc(
+        "class_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_name", name)
+            put("p_branch_id", branchId)
+            put("p_department_id", departmentId)
+            put("p_active", active)
+        }
+    )
+
+    suspend fun classSectionSave(id: String?, classId: String, name: String, active: Boolean): Result<String> = api.rpc(
+        "class_section_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_class_id", classId)
+            put("p_name", name)
+            put("p_active", active)
+        }
+    )
+
+    /** Copies what [toBranch] lacks from [fromBranch]; with [preview] nothing is kept, only the counts come back. */
+    suspend fun structureCopy(
+        fromBranch: String,
+        toBranch: String,
+        seats: Boolean,
+        fees: Boolean,
+        preview: Boolean
+    ): Result<StructCopyResult> = api.rpc(
+        "structure_copy",
+        buildJsonObject {
+            put("p_from_branch", fromBranch)
+            put("p_to_branch", toBranch)
+            put("p_seats", seats)
+            put("p_fees", fees)
+            put("p_preview", preview)
+        }
     )
 
     suspend fun modules(): Result<List<ModuleRow>> = api.rpc("get_modules")
