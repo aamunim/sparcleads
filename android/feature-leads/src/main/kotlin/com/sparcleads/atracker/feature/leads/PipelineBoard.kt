@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,12 +35,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -46,6 +60,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
@@ -70,6 +85,7 @@ import com.sparcleads.atracker.core.ui.Pill
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -86,8 +102,17 @@ data class BoardColumn(
     val total: Int? = null,
     val error: Boolean = false,
     val late: Int? = null,
-    val today: Int? = null
+    val today: Int? = null,
+    /** How many have stayed in this stage [STUCK_DAYS] days or more (D297). */
+    val stuck: Int? = null
 )
+
+/** After this many days in one stage a card counts as stuck (D297). */
+const val STUCK_DAYS = 14
+
+/** Whole days since [stageSince] (D297); null when unknown. */
+internal fun daysInStage(stageSince: String?, now: Instant): Int? =
+    LeadTime.parse(stageSince)?.let { Duration.between(it, now).toDays().coerceAtLeast(0).toInt() }
 
 /** One column per open stage, each read through `leads_list` with the list's search and chips (D71). */
 class BoardViewModel(private val repo: LeadRepository, private val me: String?) : ViewModel() {
@@ -113,6 +138,10 @@ class BoardViewModel(private val repo: LeadRepository, private val me: String?) 
                 val n = repo.page(q.copy(filters = q.filters.copy(nextCall = "today")), me, offset = 0, limit = 1).getOrNull()?.total
                 update(stage.id) { it.copy(today = n) }
             }
+            viewModelScope.launch {
+                val n = repo.page(q.copy(filters = q.filters.copy(stuckDays = STUCK_DAYS)), me, offset = 0, limit = 1).getOrNull()?.total
+                update(stage.id) { it.copy(stuck = n) }
+            }
         }
     }
 
@@ -134,41 +163,125 @@ fun BoardView(
     onOpen: (String) -> Unit,
     onLongPress: ((LeadRow) -> Unit)? = null,
     onCall: ((String) -> Unit)? = null,
+    /** Drop a card on another stage's tab (D297). */
+    onMove: ((LeadRow, Stage) -> Unit)? = null,
     refreshKey: Int = 0
 ) {
     val columns by vm.columns.collectAsStateWithLifecycle()
+    // dragging a card (D297): where the finger is, in root coordinates, and each stage tab's place
+    var drag by remember { mutableStateOf<BoardDrag?>(null) }
+    val tabs = remember { mutableStateMapOf<String, Rect>() }
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    val haptic = LocalHapticFeedback.current
+    val slop = with(LocalDensity.current) { 12.dp.toPx() }
+    val target = drag?.let { d -> tabs.entries.firstOrNull { it.value.contains(d.at) }?.key?.takeIf { it != d.row.stageId } }
+    val dragger = if (onMove == null) {
+        null
+    } else {
+        object : BoardDragger {
+            override fun start(row: LeadRow, at: Offset) {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                drag = BoardDrag(row, at, at)
+            }
+            override fun move(by: Offset) {
+                drag = drag?.let { it.copy(at = it.at + by) }
+            }
+            override fun end() {
+                val d = drag ?: return
+                drag = null
+                val to = tabs.entries.firstOrNull { it.value.contains(d.at) }?.key
+                when {
+                    // held without moving: the action sheet, as before
+                    (d.at - d.from).getDistance() < slop -> onLongPress?.invoke(d.row)
+                    to != null && to != d.row.stageId -> columns.firstOrNull { it.stage.id == to }?.let { onMove(d.row, it.stage) }
+                }
+            }
+            override fun cancel() {
+                drag = null
+            }
+        }
+    }
     LaunchedEffect(lookups, query, refreshKey) { vm.load(lookups, query) }
     val lanes = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val current by remember { derivedStateOf { lanes.firstVisibleItemIndex } }
     val now = remember(columns) { Instant.now() }
-    Column(Modifier.fillMaxSize()) {
-        BoardHeader(columns, current, onPick = { i -> scope.launch { lanes.animateScrollToItem(i) } })
-        LazyRow(
-            Modifier.weight(1f).fillMaxWidth(),
-            state = lanes,
-            contentPadding = PaddingValues(horizontal = AtSpace.screen, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            itemsIndexed(columns, key = { _, col -> col.stage.id }) { _, col ->
-                BoardLane(col, zone, now, onOpen, onLongPress, onCall, Modifier.width(276.dp).fillMaxHeight())
+    Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
+        Column(Modifier.fillMaxSize()) {
+            BoardHeader(
+                columns,
+                current,
+                onPick = { i -> scope.launch { lanes.animateScrollToItem(i) } },
+                dropTarget = target,
+                dragging = drag != null,
+                onTabPlaced = { id, r -> tabs[id] = r }
+            )
+            LazyRow(
+                Modifier.weight(1f).fillMaxWidth(),
+                state = lanes,
+                contentPadding = PaddingValues(horizontal = AtSpace.screen, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                itemsIndexed(columns, key = { _, col -> col.stage.id }) { _, col ->
+                    BoardLane(col, zone, now, onOpen, onLongPress, onCall, Modifier.width(276.dp).fillMaxHeight(), dragger)
+                }
+            }
+            if (onLongPress != null && columns.isNotEmpty()) {
+                Text(
+                    stringResource(
+                        when {
+                            drag != null -> S.string.board_drop_hint
+                            dragger != null -> S.string.board_hint_drag
+                            else -> S.string.board_hint
+                        }
+                    ),
+                    style = At.type.caption,
+                    color = At.colors.textMuted,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(start = AtSpace.screen, end = AtSpace.screen, bottom = 8.dp)
+                )
             }
         }
-        if (onLongPress != null && columns.isNotEmpty()) {
+        // the card under the finger while dragging
+        drag?.let { d ->
+            val p = d.at - origin
             Text(
-                stringResource(S.string.board_hint),
-                style = At.type.caption,
-                color = At.colors.textMuted,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(start = AtSpace.screen, end = AtSpace.screen, bottom = 8.dp)
+                d.row.name,
+                style = At.type.name,
+                color = At.colors.text,
+                maxLines = 1,
+                modifier = Modifier
+                    .offset { IntOffset(p.x.roundToInt() - 40, p.y.roundToInt() - 60) }
+                    .clip(AtShape.tile)
+                    .background(At.colors.surface)
+                    .border(2.dp, At.colors.primary, AtShape.tile)
+                    .padding(horizontal = 14.dp, vertical = 10.dp)
             )
         }
     }
 }
 
+/** A card being dragged to another stage (D297). */
+internal data class BoardDrag(val row: LeadRow, val from: Offset, val at: Offset)
+
+/** What a card tells the board while it is dragged (D297). */
+internal interface BoardDragger {
+    fun start(row: LeadRow, at: Offset)
+    fun move(by: Offset)
+    fun end()
+    fun cancel()
+}
+
 /** The top of the board (D284): how many leads in how many stages, a bar of their share, and a tab per stage. */
 @Composable
-internal fun BoardHeader(columns: List<BoardColumn>, current: Int, onPick: (Int) -> Unit) {
+internal fun BoardHeader(
+    columns: List<BoardColumn>,
+    current: Int,
+    onPick: (Int) -> Unit,
+    dropTarget: String? = null,
+    dragging: Boolean = false,
+    onTabPlaced: (String, Rect) -> Unit = { _, _ -> }
+) {
     val c = At.colors
     val total = columns.sumOf { it.total ?: 0 }
     Column(
@@ -186,14 +299,16 @@ internal fun BoardHeader(columns: List<BoardColumn>, current: Int, onPick: (Int)
         }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             columns.forEachIndexed { i, col ->
-                val on = i == current
+                // while a card is dragged, the tab under it lights up as the place to drop (D297)
+                val on = if (dragging) col.stage.id == dropTarget else i == current
                 val color = laneColor(col.stage)
                 Row(
                     Modifier
+                        .onGloballyPositioned { onTabPlaced(col.stage.id, it.boundsInRoot()) }
                         .heightIn(min = 40.dp)
                         .clip(AtShape.chip)
                         .background(if (on) color else c.surface)
-                        .let { if (on) it else it.border(1.dp, c.outline, AtShape.chip) }
+                        .let { if (on) it else it.border(if (dragging) 2.dp else 1.dp, if (dragging) color else c.outline, AtShape.chip) }
                         .clickable(role = Role.Tab) { onPick(i) }
                         .semantics {
                             role = Role.Tab
@@ -234,7 +349,8 @@ internal fun BoardLane(
     onOpen: (String) -> Unit,
     onLongPress: ((LeadRow) -> Unit)?,
     onCall: ((String) -> Unit)?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    dragger: BoardDragger? = null
 ) {
     val c = At.colors
     Column(
@@ -256,10 +372,12 @@ internal fun BoardLane(
             }
             val late = col.late ?: 0
             val today = col.today ?: 0
-            if (late > 0 || today > 0) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            val stuck = col.stuck ?: 0
+            if (late > 0 || today > 0 || stuck > 0) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
                     if (late > 0) Pill(stringResource(S.string.board_late, late), c.danger, icon = AtIcons.Clock)
                     if (today > 0) Pill(stringResource(S.string.board_today, today), c.warn, icon = AtIcons.Phone)
+                    if (stuck > 0) Pill(stringResource(S.string.board_stuck, stuck, STUCK_DAYS), c.neutral, icon = AtIcons.Timer)
                 }
             }
         }
@@ -269,7 +387,7 @@ internal fun BoardLane(
             col.total == null -> CircularProgressIndicator(Modifier.padding(8.dp).size(24.dp), strokeWidth = 2.dp)
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(col.rows, key = { it.id }) { row -> BoardCard(row, zone, now, onOpen, onLongPress, onCall) }
+            items(col.rows, key = { it.id }) { row -> BoardCard(row, zone, now, onOpen, onLongPress, onCall, dragger) }
             val more = (col.total ?: 0) - col.rows.size
             if (more > 0) {
                 item {
@@ -295,15 +413,36 @@ private fun BoardCard(
     now: Instant,
     onOpen: (String) -> Unit,
     onLongPress: ((LeadRow) -> Unit)?,
-    onCall: ((String) -> Unit)?
+    onCall: ((String) -> Unit)?,
+    dragger: BoardDragger? = null
 ) {
     val c = At.colors
+    var place by remember { mutableStateOf(Offset.Zero) }
     Row(
         Modifier
             .fillMaxWidth()
             .clip(AtShape.tile)
             .background(c.surface)
-            .combinedClickable(onClick = { onOpen(row.id) }, onLongClick = onLongPress?.let { f -> { f(row) } })
+            .let { m ->
+                if (dragger == null) {
+                    m.combinedClickable(onClick = { onOpen(row.id) }, onLongClick = onLongPress?.let { f -> { f(row) } })
+                } else {
+                    // hold, then drag onto a stage tab (D297); hold and let go opens the action sheet
+                    m.combinedClickable(onClick = { onOpen(row.id) })
+                        .onGloballyPositioned { place = it.positionInRoot() }
+                        .pointerInput(row.id) {
+                            detectDragGesturesAfterLongPress(
+                                onDragStart = { dragger.start(row, place + it) },
+                                onDrag = { ch, by ->
+                                    ch.consume()
+                                    dragger.move(by)
+                                },
+                                onDragEnd = { dragger.end() },
+                                onDragCancel = { dragger.cancel() }
+                            )
+                        }
+                }
+            }
             .padding(start = 10.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -337,7 +476,19 @@ private fun BoardCard(
                 if (days < 1) stringResource(S.string.board_talked_today) else stringResource(S.string.board_talked_days, days.toInt())
             } ?: stringResource(S.string.lc_never)
             due?.let { (text, t) -> Text(text, style = At.type.bodySmall, color = t.fg, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            Text(talked, style = At.type.caption, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // days in this stage (D297), warm once it counts as stuck
+            val days = daysInStage(row.stageSince, now)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(talked, style = At.type.caption, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (days != null) {
+                    Text(
+                        "· " + stringResource(S.string.board_stage_days, days),
+                        style = At.type.caption,
+                        color = if (days >= STUCK_DAYS) c.warn.fg else c.textMuted,
+                        maxLines = 1
+                    )
+                }
+            }
         }
         if (onCall != null && row.phone != null && row.closedAt == null) {
             CircleIconButton(

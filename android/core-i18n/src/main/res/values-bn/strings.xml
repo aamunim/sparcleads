@@ -973,12 +973,16 @@
     <string name="bld_weekdays_sun">রবি,সোম,মঙ্গল,বুধ,বৃহস্পতি,শুক্র,শনি</string>
     <string name="bld_year_before">এক বছর আগে</string>
     <string name="bld_yes">হ্যাঁ</string>
+    <string name="board_drop_hint">উপরের কোনো ধাপের ওপর ছেড়ে দিন</string>
     <string name="board_empty">এখানে কোনো লিড নেই</string>
     <string name="board_hint">কার্ড চেপে ধরলে ধাপ বদলানো ও অন্য কাজ</string>
+    <string name="board_hint_drag">কার্ড চেপে ধরে উপরের কোনো ধাপে টেনে আনলে ধাপ বদলাবে; চেপে ছেড়ে দিলে অন্য কাজ</string>
     <string name="board_late">%1$d দেরি</string>
     <string name="board_load_error">লিড লোড হয়নি।</string>
     <string name="board_more">+ আরও %1$dটি</string>
     <string name="board_no_call">কল ঠিক নেই</string>
+    <string name="board_stage_days">এই ধাপে %1$d দিন</string>
+    <string name="board_stuck">%2$d দিনের বেশি %1$d</string>
     <string name="board_summary">%1$dটি লিড · %2$dটি ধাপ</string>
     <string name="board_talked_days">%1$d দিন আগে কথা</string>
     <string name="board_talked_today">আজ কথা হয়েছে</string>

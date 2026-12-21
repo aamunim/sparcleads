@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -36,6 +37,7 @@ import com.sparcleads.atracker.core.model.SelfLink
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.ZoneId
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * The leads area: list → lead page → add / edit (§2.4, §2.8, §2.10), and hand overs (§2.16).
@@ -181,6 +183,8 @@ fun LeadsRoot(
                     board = if (boardAllowed) {
                         { onLongPress ->
                             val board: BoardViewModel = viewModel(key = "board-$institutionId", factory = BoardViewModel.factory(repo, me))
+                            val moveScope = rememberCoroutineScope()
+                            val moved = stringResource(S.string.la_stage_done)
                             BoardView(
                                 board,
                                 listState.lookups,
@@ -189,6 +193,22 @@ fun LeadsRoot(
                                 onOpen = { push("lead/$it") },
                                 onLongPress = onLongPress,
                                 onCall = callLead,
+                                // a card dropped on another stage's tab (D297); a stage that asks for a date or note opens the lead
+                                onMove = { row, stage ->
+                                    if (stage.askDate || stage.noteRequired) {
+                                        push("lead/${row.id}")
+                                    } else {
+                                        moveScope.launch {
+                                            repo.moveStage(row.id, stage.id, null, null)
+                                                .onSuccess {
+                                                    Toast.makeText(context, moved, Toast.LENGTH_SHORT).show()
+                                                    list.refresh()
+                                                    boardTick++
+                                                }
+                                                .onFailure { e -> Toast.makeText(context, e.message, Toast.LENGTH_LONG).show() }
+                                        }
+                                    }
+                                },
                                 refreshKey = boardTick
                             )
                         }

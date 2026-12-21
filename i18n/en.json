@@ -5763,5 +5763,9 @@
   "st_section_seats": "Seats in this section",
   "st_section_seats_hint": "Leave empty for no limit of its own; the batch's seats still count.",
   "admit_err_section_full": "This section is full. Choose another one.",
-  "bld_d_department": "Department"
+  "bld_d_department": "Department",
+  "board_stuck": "%1$d over %2$dd",
+  "board_stage_days": "%1$dd in stage",
+  "board_hint_drag": "Hold a card and drag it onto a stage above to move it; hold and let go for more",
+  "board_drop_hint": "Drop it on a stage above"
 }

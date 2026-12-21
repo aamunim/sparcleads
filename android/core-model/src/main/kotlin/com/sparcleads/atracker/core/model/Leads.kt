@@ -23,6 +23,8 @@ data class LeadRow(
     @SerialName("last_contacted_at") val lastContactedAt: String? = null,
     @SerialName("created_at") val createdAt: String,
     @SerialName("closed_at") val closedAt: String? = null,
+    /** When the lead came into its present stage (D297): its last stage move, else when it was added. */
+    @SerialName("stage_since") val stageSince: String? = null,
     val version: Int = 1,
     val starred: Boolean = false,
     val match: String? = null,
