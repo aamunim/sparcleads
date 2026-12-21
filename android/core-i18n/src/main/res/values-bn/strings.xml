@@ -910,6 +910,7 @@
     <string name="bld_d_campaign">ক্যাম্পেইন</string>
     <string name="bld_d_course">কোর্স</string>
     <string name="bld_d_day">দিন</string>
+    <string name="bld_d_department">বিভাগ</string>
     <string name="bld_d_hour">ঘণ্টা</string>
     <string name="bld_d_method">পেমেন্টের মাধ্যম</string>
     <string name="bld_d_month">মাস</string>

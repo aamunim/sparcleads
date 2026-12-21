@@ -910,6 +910,7 @@
     <string name="bld_d_campaign">Campaign</string>
     <string name="bld_d_course">Course</string>
     <string name="bld_d_day">Day</string>
+    <string name="bld_d_department">Department</string>
     <string name="bld_d_hour">Hour</string>
     <string name="bld_d_method">Payment method</string>
     <string name="bld_d_month">Month</string>

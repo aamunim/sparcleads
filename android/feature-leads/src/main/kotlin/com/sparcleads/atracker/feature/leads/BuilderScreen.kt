@@ -100,6 +100,7 @@ private fun builderDimName(source: String, key: String, fields: Map<String, Stri
         "source" -> S.string.bld_d_source
         "campaign" -> S.string.bld_d_campaign
         "branch" -> S.string.bld_d_branch
+        "department" -> S.string.bld_d_department
         "person" -> S.string.bld_d_person
         "detail" -> when (source) {
             "calls" -> S.string.bld_d_outcome
@@ -142,6 +143,8 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, openReportId: String? = nu
     var rcfg by remember { mutableStateOf<ReportsCfg?>(null) }
     var lookups by remember { mutableStateOf<Lookups?>(null) }
     var branches by remember { mutableStateOf<List<LookupItem>>(emptyList()) }
+    // departments (D296), only when the structure has them switched on
+    var departments by remember { mutableStateOf<List<LookupItem>>(emptyList()) }
     var result by remember { mutableStateOf<BuilderResult?>(null) }
     var running by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -160,6 +163,18 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, openReportId: String? = nu
         repo.builderFields().onSuccess { fields = it }
         repo.lookups().onSuccess { lookups = it }
         repo.branches().onSuccess { branches = it.filter { b -> b.isActive } }
+        repo.structure().onSuccess { st ->
+            departments = if (st.settings.useDepartments) {
+                st.departments.filter { it.active }.map { d ->
+                    LookupItem(
+                        d.id,
+                        d.branchId?.let { b -> st.branches.firstOrNull { it.id == b }?.name }?.let { "${d.name} · $it" } ?: d.name
+                    )
+                }
+            } else {
+                emptyList()
+            }
+        }
     }
 
     fun run() {
@@ -190,7 +205,9 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, openReportId: String? = nu
     val bn = LocalConfiguration.current.locales[0].language == "bn"
     // own fields that fit the source come after the usual groupings (D262)
     val fieldNames = fields.associate { it.dim to it.label(bn) }
-    val dims = BuilderSpec.dims(cfg.source) + fields.filter { BuilderSpec.fieldFits(it.dim, cfg.source) }.map { it.dim }
+    val dims =
+        BuilderSpec.shownDims(cfg.source, departments.isNotEmpty() || "department" in cfg.groupBy) +
+            fields.filter { BuilderSpec.fieldFits(it.dim, cfg.source) }.map { it.dim }
     Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
         AtTopBar(stringResource(S.string.bld_title), onBack = onBack) {
             if (savedId != null) {
@@ -300,6 +317,11 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, openReportId: String? = nu
                         cfg = cfg.copy(sourceIds = it)
                     }
                     FilterSection(stringResource(S.string.bld_d_branch), branches, cfg.branchIds) { cfg = cfg.copy(branchIds = it) }
+                    if (departments.isNotEmpty()) {
+                        FilterSection(stringResource(S.string.bld_d_department), departments, cfg.departmentIds) {
+                            cfg = cfg.copy(departmentIds = it)
+                        }
+                    }
                     FilterSection(
                         stringResource(S.string.bld_d_stage),
                         l?.stages.orEmpty().filter { it.isActive }.map { LookupItem(it.id, it.name, it.nameBn) },

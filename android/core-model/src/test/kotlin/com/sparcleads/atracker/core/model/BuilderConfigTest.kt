@@ -79,4 +79,16 @@ class BuilderConfigTest {
         assertEquals(mapOf("field:lead.blood_group" to listOf("b_pos")), c.withSource("leads").fieldFilters)
         assertTrue(c.toggleField("field:lead.blood_group", "b_pos").fieldFilters.keys == setOf("field:student.shift"))
     }
+
+    // D296: department groups and filters, offered only where departments are on
+    @Test
+    fun departmentGroupAndFilter() {
+        assertTrue("department" in BuilderSpec.shownDims("leads", departments = true))
+        assertFalse("department" in BuilderSpec.shownDims("leads", departments = false))
+        val c = BuilderConfig(groupBy = listOf("department"), departmentIds = listOf("d1"))
+        val back = BuilderConfig.fromJson(c.toJson())
+        assertEquals(listOf("department"), back.groupBy)
+        assertEquals(listOf("d1"), back.departmentIds)
+        assertEquals(1, back.filterCount)
+    }
 }

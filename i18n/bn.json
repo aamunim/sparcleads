@@ -5762,5 +5762,6 @@
   "admit_all_departments": "সব বিভাগ",
   "st_section_seats": "এই সেকশনের আসন",
   "st_section_seats_hint": "খালি রাখলে সেকশনের আলাদা সীমা থাকবে না; ব্যাচের আসন তবু গোনা হবে।",
-  "admit_err_section_full": "এই সেকশনে আসন নেই। অন্য সেকশন বেছে নিন।"
+  "admit_err_section_full": "এই সেকশনে আসন নেই। অন্য সেকশন বেছে নিন।",
+  "bld_d_department": "বিভাগ"
 }

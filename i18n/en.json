@@ -5762,5 +5762,6 @@
   "admit_all_departments": "Every department",
   "st_section_seats": "Seats in this section",
   "st_section_seats_hint": "Leave empty for no limit of its own; the batch's seats still count.",
-  "admit_err_section_full": "This section is full. Choose another one."
+  "admit_err_section_full": "This section is full. Choose another one.",
+  "bld_d_department": "Department"
 }
