@@ -1,6 +1,6 @@
 {
   "pack_id": "school",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name_en": "Primary / high school",
   "name_bn": "প্রাথমিক / হাই স্কুল",
   "modules": [
@@ -59,6 +59,56 @@
       "name_en": "Not now",
       "name_bn": "এখন না",
       "kind": "lost"
+    }
+  ],
+  "fields": [
+    {
+      "entity": "lead",
+      "key": "current_class",
+      "type": "text",
+      "label_en": "Current class",
+      "label_bn": "বর্তমান শ্রেণি",
+      "show_on_card": true
+    },
+    {
+      "entity": "lead",
+      "key": "previous_school",
+      "type": "text",
+      "label_en": "Previous school",
+      "label_bn": "আগের স্কুল"
+    },
+    {
+      "entity": "lead",
+      "key": "needs_transport",
+      "type": "yes_no",
+      "label_en": "Needs school transport",
+      "label_bn": "স্কুলের গাড়ি লাগবে"
+    }
+  ],
+  "templates": [
+    {
+      "name": "লটারির ফল",
+      "category": "admission",
+      "body": "{first_name}, {institute}-এর ভর্তি লটারির ফল আর পরের ধাপ জানতে কল করুন: {my_phone}"
+    },
+    {
+      "name": "ফর্ম জমার শেষ সময়",
+      "category": "follow_up",
+      "body": "{first_name}, {course}-এ ভর্তির ফর্ম জমা দেওয়ার শেষ সময় কাছে। কোনো প্রশ্ন থাকলে কল করুন: {my_phone}"
+    }
+  ],
+  "rules": [
+    {
+      "starter": "welcome_sms"
+    },
+    {
+      "starter": "no_show_call"
+    },
+    {
+      "starter": "form_fee_stage"
+    },
+    {
+      "starter": "papers_reminder"
     }
   ]
 }

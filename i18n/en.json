@@ -3674,7 +3674,7 @@
   "ityp_merge_note": "The stages of every level make one pipeline; a stage with the same name is kept once. Nothing is removed.",
   "ityp_set_up": "Set it up",
   "ityp_saved": "Saved.",
-  "ityp_applied_done": "Done: %1$d modules switched on, %2$d stages added.",
+  "ityp_applied_done": "Done: %1$d modules switched on, %2$d stages, %3$d lead fields, %4$d templates and %5$d draft rules added.",
   "ityp_preset": "Preset",
   "ityp_version_only": "Version %1$s",
   "ityp_take": "Use this preset",
@@ -5669,5 +5669,9 @@
   "board_no_call": "No call set",
   "board_talked_today": "Talked today",
   "board_talked_days": "Talked %1$dd ago",
-  "board_hint": "Hold a card to move its stage or for more"
+  "board_hint": "Hold a card to move its stage or for more",
+  "ityp_fields": "Lead fields",
+  "ityp_templates": "Message templates",
+  "ityp_rules": "Automation rules",
+  "ityp_rules_note": "Rules arrive switched off. Check them and turn them on in Settings → Rules."
 }

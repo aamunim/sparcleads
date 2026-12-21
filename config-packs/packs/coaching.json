@@ -1,6 +1,6 @@
 {
   "pack_id": "coaching",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name_en": "Coaching / training",
   "name_bn": "কোচিং / প্রশিক্ষণ",
   "modules": [
@@ -45,6 +45,72 @@
       "name_en": "Not now",
       "name_bn": "এখন না",
       "kind": "lost"
+    }
+  ],
+  "fields": [
+    {
+      "entity": "lead",
+      "key": "current_class",
+      "type": "text",
+      "label_en": "Current class",
+      "label_bn": "বর্তমান শ্রেণি",
+      "show_on_card": true
+    },
+    {
+      "entity": "lead",
+      "key": "target_exam",
+      "type": "text",
+      "label_en": "Target exam",
+      "label_bn": "লক্ষ্য পরীক্ষা"
+    },
+    {
+      "entity": "lead",
+      "key": "preferred_shift",
+      "type": "dropdown",
+      "label_en": "Preferred time",
+      "label_bn": "পছন্দের সময়",
+      "config": {
+        "options": [
+          {
+            "key": "morning",
+            "label_en": "Morning",
+            "label_bn": "সকাল"
+          },
+          {
+            "key": "afternoon",
+            "label_en": "Afternoon",
+            "label_bn": "দুপুর"
+          },
+          {
+            "key": "evening",
+            "label_en": "Evening",
+            "label_bn": "সন্ধ্যা"
+          }
+        ]
+      }
+    }
+  ],
+  "templates": [
+    {
+      "name": "ফ্রি ডেমো ক্লাস",
+      "category": "visit",
+      "body": "{first_name}, {institute}-এ {course}-এর একটি ফ্রি ডেমো ক্লাসে আসুন। সময় জানতে কল করুন: {my_phone}\nঠিকানা: {address}"
+    },
+    {
+      "name": "নতুন ব্যাচ শুরু",
+      "category": "follow_up",
+      "body": "{first_name}, {course}-এর নতুন ব্যাচ শীঘ্রই শুরু হচ্ছে। সিট সীমিত। কল করুন: {my_phone}"
+    }
+  ],
+  "rules": [
+    {
+      "starter": "welcome_sms"
+    },
+    {
+      "starter": "no_show_call"
+    },
+    {
+      "starter": "revive_not_now"
     }
   ]
 }

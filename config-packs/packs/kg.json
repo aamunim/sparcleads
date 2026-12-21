@@ -1,6 +1,6 @@
 {
   "pack_id": "kg",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name_en": "Kindergarten / pre-school",
   "name_bn": "কিন্ডারগার্টেন / প্রি-স্কুল",
   "modules": [
@@ -51,6 +51,53 @@
       "name_en": "Not now",
       "name_bn": "এখন না",
       "kind": "lost"
+    }
+  ],
+  "fields": [
+    {
+      "entity": "lead",
+      "key": "child_age",
+      "type": "integer",
+      "label_en": "Age of the child (years)",
+      "label_bn": "শিশুর বয়স (বছর)",
+      "show_on_card": true
+    },
+    {
+      "entity": "lead",
+      "key": "current_school",
+      "type": "text",
+      "label_en": "Current playgroup or school",
+      "label_bn": "বর্তমান প্লেগ্রুপ বা স্কুল"
+    },
+    {
+      "entity": "lead",
+      "key": "needs_transport",
+      "type": "yes_no",
+      "label_en": "Needs school transport",
+      "label_bn": "স্কুলের গাড়ি লাগবে"
+    }
+  ],
+  "templates": [
+    {
+      "name": "সাক্ষাৎকারের দিন",
+      "category": "admission",
+      "body": "আসসালামু আলাইকুম, {institute} থেকে {my_name} বলছি। {first_name}-এর ভর্তির সাক্ষাৎকারের দিন জানতে কল করুন: {my_phone}"
+    },
+    {
+      "name": "শিশুকে নিয়ে ক্যাম্পাস দেখুন",
+      "category": "visit",
+      "body": "{first_name}-কে নিয়ে একদিন আমাদের ক্যাম্পাস ঘুরে যান।\nঠিকানা: {address}\nম্যাপ: {map_link}\nঅফিস: {office_phone}"
+    }
+  ],
+  "rules": [
+    {
+      "starter": "welcome_sms"
+    },
+    {
+      "starter": "no_show_call"
+    },
+    {
+      "starter": "papers_reminder"
     }
   ]
 }

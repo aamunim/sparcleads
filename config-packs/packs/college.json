@@ -1,6 +1,6 @@
 {
   "pack_id": "college",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name_en": "College (HSC / degree)",
   "name_bn": "কলেজ (এইচএসসি / ডিগ্রি)",
   "modules": [
@@ -51,6 +51,138 @@
       "name_en": "Not now",
       "name_bn": "এখন না",
       "kind": "lost"
+    }
+  ],
+  "fields": [
+    {
+      "entity": "lead",
+      "key": "ssc_gpa",
+      "type": "decimal",
+      "label_en": "SSC GPA",
+      "label_bn": "এসএসসি জিপিএ",
+      "show_on_card": true
+    },
+    {
+      "entity": "lead",
+      "key": "ssc_group",
+      "type": "dropdown",
+      "label_en": "SSC group",
+      "label_bn": "এসএসসি বিভাগ",
+      "config": {
+        "options": [
+          {
+            "key": "science",
+            "label_en": "Science",
+            "label_bn": "বিজ্ঞান"
+          },
+          {
+            "key": "business",
+            "label_en": "Business studies",
+            "label_bn": "ব্যবসায় শিক্ষা"
+          },
+          {
+            "key": "humanities",
+            "label_en": "Humanities",
+            "label_bn": "মানবিক"
+          }
+        ]
+      }
+    },
+    {
+      "entity": "lead",
+      "key": "ssc_board",
+      "type": "dropdown",
+      "label_en": "SSC board",
+      "label_bn": "এসএসসি বোর্ড",
+      "config": {
+        "options": [
+          {
+            "key": "dhaka",
+            "label_en": "Dhaka",
+            "label_bn": "ঢাকা"
+          },
+          {
+            "key": "rajshahi",
+            "label_en": "Rajshahi",
+            "label_bn": "রাজশাহী"
+          },
+          {
+            "key": "chattogram",
+            "label_en": "Chattogram",
+            "label_bn": "চট্টগ্রাম"
+          },
+          {
+            "key": "cumilla",
+            "label_en": "Cumilla",
+            "label_bn": "কুমিল্লা"
+          },
+          {
+            "key": "jashore",
+            "label_en": "Jashore",
+            "label_bn": "যশোর"
+          },
+          {
+            "key": "barishal",
+            "label_en": "Barishal",
+            "label_bn": "বরিশাল"
+          },
+          {
+            "key": "sylhet",
+            "label_en": "Sylhet",
+            "label_bn": "সিলেট"
+          },
+          {
+            "key": "dinajpur",
+            "label_en": "Dinajpur",
+            "label_bn": "দিনাজপুর"
+          },
+          {
+            "key": "mymensingh",
+            "label_en": "Mymensingh",
+            "label_bn": "ময়মনসিংহ"
+          },
+          {
+            "key": "madrasah",
+            "label_en": "Madrasah",
+            "label_bn": "মাদ্রাসা"
+          },
+          {
+            "key": "technical",
+            "label_en": "Technical",
+            "label_bn": "কারিগরি"
+          }
+        ]
+      }
+    },
+    {
+      "entity": "lead",
+      "key": "needs_hostel",
+      "type": "yes_no",
+      "label_en": "Needs hostel",
+      "label_bn": "হোস্টেল লাগবে"
+    }
+  ],
+  "templates": [
+    {
+      "name": "এসএসসি ফলের পরে",
+      "category": "follow_up",
+      "body": "অভিনন্দন {first_name}! {institute}-এ {course}-এ ভর্তির সুযোগ নিয়ে কথা বলতে কল করুন: {my_phone}"
+    },
+    {
+      "name": "অনলাইন আবেদনে সাহায্য",
+      "category": "admission",
+      "body": "{first_name}, কলেজে অনলাইন আবেদনে সাহায্য লাগলে আমাদের অফিসে আসুন বা কল করুন: {my_phone}\nঠিকানা: {address}"
+    }
+  ],
+  "rules": [
+    {
+      "starter": "welcome_sms"
+    },
+    {
+      "starter": "speed_escalate"
+    },
+    {
+      "starter": "papers_reminder"
     }
   ]
 }

@@ -2949,7 +2949,7 @@
     <string name="ityp_adds">%1$dটি মডিউল · %2$dটি ধাপ · %3$dটি নতুন</string>
     <string name="ityp_already">আগে থেকেই একটা লেভেল</string>
     <string name="ityp_already_applied">এই সংস্করণ এই লেভেলে আগেই নেওয়া হয়েছে।</string>
-    <string name="ityp_applied_done">হয়ে গেছে: %1$dটি মডিউল চালু, %2$dটি ধাপ যোগ হয়েছে।</string>
+    <string name="ityp_applied_done">হয়ে গেছে: %1$dটি মডিউল চালু, %2$dটি ধাপ, %3$dটি লিড ফিল্ড, %4$dটি টেমপ্লেট ও %5$dটি খসড়া নিয়ম যোগ হয়েছে।</string>
     <string name="ityp_apply">প্রয়োগ করুন</string>
     <string name="ityp_back">পিছনে</string>
     <string name="ityp_blank">ফাঁকা থেকে</string>
@@ -2962,6 +2962,7 @@
     <string name="ityp_d_polytechnic">টেকনোলজি পছন্দ, বিটিইবি মেধা তালিকা</string>
     <string name="ityp_d_primary">ফর্ম বিক্রি, লটারি, অপেক্ষমাণ তালিকা</string>
     <string name="ityp_d_university">একাধিক ইনটেক, ভাইভা, অফার, স্কলারশিপ</string>
+    <string name="ityp_fields">লিড ফিল্ড</string>
     <string name="ityp_for_this_type">এই ধরনের জন্য</string>
     <string name="ityp_has_preset">প্রিসেট: %1$s %2$s</string>
     <string name="ityp_level_n">লেভেল %1$d</string>
@@ -2979,6 +2980,8 @@
     <string name="ityp_pick_title">আপনার প্রতিষ্ঠান কোন ধরনের?</string>
     <string name="ityp_preset">প্রিসেট</string>
     <string name="ityp_rename">নাম বদলান</string>
+    <string name="ityp_rules">অটোমেশন নিয়ম</string>
+    <string name="ityp_rules_note">নিয়মগুলো বন্ধ অবস্থায় আসবে। দেখে নিয়ে সেটিংস → নিয়ম থেকে চালু করুন।</string>
     <string name="ityp_safe">শুধু যোগ হয়, কিছু মোছে না। আপনার লিড, কল আর নিজের বানানো ধাপ যেমন আছে তেমনই থাকবে। ফিরিয়ে নিতে Settings → কনফিগ ইতিহাস দেখুন।</string>
     <string name="ityp_saved">সেভ হয়েছে।</string>
     <string name="ityp_see">দেখুন</string>
@@ -3004,6 +3007,7 @@
     <string name="ityp_t_primary">প্রাথমিক বিদ্যালয়</string>
     <string name="ityp_t_university">বিশ্ববিদ্যালয়</string>
     <string name="ityp_take">এই প্রিসেট নিন</string>
+    <string name="ityp_templates">মেসেজ টেমপ্লেট</string>
     <string name="ityp_title">ধরন ও লেভেল</string>
     <string name="ityp_update">নতুন সংস্করণ %1$s এসেছে</string>
     <string name="ityp_use_preset">প্রিসেট: %1$s</string>

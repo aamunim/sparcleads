@@ -2949,7 +2949,7 @@
     <string name="ityp_adds">%1$d modules · %2$d stages · %3$d new</string>
     <string name="ityp_already">Already a level</string>
     <string name="ityp_already_applied">This version is already applied to this level.</string>
-    <string name="ityp_applied_done">Done: %1$d modules switched on, %2$d stages added.</string>
+    <string name="ityp_applied_done">Done: %1$d modules switched on, %2$d stages, %3$d lead fields, %4$d templates and %5$d draft rules added.</string>
     <string name="ityp_apply">Apply</string>
     <string name="ityp_back">Back</string>
     <string name="ityp_blank">Start blank</string>
@@ -2962,6 +2962,7 @@
     <string name="ityp_d_polytechnic">Technology choice, BTEB merit list</string>
     <string name="ityp_d_primary">Form sale, lottery, waiting list</string>
     <string name="ityp_d_university">Several intakes, viva, offers, scholarships</string>
+    <string name="ityp_fields">Lead fields</string>
     <string name="ityp_for_this_type">for this type</string>
     <string name="ityp_has_preset">Preset: %1$s %2$s</string>
     <string name="ityp_level_n">Level %1$d</string>
@@ -2979,6 +2980,8 @@
     <string name="ityp_pick_title">What kind of institution is this?</string>
     <string name="ityp_preset">Preset</string>
     <string name="ityp_rename">Rename</string>
+    <string name="ityp_rules">Automation rules</string>
+    <string name="ityp_rules_note">Rules arrive switched off. Check them and turn them on in Settings → Rules.</string>
     <string name="ityp_safe">It only adds; nothing is removed. Your leads, calls and own stages stay as they are. To undo, use Settings → Configuration history.</string>
     <string name="ityp_saved">Saved.</string>
     <string name="ityp_see">See</string>
@@ -3004,6 +3007,7 @@
     <string name="ityp_t_primary">Primary school</string>
     <string name="ityp_t_university">University</string>
     <string name="ityp_take">Use this preset</string>
+    <string name="ityp_templates">Message templates</string>
     <string name="ityp_title">Type &amp; levels</string>
     <string name="ityp_update">Version %1$s is out</string>
     <string name="ityp_use_preset">Preset: %1$s</string>

@@ -33,9 +33,50 @@
       }
     },
     "settings": { "type": "object" },
-    "fields": { "type": "array", "items": { "type": "object" } },
-    "rules": { "type": "array", "items": { "type": "object" } },
-    "templates": { "type": "array", "items": { "type": "object" } },
+    "fields": {
+      "description": "Lead fields the pack adds (D286); a field with the same key is kept as it is.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["entity", "key", "type", "label_en", "label_bn"],
+        "additionalProperties": false,
+        "properties": {
+          "entity": { "const": "lead" },
+          "key": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" },
+          "type": { "enum": ["text", "long_text", "integer", "decimal", "date", "yes_no", "dropdown", "multi_select", "phone", "email", "url"] },
+          "label_en": { "type": "string", "minLength": 1, "maxLength": 60 },
+          "label_bn": { "type": "string", "minLength": 1, "maxLength": 60 },
+          "config": { "type": "object" },
+          "show_on_card": { "type": "boolean" }
+        }
+      }
+    },
+    "rules": {
+      "description": "Starter automation rules the pack adds as drafts (D286); the pack never switches one on.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["starter"],
+        "additionalProperties": false,
+        "properties": {
+          "starter": { "enum": ["welcome_sms", "no_show_call", "speed_escalate", "revive_not_now", "papers_reminder", "form_fee_stage"] }
+        }
+      }
+    },
+    "templates": {
+      "description": "Shared Bangla message templates the pack adds (D286); a shared template with the same name is kept.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "category", "body"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+          "category": { "enum": ["welcome", "fee", "visit", "admission", "papers", "follow_up", "event", "greeting", "feedback", "other"] },
+          "body": { "type": "string", "minLength": 1, "maxLength": 2000 }
+        }
+      }
+    },
     "documents": { "type": "array", "items": { "type": "object" } },
     "fee_plans": { "type": "array", "items": { "type": "object" } }
   }

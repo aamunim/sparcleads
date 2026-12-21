@@ -1,6 +1,6 @@
 {
   "pack_id": "polytechnic",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name_en": "Polytechnic / diploma",
   "name_bn": "পলিটেকনিক / ডিপ্লোমা",
   "modules": [
@@ -51,6 +51,53 @@
       "name_en": "Not now",
       "name_bn": "এখন না",
       "kind": "lost"
+    }
+  ],
+  "fields": [
+    {
+      "entity": "lead",
+      "key": "ssc_gpa",
+      "type": "decimal",
+      "label_en": "SSC GPA",
+      "label_bn": "এসএসসি জিপিএ"
+    },
+    {
+      "entity": "lead",
+      "key": "preferred_technology",
+      "type": "text",
+      "label_en": "Preferred technology",
+      "label_bn": "পছন্দের টেকনোলজি",
+      "show_on_card": true
+    },
+    {
+      "entity": "lead",
+      "key": "needs_hostel",
+      "type": "yes_no",
+      "label_en": "Needs hostel",
+      "label_bn": "হোস্টেল লাগবে"
+    }
+  ],
+  "templates": [
+    {
+      "name": "টেকনোলজি বাছাইয়ে সাহায্য",
+      "category": "follow_up",
+      "body": "{first_name}, কোন টেকনোলজি আপনার জন্য ভালো হবে তা নিয়ে কথা বলতে কল করুন: {my_phone}"
+    },
+    {
+      "name": "ভর্তি পরীক্ষার তথ্য",
+      "category": "admission",
+      "body": "{first_name}, {institute}-এর ভর্তি পরীক্ষার তারিখ ও প্রস্তুতির তথ্য জানতে কল করুন: {my_phone}"
+    }
+  ],
+  "rules": [
+    {
+      "starter": "welcome_sms"
+    },
+    {
+      "starter": "no_show_call"
+    },
+    {
+      "starter": "papers_reminder"
     }
   ]
 }
