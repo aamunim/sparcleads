@@ -136,7 +136,7 @@
   "sort_name": "নাম অ–য",
   "sort_not_contacted_longest": "সবচেয়ে বেশি দিন যোগাযোগ হয়নি",
   "sort_recently_contacted": "সম্প্রতি যোগাযোগ",
-  "sort_score": "ভর্তির সম্ভাবনা বেশি",
+  "sort_score": "স্কোর বেশি আগে",
   "group_overdue": "সময় পেরিয়েছে",
   "group_today": "আজ",
   "group_tomorrow": "আগামীকাল",
@@ -5611,5 +5611,16 @@
   "peek_note_hint": "ছোট একটা নোট লিখুন…",
   "peek_note_save": "নোট রাখুন",
   "peek_note_not_allowed": "এই লিডে আপনি নোট লিখতে পারবেন না।",
-  "peek_open": "লিড খুলুন"
+  "peek_open": "লিড খুলুন",
+  "leads_sort_chip": "সর্ট: %1$s",
+  "leads_pin": "এই সর্ট ও ফিল্টার ধরে রাখুন",
+  "leads_pin_on": "ধরে রাখা আছে। ছেড়ে দিতে চাপুন",
+  "leads_quick_hot": "🔥 খুব আগ্রহী",
+  "leads_quick_today": "আজকের কল",
+  "lfs_show_n": "%1$dটি লিড দেখান",
+  "lfs_fold_open": "এই অংশ খুলুন",
+  "lfs_fold_close": "এই অংশ বন্ধ করুন",
+  "lfs_fold_picked": "%1$dটি বাছা",
+  "leads_pin_kept": "📌 এই সর্ট ও ফিল্টার পরের বারও থাকবে।",
+  "leads_pin_freed": "পরের বার তালিকা নতুন করে শুরু হবে।"
 }

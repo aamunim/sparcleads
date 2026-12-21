@@ -3131,9 +3131,16 @@
     <string name="leads_my_list">My list</string>
     <string name="leads_no_match">No matching leads</string>
     <string name="leads_no_match_body">Try another search or change the filters.</string>
+    <string name="leads_pin">Keep this sort and these filters</string>
+    <string name="leads_pin_freed">The list will start fresh next time.</string>
+    <string name="leads_pin_kept">📌 This sort and these filters will stay next time.</string>
+    <string name="leads_pin_on">Kept in place. Tap to stop keeping</string>
+    <string name="leads_quick_hot">🔥 Hot</string>
+    <string name="leads_quick_today">Today\'s calls</string>
     <string name="leads_search_hint">Search name or number</string>
     <string name="leads_show_more">Show more</string>
     <string name="leads_sort">Sort: %1$s</string>
+    <string name="leads_sort_chip">Sort: %1$s</string>
     <string name="leads_sort_title">Sort leads</string>
     <string name="leads_starred">Starred</string>
     <string name="leads_title">Leads</string>
@@ -3237,6 +3244,9 @@
     <string name="lfs_f_negotiating">💰 Negotiating</string>
     <string name="lfs_f_none">No fee talk yet</string>
     <string name="lfs_f_paid">✓ Paid in full</string>
+    <string name="lfs_fold_close">Close this section</string>
+    <string name="lfs_fold_open">Open this section</string>
+    <string name="lfs_fold_picked">%1$d picked</string>
     <string name="lfs_lc_never">Never</string>
     <string name="lfs_lc_no_30d">Not in 30 days</string>
     <string name="lfs_lc_no_7d">Not in 7 days</string>
@@ -3266,6 +3276,7 @@
     <string name="lfs_share">Share with everyone</string>
     <string name="lfs_share_sub">Everyone sees it in their saved filters</string>
     <string name="lfs_show">Show leads</string>
+    <string name="lfs_show_n">Show %1$d leads</string>
     <string name="lfs_sub_n">%1$d filters picked</string>
     <string name="lfs_sub_none">Pick what to show on the Leads list</string>
     <string name="lfs_title">Filters</string>
@@ -4851,7 +4862,7 @@
     <string name="sort_not_contacted_longest">Not contacted longest</string>
     <string name="sort_oldest">Added: oldest</string>
     <string name="sort_recently_contacted">Recently contacted</string>
-    <string name="sort_score">Most likely to join</string>
+    <string name="sort_score">Highest score first</string>
     <string name="ss_active_x">Active · expires %1$s</string>
     <string name="ss_end_sessions">End all sessions</string>
     <string name="ss_message">Your admission application: see what is left, your papers and payment here: %1$s</string>

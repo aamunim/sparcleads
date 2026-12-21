@@ -3131,9 +3131,16 @@
     <string name="leads_my_list">আমার তালিকা</string>
     <string name="leads_no_match">মিলছে এমন লিড নেই</string>
     <string name="leads_no_match_body">অন্যভাবে খুঁজুন বা ফিল্টার বদলান।</string>
+    <string name="leads_pin">এই সর্ট ও ফিল্টার ধরে রাখুন</string>
+    <string name="leads_pin_freed">পরের বার তালিকা নতুন করে শুরু হবে।</string>
+    <string name="leads_pin_kept">📌 এই সর্ট ও ফিল্টার পরের বারও থাকবে।</string>
+    <string name="leads_pin_on">ধরে রাখা আছে। ছেড়ে দিতে চাপুন</string>
+    <string name="leads_quick_hot">🔥 খুব আগ্রহী</string>
+    <string name="leads_quick_today">আজকের কল</string>
     <string name="leads_search_hint">নাম বা নম্বর খুঁজুন</string>
     <string name="leads_show_more">আরও দেখুন</string>
     <string name="leads_sort">সাজানো: %1$s</string>
+    <string name="leads_sort_chip">সর্ট: %1$s</string>
     <string name="leads_sort_title">লিড সাজান</string>
     <string name="leads_starred">তারকা দেওয়া</string>
     <string name="leads_title">লিড</string>
@@ -3237,6 +3244,9 @@
     <string name="lfs_f_negotiating">💰 দরদাম চলছে</string>
     <string name="lfs_f_none">এখনো ফি নিয়ে কথা হয়নি</string>
     <string name="lfs_f_paid">✓ পুরো টাকা দেওয়া</string>
+    <string name="lfs_fold_close">এই অংশ বন্ধ করুন</string>
+    <string name="lfs_fold_open">এই অংশ খুলুন</string>
+    <string name="lfs_fold_picked">%1$dটি বাছা</string>
     <string name="lfs_lc_never">কখনো না</string>
     <string name="lfs_lc_no_30d">৩০ দিনে হয়নি</string>
     <string name="lfs_lc_no_7d">৭ দিনে হয়নি</string>
@@ -3266,6 +3276,7 @@
     <string name="lfs_share">সবার সাথে শেয়ার করুন</string>
     <string name="lfs_share_sub">সবাই তাদের সেভ করা ফিল্টারে দেখবেন</string>
     <string name="lfs_show">লিড দেখান</string>
+    <string name="lfs_show_n">%1$dটি লিড দেখান</string>
     <string name="lfs_sub_n">%1$dটি ফিল্টার বাছা হয়েছে</string>
     <string name="lfs_sub_none">লিড লিস্টে কী দেখাবে বেছে নিন</string>
     <string name="lfs_title">ফিল্টার</string>
@@ -4851,7 +4862,7 @@
     <string name="sort_not_contacted_longest">সবচেয়ে বেশি দিন যোগাযোগ হয়নি</string>
     <string name="sort_oldest">যোগ: পুরনো আগে</string>
     <string name="sort_recently_contacted">সম্প্রতি যোগাযোগ</string>
-    <string name="sort_score">ভর্তির সম্ভাবনা বেশি</string>
+    <string name="sort_score">স্কোর বেশি আগে</string>
     <string name="ss_active_x">চালু · মেয়াদ %1$s পর্যন্ত</string>
     <string name="ss_end_sessions">সব সেশন বন্ধ করুন</string>
     <string name="ss_message">আপনার ভর্তির আবেদন: কী বাকি আছে, কাগজপত্র ও পরিশোধ এখানে দেখুন: %1$s</string>

@@ -102,7 +102,17 @@ fun LeadsRoot(
         stack = stack.dropLast(1) + entry
     }
 
-    val list: LeadsViewModel = viewModel(key = "leads-$institutionId", factory = LeadsViewModel.factory(repo, me))
+    // 📌 keep in place (D278): the list starts from the sort and filters kept on this phone
+    val appContext = context.applicationContext
+    val kept = androidx.compose.runtime.remember(institutionId) {
+        com.sparcleads.atracker.core.data.LeadsPinStore.load(appContext, institutionId)
+    }
+    val list: LeadsViewModel = viewModel(
+        key = "leads-$institutionId",
+        factory = LeadsViewModel.factory(repo, me, kept) { q ->
+            com.sparcleads.atracker.core.data.LeadsPinStore.save(appContext, institutionId, q)
+        }
+    )
     val listState by list.state.collectAsStateWithLifecycle()
     val top = stack.last()
     // the screen a crash report or a new support topic names

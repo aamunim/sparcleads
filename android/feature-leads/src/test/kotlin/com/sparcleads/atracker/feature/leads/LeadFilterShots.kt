@@ -25,7 +25,7 @@ import org.robolectric.annotation.GraphicsMode
 /** The Leads filter screen (D236) in Bangla, with made-up sample data. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "bn-w390dp-h3700dp-xhdpi")
+@Config(sdk = [34], qualifiers = "bn-w390dp-h2400dp-xhdpi")
 class LeadFilterShots {
     @get:Rule val rule = createComposeRule()
 
@@ -52,6 +52,7 @@ class LeadFilterShots {
                         fee = "negotiating"
                     ),
                     nextCallCounts = com.sparcleads.atracker.core.model.NextCallCounts(4, 12, 7, 20, 31, 3),
+                    countFor = { 38 },
                     order = LeadFiltersConfig.DEFAULT,
                     lookups = Lookups(
                         stages = listOf(
@@ -83,6 +84,9 @@ class LeadFilterShots {
                 )
             }
         }
+        // let the Show button's count arrive
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.waitForIdle()
         rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/leads-filter-sheet.png")
     }
 }

@@ -1,7 +1,10 @@
 package com.sparcleads.atracker.feature.leads
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.sparcleads.atracker.core.model.DuplicateLead
 import com.sparcleads.atracker.core.model.FieldCondition
@@ -183,6 +186,36 @@ class LeadsShots {
                 filters = com.sparcleads.atracker.core.model.LeadFilters(
                     activity = com.sparcleads.atracker.core.model.ActivityFilter("wa_open", outcome = "sent", whenSel = "7d")
                 )
+            )
+        )
+    )
+
+    /** The sort sheet (D278): one row per sort with its icon. */
+    @Test fun sortSheet() {
+        rule.setContent {
+            AppTheme {
+                androidx.compose.foundation.layout.Box(
+                    androidx.compose.ui.Modifier.background(com.sparcleads.atracker.core.ui.At.colors.surface).padding(16.dp)
+                ) {
+                    SortOptions(com.sparcleads.atracker.core.model.LeadSort.RECENTLY_CONTACTED, aiChance = true) {}
+                }
+            }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/leads-sort.png")
+    }
+
+    /** 📌 kept in place, with the 🔥 Hot and Today's calls quick chips on (D278). */
+    @Test fun listPinned() = shot(
+        "leads-pinned",
+        state = LeadsState(
+            rows = rows.take(2),
+            total = 2,
+            lookups = lookups,
+            loading = false,
+            pinned = true,
+            query = com.sparcleads.atracker.core.data.LeadQuery(
+                sort = com.sparcleads.atracker.core.model.LeadSort.RECENTLY_CONTACTED,
+                filters = com.sparcleads.atracker.core.model.LeadFilters(ratings = listOf("hot"), nextCall = "today")
             )
         )
     )
