@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The brand blue of the app mark (core-ui primary). -->
+    <color name="ic_launcher_background">#2A47B8</color>
+    <!-- Start-up (D299): the cap on the brand blue, then the app theme. Below Android 12 the library
+         draws the same icon on the same colour. -->
+    <style name="Theme.AdmissionTracker.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.AdmissionTracker</item>
+    </style>
+</resources>

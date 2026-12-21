@@ -87,6 +87,7 @@ kotlin {
 
 dependencies {
     implementation(project(":core-model"))
+    implementation(libs.androidx.core.splashscreen)
     implementation(project(":core-ui"))
     implementation(project(":core-i18n"))
     implementation(project(":core-data"))
