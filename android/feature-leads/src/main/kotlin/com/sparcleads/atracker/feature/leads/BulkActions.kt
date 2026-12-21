@@ -265,7 +265,7 @@ internal fun BulkTiles(
                 ActionTile(AtIcons.FileText, stringResource(S.string.bulk_note), c.info, onNote, width = w)
                 ActionTile(AtIcons.Tag, stringResource(S.string.bulk_tags), c.sky, onTags, width = w)
                 ActionTile(AtIcons.Layers, stringResource(S.string.bulk_stage), c.info, onStage, width = w)
-                onGive?.let { ActionTile(AtIcons.Handshake, stringResource(S.string.ho_give_to), c.ai, it, width = w) }
+                onGive?.let { ActionTile(AtIcons.Handshake, stringResource(S.string.la_give), c.ai, it, width = w) }
                 onSms?.let { ActionTile(AtIcons.MessageSquare, stringResource(S.string.smsc_bulk), c.sky, it, width = w) }
                 ActionTile(AtIcons.Share2, stringResource(S.string.share_button), c.ok, onShare, width = w)
                 onDelete?.let { ActionTile(AtIcons.Trash2, stringResource(S.string.bulk_delete), c.danger, it, width = w) }
