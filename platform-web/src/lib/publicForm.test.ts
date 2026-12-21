@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   bdMobile,
+  coursesIn,
   customValues,
   errorText,
   fetchFormInfo,
@@ -200,5 +201,37 @@ describe("conditions and sections (D255)", () => {
       [null, ["class"]],
       ["পড়াশোনা", ["group_name", "hostel"]],
     ]);
+  });
+});
+
+describe("branches (D290)", () => {
+  const two: FormInfo = {
+    ...info,
+    branches: [
+      { id: "m", name: "Mirpur" },
+      { id: "u", name: "Uttara" },
+    ],
+    courses: [
+      { id: "c6", name: "Six", branch_id: "m" },
+      { id: "c7", name: "Seven" },
+      { id: "c8", name: "Eight", branch_id: "u" },
+    ],
+  };
+
+  it("narrows the classes to a branch and those for every branch", () => {
+    expect(coursesIn(two, "m").map((c) => c.id)).toEqual(["c6", "c7"]);
+    expect(coursesIn(two, "").map((c) => c.id)).toEqual(["c6", "c7", "c8"]);
+    expect(
+      coursesIn({ ...two, branches: [two.branches![0]] }, "m"),
+    ).toHaveLength(3);
+  });
+
+  it("refuses a class of another branch", () => {
+    expect(validate({ ...fields, course_id: "c8", branch_id: "m" }, two)).toBe(
+      "course",
+    );
+    expect(
+      validate({ ...fields, course_id: "c7", branch_id: "m" }, two),
+    ).toBeNull();
   });
 });

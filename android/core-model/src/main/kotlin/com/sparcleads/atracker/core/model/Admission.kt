@@ -38,8 +38,23 @@ data class AdmissionForm(
     @SerialName("papers_on_admit") val papersOnAdmit: String = "warn",
     @SerialName("kept_ref") val keptRef: String? = null,
     val year: YearRef? = null,
-    val courses: List<AdmissionCourse> = emptyList()
-)
+    val courses: List<AdmissionCourse> = emptyList(),
+    /** The lead's branch (D290). */
+    @SerialName("branch_id") val branchId: String? = null,
+    /** False when Settings → Structure hides the batch level: a class's one batch is picked by itself. */
+    @SerialName("show_batches") val showBatches: Boolean = true,
+    /** The active branches, only when there are two or more. */
+    val branches: List<StructBranch>? = null
+) {
+    val asksBranch: Boolean get() = (branches?.size ?: 0) > 1
+
+    /** The classes of a branch and those for every branch; all of them with no branch picked. */
+    fun coursesIn(branch: String?): List<AdmissionCourse> =
+        if (branch == null || !asksBranch) courses else courses.filter { it.branchId == null || it.branchId == branch }
+
+    /** The branch the sheet opens on: the lead's, else the picked class's. */
+    fun startBranch(courseId: String?): String? = if (!asksBranch) null else branchId ?: courses.firstOrNull { it.id == courseId }?.branchId
+}
 
 @Serializable
 data class AdmissionCourse(
@@ -47,6 +62,8 @@ data class AdmissionCourse(
     val name: String,
     @SerialName("name_bn") val nameBn: String? = null,
     @SerialName("short_code") val shortCode: String? = null,
+    /** The class's branch, or null for every branch (D290). */
+    @SerialName("branch_id") val branchId: String? = null,
     /** One of the lead's interested courses (★). */
     val interested: Boolean = false
 )
