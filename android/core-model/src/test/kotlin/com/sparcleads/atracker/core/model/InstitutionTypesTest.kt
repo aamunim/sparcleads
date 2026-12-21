@@ -61,9 +61,16 @@ class InstitutionTypesTest {
                "stages": [{"key": "new", "name_en": "New", "name_bn": "নতুন", "kind": "open", "exists": true},
                           {"key": "form_bought", "name_en": "Form bought", "name_bn": "ফর্ম কিনেছে", "kind": "open", "exists": false},
                           {"key": "enrolled", "name_en": "Enrolled", "name_bn": "ভর্তি", "kind": "won", "exists": false}],
+               "fields": [{"key": "current_class", "type": "text", "label_en": "Current class", "label_bn": "বর্তমান শ্রেণি", "exists": false}],
+               "templates": [{"name": "লটারির ফল", "category": "other", "exists": true}],
+               "rules": [{"key": "welcome_sms", "name_en": "Welcome SMS", "name_bn": "স্বাগত এসএমএস", "exists": false}],
+               "fields_added": 1, "templates_added": 0, "rules_added": 1,
                "modules_added": ["lottery"], "stages_added": 1, "already_applied": false}"""
         )
         assertEquals(1, p.modulesAdded)
+        assertEquals("Current class", p.fields.single().labelEn)
+        assertEquals(true, p.templates.single().exists)
+        assertEquals(1, p.rulesAdded)
         assertEquals(listOf("form_bought"), p.newStages.map { it.key })
     }
 

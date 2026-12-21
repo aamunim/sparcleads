@@ -20,7 +20,7 @@ create function pg_temp.as_user(p text) returns void language sql as $$
         'session_id', '5e550000-0000-4000-8000-00000000000' || p, 'role', 'authenticated', 'aal', 'aal1')::text, true)
 $$;
 
-select is((select count(*)::int from public.config_packs where pack_id in ('kg', 'school', 'college', 'polytechnic')), 4,
+select is((select count(distinct pack_id)::int from public.config_packs where pack_id in ('kg', 'school', 'college', 'polytechnic')), 4,
     'the four new packs are published');
 
 select pg_temp.as_user('a');

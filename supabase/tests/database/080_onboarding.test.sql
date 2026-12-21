@@ -48,7 +48,7 @@ select is((public.get_settings() -> 'branding' -> 'value' ->> 'short_name'), 'BC
 select throws_ok($$select public.apply_pack('main', 'coaching', true)$$, '22023', null, 'a pack needs the type first');
 select lives_ok($$select public.onboarding_save_step('types', '{"levels": [{"key": "main", "type": "coaching", "name": "Coaching", "pack_id": "coaching"}]}')$$,
     'the type step applies the coaching pack');
-select is((select pack_id || ' ' || pack_version from public.institution_levels where key = 'main'), 'coaching 0.1.0',
+select is((select pack_id || ' ' || pack_version from public.institution_levels where key = 'main'), 'coaching 0.2.0',
     'the level records the pack and its version');
 select is((public.apply_pack('main', 'coaching', false)) ->> 'already_applied', 'true', 'applying the same pack again changes nothing');
 select is((public.onboarding_checklist() ->> 'total')::int, 11, 'the checklist has 11 items');

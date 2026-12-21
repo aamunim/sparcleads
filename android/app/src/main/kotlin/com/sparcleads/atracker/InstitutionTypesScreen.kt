@@ -150,7 +150,7 @@ fun InstitutionTypesScreen(repo: TenantRepository, startPicking: Boolean, onBack
                         busy = true
                         scope.launch {
                             repo.applyPack(p.level.key, p.packId).onSuccess { r ->
-                                message = appliedText.format(r.modulesAdded, r.stagesAdded)
+                                message = appliedText.format(r.modulesAdded, r.stagesAdded, r.fieldsAdded, r.templatesAdded, r.rulesAdded)
                                 preview = null
                                 reload()
                             }.onFailure { error = it.message }
@@ -769,8 +769,49 @@ internal fun PackPreviewScreen(
                         }
                     }
                 }
+                PackItemsCard(
+                    stringResource(S.string.ityp_fields),
+                    x.fields.map { (if (bn) it.labelBn else it.labelEn) to it.exists }
+                )
+                PackItemsCard(stringResource(S.string.ityp_templates), x.templates.map { it.name to it.exists })
+                PackItemsCard(
+                    stringResource(S.string.ityp_rules),
+                    x.rules.map { (if (bn) it.nameBn else it.nameEn) to it.exists },
+                    note = stringResource(S.string.ityp_rules_note)
+                )
                 Banner(stringResource(S.string.ityp_safe), c.info, icon = AtIcons.ShieldCheck)
             }
         }
+    }
+}
+
+/** One preset list (D286): names with "new" or "already there"; hidden when the preset has none. */
+@Composable
+private fun PackItemsCard(title: String, items: List<Pair<String, Boolean>>, note: String? = null) {
+    if (items.isEmpty()) return
+    val c = At.colors
+    val fresh = items.count { !it.second }
+    AtCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, Modifier.weight(1f), style = At.type.heading, color = c.text)
+            if (fresh > 0) Pill(stringResource(S.string.ityp_n_new, fresh), c.ok)
+        }
+        items.forEach { (name, exists) ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.size(10.dp).clip(CircleShape).background(if (exists) c.textFaint else c.primary))
+                Text(
+                    name,
+                    Modifier.weight(1f),
+                    style = if (exists) At.type.body else At.type.name,
+                    color = c.text
+                )
+                Text(
+                    stringResource(if (exists) S.string.ityp_stage_have else S.string.ityp_stage_new),
+                    style = At.type.caption,
+                    color = if (exists) c.textMuted else c.ok.fg
+                )
+            }
+        }
+        note?.let { Text(it, style = At.type.bodySmall, color = c.textMuted) }
     }
 }

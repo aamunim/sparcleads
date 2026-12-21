@@ -1,6 +1,6 @@
 {
   "pack_id": "university",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name_en": "Private university",
   "name_bn": "বেসরকারি বিশ্ববিদ্যালয়",
   "modules": [
@@ -60,6 +60,82 @@
       "name_en": "Not now",
       "name_bn": "এখন না",
       "kind": "lost"
+    }
+  ],
+  "fields": [
+    {
+      "entity": "lead",
+      "key": "hsc_gpa",
+      "type": "decimal",
+      "label_en": "HSC GPA",
+      "label_bn": "এইচএসসি জিপিএ",
+      "show_on_card": true
+    },
+    {
+      "entity": "lead",
+      "key": "ssc_gpa",
+      "type": "decimal",
+      "label_en": "SSC GPA",
+      "label_bn": "এসএসসি জিপিএ"
+    },
+    {
+      "entity": "lead",
+      "key": "hsc_group",
+      "type": "dropdown",
+      "label_en": "HSC group",
+      "label_bn": "এইচএসসি বিভাগ",
+      "config": {
+        "options": [
+          {
+            "key": "science",
+            "label_en": "Science",
+            "label_bn": "বিজ্ঞান"
+          },
+          {
+            "key": "business",
+            "label_en": "Business studies",
+            "label_bn": "ব্যবসায় শিক্ষা"
+          },
+          {
+            "key": "humanities",
+            "label_en": "Humanities",
+            "label_bn": "মানবিক"
+          }
+        ]
+      }
+    },
+    {
+      "entity": "lead",
+      "key": "wants_scholarship",
+      "type": "yes_no",
+      "label_en": "Asks about scholarship",
+      "label_bn": "বৃত্তি জানতে চান"
+    }
+  ],
+  "templates": [
+    {
+      "name": "বৃত্তি ও ছাড়",
+      "category": "fee",
+      "body": "{first_name}, {institute}-এ ফলাফলের ভিত্তিতে বৃত্তি ও ছাড় আছে। আপনার জিপিএ নিয়ে কথা বলতে কল করুন: {my_phone}"
+    },
+    {
+      "name": "আবেদনের ফর্ম ফি",
+      "category": "fee",
+      "body": "{first_name}, {course}-এ আবেদনের ফর্ম ফি জমা দিলেই আপনার আবেদন শুরু হবে।\nফি: {fee}\nসাহায্য লাগলে: {my_phone}"
+    }
+  ],
+  "rules": [
+    {
+      "starter": "welcome_sms"
+    },
+    {
+      "starter": "speed_escalate"
+    },
+    {
+      "starter": "form_fee_stage"
+    },
+    {
+      "starter": "papers_reminder"
     }
   ]
 }

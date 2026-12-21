@@ -6,10 +6,13 @@ import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.sparcleads.atracker.core.model.InstitutionLevel
 import com.sparcleads.atracker.core.model.LevelDraft
+import com.sparcleads.atracker.core.model.PackField
 import com.sparcleads.atracker.core.model.PackInfo
 import com.sparcleads.atracker.core.model.PackModule
 import com.sparcleads.atracker.core.model.PackPreview
+import com.sparcleads.atracker.core.model.PackRule
 import com.sparcleads.atracker.core.model.PackStage
+import com.sparcleads.atracker.core.model.PackTemplate
 import com.sparcleads.atracker.core.model.TypesState
 import com.sparcleads.atracker.core.ui.AppTheme
 import org.junit.Rule
@@ -53,7 +56,22 @@ class TypesShots {
             PackStage("admitted", "Admitted", "ভর্তি", kind = "won", exists = true),
             PackStage("not_now", "Not now", "এখন না", kind = "lost", exists = true)
         ),
-        stagesAdded = 4
+        stagesAdded = 4,
+        fields = listOf(
+            PackField("current_class", "text", "Current class", "বর্তমান শ্রেণি"),
+            PackField("previous_school", "text", "Previous school", "আগের স্কুল", exists = true),
+            PackField("needs_transport", "yes_no", "Needs school transport", "স্কুল বাস লাগবে")
+        ),
+        templates = listOf(
+            PackTemplate("লটারির ফল"),
+            PackTemplate("ফর্ম জমার শেষ সময়", exists = true)
+        ),
+        rules = listOf(
+            PackRule("welcome_sms", "Welcome SMS", "নতুন লিডকে স্বাগত এসএমএস"),
+            PackRule("no_show_call", "Call no-shows", "না এলে কল করুন"),
+            PackRule("form_fee_stage", "Form fee moves stage", "ফর্ম ফি দিলে ধাপ বদল"),
+            PackRule("papers_reminder", "Papers reminder", "কাগজপত্রের রিমাইন্ডার", exists = true)
+        )
     )
 
     private fun shot(name: String, dark: Boolean = false, content: @Composable () -> Unit) {
@@ -82,7 +100,9 @@ class TypesShots {
         )
     }
 
-    @Test fun preview() = shot("types-preview") {
+    @Config(qualifiers = "bn-w390dp-h2100dp-xhdpi")
+    @Test
+    fun preview() = shot("types-preview") {
         PackPreviewScreen(preview, null, forDraft = true, levelName = "মাধ্যমিক শাখা", busy = false, onConfirm = {}, onBack = {})
     }
 

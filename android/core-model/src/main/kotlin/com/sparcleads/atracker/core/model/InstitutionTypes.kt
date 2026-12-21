@@ -48,6 +48,29 @@ data class PackStage(
     val exists: Boolean = false
 )
 
+/** A lead field a preset adds (D286); [exists] when the institution has a field with that key. */
+@Serializable
+data class PackField(
+    val key: String,
+    val type: String = "text",
+    @SerialName("label_en") val labelEn: String,
+    @SerialName("label_bn") val labelBn: String,
+    val exists: Boolean = false
+)
+
+/** A shared message template a preset adds (D286); [exists] when one with that name is there. */
+@Serializable
+data class PackTemplate(val name: String, val category: String = "other", val exists: Boolean = false)
+
+/** A starter rule a preset adds as a draft (D286); [exists] when the institution already has it. */
+@Serializable
+data class PackRule(
+    val key: String,
+    @SerialName("name_en") val nameEn: String,
+    @SerialName("name_bn") val nameBn: String,
+    val exists: Boolean = false
+)
+
 /** `apply_pack(level, pack, preview)`: what a preset adds, or what it just added. */
 @Serializable
 data class PackPreview(
@@ -58,6 +81,12 @@ data class PackPreview(
     val modules: List<PackModule> = emptyList(),
     val stages: List<PackStage> = emptyList(),
     @SerialName("stages_added") val stagesAdded: Int = 0,
+    val fields: List<PackField> = emptyList(),
+    val templates: List<PackTemplate> = emptyList(),
+    val rules: List<PackRule> = emptyList(),
+    @SerialName("fields_added") val fieldsAdded: Int = 0,
+    @SerialName("templates_added") val templatesAdded: Int = 0,
+    @SerialName("rules_added") val rulesAdded: Int = 0,
     @SerialName("already_applied") val alreadyApplied: Boolean = false
 ) {
     val modulesAdded: Int get() = modules.count { it.added }
