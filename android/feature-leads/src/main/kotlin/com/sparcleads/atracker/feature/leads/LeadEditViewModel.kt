@@ -15,6 +15,7 @@ import com.sparcleads.atracker.core.model.LeadDraft
 import com.sparcleads.atracker.core.model.LeadDrafts
 import com.sparcleads.atracker.core.model.LeadForm
 import com.sparcleads.atracker.core.model.Lookups
+import com.sparcleads.atracker.core.model.Structure
 import com.sparcleads.atracker.shared.BdMobile
 import java.util.UUID
 import kotlinx.coroutines.Job
@@ -47,7 +48,9 @@ data class LeadEditState(
     /** The institution's lead fields (D229), in order. */
     val fields: List<FieldDef> = emptyList(),
     /** The Add / Edit lead layout (D230): hidden and required fields, custom field order. */
-    val rules: FormRules = FormRules()
+    val rules: FormRules = FormRules(),
+    /** Branches, departments and classes (D289), for the branch and department chips; null until loaded. */
+    val structure: Structure? = null
 ) {
     val problems: List<LeadForm.Problem> get() =
         form.problems(coursesExist = lookups.courses.any { it.isActive } && rules.required("course"))
@@ -133,6 +136,9 @@ class LeadEditViewModel(
                     form = if (leadId == null && f.courseIds.isEmpty() && only != null) f.copy(courseIds = setOf(only)) else f
                 )
             }
+        }
+        viewModelScope.launch {
+            repo.structure().onSuccess { _state.value = _state.value.copy(structure = it) }
         }
         viewModelScope.launch {
             repo.fieldsList("lead").onSuccess { _state.value = _state.value.copy(fields = it) }

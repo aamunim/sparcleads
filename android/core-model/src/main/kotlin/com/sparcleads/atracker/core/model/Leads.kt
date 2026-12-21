@@ -77,6 +77,7 @@ data class Lead(
     @SerialName("whatsapp_number") val whatsappNumber: String? = null,
     @SerialName("whatsapp_username") val whatsappUsername: String? = null,
     val email: String? = null,
+    @SerialName("branch_id") val branchId: String? = null,
     val area: String? = null,
     val workplace: String? = null,
     @SerialName("guardian_name") val guardianName: String? = null,
@@ -232,7 +233,10 @@ data class LeadForm(
     val altPhoneIntro: String = "",
     val guardianPhoneIntro: String = "",
     /** Custom field values as typed, by field key (D229); see [CustomFields]. */
-    val custom: Map<String, String> = emptyMap()
+    val custom: Map<String, String> = emptyMap(),
+    /** The lead's branch (D289); the department only narrows the class chips and is not saved. */
+    val branchId: String? = null,
+    val departmentId: String? = null
 ) {
     enum class Problem {
         NAME_MISSING,
@@ -302,10 +306,17 @@ data class LeadForm(
         put2("phone_intro", if (phone.isBlank()) "" else phoneIntro)
         put2("alt_phone_intro", if (altPhone.isBlank()) "" else altPhoneIntro)
         put2("guardian_phone_intro", if (guardianPhone.isBlank()) "" else guardianPhoneIntro)
+        if (branchId != null || forEdit) put("branch_id", branchId)
     }
 
     /** Save & next keeps the source, courses and WhatsApp switch and clears the rest (§2.10.5). */
-    fun next(): LeadForm = LeadForm(courseIds = courseIds, sourceId = sourceId, whatsappOnPhone = whatsappOnPhone)
+    fun next(): LeadForm = LeadForm(
+        courseIds = courseIds,
+        sourceId = sourceId,
+        whatsappOnPhone = whatsappOnPhone,
+        branchId = branchId,
+        departmentId = departmentId
+    )
 
     companion object {
         const val INTRO_MAX = 200
@@ -340,7 +351,8 @@ data class LeadForm(
             notes = lead.notes.orEmpty(),
             phoneIntro = lead.phoneIntro.orEmpty(),
             altPhoneIntro = lead.altPhoneIntro.orEmpty(),
-            guardianPhoneIntro = lead.guardianPhoneIntro.orEmpty()
+            guardianPhoneIntro = lead.guardianPhoneIntro.orEmpty(),
+            branchId = lead.branchId
         )
     }
 }

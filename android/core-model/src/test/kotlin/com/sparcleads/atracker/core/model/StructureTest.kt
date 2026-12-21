@@ -100,4 +100,43 @@ class StructureTest {
         assertTrue(StructCopyResult().nothing)
         assertFalse(StructCopyResult(classes = 1).nothing)
     }
+
+    @Test
+    fun aClassFitsItsBranchAndDepartment() {
+        assertTrue(s.allows("c1", "b1", "d1"))
+        assertFalse(s.allows("c1", "b2", null))
+        assertFalse(s.allows("c2", "b1", "d1"))
+        assertTrue(s.allows("c3", "b2", null))
+        assertTrue(s.allows("unknown", "b2", "d2"))
+        assertEquals(30, s.free("c1"))
+        assertNull(s.free("c2"))
+        assertEquals("b1", s.branchOf("c1"))
+        assertTrue(s.asksBranch)
+        assertTrue(s.asksDepartment)
+        assertTrue(s.hasPlaces)
+    }
+
+    @Test
+    fun aMemberAreaKeepsDepartmentsOfItsBranches() {
+        val a = MemberArea().toggleBranch(s, "b1", many = true).toggleDepartment("d1")
+        assertEquals(MemberArea(listOf("b1"), listOf("d1")), a)
+        assertEquals(MemberArea(listOf("b2"), emptyList()), a.toggleBranch(s, "b2", many = false))
+        assertEquals(listOf("b1", "b2"), a.toggleBranch(s, "b2", many = true).branchIds)
+        assertTrue(MemberArea().whole)
+        val one = s.copy(settings = s.settings.copy(staffManyBranches = false))
+        assertFalse(MemberArea(listOf("b1", "b2")).ok(one))
+        assertTrue(MemberArea(listOf("b1", "b2")).ok(s))
+    }
+
+    @Test
+    fun filtersAndTheFormCarryTheBranch() {
+        val f = LeadFilters(branchIds = listOf("b1"), departmentIds = listOf("d1"))
+        assertEquals(listOf("branch", "department"), f.active())
+        assertEquals(f, LeadFilters.from(f.toJson()))
+        assertEquals(LeadFilters(departmentIds = listOf("d1")), f.without("branch"))
+        assertEquals("b1", LeadForm(name = "Rahim", branchId = "b1").toRow(forEdit = false)["branch_id"])
+        assertFalse(LeadForm(name = "Rahim").toRow(forEdit = false).containsKey("branch_id"))
+        assertTrue(LeadForm(name = "Rahim").toRow(forEdit = true).containsKey("branch_id"))
+        assertEquals("b1", LeadForm(branchId = "b1", departmentId = "d1").next().branchId)
+    }
 }

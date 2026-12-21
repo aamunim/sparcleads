@@ -39,10 +39,12 @@ import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.TenantRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.CreatedInvite
+import com.sparcleads.atracker.core.model.MemberArea
 import com.sparcleads.atracker.core.model.MemberRow
 import com.sparcleads.atracker.core.model.Members
 import com.sparcleads.atracker.core.model.PendingInvite
 import com.sparcleads.atracker.core.model.RoleChoice
+import com.sparcleads.atracker.core.model.Structure
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -75,7 +77,9 @@ fun MembersScreen(
     canSeeSecurity: Boolean = false,
     canSignOut: Boolean = false,
     canReset: Boolean = false,
-    canSeeTraining: Boolean = false
+    canSeeTraining: Boolean = false,
+    /** May limit members to branches and departments (users.manage, D289). */
+    canScope: Boolean = false
 ) {
     val scope = rememberCoroutineScope()
     var data by remember { mutableStateOf<Members?>(null) }
@@ -95,6 +99,8 @@ fun MembersScreen(
         scope.launch { repo.members().onSuccess { data = it }.onFailure { e -> error = e.message } }
     }
     LaunchedEffect(Unit) { reload() }
+    var structure by remember { mutableStateOf<Structure?>(null) }
+    LaunchedEffect(canScope) { if (canScope) repo.structure().onSuccess { structure = it } }
 
     if (inviting) {
         InviteDialog(data?.roles.orEmpty().filter { it.canOffer }, onCreate = { role, email, name, days ->
@@ -129,9 +135,10 @@ fun MembersScreen(
     editing?.let { m ->
         var practice by remember(m.userId) { mutableStateOf<Map<String, String>?>(null) }
         LaunchedEffect(m.userId) { if (canSeeTraining) repo.practiceProgressOf(m.userId).onSuccess { practice = it } }
-        MemberDialog(m, data?.roles.orEmpty(), practice, onSave = { role, active ->
+        MemberDialog(m, data?.roles.orEmpty(), practice, structure?.takeIf { canScope && it.hasPlaces }, onSave = { role, active, area ->
             scope.launch {
                 repo.updateMember(m.userId, role.takeIf { it != m.roleKey }, active.takeIf { it != (m.status == "active") })
+                    .mapCatching { if (area != null) repo.memberScopeSave(m.userId, area.branchIds, area.departmentIds).getOrThrow() }
                     .onSuccess {
                         editing = null
                         error = null
@@ -338,17 +345,25 @@ private fun MemberDialog(
     m: MemberRow,
     roles: List<RoleChoice>,
     practice: Map<String, String>?,
-    onSave: (String, Boolean) -> Unit,
+    structure: Structure?,
+    onSave: (String, Boolean, MemberArea?) -> Unit,
     onDismiss: () -> Unit
 ) {
     var role by remember { mutableStateOf(m.roleKey) }
     var active by remember { mutableStateOf(m.status == "active") }
+    val start = MemberArea(m.branchIds.orEmpty(), m.departmentIds.orEmpty())
+    var area by remember { mutableStateOf(start) }
+    var specific by remember { mutableStateOf(!start.whole) }
+    val picked = if (specific) area else MemberArea()
     AtSheet(
         title = m.name ?: m.email ?: "—",
         onDismiss = onDismiss,
         buttons = {
             OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
-            Button(onClick = { onSave(role, active) }) { Text(stringResource(S.string.common_save)) }
+            Button(
+                onClick = { onSave(role, active, picked.takeIf { it != start }) },
+                enabled = structure == null || picked.ok(structure)
+            ) { Text(stringResource(S.string.common_save)) }
         }
     ) {
         CapText(stringResource(S.string.members_role))
@@ -361,8 +376,72 @@ private fun MemberDialog(
             Text(stringResource(S.string.members_active), modifier = Modifier.weight(1f))
             androidx.compose.material3.Switch(active, onCheckedChange = { active = it })
         }
+        if (structure != null) {
+            MemberAreaPicks(structure, specific, area, onSpecific = { specific = it }, onArea = { area = it })
+        }
         practice?.let { done -> PracticeProgress(done) }
     }
+}
+
+/** Members → a member → Area (D289): the whole institution, or some branches and departments. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun MemberAreaPicks(
+    s: Structure,
+    specific: Boolean,
+    area: MemberArea,
+    onSpecific: (Boolean) -> Unit,
+    onArea: (MemberArea) -> Unit
+) {
+    val c = At.colors
+    CapText(stringResource(S.string.mem_area))
+    com.sparcleads.atracker.core.ui.Segmented(
+        listOf("all" to stringResource(S.string.mem_area_all), "some" to stringResource(S.string.mem_area_some)),
+        if (specific) "some" else "all",
+        { onSpecific(it == "some") }
+    )
+    if (!specific) {
+        Text(stringResource(S.string.mem_area_all_note), style = At.type.bodySmall, color = c.textMuted)
+        return
+    }
+    val branches = s.branches.filter { it.active || it.id in area.branchIds }
+    if (branches.isNotEmpty()) {
+        Text(
+            stringResource(if (s.settings.staffManyBranches) S.string.mem_area_branches else S.string.mem_area_branch_one),
+            style = At.type.bodySmall,
+            color = c.textMuted
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            branches.forEach { b ->
+                com.sparcleads.atracker.core.ui.FilterPill(
+                    b.name,
+                    b.id in area.branchIds,
+                    { onArea(area.toggleBranch(s, b.id, s.settings.staffManyBranches)) }
+                )
+            }
+        }
+    }
+    val depts = if (s.settings.useDepartments) {
+        s.departments.filter { d ->
+            (d.active || d.id in area.departmentIds) && (area.branchIds.isEmpty() || d.branchId == null || d.branchId in area.branchIds)
+        }
+    } else {
+        emptyList()
+    }
+    if (depts.isNotEmpty()) {
+        Text(stringResource(S.string.mem_area_depts), style = At.type.bodySmall, color = c.textMuted)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            depts.forEach { d ->
+                val label = if (area.branchIds.size == 1) d.name else listOfNotNull(d.name, s.branch(d.branchId)?.name).joinToString(" · ")
+                com.sparcleads.atracker.core.ui.FilterPill(label, d.id in area.departmentIds, { onArea(area.toggleDepartment(d.id)) })
+            }
+        }
+    }
+    Text(
+        stringResource(if (area.whole) S.string.mem_area_none_picked else S.string.mem_area_result),
+        style = At.type.bodySmall,
+        color = if (area.whole) c.warn.fg else c.textMuted
+    )
 }
 
 /** A pending invite's role, changed before it is accepted (`change_invitation_role`, D270). */

@@ -512,7 +512,8 @@ fun HomeScreen(
             canSeeSecurity = "*" in p || "security.view_staff" in p,
             canSignOut = "*" in p || "security.sign_out_others" in p,
             canReset = "*" in p || "security.reset_2fa" in p,
-            canSeeTraining = "*" in p || "training.view" in p
+            canSeeTraining = "*" in p || "training.view" in p,
+            canScope = status.bootstrap.institution.writable && ("*" in p || "users.manage" in p)
         )
         return
     }

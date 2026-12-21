@@ -320,6 +320,7 @@ class LeadRepository(private val api: SupabaseRpc) {
     /** What the filter sheet offers beyond [lookups]: tags, campaigns, lead types and people (D236). */
     suspend fun filterLists(): Result<FilterLists> = api.guard {
         val db = api.supabase.postgrest
+        val structureForFilters = structure().getOrNull()
         FilterLists(
             tags = db.from("tags").select { order("sort_order", Order.ASCENDING) }.decodeList<TagItem>().filter { it.isActive },
             campaigns = db.from("campaigns").select { order("name", Order.ASCENDING) }.decodeList<LookupItem>().filter { it.isActive },
@@ -327,7 +328,9 @@ class LeadRepository(private val api: SupabaseRpc) {
                 order("sort_order", Order.ASCENDING)
             }.decodeList<LookupItem>().filter { it.isActive },
             people = handoverPeople().getOrDefault(emptyList()),
-            batches = db.from("batches").select { order("sort_order", Order.ASCENDING) }.decodeList<BatchChoice>().filter { it.isActive }
+            batches = db.from("batches").select { order("sort_order", Order.ASCENDING) }.decodeList<BatchChoice>().filter { it.isActive },
+            branches = structureForFilters?.branches?.filter { it.active }.orEmpty(),
+            departments = structureForFilters?.takeIf { it.settings.useDepartments }?.departments?.filter { it.active }.orEmpty()
         )
     }
 
