@@ -1094,7 +1094,7 @@ internal fun ConsentTextBody(
         }, hint = stringResource(S.string.cns_text_hint), single = false)
         SetField(stringResource(S.string.cns_text_en), en, {
             en = it.take(300)
-        }, hint = stringResource(S.string.fl_en_hint), single = false)
+        }, hint = stringResource(S.string.cns_text_en_hint), single = false)
         CapText(stringResource(S.string.cns_text_channels))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("sms" to S.string.cns_ch_sms, "whatsapp" to S.string.cns_ch_wa, "email" to S.string.cns_ch_email).forEach { (k, label) ->
