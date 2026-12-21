@@ -2987,6 +2987,7 @@
     <string name="lcard_call_a11y">Call %1$s</string>
     <string name="lcard_last_contact">Last contact %1$s</string>
     <string name="lcard_not_called">Not called yet</string>
+    <string name="lcard_on_call">%1$s is on a call · %2$d min</string>
     <string name="lcard_stale">⏳ No contact for %1$d days</string>
     <string name="lcard_stale_short">⏳ %1$dd</string>
     <string name="lcard_star_a11y">Star %1$s</string>
@@ -3196,6 +3197,7 @@
     <string name="lfs_lc_no_7d">Not in 7 days</string>
     <string name="lfs_me">%1$s (me)</string>
     <string name="lfs_name">Name</string>
+    <string name="lfs_nc_count">%1$s · %2$d</string>
     <string name="lfs_nc_not_set">No call set</string>
     <string name="lfs_nc_overdue">Overdue</string>
     <string name="lfs_nc_today">Today</string>
@@ -3407,6 +3409,8 @@
     <string name="move_title">Move to %1$s</string>
     <string name="mq_inst">The institution\'s quiet hours: %1$s – %2$s</string>
     <string name="mq_inst_off">The institution has no quiet hours.</string>
+    <string name="mq_kinds_cap">Notices I get</string>
+    <string name="mq_kinds_sub">Owners choose their own. A kind turned off does not reach you here or by push.</string>
     <string name="mq_mine_cap">My quiet hours</string>
     <string name="mq_more_sub">Add your own quiet time to the institution\'s</string>
     <string name="mq_note">Ordinary notifications wait until both quiet times are over. Urgent ones, like an urgent hand over, still come at once.</string>

@@ -5544,5 +5544,9 @@
   "place_title": "Move the student",
   "place_now": "Now: %1$s",
   "place_hint": "The student ID stays the same. A full batch is refused unless overbooking is on.",
-  "place_moved_toast": "Student moved"
+  "place_moved_toast": "Student moved",
+  "mq_kinds_cap": "Notices I get",
+  "mq_kinds_sub": "Owners choose their own. A kind turned off does not reach you here or by push.",
+  "lfs_nc_count": "%1$s · %2$d",
+  "lcard_on_call": "%1$s is on a call · %2$d min"
 }

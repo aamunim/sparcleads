@@ -440,6 +440,15 @@ data class CallLock(
     @SerialName("can_override") val canOverride: Boolean = false
 )
 
+/** `active_call_locks` (§2.40, D274): someone else is on a call with a lead on the list. */
+@Serializable
+data class ActiveCallLock(
+    @SerialName("lead_id") val leadId: String,
+    @SerialName("by_name") val byName: String? = null,
+    val channel: String? = null,
+    val minutes: Int = 0
+)
+
 /** `recent_contact` (§2.39): someone else talked to the lead or wrote a note just now. */
 @Serializable
 data class RecentContact(

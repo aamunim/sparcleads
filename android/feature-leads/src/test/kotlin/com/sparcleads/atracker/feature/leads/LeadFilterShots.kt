@@ -51,6 +51,7 @@ class LeadFilterShots {
                         added = "2026-11-20..2026-12-05",
                         fee = "negotiating"
                     ),
+                    nextCallCounts = com.sparcleads.atracker.core.model.NextCallCounts(4, 12, 7, 20, 31, 3),
                     order = LeadFiltersConfig.DEFAULT,
                     lookups = Lookups(
                         stages = listOf(

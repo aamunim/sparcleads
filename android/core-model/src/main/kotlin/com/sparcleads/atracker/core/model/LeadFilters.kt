@@ -341,3 +341,26 @@ fun papersBadgeShown(stage: Stage?, admitted: Boolean, papersFrom: String, stage
     } ?: return true
     return stage.sortOrder >= start.sortOrder
 }
+
+/**
+ * `leads_next_call_counts()`: open leads I can see, by next-call day (D274). The filter sheet shows
+ * them on its Next call chips; "week" is today to seven days on, like the filter.
+ */
+@Serializable
+data class NextCallCounts(
+    val overdue: Int = 0,
+    val today: Int = 0,
+    val tomorrow: Int = 0,
+    @SerialName("this_week") val thisWeek: Int = 0,
+    val later: Int = 0,
+    @SerialName("not_set") val notSet: Int = 0
+) {
+    fun forChip(key: String): Int? = when (key) {
+        "overdue" -> overdue
+        "today" -> today
+        "tomorrow" -> tomorrow
+        "week" -> today + tomorrow + thisWeek
+        "not_set" -> notSet
+        else -> null
+    }
+}

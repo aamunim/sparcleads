@@ -389,7 +389,7 @@ fun HomeScreen(
         val back = { toolOpen = null }
         when (which) {
             "pushcheck" -> PushCheckScreen(notifications, onBack = back)
-            "quiet" -> MyQuietHoursScreen(notifications, onBack = back)
+            "quiet" -> MyQuietHoursScreen(notifications, isOwner = status.bootstrap.roleKey == "owner", onBack = back)
             "pushhealth" -> PushHealthScreen(notifications, roleName = { roleLabel(it) }, onBack = back)
             "whatsnew" -> WhatsNewScreen(leads, onBack = {
                 whatsNew = null

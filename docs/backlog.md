@@ -11,7 +11,7 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 - 2FA recovery codes; staff security done in D270. Login sessions & devices: done in D226/D227.
 - Change invitation role (done in D270), request/cancel closing (done in D244), "not me" report. (`reports_team_view` and `compare_money` are permission checks the app already makes; no screen needed.)
 - ~~Lead year, admission placement~~ done in D273; student ID rules done in D272.
-- Next-call counts, active call locks, lead score recalc, muted notifications, save phone call, inbound link, my institutions switcher.
+- ~~Next-call counts, active call locks, muted notifications~~ done in D274 (save phone call, my institutions, score recalc and inbound link need no new screen).
 - Platform console: config editor (`platform_set_config`), restore institution, gateway events, help editor, manual payment settle.
 
 ## 2. Spec features not built

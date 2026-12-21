@@ -190,6 +190,7 @@ fun LeadFilterBody(
     me: String?,
     canShare: Boolean,
     error: String?,
+    nextCallCounts: com.sparcleads.atracker.core.model.NextCallCounts? = null,
     onApply: (LeadFilters) -> Unit,
     onSave: (name: String, shared: Boolean, LeadFilters) -> Unit,
     onDeleteSaved: (SavedFilter) -> Unit,
@@ -306,7 +307,20 @@ fun LeadFilterBody(
                 when (key) {
                     "next_call" -> section(
                         key,
-                        withRange(LeadFilters.NEXT_CALL.map { it to stringResource(ncLabel(it)) }, f.nextCall) {
+                        withRange(
+                            LeadFilters.NEXT_CALL.map { k ->
+                                val n = nextCallCounts?.forChip(k)
+                                k to
+                                    if (n ==
+                                        null
+                                    ) {
+                                        stringResource(ncLabel(k))
+                                    } else {
+                                        stringResource(S.string.lfs_nc_count, stringResource(ncLabel(k)), n)
+                                    }
+                            },
+                            f.nextCall
+                        ) {
                             f =
                                 f.copy(nextCall = it)
                         }

@@ -168,3 +168,18 @@ data class QuietWindow(val start: String? = null, val end: String? = null) {
 /** `my_quiet_hours()`: the institution's quiet hours and the person's own (D265). */
 @Serializable
 data class MyQuietHours(val institution: QuietWindow? = null, val mine: QuietWindow? = null)
+
+/** A notification kind an Owner can mute for themselves (`notification_kinds`, §1.15 §3.5, D274). */
+@Serializable
+data class NoticeKind(
+    val key: String,
+    @SerialName("group_key") val groupKey: String = "system",
+    val switchable: Boolean = true,
+    val sort: Int = 0,
+    @SerialName("title_en") val titleEn: String = "",
+    @SerialName("title_bn") val titleBn: String = ""
+)
+
+/** The person's own row of `notification_prefs`. */
+@Serializable
+data class NoticePrefs(val muted: List<String> = emptyList())

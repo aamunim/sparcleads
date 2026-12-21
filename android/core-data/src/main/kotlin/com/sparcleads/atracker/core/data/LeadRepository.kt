@@ -1042,6 +1042,12 @@ class LeadRepository(private val api: SupabaseRpc) {
         }
     )
 
+    /** Who else is on a call with these leads right now; empty when the setting hides it on cards. */
+    suspend fun activeCallLocks(leadIds: List<String>): Result<List<com.sparcleads.atracker.core.model.ActiveCallLock>> = api.rpc(
+        "active_call_locks",
+        buildJsonObject { put("p_lead_ids", buildJsonArray { leadIds.take(300).forEach { add(JsonPrimitive(it)) } }) }
+    )
+
     suspend fun endCallLock(leadId: String?): Result<Unit> = api.rpcUnit("end_call_lock", buildJsonObject { put("p_lead_id", leadId) })
 
     /** Null when nobody else was in touch within the window. */
@@ -2696,6 +2702,10 @@ class LeadRepository(private val api: SupabaseRpc) {
     // --- Settings → Messaging rules (D233) ---
 
     /** Settings → Lead filters (D235): the whole list, its version, and the filters shared with everyone. */
+
+    /** Open leads by next-call day, for the filter chips (D274). */
+    suspend fun nextCallCounts(): Result<com.sparcleads.atracker.core.model.NextCallCounts> = api.rpc("leads_next_call_counts")
+
     suspend fun leadFilterSettings(): Result<LeadFilterSettings> = api.rpc("lead_filter_settings")
 
     suspend fun leadFiltersSave(value: JsonObject, version: Int): Result<LeadFilterSettings> = api.rpc(

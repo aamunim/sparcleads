@@ -4,6 +4,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.sparcleads.atracker.core.model.MyQuietHours
+import com.sparcleads.atracker.core.model.NoticeKind
 import com.sparcleads.atracker.core.model.QuietHours
 import com.sparcleads.atracker.core.model.QuietWindow
 import com.sparcleads.atracker.core.ui.AppTheme
@@ -33,5 +34,25 @@ class MyQuietHoursShots {
             }
         }
         rule.onRoot().captureRoboImage("build/outputs/roborazzi/app/my-quiet-hours.png")
+    }
+
+    @Test fun myQuietHoursOwner() {
+        rule.setContent {
+            AppTheme {
+                MyQuietHoursBody(
+                    data = MyQuietHours(QuietWindow("22:00", "08:00"), null),
+                    draft = null, changed = false, loadError = null, error = null, saved = false, busy = false,
+                    onChange = {}, onSave = {}, onRetry = {}, onBack = {},
+                    kinds = listOf(
+                        NoticeKind("assigned", titleEn = "Lead given to you", titleBn = "আপনাকে লিড দেওয়া হয়েছে"),
+                        NoticeKind("follow_up", titleEn = "Next call", titleBn = "পরের কল"),
+                        NoticeKind("lead_admitted", titleEn = "Lead admitted", titleBn = "লিড ভর্তি হয়েছে"),
+                        NoticeKind("leaderboard", titleEn = "Leaderboard", titleBn = "লিডারবোর্ড")
+                    ),
+                    muted = setOf("leaderboard")
+                )
+            }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/app/my-quiet-hours-owner.png")
     }
 }
