@@ -5644,5 +5644,6 @@
   "la_next_done": "Next call set",
   "la_stage_title": "Move to which stage?",
   "la_stage_more": "Needs more details",
-  "la_stage_done": "Stage changed"
+  "la_stage_done": "Stage changed",
+  "qc_open_lead": "Open lead"
 }

@@ -3989,6 +3989,7 @@
     <string name="pw_rule_common">এই পাসওয়ার্ড সহজে আন্দাজ করা যায় (চেনা শব্দ, সহজ সারি, বা নিজের ইমেইল/ফোন)। অন্য একটা দিন।</string>
     <string name="pw_rule_reused">এই পাসওয়ার্ড সম্প্রতি ব্যবহার করেছেন। আগের %1$dটা থেকে আলাদা একটা দিন।</string>
     <string name="pw_rule_short">আপনার প্রতিষ্ঠান কমপক্ষে %1$d অক্ষর চায়।</string>
+    <string name="qc_open_lead">লিড খুলুন</string>
     <string name="rating_cold">কম আগ্রহী</string>
     <string name="rating_hot">খুব আগ্রহী</string>
     <string name="rating_none">নেই</string>

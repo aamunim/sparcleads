@@ -115,6 +115,11 @@ fun LeadsRoot(
         }
     )
     val listState by list.state.collectAsStateWithLifecycle()
+    // calls from the list, the board and a hand-over go straight out; the result sheet opens here (D281)
+    val quickCall: QuickCallViewModel = viewModel(key = "quickcall-$institutionId", factory = QuickCallViewModel.factory(repo))
+    val callLead: (String) -> Unit = { id ->
+        quickCall.start(QuickCallTarget(id, listState.rows.firstOrNull { it.id == id }?.phone))
+    }
     val top = stack.last()
     // the screen a crash report or a new support topic names
     LaunchedEffect(top) { if (top != "support") CrashReporter.screen = top.substringBefore("/").substringBefore("?") }
@@ -137,7 +142,7 @@ fun LeadsRoot(
                         null
                     },
                     onHandovers = { push("handovers") },
-                    onCall = { push("leaddial/$it") },
+                    onCall = callLead,
                     showBack = bottomBar == null,
                     bulk = { ids, clear ->
                         BulkBar(
@@ -191,7 +196,7 @@ fun LeadsRoot(
                     },
                     // the long-press action sheet (D279), on the list and on the board
                     rowActions = LeadActionHandlers(
-                        onCall = { push("leaddial/$it") },
+                        onCall = callLead,
                         onSms = if (canSms) {
                             { row ->
                                 smsDraft = SmsDraft(listOf(row.id), row.name)
@@ -521,7 +526,7 @@ fun LeadsRoot(
                     repo = repo,
                     id = top.removePrefix("handover/"),
                     zone = zone,
-                    onOpenLead = { leadId, dial -> push(if (dial) "leaddial/$leadId" else "lead/$leadId") },
+                    onOpenLead = { leadId, dial -> if (dial) callLead(leadId) else push("lead/$leadId") },
                     onBack = { pop() }
                 )
                 top == "givemany" -> if (giveIds.isEmpty()) {
@@ -706,6 +711,16 @@ fun LeadsRoot(
                 }
             }
         }
+        QuickCallHost(
+            quickCall,
+            listState.lookups,
+            zone,
+            onOpenLead = { push("lead/$it") },
+            onSaved = {
+                list.refresh()
+                boardTick++
+            }
+        )
         // the tab bar shows only on the list itself (the Leads tab of Home)
         if (bottomBar != null && stack.size == 1 && (top == "list" || top == "students")) bottomBar()
     }

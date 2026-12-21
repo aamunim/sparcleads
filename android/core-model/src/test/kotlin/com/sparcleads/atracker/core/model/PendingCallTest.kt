@@ -24,4 +24,9 @@ class PendingCallTest {
         assertFalse(PendingCall.sameNumber("01300000001", "01300000002"))
         assertFalse(PendingCall.sameNumber(null, "01300000001"))
     }
+
+    @Test fun sourceIsTheLeadPageUnlessSaid() {
+        assertEquals(PendingCall.SOURCE_LEAD, PendingCall("l1", null, 0L, true).source)
+        assertEquals(PendingCall.SOURCE_LIST, PendingCall("l1", null, 0L, true, PendingCall.SOURCE_LIST).source)
+    }
 }

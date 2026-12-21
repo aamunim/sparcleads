@@ -8,15 +8,16 @@ import com.sparcleads.atracker.core.model.PendingCall
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Keeps the call placed from a lead page on the phone until its result is written (D276). */
+/** Keeps a placed call on the phone until its result is written (D276; from the list too, D281). */
 object PendingCallStore {
     private const val FILE = "pending_call"
 
     private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
-    fun start(context: Context, leadId: String, number: String?) {
+    fun start(context: Context, leadId: String, number: String?, source: String = PendingCall.SOURCE_LEAD) {
         prefs(context).edit()
             .putString("lead", leadId)
+            .putString("source", source)
             .putString("number", number)
             .putLong("at", System.currentTimeMillis())
             .putBoolean("left", false)
@@ -32,7 +33,13 @@ object PendingCallStore {
     fun get(context: Context): PendingCall? {
         val p = prefs(context)
         val lead = p.getString("lead", null) ?: return null
-        val call = PendingCall(lead, p.getString("number", null), p.getLong("at", 0L), p.getBoolean("left", false))
+        val call = PendingCall(
+            lead,
+            p.getString("number", null),
+            p.getLong("at", 0L),
+            p.getBoolean("left", false),
+            p.getString("source", null) ?: PendingCall.SOURCE_LEAD
+        )
         if (call.expired(System.currentTimeMillis())) {
             clear(context)
             return null
