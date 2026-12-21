@@ -65,13 +65,18 @@ internal fun LastTouchStrip(t: LastTouch, name: String, zone: ZoneId, onClick: (
     ) {
         Icon(icon, null, Modifier.padding(top = 2.dp).size(16.dp), tint = tone.fg)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                touchTitle(t) + " · " + LeadTime.dayTime(t.at, zone).orEmpty(),
-                style = At.type.bodySmall,
-                color = c.textMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            // the date always shows; a long title gives way
+            Row {
+                Text(
+                    touchTitle(t),
+                    style = At.type.bodySmall,
+                    color = c.textMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, false)
+                )
+                Text(" · " + LeadTime.dayTime(t.at, zone).orEmpty(), style = At.type.bodySmall, color = c.textMuted, maxLines = 1)
+            }
             t.text?.let { Text(it, style = At.type.bodySmall, color = c.textBody, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
     }
