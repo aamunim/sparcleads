@@ -8,6 +8,8 @@ import {
   auditArgs,
   auditCsv,
   canSuspend,
+  canRestore,
+  gatewayRef,
   dhakaLocalToIso,
   dhakaTime,
   inviteUrl,
@@ -127,5 +129,22 @@ describe('settingsFromForm', () => {
     expect(s.trial_days).toBe(14);
     expect(s.proration).toBe('none');
     expect(s.self_serve_signup).toBeUndefined();
+  });
+});
+
+describe('restore and gateway log (D285)', () => {
+  it('restores only unpaid, read-only, closing or pending-deletion institutions', () => {
+    expect(canRestore('read_only')).toBe(true);
+    expect(canRestore('pending_deletion')).toBe(true);
+    expect(canRestore('closing')).toBe(true);
+    expect(canRestore('active')).toBe(false);
+    expect(canRestore('suspended')).toBe(false);
+    expect(canRestore('deleted')).toBe(false);
+  });
+  it('cleans a gateway reference', () => {
+    expect(gatewayRef('  TRX123 ')).toBe('TRX123');
+    expect(gatewayRef('   ')).toBeNull();
+    expect(gatewayRef(null)).toBeNull();
+    expect(gatewayRef('x'.repeat(300))?.length).toBe(200);
   });
 });
