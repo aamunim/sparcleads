@@ -40,4 +40,4 @@ Admission Tracker দিয়ে স্কুল, কলেজ আর কোচ
 - It is off until the institution allows it, asked only after the in-app disclosure, and only SHA-256 hashes of Bangladesh mobile numbers leave the phone (D79, D85).
 - Attach a short screen recording: More → Call log sync → disclosure → Allow → a call shows on the lead.
 
-If Play refuses the declaration, the fallback is a Play build without the permission (spec §9139, option A).
+If Play refuses the declaration, the fallback is a Play build without the permission (the spec's "Google Play policy" item for call log sync, option A).
