@@ -3340,6 +3340,10 @@
     <string name="ls_visit_on_yes">Leads show a Campus visit card.</string>
     <string name="ls_visit_sub">Plan visits and follow up a no-show</string>
     <string name="ls_visit_title">Campus visit</string>
+    <string name="lt_call">Call</string>
+    <string name="lt_note">Note</string>
+    <string name="lt_open_a11y">Show %1$s\'s recent calls and notes</string>
+    <string name="lt_wa_call">WhatsApp call</string>
     <string name="members_active">Active</string>
     <string name="members_active_n">Active · %1$d</string>
     <string name="members_code_invite">Invite by code</string>
@@ -3829,6 +3833,15 @@
     <string name="papers_where">Where are the papers kept?</string>
     <string name="papers_with_us">with us</string>
     <string name="papers_with_us_long">The original is with us.</string>
+    <string name="peek_load_error">Could not load the calls and notes.</string>
+    <string name="peek_next_call">Next call %1$s</string>
+    <string name="peek_no_next">No next call set</string>
+    <string name="peek_none">No calls or notes yet.</string>
+    <string name="peek_note_hint">Write a quick note…</string>
+    <string name="peek_note_not_allowed">You cannot add a note to this lead.</string>
+    <string name="peek_note_save">Save note</string>
+    <string name="peek_open">Open lead</string>
+    <string name="peek_recent">Last calls and notes</string>
     <string name="phn_allow">Allow</string>
     <string name="phn_already_lead">Already a lead: %1$s</string>
     <string name="phn_call_log">Call log</string>

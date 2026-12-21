@@ -6080,6 +6080,9 @@ isOneToOne: false
 "lead_sms_send":
 { Args: { "p": Json }; Returns: Json
                            },
+"lead_touches":
+{ Args: { "p_lead_id": string,"p_limit"?: number }; Returns: Json
+                           },
 "lead_visible":
 { Args: { "p_assigned_to": string,"p_banked_at": string,"p_course_ids": (string)[],"p_created_by": string,"p_deleted_at": string,"p_institution_id": string,"p_merged_into": string }; Returns: boolean
                            },

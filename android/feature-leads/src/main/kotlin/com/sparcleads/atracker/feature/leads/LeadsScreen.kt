@@ -97,7 +97,10 @@ class LeadsActions(
     val setFilters: (LeadFilters) -> Unit = {},
     val openFilters: () -> Unit = {},
     val saveFilter: (String, Boolean, LeadFilters) -> Unit = { _, _, _ -> },
-    val deleteSavedFilter: (SavedFilter) -> Unit = {}
+    val deleteSavedFilter: (SavedFilter) -> Unit = {},
+    val peek: (String) -> Unit = {},
+    val closePeek: () -> Unit = {},
+    val peekNote: (String) -> Unit = {}
 )
 
 @Composable
@@ -132,7 +135,10 @@ fun LeadsScreen(
             setFilters = vm::setFilters,
             openFilters = vm::openFilters,
             saveFilter = vm::saveFilter,
-            deleteSavedFilter = vm::deleteSavedFilter
+            deleteSavedFilter = vm::deleteSavedFilter,
+            peek = vm::openPeek,
+            closePeek = vm::closePeek,
+            peekNote = vm::peekNote
         ),
         zone = zone,
         canAdd = canAdd,
@@ -356,10 +362,16 @@ fun LeadsContent(
                         if (marked.isNotEmpty()) marked = if (id in marked) marked - id else marked + id else onOpen(id)
                     }, onMark = { id ->
                         if (bulk != null) marked = if (id in marked) marked - id else marked + id
-                    }, onStar = actions.star, onCall = onCall)
+                    }, onStar = actions.star, onCall = onCall, onPeek = actions.peek)
                 }
             }
             if (marked.isNotEmpty() && bulk != null) bulk(marked.toList()) { marked = emptySet() }
+        }
+        // the peek sheet behind a card's last call or note (D277)
+        state.peek?.let { p ->
+            state.rows.firstOrNull { it.id == p.leadId }?.let { row ->
+                LeadPeekSheet(row, state, p, zone, actions.closePeek, actions.peekNote, onCall, onOpen)
+            }
         }
         if (canAdd && marked.isEmpty() && !(boardMode && board != null)) {
             AtFab(onAdd, stringResource(S.string.leads_add), Modifier.align(Alignment.BottomEnd).padding(AtSpace.screen))
@@ -377,7 +389,8 @@ private fun LeadList(
     onOpen: (String) -> Unit,
     onMark: (String) -> Unit,
     onStar: (LeadRow) -> Unit,
-    onCall: ((String) -> Unit)?
+    onCall: ((String) -> Unit)?,
+    onPeek: (String) -> Unit = {}
 ) {
     val now = remember(rows) { Instant.now() }
     val classic = ListDesignPrefs.design(LocalContext.current).collectAsStateWithLifecycle().value == ListDesignPrefs.CLASSIC
@@ -406,7 +419,7 @@ private fun LeadList(
                 if (classic) {
                     ClassicLeadRow(row, state, zone, now, group, row.id in marked, onOpen, onMark, onCall)
                 } else {
-                    LeadCard(row, state, zone, now, group, row.id in marked, onOpen, onMark, onStar, onCall)
+                    LeadCard(row, state, zone, now, group, row.id in marked, onOpen, onMark, onStar, onCall, onPeek)
                 }
             }
         }
@@ -432,7 +445,8 @@ private fun LeadCard(
     onOpen: (String) -> Unit,
     onMark: (String) -> Unit,
     onStar: (LeadRow) -> Unit,
-    onCall: ((String) -> Unit)?
+    onCall: ((String) -> Unit)?,
+    onPeek: (String) -> Unit = {}
 ) {
     val c = At.colors
     val context = LocalContext.current
@@ -504,12 +518,17 @@ private fun LeadCard(
             }
             val last = LeadTime.parse(row.lastContactedAt)
             val stale = staleDaysFor(last, now, state.staleDays, open = !closed)
-            if (stale != null) {
-                DotLine(stringResource(S.string.lcard_stale, stale), c.warn.fg)
-            } else if (last != null) {
-                DotLine(stringResource(S.string.lcard_last_contact, LeadTime.dayTime(row.lastContactedAt, zone).orEmpty()), c.ok.fg)
-            } else if (!closed) {
-                DotLine(stringResource(S.string.lcard_not_called), c.textFaint)
+            val touch = row.lastTouch
+            if (stale != null) DotLine(stringResource(S.string.lcard_stale, stale), c.warn.fg)
+            when {
+                // the last call or note stays on the card; a tap opens the peek sheet (D277)
+                touch != null -> LastTouchStrip(touch, row.name, zone) { onPeek(row.id) }
+                stale != null -> {}
+                last != null -> DotLine(
+                    stringResource(S.string.lcard_last_contact, LeadTime.dayTime(row.lastContactedAt, zone).orEmpty()),
+                    c.ok.fg
+                )
+                !closed -> DotLine(stringResource(S.string.lcard_not_called), c.textFaint)
             }
             row.activity?.let { h ->
                 val af = state.query.filters.activity

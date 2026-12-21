@@ -985,6 +985,15 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     // --- calls (20261202001200_calls.sql) ---
 
+    /** The newest calls and notes of a lead, newest first (D277). */
+    suspend fun touches(leadId: String, limit: Int = 3): Result<List<com.sparcleads.atracker.core.model.LastTouch>> = api.rpc(
+        "lead_touches",
+        buildJsonObject {
+            put("p_lead_id", leadId)
+            put("p_limit", limit)
+        }
+    )
+
     suspend fun calls(leadId: String): Result<LeadCalls> = api.rpc("lead_calls", buildJsonObject { put("p_lead_id", leadId) })
 
     /** A call written by hand from the Call result sheet; returns the call id. */

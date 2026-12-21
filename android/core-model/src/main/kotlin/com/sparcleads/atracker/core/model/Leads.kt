@@ -35,10 +35,29 @@ data class LeadRow(
     /** What the ⚡ Activity filter found (D238); only while that filter is on. */
     val activity: ActivityHit? = null,
     /** Today's WhatsApp opens (D242); null when none. */
-    val wa: WaToday? = null
+    val wa: WaToday? = null,
+    /** The last call or note (D277); null when there is none. */
+    @SerialName("last_touch") val lastTouch: LastTouch? = null
 ) {
     /** What the card shows under the name: phone, else WhatsApp number or @username. */
     val contact: String? get() = phone ?: whatsappNumber ?: whatsappUsername?.let { "@$it" }
+}
+
+/** A call or a note on a lead (D277): the last one on the card, the newest few in the peek sheet. */
+@Serializable
+data class LastTouch(
+    /** "call" or "note". */
+    val kind: String,
+    val at: String,
+    val by: String? = null,
+    val outcome: String? = null,
+    val direction: String? = null,
+    val channel: String? = null,
+    @SerialName("duration_sec") val durationSec: Int? = null,
+    val text: String? = null
+) {
+    val isNote: Boolean get() = kind == "note"
+    val isWhatsApp: Boolean get() = channel == "whatsapp"
 }
 
 @Serializable

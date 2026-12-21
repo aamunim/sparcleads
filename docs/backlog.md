@@ -7,7 +7,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 
 **Lead page corrections in progress (2026-12-21)**
 - [x] A (items 1, 2, 6): direct call, result sheet after the call, coming back keeps the page (D276).
-- [ ] B (item 3): last note or call with its date on the lead card; tap opens a peek sheet (needs a `leads_list` migration).
+- [x] B (item 3): last note or call with its date on the lead card; tap opens a peek sheet (D277).
 - [ ] C (item 4): tidier sort and filter sheets, quick chips, a "keep in place" pin.
 - [ ] D (item 5): long press opens an action sheet (list and pipeline board), bulk mode from there.
 

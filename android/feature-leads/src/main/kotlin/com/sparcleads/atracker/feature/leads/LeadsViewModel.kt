@@ -45,12 +45,26 @@ data class LeadsState(
     /** Next-call counts for the filter chips (D274). */
     val nextCallCounts: com.sparcleads.atracker.core.model.NextCallCounts? = null,
     /** Leads on the list someone else is calling now, by lead id (D274). */
-    val callLocks: Map<String, com.sparcleads.atracker.core.model.ActiveCallLock> = emptyMap()
+    val callLocks: Map<String, com.sparcleads.atracker.core.model.ActiveCallLock> = emptyMap(),
+    /** The peek sheet of one lead (D277). */
+    val peek: LeadPeek? = null
 ) {
     val endReached: Boolean get() = rows.size >= total
     val filtered: Boolean get() = query.search.isNotBlank() || query.mine || query.starred || query.includeClosed || query.aiHot ||
         !query.filters.isEmpty
 }
+
+/** The peek sheet of a lead card (D277); [touches] is null while loading. */
+data class LeadPeek(
+    val leadId: String,
+    val touches: List<com.sparcleads.atracker.core.model.LastTouch>? = null,
+    val error: Boolean = false,
+    val saving: Boolean = false,
+    /** Counts saved notes, so the sheet can clear its field. */
+    val noteSaved: Int = 0,
+    /** Set when a note could not be saved; empty means "not allowed for this lead". */
+    val noteError: String? = null
+)
 
 /** The Leads tab (§2.4): search after 300 ms, sorts, My list, starred, pages of 30. */
 class LeadsViewModel(private val repo: LeadRepository, private val me: String?) : ViewModel() {
@@ -165,6 +179,47 @@ class LeadsViewModel(private val repo: LeadRepository, private val me: String?) 
     }
 
     /** Optimistic ⭐; undone when the server says no (§2.18). */
+
+    /** Opens the peek sheet: the newest calls and notes of the lead. */
+    fun openPeek(id: String) {
+        _state.value = _state.value.copy(peek = LeadPeek(id))
+        viewModelScope.launch {
+            val r = repo.touches(id)
+            val p = _state.value.peek?.takeIf { it.leadId == id } ?: return@launch
+            _state.value = _state.value.copy(
+                peek = r.fold({ p.copy(touches = it, error = false) }, { p.copy(error = true) })
+            )
+        }
+    }
+
+    fun closePeek() {
+        _state.value = _state.value.copy(peek = null)
+    }
+
+    /** Adds a note from the peek sheet, then shows it on the card and in the sheet. */
+    fun peekNote(text: String) {
+        val p = _state.value.peek ?: return
+        if (text.isBlank() || p.saving) return
+        _state.value = _state.value.copy(peek = p.copy(saving = true, noteError = null))
+        viewModelScope.launch {
+            repo.bulkNote(listOf(p.leadId), text.trim()).fold({ res ->
+                if (res.done < 1) {
+                    _state.value = _state.value.copy(peek = _state.value.peek?.copy(saving = false, noteError = ""))
+                    return@launch
+                }
+                val touches = repo.touches(p.leadId).getOrNull()
+                val s = _state.value
+                val open = s.peek
+                _state.value = s.copy(
+                    peek = open?.copy(saving = false, noteSaved = open.noteSaved + 1, touches = touches ?: open.touches),
+                    rows = s.rows.map { if (it.id == p.leadId && touches != null) it.copy(lastTouch = touches.firstOrNull()) else it }
+                )
+            }, { e ->
+                _state.value = _state.value.copy(peek = _state.value.peek?.copy(saving = false, noteError = e.message.orEmpty()))
+            })
+        }
+    }
+
     fun star(row: LeadRow) {
         val on = !row.starred
         setStar(row.id, on)
