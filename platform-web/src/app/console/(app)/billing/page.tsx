@@ -43,6 +43,8 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
         title="Billing & invoices"
         subtitle={`${invoices.length} invoice(s)${openTotal ? ` · ${taka(openTotal)} open` : ''}${withSlip ? ` · ${withSlip} with a deposit slip to check` : ''}`}
         actions={
+          <>
+          <a className="btn secondary" href="/console/billing/events">Gateway log</a>
           <Drawer label="New coupon" title="New coupon, or change one">
             <p className="muted">Same code: only active, until and uses change.</p>
                   <form action={saveCoupon} className="stack">
@@ -64,6 +66,7 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
                     <button type="submit">Save coupon</button>
                   </form>
           </Drawer>
+          </>
         }
       />
       <Tabs label="Invoice state" active={status || 'all'}
@@ -89,7 +92,9 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
                         <Pill tone={p.status === 'succeeded' ? 'ok' : p.status === 'pending' ? 'warn' : p.status === 'failed' ? 'danger' : 'neutral'}>{p.method} {p.status}</Pill>
                         <span>{taka(p.amount)}</span>
                         {p.duplicate && <Pill tone="warn">duplicate</Pill>}
-                        {p.reference && <span className="muted">{p.reference}</span>}
+                        {p.reference && (p.reference.startsWith('bank:')
+                          ? <span className="muted">{p.reference}</span>
+                          : <a className="muted" href={`/console/billing/events?ref=${encodeURIComponent(p.reference)}`}>{p.reference}</a>)}
                         {p.refunded > 0 && <span className="muted">refunded {taka(p.refunded)}</span>}
                         {(p.status === 'succeeded' || (p.status === 'refunded' && p.refunded < p.amount)) && (
                           <Drawer label="Refund" variant="ghost" title={`Refund ${i.number}`}>

@@ -20,6 +20,19 @@ export function canSuspend(status: string): boolean {
   return !['suspended', 'pending_deletion', 'deleted'].includes(status);
 }
 
+/** Statuses `platform_restore_institution` brings back to active (D285): unpaid, read-only, closing or waiting for deletion. */
+export const RESTORABLE = ['past_due', 'grace', 'read_only', 'pending_deletion', 'closing'] as const;
+
+export function canRestore(status: string): boolean {
+  return (RESTORABLE as readonly string[]).includes(status);
+}
+
+/** A gateway reference as typed: trimmed, at most 200 characters, or null when empty. */
+export function gatewayRef(raw: string | null | undefined): string | null {
+  const v = (raw ?? '').trim().slice(0, 200);
+  return v === '' ? null : v;
+}
+
 /** A short name for /i/<slug>/… from the institution's name: "Green School, Dhaka" → "green-school-dhaka". */
 export function slugFromName(name: string): string {
   return name

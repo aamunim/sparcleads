@@ -19,7 +19,10 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - [ ] Later: "days in this stage" on board cards and columns (needs a stage-changed time on leads); drag a card to another stage.
 
 **Server built, no screen (left from the server-only run, parts 7–8)**
-- Part 7, platform console: config editor (`platform_set_config`), restore an institution (`platform_restore_institution`), gateway events (`platform_gateway_events`), help editor and its feedback (`platform_help_save`, `platform_help_feedback`), manual payment settle (`billing_payment_settle`).
+- Part 7, platform console:
+  - [x] Restore an institution and the gateway log (D285).
+  - [x] Config editor: covered by Settings (D216); only the Android package name stays SQL-only. Manual settle: Confirm payment already does it; `billing_payment_settle` is for the gateway callback only (D285).
+  - [ ] Help editor and its feedback (`platform_help_save`, `platform_help_feedback`; needs a list RPC).
 - Part 8, public web: the opt-out page behind the STOP link (`optout_page_submit`).
 
 **Spec features not built**

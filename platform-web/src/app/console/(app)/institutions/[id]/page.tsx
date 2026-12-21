@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { GRANT_STATE, canSuspend, dhakaTime, statusLabel } from '@/lib/console';
+import { GRANT_STATE, canRestore, canSuspend, dhakaTime, statusLabel } from '@/lib/console';
 import { INSTITUTION_TABS, healthTone, initials, institutionTab, invoiceTone, taka, type InstitutionTab } from '@/lib/consoleUi';
 import { serverSupabase } from '@/lib/supabase/server';
 import { Drawer } from '@/components/console/Drawer';
@@ -9,7 +9,7 @@ import { savePack } from '../../packs/actions';
 import { setPlan } from '../../plans/actions';
 import { adjustBilling } from '../../billing/actions';
 import { requestSupport } from './support/actions';
-import { addNote, adjustCredits } from '../actions';
+import { addNote, adjustCredits, restoreInstitution } from '../actions';
 import { breakGlass, requestDelete } from '../../deletions/actions';
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> };
@@ -482,6 +482,20 @@ export default async function InstitutionPage({ params, searchParams }: Props) {
 
       {tab === 'danger' && (
         <div className="grid">
+          {canRestore(status) && (
+            <Card title="Restore">
+              <p className="muted">
+                Status is now <strong>{statusLabel(status)}</strong>. Restoring makes it active again right away: everyone can work, and
+                closing or deletion is cancelled. Unpaid invoices stay open, so the billing timer can start again until they are paid.
+              </p>
+              <form action={restoreInstitution} className="stack">
+                <input type="hidden" name="institution" value={inst.id} />
+                <Tab value="danger" />
+                <label>Reason<input name="reason" required minLength={3} maxLength={300} placeholder="Paid by bank, Owner changed their mind…" /></label>
+                <button type="submit">Restore to active</button>
+              </form>
+            </Card>
+          )}
           {(canSuspend(status) || status === 'suspended') && (
             <Card title={status === 'suspended' ? 'Enable again' : 'Suspend'} className="danger">
               <p className="muted">{status === 'suspended' ? 'Everyone can sign in and work again.' : 'Nobody can sign in until you enable it. Data stays.'}</p>

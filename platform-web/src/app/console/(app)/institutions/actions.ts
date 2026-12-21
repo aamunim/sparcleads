@@ -50,3 +50,15 @@ export async function adjustCredits(form: FormData): Promise<void> {
   }
   redirect(institutionBack(inst, form, msg));
 }
+
+// Restore an institution (D285): unpaid, read-only, closing or pending deletion back to active. Audited with the reason.
+export async function restoreInstitution(form: FormData): Promise<void> {
+  const supabase = await serverSupabase();
+  const inst = String(form.get('institution') ?? '');
+  let msg = 'Restored. The institution is active again.';
+  if (supabase) {
+    const { error } = await supabase.rpc('platform_restore_institution', { p_id: inst, p_reason: String(form.get('reason') ?? '') });
+    if (error) msg = error.message;
+  }
+  redirect(institutionBack(inst, form, msg));
+}
