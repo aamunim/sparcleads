@@ -268,6 +268,7 @@
     <string name="adm_year_batch">Batch start</string>
     <string name="adm_year_from">The year in the ID</string>
     <string name="admit_all_branches">Every branch</string>
+    <string name="admit_all_departments">Every department</string>
     <string name="admit_batch">Batch</string>
     <string name="admit_batch_required">Batch *</string>
     <string name="admit_button">Mark admitted</string>

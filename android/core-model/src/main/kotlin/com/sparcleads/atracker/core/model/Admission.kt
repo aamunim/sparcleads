@@ -44,13 +44,27 @@ data class AdmissionForm(
     /** False when Settings → Structure hides the batch level: a class's one batch is picked by itself. */
     @SerialName("show_batches") val showBatches: Boolean = true,
     /** The active branches, only when there are two or more. */
-    val branches: List<StructBranch>? = null
+    val branches: List<StructBranch>? = null,
+    /** The active departments, only when Settings → Structure has them on (D293). */
+    val departments: List<Department>? = null
 ) {
     val asksBranch: Boolean get() = (branches?.size ?: 0) > 1
+    val asksDepartment: Boolean get() = !departments.isNullOrEmpty()
 
-    /** The classes of a branch and those for every branch; all of them with no branch picked. */
-    fun coursesIn(branch: String?): List<AdmissionCourse> =
-        if (branch == null || !asksBranch) courses else courses.filter { it.branchId == null || it.branchId == branch }
+    /** The departments of a branch and those for every branch; all of them with no branch picked. */
+    fun departmentsIn(branch: String?): List<Department> =
+        departments.orEmpty().filter { branch == null || !asksBranch || it.branchId == null || it.branchId == branch }
+
+    fun departmentName(id: String?): String? = departments?.firstOrNull { it.id == id }?.name
+
+    /**
+     * The classes of a branch and those for every branch (all of them with no branch picked), narrowed to a
+     * department when one is picked.
+     */
+    fun coursesIn(branch: String?, department: String? = null): List<AdmissionCourse> = courses.filter {
+        (branch == null || !asksBranch || it.branchId == null || it.branchId == branch) &&
+            (department == null || !asksDepartment || it.departmentId == department)
+    }
 
     /** The branch the sheet opens on: the lead's, else the picked class's. */
     fun startBranch(courseId: String?): String? = if (!asksBranch) null else branchId ?: courses.firstOrNull { it.id == courseId }?.branchId
@@ -64,6 +78,8 @@ data class AdmissionCourse(
     @SerialName("short_code") val shortCode: String? = null,
     /** The class's branch, or null for every branch (D290). */
     @SerialName("branch_id") val branchId: String? = null,
+    /** The class's department, if any (D293). */
+    @SerialName("department_id") val departmentId: String? = null,
     /** One of the lead's interested courses (★). */
     val interested: Boolean = false
 )

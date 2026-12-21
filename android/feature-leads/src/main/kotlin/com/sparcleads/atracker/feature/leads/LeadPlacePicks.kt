@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.FormRules
 import com.sparcleads.atracker.core.model.LeadForm
 import com.sparcleads.atracker.core.model.Structure
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -38,22 +39,31 @@ fun LeadForm.withDepartment(s: Structure, departmentId: String?): LeadForm {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun LeadPlacePicks(s: Structure, form: LeadForm, onChange: (LeadForm) -> Unit) {
-    if (s.asksBranch) {
-        CapText(stringResource(S.string.lead_branch))
+internal fun LeadPlacePicks(
+    s: Structure,
+    form: LeadForm,
+    rules: FormRules = FormRules(),
+    missing: Set<String> = emptySet(),
+    onChange: (LeadForm) -> Unit
+) {
+    // Settings → Forms may require or hide each one (D293)
+    fun star(k: String) = if (rules.required(k)) " *" else ""
+    if (s.asksBranch && !rules.hidden("branch")) {
+        CapText(stringResource(S.string.lead_branch) + star("branch"))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             s.branches.filter { it.active || it.id == form.branchId }.forEach { b ->
                 val on = form.branchId == b.id
                 FilterPill(b.name, on, { onChange(form.withBranch(s, if (on) null else b.id)) }, icon = if (on) AtIcons.Check else null)
             }
         }
+        MissingLine("branch" in missing)
     }
-    if (s.asksDepartment) {
+    if (s.asksDepartment && !rules.hidden("department")) {
         val shown = s.departments.filter { d ->
             (d.active || d.id == form.departmentId) && (form.branchId == null || d.branchId == null || d.branchId == form.branchId)
         }
         if (shown.isNotEmpty()) {
-            CapText(stringResource(S.string.lead_department))
+            CapText(stringResource(S.string.lead_department) + star("department"))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 shown.forEach { d ->
                     val on = form.departmentId == d.id
@@ -68,6 +78,7 @@ internal fun LeadPlacePicks(s: Structure, form: LeadForm, onChange: (LeadForm) -
                     }, icon = if (on) AtIcons.Check else null)
                 }
             }
+            MissingLine("department" in missing)
         }
     }
 }

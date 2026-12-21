@@ -93,6 +93,7 @@ internal fun AdmitSheet(
     var loadError by remember { mutableStateOf<String?>(null) }
     var course by remember { mutableStateOf<String?>(null) }
     var branch by remember { mutableStateOf<String?>(null) }
+    var department by remember { mutableStateOf<String?>(null) }
     var batches by remember { mutableStateOf<List<AdmissionBatch>?>(null) }
     var batch by remember { mutableStateOf<String?>(null) }
     var section by remember { mutableStateOf<String?>(null) }
@@ -115,6 +116,7 @@ internal fun AdmitSheet(
             form = f
             course = f.courses.singleOrNull { it.interested }?.id ?: f.courses.singleOrNull()?.id
             branch = f.startBranch(course)
+            department = f.courses.firstOrNull { it.id == course }?.departmentId?.takeIf { f.asksDepartment }
         }.onFailure { loadError = it.message }
     }
     LaunchedEffect(course) {
@@ -194,7 +196,15 @@ internal fun AdmitSheet(
             )
         }
 
-        AdmitClassPicks(f, branch, course, onBranch = { branch = it }, onCourse = { course = it })
+        AdmitClassPicks(
+            f,
+            AdmitPick(branch, department, course),
+            onPick = { p ->
+                branch = p.branch
+                department = p.department
+                course = p.course
+            }
+        )
 
         val list = batches
         val batchShown = f.showBatches || (list?.size ?: 0) > 1
@@ -514,34 +524,63 @@ internal fun AdmitButton(enabled: Boolean, onClick: () -> Unit) {
     )
 }
 
-/** The class chips of Mark admitted, after the branch chips when there are two or more branches (D290). */
+/** What the place chips of Mark admitted hold: branch, department and class (D290, D293). */
+internal data class AdmitPick(val branch: String?, val department: String?, val course: String?)
+
+/**
+ * The place chips of Mark admitted: branch (two or more branches, D290), department (when on, D293), then the
+ * classes of those; picking a class picks its branch and department.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun AdmitClassPicks(f: AdmissionForm, branch: String?, course: String?, onBranch: (String?) -> Unit, onCourse: (String?) -> Unit) {
-    // two or more branches (D290): the lead's branch first, its classes and theirs alone
+internal fun AdmitClassPicks(f: AdmissionForm, pick: AdmitPick, onPick: (AdmitPick) -> Unit) {
+    val (branch, department, course) = pick
+    // a narrower choice drops a class (or department) that no longer fits
+    fun narrowed(b: String?, d: String?): AdmitPick {
+        val dep = d?.takeIf { id -> f.departmentsIn(b).any { it.id == id } }
+        return AdmitPick(b, dep, course?.takeIf { id -> f.coursesIn(b, dep).any { it.id == id } })
+    }
     if (f.asksBranch) {
         CapText(stringResource(S.string.lead_branch))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilterPill(stringResource(S.string.admit_all_branches), selected = branch == null, onClick = { onBranch(null) })
+            FilterPill(stringResource(S.string.admit_all_branches), selected = branch == null, onClick = {
+                onPick(narrowed(null, department))
+            })
             f.branches.orEmpty().forEach { b ->
-                FilterPill(b.name, selected = branch == b.id, onClick = {
-                    onBranch(b.id)
-                    if (f.coursesIn(b.id).none { it.id == course }) onCourse(null)
-                })
+                FilterPill(b.name, selected = branch == b.id, onClick = { onPick(narrowed(b.id, department)) })
             }
         }
     }
-    val shownCourses = f.coursesIn(branch)
+    val departments = f.departmentsIn(branch)
+    if (f.asksDepartment && departments.isNotEmpty()) {
+        CapText(stringResource(S.string.lead_department))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterPill(stringResource(S.string.admit_all_departments), selected = department == null, onClick = {
+                onPick(narrowed(branch, null))
+            })
+            departments.forEach { d ->
+                FilterPill(d.name, selected = department == d.id, onClick = { onPick(narrowed(branch, d.id)) })
+            }
+        }
+    }
+    val shownCourses = f.coursesIn(branch, department)
     CapText(stringResource(S.string.admit_course))
     if (shownCourses.isEmpty()) Text(stringResource(S.string.admit_no_courses), color = At.colors.textMuted)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         shownCourses.forEach { c ->
+            // with no department picked, the department tells two "Class Six"es apart
+            val dep = if (department == null) f.departmentName(c.departmentId) else null
             FilterPill(
-                (if (c.interested) "★ " else "") + localName(c.name, c.nameBn),
+                (if (c.interested) "★ " else "") + listOfNotNull(localName(c.name, c.nameBn), dep).joinToString(" · "),
                 selected = course == c.id,
                 onClick = {
-                    onCourse(c.id)
-                    if (c.branchId != null && f.asksBranch) onBranch(c.branchId)
+                    onPick(
+                        AdmitPick(
+                            if (c.branchId != null && f.asksBranch) c.branchId else branch,
+                            if (f.asksDepartment) c.departmentId ?: department else department,
+                            c.id
+                        )
+                    )
                 }
             )
         }

@@ -24,7 +24,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Add lead: the branch and department chips (D289); Mark admitted: branch and class chips (D290). Bangla, made-up data. */
+/** Add lead: the branch and department chips (D289); Mark admitted: branch, department and class chips (D290, D293). Bangla, made-up data. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "bn-w390dp-h600dp-xhdpi")
@@ -62,10 +62,15 @@ class LeadPlaceShots {
             branchId = "m",
             branches = listOf(StructBranch("m", "মিরপুর"), StructBranch("u", "উত্তরা")),
             courses = listOf(
-                AdmissionCourse("c6", "Class Six", "ষষ্ঠ শ্রেণি", branchId = "m", interested = true),
-                AdmissionCourse("c7", "Class Seven", "সপ্তম শ্রেণি", branchId = "m"),
-                AdmissionCourse("c9", "Spoken English", "স্পোকেন ইংলিশ"),
-                AdmissionCourse("c8", "Class Six", "ষষ্ঠ শ্রেণি", branchId = "u")
+                AdmissionCourse("c6", "Class Six", "ষষ্ঠ শ্রেণি", branchId = "m", departmentId = "d1", interested = true),
+                AdmissionCourse("c6e", "Class Six", "ষষ্ঠ শ্রেণি", branchId = "m", departmentId = "d2"),
+                AdmissionCourse("c7", "Class Seven", "সপ্তম শ্রেণি", branchId = "m", departmentId = "d1"),
+                AdmissionCourse("c8", "Class Six", "ষষ্ঠ শ্রেণি", branchId = "u", departmentId = "d3")
+            ),
+            departments = listOf(
+                Department("d1", "m", name = "বাংলা ভার্সন"),
+                Department("d2", "m", name = "ইংরেজি ভার্সন"),
+                Department("d3", "u", name = "বাংলা ভার্সন")
             )
         )
         rule.setContent {
@@ -73,7 +78,7 @@ class LeadPlaceShots {
                 Column(Modifier.padding(16.dp)) {
                     AtCard {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            AdmitClassPicks(f, "m", "c6", {}, {})
+                            AdmitClassPicks(f, AdmitPick("m", null, "c6")) {}
                         }
                     }
                 }

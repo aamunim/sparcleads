@@ -514,9 +514,9 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
               <span style={{ color: "#b42318" }}>{errorText("phone")}</span>
             )}
           </label>
-          {branches.length > 1 && courses.length > 0 && shown("course") && (
+          {branches.length > 1 && shown("branch") && (
             <label>
-              শাখা
+              শাখা{star("branch")}
               <select
                 style={box}
                 value={f.branch_id}

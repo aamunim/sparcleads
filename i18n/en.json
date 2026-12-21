@@ -5758,5 +5758,6 @@
   "mem_area_none_picked": "Nothing picked: saving keeps the whole institution.",
   "admit_all_branches": "Every branch",
   "ityp_skip": "Skip for now",
-  "ityp_first_note": "Not sure yet? Skip this step; Home will ask again, and Settings → Type & levels can change it any time."
+  "ityp_first_note": "Not sure yet? Skip this step; Home will ask again, and Settings → Type & levels can change it any time.",
+  "admit_all_departments": "Every department"
 }

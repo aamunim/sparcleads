@@ -294,10 +294,15 @@ fun LeadEditScreen(
                     }
                 }
 
-                if (!rules.hidden("course") || !rules.hidden("rating") || !rules.hidden("source")) {
+                val placeShown =
+                    state.structure?.let { s ->
+                        s.asksBranch && !rules.hidden("branch") || s.asksDepartment && !rules.hidden("department")
+                    } ==
+                        true
+                if (placeShown || !rules.hidden("course") || !rules.hidden("rating") || !rules.hidden("source")) {
                     AtCard(padding = PaddingValues(16.dp)) {
                         val st = state.structure
-                        if (st != null && !rules.hidden("course")) LeadPlacePicks(st, form) { picked -> vm.edit { picked } }
+                        if (st != null) LeadPlacePicks(st, form, rules, missing) { picked -> vm.edit { picked } }
                         val courses = state.lookups.courses.filter {
                             (it.isActive || it.id in form.courseIds) &&
                                 (st == null || it.id in form.courseIds || st.allows(it.id, form.branchId, form.departmentId))
@@ -537,7 +542,7 @@ private fun Input(
 
 /** "This is needed." under a built-in field the form layout requires (D230). */
 @Composable
-private fun MissingLine(on: Boolean) {
+internal fun MissingLine(on: Boolean) {
     if (on) Text(stringResource(S.string.cf_err_required), style = At.type.bodySmall, color = At.colors.danger.fg)
 }
 
@@ -549,6 +554,8 @@ object LeadFieldLabels {
     fun res(key: String): Int? = when (key) {
         "name" -> S.string.lead_name
         "phone" -> S.string.lead_phone
+        "branch" -> S.string.lead_branch
+        "department" -> S.string.lead_department
         "course" -> S.string.lead_courses
         "source" -> S.string.lead_source
         "rating" -> S.string.lead_rating

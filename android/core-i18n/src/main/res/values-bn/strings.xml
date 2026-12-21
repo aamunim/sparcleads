@@ -268,6 +268,7 @@
     <string name="adm_year_batch">ব্যাচ শুরুর বছর</string>
     <string name="adm_year_from">আইডিতে কোন বছর</string>
     <string name="admit_all_branches">সব শাখা</string>
+    <string name="admit_all_departments">সব বিভাগ</string>
     <string name="admit_batch">ব্যাচ</string>
     <string name="admit_batch_required">ব্যাচ *</string>
     <string name="admit_button">ভর্তি নিশ্চিত</string>

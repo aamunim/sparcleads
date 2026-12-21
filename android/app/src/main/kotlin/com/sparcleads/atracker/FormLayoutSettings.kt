@@ -105,6 +105,7 @@ private fun builtinLabel(formKey: String, key: String): Int? = if (formKey in RE
     when (key) {
         "name" -> S.string.fl_pb_name
         "phone" -> S.string.fl_pb_phone
+        "branch" -> S.string.lead_branch
         "course" -> S.string.fl_pb_course
         "education" -> S.string.fl_pb_education
         "call_time" -> S.string.fl_pb_call_time

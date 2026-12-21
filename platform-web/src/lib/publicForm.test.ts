@@ -234,4 +234,18 @@ describe("branches (D290)", () => {
       validate({ ...fields, course_id: "c7", branch_id: "m" }, two),
     ).toBeNull();
   });
+
+  it("asks for a branch the layout requires, only with two branches (D293)", () => {
+    const req: FormInfo = {
+      ...two,
+      layout: { sections: [{ fields: [{ key: "branch", required: true }] }] },
+    };
+    expect(fieldRule(req, "branch")).toBe("required");
+    expect(validate({ ...fields, course_id: "c7" }, req)).toBe("branch");
+    expect(
+      validate({ ...fields, course_id: "c7", branch_id: "u" }, req),
+    ).toBeNull();
+    const one = { ...req, branches: [two.branches![0]] };
+    expect(validate({ ...fields, course_id: "c7" }, one)).toBeNull();
+  });
 });
