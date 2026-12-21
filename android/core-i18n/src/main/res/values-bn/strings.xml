@@ -2966,6 +2966,7 @@
     <string name="ityp_d_primary">ফর্ম বিক্রি, লটারি, অপেক্ষমাণ তালিকা</string>
     <string name="ityp_d_university">একাধিক ইনটেক, ভাইভা, অফার, স্কলারশিপ</string>
     <string name="ityp_fields">লিড ফিল্ড</string>
+    <string name="ityp_first_note">এখনই ঠিক করতে না চাইলে এই ধাপ বাদ দিন। হোমে আবার জিজ্ঞেস করা হবে, আর সেটিংস → ধরন ও লেভেল থেকে যেকোনো সময় বদলানো যাবে।</string>
     <string name="ityp_for_this_type">এই ধরনের জন্য</string>
     <string name="ityp_has_preset">প্রিসেট: %1$s %2$s</string>
     <string name="ityp_level_n">লেভেল %1$d</string>
@@ -2991,6 +2992,7 @@
     <string name="ityp_see_preset">%1$s প্রিসেট দেখুন</string>
     <string name="ityp_selected">%1$dটি বাছাই করা হয়েছে</string>
     <string name="ityp_set_up">সাজিয়ে দিন</string>
+    <string name="ityp_skip">এখন বাদ দিন</string>
     <string name="ityp_stage_have">আগে থেকে আছে</string>
     <string name="ityp_stage_lost">বন্ধ ধাপ</string>
     <string name="ityp_stage_new">নতুন</string>

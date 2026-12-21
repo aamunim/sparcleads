@@ -5756,5 +5756,7 @@
   "mem_area_depts": "Departments",
   "mem_area_result": "Sees only leads of the classes in these places (and leads with no class that they added).",
   "mem_area_none_picked": "Nothing picked: saving keeps the whole institution.",
-  "admit_all_branches": "Every branch"
+  "admit_all_branches": "Every branch",
+  "ityp_skip": "Skip for now",
+  "ityp_first_note": "Not sure yet? Skip this step; Home will ask again, and Settings → Type & levels can change it any time."
 }

@@ -83,6 +83,11 @@ class TypesShots {
         TypesPickScreen(emptySet(), listOf("high_school", "college"), true, {}, {}, {})
     }
 
+    // right after creating an institution (D291): the same cards with "Skip for now" at the end
+    @Test fun firstRun() = shot("types-pick-first-run") {
+        TypesPickScreen(emptySet(), listOf("high_school"), true, {}, {}, {}, onSkip = {})
+    }
+
     @Test fun names() = shot("types-names") {
         LevelNamesScreen(
             drafts = mutableListOf(

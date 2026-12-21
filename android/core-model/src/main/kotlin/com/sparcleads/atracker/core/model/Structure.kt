@@ -206,6 +206,24 @@ object StructurePresets {
 
     fun of(key: String): StructPreset? = all.firstOrNull { it.key == key }
 
+    /** The quick pick that suits an institution type (`InstitutionTypes.all`). */
+    fun keyForType(type: String): String = when (type) {
+        "kg", "primary", "high_school" -> "school"
+        "college", "polytechnic" -> "college"
+        "university" -> "university"
+        else -> "coaching"
+    }
+
+    /**
+     * The structure a new institution starts with (D291): the first type's names and departments; batches
+     * show when any chosen type uses them (a school with a coaching wing keeps batches). Null with no type.
+     */
+    fun forTypes(types: List<String>): StructPreset? {
+        val picks = types.mapNotNull { of(keyForType(it)) }
+        val first = picks.firstOrNull() ?: return null
+        return first.copy(showBatches = picks.any { it.showBatches })
+    }
+
     /** The level names from the institution's words, with the built-in word where it has none. */
     fun fromTerms(terms: Map<String, TermValue>): List<LevelName> = LEVEL_KEYS.map { k ->
         val t = terms[k]

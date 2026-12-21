@@ -139,4 +139,17 @@ class StructureTest {
         assertTrue(LeadForm(name = "Rahim").toRow(forEdit = true).containsKey("branch_id"))
         assertEquals("b1", LeadForm(branchId = "b1", departmentId = "d1").next().branchId)
     }
+
+    @Test
+    fun aNewInstitutionsTypesPickItsStructure() {
+        assertNull(StructurePresets.forTypes(emptyList()))
+        val school = StructurePresets.forTypes(listOf("high_school"))!!
+        assertEquals("school", school.key)
+        assertFalse(school.showBatches)
+        assertEquals("college", StructurePresets.forTypes(listOf("polytechnic"))!!.key)
+        val mixed = StructurePresets.forTypes(listOf("primary", "coaching"))!!
+        assertEquals("school", mixed.key)
+        assertTrue(mixed.showBatches)
+        assertEquals("coaching", StructurePresets.keyForType("anything"))
+    }
 }

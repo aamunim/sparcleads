@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.data.TenantRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.InstitutionLevel
@@ -48,6 +49,8 @@ import com.sparcleads.atracker.core.model.InstitutionTypes
 import com.sparcleads.atracker.core.model.LevelDraft
 import com.sparcleads.atracker.core.model.PackInfo
 import com.sparcleads.atracker.core.model.PackPreview
+import com.sparcleads.atracker.core.model.StructurePresets
+import com.sparcleads.atracker.core.model.StructureSettings
 import com.sparcleads.atracker.core.model.TypesState
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
@@ -69,6 +72,7 @@ import com.sparcleads.atracker.core.ui.RowGroup
 import com.sparcleads.atracker.core.ui.Segmented
 import com.sparcleads.atracker.core.ui.TextButton
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
 
 /** Where a preview was opened from: choosing a preset for a new level, or applying one to a level that exists. */
 private sealed interface PreviewOf {
@@ -85,9 +89,17 @@ private enum class Step { List, Pick, Names }
  * Settings → Type & levels (§0.13, §1.30 step 2, D225): the institution's levels with their type and preset,
  * adding levels (pick types, name them, choose a preset or start blank), and previewing and applying a preset.
  * Owners only (`onboarding.manage`). [startPicking] opens straight on the type cards (Home's "Choose your type").
+ * [firstRun] is the type step right after creating an institution (D291): it can be skipped, and saving the levels
+ * also sets the matching structure ([onStructure]) and goes on to Home.
  */
 @Composable
-fun InstitutionTypesScreen(repo: TenantRepository, startPicking: Boolean, onBack: () -> Unit) {
+fun InstitutionTypesScreen(
+    repo: TenantRepository,
+    startPicking: Boolean,
+    onBack: () -> Unit,
+    firstRun: Boolean = false,
+    onStructure: suspend (List<String>) -> Unit = {}
+) {
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf<TypesState?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -186,8 +198,9 @@ fun InstitutionTypesScreen(repo: TenantRepository, startPicking: Boolean, onBack
                 },
                 onBack = {
                     picked.clear()
-                    if (s?.levels.isNullOrEmpty()) onBack() else step = Step.List
-                }
+                    if (firstRun || s?.levels.isNullOrEmpty()) onBack() else step = Step.List
+                },
+                onSkip = if (firstRun) onBack else null
             )
             return
         }
@@ -202,9 +215,19 @@ fun InstitutionTypesScreen(repo: TenantRepository, startPicking: Boolean, onBack
                 onPreview = { i -> drafts[i].packId?.let { preview = PreviewOf.Draft(i, it) } },
                 onSave = {
                     save(InstitutionTypes.keep(s?.levels.orEmpty()) + drafts) {
-                        picked.clear()
-                        drafts.clear()
-                        step = Step.List
+                        if (firstRun) {
+                            val types = drafts.map { it.type }
+                            busy = true
+                            scope.launch {
+                                onStructure(types)
+                                busy = false
+                                onBack()
+                            }
+                        } else {
+                            picked.clear()
+                            drafts.clear()
+                            step = Step.List
+                        }
                     }
                 },
                 onBack = { step = Step.Pick }
@@ -348,7 +371,9 @@ internal fun TypesPickScreen(
     ready: Boolean,
     onToggle: (String) -> Unit,
     onNext: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    /** Right after creating an institution (D291): choose later from Home's card. */
+    onSkip: (() -> Unit)? = null
 ) {
     BackHandler(onBack = onBack)
     val c = At.colors
@@ -385,6 +410,10 @@ internal fun TypesPickScreen(
                     enabled = !already,
                     onClick = { onToggle(t) }
                 )
+            }
+            if (onSkip != null) {
+                Text(stringResource(S.string.ityp_first_note), style = At.type.bodySmall, color = c.textMuted)
+                AtButton(stringResource(S.string.ityp_skip), onSkip, Modifier.fillMaxWidth(), kind = ButtonKind.Ghost)
             }
         }
     }
@@ -814,4 +843,17 @@ private fun PackItemsCard(title: String, items: List<Pair<String, Boolean>>, not
         }
         note?.let { Text(it, style = At.type.bodySmall, color = c.textMuted) }
     }
+}
+
+/**
+ * The structure a new institution starts with (D291): the level names and settings of the quick pick that
+ * suits its types (Settings → Structure → Level names). A failure leaves the defaults; the owner can change it there.
+ */
+internal suspend fun applyStructureFor(leads: LeadRepository, types: List<String>) {
+    val p = StructurePresets.forTypes(types) ?: return
+    val (value, version) = leads.settings().getOrNull()?.get("structure") ?: (JsonObject(emptyMap()) to 0)
+    val cfg = StructureSettings.from(value).copy(useDepartments = p.useDepartments, showBatches = p.showBatches)
+    leads.setSetting("structure", cfg.toJson(), version)
+    p.names.forEach { n -> leads.setTerm(n.key, n.en, n.en, n.bn) }
+    TermsBus.changed()
 }

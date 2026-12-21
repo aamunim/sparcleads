@@ -48,8 +48,8 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Publish the APK on Play; set up email and SMS senders; bKash secrets; plan prices and credits.
 
 ## 1. Server built, no screen (app / console)
-- Institution structure (branch → department → class → section): server done in D287, Settings → Structure screens in D288; add lead, lead filters and member area in D289; admission by branch and the branch pick on the public apply page in D290. Next: the type step in create-institution (D291). Later: seat limit per section; department in reports.
-- Institution type & preset: done in D225 (Settings → Type & levels, Home card, four new packs, stages added by packs). Key fields, templates and draft rules inside packs: done in D286. Still open: the type step inside the create-institution flow; checking each pack against two real institutions (§0.13.9).
+- Institution structure (branch → department → class → section): server done in D287, Settings → Structure screens in D288; add lead, lead filters and member area in D289; admission by branch and the branch pick on the public apply page in D290; the type step when creating an institution (with the matching structure) in D291. Later: seat limit per section; department in reports.
+- Institution type & preset: done in D225 (Settings → Type & levels, Home card, four new packs, stages added by packs). Key fields, templates and draft rules inside packs: done in D286. The type step when creating an institution: done in D291. Still open: checking each pack against two real institutions (§0.13.9).
 - Form builder (`get_form`). Custom field builder for leads: done in D229 (other records, file/photo/formula kinds still open). Terminology editor and module on/off: done in D228.
 - Data export (`export_start`): done in D244 (Settings → Institution → Data & closing). Unmerge (`unmerge_lead`) done in D271; bulk mark lost was dropped from the server.
 - Consent card and the apply form's agreement text done in D275; the public opt-out page is part 8. Block list: done in D229.
