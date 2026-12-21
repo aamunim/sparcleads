@@ -6427,6 +6427,9 @@ isOneToOne: false
 "optout_page_submit":
 { Args: { "p_all": boolean,"p_ip_hash"?: string,"p_token": string,"p_user_agent"?: string }; Returns: boolean
                            },
+"optouts_export":
+{ Args: { "p_channel"?: string }; Returns: Json
+                           },
 "optouts_list":
 { Args: { "p_before"?: string,"p_channel"?: string,"p_limit"?: number }; Returns: Json
                            },

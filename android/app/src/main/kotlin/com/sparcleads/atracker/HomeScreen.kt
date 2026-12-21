@@ -235,6 +235,10 @@ fun HomeScreen(
     var month by remember(institutionId) { mutableStateOf<ReportSummary?>(null) }
     var credits by remember(institutionId) { mutableStateOf<CreditStatus?>(null) }
     var nudge by remember(institutionId) { mutableStateOf<OpenNudge?>(null) }
+    // the Play-store update card (§9.3, D298): an app too old for notifications
+    var versionPolicy by remember { mutableStateOf<com.sparcleads.atracker.core.model.VersionPolicy?>(null) }
+    var updateLater by remember { mutableStateOf(StoreUpdatePrefs.laterFor(context)) }
+    LaunchedEffect(Unit) { tenant.versionPolicy().onSuccess { versionPolicy = it } }
     var nudgeDialog by remember { mutableStateOf<SyncNudge?>(null) }
     var syncReady by remember { mutableStateOf(true) }
     var syncCheck by remember { mutableIntStateOf(0) }
@@ -406,17 +410,23 @@ fun HomeScreen(
     toolOpen?.let { which ->
         val back = { toolOpen = null }
         when (which) {
-            "pushcheck" -> PushCheckScreen(notifications, onBack = back)
+            "pushcheck" -> PushCheckScreen(notifications, tenant, onBack = back)
             "quiet" -> MyQuietHoursScreen(notifications, isOwner = status.bootstrap.roleKey == "owner", onBack = back)
             "pushhealth" -> PushHealthScreen(notifications, roleName = { roleLabel(it) }, onBack = back)
             "whatsnew" -> WhatsNewScreen(leads, onBack = {
                 whatsNew = null
                 back()
             })
-            "optouts" -> OptOutsScreen(leads, onOpenLead = { id ->
-                toolOpen = null
-                leadStart = "lead/$id"
-            }, onBack = back)
+            "optouts" -> OptOutsScreen(
+                leads,
+                canExport =
+                "*" in status.bootstrap.permissions || "data.export" in status.bootstrap.permissions,
+                onOpenLead = { id ->
+                    toolOpen = null
+                    leadStart = "lead/$id"
+                },
+                onBack = back
+            )
             "help" -> HelpScreen(
                 leads,
                 practice,
@@ -762,6 +772,18 @@ fun HomeScreen(
                         ) { Text(stringResource(S.string.ann_dismiss)) }
                     }
                 }
+            }
+            if (com.sparcleads.atracker.core.model.StoreUpdate.showOnHome(BuildConfig.VERSION_CODE, versionPolicy, updateLater)) {
+                StoreUpdateCard(
+                    BuildConfig.VERSION_NAME,
+                    onOpen = { openPlayStore(context, versionPolicy?.androidPackage) },
+                    onLater = {
+                        versionPolicy?.minPushVersionCode?.let { m ->
+                            StoreUpdatePrefs.setLater(context, m)
+                            updateLater = m
+                        }
+                    }
+                )
             }
             if (planWarn) {
                 Banner(

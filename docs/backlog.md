@@ -30,7 +30,8 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Voice notes with transcription (2.44), Google Drive files (2.45), phone contact groups (2.47).
 - Alumni (6.1–6.2); web console for institutions (9.1).
 - Profile photo, email change, the signed-out account deletion request and its admin screen.
-- Opted-out CSV export, speed check by role or member, the Play update card.
+- [x] Opted-out CSV export and the Play update card (D298).
+- Speed check by role or member.
 
 **Extras left for later**
 - Billing: SMS/AI from wallets, Nagad, SSLCommerz, refunds, auto-renewal, bKash IPN.
@@ -95,7 +96,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 
 ### More tab rows missing (§1.20)
 - Profile page, change password, delete my account, privacy policy: done in D226. Still open: profile photo, email change, the signed-out deletion request and its admin screen (§1.10).
-- Push health, notification check, speed check, list design (New / Classic), what's new, opted out list, form inbox: done in D227. Still open: opted-out CSV export, speed check by role or member, the Play update card.
+- Push health, notification check, speed check, list design (New / Classic), what's new, opted out list, form inbox: done in D227. Opted-out CSV export and the Play update card done in D298. Still open: speed check by role or member.
 - Security (2FA with an authenticator, devices, "not me") and the switcher on the profile card are done in D226; app lock and email/SMS second factors in D247.
 
 ### Left "for later" in decisions

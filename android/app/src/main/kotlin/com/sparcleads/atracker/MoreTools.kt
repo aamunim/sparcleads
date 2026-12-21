@@ -42,16 +42,20 @@ import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadQuery
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.data.NotificationRepository
+import com.sparcleads.atracker.core.data.TenantRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.FormEntry
 import com.sparcleads.atracker.core.model.MyPushStatus
 import com.sparcleads.atracker.core.model.OptOut
+import com.sparcleads.atracker.core.model.OptOutCsv
 import com.sparcleads.atracker.core.model.PushHealthRow
 import com.sparcleads.atracker.core.model.PushLast
 import com.sparcleads.atracker.core.model.PushRules
 import com.sparcleads.atracker.core.model.PushVerdict
 import com.sparcleads.atracker.core.model.SpeedRules
 import com.sparcleads.atracker.core.model.SpeedStep
+import com.sparcleads.atracker.core.model.StoreUpdate
+import com.sparcleads.atracker.core.model.VersionPolicy
 import com.sparcleads.atracker.core.model.WhatsNewEntry
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
@@ -76,8 +80,10 @@ import com.sparcleads.atracker.feature.notifications.NoticeFormat
 import com.sparcleads.atracker.feature.notifications.NoticeTime
 import java.time.Instant
 import kotlin.system.measureTimeMillis
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 // ---------------------------------------------------------------------------------------------
 // Shared bits
@@ -114,13 +120,22 @@ private fun appSettings(context: Context) =
 // ---------------------------------------------------------------------------------------------
 
 /** What the Notification check shows: this phone's own state plus the server's [server] half. */
-data class PushCheckView(val permission: Boolean, val channelOn: Boolean, val server: MyPushStatus?, val brand: String)
+data class PushCheckView(
+    val permission: Boolean,
+    val channelOn: Boolean,
+    val server: MyPushStatus?,
+    val brand: String,
+    /** This app's version when it is below `min_push_version_code`: the Play-store card shows first (§9.3). */
+    val updateVersion: String? = null
+)
 
 @Composable
-fun PushCheckScreen(notifications: NotificationRepository, onBack: () -> Unit) {
+fun PushCheckScreen(notifications: NotificationRepository, tenant: TenantRepository, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var policy by remember { mutableStateOf<VersionPolicy?>(null) }
+    LaunchedEffect(Unit) { tenant.versionPolicy().onSuccess { policy = it } }
     var server by remember { mutableStateOf<MyPushStatus?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
     var tries by remember { mutableIntStateOf(0) }
@@ -138,8 +153,15 @@ fun PushCheckScreen(notifications: NotificationRepository, onBack: () -> Unit) {
         }.onFailure { loadError = it.message }
     }
     PushCheckBody(
-        view = PushCheckView(Push.permissionGranted(context), Push.channelOn(context), server, Build.MANUFACTURER.orEmpty()),
+        view = PushCheckView(
+            Push.permissionGranted(context),
+            Push.channelOn(context),
+            server,
+            Build.MANUFACTURER.orEmpty(),
+            updateVersion = BuildConfig.VERSION_NAME.takeIf { StoreUpdate.needed(BuildConfig.VERSION_CODE, policy) }
+        ),
         loadError = loadError,
+        onUpdate = { openPlayStore(context, policy?.androidPackage) },
         busy = busy,
         message = message,
         onFixPermission = {
@@ -190,7 +212,8 @@ internal fun PushCheckBody(
     onAppSettings: () -> Unit,
     onTest: () -> Unit,
     onAgain: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onUpdate: () -> Unit = {}
 ) {
     val c = At.colors
     AtScreen(stringResource(S.string.mt_check_title), onBack = onBack, subtitle = stringResource(S.string.mt_check_sub)) {
@@ -198,6 +221,8 @@ internal fun PushCheckBody(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(AtSpace.screen),
             verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
         ) {
+            // shown first and cannot be hidden here (§3.7)
+            view.updateVersion?.let { StoreUpdateCard(it, onOpen = onUpdate, onLater = null) }
             if (loadError != null) LoadError(loadError, onAgain)
             val s = view.server
             val reached = PushRules.reached(s?.last)
@@ -560,8 +585,12 @@ fun WhatsNewSheet(entry: WhatsNewEntry, onGotIt: () -> Unit, onSeeAll: () -> Uni
 // ---------------------------------------------------------------------------------------------
 
 @Composable
-fun OptOutsScreen(leads: LeadRepository, onOpenLead: (String) -> Unit, onBack: () -> Unit) {
+fun OptOutsScreen(leads: LeadRepository, canExport: Boolean, onOpenLead: (String) -> Unit, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
+    val context = LocalContext.current
+    var exporting by remember { mutableStateOf(false) }
+    val shareTitle = stringResource(S.string.mt_opt_export)
+    val nothing = stringResource(S.string.mt_opt_none)
     var channel by remember { mutableStateOf<String?>(null) }
     var rows by remember { mutableStateOf<List<OptOut>?>(null) }
     var more by remember { mutableStateOf(false) }
@@ -596,7 +625,39 @@ fun OptOutsScreen(leads: LeadRepository, onOpenLead: (String) -> Unit, onBack: (
         },
         onRetry = { tries++ },
         onOpenLead = onOpenLead,
-        onBack = onBack
+        onBack = onBack,
+        exporting = exporting,
+        onExport = if (!canExport) {
+            null
+        } else {
+            {
+                exporting = true
+                scope.launch {
+                    leads.optOutsExport(channel).onSuccess { list ->
+                        if (list.isEmpty()) {
+                            android.widget.Toast.makeText(context, nothing, android.widget.Toast.LENGTH_SHORT).show()
+                        } else {
+                            val file = withContext(Dispatchers.IO) {
+                                val dir = java.io.File(context.cacheDir, "exports").apply {
+                                    mkdirs()
+                                    listFiles()?.filter { it.name.startsWith("opted-out-") }?.forEach { it.delete() }
+                                }
+                                java.io.File(dir, OptOutCsv.fileName(java.time.LocalDate.now().toString(), channel))
+                                    .apply { writeText(OptOutCsv.build(list)) }
+                            }
+                            val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", file)
+                            val send = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/csv"
+                                putExtra(Intent.EXTRA_STREAM, uri)
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            runCatching { context.startActivity(Intent.createChooser(send, shareTitle)) }
+                        }
+                    }.onFailure { error = it.message }
+                    exporting = false
+                }
+            }
+        }
     )
 }
 
@@ -612,7 +673,9 @@ internal fun OptOutsBody(
     onMore: () -> Unit,
     onRetry: () -> Unit,
     onOpenLead: (String) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    exporting: Boolean = false,
+    onExport: (() -> Unit)? = null
 ) {
     val c = At.colors
     AtScreen(stringResource(S.string.mt_opt_title), onBack = onBack, subtitle = stringResource(S.string.mt_opt_sub)) {
@@ -673,6 +736,17 @@ internal fun OptOutsBody(
                 )
             }
             if (hasMore) AtButton(stringResource(S.string.mt_load_more), onMore, Modifier.fillMaxWidth(), kind = ButtonKind.Outline)
+            if (onExport != null && !shown.isNullOrEmpty()) {
+                // every row of the chosen channel, not only the loaded ones (D298)
+                AtButton(
+                    stringResource(if (exporting) S.string.mt_opt_exporting else S.string.mt_opt_export),
+                    onExport,
+                    Modifier.fillMaxWidth(),
+                    kind = ButtonKind.Outline,
+                    icon = AtIcons.Download,
+                    enabled = !exporting
+                )
+            }
             Text(stringResource(S.string.mt_opt_note), style = At.type.caption, color = c.textMuted)
         }
     }

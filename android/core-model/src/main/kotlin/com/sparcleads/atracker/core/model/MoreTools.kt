@@ -183,3 +183,51 @@ data class NoticeKind(
 /** The person's own row of `notification_prefs`. */
 @Serializable
 data class NoticePrefs(val muted: List<String> = emptyList())
+
+/** A row of `optouts_export()` (D298): the same as [OptOut] without the ids. */
+@Serializable
+data class OptOutExportRow(
+    val kind: String,
+    val channel: String,
+    val status: String,
+    val method: String? = null,
+    val at: String,
+    val value: String? = null,
+    @SerialName("lead_name") val leadName: String? = null
+)
+
+/** The Opted out list as a CSV file (D298); the header is English, like the other exports. */
+object OptOutCsv {
+    val header = listOf("Number or email", "Kind", "Channel", "Status", "How", "Date", "Lead")
+
+    fun build(rows: List<OptOutExportRow>): String = buildString {
+        // a BOM so Excel reads Bangla names as UTF-8
+        append('\uFEFF')
+        append(header.joinToString(",") { cell(it) }).append("\r\n")
+        rows.forEach { r ->
+            val channel = if (r.status == "opted_out_all") "all" else r.channel
+            append(
+                listOf(r.value.orEmpty(), r.kind, channel, r.status, r.method.orEmpty(), r.at.take(10), r.leadName.orEmpty())
+                    .joinToString(",") { cell(it) }
+            ).append("\r\n")
+        }
+    }
+
+    /** Quotes a cell when needed; a leading =, +, - or @ (not a +880… number) gets a ' so a spreadsheet never runs it as a formula. */
+    fun cell(v: String): String {
+        val phone = v.length > 1 && v[0] == '+' && v.drop(1).all { it.isDigit() }
+        val safe = if (v.isNotEmpty() && v[0] in "=+-@" && !phone) "'$v" else v
+        return if (safe.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"" + safe.replace("\"", "\"\"") + "\"" else safe
+    }
+
+    fun fileName(today: String, channel: String?) = "opted-out-" + (channel?.let { "$it-" } ?: "") + today + ".csv"
+}
+
+/** The Play-store update card (§9.3, D298): an app below `min_push_version_code` cannot get notifications. */
+object StoreUpdate {
+    fun needed(versionCode: Int, policy: VersionPolicy?): Boolean = policy != null && versionCode < policy.minPushVersionCode
+
+    /** Home hides it after Later until the platform raises the minimum again; Notification check always shows it. */
+    fun showOnHome(versionCode: Int, policy: VersionPolicy?, laterFor: Int?): Boolean =
+        needed(versionCode, policy) && laterFor != policy?.minPushVersionCode
+}

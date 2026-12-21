@@ -3730,6 +3730,8 @@
     <string name="mt_old_app">এই অ্যাপ পুরোনো, নোটিফিকেশন আসবে না। Play Store থেকে আপডেট করুন।</string>
     <string name="mt_open_app_settings">এই অ্যাপের সেটিংস খুলুন</string>
     <string name="mt_opt_all">সব</string>
+    <string name="mt_opt_export">এক্সপোর্ট (CSV)</string>
+    <string name="mt_opt_exporting">এক্সপোর্ট হচ্ছে…</string>
     <string name="mt_opt_more_sub">যারা মেসেজ পেতে চায় না</string>
     <string name="mt_opt_no_lead">লিড নেই</string>
     <string name="mt_opt_none">এখনো কেউ মেসেজ বন্ধ করেনি।</string>
@@ -5090,6 +5092,10 @@
     <string name="students_tile_new">এই মাসে নতুন</string>
     <string name="students_tile_no_section">সেকশন নেই</string>
     <string name="students_title">শিক্ষার্থী</string>
+    <string name="su_body">আপনার অ্যাপে (%1$s) নোটিফিকেশনের দরকারি অংশটি নেই। লিড আর কলের রিমাইন্ডার পেতে আপডেট করুন।</string>
+    <string name="su_later">পরে</string>
+    <string name="su_open">Play Store খুলুন</string>
+    <string name="su_title">Play Store থেকে অ্যাপ আপডেট করুন</string>
     <string name="sup_ai">AI সুপারভাইজার</string>
     <string name="sup_ai_ask">💬 প্রশ্নোত্তর</string>
     <string name="sup_ai_chat">🤖 চ্যাট</string>

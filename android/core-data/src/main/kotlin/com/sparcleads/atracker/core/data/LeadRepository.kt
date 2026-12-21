@@ -146,6 +146,7 @@ import com.sparcleads.atracker.core.model.NumberPreview
 import com.sparcleads.atracker.core.model.OfficeCalendar
 import com.sparcleads.atracker.core.model.OpenNudge
 import com.sparcleads.atracker.core.model.OptOut
+import com.sparcleads.atracker.core.model.OptOutExportRow
 import com.sparcleads.atracker.core.model.PackPartDiff
 import com.sparcleads.atracker.core.model.PaperResult
 import com.sparcleads.atracker.core.model.PaymentDone
@@ -1866,6 +1867,12 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_before", before)
             put("p_limit", 50)
         }
+    )
+
+    /** Every opted-out row for the CSV file (D298); needs consent.view and data.export. */
+    suspend fun optOutsExport(channel: String?): Result<List<OptOutExportRow>> = api.rpc(
+        "optouts_export",
+        buildJsonObject { put("p_channel", channel) }
     )
 
     suspend fun supportBanner(): Result<SupportBanner?> = api.rpc("support_banner", buildJsonObject {})
