@@ -23,8 +23,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -46,6 +47,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -66,6 +68,7 @@ import com.sparcleads.atracker.core.ui.AtFab
 import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtSearchField
 import com.sparcleads.atracker.core.ui.AtShape
+import com.sparcleads.atracker.core.ui.AtSheet
 import com.sparcleads.atracker.core.ui.AtSpace
 import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Avatar
@@ -75,7 +78,6 @@ import com.sparcleads.atracker.core.ui.CircleIconButton
 import com.sparcleads.atracker.core.ui.DotLine
 import com.sparcleads.atracker.core.ui.EmptyState
 import com.sparcleads.atracker.core.ui.FilterPill
-import com.sparcleads.atracker.core.ui.OptionTile
 import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.Tone
 import java.time.Instant
@@ -100,7 +102,12 @@ class LeadsActions(
     val deleteSavedFilter: (SavedFilter) -> Unit = {},
     val peek: (String) -> Unit = {},
     val closePeek: () -> Unit = {},
-    val peekNote: (String) -> Unit = {}
+    val peekNote: (String) -> Unit = {},
+    val togglePin: () -> Unit = {},
+    val toggleHot: () -> Unit = {},
+    val toggleTodayCalls: () -> Unit = {},
+    /** How many leads the filter sheet's picks would show; null when unknown. */
+    val countFor: suspend (LeadFilters) -> Int? = { null }
 )
 
 @Composable
@@ -138,7 +145,11 @@ fun LeadsScreen(
             deleteSavedFilter = vm::deleteSavedFilter,
             peek = vm::openPeek,
             closePeek = vm::closePeek,
-            peekNote = vm::peekNote
+            peekNote = vm::peekNote,
+            togglePin = vm::togglePin,
+            toggleHot = vm::toggleHot,
+            toggleTodayCalls = vm::toggleTodayCalls,
+            countFor = vm::countFor
         ),
         zone = zone,
         canAdd = canAdd,
@@ -190,6 +201,7 @@ fun LeadsContent(
             canShare = state.canShareFilters,
             error = state.filterError,
             nextCallCounts = state.nextCallCounts,
+            countFor = actions.countFor,
             onApply = {
                 actions.setFilters(it)
                 filterOpen = false
@@ -214,25 +226,10 @@ fun LeadsContent(
     LaunchedEffect(nearEnd, state.rows.size) { if (nearEnd >= state.rows.size - 5) actions.loadMore() }
 
     if (sortOpen) {
-        AlertDialog(
-            onDismissRequest = { sortOpen = false },
-            shape = AtShape.dialog,
-            containerColor = c.surface,
-            title = { Text(stringResource(S.string.leads_sort_title), style = At.type.heading) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LeadSort.entries.filter { !it.ai || state.aiChance }.forEach { s ->
-                        OptionTile(stringResource(sortLabel(s)), c.primary, s == state.query.sort, onClick = {
-                            actions.sort(s)
-                            sortOpen = false
-                        }, modifier = Modifier.fillMaxWidth())
-                    }
-                }
-            },
-            confirmButton = {
-                AtButton(stringResource(S.string.common_cancel), { sortOpen = false }, kind = ButtonKind.Ghost, compact = true)
-            }
-        )
+        SortSheet(state.query.sort, state.aiChance, onPick = {
+            actions.sort(it)
+            sortOpen = false
+        }, onDismiss = { sortOpen = false })
     }
 
     Box(Modifier.fillMaxSize().background(c.background)) {
@@ -287,9 +284,13 @@ fun LeadsContent(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = AtSpace.screen),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    FilterPill(stringResource(sortLabel(state.query.sort)), state.query.sort != LeadSort.NEXT_CALL, {
-                        sortOpen = true
-                    }, icon = AtIcons.ListFilter)
+                    // sort, filters and 📌 keep in place first; then the quick chips (D278)
+                    FilterPill(
+                        stringResource(S.string.leads_sort_chip, stringResource(sortLabel(state.query.sort))),
+                        state.query.sort != LeadSort.NEXT_CALL,
+                        { sortOpen = true },
+                        icon = sortIcon(state.query.sort)
+                    )
                     val n = state.query.filters.count
                     FilterPill(
                         if (n > 0) stringResource(S.string.lfs_chip_n, n) else stringResource(S.string.lfs_chip),
@@ -300,23 +301,37 @@ fun LeadsContent(
                         },
                         icon = AtIcons.SlidersHorizontal
                     )
-                    FilterPill(stringResource(S.string.leads_my_list), state.query.mine, actions.toggleMine)
-                    FilterPill(stringResource(S.string.leads_starred), state.query.starred, actions.toggleStarred, icon = AtIcons.Star)
-                    FilterPill(stringResource(S.string.leads_closed_too), state.query.includeClosed, actions.toggleClosed)
-                    if (state.aiChance) FilterPill(stringResource(S.string.chance_ai_hot), state.query.aiHot, actions.toggleAiHot)
+                    FilterPill(
+                        stringResource(if (state.pinned) S.string.leads_pin_on else S.string.leads_pin),
+                        state.pinned,
+                        actions.togglePin
+                    )
                 }
-                // ⚡ quick activity chips (§6.4), and the strip that says what an activity filter is looking for
-                val act = state.query.filters.activity
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = AtSpace.screen),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    val f = state.query.filters
+                    FilterPill(stringResource(S.string.leads_my_list), state.query.mine, actions.toggleMine, icon = AtIcons.User)
+                    FilterPill(stringResource(S.string.leads_starred), state.query.starred, actions.toggleStarred, icon = AtIcons.Star)
+                    FilterPill(stringResource(S.string.leads_quick_hot), "hot" in f.ratings, actions.toggleHot)
+                    FilterPill(
+                        stringResource(S.string.leads_quick_today),
+                        f.nextCall == "today",
+                        actions.toggleTodayCalls,
+                        icon = AtIcons.Clock
+                    )
+                    // ⚡ quick activity chips (§6.4)
                     ActivityFilter.QUICK.forEach { (key, q) ->
-                        FilterPill(stringResource(quickLabel(key)), act == q, {
-                            actions.setFilters(state.query.filters.copy(activity = if (act == q) null else q))
+                        FilterPill(stringResource(quickLabel(key)), f.activity == q, {
+                            actions.setFilters(f.copy(activity = if (f.activity == q) null else q))
                         })
                     }
+                    if (state.aiChance) FilterPill(stringResource(S.string.chance_ai_hot), state.query.aiHot, actions.toggleAiHot)
+                    FilterPill(stringResource(S.string.leads_closed_too), state.query.includeClosed, actions.toggleClosed)
                 }
+                // the strip that says what an activity filter is looking for
+                val act = state.query.filters.activity
                 if (act != null) {
                     Row(
                         Modifier
@@ -690,6 +705,55 @@ private fun nextCallPill(row: LeadRow, group: NextCallGroup, zone: ZoneId, close
 internal fun Color.darken(f: Float = 0.62f) = Color(red * f, green * f, blue * f, 1f)
 
 private fun groupedNumber(n: Int): String = java.text.NumberFormat.getIntegerInstance().format(n)
+
+/** The sort sheet (D278): one row per sort with its icon, the picked one marked. */
+@Composable
+private fun SortSheet(current: LeadSort, aiChance: Boolean, onPick: (LeadSort) -> Unit, onDismiss: () -> Unit) {
+    AtSheet(title = stringResource(S.string.leads_sort_title), onDismiss = onDismiss) {
+        SortOptions(current, aiChance, onPick)
+    }
+}
+
+/** The inside of the sort sheet, also used by the screenshots. */
+@Composable
+internal fun SortOptions(current: LeadSort, aiChance: Boolean, onPick: (LeadSort) -> Unit) {
+    val c = At.colors
+    Column(Modifier.fillMaxWidth().selectableGroup()) {
+        LeadSort.entries.filter { !it.ai || aiChance }.forEach { s ->
+            val on = s == current
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(AtShape.tile)
+                    .background(if (on) c.info.bg else c.surface)
+                    .selectable(selected = on, role = Role.RadioButton, onClick = { onPick(s) })
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Icon(sortIcon(s), null, Modifier.size(20.dp), tint = if (on) c.primary else c.textMuted)
+                Text(
+                    stringResource(sortLabel(s)),
+                    style = At.type.body,
+                    color = if (on) c.primary else c.text,
+                    modifier = Modifier.weight(1f)
+                )
+                if (on) Icon(AtIcons.Check, null, Modifier.size(20.dp), tint = c.primary)
+            }
+        }
+    }
+}
+
+internal fun sortIcon(sort: LeadSort) = when (sort) {
+    LeadSort.NEXT_CALL -> AtIcons.Clock
+    LeadSort.NEWEST -> AtIcons.Plus
+    LeadSort.OLDEST -> AtIcons.History
+    LeadSort.NAME -> AtIcons.Languages
+    LeadSort.NOT_CONTACTED_LONGEST -> AtIcons.Timer
+    LeadSort.RECENTLY_CONTACTED -> AtIcons.PhoneCall
+    LeadSort.SCORE -> AtIcons.ChartColumn
+    else -> AtIcons.Sparkles
+}
 
 internal fun sortLabel(sort: LeadSort) = when (sort) {
     LeadSort.NEXT_CALL -> S.string.sort_next_call

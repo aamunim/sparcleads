@@ -1,7 +1,11 @@
 package com.sparcleads.atracker.feature.leads
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -9,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -22,12 +27,15 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.i18n.R as S
@@ -50,6 +58,7 @@ import com.sparcleads.atracker.core.ui.ButtonKind
 import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.FilterPill
 import com.sparcleads.atracker.core.ui.ListLine
+import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.RowGroup
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.Instant
@@ -175,6 +184,32 @@ fun rangeText(v: String?): String? = DayRange.parse(v)?.let { (a, b) ->
 }
 
 /** The leads_list filters this sheet can show for [order], in order. */
+
+/** How many choices are picked in one section of the filter sheet (D278). */
+internal fun picks(key: String, f: LeadFilters): Int = when (key) {
+    "next_call" -> if (f.nextCall != null) 1 else 0
+    "rating" -> f.ratings.size
+    "ai_chance" -> f.aiLevels.size
+    "stage" -> f.stageIds.size
+    "tags" -> f.tagIds.size
+    "assigned_to" -> f.assignedTo.size
+    "source" -> f.sourceIds.size
+    "course" -> f.courseIds.size
+    "campaign" -> f.campaignIds.size
+    "lead_type" -> f.leadTypeIds.size
+    "added" -> if (f.added != null) 1 else 0
+    "last_contacted" -> if (f.lastContacted != null) 1 else 0
+    "admitted" -> if (f.admitted != null) 1 else 0
+    "not_now_reason" -> f.lostReasonIds.size
+    "papers" -> if (f.papers != null) 1 else 0
+    "visit" -> if (f.visit != null) 1 else 0
+    "batch" -> f.batchIds.size
+    "activity" -> if (f.activity != null) 1 else 0
+    "fee" -> if (f.fee != null) 1 else 0
+    "contact_by" -> if (f.contactBy != null) 1 else 0
+    else -> 0
+}
+
 fun sheetKeys(order: List<FilterField>, aiChance: Boolean): List<String> =
     order.filter { it.enabled && it.key in LeadFilters.SUPPORTED && (aiChance || it.key != "ai_chance") }.map { it.key }
 
@@ -191,6 +226,8 @@ fun LeadFilterBody(
     canShare: Boolean,
     error: String?,
     nextCallCounts: com.sparcleads.atracker.core.model.NextCallCounts? = null,
+    /** How many leads the picks would show, for the Show button (D278); null when unknown. */
+    countFor: (suspend (LeadFilters) -> Int?)? = null,
     onApply: (LeadFilters) -> Unit,
     onSave: (name: String, shared: Boolean, LeadFilters) -> Unit,
     onDeleteSaved: (SavedFilter) -> Unit,
@@ -199,6 +236,18 @@ fun LeadFilterBody(
     BackHandler(onBack = onBack)
     val c = At.colors
     var f by remember { mutableStateOf(start) }
+    // the Show button says how many leads the picks find, a moment after the last change
+    var found by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(f) {
+        if (countFor != null) {
+            found = null
+            kotlinx.coroutines.delay(350)
+            found = countFor(f)
+        }
+    }
+    // sections fold (D278): open are the first two and any with picks
+    val keys = sheetKeys(order, aiChance)
+    var opened by rememberSaveable { mutableStateOf(keys.take(2).toSet() + keys.filter { picks(it, start) > 0 }) }
     var naming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<SavedFilter?>(null) }
     // 📅 custom days (§2.5): the range being picked and where it goes
@@ -249,7 +298,11 @@ fun LeadFilterBody(
         bottomBar = {
             BottomActionBar {
                 AtButton(stringResource(S.string.lfs_clear), { f = LeadFilters() }, kind = ButtonKind.Outline, enabled = !f.isEmpty)
-                AtButton(stringResource(S.string.lfs_show), { onApply(f) }, Modifier.weight(1f))
+                AtButton(
+                    found?.let { stringResource(S.string.lfs_show_n, it) } ?: stringResource(S.string.lfs_show),
+                    { onApply(f) },
+                    Modifier.weight(1f)
+                )
             }
         }
     ) {
@@ -281,10 +334,35 @@ fun LeadFilterBody(
             }
 
             @Composable
+            fun fold(key: String, body: @Composable () -> Unit) {
+                val isOpen = key in opened
+                Column(
+                    Modifier.fillMaxWidth().clip(AtShape.card).background(c.surface).border(1.dp, c.outline, AtShape.card),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable(onClickLabel = stringResource(if (isOpen) S.string.lfs_fold_close else S.string.lfs_fold_open)) {
+                                opened = if (isOpen) opened - key else opened + key
+                            }
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(stringResource(filterLabel(key)), style = At.type.name, color = c.text, modifier = Modifier.weight(1f))
+                        val n = picks(key, f)
+                        if (n > 0) Pill(stringResource(S.string.lfs_fold_picked, n), c.info)
+                        Icon(if (isOpen) AtIcons.ChevronUp else AtIcons.ChevronDown, null, Modifier.size(20.dp), tint = c.textMuted)
+                    }
+                    if (isOpen) Box(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp)) { body() }
+                }
+            }
+
+            @Composable
             fun section(key: String, chips: List<Triple<String, Boolean, () -> Unit>>) {
                 if (chips.isEmpty()) return
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CapText(stringResource(filterLabel(key)))
+                fold(key) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         chips.forEach { (text, on, click) -> FilterPill(text, on, click) }
                     }
@@ -303,7 +381,7 @@ fun LeadFilterBody(
                     picking = picked to set
                 })
 
-            sheetKeys(order, aiChance).forEach { key ->
+            keys.forEach { key ->
                 when (key) {
                     "next_call" -> section(
                         key,
@@ -442,8 +520,10 @@ fun LeadFilterBody(
                             f.batchIds
                         ) { f = f.copy(batchIds = it) }
                     )
-                    "activity" -> ActivitySection(f.activity, lookups, lists, pickLabel, { v, set -> picking = v to set }) {
-                        f = f.copy(activity = it)
+                    "activity" -> fold(key) {
+                        ActivitySection(f.activity, lookups, lists, pickLabel, { v, set -> picking = v to set }) {
+                            f = f.copy(activity = it)
+                        }
                     }
                     "fee" -> section(
                         key,
@@ -492,8 +572,8 @@ private fun ActivitySection(
             }
         }
     }
+    // its heading is the fold around it (D278)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        CapText(stringResource(filterLabel("activity")))
         row(
             null,
             ActivityFilter.KINDS.map { k ->

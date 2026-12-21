@@ -5611,5 +5611,14 @@
   "peek_note_hint": "Write a quick note…",
   "peek_note_save": "Save note",
   "peek_note_not_allowed": "You cannot add a note to this lead.",
-  "peek_open": "Open lead"
+  "peek_open": "Open lead",
+  "leads_sort_chip": "Sort: %1$s",
+  "leads_pin": "📌 Keep in place",
+  "leads_pin_on": "📌 Kept in place",
+  "leads_quick_hot": "🔥 Hot",
+  "leads_quick_today": "Today's calls",
+  "lfs_show_n": "Show %1$d leads",
+  "lfs_fold_open": "Open this section",
+  "lfs_fold_close": "Close this section",
+  "lfs_fold_picked": "%1$d picked"
 }

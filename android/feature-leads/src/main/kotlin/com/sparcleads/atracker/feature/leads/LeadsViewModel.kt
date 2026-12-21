@@ -47,7 +47,9 @@ data class LeadsState(
     /** Leads on the list someone else is calling now, by lead id (D274). */
     val callLocks: Map<String, com.sparcleads.atracker.core.model.ActiveCallLock> = emptyMap(),
     /** The peek sheet of one lead (D277). */
-    val peek: LeadPeek? = null
+    val peek: LeadPeek? = null,
+    /** 📌 Keep in place (D278): the sort, chips and filters are kept on this phone. */
+    val pinned: Boolean = false
 ) {
     val endReached: Boolean get() = rows.size >= total
     val filtered: Boolean get() = query.search.isNotBlank() || query.mine || query.starred || query.includeClosed || query.aiHot ||
@@ -67,8 +69,14 @@ data class LeadPeek(
 )
 
 /** The Leads tab (§2.4): search after 300 ms, sorts, My list, starred, pages of 30. */
-class LeadsViewModel(private val repo: LeadRepository, private val me: String?) : ViewModel() {
-    private val _state = MutableStateFlow(LeadsState(me = me))
+class LeadsViewModel(
+    private val repo: LeadRepository,
+    private val me: String?,
+    kept: LeadQuery? = null,
+    /** Saves the pinned list settings on the phone; null clears them. */
+    private val keep: (LeadQuery?) -> Unit = {}
+) : ViewModel() {
+    private val _state = MutableStateFlow(LeadsState(me = me, query = kept ?: LeadQuery(), pinned = kept != null))
     val state: StateFlow<LeadsState> = _state.asStateFlow()
     private var load: Job? = null
 
@@ -137,8 +145,32 @@ class LeadsViewModel(private val repo: LeadRepository, private val me: String?) 
         return true
     }
 
+    /** 📌 Keep in place: on keeps the current sort, chips and filters for the next time; off forgets them. */
+    fun togglePin() {
+        val on = !_state.value.pinned
+        _state.value = _state.value.copy(pinned = on)
+        keep(if (on) _state.value.query.copy(search = "") else null)
+    }
+
+    /** The quick 🔥 Hot chip: the Hot rating in the filters. */
+    fun toggleHot() {
+        val f = _state.value.query.filters
+        setFilters(f.copy(ratings = LeadFilters.toggle(f.ratings, "hot")))
+    }
+
+    /** The quick "Today's calls" chip. */
+    fun toggleTodayCalls() {
+        val f = _state.value.query.filters
+        setFilters(f.copy(nextCall = if (f.nextCall == "today") null else "today"))
+    }
+
+    /** How many leads the filter sheet's picks would show, for its button; null when it cannot tell. */
+    suspend fun countFor(filters: LeadFilters): Int? =
+        repo.page(_state.value.query.copy(filters = filters), me, offset = 0, limit = 1).getOrNull()?.total
+
     private fun change(query: LeadQuery, debounce: Boolean = false) {
         _state.value = _state.value.copy(query = query)
+        if (_state.value.pinned) keep(query.copy(search = ""))
         load?.cancel()
         load = viewModelScope.launch {
             if (debounce) delay(300)
@@ -231,6 +263,7 @@ class LeadsViewModel(private val repo: LeadRepository, private val me: String?) 
     }
 
     companion object {
-        fun factory(repo: LeadRepository, me: String?) = viewModelFactory { initializer { LeadsViewModel(repo, me) } }
+        fun factory(repo: LeadRepository, me: String?, kept: LeadQuery? = null, keep: (LeadQuery?) -> Unit = {}) =
+            viewModelFactory { initializer { LeadsViewModel(repo, me, kept, keep) } }
     }
 }
