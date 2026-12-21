@@ -1,11 +1,12 @@
-# Signed release builds and Play upload (§0.12.3). Does nothing until the signing secrets exist
-# in the play-internal / play-production environments (docs/secrets-register.md, A.1).
+# Signed release builds, a GitHub Release with the files, and Play upload (§0.12.3, D280).
+# Does nothing until the signing secrets exist in the play-internal / play-production
+# environments (docs/secrets-register.md, A.1).
 name: android-release
 
 on:
   push:
     branches: [main]
-    paths: ['android/**', 'shared/**', 'i18n/**']
+    paths: ['android/**', 'shared/**', 'i18n/**', '.github/workflows/android-release.yml']
     tags: ['v*']
   workflow_dispatch:
     inputs:
@@ -30,6 +31,9 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    # contents: write only to make the GitHub Release (D280)
+    permissions:
+      contents: write
     timeout-minutes: 40
     # production only from a tag, with the owner's approval in play-production.
     environment: ${{ (github.event_name == 'workflow_dispatch' && inputs.track == 'production' && startsWith(github.ref, 'refs/tags/v')) && 'play-production' || 'play-internal' }}
@@ -63,7 +67,8 @@ jobs:
         if: steps.gate.outputs.ready == 'true'
         run: |
           code=$((1000 + GITHUB_RUN_NUMBER))
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then name="${GITHUB_REF#refs/tags/v}"; else name="0.1.0-${GITHUB_SHA::7}"; fi
+          # a merge to main: 0.1.<run number>, one step up each time (D280); a v* tag: the tag's version
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then name="${GITHUB_REF#refs/tags/v}"; else name="0.1.${GITHUB_RUN_NUMBER}"; fi
           echo "code=$code" >> "$GITHUB_OUTPUT"; echo "name=$name" >> "$GITHUB_OUTPUT"
       - name: Build signed AAB and APK
         if: steps.gate.outputs.ready == 'true'
@@ -119,6 +124,39 @@ jobs:
             android/app/build/outputs/bundle/release/*.aab
             android/app/build/outputs/mapping/release/mapping.txt
           retention-days: 90
+      - name: GitHub Release
+        # every build gets a release page with the APK, AAB and the other files to download (D280)
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.ver.outputs.name }}
+          CODE: ${{ steps.ver.outputs.code }}
+        run: |
+          out="$RUNNER_TEMP/release"; mkdir -p "$out"
+          cp "$(ls android/app/build/outputs/apk/release/*.apk | head -1)" "$out/sparcleads-$NAME.apk"
+          cp "$(ls android/app/build/outputs/bundle/release/*.aab | head -1)" "$out/sparcleads-$NAME.aab"
+          if [ -f android/app/build/outputs/mapping/release/mapping.txt ]; then
+            cp android/app/build/outputs/mapping/release/mapping.txt "$out/mapping-$NAME.txt"
+          fi
+          (cd "$out" && sha256sum -- * > "SHA256SUMS-$NAME.txt")
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then tag="${GITHUB_REF#refs/tags/}"; else tag="v$NAME"; fi
+          {
+            echo "**Version $NAME** (build $CODE) · commit ${GITHUB_SHA::7}"
+            echo
+            echo "| File | What it is |"
+            echo "|---|---|"
+            echo "| \`sparcleads-$NAME.apk\` | Install straight on a phone |"
+            echo "| \`sparcleads-$NAME.aab\` | For Google Play |"
+            echo "| \`mapping-$NAME.txt\` | Turns crash reports back into readable names |"
+            echo "| \`SHA256SUMS-$NAME.txt\` | Checksums of the files |"
+          } > "$RUNNER_TEMP/notes.md"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "$out"/* --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" "$out"/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Admission Tracker $NAME" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes --latest
+          fi
+          echo "Release: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload to Google Play
         id: play
         if: steps.gate.outputs.ready == 'true'
