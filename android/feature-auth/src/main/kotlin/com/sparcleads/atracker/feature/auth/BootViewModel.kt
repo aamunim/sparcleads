@@ -67,7 +67,10 @@ class BootViewModel(
         viewModelScope.launch {
             repo.sessionStatus.collect { session ->
                 when (session) {
-                    is SessionStatus.Initializing -> update(input.copy(sessionKnown = false, signedIn = false))
+                    // a session that is already in an institution re-checks quietly, without sending the app back to Loading (D276)
+                    is SessionStatus.Initializing -> if (input.bootstrap == null) {
+                        update(input.copy(sessionKnown = false, signedIn = false))
+                    }
                     is SessionStatus.NotAuthenticated -> update(
                         BootInput(sessionKnown = true, signedIn = false, versionCode = versionCode, policy = input.policy)
                     )

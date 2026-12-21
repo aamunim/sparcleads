@@ -1,8 +1,12 @@
 package com.sparcleads.atracker.feature.leads
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,9 +32,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.sparcleads.atracker.core.data.PendingCallStore
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.CallEntry
 import com.sparcleads.atracker.core.model.CallFormat
@@ -66,6 +71,7 @@ import com.sparcleads.atracker.core.ui.Segmented
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.Instant
 import java.time.ZoneId
+import kotlinx.coroutines.launch
 
 /** What the Call result sheet saves (§2.38.3). */
 data class CallDraft(
@@ -101,8 +107,6 @@ internal fun CallsCard(
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val stageKind = lookups.stage(lead.stageId)?.kind ?: "open"
-    var startedAt by rememberSaveable { mutableLongStateOf(0L) }
-    var leftApp by rememberSaveable { mutableStateOf(false) }
     // the sheet: null closed; "phone" after a call or by hand; "whatsapp" for the WhatsApp log
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
     var estimated by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -110,16 +114,24 @@ internal fun CallsCard(
     val couldNotOpen = stringResource(S.string.call_could_not_open)
     var openError by remember { mutableStateOf<String?>(null) }
 
-    // back from the dialler: open the result sheet with the time away as the estimate
-    DisposableEffect(lifecycle) {
+    val scope = rememberCoroutineScope()
+
+    // back from the call: open the result sheet. The pending call is kept on the phone (D276), so this
+    // also works when the page was rebuilt (app lock, a fresh sign-in, the phone closing the app).
+    DisposableEffect(lifecycle, lead.id) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP && startedAt > 0) leftApp = true
-            if (event == Lifecycle.Event.ON_START && leftApp && startedAt > 0) {
-                estimated = ((System.currentTimeMillis() - startedAt) / 1000).toInt()
-                startedAt = 0
-                leftApp = false
-                sheet = "phone"
-                vm.releaseLock()
+            if (event == Lifecycle.Event.ON_STOP) PendingCallStore.markLeft(context)
+            if (event == Lifecycle.Event.ON_START) {
+                val now = System.currentTimeMillis()
+                val p = PendingCallStore.get(context)
+                if (p != null && p.leadId == lead.id && p.ready(now)) {
+                    PendingCallStore.clear(context)
+                    estimated = p.secondsAway(now)
+                    sheet = "phone"
+                    vm.releaseLock()
+                    // the phone's call log knows the real length when the app may read it
+                    scope.launch { PendingCallStore.loggedSeconds(context, p)?.let { estimated = it } }
+                }
             }
         }
         lifecycle.addObserver(observer)
@@ -197,17 +209,30 @@ internal fun CallsCard(
         }
     }
 
-    // the checks passed: open the dial pad
+    // the checks passed: call straight away when the app may place calls, else open the dial pad (D276)
+    val place: (Boolean) -> Unit = { direct ->
+        val uri = Uri.parse("tel:" + lead.phone)
+        PendingCallStore.start(context, lead.id, lead.phone)
+        try {
+            try {
+                context.startActivity(Intent(if (direct) Intent.ACTION_CALL else Intent.ACTION_DIAL, uri))
+            } catch (e: SecurityException) {
+                context.startActivity(Intent(Intent.ACTION_DIAL, uri))
+            }
+        } catch (e: ActivityNotFoundException) {
+            PendingCallStore.clear(context)
+            openError = couldNotOpen
+            vm.releaseLock()
+        }
+    }
+    val askCall = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> place(granted) }
     LaunchedEffect(state.dialNow) {
         if (!state.dialNow) return@LaunchedEffect
         vm.dialed()
-        try {
-            startedAt = System.currentTimeMillis()
-            context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + lead.phone)))
-        } catch (e: ActivityNotFoundException) {
-            startedAt = 0
-            openError = couldNotOpen
-            vm.releaseLock()
+        if (context.checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
+            place(true)
+        } else {
+            askCall.launch(Manifest.permission.CALL_PHONE)
         }
     }
 

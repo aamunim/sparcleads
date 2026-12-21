@@ -34,9 +34,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -142,21 +144,36 @@ fun AppLockGate(security: SecurityRepository, institutionId: String, onSignOut: 
         leftAt = null
     }
 
-    when {
-        policy.required && !hasPin -> PinSetup(required = true, onDone = { pin ->
+    if (policy.required && !hasPin) {
+        PinSetup(required = true, onDone = { pin ->
             AppLockStore.setPin(context, pin)
             hasPin = true
         }, onCancel = null)
-        locked && hasPin && policy.allowed -> AppLockPad(
-            check = { AppLockStore.check(context, it) },
-            finger = fingerAsk(context),
-            onUnlocked = { locked = false },
-            onSignOut = {
-                AppLockStore.clear(context)
-                onSignOut()
+        return
+    }
+    // the app stays underneath the PIN screen, so unlocking returns to the same page (D276)
+    val hidden = locked && hasPin && policy.allowed
+    Box(Modifier.fillMaxSize()) {
+        // screen readers must not reach the app while it is locked
+        Box(Modifier.fillMaxSize().then(if (hidden) Modifier.clearAndSetSemantics {} else Modifier)) { content() }
+        if (hidden) {
+            BackHandler(enabled = true) {}
+            Box(
+                Modifier.fillMaxSize()
+                    .background(At.colors.background)
+                    .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
+            ) {
+                AppLockPad(
+                    check = { AppLockStore.check(context, it) },
+                    finger = fingerAsk(context),
+                    onUnlocked = { locked = false },
+                    onSignOut = {
+                        AppLockStore.clear(context)
+                        onSignOut()
+                    }
+                )
             }
-        )
-        else -> content()
+        }
     }
 }
 

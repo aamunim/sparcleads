@@ -5,6 +5,12 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 ## 0. Paused list (2026-12-21) — do these later
 The owner paused this list to correct the existing screens first. Pick up from here afterwards.
 
+**Lead page corrections in progress (2026-12-21)**
+- [x] A (items 1, 2, 6): direct call, result sheet after the call, coming back keeps the page (D276).
+- [ ] B (item 3): last note or call with its date on the lead card; tap opens a peek sheet (needs a `leads_list` migration).
+- [ ] C (item 4): tidier sort and filter sheets, quick chips, a "keep in place" pin.
+- [ ] D (item 5): long press opens an action sheet (list and pipeline board), bulk mode from there.
+
 **Server built, no screen (left from the server-only run, parts 7–8)**
 - Part 7, platform console: config editor (`platform_set_config`), restore an institution (`platform_restore_institution`), gateway events (`platform_gateway_events`), help editor and its feedback (`platform_help_save`, `platform_help_feedback`), manual payment settle (`billing_payment_settle`).
 - Part 8, public web: the opt-out page behind the STOP link (`optout_page_submit`).
