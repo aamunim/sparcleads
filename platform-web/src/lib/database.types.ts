@@ -6544,11 +6544,11 @@ isOneToOne: false
 "platform_help_feedback":
 { Args: { "p_article_key": string }; Returns: Json
                            },
-"platform_help_save":
-{ Args: { "p_kind": string,"p_row": Json }; Returns: undefined
-                           },
 "platform_help_list":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"platform_help_save":
+{ Args: { "p_kind": string,"p_row": Json }; Returns: undefined
                            },
 "platform_institution_credits":
 { Args: { "p_institution": string }; Returns: Json
