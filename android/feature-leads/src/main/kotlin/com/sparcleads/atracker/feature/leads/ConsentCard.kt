@@ -124,7 +124,7 @@ private fun ChannelPill(channel: String, s: ConsentState) {
         "opted_out", "opted_out_all" -> c.danger
         else -> c.neutral
     }
-    Pill(stringResource(S.string.cns_pill, stringResource(channelLabel(channel)), stringResource(statusLabel(s.status))), tone)
+    Pill(stringResource(S.string.cns_pill, stringResource(consentChannel(channel)), stringResource(statusLabel(s.status))), tone)
 }
 
 @Composable
@@ -133,7 +133,7 @@ private fun HistoryLine(e: ConsentEvent, zone: ZoneId) {
     Column {
         val head = listOfNotNull(
             LeadTime.day(e.at, zone),
-            stringResource(channelLabel(e.channel)),
+            stringResource(consentChannel(e.channel)),
             stringResource(actionLabel(e.action))
         ).joinToString(" · ")
         Text(head + if (e.applied) "" else " · " + stringResource(S.string.cns_not_applied), style = At.type.body)
@@ -142,7 +142,7 @@ private fun HistoryLine(e: ConsentEvent, zone: ZoneId) {
     }
 }
 
-internal fun channelLabel(ch: String) = when (ch) {
+private fun consentChannel(ch: String) = when (ch) {
     "sms" -> S.string.cns_ch_sms
     "whatsapp" -> S.string.cns_ch_wa
     "call" -> S.string.cns_ch_call
@@ -222,7 +222,7 @@ private fun ConsentSheet(
             CapText(stringResource(S.string.cns_channels))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 all.forEach { ch ->
-                    FilterPill(stringResource(channelLabel(ch)), selected = ch in channels, onClick = {
+                    FilterPill(stringResource(consentChannel(ch)), selected = ch in channels, onClick = {
                         channels = if (ch in channels) channels - ch else channels + ch
                     })
                 }
