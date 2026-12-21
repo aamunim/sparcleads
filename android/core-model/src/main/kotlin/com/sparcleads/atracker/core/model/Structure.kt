@@ -114,6 +114,28 @@ data class Structure(
         }
     }
 
+    /** Whether a class may be picked under this branch and department (add lead, D289). A class for every branch
+     *  fits any branch; a class this structure does not know (no access) is always shown. */
+    fun allows(courseId: String, branchId: String?, departmentId: String?): Boolean {
+        val c = classes.firstOrNull { it.id == courseId } ?: return true
+        if (branchId != null && c.branchId != null && c.branchId != branchId) return false
+        return departmentId == null || c.departmentId == departmentId
+    }
+
+    /** Free seats of a class over its active batches, or null when it has no seat numbers. */
+    fun free(courseId: String): Int? = classes.firstOrNull { it.id == courseId }
+        ?.let { c -> c.seats?.takeIf { it > 0 }?.let { (it - c.taken).coerceAtLeast(0) } }
+
+    /** The branch a class sits in, to fill the lead's branch when only a class was picked. */
+    fun branchOf(courseId: String): String? = classes.firstOrNull { it.id == courseId }?.branchId
+
+    /** Whether there is anything to limit a member to (Members → Area). */
+    val hasPlaces: Boolean get() = branches.any { it.active } || (settings.useDepartments && departments.any { it.active })
+
+    /** Whether the add lead form should ask for a branch / department at all. */
+    val asksBranch: Boolean get() = branches.count { it.active } > 1
+    val asksDepartment: Boolean get() = settings.useDepartments && departments.any { it.active }
+
     companion object {
         /** "Class 6, Class 7\nClass 8" → distinct names, in order. */
         fun splitNames(text: String): List<String> = text.split(',', '\n', '،')
@@ -190,4 +212,28 @@ object StructurePresets {
         val base = all.last().names.first { it.key == k }
         LevelName(k, t?.en ?: base.en, t?.bn ?: base.bn)
     }
+}
+
+/** The branches and departments a member is limited to (Members → Area, D289). Both empty = the whole institution. */
+data class MemberArea(val branchIds: List<String> = emptyList(), val departmentIds: List<String> = emptyList()) {
+    val whole: Boolean get() = branchIds.isEmpty() && departmentIds.isEmpty()
+
+    /** Picks or drops a branch; with [many] off a pick replaces the branch. Departments of dropped branches go too. */
+    fun toggleBranch(s: Structure, id: String, many: Boolean): MemberArea {
+        val branches = when {
+            id in branchIds -> branchIds - id
+            many -> branchIds + id
+            else -> listOf(id)
+        }
+        val depts = departmentIds.filter { d ->
+            val b = s.departments.firstOrNull { it.id == d }?.branchId
+            b == null || branches.isEmpty() || b in branches
+        }
+        return MemberArea(branches, depts)
+    }
+
+    fun toggleDepartment(id: String): MemberArea = copy(departmentIds = if (id in departmentIds) departmentIds - id else departmentIds + id)
+
+    /** Whether the picks are allowed: one branch at most when staff stay in one branch. */
+    fun ok(s: Structure): Boolean = s.settings.staffManyBranches || branchIds.size <= 1
 }

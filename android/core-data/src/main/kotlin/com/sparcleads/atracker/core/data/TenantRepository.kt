@@ -162,6 +162,26 @@ class TenantRepository(private val api: SupabaseRpc, private val devicePrefs: De
         }
     )
 
+    /** Branches, departments and classes (D287), for a member's Area. */
+    suspend fun structure(): Result<com.sparcleads.atracker.core.model.Structure> = api.rpc("structure_get")
+
+    /** Limits a member to branches and departments (D289); both empty = the whole institution. */
+    suspend fun memberScopeSave(userId: String, branchIds: List<String>, departmentIds: List<String>): Result<Unit> = api.rpcUnit(
+        "member_scope_save",
+        buildJsonObject {
+            put("p_user_id", userId)
+            put("p_branch_ids", kotlinx.serialization.json.JsonArray(branchIds.map { kotlinx.serialization.json.JsonPrimitive(it) }))
+            put(
+                "p_department_ids",
+                kotlinx.serialization.json.JsonArray(
+                    departmentIds.map {
+                        kotlinx.serialization.json.JsonPrimitive(it)
+                    }
+                )
+            )
+        }
+    )
+
     /** A link / code invite (method "link"), or by email; the code and link are shown once. */
     suspend fun createInvite(roleKey: String, method: String, target: String?, nameHint: String?, days: Int): Result<CreatedInvite> =
         api.rpc(

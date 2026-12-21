@@ -158,7 +158,7 @@ data class LeadFiltersConfig(val fields: List<FilterField> = DEFAULT) {
     companion object {
         val OFF_BY_DEFAULT = setOf("campaign", "lead_type")
         val KEYS = listOf(
-            "next_call", "activity", "rating", "ai_chance", "stage", "tags", "assigned_to", "source", "course",
+            "next_call", "activity", "rating", "ai_chance", "stage", "tags", "assigned_to", "source", "branch", "department", "course",
             "campaign", "lead_type", "added", "last_contacted", "admitted", "papers", "visit", "fee", "batch",
             "not_now_reason", "contact_by"
         )

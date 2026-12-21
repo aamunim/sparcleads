@@ -296,18 +296,29 @@ fun LeadEditScreen(
 
                 if (!rules.hidden("course") || !rules.hidden("rating") || !rules.hidden("source")) {
                     AtCard(padding = PaddingValues(16.dp)) {
-                        val courses = state.lookups.courses.filter { it.isActive || it.id in form.courseIds }
+                        val st = state.structure
+                        if (st != null && !rules.hidden("course")) LeadPlacePicks(st, form) { picked -> vm.edit { picked } }
+                        val courses = state.lookups.courses.filter {
+                            (it.isActive || it.id in form.courseIds) &&
+                                (st == null || it.id in form.courseIds || st.allows(it.id, form.branchId, form.departmentId))
+                        }
                         if (courses.isNotEmpty() && !rules.hidden("course")) {
                             CapText(stringResource(S.string.lead_courses) + if (rules.required("course")) " *" else "")
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 courses.forEach { course ->
                                     val on = course.id in form.courseIds
+                                    val free = st?.free(course.id)
                                     FilterPill(
-                                        course.displayName(),
+                                        if (free == null) {
+                                            course.displayName()
+                                        } else {
+                                            stringResource(S.string.lead_course_free, course.displayName(), seatNum(free))
+                                        },
                                         on,
                                         {
                                             vm.edit { f ->
                                                 f.copy(
+                                                    branchId = f.branchId ?: st?.branchOf(course.id),
                                                     courseIds = if (course.id in
                                                         f.courseIds
                                                     ) {
@@ -550,4 +561,12 @@ object LeadFieldLabels {
         "notes" -> S.string.lead_notes
         else -> null
     }
+}
+
+private fun seatNum(v: Int) = if (java.util.Locale.getDefault().language ==
+    "bn"
+) {
+    com.sparcleads.atracker.core.model.MessageDates.bnDigits(v.toString())
+} else {
+    v.toString()
 }

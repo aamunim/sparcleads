@@ -5741,5 +5741,19 @@
   "st_preset_coaching": "কোচিং",
   "st_name_bn": "বাংলা",
   "st_name_en": "ইংরেজি",
-  "st_add_short": "+ %1$s"
+  "st_add_short": "+ %1$s",
+  "lf_f_branch": "শাখা",
+  "lf_f_department": "বিভাগ",
+  "lead_branch": "শাখা",
+  "lead_department": "বিভাগ",
+  "lead_course_free": "%1$s · %2$s খালি",
+  "mem_area": "এলাকা",
+  "mem_area_all": "পুরো প্রতিষ্ঠান",
+  "mem_area_some": "নির্দিষ্ট এলাকা",
+  "mem_area_all_note": "ভূমিকা অনুযায়ী সব শাখা আর বিভাগের লিড দেখবেন।",
+  "mem_area_branches": "শাখা (এক বা একাধিক)",
+  "mem_area_branch_one": "শাখা (শুধু একটি; সেটিংস → কাঠামো)",
+  "mem_area_depts": "বিভাগ",
+  "mem_area_result": "শুধু এসব জায়গার কোর্সের লিড দেখবেন (আর কোর্স ছাড়া যে লিড নিজে যোগ করেছেন)।",
+  "mem_area_none_picked": "কিছু বাছাই করা হয়নি: সেভ করলে পুরো প্রতিষ্ঠানই থাকবে।"
 }

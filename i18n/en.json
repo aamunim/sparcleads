@@ -5741,5 +5741,19 @@
   "st_preset_coaching": "Coaching",
   "st_name_bn": "Bangla",
   "st_name_en": "English",
-  "st_add_short": "+ %1$s"
+  "st_add_short": "+ %1$s",
+  "lf_f_branch": "Branch",
+  "lf_f_department": "Department",
+  "lead_branch": "Branch",
+  "lead_department": "Department",
+  "lead_course_free": "%1$s · %2$s free",
+  "mem_area": "Area",
+  "mem_area_all": "Whole institution",
+  "mem_area_some": "Specific area",
+  "mem_area_all_note": "Sees leads of every branch and department, as the role allows.",
+  "mem_area_branches": "Branches (pick one or more)",
+  "mem_area_branch_one": "Branch (one only; Settings → Structure)",
+  "mem_area_depts": "Departments",
+  "mem_area_result": "Sees only leads of the classes in these places (and leads with no class that they added).",
+  "mem_area_none_picked": "Nothing picked: saving keeps the whole institution."
 }

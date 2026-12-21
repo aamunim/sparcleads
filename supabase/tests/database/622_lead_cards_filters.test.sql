@@ -45,8 +45,8 @@ select throws_ok($$select public.lead_filters_save('{"fields": []}', 0)$$, '4250
 
 select pg_temp.as_user('a');
 insert into r values ('a', public.lead_filter_settings());
-select is((select jsonb_array_length(v -> 'value' -> 'fields') from r where name = 'a'), 20, 'all twenty filters are listed');
-select is((select v -> 'value' -> 'fields' -> 9 from r where name = 'a'), '{"key": "campaign", "enabled": false}'::jsonb,
+select is((select jsonb_array_length(v -> 'value' -> 'fields') from r where name = 'a'), 22, 'all twenty-two filters are listed');
+select is((select v -> 'value' -> 'fields' -> 11 from r where name = 'a'), '{"key": "campaign", "enabled": false}'::jsonb,
     'Campaign starts switched off');
 select throws_ok($$select public.lead_filters_save((select jsonb_build_object('fields', jsonb_agg(f || '{"enabled": false}'))
         from jsonb_array_elements((select v -> 'value' -> 'fields' from r where name = 'a')) f), 0)$$,

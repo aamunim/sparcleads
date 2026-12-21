@@ -5,6 +5,7 @@ import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.sparcleads.atracker.core.model.ActivityFilter
 import com.sparcleads.atracker.core.model.BatchChoice
+import com.sparcleads.atracker.core.model.Department
 import com.sparcleads.atracker.core.model.FilterLists
 import com.sparcleads.atracker.core.model.HandoverPerson
 import com.sparcleads.atracker.core.model.LeadFilters
@@ -13,6 +14,7 @@ import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.SavedFilter
 import com.sparcleads.atracker.core.model.Stage
+import com.sparcleads.atracker.core.model.StructBranch
 import com.sparcleads.atracker.core.model.TagItem
 import com.sparcleads.atracker.core.ui.AppTheme
 import org.junit.Rule
@@ -49,7 +51,9 @@ class LeadFilterShots {
                             toDay = "2026-12-15"
                         ),
                         added = "2026-11-20..2026-12-05",
-                        fee = "negotiating"
+                        fee = "negotiating",
+                        branchIds = listOf("m"),
+                        departmentIds = listOf("d1")
                     ),
                     nextCallCounts = com.sparcleads.atracker.core.model.NextCallCounts(4, 12, 7, 20, 31, 3),
                     countFor = { 38 },
@@ -67,7 +71,9 @@ class LeadFilterShots {
                     lists = FilterLists(
                         tags = listOf(TagItem("t1", "বৃত্তি চায়"), TagItem("t2", "হোস্টেল")),
                         people = listOf(HandoverPerson("u1", "রাকিব হাসান", isMe = true), HandoverPerson("u2", "নুসরাত জাহান")),
-                        batches = listOf(BatchChoice("b1", "জানুয়ারি ২০২৭", courseId = "bba"))
+                        batches = listOf(BatchChoice("b1", "জানুয়ারি ২০২৭", courseId = "bba")),
+                        branches = listOf(StructBranch("m", "মিরপুর"), StructBranch("u", "উত্তরা")),
+                        departments = listOf(Department("d1", "m", name = "বাংলা ভার্সন"), Department("d2", "u", name = "ইংরেজি ভার্সন"))
                     ),
                     aiChance = true,
                     saved = listOf(

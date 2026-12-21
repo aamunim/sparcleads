@@ -133,7 +133,10 @@ data class MemberRow(
     @SerialName("role_name") val roleName: String? = null,
     @SerialName("role_name_bn") val roleNameBn: String? = null,
     val status: String,
-    val me: Boolean = false
+    val me: Boolean = false,
+    /** The branches and departments this member is limited to (D289); empty = the whole institution. */
+    @SerialName("branch_ids") val branchIds: List<String>? = null,
+    @SerialName("department_ids") val departmentIds: List<String>? = null
 )
 
 @Serializable

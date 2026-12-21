@@ -655,6 +655,8 @@ internal fun filterLabel(key: String) = when (key) {
     "tags" -> S.string.lf_f_tags
     "assigned_to" -> S.string.lf_f_assigned_to
     "source" -> S.string.lf_f_source
+    "branch" -> S.string.lf_f_branch
+    "department" -> S.string.lf_f_department
     "course" -> S.string.lf_f_course
     "campaign" -> S.string.lf_f_campaign
     "lead_type" -> S.string.lf_f_lead_type

@@ -19,6 +19,8 @@ data class LeadFilters(
     val tagIds: List<String> = emptyList(),
     val assignedTo: List<String> = emptyList(),
     val sourceIds: List<String> = emptyList(),
+    val branchIds: List<String> = emptyList(),
+    val departmentIds: List<String> = emptyList(),
     val courseIds: List<String> = emptyList(),
     val campaignIds: List<String> = emptyList(),
     val leadTypeIds: List<String> = emptyList(),
@@ -48,6 +50,8 @@ data class LeadFilters(
         if (tagIds.isNotEmpty()) add("tags")
         if (assignedTo.isNotEmpty()) add("assigned_to")
         if (sourceIds.isNotEmpty()) add("source")
+        if (branchIds.isNotEmpty()) add("branch")
+        if (departmentIds.isNotEmpty()) add("department")
         if (courseIds.isNotEmpty()) add("course")
         if (campaignIds.isNotEmpty()) add("campaign")
         if (leadTypeIds.isNotEmpty()) add("lead_type")
@@ -73,6 +77,8 @@ data class LeadFilters(
         "tags" -> copy(tagIds = emptyList())
         "assigned_to" -> copy(assignedTo = emptyList())
         "source" -> copy(sourceIds = emptyList())
+        "branch" -> copy(branchIds = emptyList())
+        "department" -> copy(departmentIds = emptyList())
         "course" -> copy(courseIds = emptyList())
         "campaign" -> copy(campaignIds = emptyList())
         "lead_type" -> copy(leadTypeIds = emptyList())
@@ -100,6 +106,8 @@ data class LeadFilters(
             list("tag_ids", tagIds)
             list("assigned_to", assignedTo)
             list("source_ids", sourceIds)
+            list("branch_ids", branchIds)
+            list("department_ids", departmentIds)
             list("course_ids", courseIds)
             list("campaign_ids", campaignIds)
             list("lead_type_ids", leadTypeIds)
@@ -119,7 +127,7 @@ data class LeadFilters(
     companion object {
         /** The filters this version of the app can show, as `lead_filters` keys. */
         val SUPPORTED = setOf(
-            "next_call", "rating", "ai_chance", "stage", "tags", "assigned_to", "source", "course", "campaign",
+            "next_call", "rating", "ai_chance", "stage", "tags", "assigned_to", "source", "branch", "department", "course", "campaign",
             "lead_type", "added", "last_contacted", "contact_by", "admitted", "not_now_reason", "papers", "visit", "batch",
             "activity", "fee"
         )
@@ -149,6 +157,8 @@ data class LeadFilters(
                 tagIds = list("tag_ids"),
                 assignedTo = list("assigned_to"),
                 sourceIds = list("source_ids"),
+                branchIds = list("branch_ids"),
+                departmentIds = list("department_ids"),
                 courseIds = list("course_ids"),
                 campaignIds = list("campaign_ids"),
                 leadTypeIds = list("lead_type_ids"),
@@ -313,7 +323,10 @@ data class FilterLists(
     val campaigns: List<LookupItem> = emptyList(),
     val leadTypes: List<LookupItem> = emptyList(),
     val people: List<HandoverPerson> = emptyList(),
-    val batches: List<BatchChoice> = emptyList()
+    val batches: List<BatchChoice> = emptyList(),
+    /** Open branches and departments for the Branch and Department filters (D289); empty hides them. */
+    val branches: List<StructBranch> = emptyList(),
+    val departments: List<Department> = emptyList()
 )
 
 /** An open batch, for the Batch filter ("course · batch"). */

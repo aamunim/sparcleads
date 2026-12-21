@@ -194,6 +194,8 @@ internal fun picks(key: String, f: LeadFilters): Int = when (key) {
     "tags" -> f.tagIds.size
     "assigned_to" -> f.assignedTo.size
     "source" -> f.sourceIds.size
+    "branch" -> f.branchIds.size
+    "department" -> f.departmentIds.size
     "course" -> f.courseIds.size
     "campaign" -> f.campaignIds.size
     "lead_type" -> f.leadTypeIds.size
@@ -440,6 +442,20 @@ fun LeadFilterBody(
                                 f.copy(sourceIds = it)
                         }
                     )
+                    "branch" -> section(key, multi(lists.branches.map { it.id to it.name }, f.branchIds) { f = f.copy(branchIds = it) })
+                    "department" -> {
+                        val shown = lists.departments.filter { f.branchIds.isEmpty() || it.branchId == null || it.branchId in f.branchIds }
+                        section(
+                            key,
+                            multi(
+                                shown.map { d ->
+                                    d.id to
+                                        listOfNotNull(d.name, lists.branches.firstOrNull { it.id == d.branchId }?.name).joinToString(" · ")
+                                },
+                                f.departmentIds
+                            ) { f = f.copy(departmentIds = it) }
+                        )
+                    }
                     "course" -> section(
                         key,
                         multi(lookups.courses.filter { it.isActive }.map { it.id to it.displayName() }, f.courseIds) {
