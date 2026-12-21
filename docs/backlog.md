@@ -9,7 +9,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - [x] A (items 1, 2, 6): direct call, result sheet after the call, coming back keeps the page (D276).
 - [x] B (item 3): last note or call with its date on the lead card; tap opens a peek sheet (D277).
 - [x] C (item 4): tidier sort and filter sheets, quick chips, a "keep in place" pin (D278).
-- [ ] D (item 5): long press opens an action sheet (list and pipeline board), bulk mode from there.
+- [x] D (item 5): long press opens an action sheet (list and pipeline board), bulk mode from there (D279).
 
 **Server built, no screen (left from the server-only run, parts 7–8)**
 - Part 7, platform console: config editor (`platform_set_config`), restore an institution (`platform_restore_institution`), gateway events (`platform_gateway_events`), help editor and its feedback (`platform_help_save`, `platform_help_feedback`), manual payment settle (`billing_payment_settle`).

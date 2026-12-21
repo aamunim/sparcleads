@@ -118,12 +118,13 @@ fun LeadsScreen(
     onOpen: (String) -> Unit,
     onAdd: () -> Unit,
     onBack: () -> Unit,
-    board: (@Composable () -> Unit)? = null,
+    board: (@Composable (onLongPress: (LeadRow) -> Unit) -> Unit)? = null,
     onDuplicates: (() -> Unit)? = null,
     onHandovers: (() -> Unit)? = null,
     onCall: ((String) -> Unit)? = null,
     showBack: Boolean = true,
-    bulk: (@Composable (ids: List<String>, clear: () -> Unit) -> Unit)? = null
+    bulk: (@Composable (ids: List<String>, clear: () -> Unit) -> Unit)? = null,
+    rowActions: LeadActionHandlers? = null
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     LeadsContent(
@@ -161,7 +162,8 @@ fun LeadsScreen(
         onHandovers = onHandovers,
         onCall = onCall,
         showBack = showBack,
-        bulk = bulk
+        bulk = bulk,
+        rowActions = rowActions
     )
 }
 
@@ -175,17 +177,20 @@ fun LeadsContent(
     onOpen: (String) -> Unit,
     onAdd: () -> Unit,
     onBack: () -> Unit,
-    board: (@Composable () -> Unit)? = null,
+    board: (@Composable (onLongPress: (LeadRow) -> Unit) -> Unit)? = null,
     onDuplicates: (() -> Unit)? = null,
     onHandovers: (() -> Unit)? = null,
     onCall: ((String) -> Unit)? = null,
     showBack: Boolean = true,
-    bulk: (@Composable (ids: List<String>, clear: () -> Unit) -> Unit)? = null
+    bulk: (@Composable (ids: List<String>, clear: () -> Unit) -> Unit)? = null,
+    rowActions: LeadActionHandlers? = null
 ) {
     val c = At.colors
     // marked leads (§2.4.11): cleared when the search, filters or sort change
     var marked by remember { mutableStateOf(setOf<String>()) }
     LaunchedEffect(state.query) { marked = emptySet() }
+    // the long-press action sheet (D279): opens when nothing is marked; while marking, a long press marks
+    var actionRow by remember { mutableStateOf<LeadRow?>(null) }
     var sortOpen by remember { mutableStateOf(false) }
     var boardMode by rememberSaveable { mutableStateOf(false) }
     var filterOpen by rememberSaveable { mutableStateOf(false) }
@@ -368,7 +373,7 @@ fun LeadsContent(
             }
             HorizontalDivider(color = c.outline)
             when {
-                boardMode && board != null -> board()
+                boardMode && board != null -> board { if (rowActions != null) actionRow = it }
                 state.error && state.rows.isEmpty() -> EmptyState(
                     stringResource(S.string.leads_load_error),
                     icon = AtIcons.WifiOff,
@@ -386,11 +391,28 @@ fun LeadsContent(
                     LeadList(state.rows, state, zone, listState, marked, onOpen = { id ->
                         if (marked.isNotEmpty()) marked = if (id in marked) marked - id else marked + id else onOpen(id)
                     }, onMark = { id ->
-                        if (bulk != null) marked = if (id in marked) marked - id else marked + id
+                        val row = state.rows.firstOrNull { it.id == id }
+                        if (marked.isEmpty() && rowActions != null && row != null) {
+                            actionRow = row
+                        } else if (bulk != null) {
+                            marked = if (id in marked) marked - id else marked + id
+                        }
                     }, onStar = actions.star, onCall = onCall, onPeek = actions.peek)
                 }
             }
             if (marked.isNotEmpty() && bulk != null) bulk(marked.toList()) { marked = emptySet() }
+        }
+        actionRow?.let { row ->
+            val h = rowActions
+            if (h != null) {
+                LeadActionSheet(
+                    row,
+                    state.lookups,
+                    zone,
+                    if (bulk != null && !boardMode) h.withSelectMany { marked = setOf(it) } else h,
+                    onDismiss = { actionRow = null }
+                )
+            }
         }
         // the peek sheet behind a card's last call or note (D277)
         state.peek?.let { p ->
