@@ -98,7 +98,8 @@ fun HelpScreen(
     onEnterPractice: (String) -> Unit,
     onLeavePractice: () -> Unit,
     onPracticeReset: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onResetAll: (suspend () -> Result<Unit>)? = null
 ) {
     var bundle by remember { mutableStateOf<HelpBundle?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
@@ -109,6 +110,8 @@ fun HelpScreen(
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var resetAsk by remember { mutableStateOf(false) }
+    var resetAllAsk by remember { mutableStateOf(false) }
+    var resetAllDone by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(tries) {
         leads.helpBundle(BuildConfig.VERSION_CODE).onSuccess {
@@ -160,6 +163,25 @@ fun HelpScreen(
             dismissButton = { TextButton(onClick = { resetAsk = false }) { Text(stringResource(S.string.common_cancel)) } }
         )
     }
+    if (resetAllAsk) {
+        AlertDialog(
+            onDismissRequest = { resetAllAsk = false },
+            title = { Text(stringResource(S.string.pr_reset_all_q)) },
+            text = { Text(stringResource(S.string.pr_reset_all_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    resetAllAsk = false
+                    busy = true
+                    error = null
+                    scope.launch {
+                        onResetAll?.invoke()?.onSuccess { resetAllDone = true }?.onFailure { error = it.message }
+                        busy = false
+                    }
+                }) { Text(stringResource(S.string.pr_reset_all)) }
+            },
+            dismissButton = { TextButton(onClick = { resetAllAsk = false }) { Text(stringResource(S.string.common_cancel)) } }
+        )
+    }
     HelpBody(
         bundle = bundle,
         practice = practice,
@@ -181,6 +203,8 @@ fun HelpScreen(
         },
         onLeave = onLeavePractice,
         onReset = { resetAsk = true },
+        onResetAll = if (onResetAll != null) ({ resetAllAsk = true }) else null,
+        resetAllDone = resetAllDone,
         onRetry = {
             loadError = null
             tries++
@@ -205,7 +229,9 @@ internal fun HelpBody(
     onLeave: () -> Unit,
     onReset: () -> Unit,
     onRetry: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onResetAll: (() -> Unit)? = null,
+    resetAllDone: Boolean = false
 ) {
     val c = At.colors
     val bangla = hpBangla()
@@ -243,7 +269,7 @@ internal fun HelpBody(
             }
             if (bundle != null && query.isBlank()) {
                 if (practice != null && (practice.available || practice.inPractice)) {
-                    PracticeCard(practice, busy, onPractice, onLeave, onReset)
+                    PracticeCard(practice, busy, onPractice, onLeave, onReset, onResetAll, resetAllDone)
                 }
                 if (bundle.notes.isNotEmpty()) {
                     CapText(stringResource(S.string.help_ours), Modifier.padding(start = 4.dp, top = 4.dp))
@@ -309,7 +335,15 @@ internal fun HelpBody(
 }
 
 @Composable
-private fun PracticeCard(p: PracticeStatus, busy: Boolean, onOpen: () -> Unit, onLeave: () -> Unit, onReset: () -> Unit) {
+private fun PracticeCard(
+    p: PracticeStatus,
+    busy: Boolean,
+    onOpen: () -> Unit,
+    onLeave: () -> Unit,
+    onReset: () -> Unit,
+    onResetAll: (() -> Unit)?,
+    resetAllDone: Boolean
+) {
     val c = At.colors
     AtCard(color = c.ai.bg, border = null) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -349,6 +383,16 @@ private fun PracticeCard(p: PracticeStatus, busy: Boolean, onOpen: () -> Unit, o
                 icon = AtIcons.RotateCcw,
                 enabled = !busy
             )
+            if (onResetAll != null) {
+                AtButton(
+                    stringResource(S.string.pr_reset_all),
+                    onResetAll,
+                    Modifier.fillMaxWidth(),
+                    kind = ButtonKind.DangerOutline,
+                    enabled = !busy
+                )
+                if (resetAllDone) Text(stringResource(S.string.pr_reset_all_done), style = At.type.bodySmall, color = c.ok.fg)
+            }
         } else {
             AtButton(stringResource(S.string.pr_open), onOpen, Modifier.fillMaxWidth(), icon = AtIcons.ArrowRight, enabled = !busy)
         }
@@ -641,5 +685,19 @@ internal fun HelpNoteSheet(note: HelpNote, busy: Boolean, error: String?, onSave
             n = n.copy(status = if (it) "published" else "draft")
         }
         if (error != null) Banner(error, At.colors.danger, icon = AtIcons.TriangleAlert)
+    }
+}
+
+/** A member's practice checklist in Members (`practice_progress_of`, D275). */
+@Composable
+internal fun PracticeProgress(done: Map<String, String>) {
+    val c = At.colors
+    CapText(stringResource(S.string.pr_member_cap, PracticeStatus.TASKS.count { it in done }))
+    PracticeStatus.TASKS.forEach { t ->
+        val ok = t in done
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(if (ok) AtIcons.CircleCheck else AtIcons.SquareCheck, null, Modifier.size(16.dp), tint = if (ok) c.ok.fg else c.textFaint)
+            Text(stringResource(hpTask(t)), style = At.type.bodySmall, color = if (ok) c.textMuted else c.text)
+        }
     }
 }

@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.ConsentText
 import com.sparcleads.atracker.core.model.FieldCondition
 import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.FieldMode
@@ -328,7 +329,12 @@ fun FormEditScreen(leads: LeadRepository, formKey: String, onBack: () -> Unit) {
             }
         },
         onRetry = { tries++ },
-        onBack = onBack
+        onBack = onBack,
+        consent = if (formKey == "public_apply") {
+            { ConsentTextCard(leads) }
+        } else {
+            null
+        }
     )
 }
 
@@ -349,7 +355,8 @@ internal fun FormEditBody(
     onPublish: () -> Unit,
     onRetry: () -> Unit,
     onBack: () -> Unit,
-    startTab: String? = null
+    startTab: String? = null,
+    consent: (@Composable () -> Unit)? = null
 ) {
     val c = At.colors
     val isPublic = formKey in WEB_FORMS
@@ -415,7 +422,7 @@ internal fun FormEditBody(
             when (tab) {
                 "fields" -> FieldsTab(formKey, settings, defs, draft, onChange)
                 "protect" -> ProtectTab(settings, draft, problem, test, onChange, onTest)
-                else -> TextsTab(draft, onChange)
+                else -> TextsTab(draft, onChange, consent)
             }
         }
     }
@@ -997,7 +1004,7 @@ private fun TestCard(test: FormTestResult?, onTest: (JsonObject) -> Unit) {
 // ------------------------------------------------------------------------------------------- Texts tab
 
 @Composable
-private fun TextsTab(d: FormDraft, onChange: (FormDraft) -> Unit) {
+private fun TextsTab(d: FormDraft, onChange: (FormDraft) -> Unit, consent: (@Composable () -> Unit)?) {
     val c = At.colors
     fun set(k: String, v: String) = onChange(d.copy(texts = d.texts + (k to v)))
     AtCard {
@@ -1030,5 +1037,84 @@ private fun TextsTab(d: FormDraft, onChange: (FormDraft) -> Unit) {
             single = false
         )
     }
-    Text(stringResource(S.string.fl_consent_note), style = At.type.bodySmall, color = c.textMuted)
+    if (consent != null) consent() else Text(stringResource(S.string.fl_consent_note), style = At.type.bodySmall, color = c.textMuted)
+}
+
+/** The apply form's agreement to SMS / WhatsApp / email, published as its own frozen version (D275). */
+@Composable
+private fun ConsentTextCard(leads: LeadRepository) {
+    val scope = rememberCoroutineScope()
+    var current by remember { mutableStateOf<ConsentText?>(null) }
+    var loaded by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var saved by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        leads.consentText("public_apply").onSuccess { current = it }.onFailure { error = it.message }
+        loaded = true
+    }
+    if (!loaded) return
+    ConsentTextBody(current, busy, saved, error) { en, bn, ch ->
+        busy = true
+        error = null
+        scope.launch {
+            leads.publishConsentText("public_apply", en, bn, ch).onSuccess { v ->
+                current = ConsentText(current?.id ?: "", "public_apply", v, en, bn, ch)
+                saved = true
+            }.onFailure { error = it.message }
+            busy = false
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ConsentTextBody(
+    current: ConsentText?,
+    busy: Boolean,
+    saved: Boolean,
+    error: String?,
+    onPublish: (String, String, List<String>) -> Unit
+) {
+    val c = At.colors
+    var bn by remember(current) { mutableStateOf(current?.textBn ?: "") }
+    var en by remember(current) { mutableStateOf(current?.textEn ?: "") }
+    var channels by remember(current) { mutableStateOf(current?.channels?.toSet() ?: setOf("sms", "whatsapp")) }
+    val changed = current == null || bn.trim() != current.textBn || en.trim() != current.textEn || channels != current.channels.toSet()
+    val ready = bn.isNotBlank() && en.isNotBlank() && channels.isNotEmpty()
+    CapText(stringResource(S.string.cns_text_cap))
+    AtCard {
+        Text(
+            if (current == null) stringResource(S.string.cns_text_none) else stringResource(S.string.cns_text_version, current.version),
+            style = At.type.bodySmall,
+            color = c.textMuted
+        )
+        SetField(stringResource(S.string.cns_text_bn), bn, {
+            bn = it.take(300)
+        }, hint = stringResource(S.string.cns_text_hint), single = false)
+        SetField(stringResource(S.string.cns_text_en), en, {
+            en = it.take(300)
+        }, hint = stringResource(S.string.fl_en_hint), single = false)
+        CapText(stringResource(S.string.cns_text_channels))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("sms" to S.string.cns_ch_sms, "whatsapp" to S.string.cns_ch_wa, "email" to S.string.cns_ch_email).forEach { (k, label) ->
+                FilterPill(stringResource(label), selected = k in channels, onClick = {
+                    channels =
+                        if (k in channels) channels - k else channels + k
+                })
+            }
+        }
+        if (error != null) Banner(error, c.danger, icon = AtIcons.TriangleAlert)
+        if (saved && !changed) {
+            Text(stringResource(S.string.cns_text_published), style = At.type.bodySmall, color = c.ok.fg)
+        }
+        AtButton(
+            stringResource(S.string.cns_text_publish),
+            { onPublish(en.trim(), bn.trim(), listOf("sms", "whatsapp", "email").filter { it in channels }) },
+            Modifier.fillMaxWidth(),
+            kind = ButtonKind.Outline,
+            enabled = changed && ready && !busy
+        )
+    }
+    Text(stringResource(S.string.cns_text_note), style = At.type.bodySmall, color = c.textMuted)
 }

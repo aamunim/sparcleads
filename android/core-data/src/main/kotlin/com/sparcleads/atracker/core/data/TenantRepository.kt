@@ -149,6 +149,10 @@ class TenantRepository(private val api: SupabaseRpc, private val devicePrefs: De
 
     suspend fun members(): Result<Members> = api.rpc("members_list")
 
+    /** A member's practice checklist: task → when done (`practice_progress_of`, needs training.view; D275). */
+    suspend fun practiceProgressOf(userId: String): Result<Map<String, String>> =
+        api.rpc("practice_progress_of", buildJsonObject { put("p_user_id", userId) })
+
     suspend fun updateMember(userId: String, roleKey: String?, active: Boolean?): Result<Unit> = api.rpcUnit(
         "member_update",
         buildJsonObject {

@@ -6,10 +6,10 @@ Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, 
 - Institution type & preset: done in D225 (Settings → Type & levels, Home card, four new packs, stages added by packs). Still open: key fields, rules and templates inside packs; the type step inside the create-institution flow; checking each pack against two real institutions (§0.13.9).
 - Form builder (`get_form`). Custom field builder for leads: done in D229 (other records, file/photo/formula kinds still open). Terminology editor and module on/off: done in D228.
 - Data export (`export_start`): done in D244 (Settings → Institution → Data & closing). Unmerge (`unmerge_lead`) done in D271; bulk mark lost was dropped from the server.
-- Consent / opt-out page. Block list: done in D229.
-- Help, tours, practice mode: done in D245 (tour anchors not highlighted; practice records beyond sample leads later). What's new: done in D227.
-- 2FA recovery codes; staff security done in D270. Login sessions & devices: done in D226/D227.
-- Change invitation role (done in D270), request/cancel closing (done in D244), "not me" report. (`reports_team_view` and `compare_money` are permission checks the app already makes; no screen needed.)
+- Consent card and the apply form's agreement text done in D275; the public opt-out page is part 8. Block list: done in D229.
+- Help, tours, practice mode: done in D245 (tour anchors not highlighted; practice records beyond sample leads later); practice progress in Members and reset for everyone in D275. What's new: done in D227.
+- 2FA recovery codes and staff security (D270), login sessions & devices (D226/D227): done.
+- Change invitation role (D270), request/cancel closing (D244) and the "not me" report are done. (`reports_team_view` and `compare_money` are permission checks the app already makes; no screen needed.)
 - ~~Lead year, admission placement~~ done in D273; student ID rules done in D272.
 - ~~Next-call counts, active call locks, muted notifications~~ done in D274 (save phone call, my institutions, score recalc and inbound link need no new screen).
 - Platform console: config editor (`platform_set_config`), restore institution, gateway events, help editor, manual payment settle.

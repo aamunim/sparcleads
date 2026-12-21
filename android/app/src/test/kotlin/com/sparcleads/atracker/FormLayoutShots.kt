@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.sparcleads.atracker.core.model.ConsentText
 import com.sparcleads.atracker.core.model.FieldCondition
 import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.FieldMode
@@ -225,6 +226,33 @@ class FormLayoutShots {
             "public_apply", publicSettings, defs, formDraftOf(publicSettings, defs),
             changed = true, busy = false, saved = false, error = null, test = null,
             onChange = {}, onReset = {}, onTest = {}, onPublish = {}, onRetry = {}, onBack = {}
+        )
+    }
+
+    @Config(qualifiers = "bn-w390dp-h1700dp-xhdpi")
+    @Test
+    fun applyTexts() = shot("fl-texts-consent") {
+        FormEditBody(
+            "public_apply", publicSettings, defs, formDraftOf(publicSettings, defs),
+            changed = false, busy = false, saved = false, error = null, test = null,
+            onChange = {}, onReset = {}, onTest = {}, onPublish = {}, onRetry = {}, onBack = {},
+            startTab = "texts",
+            consent = {
+                ConsentTextBody(
+                    ConsentText(
+                        "c1",
+                        "public_apply",
+                        2,
+                        "I agree to get SMS and WhatsApp messages about admission.",
+                        "ভর্তি নিয়ে SMS ও WhatsApp মেসেজ পেতে আমি রাজি।",
+                        listOf("sms", "whatsapp")
+                    ),
+                    busy = false,
+                    saved = false,
+                    error = null,
+                    onPublish = { _, _, _ -> }
+                )
+            }
         )
     }
 }

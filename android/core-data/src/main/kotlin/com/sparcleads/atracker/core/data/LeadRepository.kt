@@ -1042,6 +1042,54 @@ class LeadRepository(private val api: SupabaseRpc) {
         }
     )
 
+    // --- messaging consent (20261202000600_messaging_consent.sql, D275) ---
+
+    /** The Consent card; fails with a permission error for people without `consent.view`. */
+    suspend fun consentGet(kind: String, value: String): Result<com.sparcleads.atracker.core.model.ConsentInfo> = api.rpc(
+        "consent_get",
+        buildJsonObject {
+            put("p_kind", kind)
+            put("p_value", value)
+        }
+    )
+
+    /** Records what the person said: a stop, an agreement or a stop of everything. */
+    suspend fun consentRecord(
+        kind: String,
+        value: String,
+        channels: List<String>,
+        action: String,
+        method: String,
+        note: String?
+    ): Result<Unit> = api.rpcUnit(
+        "consent_record",
+        buildJsonObject {
+            put("p_kind", kind)
+            put("p_value", value)
+            put("p_channels", buildJsonArray { channels.forEach { add(JsonPrimitive(it)) } })
+            put("p_action", action)
+            put("p_method", method)
+            put("p_note", note)
+        }
+    )
+
+    /** The newest agreement text of a public form, or null when none was published. */
+    suspend fun consentText(formKey: String): Result<com.sparcleads.atracker.core.model.ConsentText?> = api.guard {
+        api.supabase.postgrest.from("consent_texts").select { order("version", Order.DESCENDING) }
+            .decodeList<com.sparcleads.atracker.core.model.ConsentText>().firstOrNull { it.formKey == formKey }
+    }
+
+    /** Publishes a new frozen version (the same text keeps the old one); returns the version. */
+    suspend fun publishConsentText(formKey: String, textEn: String, textBn: String, channels: List<String>): Result<Int> = api.rpc(
+        "publish_consent_text",
+        buildJsonObject {
+            put("p_form_key", formKey)
+            put("p_text_en", textEn)
+            put("p_text_bn", textBn)
+            put("p_channels", buildJsonArray { channels.forEach { add(JsonPrimitive(it)) } })
+        }
+    )
+
     /** Who else is on a call with these leads right now; empty when the setting hides it on cards. */
     suspend fun activeCallLocks(leadIds: List<String>): Result<List<com.sparcleads.atracker.core.model.ActiveCallLock>> = api.rpc(
         "active_call_locks",
@@ -2861,6 +2909,9 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     /** Makes (first time) and joins the practice space; returns its institution id. */
     suspend fun practiceEnter(): Result<String> = api.rpc("practice_enter")
+
+    /** Inside practice: copies the live settings again for everyone (`practice.reset_all`, D275). */
+    suspend fun practiceResetAll(): Result<Unit> = api.rpcUnit("practice_reset", buildJsonObject { put("p_scope", "all") })
 
     /** Inside practice: 12 sample leads when I have none; fresh = start over. */
     suspend fun practiceSeedMine(fresh: Boolean): Result<Int> = api.rpc("practice_seed_mine", buildJsonObject { put("p_fresh", fresh) })
