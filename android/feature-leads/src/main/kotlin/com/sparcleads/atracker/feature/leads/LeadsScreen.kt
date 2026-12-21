@@ -11,6 +11,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -50,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sparcleads.atracker.core.data.ListDesignPrefs
 import com.sparcleads.atracker.core.i18n.R as S
@@ -107,7 +110,8 @@ class LeadsActions(
     val toggleHot: () -> Unit = {},
     val toggleTodayCalls: () -> Unit = {},
     /** How many leads the filter sheet's picks would show; null when unknown. */
-    val countFor: suspend (LeadFilters) -> Int? = { null }
+    val countFor: suspend (LeadFilters) -> Int? = { null },
+    val toggleCounter: (LeadFilters) -> Unit = {}
 )
 
 @Composable
@@ -150,7 +154,8 @@ fun LeadsScreen(
             togglePin = vm::togglePin,
             toggleHot = vm::toggleHot,
             toggleTodayCalls = vm::toggleTodayCalls,
-            countFor = vm::countFor
+            countFor = vm::countFor,
+            toggleCounter = vm::toggleCounter
         ),
         zone = zone,
         canAdd = canAdd,
@@ -300,6 +305,15 @@ fun LeadsContent(
                         tint = if (state.pinned) c.onPrimary else c.textMuted
                     )
                 }
+                // late, today, never called, hot: one tap shows those leads (D282)
+                if (marked.isEmpty() && !boardMode) {
+                    LeadCounterRow(
+                        state.counters,
+                        state.query.filters,
+                        actions.toggleCounter,
+                        Modifier.padding(horizontal = AtSpace.screen)
+                    )
+                }
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = AtSpace.screen),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -329,13 +343,7 @@ fun LeadsContent(
                     val f = state.query.filters
                     FilterPill(stringResource(S.string.leads_my_list), state.query.mine, actions.toggleMine, icon = AtIcons.User)
                     FilterPill(stringResource(S.string.leads_starred), state.query.starred, actions.toggleStarred, icon = AtIcons.Star)
-                    FilterPill(stringResource(S.string.leads_quick_hot), "hot" in f.ratings, actions.toggleHot)
-                    FilterPill(
-                        stringResource(S.string.leads_quick_today),
-                        f.nextCall == "today",
-                        actions.toggleTodayCalls,
-                        icon = AtIcons.Clock
-                    )
+                    // 🔥 Hot and Today's calls are the counters above now (D282)
                     // ⚡ quick activity chips (§6.4)
                     ActivityFilter.QUICK.forEach { (key, q) ->
                         FilterPill(stringResource(quickLabel(key)), f.activity == q, {
@@ -480,7 +488,7 @@ private fun LeadList(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 private fun LeadCard(
     row: LeadRow,
@@ -505,7 +513,8 @@ private fun LeadCard(
         else -> c.info
     }
     val shape = AtShape.card
-    Row(
+    // the new card (D282): who and the big call button on top, then one row of chips, then the last call or note
+    Column(
         Modifier
             .fillMaxWidth()
             .clip(shape)
@@ -513,43 +522,45 @@ private fun LeadCard(
             .border(if (isMarked) 2.dp else 1.dp, if (isMarked) c.primary else c.outline, shape)
             .combinedClickable(onClick = { onOpen(row.id) }, onLongClick = { onMark(row.id) })
             .alpha(if (closed) 0.6f else 1f)
-            .padding(14.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        if (isMarked) {
-            Box(Modifier.size(44.dp).clip(CircleShape).background(c.primary), contentAlignment = Alignment.Center) {
-                Icon(AtIcons.Check, null, Modifier.size(22.dp), tint = c.onPrimary)
-            }
-        } else {
-            Avatar(row.name, tone = if (closed) c.neutral else tone, ring = !closed && (row.rating == "hot" || row.rating == "warm"))
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (isMarked) {
+                Box(Modifier.size(46.dp).clip(CircleShape).background(c.primary), contentAlignment = Alignment.Center) {
+                    Icon(AtIcons.Check, null, Modifier.size(22.dp), tint = c.onPrimary)
+                }
+            } else {
+                Avatar(
                     row.name,
-                    style = At.type.name,
-                    color = c.text,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, false)
+                    tone = if (closed) c.neutral else tone,
+                    size = 46.dp,
+                    ring = !closed && (row.rating == "hot" || row.rating == "warm")
                 )
-                val starLabel = stringResource(if (row.starred) S.string.lcard_unstar_a11y else S.string.lcard_star_a11y, row.name)
-                Icon(
-                    AtIcons.Star,
-                    starLabel,
-                    Modifier.size(28.dp).clip(CircleShape).clickable { onStar(row) }.padding(5.dp),
-                    tint = if (row.starred) c.warn.strong else c.textFaint.copy(alpha = 0.6f)
-                )
-                Spacer(Modifier.weight(0.001f))
-                nextCallPill(row, group, zone, closed)?.let { (text, t) -> Pill(text, t) }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                stage?.let { st ->
-                    val col = stageColor(st.color)
-                    Pill(st.displayName(), if (col != null) Tone(col.darken(), col.copy(alpha = 0.16f)) else c.sky)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        row.name,
+                        style = At.type.name.copy(fontSize = 16.sp),
+                        color = c.text,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, false)
+                    )
+                    if (!closed && row.rating == "hot") Icon(AtIcons.Flame, null, Modifier.size(16.dp), tint = c.warn.strong)
+                    val starLabel = stringResource(if (row.starred) S.string.lcard_unstar_a11y else S.string.lcard_star_a11y, row.name)
+                    Icon(
+                        AtIcons.Star,
+                        starLabel,
+                        Modifier.size(28.dp).clip(CircleShape).clickable { onStar(row) }.padding(5.dp),
+                        tint = if (row.starred) c.warn.strong else c.textFaint.copy(alpha = 0.6f)
+                    )
                 }
                 val courses = row.courseIds.mapNotNull { id -> state.lookups.courses.firstOrNull { it.id == id }?.displayName() }
-                val meta = listOfNotNull(courses.firstOrNull(), state.lookups.source(row.sourceId)?.displayName())
+                val meta = listOfNotNull(courses.firstOrNull(), state.lookups.source(row.sourceId)?.displayName()).ifEmpty {
+                    listOfNotNull(row.contact)
+                }
                 if (meta.isNotEmpty()) {
                     Text(
                         meta.joinToString(" · "),
@@ -560,85 +571,7 @@ private fun LeadCard(
                     )
                 }
             }
-            state.callLocks[row.id]?.let { k ->
-                DotLine(stringResource(S.string.lcard_on_call, k.byName ?: "—", k.minutes), c.danger.fg)
-            }
-            val last = LeadTime.parse(row.lastContactedAt)
-            val stale = staleDaysFor(last, now, state.staleDays, open = !closed)
-            val touch = row.lastTouch
-            if (stale != null) DotLine(stringResource(S.string.lcard_stale, stale), c.warn.fg)
-            when {
-                // the last call or note stays on the card; a tap opens the peek sheet (D277)
-                touch != null -> LastTouchStrip(touch, row.name, zone) { onPeek(row.id) }
-                stale != null -> {}
-                last != null -> DotLine(
-                    stringResource(S.string.lcard_last_contact, LeadTime.dayTime(row.lastContactedAt, zone).orEmpty()),
-                    c.ok.fg
-                )
-                !closed -> DotLine(stringResource(S.string.lcard_not_called), c.textFaint)
-            }
-            row.activity?.let { h ->
-                val af = state.query.filters.activity
-                val kind = af?.kind
-                val what = if (kind == "call" && h.info != null && h.info in ActivityFilter.OUTCOMES) {
-                    stringResource(activityOutcomeLabel(h.info!!))
-                } else if (kind == "wa_open" && af?.outcome != null) {
-                    stringResource(activityOutcomeLabel(af.outcome!!))
-                } else {
-                    stringResource(activityKindLabel(kind ?: "call"))
-                }
-                // today: the time only; earlier: the day only, so the line stays short
-                val atTime = LeadTime.parse(h.at)?.atZone(zone)
-                val whenText = when {
-                    atTime == null -> ""
-                    atTime.toLocalDate() == now.atZone(zone).toLocalDate() ->
-                        atTime.format(java.time.format.DateTimeFormatter.ofPattern("h:mm a", java.util.Locale.ENGLISH))
-                    else -> LeadTime.day(h.at, zone).orEmpty()
-                }
-                val line = stringResource(S.string.lcard_act_line, what, h.n, whenText) + (h.by?.let { " · $it" } ?: "")
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(Modifier.padding(top = 6.dp).size(8.dp).clip(CircleShape).background(c.primary))
-                    Text(line, style = At.type.bodySmall, color = c.textBody, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
-            }
-            row.wa?.takeIf { it.opens > 0 }?.let { w ->
-                DotLine(
-                    if (w.sent >
-                        0
-                    ) {
-                        stringResource(S.string.lcard_wa_today_sent, w.opens, w.sent)
-                    } else {
-                        stringResource(S.string.lcard_wa_today, w.opens)
-                    },
-                    c.whatsapp.fg
-                )
-            }
-            val chips = buildList {
-                matchLabel(row.match)?.let { add(stringResource(it) to c.info) }
-                row.papers?.takeIf {
-                    papersBadgeShown(stage, row.admittedAt != null, state.papersFrom, state.lookups.stages)
-                }?.let { p -> add("📄 ${p.received}/${p.required}" to if (p.received >= p.required) c.ok else c.warn) }
-                if (!closed && row.aiChance != null) {
-                    // the AI chance replaces the rule-based score when there is one
-                    add("🔮 ${row.aiChance}%" to chanceTone(row.aiLevel))
-                } else if (!closed) {
-                    ScoreBand.of(row.score)?.let { band ->
-                        add(stringResource(scoreBandLabel(band)) + (row.score?.let { " · $it%" } ?: "") to c.ai)
-                    }
-                }
-                if (closed) add(stringResource(S.string.lead_closed) to c.neutral)
-            }
-            if (chips.isNotEmpty()) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { chips.forEach { (t, tn) -> Pill(t, tn) } }
-            }
-        }
-        if (!closed && (row.phone != null || row.whatsappNumber != null || row.whatsappUsername != null)) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (row.phone != null && onCall != null) {
-                    CircleIconButton(AtIcons.Phone, stringResource(S.string.lcard_call_a11y, row.name), {
-                        onCall(row.id)
-                    }, container = c.ok.bg, tint = c.ok.fg, size = 40.dp)
-                }
+            if (!closed) {
                 val wa = row.whatsappNumber ?: row.phone
                 if (wa != null || row.whatsappUsername != null) {
                     CircleIconButton(
@@ -654,8 +587,117 @@ private fun LeadCard(
                         size = 40.dp
                     )
                 }
+                if (row.phone != null && onCall != null) {
+                    // the call goes straight out from the list (D281)
+                    CircleIconButton(AtIcons.Phone, stringResource(S.string.lcard_call_a11y, row.name), {
+                        onCall(row.id)
+                    }, container = c.ok.fg, tint = c.onPrimary, size = 48.dp)
+                }
             }
         }
+        val chips = buildList {
+            stage?.let { st ->
+                val col = stageColor(st.color)
+                add(Triple(st.displayName(), if (col != null) Tone(col.darken(), col.copy(alpha = 0.16f)) else c.sky, null))
+            }
+            dueChip(row, group, now, zone, closed)?.let { (text, t) -> add(Triple(text, t, AtIcons.Clock)) }
+            matchLabel(row.match)?.let { add(Triple(stringResource(it), c.info, null)) }
+            row.papers?.takeIf {
+                papersBadgeShown(stage, row.admittedAt != null, state.papersFrom, state.lookups.stages)
+            }?.let { p -> add(Triple("📄 ${p.received}/${p.required}", if (p.received >= p.required) c.ok else c.warn, null)) }
+            if (!closed && row.aiChance != null) {
+                // the AI chance replaces the rule-based score when there is one
+                add(Triple("🔮 ${row.aiChance}%", chanceTone(row.aiLevel), null))
+            } else if (!closed) {
+                ScoreBand.of(row.score)?.let { band ->
+                    add(Triple(stringResource(scoreBandLabel(band)) + (row.score?.let { " · $it%" } ?: ""), c.ai, null))
+                }
+            }
+            if (closed) add(Triple(stringResource(S.string.lead_closed), c.neutral, null))
+        }
+        if (chips.isNotEmpty()) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                chips.forEach { (t, tn, ic) -> Pill(t, tn, icon = ic) }
+            }
+        }
+        state.callLocks[row.id]?.let { k ->
+            DotLine(stringResource(S.string.lcard_on_call, k.byName ?: "—", k.minutes), c.danger.fg)
+        }
+        val last = LeadTime.parse(row.lastContactedAt)
+        val stale = staleDaysFor(last, now, state.staleDays, open = !closed)
+        if (stale != null) DotLine(stringResource(S.string.lcard_stale, stale), c.warn.fg)
+        row.activity?.let { h ->
+            val af = state.query.filters.activity
+            val kind = af?.kind
+            val what = if (kind == "call" && h.info != null && h.info in ActivityFilter.OUTCOMES) {
+                stringResource(activityOutcomeLabel(h.info!!))
+            } else if (kind == "wa_open" && af?.outcome != null) {
+                stringResource(activityOutcomeLabel(af.outcome!!))
+            } else {
+                stringResource(activityKindLabel(kind ?: "call"))
+            }
+            // today: the time only; earlier: the day only, so the line stays short
+            val atTime = LeadTime.parse(h.at)?.atZone(zone)
+            val whenText = when {
+                atTime == null -> ""
+                atTime.toLocalDate() == now.atZone(zone).toLocalDate() ->
+                    atTime.format(java.time.format.DateTimeFormatter.ofPattern("h:mm a", java.util.Locale.ENGLISH))
+                else -> LeadTime.day(h.at, zone).orEmpty()
+            }
+            val line = stringResource(S.string.lcard_act_line, what, h.n, whenText) + (h.by?.let { " · $it" } ?: "")
+            DotLine(line, c.primary)
+        }
+        row.wa?.takeIf { it.opens > 0 }?.let { w ->
+            DotLine(
+                if (w.sent >
+                    0
+                ) {
+                    stringResource(S.string.lcard_wa_today_sent, w.opens, w.sent)
+                } else {
+                    stringResource(S.string.lcard_wa_today, w.opens)
+                },
+                c.whatsapp.fg
+            )
+        }
+        val touch = row.lastTouch
+        when {
+            // the last call or note stays on the card; a tap opens the peek sheet (D277)
+            touch != null -> LastTouchStrip(touch, row.name, zone) { onPeek(row.id) }
+            stale != null -> {}
+            last != null -> DotLine(
+                stringResource(S.string.lcard_last_contact, LeadTime.dayTime(row.lastContactedAt, zone).orEmpty()),
+                c.ok.fg
+            )
+            !closed -> DotLine(stringResource(S.string.lcard_not_called), c.textFaint)
+        }
+    }
+}
+
+/**
+ * The next-call chip of the new card (D282): "20 min late" or "Late · 12 Dec" in red, "Today 3:00 PM"
+ * in amber, otherwise the day in grey.
+ */
+@Composable
+private fun dueChip(row: LeadRow, group: NextCallGroup, now: Instant, zone: ZoneId, closed: Boolean): Pair<String, Tone>? {
+    if (closed) return null
+    val c = At.colors
+    val atI = LeadTime.parse(row.nextFollowUpAt) ?: return null
+    val at = atI.atZone(zone)
+    val locale = LocalConfiguration.current.locales[0]
+    return when (group) {
+        NextCallGroup.OVERDUE -> {
+            val mins = java.time.Duration.between(atI, now).toMinutes()
+            when {
+                at.toLocalDate() != now.atZone(zone).toLocalDate() ->
+                    stringResource(S.string.lcard_due_late, at.format(DateTimeFormatter.ofPattern("d MMM", locale)))
+                mins < 60 -> stringResource(S.string.lcard_due_late_min, mins.coerceAtLeast(1).toInt())
+                else -> stringResource(S.string.lcard_due_late_h, (mins / 60).toInt())
+            } to c.danger
+        }
+        NextCallGroup.TODAY -> stringResource(S.string.lcard_due_today, at.format(DateTimeFormatter.ofPattern("h:mm a", locale))) to c.warn
+        NextCallGroup.TOMORROW -> stringResource(S.string.lcard_tomorrow) to c.neutral
+        NextCallGroup.THIS_WEEK -> at.format(DateTimeFormatter.ofPattern("EEE", locale)) to c.neutral
+        else -> at.format(DateTimeFormatter.ofPattern("d MMM", locale)) to c.neutral
     }
 }
 

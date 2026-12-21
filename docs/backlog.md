@@ -13,7 +13,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 
 **Lead screens redesign (2026-12-21, mockup: four phone screens)**
 - [x] E: call from the list without opening the lead page; result sheet over the list (D281).
-- [ ] F: lead list and card redesign (today counters, call button on the card, due chip).
+- [x] F: lead list and card redesign (today counters, call button on the card, due chip) (D282).
 - [ ] G: lead page redesign (header with stage progress, next-task card, one timeline with tabs, bottom action bar).
 - [ ] H: pipeline board redesign (stage bar and tabs, column summary, compact cards, drag to move stage).
 

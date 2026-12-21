@@ -3029,6 +3029,7 @@
     <string name="language_follow_phone">Same as the phone</string>
     <string name="language_save">Save</string>
     <string name="language_title">Language</string>
+    <string name="lc_a11y">%1$s: %2$s leads</string>
     <string name="lc_design_all">Change for everyone</string>
     <string name="lc_design_cap">🎨 List design for everyone</string>
     <string name="lc_design_classic">📋 Classic</string>
@@ -3037,6 +3038,9 @@
     <string name="lc_design_done">Done: changed for %1$d people.</string>
     <string name="lc_design_help">Changes the Leads and Students lists of every member now. Anyone can switch back for themselves in More → List design.</string>
     <string name="lc_design_new">✨ New</string>
+    <string name="lc_hot">Hot</string>
+    <string name="lc_late">Late</string>
+    <string name="lc_never">Never called</string>
     <string name="lc_papers_all">Every stage</string>
     <string name="lc_papers_auto">Auto (%1$s)</string>
     <string name="lc_papers_auto_none">no \"Partial\" stage: every stage</string>
@@ -3050,8 +3054,13 @@
     <string name="lc_stale_off">Off</string>
     <string name="lc_sub">What the cards on the Leads list show</string>
     <string name="lc_title">Lead cards</string>
+    <string name="lc_today">Today\'s calls</string>
     <string name="lcard_act_line">%1$s ×%2$d · last %3$s</string>
     <string name="lcard_call_a11y">Call %1$s</string>
+    <string name="lcard_due_late">Late · %1$s</string>
+    <string name="lcard_due_late_h">%1$d h late</string>
+    <string name="lcard_due_late_min">%1$d min late</string>
+    <string name="lcard_due_today">Today %1$s</string>
     <string name="lcard_last_contact">Last contact %1$s</string>
     <string name="lcard_not_called">Not called yet</string>
     <string name="lcard_on_call">%1$s is on a call · %2$d min</string>

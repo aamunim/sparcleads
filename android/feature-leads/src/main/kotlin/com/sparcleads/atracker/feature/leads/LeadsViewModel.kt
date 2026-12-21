@@ -16,6 +16,7 @@ import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.SavedFilter
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -49,11 +50,24 @@ data class LeadsState(
     /** The peek sheet of one lead (D277). */
     val peek: LeadPeek? = null,
     /** 📌 Keep in place (D278): the sort, chips and filters are kept on this phone. */
-    val pinned: Boolean = false
+    val pinned: Boolean = false,
+    /** The four counters at the top of the list (D282); null while loading. */
+    val counters: LeadCounters? = null
 ) {
     val endReached: Boolean get() = rows.size >= total
     val filtered: Boolean get() = query.search.isNotBlank() || query.mine || query.starred || query.includeClosed || query.aiHot ||
         !query.filters.isEmpty
+}
+
+/** The counters at the top of the Leads list (D282): late calls, today's calls, never called, hot. */
+data class LeadCounters(val late: Int?, val today: Int?, val never: Int?, val hot: Int?) {
+    companion object {
+        /** The filter each counter applies. */
+        val LATE = LeadFilters(nextCall = "overdue")
+        val TODAY = LeadFilters(nextCall = "today")
+        val NEVER = LeadFilters(lastContacted = "never")
+        val HOT = LeadFilters(ratings = listOf("hot"))
+    }
 }
 
 /** The peek sheet of a lead card (D277); [touches] is null while loading. */
@@ -79,8 +93,10 @@ class LeadsViewModel(
     private val _state = MutableStateFlow(LeadsState(me = me, query = kept ?: LeadQuery(), pinned = kept != null))
     val state: StateFlow<LeadsState> = _state.asStateFlow()
     private var load: Job? = null
+    private var counterJob: Job? = null
 
     init {
+        loadCounters()
         viewModelScope.launch { repo.lookups().onSuccess { l -> _state.value = _state.value.copy(lookups = l) } }
         viewModelScope.launch { repo.aiChanceCanView().onSuccess { v -> _state.value = _state.value.copy(aiChance = v) } }
         viewModelScope.launch {
@@ -164,12 +180,35 @@ class LeadsViewModel(
         setFilters(f.copy(nextCall = if (f.nextCall == "today") null else "today"))
     }
 
+    /** The four counters (D282), counted on the list as it is without search or filters, side by side. */
+    fun loadCounters() {
+        counterJob?.cancel()
+        counterJob = viewModelScope.launch {
+            val base = _state.value.query.copy(search = "", aiHot = false)
+            suspend fun n(f: LeadFilters) = repo.page(base.copy(filters = f), me, offset = 0, limit = 1).getOrNull()?.total
+            val late = async { n(LeadCounters.LATE) }
+            val today = async { n(LeadCounters.TODAY) }
+            val never = async { n(LeadCounters.NEVER) }
+            val hot = async { n(LeadCounters.HOT) }
+            _state.value = _state.value.copy(counters = LeadCounters(late.await(), today.await(), never.await(), hot.await()))
+        }
+    }
+
+    /** A counter tapped: show only its leads, or tapped again, all of them (D282). */
+    fun toggleCounter(f: LeadFilters) {
+        val cur = _state.value.query.filters
+        setFilters(if (cur == f) LeadFilters() else f)
+    }
+
     /** How many leads the filter sheet's picks would show, for its button; null when it cannot tell. */
     suspend fun countFor(filters: LeadFilters): Int? =
         repo.page(_state.value.query.copy(filters = filters), me, offset = 0, limit = 1).getOrNull()?.total
 
     private fun change(query: LeadQuery, debounce: Boolean = false) {
+        val old = _state.value.query
         _state.value = _state.value.copy(query = query)
+        // the counters follow My list, Starred and Closed too, not the search or the filters
+        if (old.mine != query.mine || old.starred != query.starred || old.includeClosed != query.includeClosed) loadCounters()
         if (_state.value.pinned) keep(query.copy(search = ""))
         load?.cancel()
         load = viewModelScope.launch {
@@ -179,6 +218,7 @@ class LeadsViewModel(
     }
 
     fun refresh() {
+        loadCounters()
         load?.cancel()
         load = viewModelScope.launch { fetch(replace = true) }
     }

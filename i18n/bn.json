@@ -5645,5 +5645,14 @@
   "la_stage_title": "কোন ধাপে নেবেন?",
   "la_stage_more": "আরও তথ্য লাগবে",
   "la_stage_done": "ধাপ বদলানো হলো",
-  "qc_open_lead": "লিড খুলুন"
+  "qc_open_lead": "লিড খুলুন",
+  "lc_late": "দেরি",
+  "lc_today": "আজকের কল",
+  "lc_never": "কল হয়নি",
+  "lc_hot": "খুব আগ্রহী",
+  "lc_a11y": "%1$s: %2$sটি লিড",
+  "lcard_due_late": "দেরি · %1$s",
+  "lcard_due_late_min": "%1$d মিনিট দেরি",
+  "lcard_due_late_h": "%1$d ঘণ্টা দেরি",
+  "lcard_due_today": "আজ %1$s"
 }
