@@ -15,6 +15,7 @@ import {
   rpcUrl,
   validate,
   type CustomRaw,
+  coursesIn,
   type FormFields,
   type FormInfo,
   type PublicField,
@@ -239,6 +240,7 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
     name: "",
     phone: "",
     course_id: courses.length === 1 ? courses[0].id : "",
+    branch_id: "",
     education: "",
     call_time: "",
     area: "",
@@ -283,6 +285,20 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
 
   const set = (k: keyof FormFields) => (v: string) =>
     setF((o) => ({ ...o, [k]: v }));
+  // two or more branches (D290): a branch narrows the classes, a class of one branch picks its branch
+  const branches = info.branches ?? [];
+  const shownCourses = coursesIn(info, f.branch_id);
+  const pickBranch = (b: string) =>
+    setF((o) => {
+      const keep = coursesIn(info, b).some((c) => c.id === o.course_id);
+      return { ...o, branch_id: b, course_id: keep ? o.course_id : "" };
+    });
+  const pickCourse = (id: string) =>
+    setF((o) => ({
+      ...o,
+      course_id: id,
+      branch_id: courses.find((c) => c.id === id)?.branch_id ?? o.branch_id,
+    }));
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
@@ -300,6 +316,7 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
       p_form_token: info.form_token,
       p_fields: {
         ...f,
+        branch_id: f.branch_id || undefined,
         phone: bdMobile(f.phone),
         ref: refCode ?? undefined,
         custom: Object.keys(values).length > 0 ? values : undefined,
@@ -497,16 +514,33 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
               <span style={{ color: "#b42318" }}>{errorText("phone")}</span>
             )}
           </label>
+          {branches.length > 1 && courses.length > 0 && shown("course") && (
+            <label>
+              শাখা
+              <select
+                style={box}
+                value={f.branch_id}
+                onChange={(e) => pickBranch(e.target.value)}
+              >
+                <option value="">সব শাখা</option>
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {courses.length > 0 && shown("course") && (
             <label>
               কোর্স{star("course")}
               <select
                 style={box}
                 value={f.course_id}
-                onChange={(e) => set("course_id")(e.target.value)}
+                onChange={(e) => pickCourse(e.target.value)}
               >
-                {courses.length > 1 && <option value="">বেছে নিন</option>}
-                {courses.map((c) => (
+                {shownCourses.length > 1 && <option value="">বেছে নিন</option>}
+                {shownCourses.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name_bn || c.name}
                   </option>

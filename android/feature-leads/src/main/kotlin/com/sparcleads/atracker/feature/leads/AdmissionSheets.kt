@@ -92,6 +92,7 @@ internal fun AdmitSheet(
     var form by remember { mutableStateOf<AdmissionForm?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
     var course by remember { mutableStateOf<String?>(null) }
+    var branch by remember { mutableStateOf<String?>(null) }
     var batches by remember { mutableStateOf<List<AdmissionBatch>?>(null) }
     var batch by remember { mutableStateOf<String?>(null) }
     var section by remember { mutableStateOf<String?>(null) }
@@ -113,6 +114,7 @@ internal fun AdmitSheet(
         loadForm().onSuccess { f ->
             form = f
             course = f.courses.singleOrNull { it.interested }?.id ?: f.courses.singleOrNull()?.id
+            branch = f.startBranch(course)
         }.onFailure { loadError = it.message }
     }
     LaunchedEffect(course) {
@@ -122,7 +124,10 @@ internal fun AdmitSheet(
         course?.let { c ->
             val list = loadBatches(c, form?.year?.id)
             batches = list
-            batch = list.singleOrNull { !it.full && it.status != "closed" }?.id
+            // with the batch level hidden (D290) a class's one batch is picked by itself, sections and all
+            val only = list.singleOrNull()?.takeIf { form?.showBatches == false }
+            batch = only?.id ?: list.singleOrNull { !it.full && it.status != "closed" }?.id
+            section = list.firstOrNull { it.id == batch }?.sections?.singleOrNull()?.id
         }
     }
     LaunchedEffect(course, batch, section) {
@@ -189,22 +194,14 @@ internal fun AdmitSheet(
             )
         }
 
-        CapText(stringResource(S.string.admit_course))
-        if (f.courses.isEmpty()) Text(stringResource(S.string.admit_no_courses), color = At.colors.textMuted)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            f.courses.forEach { c ->
-                FilterPill(
-                    (if (c.interested) "★ " else "") + localName(c.name, c.nameBn),
-                    selected = course == c.id,
-                    onClick = { course = c.id }
-                )
-            }
-        }
+        AdmitClassPicks(f, branch, course, onBranch = { branch = it }, onCourse = { course = it })
 
         val list = batches
+        val batchShown = f.showBatches || (list?.size ?: 0) > 1
         if (course != null) {
-            CapText(stringResource(if (f.batchRequired) S.string.admit_batch_required else S.string.admit_batch))
+            if (batchShown) CapText(stringResource(if (f.batchRequired) S.string.admit_batch_required else S.string.admit_batch))
             when {
+                !batchShown -> if (list == null) CircularProgressIndicator(Modifier.size(20.dp))
                 list == null -> CircularProgressIndicator(Modifier.size(20.dp))
                 list.isEmpty() -> Text(stringResource(S.string.admit_no_batches), style = At.type.bodySmall, color = At.colors.textMuted)
                 else -> FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -241,7 +238,17 @@ internal fun AdmitSheet(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 CapText(stringResource(S.string.admit_seats))
-                                Text(stringResource(S.string.admit_seats_taken, b.name, b.taken, b.seatCapacity ?: 0), style = At.type.body)
+                                // with the batch level hidden the class names the seats, not its "Main" batch
+                                val seatsOf = if (batchShown) {
+                                    b.name
+                                } else {
+                                    f.courses.firstOrNull { it.id == course }?.let { localName(it.name, it.nameBn) }
+                                        ?: b.name
+                                }
+                                Text(
+                                    stringResource(S.string.admit_seats_taken, seatsOf, b.taken, b.seatCapacity ?: 0),
+                                    style = At.type.body
+                                )
                             }
                             Pill(
                                 if (b.full) stringResource(S.string.admit_full) else stringResource(S.string.admit_seats_left, b.left ?: 0),
@@ -505,4 +512,38 @@ internal fun AdmitButton(enabled: Boolean, onClick: () -> Unit) {
         icon = AtIcons.GraduationCap,
         enabled = enabled
     )
+}
+
+/** The class chips of Mark admitted, after the branch chips when there are two or more branches (D290). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun AdmitClassPicks(f: AdmissionForm, branch: String?, course: String?, onBranch: (String?) -> Unit, onCourse: (String?) -> Unit) {
+    // two or more branches (D290): the lead's branch first, its classes and theirs alone
+    if (f.asksBranch) {
+        CapText(stringResource(S.string.lead_branch))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterPill(stringResource(S.string.admit_all_branches), selected = branch == null, onClick = { onBranch(null) })
+            f.branches.orEmpty().forEach { b ->
+                FilterPill(b.name, selected = branch == b.id, onClick = {
+                    onBranch(b.id)
+                    if (f.coursesIn(b.id).none { it.id == course }) onCourse(null)
+                })
+            }
+        }
+    }
+    val shownCourses = f.coursesIn(branch)
+    CapText(stringResource(S.string.admit_course))
+    if (shownCourses.isEmpty()) Text(stringResource(S.string.admit_no_courses), color = At.colors.textMuted)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        shownCourses.forEach { c ->
+            FilterPill(
+                (if (c.interested) "★ " else "") + localName(c.name, c.nameBn),
+                selected = course == c.id,
+                onClick = {
+                    onCourse(c.id)
+                    if (c.branchId != null && f.asksBranch) onBranch(c.branchId)
+                }
+            )
+        }
+    }
 }

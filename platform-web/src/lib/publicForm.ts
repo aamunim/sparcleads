@@ -1,7 +1,15 @@
 // The public refer and apply pages (spec §6.3 [03 §14], decisions D201):
 // /i/<slug>/refer/<code> and /i/<slug>/apply[?ref=<code>]. One request to load, one to send.
 
-export type FormCourse = { id: string; name: string; name_bn?: string | null };
+export type FormCourse = {
+  id: string;
+  name: string;
+  name_bn?: string | null;
+  /** The class's branch; absent for a class of every branch (D290). */
+  branch_id?: string | null;
+};
+
+export type FormBranch = { id: string; name: string };
 
 export type FormInfo = {
   open: boolean;
@@ -12,6 +20,8 @@ export type FormInfo = {
   address?: string | null;
   inviter?: { code: string; name?: string | null; info?: string | null } | null;
   courses?: FormCourse[];
+  /** The active branches, only when there are two or more (D290). */
+  branches?: FormBranch[];
   form_token?: string;
   /** The published layout (D230): which built-in fields show or are required, and the form's texts. */
   layout?: FormLayout | null;
@@ -203,11 +213,23 @@ export type FormFields = {
   name: string;
   phone: string;
   course_id: string;
+  /** The branch picked on the page (D290); a class of one branch decides it anyway. */
+  branch_id?: string;
   education: string;
   call_time: string;
   area: string;
   note: string;
 };
+
+/** With two or more branches the page asks for one and shows its classes and those for every branch (D290). */
+export function coursesIn(
+  info: FormInfo,
+  branchId: string | undefined,
+): FormCourse[] {
+  const all = info.courses ?? [];
+  if (!branchId || (info.branches?.length ?? 0) < 2) return all;
+  return all.filter((c) => !c.branch_id || c.branch_id === branchId);
+}
 
 export type FieldError = "name" | "phone" | "course" | "required";
 
@@ -220,7 +242,9 @@ export function validate(f: FormFields, info: FormInfo): FieldError | null {
   if (!bdMobile(f.phone)) return "phone";
   const courseRule = fieldRule(info, "course");
   if ((info.courses?.length ?? 0) > 0 && courseRule !== "hidden") {
-    const picked = info.courses!.some((c) => c.id === f.course_id);
+    const picked = coursesIn(info, f.branch_id).some(
+      (c) => c.id === f.course_id,
+    );
     if (!picked && (courseRule === "required" || f.course_id !== ""))
       return "course";
   }
