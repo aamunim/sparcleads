@@ -231,7 +231,7 @@ export function coursesIn(
   return all.filter((c) => !c.branch_id || c.branch_id === branchId);
 }
 
-export type FieldError = "name" | "phone" | "course" | "required";
+export type FieldError = "name" | "phone" | "branch" | "course" | "required";
 
 /**
  * Course is required when the page offers any course (a single-course link preselects it) and the layout
@@ -240,6 +240,13 @@ export type FieldError = "name" | "phone" | "course" | "required";
 export function validate(f: FormFields, info: FormInfo): FieldError | null {
   if (f.name.trim().length === 0 || f.name.trim().length > 80) return "name";
   if (!bdMobile(f.phone)) return "phone";
+  // a required branch counts only when the page asks for one: two or more branches (D293)
+  if (
+    (info.branches?.length ?? 0) > 1 &&
+    fieldRule(info, "branch") === "required" &&
+    !f.branch_id
+  )
+    return "branch";
   const courseRule = fieldRule(info, "course");
   if ((info.courses?.length ?? 0) > 0 && courseRule !== "hidden") {
     const picked = coursesIn(info, f.branch_id).some(
@@ -258,6 +265,7 @@ export function validate(f: FormFields, info: FormInfo): FieldError | null {
 const ERRORS: Record<string, string> = {
   name: "অনুগ্রহ করে আপনার পুরো নাম লিখুন।",
   phone: "সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)।",
+  branch: "একটি শাখা বেছে নিন।",
   course: "একটি কোর্স বেছে নিন।",
   required: "তারকা (*) দেওয়া সব ঘর পূরণ করুন।",
   number: "সংখ্যার ঘরে শুধু সংখ্যা লিখুন।",

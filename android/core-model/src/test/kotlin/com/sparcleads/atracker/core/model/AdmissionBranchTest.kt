@@ -50,4 +50,24 @@ class AdmissionBranchTest {
         assertNull(one.startBranch("c6"))
         assertTrue(AdmissionForm().showBatches)
     }
+
+    @Test
+    fun aDepartmentNarrowsTheClasses() {
+        val f = json.decodeFromString<AdmissionForm>(
+            """
+            {"branches": [{"id": "m", "name": "Mirpur"}, {"id": "u", "name": "Uttara"}],
+             "departments": [{"id": "d1", "branch_id": "m", "name": "Bangla"}, {"id": "d2", "branch_id": "m", "name": "English"},
+                             {"id": "d3", "branch_id": "u", "name": "Bangla"}],
+             "courses": [{"id": "c1", "name": "Six", "branch_id": "m", "department_id": "d1"},
+                         {"id": "c2", "name": "Six", "branch_id": "m", "department_id": "d2"},
+                         {"id": "c3", "name": "Six", "branch_id": "u", "department_id": "d3"}]}
+            """
+        )
+        assertTrue(f.asksDepartment)
+        assertEquals(listOf("d1", "d2"), f.departmentsIn("m").map { it.id })
+        assertEquals(listOf("c2"), f.coursesIn("m", "d2").map { it.id })
+        assertEquals(listOf("c1", "c2"), f.coursesIn("m").map { it.id })
+        assertEquals("English", f.departmentName("d2"))
+        assertFalse(form.asksDepartment)
+    }
 }

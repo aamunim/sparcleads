@@ -62,7 +62,7 @@ data class LeadEditState(
     val formGroups get() = rules.grouped(formFields)
 
     /** Built-in fields the layout requires that are still empty (D230). */
-    val layoutMissing: List<String> get() = rules.missing(form)
+    val layoutMissing: List<String> get() = rules.missing(form, structure)
 
     /** Custom fields with a problem, by key (D229). */
     val customProblems: Map<String, String> get() = formFields

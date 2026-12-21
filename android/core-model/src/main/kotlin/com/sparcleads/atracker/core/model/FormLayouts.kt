@@ -98,9 +98,14 @@ data class FormRules(
     fun cleared(raw: Map<String, String>, rating: String? = null): Map<String, String> =
         if (!clearHidden) raw else raw.filterKeys { shows(it, raw, rating) }
 
-    /** Built-in fields the form requires that [form] leaves empty, for the "fill these" line. */
-    fun missing(form: LeadForm): List<String> = LEAD_BUILTINS.filter { k ->
+    /**
+     * Built-in fields the form requires that [form] leaves empty, for the "fill these" line. Branch and department
+     * count only when [structure] asks for them (D293).
+     */
+    fun missing(form: LeadForm, structure: Structure? = null): List<String> = LEAD_BUILTINS.filter { k ->
         k != "course" && required(k) && when (k) {
+            "branch" -> structure?.asksBranch == true && form.branchId == null
+            "department" -> structure?.asksDepartment == true && form.departmentId == null
             "source" -> form.sourceId == null
             "rating" -> form.rating == null
             "referred_by" -> form.referredBy.isBlank()
@@ -155,11 +160,12 @@ data class FormRules(
     companion object {
         /** Built-in fields of Add / Edit lead, in the form's order; name and phone cannot change. */
         val LEAD_BUILTINS = listOf(
-            "name", "phone", "course", "source", "rating", "referred_by", "alt_phone", "email", "area", "workplace", "guardian", "notes"
+            "name", "phone", "branch", "department", "course", "source", "rating", "referred_by",
+            "alt_phone", "email", "area", "workplace", "guardian", "notes"
         )
 
         /** Built-in fields of the public apply form, in the page's order. */
-        val PUBLIC_BUILTINS = listOf("name", "phone", "course", "education", "call_time", "area", "note")
+        val PUBLIC_BUILTINS = listOf("name", "phone", "branch", "course", "education", "call_time", "area", "note")
 
         /** Own field kinds a condition can use (D255). */
         val CONDITION_TYPES = setOf("dropdown", "multi_select", "yes_no")

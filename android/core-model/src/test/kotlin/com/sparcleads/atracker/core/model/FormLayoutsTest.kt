@@ -46,6 +46,20 @@ class FormLayoutsTest {
         assertEquals(emptyList<String>(), rules.missing(LeadForm(email = "a@b.co", guardianPhone = "01300000123")))
     }
 
+    // D293: a required branch or department counts only when the structure asks for it
+    @Test fun missingPlace() {
+        val rules = FormRules(mapOf("branch" to FieldMode.REQUIRED, "department" to FieldMode.REQUIRED))
+        assertEquals(emptyList<String>(), rules.missing(LeadForm()))
+        assertEquals(emptyList<String>(), rules.missing(LeadForm(), Structure()))
+        val two = Structure(
+            settings = StructureSettings(useDepartments = true),
+            branches = listOf(StructBranch("m", "Mirpur"), StructBranch("u", "Uttara")),
+            departments = listOf(Department("d1", "m", name = "Bangla version"))
+        )
+        assertEquals(listOf("branch", "department"), rules.missing(LeadForm(), two))
+        assertEquals(emptyList<String>(), rules.missing(LeadForm(branchId = "m", departmentId = "d1"), two))
+    }
+
     @Test fun conditionsAndSections() {
         val rules = FormRules(
             mapOf("hostel" to FieldMode.SHOW, "ssc_gpa" to FieldMode.REQUIRED, "birth_date" to FieldMode.SHOW),
