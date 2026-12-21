@@ -284,6 +284,7 @@
     <string name="admit_err_full">এই ব্যাচে আসন নেই।</string>
     <string name="admit_err_ref">স্টুডেন্ট আইডি লিখুন।</string>
     <string name="admit_err_section">সেকশন বেছে নিন।</string>
+    <string name="admit_err_section_full">এই সেকশনে আসন নেই। অন্য সেকশন বেছে নিন।</string>
     <string name="admit_full">পূর্ণ</string>
     <string name="admit_hint">লিডটি “ভর্তি হয়েছে” ধাপে যাবে, পরের কল বন্ধ হবে এবং অ্যাডমিনদের জানানো হবে।</string>
     <string name="admit_id">স্টুডেন্ট আইডি</string>
@@ -909,6 +910,7 @@
     <string name="bld_d_campaign">ক্যাম্পেইন</string>
     <string name="bld_d_course">কোর্স</string>
     <string name="bld_d_day">দিন</string>
+    <string name="bld_d_department">বিভাগ</string>
     <string name="bld_d_hour">ঘণ্টা</string>
     <string name="bld_d_method">পেমেন্টের মাধ্যম</string>
     <string name="bld_d_month">মাস</string>
@@ -5021,6 +5023,8 @@
     <string name="st_save_with">%1$sটি %2$s সহ সেভ করুন</string>
     <string name="st_seats">%1$s/%2$s আসন</string>
     <string name="st_section_hint">যেমন A, B, প্রভাতী বা গোলাপ।</string>
+    <string name="st_section_seats">এই সেকশনের আসন</string>
+    <string name="st_section_seats_hint">খালি রাখলে সেকশনের আলাদা সীমা থাকবে না; ব্যাচের আসন তবু গোনা হবে।</string>
     <string name="st_section_taken">এই সেকশনে %1$s জন শিক্ষার্থী আছে। বন্ধ করলে তারা থাকবে; নতুন ভর্তিতে বাছাই করা যাবে না।</string>
     <string name="st_shared_note">সব %2$s-এর জন্য রাখা %1$s “সব %2$s-এ” ঘরে দেখাবে।</string>
     <string name="st_shared_sub">কোনো %1$s-এ বাঁধা নয়</string>

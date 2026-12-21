@@ -103,8 +103,11 @@ data class AdmissionBatch(
     val full: Boolean get() = left == 0
 }
 
+/** A section of a batch; with its own seat limit (D295) it says how many seats are left. */
 @Serializable
-data class SectionRef(val id: String, val name: String)
+data class SectionRef(val id: String, val name: String, val seats: Int? = null, val left: Int? = null) {
+    val full: Boolean get() = left == 0
+}
 
 /** `preview_student_ref`: the ID the admission would give now. */
 @Serializable

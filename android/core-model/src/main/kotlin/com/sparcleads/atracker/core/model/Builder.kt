@@ -20,11 +20,15 @@ object BuilderSpec {
         else -> listOf("count", "rate", "avg_days")
     }
 
-    fun dims(source: String): List<String> = listOf("stage", "course", "source", "campaign", "branch", "person") +
+    /** "department" (D296) is offered only where departments are on; see [shownDims]. */
+    fun dims(source: String): List<String> = listOf("stage", "course", "source", "campaign", "branch", "department", "person") +
         (if (source in listOf("payments", "calls", "followups")) listOf("detail") else emptyList()) +
         listOf("day", "week", "month", "weekday", "hour")
 
     val timeDims = setOf("day", "week", "month", "weekday", "hour")
+
+    /** The groupings to offer: department only when the institution uses departments. */
+    fun shownDims(source: String, departments: Boolean): List<String> = dims(source).filter { departments || it != "department" }
 
     /**
      * Whether an own-field grouping (`field:<record>.<key>`, D262) fits [source]: lead fields every source,
@@ -60,11 +64,13 @@ data class BuilderConfig(
     val courseIds: List<String> = emptyList(),
     val sourceIds: List<String> = emptyList(),
     val branchIds: List<String> = emptyList(),
+    val departmentIds: List<String> = emptyList(),
     val stageIds: List<String> = emptyList(),
     /** Own-field filters (D269): `field:<record>.<key>` → the picked option keys, or "true" / "false". */
     val fieldFilters: Map<String, List<String>> = emptyMap()
 ) {
-    val filterCount get() = courseIds.size + sourceIds.size + branchIds.size + stageIds.size + fieldFilters.values.sumOf { it.size }
+    val filterCount get() = courseIds.size + sourceIds.size + branchIds.size + departmentIds.size + stageIds.size +
+        fieldFilters.values.sumOf { it.size }
 
     /** Picks or unpicks [value] of the own field [dim]; a field with nothing picked is dropped. */
     fun toggleField(dim: String, value: String): BuilderConfig {
@@ -88,6 +94,7 @@ data class BuilderConfig(
         arr("course_ids", courseIds)
         arr("source_ids", sourceIds)
         arr("branch_ids", branchIds)
+        arr("department_ids", departmentIds)
         arr("stage_ids", stageIds)
         val own = fieldFilters.filterValues { it.isNotEmpty() }
         if (own.isNotEmpty()) {
@@ -130,6 +137,7 @@ data class BuilderConfig(
                 courseIds = strings(f?.get("course_ids")),
                 sourceIds = strings(f?.get("source_ids")),
                 branchIds = strings(f?.get("branch_ids")),
+                departmentIds = strings(f?.get("department_ids")),
                 stageIds = strings(f?.get("stage_ids")),
                 fieldFilters = (f?.get("fields") as? JsonObject)
                     ?.mapValues { (_, v) -> strings(v) }

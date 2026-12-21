@@ -15,6 +15,7 @@ import com.sparcleads.atracker.core.model.StructureSettings
 import com.sparcleads.atracker.core.ui.AppTheme
 import com.sparcleads.atracker.feature.leads.CopySheet
 import com.sparcleads.atracker.feature.leads.DepartmentSheet
+import com.sparcleads.atracker.feature.leads.SectionSheet
 import com.sparcleads.atracker.feature.leads.StructureBody
 import com.sparcleads.atracker.feature.leads.StructureNamesBody
 import org.junit.Rule
@@ -40,8 +41,8 @@ class StructureShots {
     private val branches = listOf(StructBranch("b1", "মিরপুর", "MIR"), StructBranch("b2", "উত্তরা", "UTT"))
     private fun cls(id: String, name: String, dept: String?, seats: Int?, taken: Int, branch: String? = "b1") =
         StructClass(id, name, branchId = branch, departmentId = dept, batches = 1, seats = seats, taken = taken)
-    private fun sec(id: String, c: String, name: String, taken: Int, active: Boolean = true) =
-        StructSection(id, c, "x$c", "Main", name, active, taken)
+    private fun sec(id: String, c: String, name: String, taken: Int, active: Boolean = true, seats: Int? = null) =
+        StructSection(id, c, "x$c", "Main", name, active, seats = seats, taken = taken)
 
     private val data = Structure(
         settings = StructureSettings(useDepartments = true, showBatches = false),
@@ -59,8 +60,8 @@ class StructureShots {
             cls("c5", "স্পোকেন ইংলিশ", null, 40, 12, branch = null)
         ),
         sections = listOf(
-            sec("s1", "c1", "A", 40),
-            sec("s2", "c1", "B", 40),
+            sec("s1", "c1", "A", 40, seats = 40),
+            sec("s2", "c1", "B", 40, seats = 45),
             sec("s3", "c1", "C", 10),
             sec("s4", "c2", "A", 31),
             sec("s5", "c2", "B", 30),
@@ -83,6 +84,19 @@ class StructureShots {
             picked = "b1", loadError = null, done = "উত্তরা",
             onPick = {}, onAddDept = {}, onEditDept = {}, onAddClass = {}, onEditClass = {}, onAddSection = {},
             onEditSection = { _, _ -> }, onCopy = {}, onNames = {}, onRetry = {}, onBack = {}
+        )
+    }
+
+    // D295: a section's own seat limit
+    @Test fun sectionSheet() = shot("structure-section-seats") {
+        SectionSheet(
+            cls = data.classes[0],
+            section = data.sections[1],
+            levels = school,
+            busy = false,
+            error = null,
+            onSave = { _, _, _ -> },
+            onDismiss = {}
         )
     }
 

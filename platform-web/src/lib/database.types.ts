@@ -545,14 +545,14 @@ isOneToOne: false
                   ]
                 },"batch_sections": {
                   Row: {
-                    "batch_id": string,"created_at": string,"id": string,"institution_id": string,"is_active": boolean,"name": string,"sort_order": number
+                    "batch_id": string,"created_at": string,"id": string,"institution_id": string,"is_active": boolean,"name": string,"seat_capacity": number | null,"sort_order": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "batch_id": string,"created_at"?: string,"id"?: string,"institution_id": string,"is_active"?: boolean,"name": string,"sort_order"?: number
+                    "batch_id": string,"created_at"?: string,"id"?: string,"institution_id": string,"is_active"?: boolean,"name": string,"seat_capacity"?: number | null,"sort_order"?: number
                   }
                   Update: {
-                    "batch_id"?: string,"created_at"?: string,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"name"?: string,"sort_order"?: number
+                    "batch_id"?: string,"created_at"?: string,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"name"?: string,"seat_capacity"?: number | null,"sort_order"?: number
                   }
                   Relationships: [
                     {
@@ -6920,6 +6920,9 @@ isOneToOne: false
                            },
 "search_clean":
 { Args: { "p_text": string }; Returns: string
+                           },
+"section_set_seats":
+{ Args: { "p_id": string,"p_seats": number }; Returns: undefined
                            },
 "self_info":
 { Args: { "p_session"?: string,"p_token": string,"p_user_agent"?: string }; Returns: Json

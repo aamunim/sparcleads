@@ -71,8 +71,12 @@ data class StructSection(
     @SerialName("batch_name") val batchName: String? = null,
     val name: String,
     val active: Boolean = true,
+    /** Its own seat limit (D295); null means only the batch's limit counts. */
+    val seats: Int? = null,
     val taken: Int = 0
-)
+) {
+    val full: Boolean get() = seats != null && taken >= seats
+}
 
 /** All of `structure_get()`. A null branch id means "every branch" (not tied to one). */
 @Serializable
