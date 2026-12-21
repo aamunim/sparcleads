@@ -89,6 +89,12 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    // a call placed from a lead page: remember that the app went away for it (D276)
+    override fun onStop() {
+        super.onStop()
+        com.sparcleads.atracker.core.data.PendingCallStore.markLeft(this)
+    }
+
     // every touch keeps the app-time session alive (§4.1 4.2)
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) TouchClock.touch()
