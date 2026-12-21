@@ -374,7 +374,7 @@ private fun TimelineRow(call: CallEntry, zone: ZoneId, onMore: (() -> Unit)?) {
 /** The Call result sheet (§2.38.3, mockup #5): outcome tiles, next call, rating and a note. */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-private fun CallResultSheet(
+internal fun CallResultSheet(
     name: String,
     phone: String?,
     channel: String,
@@ -384,7 +384,10 @@ private fun CallResultSheet(
     zone: ZoneId,
     busy: Boolean,
     onSave: (CallDraft) -> Unit,
-    onSkip: () -> Unit
+    onSkip: () -> Unit,
+    /** From the Leads list (D281): a way to the lead page instead of writing the result here. */
+    onOpenLead: (() -> Unit)? = null,
+    error: String? = null
 ) {
     val col = At.colors
     val whatsapp = channel == "whatsapp"
@@ -570,9 +573,13 @@ private fun CallResultSheet(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-            problem?.let { Text(it, color = col.danger.fg, style = At.type.bodySmall) }
+            (problem ?: error)?.let { Text(it, color = col.danger.fg, style = At.type.bodySmall) }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 4.dp)) {
-                AtButton(stringResource(S.string.call_skip), onSkip, kind = ButtonKind.Outline)
+                if (onOpenLead != null) {
+                    AtButton(stringResource(S.string.qc_open_lead), onOpenLead, kind = ButtonKind.Outline)
+                } else {
+                    AtButton(stringResource(S.string.call_skip), onSkip, kind = ButtonKind.Outline)
+                }
                 AtButton(stringResource(S.string.common_save), ::save, Modifier.weight(1f), enabled = !busy)
             }
         }

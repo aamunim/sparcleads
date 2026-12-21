@@ -138,12 +138,19 @@ fun HomeScreen(
     var planWarn by remember { mutableStateOf(false) }
     var announcements by remember { mutableStateOf<List<com.sparcleads.atracker.core.model.Announcement>>(emptyList()) }
     val annScope = rememberCoroutineScope()
-    // back from a call whose lead page was lost on the way (D276): open that lead; its page asks for the result
+    // back from a call whose screen was lost on the way (D276): a call from a lead page opens that lead,
+    // a call from the Leads list opens the list (D281); either one asks for the result there
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_START) {
         annScope.launch {
             kotlinx.coroutines.delay(800)
             val p = com.sparcleads.atracker.core.data.PendingCallStore.get(context) ?: return@launch
-            if (p.ready(System.currentTimeMillis()) && !leadsOpen && !callsOpen && leadStart == null) leadStart = "lead/${p.leadId}"
+            if (!p.ready(System.currentTimeMillis()) || leadsOpen || callsOpen || leadStart != null) return@launch
+            if (p.source != com.sparcleads.atracker.core.model.PendingCall.SOURCE_LIST) {
+                leadStart = "lead/${p.leadId}"
+            } else if (tab != "leads") {
+                // the Leads list itself asks for the result
+                leadStart = "list"
+            }
         }
     }
     LaunchedEffect(openLead) {

@@ -5,7 +5,14 @@ package com.sparcleads.atracker.core.model
  * result sheet still opens when the app comes back after the screen was lost (app lock, a fresh
  * sign-in, or the phone closing the app while the call was on).
  */
-data class PendingCall(val leadId: String, val number: String?, val startedAt: Long, val left: Boolean) {
+data class PendingCall(
+    val leadId: String,
+    val number: String?,
+    val startedAt: Long,
+    val left: Boolean,
+    /** Where the call was placed: "lead" (the lead page) or "list" (the Leads list or board, D281). */
+    val source: String = SOURCE_LEAD
+) {
     /** The app went away for the call and came back: time to ask for the result. */
     fun ready(now: Long): Boolean = left && !expired(now)
 
@@ -17,6 +24,8 @@ data class PendingCall(val leadId: String, val number: String?, val startedAt: L
 
     companion object {
         const val MAX_AGE_MS = 3 * 60 * 60 * 1000L
+        const val SOURCE_LEAD = "lead"
+        const val SOURCE_LIST = "list"
 
         /** The same number when the last 10 digits match (so +880, 880 and 0 prefixes agree). */
         fun sameNumber(a: String?, b: String?): Boolean {

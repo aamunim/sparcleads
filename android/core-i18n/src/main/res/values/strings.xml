@@ -3989,6 +3989,7 @@
     <string name="pw_rule_common">This password is easy to guess (a common word, a simple run, or your own email or phone). Choose another.</string>
     <string name="pw_rule_reused">You used this password recently. Choose one different from your last %1$d.</string>
     <string name="pw_rule_short">Your institution asks for at least %1$d letters.</string>
+    <string name="qc_open_lead">Open lead</string>
     <string name="rating_cold">Cold</string>
     <string name="rating_hot">Hot</string>
     <string name="rating_none">None</string>
