@@ -60,11 +60,20 @@ class LeadsShots {
                 "bba"
             ),
             nextFollowUpAt = at(-20), lastContactedAt = at(-2), createdAt = at(-200), starred = true,
-            papers = com.sparcleads.atracker.core.model.PaperCount(required = 9, received = 3)
+            papers = com.sparcleads.atracker.core.model.PaperCount(required = 9, received = 3),
+            lastTouch = com.sparcleads.atracker.core.model.LastTouch(
+                "call",
+                at(-2),
+                by = "Karim",
+                outcome = "connected",
+                durationSec = 95,
+                text = "Wants the hostel; father will visit on Sunday with the papers."
+            )
         ),
         LeadRow(
             "2", "Sumaiya Akter", phone = "01300004522", stageId = "s1", rating = "warm", sourceId = "r", courseIds = listOf("cse"),
-            nextFollowUpAt = at(1), lastContactedAt = at(-5), createdAt = at(-100)
+            nextFollowUpAt = at(1), lastContactedAt = at(-5), createdAt = at(-100),
+            lastTouch = com.sparcleads.atracker.core.model.LastTouch("note", at(-5), by = "Rina", text = "Asked about the scholarship.")
         ),
         LeadRow(
             "3",

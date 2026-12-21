@@ -5598,5 +5598,18 @@
   "pr_reset_all_body": "The practice space takes the live institution's settings again (stages, lists, fields, forms). Sample leads stay.",
   "pr_reset_all_done": "Practice settings now match the live institution.",
   "pr_member_cap": "Practice · %1$d of 4 done",
-  "cns_text_en_hint": "Needed too, shown on the English form"
+  "cns_text_en_hint": "Needed too, shown on the English form",
+  "lt_call": "Call",
+  "lt_wa_call": "WhatsApp call",
+  "lt_note": "Note",
+  "lt_open_a11y": "Show %1$s's recent calls and notes",
+  "peek_recent": "Last calls and notes",
+  "peek_none": "No calls or notes yet.",
+  "peek_load_error": "Could not load the calls and notes.",
+  "peek_next_call": "Next call %1$s",
+  "peek_no_next": "No next call set",
+  "peek_note_hint": "Write a quick note…",
+  "peek_note_save": "Save note",
+  "peek_note_not_allowed": "You cannot add a note to this lead.",
+  "peek_open": "Open lead"
 }
