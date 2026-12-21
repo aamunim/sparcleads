@@ -33,7 +33,9 @@ data class LeadFilters(
     val visit: String? = null,
     val batchIds: List<String> = emptyList(),
     val activity: ActivityFilter? = null,
-    val fee: String? = null
+    val fee: String? = null,
+    /** Only leads in their stage at least this many days (D297); the board's own count, not a filter chip. */
+    val stuckDays: Int? = null
 ) {
     /** How many filter groups are in use (the number on the Filters chip). */
     val count: Int get() = active().size
@@ -100,6 +102,7 @@ data class LeadFilters(
                 if (v.isNotEmpty()) put(k, JsonArray(v.map { JsonPrimitive(it) }))
             }
             nextCall?.let { put("next_call", DayRange.json(it)) }
+            stuckDays?.let { put("stuck_days", JsonPrimitive(it)) }
             list("ratings", ratings)
             list("ai_levels", aiLevels)
             list("stage_ids", stageIds)

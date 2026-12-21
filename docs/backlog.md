@@ -16,7 +16,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - [x] F: lead list and card redesign (today counters, call button on the card, due chip) (D282).
 - [x] G: lead page redesign (header with stage progress, next-task card, tabs, bottom call bar) (D283).
 - [x] H: pipeline board redesign (stage bar and tabs, column late/today counts, compact cards with call) (D284).
-- [ ] Later: "days in this stage" on board cards and columns (needs a stage-changed time on leads); drag a card to another stage.
+- [x] "Days in this stage" on board cards and a stuck count per column; drag a card onto a stage tab to move it (D297).
 
 **Server built, no screen (left from the server-only run, parts 7–8)**
 - Part 7, platform console:

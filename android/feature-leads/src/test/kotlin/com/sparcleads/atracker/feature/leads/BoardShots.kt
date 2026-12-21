@@ -51,7 +51,8 @@ class BoardShots {
             rating = "hot",
             nextFollowUpAt = at(-1),
             lastContactedAt = at(-96),
-            createdAt = at(-300)
+            createdAt = at(-300),
+            stageSince = at(-72)
         ),
         LeadRow(
             "2",
@@ -60,7 +61,8 @@ class BoardShots {
             stageId = "s2",
             nextFollowUpAt = at(2),
             lastContactedAt = at(-48),
-            createdAt = at(-300)
+            createdAt = at(-300),
+            stageSince = at(-400)
         ),
         LeadRow(
             "3",
@@ -73,20 +75,28 @@ class BoardShots {
             createdAt = at(-300)
         ),
         LeadRow("4", "আরিফ হোসেন", phone = "01300004524", stageId = "s2", nextFollowUpAt = at(26), createdAt = at(-300)),
-        LeadRow("5", "ফারহানা মিম", phone = "01300004525", stageId = "s2", lastContactedAt = at(-360), createdAt = at(-400))
+        LeadRow(
+            "5",
+            "ফারহানা মিম",
+            phone = "01300004525",
+            stageId = "s2",
+            lastContactedAt = at(-360),
+            createdAt = at(-400),
+            stageSince = at(-400)
+        )
     )
     private val columns = listOf(
         BoardColumn(stages[0], total = 62),
-        BoardColumn(stages[1], rows = rows, total = 48, late = 3, today = 11),
+        BoardColumn(stages[1], rows = rows, total = 48, late = 3, today = 11, stuck = 6),
         BoardColumn(stages[2], total = 34),
         BoardColumn(stages[3], total = 22)
     )
 
-    private fun shot(name: String, dark: Boolean = false) {
+    private fun shot(name: String, dark: Boolean = false, dropOn: String? = null) {
         rule.setContent {
             AppTheme(darkTheme = dark) {
                 Column(Modifier.fillMaxWidth().background(At.colors.background)) {
-                    BoardHeader(columns, current = 1, onPick = {})
+                    BoardHeader(columns, current = 1, onPick = {}, dropTarget = dropOn, dragging = dropOn != null)
                     BoardLane(
                         columns[1],
                         zone,
@@ -105,4 +115,7 @@ class BoardShots {
     @Test fun board() = shot("board")
 
     @Test fun boardDark() = shot("board-dark", dark = true)
+
+    // D297: a card held over the "Visit" tab
+    @Test fun boardDrag() = shot("board-drag", dropOn = "s3")
 }
