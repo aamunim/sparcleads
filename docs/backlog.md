@@ -48,6 +48,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Publish the APK on Play; set up email and SMS senders; bKash secrets; plan prices and credits.
 
 ## 1. Server built, no screen (app / console)
+- Institution structure (branch → department → class → section): server done in D287. Next: Settings → Structure screens (D288), then use in add lead, lead filters, member limits, admission and public forms (D289). Later: seat limit per section; department in reports.
 - Institution type & preset: done in D225 (Settings → Type & levels, Home card, four new packs, stages added by packs). Key fields, templates and draft rules inside packs: done in D286. Still open: the type step inside the create-institution flow; checking each pack against two real institutions (§0.13.9).
 - Form builder (`get_form`). Custom field builder for leads: done in D229 (other records, file/photo/formula kinds still open). Terminology editor and module on/off: done in D228.
 - Data export (`export_start`): done in D244 (Settings → Institution → Data & closing). Unmerge (`unmerge_lead`) done in D271; bulk mark lost was dropped from the server.

@@ -1063,17 +1063,29 @@ isOneToOne: false
                   ]
                 },"courses": {
                   Row: {
-                    "admission_fee": number | null,"category": string | null,"description": string | null,"duration": string | null,"id": string,"institution_id": string,"is_active": boolean,"level_id": string | null,"name": string,"name_bn": string | null,"short_code": string | null,"sort_order": number,"updated_at": string
+                    "admission_fee": number | null,"branch_id": string | null,"category": string | null,"department_id": string | null,"description": string | null,"duration": string | null,"id": string,"institution_id": string,"is_active": boolean,"level_id": string | null,"name": string,"name_bn": string | null,"short_code": string | null,"sort_order": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "admission_fee"?: number | null,"category"?: string | null,"description"?: string | null,"duration"?: string | null,"id"?: string,"institution_id": string,"is_active"?: boolean,"level_id"?: string | null,"name": string,"name_bn"?: string | null,"short_code"?: string | null,"sort_order"?: number,"updated_at"?: string
+                    "admission_fee"?: number | null,"branch_id"?: string | null,"category"?: string | null,"department_id"?: string | null,"description"?: string | null,"duration"?: string | null,"id"?: string,"institution_id": string,"is_active"?: boolean,"level_id"?: string | null,"name": string,"name_bn"?: string | null,"short_code"?: string | null,"sort_order"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "admission_fee"?: number | null,"category"?: string | null,"description"?: string | null,"duration"?: string | null,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"level_id"?: string | null,"name"?: string,"name_bn"?: string | null,"short_code"?: string | null,"sort_order"?: number,"updated_at"?: string
+                    "admission_fee"?: number | null,"branch_id"?: string | null,"category"?: string | null,"department_id"?: string | null,"description"?: string | null,"duration"?: string | null,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"level_id"?: string | null,"name"?: string,"name_bn"?: string | null,"short_code"?: string | null,"sort_order"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "courses_branch_id_fkey"
+      columns: ["branch_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "courses_department_id_fkey"
+      columns: ["department_id"]
+isOneToOne: false
+      referencedRelation: "departments"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "courses_institution_id_fkey"
       columns: ["institution_id"]
 isOneToOne: false
@@ -1280,6 +1292,38 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"departments": {
+                  Row: {
+                    "branch_id": string | null,"code": string | null,"created_at": string,"id": string,"institution_id": string,"is_active": boolean,"level_id": string | null,"name": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "branch_id"?: string | null,"code"?: string | null,"created_at"?: string,"id"?: string,"institution_id": string,"is_active"?: boolean,"level_id"?: string | null,"name": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "branch_id"?: string | null,"code"?: string | null,"created_at"?: string,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"level_id"?: string | null,"name"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "departments_branch_id_fkey"
+      columns: ["branch_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "departments_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "departments_level_id_fkey"
+      columns: ["level_id"]
+isOneToOne: false
+      referencedRelation: "institution_levels"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"disposable_email_domains": {
                   Row: {
@@ -5597,6 +5641,12 @@ isOneToOne: false
 "check_my_password":
 { Args: { "p_password": string }; Returns: boolean
                            },
+"class_save":
+{ Args: { "p_active"?: boolean,"p_branch_id": string,"p_department_id": string,"p_id": string,"p_name": string }; Returns: string
+                           },
+"class_section_save":
+{ Args: { "p_active"?: boolean,"p_class_id": string,"p_id": string,"p_name": string }; Returns: string
+                           },
 "collection_payments":
 { Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
@@ -5728,6 +5778,9 @@ isOneToOne: false
                            },
 "deleted_leads":
 { Args: { "p_offset"?: number,"p_q"?: string }; Returns: Json
+                           },
+"department_save":
+{ Args: { "p_active"?: boolean,"p_branch_id": string,"p_classes"?: (string)[],"p_code"?: string,"p_id": string,"p_level_id"?: string,"p_name": string }; Returns: string
                            },
 "discount_queue":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -6190,6 +6243,9 @@ isOneToOne: false
                            },
 "mark_tour_seen":
 { Args: { "p_key": string,"p_version": number }; Returns: undefined
+                           },
+"member_scope_save":
+{ Args: { "p_branch_ids": (string)[],"p_department_ids": (string)[],"p_user_id": string }; Returns: Json
                            },
 "member_update":
 { Args: { "p_active"?: boolean,"p_role_key"?: string,"p_user_id": string }; Returns: undefined
@@ -7035,6 +7091,12 @@ isOneToOne: false
                            },
 "start_negotiation":
 { Args: { "p_course_id": string,"p_lead_id": string }; Returns: string
+                           },
+"structure_copy":
+{ Args: { "p_fees"?: boolean,"p_from_branch": string,"p_preview"?: boolean,"p_seats"?: boolean,"p_to_branch": string }; Returns: Json
+                           },
+"structure_get":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "student_fields":
 { Args: { "p_lead_id": string }; Returns: Json
