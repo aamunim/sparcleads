@@ -415,7 +415,14 @@ fun HomeScreen(
                         ).show()
                     }
                 },
-                onBack = back
+                onBack = back,
+                onResetAll = status.bootstrap.permissions.let { p ->
+                    if (practice?.inPractice == true && ("*" in p || "practice.reset_all" in p)) {
+                        { leads.practiceResetAll() }
+                    } else {
+                        null
+                    }
+                }
             )
             "forminbox" -> {
                 val p = status.bootstrap.permissions
@@ -489,7 +496,8 @@ fun HomeScreen(
             onBack = { membersOpen = false },
             canSeeSecurity = "*" in p || "security.view_staff" in p,
             canSignOut = "*" in p || "security.sign_out_others" in p,
-            canReset = "*" in p || "security.reset_2fa" in p
+            canReset = "*" in p || "security.reset_2fa" in p,
+            canSeeTraining = "*" in p || "training.view" in p
         )
         return
     }

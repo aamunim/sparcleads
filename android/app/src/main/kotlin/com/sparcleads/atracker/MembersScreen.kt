@@ -74,7 +74,8 @@ fun MembersScreen(
     onBack: () -> Unit,
     canSeeSecurity: Boolean = false,
     canSignOut: Boolean = false,
-    canReset: Boolean = false
+    canReset: Boolean = false,
+    canSeeTraining: Boolean = false
 ) {
     val scope = rememberCoroutineScope()
     var data by remember { mutableStateOf<Members?>(null) }
@@ -126,7 +127,9 @@ fun MembersScreen(
         }, onDismiss = { inviteRole = null })
     }
     editing?.let { m ->
-        MemberDialog(m, data?.roles.orEmpty(), onSave = { role, active ->
+        var practice by remember(m.userId) { mutableStateOf<Map<String, String>?>(null) }
+        LaunchedEffect(m.userId) { if (canSeeTraining) repo.practiceProgressOf(m.userId).onSuccess { practice = it } }
+        MemberDialog(m, data?.roles.orEmpty(), practice, onSave = { role, active ->
             scope.launch {
                 repo.updateMember(m.userId, role.takeIf { it != m.roleKey }, active.takeIf { it != (m.status == "active") })
                     .onSuccess {
@@ -331,7 +334,13 @@ private fun CreatedDialog(inv: CreatedInvite, onDismiss: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MemberDialog(m: MemberRow, roles: List<RoleChoice>, onSave: (String, Boolean) -> Unit, onDismiss: () -> Unit) {
+private fun MemberDialog(
+    m: MemberRow,
+    roles: List<RoleChoice>,
+    practice: Map<String, String>?,
+    onSave: (String, Boolean) -> Unit,
+    onDismiss: () -> Unit
+) {
     var role by remember { mutableStateOf(m.roleKey) }
     var active by remember { mutableStateOf(m.status == "active") }
     AtSheet(
@@ -352,6 +361,7 @@ private fun MemberDialog(m: MemberRow, roles: List<RoleChoice>, onSave: (String,
             Text(stringResource(S.string.members_active), modifier = Modifier.weight(1f))
             androidx.compose.material3.Switch(active, onCheckedChange = { active = it })
         }
+        practice?.let { done -> PracticeProgress(done) }
     }
 }
 
