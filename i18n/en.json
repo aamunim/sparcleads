@@ -5532,5 +5532,17 @@
   "sid_first": "First number",
   "sid_last": "Last number",
   "sid_range_bad": "The last number must not be smaller than the first, and a range holds at most 100,000 IDs.",
-  "sid_range_hint": "Plain numbers in order, skipping any already used."
+  "sid_range_hint": "Plain numbers in order, skipping any already used.",
+  "yr_line": "Year: %1$s",
+  "yr_change": "Change year",
+  "yr_title": "Move to another year",
+  "yr_hint": "A waitlist entry keeps its course and waits for a batch of the new year. The assigned person is told.",
+  "yr_current": "current",
+  "yr_none": "No other open year. Open one in Settings → Academic years.",
+  "yr_moved_toast": "Moved to the other year",
+  "place_change": "Change course, batch or section",
+  "place_title": "Move the student",
+  "place_now": "Now: %1$s",
+  "place_hint": "The student ID stays the same. A full batch is refused unless overbooking is on.",
+  "place_moved_toast": "Student moved"
 }

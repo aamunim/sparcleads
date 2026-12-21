@@ -55,6 +55,7 @@ import com.sparcleads.atracker.core.ui.ButtonKind
 import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.Card
 import com.sparcleads.atracker.core.ui.FilterChip
+import com.sparcleads.atracker.core.ui.LinkText
 import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.OutlinedTextField
 import com.sparcleads.atracker.core.ui.TextButton
@@ -77,6 +78,8 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
     var admitOpen by remember { mutableStateOf(false) }
     var cancelOpen by remember { mutableStateOf(false) }
     var admitted by remember { mutableStateOf<AdmitResult?>(null) }
+    var yearOpen by remember { mutableStateOf(false) }
+    var placeOpen by remember { mutableStateOf(false) }
     val p = state.pipeline
 
     Card(Modifier.fillMaxWidth()) {
@@ -131,6 +134,7 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
                             vm.waitlistClose(w.id, if (w.offered) "declined" else "removed") {}
                         }
                     }
+                    YearLine(p.year?.name, canEdit && !state.busy) { yearOpen = true }
                     if (canEdit && p.canAdmit) AdmitButton(enabled = !state.busy) { admitOpen = true }
                     if (canEdit) {
                         AtButton(
@@ -153,6 +157,7 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
                         Text(stringResource(S.string.pipe_try_again_on, LeadTime.day(f.dueAt, zone) ?: f.dueAt))
                     }
                     // §3.11: a Not Now lead can be admitted directly
+                    YearLine(p.year?.name, canEdit && !state.busy) { yearOpen = true }
                     if (canEdit && p.canAdmit) AdmitButton(enabled = !state.busy) { admitOpen = true }
                     if (canEdit) {
                         Button(enabled = !state.busy, onClick = {
@@ -172,6 +177,15 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
                 else -> {
                     Text(stringResource(S.string.pipe_admitted_title), style = MaterialTheme.typography.titleSmall)
                     p.admission?.let { AdmissionBlock(it, zone) }
+                    if (canEdit && p.admission?.admittedAt != null && state.workflow?.canAct != false) {
+                        AtButton(
+                            stringResource(S.string.place_change),
+                            { placeOpen = true },
+                            Modifier.fillMaxWidth(),
+                            kind = ButtonKind.Outline,
+                            enabled = !state.busy
+                        )
+                    }
                     if (canEdit && p.canCancel && p.admission?.admittedAt != null) {
                         AtButton(
                             stringResource(S.string.cancel_title),
@@ -233,6 +247,30 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
             error = state.error,
             onSave = { r, n -> vm.cancelAdmission(r, n) { cancelOpen = false } },
             onDismiss = { cancelOpen = false }
+        )
+    }
+    if (yearOpen) {
+        LeadYearSheet(
+            leadName = lead.name,
+            currentYearId = p.year?.id,
+            busy = state.busy,
+            error = state.error,
+            loadYears = { vm.openYears() },
+            onSave = { y -> vm.setYear(y) { yearOpen = false } },
+            onDismiss = { yearOpen = false }
+        )
+    }
+    if (placeOpen) {
+        PlacementSheet(
+            leadName = lead.name,
+            place = p.admission?.place.orEmpty(),
+            yearId = p.year?.id,
+            courses = lookups.courses,
+            busy = state.busy,
+            error = state.error,
+            loadBatches = { c, y -> vm.admissionBatches(c, y) },
+            onSave = { c, b, sec -> vm.setPlacement(c, b, sec) { placeOpen = false } },
+            onDismiss = { placeOpen = false }
         )
     }
     if (reopenOpen) {
@@ -674,5 +712,20 @@ private fun StepPill(text: String, done: Boolean, current: Boolean, color: Color
     ) {
         if (done) Icon(AtIcons.Check, null, Modifier.size(14.dp), tint = fg)
         Text(text, style = At.type.label.copy(fontSize = 14.sp), color = fg, maxLines = 1)
+    }
+}
+
+/** "Year: 2026" with a Change link on open and Not Now leads (D273). */
+@Composable
+private fun YearLine(name: String?, canChange: Boolean, onChange: () -> Unit) {
+    if (name == null && !canChange) return
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(S.string.yr_line, name ?: "—"),
+            style = At.type.bodySmall,
+            color = At.colors.textMuted,
+            modifier = Modifier.weight(1f)
+        )
+        if (canChange) LinkText(stringResource(S.string.yr_change), onClick = onChange)
     }
 }

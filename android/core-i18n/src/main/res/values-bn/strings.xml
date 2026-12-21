@@ -3825,6 +3825,11 @@
     <string name="pipe_title">পাইপলাইন</string>
     <string name="pipe_try_again_on">আবার চেষ্টা %1$s</string>
     <string name="pipe_updated">%1$s হালনাগাদ হয়েছে।</string>
+    <string name="place_change">কোর্স, ব্যাচ বা সেকশন বদলান</string>
+    <string name="place_hint">স্টুডেন্ট আইডি একই থাকবে। ব্যাচ ভরা থাকলে সরানো যাবে না, যদি না অতিরিক্ত ভর্তি চালু থাকে।</string>
+    <string name="place_moved_toast">ছাত্র/ছাত্রী সরানো হয়েছে</string>
+    <string name="place_now">এখন: %1$s</string>
+    <string name="place_title">ছাত্র/ছাত্রী সরান</string>
     <string name="plan_change_hint">শুধু মালিক টাকা দিতে বা প্ল্যান বদলাতে পারেন।</string>
     <string name="plan_hard_full">সীমায় পৌঁছেছে। আপগ্রেড না করা পর্যন্ত নতুন যোগ করা যাবে না।</string>
     <string name="plan_m_branches">শাখা</string>
@@ -5499,6 +5504,13 @@
     <string name="years_status">অবস্থা</string>
     <string name="years_subtitle">নতুন লিড চলতি বছরে যুক্ত হয়</string>
     <string name="years_title">শিক্ষাবর্ষ</string>
+    <string name="yr_change">বছর বদলান</string>
+    <string name="yr_current">চলতি</string>
+    <string name="yr_hint">ওয়েটলিস্টে থাকলে কোর্স একই থাকবে, নতুন বছরের ব্যাচের জন্য অপেক্ষা করবে। দায়িত্বে থাকা জনকে জানানো হবে।</string>
+    <string name="yr_line">বছর: %1$s</string>
+    <string name="yr_moved_toast">অন্য বছরে সরানো হয়েছে</string>
+    <string name="yr_none">আর কোনো খোলা বছর নেই। সেটিংস → একাডেমিক বছর থেকে খুলুন।</string>
+    <string name="yr_title">অন্য বছরে সরান</string>
     <string name="yw_a_bank">লিড ব্যাংক</string>
     <string name="yw_a_carry">পরের বছর</string>
     <string name="yw_a_carry_hot">শুধু গরম / উষ্ণ</string>
