@@ -19,7 +19,6 @@ insert into k values ('l2', public.create_lead('{"name": "Borna", "phone": "0130
 reset role;
 -- Ayaan has sat in the stage for 20 days
 update public.lead_stage_history set changed_at = now() - interval '20 days' where lead_id = (select id from k where name = 'l1');
-update public.leads set created_at = now() - interval '20 days' where id = (select id from k where name = 'l1');
 set local role authenticated;
 
 select ok((select bool_and(r ? 'stage_since') from jsonb_array_elements(public.leads_list('{}') -> 'rows') r), 'every row has stage_since');
