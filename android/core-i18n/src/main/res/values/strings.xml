@@ -1392,6 +1392,7 @@
     <string name="cns_text_cap">Agreement on the form</string>
     <string name="cns_text_channels">The agreement covers</string>
     <string name="cns_text_en">Text in English</string>
+    <string name="cns_text_en_hint">Needed too, shown on the English form</string>
     <string name="cns_text_hint">Up to 300 letters, next to a tick box</string>
     <string name="cns_text_none">Not published yet. The form shows no agreement box, so form leads are not counted as agreed.</string>
     <string name="cns_text_note">Each change is a new version; people who agreed keep the version they saw. This is separate from Publish below.</string>

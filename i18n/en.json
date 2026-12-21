@@ -5597,5 +5597,6 @@
   "pr_reset_all_q": "Reset practice settings for everyone?",
   "pr_reset_all_body": "The practice space takes the live institution's settings again (stages, lists, fields, forms). Sample leads stay.",
   "pr_reset_all_done": "Practice settings now match the live institution.",
-  "pr_member_cap": "Practice · %1$d of 4 done"
+  "pr_member_cap": "Practice · %1$d of 4 done",
+  "cns_text_en_hint": "Needed too, shown on the English form"
 }
