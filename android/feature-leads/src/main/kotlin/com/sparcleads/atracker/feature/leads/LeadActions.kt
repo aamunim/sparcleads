@@ -231,7 +231,7 @@ internal fun ColumnScope.LeadActionBody(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             stage?.let { st ->
                 val col = stageColor(st.color)
-                Pill(st.displayName(), if (col != null) Tone(col.darken(), col.copy(alpha = 0.16f)) else c.sky)
+                Pill(st.displayName(), if (col != null) stageTone(col, c.isDark) else c.sky)
             }
             val lastAt = row.lastTouch?.at ?: row.lastContactedAt
             Text(

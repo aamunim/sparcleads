@@ -598,7 +598,7 @@ private fun LeadCard(
         val chips = buildList {
             stage?.let { st ->
                 val col = stageColor(st.color)
-                add(Triple(st.displayName(), if (col != null) Tone(col.darken(), col.copy(alpha = 0.16f)) else c.sky, null))
+                add(Triple(st.displayName(), if (col != null) stageTone(col, c.isDark) else c.sky, null))
             }
             dueChip(row, group, now, zone, closed)?.let { (text, t) -> add(Triple(text, t, AtIcons.Clock)) }
             matchLabel(row.match)?.let { add(Triple(stringResource(it), c.info, null)) }
@@ -777,6 +777,13 @@ private fun nextCallPill(row: LeadRow, group: NextCallGroup, zone: ZoneId, close
 
 /** A darker shade of a stage colour, for text on its own light tint. */
 internal fun Color.darken(f: Float = 0.62f) = Color(red * f, green * f, blue * f, 1f)
+
+/** A lighter shade of a stage colour, for text on its tint in dark mode (D282). */
+internal fun Color.lighten(f: Float = 0.55f) = Color(red + (1 - red) * f, green + (1 - green) * f, blue + (1 - blue) * f, 1f)
+
+/** A stage's chip colours that read in both light and dark mode (D282). */
+internal fun stageTone(col: Color, dark: Boolean) =
+    if (dark) Tone(col.lighten(), col.copy(alpha = 0.30f)) else Tone(col.darken(), col.copy(alpha = 0.16f))
 
 private fun groupedNumber(n: Int): String = java.text.NumberFormat.getIntegerInstance().format(n)
 

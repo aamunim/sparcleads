@@ -849,7 +849,7 @@ private fun LeadHeader(lead: Lead, courses: List<String>, lookups: Lookups, chip
         ) {
             lookups.stage(lead.stageId)?.let { st ->
                 val col = stageColor(st.color)
-                Pill(st.displayName(), if (col != null) Tone(col.darken(), col.copy(alpha = 0.16f)) else c.sky)
+                Pill(st.displayName(), if (col != null) stageTone(col, c.isDark) else c.sky)
             }
             lead.rating?.let { r ->
                 Pill(
