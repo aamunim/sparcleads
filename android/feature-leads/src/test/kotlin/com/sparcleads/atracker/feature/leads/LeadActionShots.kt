@@ -47,6 +47,7 @@ class LeadActionShots {
         "তানভীর হাসান",
         phone = "01300004521",
         stageId = "s2",
+        createdAt = now.minusDays(9).toInstant().toString(),
         lastTouch = LastTouch("call", now.minusHours(3).toInstant().toString(), outcome = "connected")
     )
     private val h = LeadActionHandlers(onCall = {}, onSms = {}, onGive = {}, onNotNow = {})
