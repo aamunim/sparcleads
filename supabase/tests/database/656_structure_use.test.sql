@@ -17,6 +17,11 @@ insert into public.branches (id, institution_id, name, code) values
     ('bbbbbbbb-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'Mirpur', 'MIR'),
     ('bbbbbbbb-0000-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111', 'Uttara', 'UTT');
 
+insert into public.leads (institution_id, name, phone, stage_id, branch_id)
+select '11111111-1111-4111-8111-111111111111', v.name, v.phone, s.id, v.branch::uuid
+from (values ('Nusrat', '01300000102', 'bbbbbbbb-0000-4000-8000-000000000002'), ('Lima', '01300000104', null)) v(name, phone, branch)
+join public.pipeline_stages s on s.institution_id = '11111111-1111-4111-8111-111111111111' and s.key = 'new';
+
 create temp table k (name text primary key, id uuid);
 grant all on k to authenticated;
 create function pg_temp.s(p text) returns uuid language sql as $$ select id from k where name = p $$;
@@ -35,11 +40,9 @@ insert into k values ('bangla', public.department_save(null, 'bbbbbbbb-0000-4000
 insert into k select 'c6', id from public.courses where department_id = pg_temp.s('bangla');
 insert into k values ('c9', public.class_save(null, 'Class 9', 'bbbbbbbb-0000-4000-8000-000000000002', null));
 
--- one lead by class in Mirpur, one with only Uttara as its branch, one by class in Uttara, one with nothing
+-- one lead by class in Mirpur, one by class in Uttara; the two without a class are made directly (the form asks for one)
 insert into k values ('l1', public.create_lead('{"name": "Rahim", "phone": "01300000101"}'::jsonb, array[pg_temp.s('c6')]));
-insert into k values ('l2', public.create_lead('{"name": "Nusrat", "phone": "01300000102", "branch_id": "bbbbbbbb-0000-4000-8000-000000000002"}'::jsonb));
 insert into k values ('l3', public.create_lead('{"name": "Sumon", "phone": "01300000103"}'::jsonb, array[pg_temp.s('c9')]));
-insert into k values ('l4', public.create_lead('{"name": "Lima", "phone": "01300000104"}'::jsonb));
 
 select is((public.leads_list()) ->> 'total', '4', 'all four leads without a filter');
 select is((public.leads_list('{"branch_ids": ["bbbbbbbb-0000-4000-8000-000000000001"]}')) #>> '{rows,0,name}', 'Rahim',
