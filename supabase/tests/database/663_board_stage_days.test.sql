@@ -30,7 +30,7 @@ select is((public.leads_list('{"stuck_days": 30}') ->> 'total')::int, 0, 'nobody
 
 -- moving the stage starts the count again
 select public.move_lead_stage((select id from k where name = 'l1'),
-    (select id from public.pipeline_stages where institution_id = '11111111-1111-4111-8111-111111111111' and is_open and is_active
+    (select id from public.pipeline_stages where institution_id = '11111111-1111-4111-8111-111111111111' and kind = 'open' and is_active and not ask_date and not note_required
      and id <> (select stage_id from public.leads where id = (select id from k where name = 'l1')) order by sort_order limit 1), null, null);
 select is((public.leads_list('{"stuck_days": 14}') ->> 'total')::int, 0, 'a stage move starts the count again');
 
