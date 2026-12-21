@@ -174,7 +174,7 @@ internal fun ColumnScope.LeadPeekBody(
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         state.lookups.stage(row.stageId)?.let { st ->
             val col = stageColor(st.color)
-            Pill(st.displayName(), if (col != null) Tone(col.darken(), col.copy(alpha = 0.16f)) else c.sky)
+            Pill(st.displayName(), if (col != null) stageTone(col, c.isDark) else c.sky)
         }
         if (row.closedAt == null) {
             val next = LeadTime.parse(row.nextFollowUpAt)

@@ -3029,6 +3029,7 @@
     <string name="language_follow_phone">ফোনের মতো</string>
     <string name="language_save">সেভ করুন</string>
     <string name="language_title">ভাষা</string>
+    <string name="lc_a11y">%1$s: %2$sটি লিড</string>
     <string name="lc_design_all">সবার জন্য বদলান</string>
     <string name="lc_design_cap">🎨 সবার জন্য লিস্টের ডিজাইন</string>
     <string name="lc_design_classic">📋 ক্লাসিক</string>
@@ -3037,6 +3038,9 @@
     <string name="lc_design_done">হয়েছে: %1$d জনের জন্য বদলানো হলো।</string>
     <string name="lc_design_help">এখনই সব সদস্যের লিড ও স্টুডেন্ট লিস্ট বদলাবে। যে কেউ নিজের জন্য আবার বদলাতে পারবেন: আরও → লিস্টের ডিজাইন।</string>
     <string name="lc_design_new">✨ নতুন</string>
+    <string name="lc_hot">খুব আগ্রহী</string>
+    <string name="lc_late">দেরি</string>
+    <string name="lc_never">কল হয়নি</string>
     <string name="lc_papers_all">সব ধাপে</string>
     <string name="lc_papers_auto">স্বয়ংক্রিয় (%1$s)</string>
     <string name="lc_papers_auto_none">\"Partial\" ধাপ নেই: সব ধাপে</string>
@@ -3050,8 +3054,13 @@
     <string name="lc_stale_off">বন্ধ</string>
     <string name="lc_sub">লিড লিস্টের কার্ডে কী দেখাবে</string>
     <string name="lc_title">লিড কার্ড</string>
+    <string name="lc_today">আজকের কল</string>
     <string name="lcard_act_line">%1$s ×%2$d · শেষ %3$s</string>
     <string name="lcard_call_a11y">%1$s-কে কল করুন</string>
+    <string name="lcard_due_late">দেরি · %1$s</string>
+    <string name="lcard_due_late_h">%1$d ঘণ্টা দেরি</string>
+    <string name="lcard_due_late_min">%1$d মিনিট দেরি</string>
+    <string name="lcard_due_today">আজ %1$s</string>
     <string name="lcard_last_contact">শেষ যোগাযোগ %1$s</string>
     <string name="lcard_not_called">এখনো কল হয়নি</string>
     <string name="lcard_on_call">%1$s কলে আছেন · %2$d মিনিট</string>

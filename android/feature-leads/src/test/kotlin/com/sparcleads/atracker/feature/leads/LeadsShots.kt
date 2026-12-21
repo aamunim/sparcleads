@@ -116,12 +116,15 @@ class LeadsShots {
         rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/$name.png")
     }
 
-    @Test fun list() = shot("leads", state = LeadsState(rows = rows, total = 1284, lookups = lookups, loading = false))
+    @Test fun list() = shot(
+        "leads",
+        state = LeadsState(rows = rows, total = 1284, lookups = lookups, loading = false, counters = LeadCounters(5, 14, 8, 21))
+    )
 
     @Test fun listDark() = shot(
         "leads-dark",
         dark = true,
-        state = LeadsState(rows = rows, total = 1284, lookups = lookups, loading = false)
+        state = LeadsState(rows = rows, total = 1284, lookups = lookups, loading = false, counters = LeadCounters(5, 14, 8, 21))
     )
 
     /** The classic list design (D227): dense rows, set on the profile. */
@@ -129,7 +132,10 @@ class LeadsShots {
         val context = org.robolectric.RuntimeEnvironment.getApplication()
         com.sparcleads.atracker.core.data.ListDesignPrefs.save(context, "classic")
         try {
-            shot("leads-classic", state = LeadsState(rows = rows, total = 1284, lookups = lookups, loading = false))
+            shot(
+                "leads-classic",
+                state = LeadsState(rows = rows, total = 1284, lookups = lookups, loading = false, counters = LeadCounters(5, 14, 8, 21))
+            )
         } finally {
             com.sparcleads.atracker.core.data.ListDesignPrefs.save(context, "new")
         }
@@ -217,6 +223,18 @@ class LeadsShots {
                 sort = com.sparcleads.atracker.core.model.LeadSort.RECENTLY_CONTACTED,
                 filters = com.sparcleads.atracker.core.model.LeadFilters(ratings = listOf("hot"), nextCall = "today")
             )
+        )
+    )
+
+    @Test fun listCounterPicked() = shot(
+        "leads-late",
+        state = LeadsState(
+            rows = rows.take(2),
+            total = 5,
+            lookups = lookups,
+            loading = false,
+            counters = LeadCounters(5, 14, 8, 21),
+            query = com.sparcleads.atracker.core.data.LeadQuery(filters = LeadCounters.LATE)
         )
     )
 

@@ -5645,5 +5645,14 @@
   "la_stage_title": "Move to which stage?",
   "la_stage_more": "Needs more details",
   "la_stage_done": "Stage changed",
-  "qc_open_lead": "Open lead"
+  "qc_open_lead": "Open lead",
+  "lc_late": "Late",
+  "lc_today": "Today's calls",
+  "lc_never": "Never called",
+  "lc_hot": "Hot",
+  "lc_a11y": "%1$s: %2$s leads",
+  "lcard_due_late": "Late · %1$s",
+  "lcard_due_late_min": "%1$d min late",
+  "lcard_due_late_h": "%1$d h late",
+  "lcard_due_today": "Today %1$s"
 }
