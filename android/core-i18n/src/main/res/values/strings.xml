@@ -970,8 +970,15 @@
     <string name="bld_year_before">a year before</string>
     <string name="bld_yes">Yes</string>
     <string name="board_empty">No leads here</string>
+    <string name="board_hint">Hold a card to move its stage or for more</string>
+    <string name="board_late">%1$d late</string>
     <string name="board_load_error">Could not load the leads.</string>
     <string name="board_more">+ %1$d more</string>
+    <string name="board_no_call">No call set</string>
+    <string name="board_summary">%1$d leads · %2$d stages</string>
+    <string name="board_talked_days">Talked %1$dd ago</string>
+    <string name="board_talked_today">Talked today</string>
+    <string name="board_today">%1$d today</string>
     <string name="boot_blocked_closing">%1$s is being closed.</string>
     <string name="boot_blocked_deleted">%1$s is no longer available.</string>
     <string name="boot_blocked_suspended">%1$s is suspended. Contact support.</string>

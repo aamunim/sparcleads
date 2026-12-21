@@ -5662,5 +5662,12 @@
   "lp_tab_calls": "কল",
   "lp_tab_admission": "ভর্তি",
   "lp_tab_info": "তথ্য",
-  "lp_call_now": "কল করুন"
+  "lp_call_now": "কল করুন",
+  "board_summary": "%1$dটি লিড · %2$dটি ধাপ",
+  "board_late": "%1$d দেরি",
+  "board_today": "আজ %1$d",
+  "board_no_call": "কল ঠিক নেই",
+  "board_talked_today": "আজ কথা হয়েছে",
+  "board_talked_days": "%1$d দিন আগে কথা",
+  "board_hint": "কার্ড চেপে ধরলে ধাপ বদলানো ও অন্য কাজ"
 }

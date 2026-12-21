@@ -678,7 +678,7 @@ private fun LeadCard(
  * in amber, otherwise the day in grey.
  */
 @Composable
-private fun dueChip(row: LeadRow, group: NextCallGroup, now: Instant, zone: ZoneId, closed: Boolean): Pair<String, Tone>? {
+internal fun dueChip(row: LeadRow, group: NextCallGroup, now: Instant, zone: ZoneId, closed: Boolean): Pair<String, Tone>? {
     if (closed) return null
     val c = At.colors
     val atI = LeadTime.parse(row.nextFollowUpAt) ?: return null
