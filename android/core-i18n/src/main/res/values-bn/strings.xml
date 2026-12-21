@@ -4946,6 +4946,7 @@
     <string name="ssms_what">শুধু জরুরি চিহ্নিত খবর SMS-এ যায়: উপরে জানানো, জরুরি হাতবদল, নীরব সময়ে লিড দেওয়া ইত্যাদি। প্রত্যেকের প্রোফাইলের ফোন নম্বরে যায়।</string>
     <string name="ssms_who_cap">কারা পাবে</string>
     <string name="st_active">চালু</string>
+    <string name="st_add_short">+ %1$s</string>
     <string name="st_add_word">+ %1$s যোগ করুন</string>
     <string name="st_all_branches">সব %1$s-এ</string>
     <string name="st_batch_hidden">লুকানো: প্রতিটি ক্লাস নিজে থেকেই একটি ব্যাচ ব্যবহার করবে।</string>

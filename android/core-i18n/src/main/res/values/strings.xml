@@ -4946,6 +4946,7 @@
     <string name="ssms_what">Only notices marked urgent go by SMS: an escalation, an urgent hand over, a lead given in quiet hours and the like. They go to the phone number on each person\'s profile.</string>
     <string name="ssms_who_cap">Who gets them</string>
     <string name="st_active">Open</string>
+    <string name="st_add_short">+ %1$s</string>
     <string name="st_add_word">+ Add %1$s</string>
     <string name="st_all_branches">Every %1$s</string>
     <string name="st_batch_hidden">Hidden: each class uses one batch on its own.</string>

@@ -369,7 +369,7 @@ fun StructureBody(
                         onEditSection
                     )
                 }
-                AtButton(stringResource(S.string.st_add_word, wDept), onAddDept, kind = ButtonKind.Tonal, icon = AtIcons.Plus)
+                AtButton(stringResource(S.string.st_add_word, wDept), onAddDept, kind = ButtonKind.Tonal)
             } else {
                 ClassGroup(wClass, null, classesHere, data, levels, onAddClass, onEditClass, onAddSection, onEditSection)
                 val hidden = data.departments.count { it.branchId == picked }
@@ -518,7 +518,7 @@ private fun ClassLine(
                     bold = false
                 )
             }
-            PillLink(stringResource(S.string.st_add_word, levels.word("term.section")), { onAddSection(cl) }, chevron = false)
+            PillLink(stringResource(S.string.st_add_short, levels.word("term.section")), { onAddSection(cl) }, chevron = false)
         }
     }
 }

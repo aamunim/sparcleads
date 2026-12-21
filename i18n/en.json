@@ -5740,5 +5740,6 @@
   "st_preset_university": "University",
   "st_preset_coaching": "Coaching",
   "st_name_bn": "Bangla",
-  "st_name_en": "English"
+  "st_name_en": "English",
+  "st_add_short": "+ %1$s"
 }

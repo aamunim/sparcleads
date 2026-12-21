@@ -5740,5 +5740,6 @@
   "st_preset_university": "বিশ্ববিদ্যালয়",
   "st_preset_coaching": "কোচিং",
   "st_name_bn": "বাংলা",
-  "st_name_en": "ইংরেজি"
+  "st_name_en": "ইংরেজি",
+  "st_add_short": "+ %1$s"
 }
