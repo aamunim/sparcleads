@@ -100,7 +100,9 @@ internal fun CallsCard(
     lookups: Lookups,
     zone: ZoneId,
     sheetRequest: String? = null,
-    onRequestHandled: () -> Unit = {}
+    onRequestHandled: () -> Unit = {},
+    /** False on the lead page's other tabs (D283): the card hides, but the call flow keeps working. */
+    visible: Boolean = true
 ) {
     val d = state.detail ?: return
     val lead = d.lead ?: return
@@ -148,62 +150,64 @@ internal fun CallsCard(
     }
     var expanded by rememberSaveable { mutableStateOf(false) }
     val col = At.colors
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(AtSpace.inCard), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            val c = state.calls
-            ExpandHeader(
-                stringResource(S.string.lead_timeline),
-                stringResource(S.string.lp_calls_sub, c.calls.size) +
-                    if (c.stats.talkSec >
-                        0
-                    ) {
-                        " · " + stringResource(S.string.calls_talk_time, CallFormat.duration(c.stats.talkSec).orEmpty())
-                    } else {
-                        ""
-                    },
-                expanded || c.calls.size <= 3,
-                { expanded = !expanded }
-            )
-            openError?.let { Banner(it, col.danger, icon = AtIcons.TriangleAlert) }
-            state.undoId?.let {
-                Banner(
-                    stringResource(S.string.calls_deleted),
-                    col.neutral,
-                    icon = AtIcons.Trash2,
-                    action = stringResource(S.string.calls_undo),
-                    onAction = vm::undo
+    if (visible) {
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(AtSpace.inCard), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                val c = state.calls
+                ExpandHeader(
+                    stringResource(S.string.lead_timeline),
+                    stringResource(S.string.lp_calls_sub, c.calls.size) +
+                        if (c.stats.talkSec >
+                            0
+                        ) {
+                            " · " + stringResource(S.string.calls_talk_time, CallFormat.duration(c.stats.talkSec).orEmpty())
+                        } else {
+                            ""
+                        },
+                    expanded || c.calls.size <= 3,
+                    { expanded = !expanded }
                 )
-            }
-            if (c.stats.calls > 0) {
-                Text(
-                    stringResource(S.string.calls_stats, c.stats.calls, c.stats.answered) +
-                        (c.stats.avgSec?.let { stringResource(S.string.calls_stats_avg, CallFormat.duration(it).orEmpty()) } ?: "") +
-                        (c.stats.everyDays?.let { stringResource(S.string.calls_stats_every, it.toString()) } ?: ""),
-                    style = At.type.bodySmall,
-                    color = col.textBody,
-                    modifier = Modifier.fillMaxWidth().clip(
-                        AtShape.control
-                    ).background(col.surfaceMuted).padding(horizontal = 12.dp, vertical = 8.dp)
-                )
-            }
-            val shown = if (expanded) c.calls else c.calls.take(3)
-            shown.forEachIndexed { i, call ->
-                if (i > 0) HorizontalDivider(color = col.divider)
-                TimelineRow(
-                    call,
-                    zone,
-                    onMore = if (call.canDelete ||
-                        call.canDeleteNote
-                    ) {
-                        ({ deleting = call to !call.canDelete })
-                    } else {
-                        null
+                openError?.let { Banner(it, col.danger, icon = AtIcons.TriangleAlert) }
+                state.undoId?.let {
+                    Banner(
+                        stringResource(S.string.calls_deleted),
+                        col.neutral,
+                        icon = AtIcons.Trash2,
+                        action = stringResource(S.string.calls_undo),
+                        onAction = vm::undo
+                    )
+                }
+                if (c.stats.calls > 0) {
+                    Text(
+                        stringResource(S.string.calls_stats, c.stats.calls, c.stats.answered) +
+                            (c.stats.avgSec?.let { stringResource(S.string.calls_stats_avg, CallFormat.duration(it).orEmpty()) } ?: "") +
+                            (c.stats.everyDays?.let { stringResource(S.string.calls_stats_every, it.toString()) } ?: ""),
+                        style = At.type.bodySmall,
+                        color = col.textBody,
+                        modifier = Modifier.fillMaxWidth().clip(
+                            AtShape.control
+                        ).background(col.surfaceMuted).padding(horizontal = 12.dp, vertical = 8.dp)
+                    )
+                }
+                val shown = if (expanded) c.calls else c.calls.take(3)
+                shown.forEachIndexed { i, call ->
+                    if (i > 0) HorizontalDivider(color = col.divider)
+                    TimelineRow(
+                        call,
+                        zone,
+                        onMore = if (call.canDelete ||
+                            call.canDeleteNote
+                        ) {
+                            ({ deleting = call to !call.canDelete })
+                        } else {
+                            null
+                        }
+                    )
+                }
+                if (c.calls.size > 3) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        LinkText(stringResource(if (expanded) S.string.lp_view_less else S.string.lp_view_more), { expanded = !expanded })
                     }
-                )
-            }
-            if (c.calls.size > 3) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    LinkText(stringResource(if (expanded) S.string.lp_view_less else S.string.lp_view_more), { expanded = !expanded })
                 }
             }
         }

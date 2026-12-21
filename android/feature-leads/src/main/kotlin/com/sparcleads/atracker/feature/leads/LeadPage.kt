@@ -2,6 +2,7 @@ package com.sparcleads.atracker.feature.leads
 
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -25,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -72,6 +76,7 @@ import com.sparcleads.atracker.core.ui.IconAction
 import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.Tone
 import java.time.ZoneId
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -530,6 +535,7 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LeadPageScreen(
     vm: LeadPageViewModel,
@@ -567,6 +573,18 @@ fun LeadPageScreen(
     var banking by remember { mutableStateOf(false) }
     var infoOpen by rememberSaveable { mutableStateOf(false) }
     var changesOpen by rememberSaveable { mutableStateOf(false) }
+    // the page's tabs and the header's stage and score taps (D283)
+    var tab by rememberSaveable { mutableStateOf(LeadTab.ALL) }
+    var scoreWhy by remember { mutableStateOf(false) }
+    val pipeView = remember { BringIntoViewRequester() }
+    var stageAsk by remember { mutableIntStateOf(0) }
+    LaunchedEffect(stageAsk) {
+        if (stageAsk > 0) {
+            delay(80)
+            pipeView.bringIntoView()
+        }
+    }
+    fun show(vararg on: LeadTab) = tab == LeadTab.ALL || tab in on
     val d = state.detail
     val lead = d?.lead
     Column(Modifier.fillMaxSize().background(c.background)) {
@@ -663,24 +681,46 @@ fun LeadPageScreen(
                         .padding(start = AtSpace.screen, end = AtSpace.screen, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
                 ) {
-                    LeadHeader(lead, d.courses, lookups, customChips(state.fields, lead.custom), onCopy = {
-                        lead.phone?.let {
-                            copyText(context, it)
-                            Toast.makeText(context, context.getString(S.string.lp_copied), Toast.LENGTH_SHORT).show()
+                    val stage = lookups.stage(lead.stageId)
+                    val steps = lookups.openStagesFor(lead.pipelineCourseId)
+                    val stepAt = steps.indexOfFirst { it.id == stage?.id }
+                    val hero = HeroInfo(
+                        name = lead.name,
+                        number = lead.phone ?: lead.whatsappNumber,
+                        meta = listOfNotNull(
+                            d.courses.mapNotNull { id -> lookups.courses.firstOrNull { it.id == id }?.displayName() }.firstOrNull(),
+                            lookups.source(lead.sourceId)?.displayName()
+                        ).joinToString(" · ").ifEmpty { null },
+                        rating = lead.rating,
+                        score = lead.score,
+                        stageName = stage?.displayName(),
+                        stageColor = stageColor(stage?.color),
+                        step = if (stage?.kind == "open" && stepAt >= 0) stepAt + 1 else null,
+                        steps = steps.size,
+                        chips = listOfNotNull(lead.rating?.takeIf { it != "hot" }?.let { stringResource(ratingText(it)) }) +
+                            customChips(state.fields, lead.custom)
+                    )
+                    LeadHero(
+                        hero,
+                        onCopy = {
+                            hero.number?.let {
+                                copyText(context, it)
+                                Toast.makeText(context, context.getString(S.string.lp_copied), Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        onStage = {
+                            if (tab != LeadTab.ALL) tab = LeadTab.ADMISSION
+                            stageAsk++
+                        },
+                        onScore = if (lead.score != null) {
+                            { scoreWhy = true }
+                        } else {
+                            null
                         }
-                    })
-                    contact(lead) {
-                        if (lead.phone != null) {
-                            ActionCircle(
-                                AtIcons.Phone,
-                                stringResource(S.string.call_button),
-                                onClick = vm::startCall,
-                                container = c.ok.fg,
-                                tint = c.onPrimary,
-                                enabled = lead.deletedAt == null && !state.busy
-                            )
-                        }
-                    }
+                    )
+                    if (scoreWhy) ScoreWhySheet(lead) { scoreWhy = false }
+                    // WhatsApp, SMS and Share; the call button is in the bar at the bottom (D283)
+                    contact(lead) {}
                     if (lead.deletedAt != null) Banner(stringResource(S.string.lead_deleted_banner), c.danger, icon = AtIcons.Trash2)
                     state.error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
                     state.toast?.let { (res, arg) -> Banner(stringResource(res, arg), c.ok, icon = AtIcons.CircleCheck) }
@@ -701,79 +741,98 @@ fun LeadPageScreen(
                         )
                     }
                     NextCallCard(vm, state, lookups, zone)
-                    handovers(lead.id)
-                    PipelineCard(vm, state, lookups, zone, startNotNow)
-                    GuardiansCard(vm, state, onOpenLead)
-                    StudentFieldsCard(vm, state)
-                    if (lead.deletedAt == null) referrer(lead.id)
-                    if (lead.deletedAt == null) SelectionCard(vm.repository, lead.id, lead.courseIds, zone) { vm.refresh() }
-                    LeadApprovalsCard(vm.repository, lead.id, state.detail, zone) { vm.refresh() }
-                    if (lead.deletedAt == null) ChanceCard(vm.repository, lead.id, closed = lead.closedAt != null)
-                    if (lead.deletedAt == null) WaSummaryCard(vm.repository, lead.id, zone)
-                    if (lead.deletedAt == null) ConsentCard(vm.repository, lead.phone, lead.email, d.canEdit, zone)
-                    ScoreRow(lead)
-                    VisitCard(vm, state, lookups, zone)
-                    PapersCard(vm, state, lookups, zone)
-                    FeeCard(vm, state, zone, verifyBase)
-                    if (lead.deletedAt == null) {
-                        LeadDocumentsCard(
-                            vm.repository,
-                            lead.id,
-                            state.pipeline.admission?.let { it.admittedAt != null && it.cancelledAt == null } == true,
-                            state.detail,
-                            zone,
-                            verifyBase
-                        )
-                        PaymentLinksCard(vm.repository, lead.id, state.detail, zone, verifyBase?.removeSuffix("/v/")?.plus("/pay/")) {
-                            vm.refresh()
-                        }
+                    LeadTabBar(tab, state.calls.calls.size, onPick = { tab = it })
+                    if (show(LeadTab.CALLS)) handovers(lead.id)
+                    if (show(LeadTab.ADMISSION)) {
+                        Box(Modifier.bringIntoViewRequester(pipeView)) { PipelineCard(vm, state, lookups, zone, startNotNow) }
                     }
-                    WorkflowCard(vm, state, zone)
-                    CallsCard(vm, state, lookups, zone, sheetRequest, onRequestHandled = { sheetRequest = null })
-                    if (state.fields.isNotEmpty()) {
+                    // always here, so a call's result sheet opens on any tab; the card shows on All and Calls
+                    CallsCard(vm, state, lookups, zone, sheetRequest, onRequestHandled = {
+                        sheetRequest = null
+                    }, visible = show(LeadTab.CALLS))
+                    if (show(LeadTab.CALLS) && lead.deletedAt == null) WaSummaryCard(vm.repository, lead.id, zone)
+                    if (show(LeadTab.INFO)) {
+                        GuardiansCard(vm, state, onOpenLead)
+                        StudentFieldsCard(vm, state)
+                        if (lead.deletedAt == null) referrer(lead.id)
+                    }
+                    if (show(LeadTab.ADMISSION)) {
+                        if (lead.deletedAt == null) SelectionCard(vm.repository, lead.id, lead.courseIds, zone) { vm.refresh() }
+                        LeadApprovalsCard(vm.repository, lead.id, state.detail, zone) { vm.refresh() }
+                    }
+                    if (show(LeadTab.INFO)) {
+                        if (lead.deletedAt == null) ChanceCard(vm.repository, lead.id, closed = lead.closedAt != null)
+                        if (lead.deletedAt == null) ConsentCard(vm.repository, lead.phone, lead.email, d.canEdit, zone)
+                        ScoreRow(lead)
+                    }
+                    if (show(LeadTab.ADMISSION)) {
+                        VisitCard(vm, state, lookups, zone)
+                        PapersCard(vm, state, lookups, zone)
+                        FeeCard(vm, state, zone, verifyBase)
+                        if (lead.deletedAt == null) {
+                            LeadDocumentsCard(
+                                vm.repository,
+                                lead.id,
+                                state.pipeline.admission?.let { it.admittedAt != null && it.cancelledAt == null } == true,
+                                state.detail,
+                                zone,
+                                verifyBase
+                            )
+                            PaymentLinksCard(vm.repository, lead.id, state.detail, zone, verifyBase?.removeSuffix("/v/")?.plus("/pay/")) {
+                                vm.refresh()
+                            }
+                        }
+                        WorkflowCard(vm, state, zone)
+                    }
+                    if (show(LeadTab.INFO) && state.fields.isNotEmpty()) {
                         CustomFieldsCard(state.fields, lead.custom, d.canEdit && lead.deletedAt == null, onFill = onEdit)
                     }
-                    Card(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(AtSpace.inCard), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            val summary = listOfNotNull(
-                                d.courses.mapNotNull { id -> lookups.courses.firstOrNull { it.id == id }?.displayName() }.firstOrNull(),
-                                lead.area,
-                                lookups.source(lead.sourceId)?.displayName(),
-                                lead.guardianRelation?.let { r -> lead.guardianName?.let { "$r: $it" } ?: r }
-                            ).joinToString(" · ")
-                            ExpandHeader(stringResource(S.string.lp_info), summary.ifEmpty { null }, infoOpen, { infoOpen = !infoOpen })
-                            if (infoOpen) {
-                                Field(S.string.lead_stage, lookups.stage(lead.stageId)?.displayName())
-                                Field(
-                                    S.string.lead_courses,
-                                    d.courses.mapNotNull { id ->
-                                        lookups.courses.firstOrNull { it.id == id }?.displayName()
-                                    }.joinToString(", ")
-                                )
-                                Field(S.string.lead_rating, lead.rating?.let { stringResource(ratingText(it)) })
-                                Field(S.string.lead_source, lookups.source(lead.sourceId)?.displayName())
-                                Field(S.string.lead_owner, if (lead.assignedTo == null) stringResource(S.string.lead_unassigned) else null)
-                                Field(S.string.lead_phone, lead.phone, lead.phoneIntro)
-                                Field(
-                                    S.string.lead_alt_phone,
-                                    (listOfNotNull(lead.altPhone) + lead.extraPhones).joinToString(", "),
-                                    lead.altPhoneIntro
-                                )
-                                Field(S.string.lead_whatsapp_number, lead.whatsappNumber)
-                                Field(S.string.lead_whatsapp_username, lead.whatsappUsername?.let { "@$it" })
-                                Field(S.string.lead_email, lead.email)
-                                Field(S.string.lead_area, lead.area)
-                                Field(S.string.lead_workplace, lead.workplace)
-                                Field(
-                                    S.string.lead_guardian_name,
-                                    listOfNotNull(lead.guardianName, lead.guardianRelation).joinToString(" · ")
-                                )
-                                Field(S.string.lead_guardian_phone, lead.guardianPhone, lead.guardianPhoneIntro)
-                                Field(S.string.lead_notes, lead.notes)
+                    if (show(LeadTab.INFO)) {
+                        Card(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(AtSpace.inCard), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                val summary = listOfNotNull(
+                                    d.courses.mapNotNull { id -> lookups.courses.firstOrNull { it.id == id }?.displayName() }.firstOrNull(),
+                                    lead.area,
+                                    lookups.source(lead.sourceId)?.displayName(),
+                                    lead.guardianRelation?.let { r -> lead.guardianName?.let { "$r: $it" } ?: r }
+                                ).joinToString(" · ")
+                                ExpandHeader(stringResource(S.string.lp_info), summary.ifEmpty { null }, infoOpen, { infoOpen = !infoOpen })
+                                if (infoOpen) {
+                                    Field(S.string.lead_stage, lookups.stage(lead.stageId)?.displayName())
+                                    Field(
+                                        S.string.lead_courses,
+                                        d.courses.mapNotNull { id ->
+                                            lookups.courses.firstOrNull { it.id == id }?.displayName()
+                                        }.joinToString(", ")
+                                    )
+                                    Field(S.string.lead_rating, lead.rating?.let { stringResource(ratingText(it)) })
+                                    Field(S.string.lead_source, lookups.source(lead.sourceId)?.displayName())
+                                    Field(
+                                        S.string.lead_owner,
+                                        stringResource(S.string.lead_unassigned).takeIf { lead.assignedTo == null }
+                                    )
+                                    Field(S.string.lead_phone, lead.phone, lead.phoneIntro)
+                                    Field(
+                                        S.string.lead_alt_phone,
+                                        (listOfNotNull(lead.altPhone) + lead.extraPhones).joinToString(", "),
+                                        lead.altPhoneIntro
+                                    )
+                                    Field(S.string.lead_whatsapp_number, lead.whatsappNumber)
+                                    Field(S.string.lead_whatsapp_username, lead.whatsappUsername?.let { "@$it" })
+                                    Field(S.string.lead_email, lead.email)
+                                    Field(S.string.lead_area, lead.area)
+                                    Field(S.string.lead_workplace, lead.workplace)
+                                    Field(
+                                        S.string.lead_guardian_name,
+                                        listOfNotNull(lead.guardianName, lead.guardianRelation).joinToString(" · ")
+                                    )
+                                    Field(S.string.lead_guardian_phone, lead.guardianPhone, lead.guardianPhoneIntro)
+                                    Field(S.string.lead_notes, lead.notes)
+                                }
                             }
                         }
                     }
-                    if (d.activity.isNotEmpty()) {
+                    if (show(LeadTab.INFO) && d.activity.isNotEmpty()) {
                         Card(Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(AtSpace.inCard), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 ExpandHeader(
@@ -802,73 +861,13 @@ fun LeadPageScreen(
             }
         }
         if (lead != null && lead.deletedAt == null) {
-            BottomActionBar {
-                AtButton(
-                    stringResource(S.string.lp_wa_log),
-                    { sheetRequest = "whatsapp" },
-                    Modifier.weight(1f),
-                    kind = ButtonKind.Tonal,
-                    icon = AtIcons.MessageCircle,
-                    enabled = !state.busy
-                )
-                AtButton(
-                    stringResource(S.string.lp_log_call),
-                    { sheetRequest = "phone" },
-                    Modifier.weight(1f),
-                    icon = AtIcons.Plus,
-                    enabled = !state.busy
-                )
-            }
-        }
-    }
-}
-
-/** The top of the lead page (mockup #4): initials, name, number with copy, and status pills. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun LeadHeader(lead: Lead, courses: List<String>, lookups: Lookups, chips: List<String>, onCopy: () -> Unit) {
-    val c = At.colors
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val tone = when (lead.rating) {
-            "hot" -> c.danger
-            "warm" -> c.warn
-            else -> c.info
-        }
-        Avatar(lead.name, tone = tone, size = 84.dp, ring = lead.rating == "hot" || lead.rating == "warm", letters = 2)
-        Text(lead.name, style = At.type.title, color = c.text, textAlign = TextAlign.Center)
-        val number = lead.phone ?: lead.whatsappNumber
-        if (number != null) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(number, style = At.type.body.copy(fontWeight = FontWeight.Medium), color = c.textBody)
-                IconAction(AtIcons.Copy, stringResource(S.string.lp_copy_a11y), onCopy, tint = c.textMuted)
-            }
-        }
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            lookups.stage(lead.stageId)?.let { st ->
-                val col = stageColor(st.color)
-                Pill(st.displayName(), if (col != null) stageTone(col, c.isDark) else c.sky)
-            }
-            lead.rating?.let { r ->
-                Pill(
-                    stringResource(ratingText(r)),
-                    if (r == "hot") {
-                        c.danger
-                    } else if (r == "warm") {
-                        c.warn
-                    } else {
-                        c.sky
-                    }
-                )
-            }
-            val meta = listOfNotNull(
-                courses.mapNotNull { id -> lookups.courses.firstOrNull { it.id == id }?.displayName() }.firstOrNull(),
-                lookups.source(lead.sourceId)?.displayName()
+            LeadCallBar(
+                canCall = lead.phone != null,
+                enabled = !state.busy,
+                onCall = vm::startCall,
+                onWhatsAppLog = { sheetRequest = "whatsapp" },
+                onLogCall = { sheetRequest = "phone" }
             )
-            if (meta.isNotEmpty()) Pill(meta.joinToString(" · "), Tone(c.text, c.surface), bold = false)
-            chips.forEach { Pill(it, c.info, bold = false) }
         }
     }
 }

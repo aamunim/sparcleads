@@ -569,12 +569,13 @@ internal fun NextCallCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
     val kind = lookups.stage(lead.stageId)?.kind
     if (kind != "open" && kind != "lost") return
     val f = state.pipeline.followUp
-    var setting by remember { mutableStateOf(false) }
+    val late = f != null && LeadTime.parse(f.dueAt)?.isBefore(Instant.now()) == true
+    // late, or an open lead with no next call: the quick times show straight away (D283)
+    var setting by remember(late, f == null) { mutableStateOf(late || (f == null && kind == "open")) }
     var removing by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf(false) }
     val now = remember(setting) { Instant.now() }
     val canAct = lead.deletedAt == null && !state.busy
-    val late = f != null && LeadTime.parse(f.dueAt)?.isBefore(Instant.now()) == true
     val tone = when {
         f == null -> At.colors.neutral
         late -> At.colors.danger

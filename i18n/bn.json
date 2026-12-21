@@ -5654,5 +5654,13 @@
   "lcard_due_late": "দেরি · %1$s",
   "lcard_due_late_min": "%1$d মিনিট দেরি",
   "lcard_due_late_h": "%1$d ঘণ্টা দেরি",
-  "lcard_due_today": "আজ %1$s"
+  "lcard_due_today": "আজ %1$s",
+  "lp_score": "স্কোর",
+  "lp_step": "ধাপ %1$d/%2$d",
+  "lp_stage_tap": "বদলান",
+  "lp_tab_all": "সব",
+  "lp_tab_calls": "কল",
+  "lp_tab_admission": "ভর্তি",
+  "lp_tab_info": "তথ্য",
+  "lp_call_now": "কল করুন"
 }
