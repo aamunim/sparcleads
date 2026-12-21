@@ -2987,6 +2987,7 @@
     <string name="lcard_call_a11y">%1$s-কে কল করুন</string>
     <string name="lcard_last_contact">শেষ যোগাযোগ %1$s</string>
     <string name="lcard_not_called">এখনো কল হয়নি</string>
+    <string name="lcard_on_call">%1$s কলে আছেন · %2$d মিনিট</string>
     <string name="lcard_stale">⏳ %1$d দিন যোগাযোগ নেই</string>
     <string name="lcard_stale_short">⏳ %1$d দিন</string>
     <string name="lcard_star_a11y">%1$s-কে তারকা দিন</string>
@@ -3196,6 +3197,7 @@
     <string name="lfs_lc_no_7d">৭ দিনে হয়নি</string>
     <string name="lfs_me">%1$s (আমি)</string>
     <string name="lfs_name">নাম</string>
+    <string name="lfs_nc_count">%1$s · %2$d</string>
     <string name="lfs_nc_not_set">কল ঠিক করা নেই</string>
     <string name="lfs_nc_overdue">সময় পেরিয়েছে</string>
     <string name="lfs_nc_today">আজ</string>
@@ -3407,6 +3409,8 @@
     <string name="move_title">%1$s-এ নিন</string>
     <string name="mq_inst">প্রতিষ্ঠানের নীরব সময়: %1$s – %2$s</string>
     <string name="mq_inst_off">প্রতিষ্ঠানের কোনো নীরব সময় নেই।</string>
+    <string name="mq_kinds_cap">যে নোটিশ পাই</string>
+    <string name="mq_kinds_sub">মালিক নিজেরটা বেছে নেন। বন্ধ করা ধরনের নোটিশ এখানে বা পুশে আসবে না।</string>
     <string name="mq_mine_cap">আমার নীরব সময়</string>
     <string name="mq_more_sub">প্রতিষ্ঠানের নীরব সময়ের সাথে নিজের সময় যোগ করুন</string>
     <string name="mq_note">সাধারণ নোটিফিকেশন দুটো নীরব সময়ই শেষ হওয়া পর্যন্ত অপেক্ষা করবে। জরুরিগুলো, যেমন জরুরি হ্যান্ড ওভার, তখনই আসবে।</string>

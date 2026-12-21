@@ -41,7 +41,11 @@ data class LeadsState(
     val savedFilters: List<SavedFilter> = emptyList(),
     val canShareFilters: Boolean = false,
     val me: String? = null,
-    val filterError: String? = null
+    val filterError: String? = null,
+    /** Next-call counts for the filter chips (D274). */
+    val nextCallCounts: com.sparcleads.atracker.core.model.NextCallCounts? = null,
+    /** Leads on the list someone else is calling now, by lead id (D274). */
+    val callLocks: Map<String, com.sparcleads.atracker.core.model.ActiveCallLock> = emptyMap()
 ) {
     val endReached: Boolean get() = rows.size >= total
     val filtered: Boolean get() = query.search.isNotBlank() || query.mine || query.starred || query.includeClosed || query.aiHot ||
@@ -86,6 +90,7 @@ class LeadsViewModel(private val repo: LeadRepository, private val me: String?) 
             }
         }
         viewModelScope.launch { repo.savedFilters().onSuccess { l -> _state.value = _state.value.copy(savedFilters = l) } }
+        viewModelScope.launch { repo.nextCallCounts().onSuccess { n -> _state.value = _state.value.copy(nextCallCounts = n) } }
         viewModelScope.launch {
             repo.leadFilterSettings().onSuccess { i ->
                 _state.value = _state.value.copy(canShareFilters = i.canEdit, filterOrder = LeadFiltersConfig.from(i.value).fields)
@@ -148,8 +153,15 @@ class LeadsViewModel(private val repo: LeadRepository, private val me: String?) 
                     total = page.total,
                     loading = false
                 )
+                loadLocks()
             }
             .onFailure { _state.value = _state.value.copy(loading = false, error = true) }
+    }
+
+    private suspend fun loadLocks() {
+        val ids = _state.value.rows.filter { it.closedAt == null }.map { it.id }
+        if (ids.isEmpty()) return
+        repo.activeCallLocks(ids).onSuccess { l -> _state.value = _state.value.copy(callLocks = l.associateBy { it.leadId }) }
     }
 
     /** Optimistic ⭐; undone when the server says no (§2.18). */

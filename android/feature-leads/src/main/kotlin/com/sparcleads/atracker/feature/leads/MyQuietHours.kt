@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import com.sparcleads.atracker.core.data.NotificationRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.MyQuietHours
+import com.sparcleads.atracker.core.model.NoticeKind
 import com.sparcleads.atracker.core.model.QuietHours
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -36,7 +37,7 @@ import kotlinx.coroutines.launch
  * institution's. It can only make the quiet time longer; urgent notices still come at once.
  */
 @Composable
-fun MyQuietHoursScreen(notifications: NotificationRepository, onBack: () -> Unit) {
+fun MyQuietHoursScreen(notifications: NotificationRepository, isOwner: Boolean, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val scope = rememberCoroutineScope()
     var loaded by remember { mutableStateOf<MyQuietHours?>(null) }
@@ -46,6 +47,14 @@ fun MyQuietHoursScreen(notifications: NotificationRepository, onBack: () -> Unit
     var saved by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var tries by remember { mutableIntStateOf(0) }
+    var kinds by remember { mutableStateOf<List<NoticeKind>?>(null) }
+    var muted by remember { mutableStateOf(emptySet<String>()) }
+    LaunchedEffect(isOwner) {
+        if (isOwner) {
+            notifications.myMuted().onSuccess { muted = it }
+            notifications.noticeKinds().onSuccess { kinds = it }
+        }
+    }
     LaunchedEffect(tries) {
         notifications.myQuietHours().onSuccess {
             loaded = it
@@ -80,7 +89,21 @@ fun MyQuietHoursScreen(notifications: NotificationRepository, onBack: () -> Unit
             }
         },
         onRetry = { tries++ },
-        onBack = onBack
+        onBack = onBack,
+        kinds = kinds,
+        muted = muted,
+        onMute = { key, mute ->
+            val before = muted
+            val next = if (mute) muted + key else muted - key
+            muted = next
+            error = null
+            scope.launch {
+                notifications.setMyMuted(next).onFailure { e ->
+                    muted = before
+                    error = e.message
+                }
+            }
+        }
     )
 }
 
@@ -96,7 +119,10 @@ fun MyQuietHoursBody(
     onChange: (QuietHours?) -> Unit,
     onSave: () -> Unit,
     onRetry: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    kinds: List<NoticeKind>? = null,
+    muted: Set<String> = emptySet(),
+    onMute: (String, Boolean) -> Unit = { _, _ -> }
 ) {
     val c = At.colors
     val inst = data?.institution?.hours()
@@ -164,6 +190,17 @@ fun MyQuietHoursBody(
                     )
                 }
                 Text(stringResource(S.string.mq_note), style = At.type.bodySmall, color = c.textMuted)
+                if (!kinds.isNullOrEmpty()) {
+                    CapText(stringResource(S.string.mq_kinds_cap))
+                    Text(stringResource(S.string.mq_kinds_sub), style = At.type.bodySmall, color = c.textMuted)
+                    RowGroup(
+                        rows = kinds.map { k ->
+                            {
+                                SwitchLine(localName(k.titleEn, k.titleBn), null, k.key !in muted) { on -> onMute(k.key, !on) }
+                            }
+                        }
+                    )
+                }
             }
         }
     }

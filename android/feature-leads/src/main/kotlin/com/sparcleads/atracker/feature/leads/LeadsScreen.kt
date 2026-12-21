@@ -183,6 +183,7 @@ fun LeadsContent(
             me = state.me,
             canShare = state.canShareFilters,
             error = state.filterError,
+            nextCallCounts = state.nextCallCounts,
             onApply = {
                 actions.setFilters(it)
                 filterOpen = false
@@ -497,6 +498,9 @@ private fun LeadCard(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+            }
+            state.callLocks[row.id]?.let { k ->
+                DotLine(stringResource(S.string.lcard_on_call, k.byName ?: "—", k.minutes), c.danger.fg)
             }
             val last = LeadTime.parse(row.lastContactedAt)
             val stale = staleDaysFor(last, now, state.staleDays, open = !closed)

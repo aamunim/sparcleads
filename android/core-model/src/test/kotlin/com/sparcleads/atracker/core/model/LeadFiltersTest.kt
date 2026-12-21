@@ -123,4 +123,18 @@ class LeadFiltersTest {
         assertEquals(false, papersBadgeShown(stages[3], false, LeadCardsConfig.ALL, stages))
         assertEquals(true, papersBadgeShown(stages[3], true, LeadCardsConfig.AUTO, stages))
     }
+
+    @Test fun nextCallCountsMatchTheChips() {
+        val n = Json { ignoreUnknownKeys = true }.decodeFromString(
+            NextCallCounts.serializer(),
+            """{"overdue":4,"today":12,"tomorrow":7,"this_week":20,"later":31,"not_set":3}"""
+        )
+        assertEquals(4, n.forChip("overdue"))
+        assertEquals(12, n.forChip("today"))
+        assertEquals(7, n.forChip("tomorrow"))
+        assertEquals(39, n.forChip("week"))
+        assertEquals(3, n.forChip("not_set"))
+        assertEquals(null, n.forChip("later"))
+        assertTrue(LeadFilters.NEXT_CALL.all { n.forChip(it) != null })
+    }
 }

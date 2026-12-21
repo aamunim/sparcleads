@@ -3,8 +3,12 @@ package com.sparcleads.atracker.core.data
 import com.sparcleads.atracker.core.model.MyPushStatus
 import com.sparcleads.atracker.core.model.MyQuietHours
 import com.sparcleads.atracker.core.model.Notice
+import com.sparcleads.atracker.core.model.NoticeKind
+import com.sparcleads.atracker.core.model.NoticePrefs
 import com.sparcleads.atracker.core.model.PushHealthRow
 import com.sparcleads.atracker.core.model.UnreadCounts
+import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.query.Order
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -53,6 +57,23 @@ class NotificationRepository(private val api: SupabaseRpc, private val devicePre
             put("p_start", start?.let { JsonPrimitive(it) } ?: JsonNull)
             put("p_end", end?.let { JsonPrimitive(it) } ?: JsonNull)
         }
+    )
+
+    /** Kinds that can be muted, in order (D274). */
+    suspend fun noticeKinds(): Result<List<NoticeKind>> = api.guard {
+        api.supabase.postgrest.from("notification_kinds").select { order("sort", Order.ASCENDING) }
+            .decodeList<NoticeKind>().filter { it.switchable }
+    }
+
+    /** The kinds I muted here; row security returns only my own row. */
+    suspend fun myMuted(): Result<Set<String>> = api.guard {
+        api.supabase.postgrest.from("notification_prefs").select().decodeList<NoticePrefs>().firstOrNull()?.muted.orEmpty().toSet()
+    }
+
+    /** Owners only: the kinds I do not want (`set_my_muted_notifications`). */
+    suspend fun setMyMuted(kinds: Set<String>): Result<Unit> = api.rpcUnit(
+        "set_my_muted_notifications",
+        buildJsonObject { put("p_kinds", buildJsonArray { kinds.sorted().forEach { add(JsonPrimitive(it)) } }) }
     )
 
     /** Admins: whose phone gets no notifications, and why (§3.8). */
