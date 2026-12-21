@@ -68,25 +68,35 @@ internal fun LastTouchStrip(t: LastTouch, name: String, zone: ZoneId, onClick: (
             // the date always shows; a long title gives way
             Row {
                 Text(
-                    touchTitle(t),
+                    touchTitle(t, short = true),
                     style = At.type.bodySmall,
                     color = c.textMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, false)
                 )
-                Text(" · " + LeadTime.dayTime(t.at, zone).orEmpty(), style = At.type.bodySmall, color = c.textMuted, maxLines = 1)
+                Text(" · " + shortWhen(t.at, zone), style = At.type.bodySmall, color = c.textMuted, maxLines = 1)
             }
             t.text?.let { Text(it, style = At.type.bodySmall, color = c.textBody, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
     }
 }
 
-/** "Call · Connected · 1m 35s", "WhatsApp call · No answer", or "Note". */
+/** Today: the time only; earlier: the day only, so the card line stays short. */
+private fun shortWhen(at: String, zone: ZoneId): String {
+    val t = LeadTime.parse(at)?.atZone(zone) ?: return ""
+    return if (t.toLocalDate() == java.time.LocalDate.now(zone)) {
+        t.format(java.time.format.DateTimeFormatter.ofPattern("h:mm a", java.util.Locale.ENGLISH))
+    } else {
+        LeadTime.day(at, zone).orEmpty()
+    }
+}
+
+/** "Call · Connected · 1m 35s", "WhatsApp call · No answer", or "Note"; [short] leaves out "Call" (the icon says it). */
 @Composable
-internal fun touchTitle(t: LastTouch): String {
+internal fun touchTitle(t: LastTouch, short: Boolean = false): String {
     if (t.isNote) return stringResource(S.string.lt_note)
-    val kind = stringResource(if (t.isWhatsApp) S.string.lt_wa_call else S.string.lt_call)
+    val kind = if (short && !t.isWhatsApp) null else stringResource(if (t.isWhatsApp) S.string.lt_wa_call else S.string.lt_call)
     val outcome = t.outcome?.let { stringResource(outcomeLabel(it)) }
     val length = if (t.outcome == "connected") CallFormat.duration(t.durationSec) else null
     return listOfNotNull(kind, outcome, length).joinToString(" · ")
