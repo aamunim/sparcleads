@@ -3083,6 +3083,15 @@ class LeadRepository(private val api: SupabaseRpc) {
         }
     )
 
+    /** Sets or clears (null) a section's own seat limit (D295). */
+    suspend fun sectionSetSeats(id: String, seats: Int?): Result<Unit> = api.rpcUnit(
+        "section_set_seats",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_seats", seats)
+        }
+    )
+
     /** Copies what [toBranch] lacks from [fromBranch]; with [preview] nothing is kept, only the counts come back. */
     suspend fun structureCopy(
         fromBranch: String,

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
@@ -28,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
@@ -232,7 +234,13 @@ fun StructureScreen(repo: LeadRepository, onBack: () -> Unit) {
             levels = levels,
             busy = busy,
             error = sheetError,
-            onSave = { name, active -> act({ repo.classSectionSave(cur.section?.id, cur.cls.id, name, active) }) },
+            onSave = { name, active, seats ->
+                act({
+                    repo.classSectionSave(cur.section?.id, cur.cls.id, name, active).mapCatching { id ->
+                        if (seats != cur.section?.seats) repo.sectionSetSeats(id, seats).getOrThrow()
+                    }
+                })
+            },
             onDismiss = ::close
         )
         StructSheet.Copy -> CopySheet(
@@ -509,11 +517,15 @@ private fun ClassLine(
                 val label = listOfNotNull(
                     if (showBatches && cl.batches > 1) s.batchName else null,
                     s.name,
-                    num(s.taken)
+                    s.seats?.let { "${num(s.taken)}/${num(it)}" } ?: num(s.taken)
                 ).joinToString(" · ")
                 Pill(
                     label,
-                    if (s.active) c.info else c.neutral,
+                    when {
+                        !s.active -> c.neutral
+                        s.full -> c.danger
+                        else -> c.info
+                    },
                     Modifier.clickable { onEditSection(cl, s) },
                     bold = false
                 )
@@ -532,7 +544,8 @@ private fun SheetField(
     onChange: (String) -> Unit,
     hint: String? = null,
     error: Boolean = false,
-    lines: Int = 1
+    lines: Int = 1,
+    number: Boolean = false
 ) {
     OutlinedTextField(
         value,
@@ -541,6 +554,7 @@ private fun SheetField(
         label = { Text(label) },
         supportingText = hint?.let { { Text(it) } },
         isError = error,
+        keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
         singleLine = lines == 1,
         minLines = lines
     )
@@ -646,21 +660,36 @@ fun SectionSheet(
     levels: List<LevelName>,
     busy: Boolean,
     error: String?,
-    onSave: (String, Boolean) -> Unit,
+    onSave: (String, Boolean, Int?) -> Unit,
     onDismiss: () -> Unit
 ) {
     val wSection = levels.word("term.section")
     var name by remember(section) { mutableStateOf(section?.name.orEmpty()) }
     var active by remember(section) { mutableStateOf(section?.active ?: true) }
+    var seats by remember(section) { mutableStateOf(section?.seats?.toString().orEmpty()) }
+    val seatsN = seats.toIntOrNull()
+    val seatsBad = seats.isNotEmpty() && (seatsN == null || seatsN !in 1..10000)
     AtSheet(
         stringResource(if (section == null) S.string.st_new_word else S.string.st_edit_word, wSection),
         onDismiss = onDismiss,
         subtitle = cls.label(bangla()),
         buttons = {
-            AtButton(stringResource(S.string.common_save), { onSave(name.trim(), active) }, enabled = !busy && name.isNotBlank())
+            AtButton(
+                stringResource(S.string.common_save),
+                { onSave(name.trim(), active, seatsN) },
+                enabled = !busy && name.isNotBlank() && !seatsBad
+            )
         }
     ) {
         SheetField(stringResource(S.string.st_name), name, { name = it.take(40) }, stringResource(S.string.st_section_hint))
+        SheetField(
+            stringResource(S.string.st_section_seats),
+            seats,
+            { v -> seats = v.filter { it.isDigit() }.take(5) },
+            stringResource(S.string.st_section_seats_hint),
+            error = seatsBad,
+            number = true
+        )
         if (section != null) {
             ActiveLine(stringResource(S.string.st_active), active) { active = it }
             if (section.taken > 0) {

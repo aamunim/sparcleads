@@ -5759,5 +5759,8 @@
   "admit_all_branches": "Every branch",
   "ityp_skip": "Skip for now",
   "ityp_first_note": "Not sure yet? Skip this step; Home will ask again, and Settings → Type & levels can change it any time.",
-  "admit_all_departments": "Every department"
+  "admit_all_departments": "Every department",
+  "st_section_seats": "Seats in this section",
+  "st_section_seats_hint": "Leave empty for no limit of its own; the batch's seats still count.",
+  "admit_err_section_full": "This section is full. Choose another one."
 }

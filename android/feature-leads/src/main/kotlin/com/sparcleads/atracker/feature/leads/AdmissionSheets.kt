@@ -143,6 +143,7 @@ internal fun AdmitSheet(
     val errCourse = stringResource(S.string.admit_err_course)
     val errBatch = stringResource(S.string.admit_err_batch)
     val errSection = stringResource(S.string.admit_err_section)
+    val errSectionFull = stringResource(S.string.admit_err_section_full)
     val errRef = stringResource(S.string.admit_err_ref)
     val errFull = stringResource(S.string.admit_err_full)
     val errNote = stringResource(S.string.rec_err_note)
@@ -160,6 +161,7 @@ internal fun AdmitSheet(
                     course == null -> errCourse
                     batch == null && form0.batchRequired -> errBatch
                     chosenBatch != null && chosenBatch.sections.isNotEmpty() && section == null -> errSection
+                    chosenBatch?.sections?.firstOrNull { it.id == section }?.full == true && !form0.allowOverbooking -> errSectionFull
                     chosenBatch != null && chosenBatch.full && !form0.allowOverbooking -> errFull
                     form0.idMode == "manual" && form0.keptRef == null && typedRef == null -> errRef
                     rules.required("note") && note.isBlank() -> errNote
@@ -240,7 +242,15 @@ internal fun AdmitSheet(
                 if (b.sections.isNotEmpty()) {
                     CapText(stringResource(S.string.admit_section))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        b.sections.forEach { s -> FilterPill(s.name, selected = section == s.id, onClick = { section = s.id }) }
+                        b.sections.forEach { s ->
+                            // a section with its own seats says how many are left (D295)
+                            val label = when {
+                                s.left == null -> s.name
+                                s.full -> s.name + " · " + stringResource(S.string.admit_full)
+                                else -> s.name + " · " + stringResource(S.string.admit_seats_left, s.left ?: 0)
+                            }
+                            FilterPill(label, selected = section == s.id, onClick = { section = s.id })
+                        }
                     }
                 }
                 if (b.seatCapacity != null) {

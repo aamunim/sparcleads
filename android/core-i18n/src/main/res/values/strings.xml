@@ -284,6 +284,7 @@
     <string name="admit_err_full">This batch is full.</string>
     <string name="admit_err_ref">Please type the student ID.</string>
     <string name="admit_err_section">Please choose a section.</string>
+    <string name="admit_err_section_full">This section is full. Choose another one.</string>
     <string name="admit_full">Full</string>
     <string name="admit_hint">The lead moves to Admitted, next calls are closed and the admins are told.</string>
     <string name="admit_id">Student ID</string>
@@ -5021,6 +5022,8 @@
     <string name="st_save_with">Save with %1$s %2$s</string>
     <string name="st_seats">%1$s/%2$s seats</string>
     <string name="st_section_hint">For example A, B, Morning or Rose.</string>
+    <string name="st_section_seats">Seats in this section</string>
+    <string name="st_section_seats_hint">Leave empty for no limit of its own; the batch\'s seats still count.</string>
     <string name="st_section_taken">%1$s students are in this section. Closing it keeps them; new admissions cannot pick it.</string>
     <string name="st_shared_note">%1$s set for every %2$s are listed under “Every %2$s”.</string>
     <string name="st_shared_sub">Not tied to one %1$s</string>
