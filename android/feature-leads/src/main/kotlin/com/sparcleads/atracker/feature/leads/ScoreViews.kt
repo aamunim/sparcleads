@@ -60,20 +60,26 @@ private fun bandTone(band: ScoreBand): Tone = when (band) {
     ScoreBand.UNLIKELY -> At.colors.neutral
 }
 
+/** The score's "Why" sheet: the points behind it (§2.17). */
+@Composable
+internal fun ScoreWhySheet(lead: Lead, onDismiss: () -> Unit) {
+    val score = lead.score ?: return
+    val band = ScoreBand.of(score) ?: return
+    AtSheet(
+        title = stringResource(S.string.score_title) + " · $score",
+        onDismiss = onDismiss,
+        subtitle = stringResource(scoreBandLabel(band)),
+        buttons = { Button(onClick = onDismiss) { Text(stringResource(S.string.common_ok)) } }
+    ) { ScoreReasons(lead.scoreReasons.orEmpty()) }
+}
+
 /** The "Admission chance" row of the lead page with "Why ›" (§2.17). */
 @Composable
 internal fun ScoreRow(lead: Lead) {
     val score = lead.score ?: return
     val band = ScoreBand.of(score) ?: return
     var why by remember { mutableStateOf(false) }
-    if (why) {
-        AtSheet(
-            title = stringResource(S.string.score_title) + " · $score",
-            onDismiss = { why = false },
-            subtitle = stringResource(scoreBandLabel(band)),
-            buttons = { Button(onClick = { why = false }) { Text(stringResource(S.string.common_ok)) } }
-        ) { ScoreReasons(lead.scoreReasons.orEmpty()) }
-    }
+    if (why) ScoreWhySheet(lead) { why = false }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             CapText(stringResource(S.string.score_title))

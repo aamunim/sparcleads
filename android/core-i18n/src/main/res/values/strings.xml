@@ -3335,6 +3335,7 @@
     <string name="lost_try_again">Try again later?</string>
     <string name="lost_why">Why? *</string>
     <string name="lp_activity">Changes</string>
+    <string name="lp_call_now">Call</string>
     <string name="lp_calls_sub">%1$d calls &amp; notes</string>
     <string name="lp_changes_n">%1$d changes</string>
     <string name="lp_copied">Number copied</string>
@@ -3344,6 +3345,13 @@
     <string name="lp_more_a11y">More actions</string>
     <string name="lp_next_call_at">Next call · %1$s</string>
     <string name="lp_no_next_call">No next call set</string>
+    <string name="lp_score">Score</string>
+    <string name="lp_stage_tap">Change</string>
+    <string name="lp_step">Step %1$d/%2$d</string>
+    <string name="lp_tab_admission">Admission</string>
+    <string name="lp_tab_all">All</string>
+    <string name="lp_tab_calls">Calls</string>
+    <string name="lp_tab_info">Details</string>
     <string name="lp_view_less">View less</string>
     <string name="lp_view_more">View more</string>
     <string name="lp_wa_log">WhatsApp log</string>

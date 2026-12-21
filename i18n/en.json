@@ -5654,5 +5654,13 @@
   "lcard_due_late": "Late · %1$s",
   "lcard_due_late_min": "%1$d min late",
   "lcard_due_late_h": "%1$d h late",
-  "lcard_due_today": "Today %1$s"
+  "lcard_due_today": "Today %1$s",
+  "lp_score": "Score",
+  "lp_step": "Step %1$d/%2$d",
+  "lp_stage_tap": "Change",
+  "lp_tab_all": "All",
+  "lp_tab_calls": "Calls",
+  "lp_tab_admission": "Admission",
+  "lp_tab_info": "Details",
+  "lp_call_now": "Call"
 }
