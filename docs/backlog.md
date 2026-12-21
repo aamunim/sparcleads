@@ -22,7 +22,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Part 7, platform console:
   - [x] Restore an institution and the gateway log (D285).
   - [x] Config editor: covered by Settings (D216); only the Android package name stays SQL-only. Manual settle: Confirm payment already does it; `billing_payment_settle` is for the gateway callback only (D285).
-  - [ ] Help editor and its feedback (`platform_help_save`, `platform_help_feedback`; needs a list RPC).
+  - [x] Help editor and its feedback (D292).
 - Part 8, public web: the opt-out page behind the STOP link (`optout_page_submit`).
 
 **Spec features not built**
@@ -58,7 +58,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Change invitation role (D270), request/cancel closing (D244) and the "not me" report are done. (`reports_team_view` and `compare_money` are permission checks the app already makes; no screen needed.)
 - ~~Lead year, admission placement~~ done in D273; student ID rules done in D272.
 - ~~Next-call counts, active call locks, muted notifications~~ done in D274 (save phone call, my institutions, score recalc and inbound link need no new screen).
-- Platform console: config editor (`platform_set_config`), restore institution, gateway events, help editor, manual payment settle.
+- Platform console: config editor (`platform_set_config`), restore institution, gateway events, manual payment settle.
 
 ## 2. Spec features not built
 - Builders: pipeline and list views (spec 2.30–2.35). Automation rules, scoring rules and SLA are done (D231, D232).
