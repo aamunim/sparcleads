@@ -3730,6 +3730,8 @@
     <string name="mt_old_app">This app is too old for notifications. Update it from Play Store.</string>
     <string name="mt_open_app_settings">Open this app\'s settings</string>
     <string name="mt_opt_all">All</string>
+    <string name="mt_opt_export">Export (CSV)</string>
+    <string name="mt_opt_exporting">Exporting…</string>
     <string name="mt_opt_more_sub">People who asked for no messages</string>
     <string name="mt_opt_no_lead">No lead</string>
     <string name="mt_opt_none">Nobody has opted out yet.</string>
@@ -5090,6 +5092,10 @@
     <string name="students_tile_new">New this month</string>
     <string name="students_tile_no_section">No section</string>
     <string name="students_title">Students</string>
+    <string name="su_body">Your app (%1$s) is missing the part notifications need. Update it to get lead and call reminders.</string>
+    <string name="su_later">Later</string>
+    <string name="su_open">Open Play Store</string>
+    <string name="su_title">Update the app from the Play Store</string>
     <string name="sup_ai">AI supervisor</string>
     <string name="sup_ai_ask">💬 Questions</string>
     <string name="sup_ai_chat">🤖 Chat</string>

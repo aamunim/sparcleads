@@ -5767,5 +5767,11 @@
   "board_stuck": "%1$d over %2$dd",
   "board_stage_days": "%1$dd in stage",
   "board_hint_drag": "Hold a card and drag it onto a stage above to move it; hold and let go for more",
-  "board_drop_hint": "Drop it on a stage above"
+  "board_drop_hint": "Drop it on a stage above",
+  "su_title": "Update the app from the Play Store",
+  "su_body": "Your app (%1$s) is missing the part notifications need. Update it to get lead and call reminders.",
+  "su_open": "Open Play Store",
+  "su_later": "Later",
+  "mt_opt_export": "Export (CSV)",
+  "mt_opt_exporting": "Exporting…"
 }

@@ -1,8 +1,10 @@
 package com.sparcleads.atracker
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.sparcleads.atracker.core.model.FormEntry
 import com.sparcleads.atracker.core.model.MyPushStatus
@@ -62,7 +64,8 @@ class MoreToolsShots {
                     last = null,
                     lastTest = PushLast("test", "delivered", "2026-12-10T09:30:00Z")
                 ),
-                brand = "Xiaomi"
+                brand = "Xiaomi",
+                updateVersion = "1.2.0"
             ),
             loadError = null,
             busy = false,
@@ -138,8 +141,15 @@ class MoreToolsShots {
                 OptOut("c3", "wa", "whatsapp", "opted_out", "optout_page", "2026-12-05T10:00:00Z", "013•••••103")
             ),
             error = null, channel = null, search = "", hasMore = false,
-            onChannel = {}, onSearch = {}, onMore = {}, onRetry = {}, onOpenLead = {}, onBack = {}
+            onChannel = {}, onSearch = {}, onMore = {}, onRetry = {}, onOpenLead = {}, onBack = {},
+            onExport = {}
         )
+    }
+
+    @Test fun storeUpdateCard() = shot("store-update-card") {
+        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.padding(16.dp)) {
+            StoreUpdateCard("1.2.0", onOpen = {}, onLater = {})
+        }
     }
 
     @Test fun formInbox() = shot("form-inbox") {
