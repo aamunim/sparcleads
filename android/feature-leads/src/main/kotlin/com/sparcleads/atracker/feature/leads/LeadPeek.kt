@@ -92,13 +92,13 @@ private fun shortWhen(at: String, zone: ZoneId): String {
     }
 }
 
-/** "Call · Connected · 1m 35s", "WhatsApp call · No answer", or "Note"; [short] leaves out "Call" (the icon says it). */
+/** "Call · Connected · 1m 35s", "WhatsApp call · No answer", or "Note"; [short] leaves out "Call" (the icon says it) and the length. */
 @Composable
 internal fun touchTitle(t: LastTouch, short: Boolean = false): String {
     if (t.isNote) return stringResource(S.string.lt_note)
     val kind = if (short && !t.isWhatsApp) null else stringResource(if (t.isWhatsApp) S.string.lt_wa_call else S.string.lt_call)
     val outcome = t.outcome?.let { stringResource(outcomeLabel(it)) }
-    val length = if (t.outcome == "connected") CallFormat.duration(t.durationSec) else null
+    val length = if (t.outcome == "connected" && !short) CallFormat.duration(t.durationSec) else null
     return listOfNotNull(kind, outcome, length).joinToString(" · ")
 }
 
