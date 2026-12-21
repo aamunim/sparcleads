@@ -76,7 +76,8 @@ export const taka = (n: number | null | undefined) => `৳${Math.round(Number(n)
 export type NavItem = { href: string; label: string; icon: IconName; badge?: 'support' | 'deletions'; keywords?: string };
 export type IconName =
   | 'dashboard' | 'building' | 'plus' | 'card' | 'layers' | 'flag' | 'megaphone' | 'box' | 'chat' | 'alert'
-  | 'shield' | 'trash' | 'users' | 'settings' | 'search' | 'menu' | 'close' | 'logout' | 'arrow' | 'clock' | 'coin' | 'bolt';
+  | 'shield' | 'trash' | 'users' | 'settings' | 'search' | 'menu' | 'close' | 'logout' | 'arrow' | 'clock' | 'coin' | 'bolt'
+  | 'book';
 
 export const NAV: { title: string; items: NavItem[] }[] = [
   { title: 'Overview', items: [{ href: '/console/dashboard', label: 'Dashboard', icon: 'dashboard', keywords: 'home kpi attention' }] },
@@ -100,6 +101,7 @@ export const NAV: { title: string; items: NavItem[] }[] = [
       { href: '/console/flags', label: 'Feature flags', icon: 'flag', keywords: 'rollout' },
       { href: '/console/announcements', label: 'Announcements', icon: 'megaphone', keywords: 'news banner push' },
       { href: '/console/packs', label: 'Config packs', icon: 'box', keywords: 'templates setup' },
+      { href: '/console/help', label: 'Help content', icon: 'book', keywords: 'articles tips tours feedback' },
     ],
   },
   {

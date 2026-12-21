@@ -6547,6 +6547,9 @@ isOneToOne: false
 "platform_help_save":
 { Args: { "p_kind": string,"p_row": Json }; Returns: undefined
                            },
+"platform_help_list":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "platform_institution_credits":
 { Args: { "p_institution": string }; Returns: Json
                            },

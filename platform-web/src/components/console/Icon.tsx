@@ -24,6 +24,7 @@ const PATHS: Record<IconName, string> = {
   clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2',
   coin: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M9 9h4.5a1.5 1.5 0 0 1 0 3H10a1.5 1.5 0 0 0 0 3H15M12 7v2M12 15v2',
   bolt: 'M13 2L4 14h7l-1 8 9-12h-7z',
+  book: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',
 };
 
 export function Icon({ name, size = 18, label }: { name: IconName; size?: number; label?: string }) {
