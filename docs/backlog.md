@@ -2,6 +2,35 @@
 
 Audit date: 2026-12-07. "Server only" = the database RPCs exist and are tested, but no app or console screen calls them.
 
+## 0. Paused list (2026-12-21) — do these later
+The owner paused this list to correct the existing screens first. Pick up from here afterwards.
+
+**Server built, no screen (left from the server-only run, parts 7–8)**
+- Part 7, platform console: config editor (`platform_set_config`), restore an institution (`platform_restore_institution`), gateway events (`platform_gateway_events`), help editor and its feedback (`platform_help_save`, `platform_help_feedback`), manual payment settle (`billing_payment_settle`).
+- Part 8, public web: the opt-out page behind the STOP link (`optout_page_submit`).
+
+**Spec features not built**
+- Pipeline and list view builders (2.30–2.35).
+- Voice notes with transcription (2.44), Google Drive files (2.45), phone contact groups (2.47).
+- Alumni (6.1–6.2); web console for institutions (9.1).
+- Profile photo, email change, the signed-out account deletion request and its admin screen.
+- Opted-out CSV export, speed check by role or member, the Play update card.
+
+**Extras left for later**
+- Billing: SMS/AI from wallets, Nagad, SSLCommerz, refunds, auto-renewal, bKash IPN.
+- Lead sources: Facebook Lead Ads, Google Sheets.
+- Messaging: rest of email, SMS Center filters and delivery reports, AI SMS writing, OTP login by SMS.
+- Reports: Report Builder charts, export, scheduled delivery.
+- Self-service page: form completion, paper upload, test booking, offer acceptance, payment.
+- Event mode: offline capture, QR poster, event compare.
+- Technical: Hilt, AGP 9 / Gradle 9; per-level academic years.
+
+**Blocked (needs an outside service or the owner's choice)**
+- WhatsApp Cloud API (and WhatsApp sends from rules), Google Calendar sync, hotline and call-tracking numbers, captcha (pick a service), full offline work and sync.
+
+**Owner tasks**
+- Publish the APK on Play; set up email and SMS senders; bKash secrets; plan prices and credits.
+
 ## 1. Server built, no screen (app / console)
 - Institution type & preset: done in D225 (Settings → Type & levels, Home card, four new packs, stages added by packs). Still open: key fields, rules and templates inside packs; the type step inside the create-institution flow; checking each pack against two real institutions (§0.13.9).
 - Form builder (`get_form`). Custom field builder for leads: done in D229 (other records, file/photo/formula kinds still open). Terminology editor and module on/off: done in D228.
