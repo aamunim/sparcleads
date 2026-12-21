@@ -274,12 +274,27 @@ fun LeadsContent(
                         }
                     }
                 }
-                AtSearchField(
-                    state.query.search,
-                    actions.search,
-                    stringResource(S.string.leads_search_hint),
-                    Modifier.padding(horizontal = AtSpace.screen)
-                )
+                Row(
+                    Modifier.padding(horizontal = AtSpace.screen),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    AtSearchField(state.query.search, actions.search, stringResource(S.string.leads_search_hint), Modifier.weight(1f))
+                    // 📌 keep in place (D278): the sort, chips and filters stay for the next time
+                    val pinContext = LocalContext.current
+                    val keptText = stringResource(S.string.leads_pin_kept)
+                    val freeText = stringResource(S.string.leads_pin_freed)
+                    CircleIconButton(
+                        AtIcons.Pin,
+                        stringResource(if (state.pinned) S.string.leads_pin_on else S.string.leads_pin),
+                        {
+                            Toast.makeText(pinContext, if (state.pinned) freeText else keptText, Toast.LENGTH_SHORT).show()
+                            actions.togglePin()
+                        },
+                        container = if (state.pinned) c.primary else c.surfaceMuted,
+                        tint = if (state.pinned) c.onPrimary else c.textMuted
+                    )
+                }
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = AtSpace.screen),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -300,11 +315,6 @@ fun LeadsContent(
                             filterOpen = true
                         },
                         icon = AtIcons.SlidersHorizontal
-                    )
-                    FilterPill(
-                        stringResource(if (state.pinned) S.string.leads_pin_on else S.string.leads_pin),
-                        state.pinned,
-                        actions.togglePin
                     )
                 }
                 Row(

@@ -3131,8 +3131,10 @@
     <string name="leads_my_list">My list</string>
     <string name="leads_no_match">No matching leads</string>
     <string name="leads_no_match_body">Try another search or change the filters.</string>
-    <string name="leads_pin">📌 Keep in place</string>
-    <string name="leads_pin_on">📌 Kept in place</string>
+    <string name="leads_pin">Keep this sort and these filters</string>
+    <string name="leads_pin_freed">The list will start fresh next time.</string>
+    <string name="leads_pin_kept">📌 This sort and these filters will stay next time.</string>
+    <string name="leads_pin_on">Kept in place. Tap to stop keeping</string>
     <string name="leads_quick_hot">🔥 Hot</string>
     <string name="leads_quick_today">Today\'s calls</string>
     <string name="leads_search_hint">Search name or number</string>
@@ -4860,7 +4862,7 @@
     <string name="sort_not_contacted_longest">Not contacted longest</string>
     <string name="sort_oldest">Added: oldest</string>
     <string name="sort_recently_contacted">Recently contacted</string>
-    <string name="sort_score">Most likely to join</string>
+    <string name="sort_score">Highest score first</string>
     <string name="ss_active_x">Active · expires %1$s</string>
     <string name="ss_end_sessions">End all sessions</string>
     <string name="ss_message">Your admission application: see what is left, your papers and payment here: %1$s</string>

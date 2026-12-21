@@ -3131,9 +3131,11 @@
     <string name="leads_my_list">আমার তালিকা</string>
     <string name="leads_no_match">মিলছে এমন লিড নেই</string>
     <string name="leads_no_match_body">অন্যভাবে খুঁজুন বা ফিল্টার বদলান।</string>
-    <string name="leads_pin">📌 ধরে রাখুন</string>
-    <string name="leads_pin_on">📌 ধরে রাখা আছে</string>
-    <string name="leads_quick_hot">🔥 হট</string>
+    <string name="leads_pin">এই সর্ট ও ফিল্টার ধরে রাখুন</string>
+    <string name="leads_pin_freed">পরের বার তালিকা নতুন করে শুরু হবে।</string>
+    <string name="leads_pin_kept">📌 এই সর্ট ও ফিল্টার পরের বারও থাকবে।</string>
+    <string name="leads_pin_on">ধরে রাখা আছে। ছেড়ে দিতে চাপুন</string>
+    <string name="leads_quick_hot">🔥 খুব আগ্রহী</string>
     <string name="leads_quick_today">আজকের কল</string>
     <string name="leads_search_hint">নাম বা নম্বর খুঁজুন</string>
     <string name="leads_show_more">আরও দেখুন</string>
@@ -4860,7 +4862,7 @@
     <string name="sort_not_contacted_longest">সবচেয়ে বেশি দিন যোগাযোগ হয়নি</string>
     <string name="sort_oldest">যোগ: পুরনো আগে</string>
     <string name="sort_recently_contacted">সম্প্রতি যোগাযোগ</string>
-    <string name="sort_score">ভর্তির সম্ভাবনা বেশি</string>
+    <string name="sort_score">স্কোর বেশি আগে</string>
     <string name="ss_active_x">চালু · মেয়াদ %1$s পর্যন্ত</string>
     <string name="ss_end_sessions">সব সেশন বন্ধ করুন</string>
     <string name="ss_message">আপনার ভর্তির আবেদন: কী বাকি আছে, কাগজপত্র ও পরিশোধ এখানে দেখুন: %1$s</string>

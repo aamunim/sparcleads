@@ -84,6 +84,9 @@ class LeadFilterShots {
                 )
             }
         }
+        // let the Show button's count arrive
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.waitForIdle()
         rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/leads-filter-sheet.png")
     }
 }

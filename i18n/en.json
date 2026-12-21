@@ -136,7 +136,7 @@
   "sort_name": "Name A–Z",
   "sort_not_contacted_longest": "Not contacted longest",
   "sort_recently_contacted": "Recently contacted",
-  "sort_score": "Most likely to join",
+  "sort_score": "Highest score first",
   "group_overdue": "OVERDUE",
   "group_today": "TODAY",
   "group_tomorrow": "TOMORROW",
@@ -5613,12 +5613,14 @@
   "peek_note_not_allowed": "You cannot add a note to this lead.",
   "peek_open": "Open lead",
   "leads_sort_chip": "Sort: %1$s",
-  "leads_pin": "📌 Keep in place",
-  "leads_pin_on": "📌 Kept in place",
+  "leads_pin": "Keep this sort and these filters",
+  "leads_pin_on": "Kept in place. Tap to stop keeping",
   "leads_quick_hot": "🔥 Hot",
   "leads_quick_today": "Today's calls",
   "lfs_show_n": "Show %1$d leads",
   "lfs_fold_open": "Open this section",
   "lfs_fold_close": "Close this section",
-  "lfs_fold_picked": "%1$d picked"
+  "lfs_fold_picked": "%1$d picked",
+  "leads_pin_kept": "📌 This sort and these filters will stay next time.",
+  "leads_pin_freed": "The list will start fresh next time."
 }
