@@ -56,6 +56,14 @@ class BootViewModel(
     private val _state = MutableStateFlow(BootUiState())
     val state: StateFlow<BootUiState> = _state.asStateFlow()
 
+    // the institution just created on this phone: Home opens on its type step first (D291)
+    private val _justCreated = MutableStateFlow<String?>(null)
+    val justCreated: StateFlow<String?> = _justCreated.asStateFlow()
+
+    fun typeStepDone() {
+        _justCreated.value = null
+    }
+
     private var input = BootInput(sessionKnown = false, signedIn = false, versionCode = versionCode)
     private var resolveJob: Job? = null
 
@@ -204,6 +212,7 @@ class BootViewModel(
     /** Creates the institution and enters it (§1.30). */
     suspend fun createInstitution(name: String, slug: String, phone: String, termsVersion: String): Result<String> =
         repo.createInstitution(name, slug, phone, termsVersion).onSuccess { id ->
+            _justCreated.value = id
             repo.bootInfo().onSuccess { info -> input = input.copy(bootInfo = info, bootstrap = null) }
             choose(id)
         }

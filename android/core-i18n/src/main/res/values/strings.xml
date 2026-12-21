@@ -2966,6 +2966,7 @@
     <string name="ityp_d_primary">Form sale, lottery, waiting list</string>
     <string name="ityp_d_university">Several intakes, viva, offers, scholarships</string>
     <string name="ityp_fields">Lead fields</string>
+    <string name="ityp_first_note">Not sure yet? Skip this step; Home will ask again, and Settings → Type &amp; levels can change it any time.</string>
     <string name="ityp_for_this_type">for this type</string>
     <string name="ityp_has_preset">Preset: %1$s %2$s</string>
     <string name="ityp_level_n">Level %1$d</string>
@@ -2991,6 +2992,7 @@
     <string name="ityp_see_preset">See the %1$s preset</string>
     <string name="ityp_selected">%1$d chosen</string>
     <string name="ityp_set_up">Set it up</string>
+    <string name="ityp_skip">Skip for now</string>
     <string name="ityp_stage_have">Already there</string>
     <string name="ityp_stage_lost">Closed stage</string>
     <string name="ityp_stage_new">New</string>

@@ -53,6 +53,7 @@ class MainActivity : FragmentActivity() {
         handleLink(intent)
         setContent {
             val openLead by pendingLead.collectAsState()
+            val justCreated by boot.justCreated.collectAsState()
             AuthRoot(vm = boot, onOpenStore = ::openStore) { status, onSwitch, onSignOut ->
                 val signOutHere = {
                     // drafts, the cache and the app lock PIN never outlive the session (§2.55 item 8, D247)
@@ -72,6 +73,8 @@ class MainActivity : FragmentActivity() {
                             me = container.currentUserId(),
                             callSync = container.callSync,
                             openLead = openLead,
+                            typeStep = justCreated == status.bootstrap.institution.id,
+                            onTypeStepDone = boot::typeStepDone,
                             onLeadOpened = { pendingLead.value = null },
                             setupChecklist = { container.tenantRepository.setupChecklist() },
                             onSwitch = onSwitch,

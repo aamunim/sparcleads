@@ -101,7 +101,10 @@ fun HomeScreen(
     onSwitch: () -> Unit,
     onEnterInstitution: (String) -> Unit,
     onSignOut: () -> Unit,
-    onLanguageSaved: (language: String?, digits: String?) -> Unit
+    onLanguageSaved: (language: String?, digits: String?) -> Unit,
+    /** A new institution created on this phone: its type step comes before Home (D291). */
+    typeStep: Boolean = false,
+    onTypeStepDone: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var languageOpen by rememberSaveable { mutableStateOf(false) }
@@ -611,6 +614,17 @@ fun HomeScreen(
                 inboxOpen = false
                 unread = inbox.state.value.counts.current
             }
+        )
+        return
+    }
+
+    if (typeStep && status.bootstrap.roleKey == "owner") {
+        InstitutionTypesScreen(
+            tenant,
+            startPicking = true,
+            firstRun = true,
+            onStructure = { types -> applyStructureFor(leads, types) },
+            onBack = onTypeStepDone
         )
         return
     }
