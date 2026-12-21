@@ -15,7 +15,8 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - [x] E: call from the list without opening the lead page; result sheet over the list (D281).
 - [x] F: lead list and card redesign (today counters, call button on the card, due chip) (D282).
 - [x] G: lead page redesign (header with stage progress, next-task card, tabs, bottom call bar) (D283).
-- [ ] H: pipeline board redesign (stage bar and tabs, column summary, compact cards, drag to move stage).
+- [x] H: pipeline board redesign (stage bar and tabs, column late/today counts, compact cards with call) (D284).
+- [ ] Later: "days in this stage" on board cards and columns (needs a stage-changed time on leads); drag a card to another stage.
 
 **Server built, no screen (left from the server-only run, parts 7–8)**
 - Part 7, platform console: config editor (`platform_set_config`), restore an institution (`platform_restore_institution`), gateway events (`platform_gateway_events`), help editor and its feedback (`platform_help_save`, `platform_help_feedback`), manual payment settle (`billing_payment_settle`).

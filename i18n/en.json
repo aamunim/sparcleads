@@ -5662,5 +5662,12 @@
   "lp_tab_calls": "Calls",
   "lp_tab_admission": "Admission",
   "lp_tab_info": "Details",
-  "lp_call_now": "Call"
+  "lp_call_now": "Call",
+  "board_summary": "%1$d leads · %2$d stages",
+  "board_late": "%1$d late",
+  "board_today": "%1$d today",
+  "board_no_call": "No call set",
+  "board_talked_today": "Talked today",
+  "board_talked_days": "Talked %1$dd ago",
+  "board_hint": "Hold a card to move its stage or for more"
 }

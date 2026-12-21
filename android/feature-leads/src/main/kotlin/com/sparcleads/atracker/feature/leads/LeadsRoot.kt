@@ -188,6 +188,7 @@ fun LeadsRoot(
                                 zone,
                                 onOpen = { push("lead/$it") },
                                 onLongPress = onLongPress,
+                                onCall = callLead,
                                 refreshKey = boardTick
                             )
                         }

@@ -970,8 +970,15 @@
     <string name="bld_year_before">এক বছর আগে</string>
     <string name="bld_yes">হ্যাঁ</string>
     <string name="board_empty">এখানে কোনো লিড নেই</string>
+    <string name="board_hint">কার্ড চেপে ধরলে ধাপ বদলানো ও অন্য কাজ</string>
+    <string name="board_late">%1$d দেরি</string>
     <string name="board_load_error">লিড লোড হয়নি।</string>
     <string name="board_more">+ আরও %1$dটি</string>
+    <string name="board_no_call">কল ঠিক নেই</string>
+    <string name="board_summary">%1$dটি লিড · %2$dটি ধাপ</string>
+    <string name="board_talked_days">%1$d দিন আগে কথা</string>
+    <string name="board_talked_today">আজ কথা হয়েছে</string>
+    <string name="board_today">আজ %1$d</string>
     <string name="boot_blocked_closing">%1$s বন্ধ করা হচ্ছে।</string>
     <string name="boot_blocked_deleted">%1$s আর পাওয়া যাচ্ছে না।</string>
     <string name="boot_blocked_suspended">%1$s স্থগিত আছে। সাপোর্টে যোগাযোগ করুন।</string>
