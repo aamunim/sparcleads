@@ -48,6 +48,11 @@ alter table public.courses
     add column branch_id uuid references public.branches (id) on delete set null,
     add column department_id uuid references public.departments (id) on delete set null;
 create index courses_branch_idx on public.courses (institution_id, branch_id);
+-- the same class name may now be used once per branch and department (Class 6 in Mirpur and in Uttara)
+drop index public.courses_name_key;
+create unique index courses_name_key on public.courses (institution_id,
+    coalesce(branch_id, '00000000-0000-0000-0000-000000000000'::uuid),
+    coalesce(department_id, '00000000-0000-0000-0000-000000000000'::uuid), lower(name));
 create index courses_department_idx on public.courses (department_id) where department_id is not null;
 
 -- A class in a department is in that department's branch; both stay inside the institution.
@@ -306,10 +311,14 @@ begin
         if length(cls) > 80 then
             raise exception 'A class name is at most 80 letters.' using errcode = '22023';
         end if;
-        insert into public.courses (institution_id, name, level_id, department_id, sort_order)
-        values (inst, cls, p_level_id, v_id,
-                coalesce((select max(sort_order) + 10 from public.courses where institution_id = inst), 10))
-        returning * into c;
+        begin
+            insert into public.courses (institution_id, name, level_id, department_id, sort_order)
+            values (inst, cls, p_level_id, v_id,
+                    coalesce((select max(sort_order) + 10 from public.courses where institution_id = inst), 10))
+            returning * into c;
+        exception when unique_violation then
+            raise exception 'This department already has a class named %.', cls using errcode = '23505';
+        end;
         insert into public.batch_sections (institution_id, batch_id, name, sort_order)
         values (inst, private.class_batch(c), 'A', 10);
     end loop;
@@ -348,6 +357,7 @@ begin
             raise exception 'Department not found.' using errcode = '22023';
         end if;
     end if;
+    begin
     if p_id is null then
         insert into public.courses (institution_id, name, level_id, branch_id, department_id, sort_order)
         values (inst, v_name, d.level_id, p_branch_id, p_department_id,
@@ -364,6 +374,9 @@ begin
             level_id = coalesce(d.level_id, level_id), is_active = coalesce(p_active, true), updated_at = now()
         where id = p_id returning * into c;
     end if;
+    exception when unique_violation then
+        raise exception 'A class named % is already there.', v_name using errcode = '23505';
+    end;
     perform private.audit(inst, case when p_id is null then 'class.add' else 'class.edit' end, 'course', c.id::text,
         case when before.id is null then null
              else jsonb_build_object('name', before.name, 'branch_id', before.branch_id, 'department_id', before.department_id,

@@ -44,7 +44,15 @@ drop function private.scope_courses(uuid, jsonb);
 
 drop trigger courses_place_check on public.courses;
 drop function private.course_place_check();
+-- one name per institution again: a name used in several branches gets the branch's code (or name) added
+update public.courses c set name = left(c.name || ' · ' || coalesce(b.code, b.name), 80)
+from public.branches b
+where b.id = c.branch_id
+  and exists (select 1 from public.courses o where o.institution_id = c.institution_id and lower(o.name) = lower(c.name)
+              and o.id <> c.id and o.branch_id is distinct from c.branch_id);
+drop index public.courses_name_key;
 alter table public.courses drop column department_id, drop column branch_id;
+create unique index courses_name_key on public.courses (institution_id, lower(name));
 drop table public.departments;
 
 delete from public.app_settings where key = 'structure';
