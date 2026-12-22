@@ -123,7 +123,7 @@ Deno.test('what each service calls its events', () => {
       sg('bounce', 'bounce'),
       sg('bounce', 'blocked'),
       sg('spamreport'),
-      sg('open'),
+      sg('processed'),
       sg('deferred'),
       sg('dropped'),
     ])),
@@ -133,7 +133,12 @@ Deno.test('what each service calls its events', () => {
     postmarkEvents({ RecordType, Type, Email: 'a@example.com' });
   assertEquals(
     kinds(
-      [pm('Bounce', 'Transient'), pm('SpamComplaint'), pm('Bounce', 'AutoResponder'), pm('Open')]
+      [
+        pm('Bounce', 'Transient'),
+        pm('SpamComplaint'),
+        pm('Bounce', 'AutoResponder'),
+        pm('SubscriptionChange'),
+      ]
         .flat(),
     ),
     [
@@ -147,5 +152,20 @@ Deno.test('what each service calls its events', () => {
     ),
     ['soft'],
   );
-  assertEquals(resendEvents({ type: 'email.opened', data: { to: ['a'] } }), []);
+  assertEquals(resendEvents({ type: 'email.sent', data: { to: ['a'] } }), []);
+});
+
+Deno.test('opens and clicks', () => {
+  assertEquals(resendEvents({ type: 'email.opened', data: { to: ['a'] } })[0].kind, 'opened');
+  assertEquals(resendEvents({ type: 'email.clicked', data: { to: ['a'] } })[0].kind, 'clicked');
+  const sg = sendgridEvents([
+    { event: 'open', email: 'a', mid: '7' },
+    { event: 'open', email: 'b', sg_machine_open: true },
+    { event: 'click', email: 'c' },
+  ]);
+  assertEquals(sg.map((e) => [e.email, e.kind]), [['a', 'opened'], ['c', 'clicked']]);
+  const pm = (RecordType: string) =>
+    postmarkEvents({ RecordType, MessageID: 'm1', Recipient: 'a@example.com' });
+  assertEquals([pm('Open')[0].kind, pm('Click')[0].kind], ['opened', 'clicked']);
+  assertEquals(pm('Open')[0].ref, 'm1');
 });

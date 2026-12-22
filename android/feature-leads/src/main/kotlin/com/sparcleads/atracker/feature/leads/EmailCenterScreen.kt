@@ -515,6 +515,8 @@ internal fun EmailBatchCard(b: EmailBatch, zone: ZoneId, onClick: (() -> Unit)?)
                 buildString {
                     append("✅ ${b.sent}")
                     if (b.delivered > 0) append("  📬 ${b.delivered}")
+                    if (b.opened > 0) append("  👁 ${b.opened}")
+                    if (b.clicked > 0) append("  🔗 ${b.clicked}")
                     if (b.bounced > 0) append("  ⚠ ${b.bounced}")
                     if (b.failed > 0) append("  ❌ ${b.failed}")
                     if (b.cancelled > 0) append("  ⏹ ${b.cancelled}")
@@ -576,6 +578,8 @@ fun EmailBatchScreen(repo: LeadRepository, zone: ZoneId, id: String, onOpenLead:
                 listOfNotNull(
                     null to stringResource(S.string.smsc_all),
                     "sent" to stringResource(S.string.smsc_st_sent) + " ${x.sent}",
+                    ("opened" to stringResource(S.string.emh_st_opened) + " ${x.opened}").takeIf { x.opened > 0 },
+                    ("clicked" to stringResource(S.string.emh_st_clicked) + " ${x.clicked}").takeIf { x.clicked > 0 },
                     ("bounced" to stringResource(S.string.emh_st_bounced) + " ${x.bounced}").takeIf { x.bounced > 0 },
                     "failed" to stringResource(S.string.smsc_st_failed) + " ${x.failed}",
                     "waiting" to stringResource(S.string.smsc_st_waiting) + " ${x.waiting}",
@@ -587,7 +591,7 @@ fun EmailBatchScreen(repo: LeadRepository, zone: ZoneId, id: String, onOpenLead:
                 ListLine(
                     r.name ?: r.email,
                     listOfNotNull(
-                        emailStateText(r.status, r.delivery),
+                        emailStateText(r.status, r.delivery, r.openedAt != null, r.clickedAt != null),
                         r.email,
                         LeadTime.dayTime(
                             r.notBefore?.takeIf {

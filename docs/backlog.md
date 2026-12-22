@@ -70,7 +70,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Web console for institutions (9.1).
 
 ## 3. Earlier backlog
-- Billing: delivery reports for the platform's SMS (SMS and AI from wallets done in D321); email staff on new support message; support voice notes and three-finger screenshot in the app.
+- Billing: SMS and AI from wallets done in D321, delivery reports for the platform's SMS in D331; still open: email staff on new support message; support voice notes and three-finger screenshot in the app.
 - Lead sources: a saved list view as the filter of a Google Sheet (Facebook Lead Ads done in D325, Google Sheets in D326; both need the platform's keys).
 - [x] Console: database errors in Bangla, institutions low on credit, whose webhooks and SMS failed (D329).
 - Messaging: email done in D314 and D315; SMS Center filters and delivery reports done in D312, AI drafts in D313.
@@ -107,7 +107,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - D131: per-level academic years: done in D328.
 - D167: AI shares for admission contribution; its Excel export.
 - D183: done (delivery reports in D312, sign-in by SMS in D313).
-- D190 (email): platform default sender, SPF/DKIM check, opened/clicked. SMTP, files and bulk email done in D314, bounces and one-click unsubscribe in D315.
+- D190 (email): platform default sender, SPF/DKIM check. Opened/clicked done in D331. SMTP, files and bulk email done in D314, bounces and one-click unsubscribe in D315.
 - D202 (self-service): downloads, QR, auto-send, "Continue your application".
 - D203 (events): after-fair follow-up recipes, Home "Live event" card, morning notices.
 - App lock (1.26) is built in D247, fingerprint unlock in D263. The upload pipeline (2.48) was dropped in D254.

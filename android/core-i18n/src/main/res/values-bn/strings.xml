@@ -1910,6 +1910,9 @@
     <string name="em_test">আমাকে একটি টেস্ট ইমেইল পাঠান</string>
     <string name="em_test_sent">টেস্ট ইমেইল পাঠানো হয়েছে। আপনার ইনবক্স দেখুন।</string>
     <string name="em_to">প্রাপক</string>
+    <string name="em_track">কতজন খুলেছেন, গোনা হবে</string>
+    <string name="em_track_d">শুধু অনেক লিডকে পাঠানো ইমেইলে</string>
+    <string name="em_track_note">এটা মোটামুটি হিসাব: কিছু মেইল অ্যাপ ছবি লুকায়, কিছু নিজেই সব খোলে। আপনার প্রাইভেসি পলিসিতে কথাটা জানান। নিচের ডেলিভারি রিপোর্টের ঠিকানা বসানো থাকতে হবে; Resend হলে সেখানে ডোমেইনের ট্র্যাকিংও চালু করুন। মেইল সার্ভার (SMTP) দিয়ে গোনা যায় না।</string>
     <string name="em_unstop">আবার চালু</string>
     <string name="em_unstop_q">%1$s-এ আবার ইমেইল পাঠাবেন?</string>
     <string name="em_write">নিজে লিখুন</string>
@@ -1938,6 +1941,8 @@
     <string name="emh_no_key">এখনো signing key নেই: রিপোর্ট নেওয়া হচ্ছে না।</string>
     <string name="emh_none">এখনো কোনো রিপোর্ট আসেনি।</string>
     <string name="emh_st_bounced">পৌঁছায়নি</string>
+    <string name="emh_st_clicked">লিংকে চেপেছেন</string>
+    <string name="emh_st_opened">খুলেছেন</string>
     <string name="emh_st_spam">স্প্যাম বলেছেন</string>
     <string name="emh_suppressed">এই ঠিকানায় ইমেইল পৌঁছায়নি। ঠিকানাটি দেখে লিডে ঠিক করে দিন।</string>
     <string name="emh_title">%1$s থেকে ডেলিভারি রিপোর্ট</string>

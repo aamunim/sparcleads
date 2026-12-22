@@ -63,7 +63,10 @@ data class LeadEmail(
     val at: String? = null,
     val by: String? = null,
     /** delivered, delayed, bounced or complained; null while the email service said nothing. */
-    val delivery: String? = null
+    val delivery: String? = null,
+    /** Only for an email to many leads, while the institution counts opens (D331). */
+    @SerialName("opened_at") val openedAt: String? = null,
+    @SerialName("clicked_at") val clickedAt: String? = null
 )
 
 @Serializable
@@ -126,7 +129,9 @@ data class EmailBatchRow(
     val at: String? = null,
     @SerialName("not_before") val notBefore: String? = null,
     val delivery: String? = null,
-    @SerialName("delivery_note") val deliveryNote: String? = null
+    @SerialName("delivery_note") val deliveryNote: String? = null,
+    @SerialName("opened_at") val openedAt: String? = null,
+    @SerialName("clicked_at") val clickedAt: String? = null
 )
 
 /** One email to many leads, in the history. */
@@ -145,6 +150,8 @@ data class EmailBatch(
     val sent: Int = 0,
     val delivered: Int = 0,
     val bounced: Int = 0,
+    val opened: Int = 0,
+    val clicked: Int = 0,
     val failed: Int = 0,
     val cancelled: Int = 0,
     val waiting: Int = 0,

@@ -22,6 +22,8 @@ type PlatformService = {
   sms_users: number;
   ai: { claude?: boolean; gemini?: boolean; gemini_model?: string };
   can_change: boolean;
+  report_token?: string | null;
+  last_report_at?: string | null;
 };
 
 const DAY_LABELS: Record<(typeof DAY_SETTINGS)[number], string> = {
@@ -134,6 +136,17 @@ export default async function SettingsPage() {
                 </select>
               </label>
               <label>{t('“Sent” pattern in the answer')}<input name="sms_success_match" maxLength={200} defaultValue={sms('success_match')} /></label>
+              {ps.report_token && (
+                <>
+                  <label>{t('Address for delivery reports')}
+                    <input readOnly value={`${(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\/+$/, '')}/functions/v1/sms-inbound/report/${ps.report_token}`} />
+                  </label>
+                  <p className="muted">
+                    {t('Give this address to the SMS company: it reports there which SMS arrived. Keep it to yourselves.')}
+                    {' '}{ps.last_report_at ? t('Last report {0}', dhakaTime(ps.last_report_at)) : t('No report has come yet.')}
+                  </p>
+                </>
+              )}
             </fieldset>
             <fieldset disabled={!ps.can_change}>
               <legend>{t('AI')}</legend>

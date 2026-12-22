@@ -1910,6 +1910,9 @@
     <string name="em_test">Send a test email to me</string>
     <string name="em_test_sent">The test email was sent. Check your inbox.</string>
     <string name="em_to">To</string>
+    <string name="em_track">Count who opened</string>
+    <string name="em_track_d">Only for an email to many leads</string>
+    <string name="em_track_note">A rough number: some mail apps hide pictures, others open everything by themselves. Tell people in your privacy policy. It needs the delivery address below; with Resend also turn tracking on for your domain there. A mail server (SMTP) cannot count.</string>
     <string name="em_unstop">Allow again</string>
     <string name="em_unstop_q">Send emails to %1$s again?</string>
     <string name="em_write">Write my own</string>
@@ -1938,6 +1941,8 @@
     <string name="emh_no_key">No signing key yet: reports are not taken.</string>
     <string name="emh_none">No report has come yet.</string>
     <string name="emh_st_bounced">Did not arrive</string>
+    <string name="emh_st_clicked">Clicked a link</string>
+    <string name="emh_st_opened">Opened</string>
     <string name="emh_st_spam">Marked as spam</string>
     <string name="emh_suppressed">Emails to this address did not arrive. Check the address and correct it on the lead.</string>
     <string name="emh_title">Delivery reports from %1$s</string>

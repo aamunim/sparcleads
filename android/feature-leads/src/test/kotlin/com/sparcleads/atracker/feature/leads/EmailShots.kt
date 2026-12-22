@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -62,6 +63,11 @@ class EmailShots {
             onAdd = {},
             onRemove = {}
         )
+        EmailTrackingLine(true) {}
+        Text(
+            emailStateText("sent", "delivered", opened = true) + " · " + emailStateText("sent", "delivered", opened = true, clicked = true)
+        )
+        assertTrue(emailStateText("sent", "bounced", opened = true).startsWith("⚠"))
         EmailBatchCard(
             EmailBatch(
                 id = "b",
@@ -70,6 +76,9 @@ class EmailShots {
                 body = "প্রিয় {first_name}, ভর্তির শেষ তারিখ ৩১ ডিসেম্বর।",
                 files = listOf("Admission-circular-2027-final.pdf"),
                 sent = 480,
+                delivered = 455,
+                opened = 210,
+                clicked = 38,
                 failed = 3,
                 waiting = 42,
                 by = "Asha",
