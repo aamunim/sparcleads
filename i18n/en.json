@@ -6278,5 +6278,20 @@
   "gs_view": "Leads of a list view",
   "gs_view_none": "No view",
   "gs_view_on": "The sheet gets the leads this view shows in the Leads list. When the view changes, the sheet follows.",
-  "gs_view_hint": "Choose a view saved in the Leads list, or a stage and a source below."
+  "gs_view_hint": "Choose a view saved in the Leads list, or a stage and a source below.",
+  "phn_f_new": "Not leads yet",
+  "phn_all_contacts": "All contacts",
+  "phn_mark_all": "Mark all %1$d",
+  "phn_unmark_all": "Unmark all %1$d",
+  "phn_save_title": "Save %1$d numbers as leads",
+  "phn_save_sub": "These details go on every lead. You can change them later.",
+  "phn_save_course": "Interested course (choose at least one)",
+  "phn_save_note": "Numbers that are leads already are left out. The assignment rules decide whose leads these are, and promotional messages follow your messaging rules.",
+  "phn_saving": "Saving… %1$d of %2$d",
+  "phn_saved": "%1$d leads saved",
+  "phn_saved_already": "%1$d were leads already.",
+  "phn_saved_failed": "%1$d could not be saved. %2$s",
+  "phn_undo": "Undo",
+  "phn_undo_hint": "Undo takes back the leads that nobody has called yet.",
+  "phn_undone": "%1$d leads were taken back"
 }

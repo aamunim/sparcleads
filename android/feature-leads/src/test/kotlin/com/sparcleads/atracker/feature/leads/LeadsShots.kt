@@ -1,13 +1,16 @@
 package com.sparcleads.atracker.feature.leads
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.sparcleads.atracker.core.data.LeadQuery
 import com.sparcleads.atracker.core.model.DuplicateLead
+import com.sparcleads.atracker.core.model.FbOption
 import com.sparcleads.atracker.core.model.FieldCondition
 import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.FieldMode
@@ -21,9 +24,12 @@ import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.NumberLead
 import com.sparcleads.atracker.core.model.PhoneEntry
+import com.sparcleads.atracker.core.model.PhoneGroup
 import com.sparcleads.atracker.core.model.PhoneNumbers
+import com.sparcleads.atracker.core.model.RawContact
 import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.ui.AppTheme
+import com.sparcleads.atracker.core.ui.At
 import java.time.Instant
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
@@ -365,6 +371,47 @@ class LeadsShots {
     @Test fun importNumbers() = importShot("import-numbers", false)
 
     @Test fun importNumbersDark() = importShot("import-numbers-dark", true)
+
+    @Test fun importGroups() {
+        val list = PhoneNumbers.fromContacts(
+            listOf(
+                RawContact("Afsana Akter", "01300001111", 1),
+                RawContact("Babul Mia", "01300002222", 2),
+                RawContact("Ria", "01300003309", 3)
+            )
+        )
+        val groups = listOf(PhoneGroup("Seminar 2026", setOf(1, 2, 3)), PhoneGroup("Badda College", setOf(2)))
+        rule.setContent {
+            AppTheme {
+                ImportNumbersBody(
+                    tab = "contacts", onTab = {}, canRead = true, denied = false, onAllow = {}, onSettings = {},
+                    query = "", onQuery = {}, groups = groups, group = groups[0], filters = emptySet(), onFilter = {}, shown = list,
+                    leads = mapOf("01300003309" to NumberLead("01300003309", "l9", "Ria")),
+                    picked = mapOf("01300001111" to ("Afsana Akter" to ""), "01300002222" to ("Babul Mia" to "")),
+                    zone = zone, onToggle = {}, onEdit = { _, _, _ -> }, onOpenLead = {}, onDrafts = {}, onMakeLeads = {}, onBack = {}
+                )
+            }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/import-groups.png")
+    }
+
+    @Test fun saveNumbersSheet() {
+        rule.setContent {
+            AppTheme {
+                Column(Modifier.background(At.colors.surface).padding(16.dp)) {
+                    SaveNumbersBody(
+                        SaveChoices(
+                            courses = listOf(FbOption("c1", "Science"), FbOption("c2", "Commerce")),
+                            sources = listOf(FbOption("s1", "Facebook"), FbOption("s2", "Phone contact")),
+                            tags = listOf(FbOption("t1", "Seminar"))
+                        ),
+                        setOf("c1"), "s2", "warm", emptySet(), {}, {}, {}, {}
+                    )
+                }
+            }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/save-numbers.png")
+    }
 
     @Test fun importContactsOff() {
         rule.setContent {

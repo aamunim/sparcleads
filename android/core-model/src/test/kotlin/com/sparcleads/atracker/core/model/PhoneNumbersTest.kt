@@ -25,13 +25,22 @@ class PhoneNumbersTest {
     fun contactsAreOnePerMobileByName() {
         val list = PhoneNumbers.fromContacts(
             listOf(
-                "Zia" to "01300000002",
-                "anis" to "+880 1300-000001",
-                "Dup" to "01300000002",
-                "Land" to "029123456"
+                RawContact("Zia", "01300000002", 1),
+                RawContact("anis", "+880 1300-000001", 2),
+                RawContact("Dup", "01300000002", 3),
+                RawContact("Land", "029123456", 4)
             )
         )
         assertEquals(listOf("anis", "Zia"), list.map { it.name })
+        // a contact with a name is not hidden by the first filter, only one that is a lead
+        val leads = mapOf("01300000001" to NumberLead("01300000001", "l1", "Anis"))
+        assertEquals(listOf("Zia"), PhoneNumbers.filter(list, "", setOf(PhoneNumbers.Filter.UNKNOWN), leads, 0).map { it.name })
+        // groups: the same name twice is one; a group without a mobile number is not offered
+        val groups = PhoneNumbers.groups(listOf("Seminar" to 1L, " Seminar" to 2L, "Family" to 4L, "School" to 3L), list)
+        assertEquals(listOf("School", "Seminar"), groups.map { it.name })
+        assertEquals(listOf("Zia"), PhoneNumbers.inGroup(list, groups[0]).map { it.name })
+        assertEquals(2, PhoneNumbers.inGroup(list, groups[1]).size)
+        assertEquals(2, PhoneNumbers.inGroup(list, null).size)
     }
 
     @Test
