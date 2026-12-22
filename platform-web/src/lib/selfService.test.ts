@@ -1,8 +1,13 @@
+import { readdirSync, readFileSync } from 'node:fs';
+
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   stepError,
   testCalendar,
   codeError,
+  dhakaDay,
+  feeHead,
+  formLabel,
   dhakaTime,
   fetchSelf,
   fileError,
@@ -116,5 +121,23 @@ describe('the test and the offer (D317)', () => {
     expect(ics).toContain('LOCATION:Main campus\\, Mirpur');
     expect(testCalendar({ key: 'k', name: 'Science test' }, 'x')).toBeNull();
     expect(stepError('full')).toContain('অন্য একটি সময়');
+  });
+});
+
+describe('the page in English (D353)', () => {
+  it('says the same things', () => {
+    const at = '2027-01-15T04:00:00Z'; // 10:00 in Dhaka, a Friday
+    expect([dhakaDay(at, 'en'), dhakaTime(at, 'en'), dhakaTime('2027-01-15T06:05:00Z', 'en')]).toEqual(['15 January', 'Friday 15 January, 10:00 AM', 'Friday 15 January, 12:05 PM']);
+    expect([codeError('wrong', 'en'), formError(null, 'en'), stepError('full', 'en'), paperState('waiting', 'en'), formLabel('email', 'en'), feeHead('Admission fee', 'en')])
+      .toEqual(['The code does not match. Try again.', 'No connection. Check the internet and try again.', 'The last seat at this time was just taken. Choose another time.', 'Sent, the office is checking', 'Email', 'Admission fee']);
+    expect(todo({ active: true, form: 'draft', tests_to_book: 1, papers_missing: 1, payment: { head: 'Form fee', amount: 500 } }, 'en'))
+      .toEqual(['Finish and send your form', 'Choose a time for the admission test', 'Pay the form fee', 'Give 1 paper']);
+  });
+  it('has an English text beside every Bangla one', () => {
+    const dir = 'src/app/a/[token]';
+    const src = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx$/.test(f)).map((f) => readFileSync(`${dir}/${f}`, 'utf8')).join('\n');
+    // left alone: comments, the title and the closed link (both languages), and the printed paper, which has its own language
+    const bare = src.split('\n').filter((l) => /[\u0985-\u09B9]/.test(l) && !/w\(|^\s*\/\/|title:|language === 'en'|bn \?|<h1>এই লিংকটি|<p>ভর্তি অফিস থেকে/.test(l));
+    expect(bare).toEqual([]);
   });
 });

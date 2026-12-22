@@ -101,6 +101,7 @@ export function fieldShows(f: PublicField, raw: CustomRaw): boolean {
 export function fieldGroups(
   fields: PublicField[],
   raw: CustomRaw,
+  english = false,
 ): [string | null, PublicField[]][] {
   const out: [string | null, PublicField[]][] = [];
   let last: number | null | undefined = undefined;
@@ -109,7 +110,7 @@ export function fieldGroups(
     const sec = f.section ?? null;
     if (out.length === 0 || sec !== last) {
       out.push([
-        sec === null ? null : (f.section_bn ?? f.section_en ?? ""),
+        sec === null ? null : ((english && f.section_en) || (f.section_bn ?? f.section_en ?? "")),
         [],
       ]);
       last = sec;

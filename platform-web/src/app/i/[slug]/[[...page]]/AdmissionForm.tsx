@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePageLang, useSay } from "@/components/PageLang";
 import { SELF_TOKEN } from "@/lib/selfService";
 import {
   bdMobile,
@@ -112,19 +113,23 @@ export function CustomInput({
   value: CustomRaw[string];
   onChange: (v: CustomRaw[string]) => void;
 }) {
-  const label = f.label_bn + (f.required ? " *" : "");
+  const w = useSay();
+  const english = usePageLang() === "en";
+  const label = ((english && f.label_en) || f.label_bn) + (f.required ? " *" : "");
   const help = f.help_bn ? (
     <span style={{ opacity: 0.75, fontSize: 14 }}>{f.help_bn}</span>
   ) : null;
   const options = f.options ?? [];
+  const optionName = (o: { key: string; label_bn?: string; label_en?: string }) =>
+    (english && o.label_en) || o.label_bn || o.key;
   if (f.type === "yes_no") {
     return (
       <div>
         {label}
         <div style={{ display: "flex", gap: 6 }}>
           {[
-            [true, "হ্যাঁ"],
-            [false, "না"],
+            [true, w("হ্যাঁ", "Yes")],
+            [false, w("না", "No")],
           ].map(([v, t]) => (
             <button
               key={String(v)}
@@ -172,7 +177,7 @@ export function CustomInput({
               onClick={() => toggle(o.key)}
               style={chip(picked.includes(o.key))}
             >
-              {o.label_bn || o.key}
+              {optionName(o)}
             </button>
           ))}
         </div>
@@ -190,10 +195,10 @@ export function CustomInput({
           value={text}
           onChange={(e) => onChange(e.target.value)}
         >
-          <option value="">বেছে নিন</option>
+          <option value="">{w("বেছে নিন", "Choose")}</option>
           {options.map((o) => (
             <option key={o.key} value={o.key}>
-              {o.label_bn || o.key}
+              {optionName(o)}
             </option>
           ))}
         </select>

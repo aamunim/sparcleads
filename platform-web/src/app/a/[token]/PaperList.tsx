@@ -2,7 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { usePageLang, useSay } from '@/components/PageLang';
 import { fileError, fitWithin, MAX_FILE, paperState, type SelfPaper } from '@/lib/selfService';
+import { nameIn } from '@/lib/pageLang';
 import { removeFile } from './actions';
 
 /** Phone pictures are made smaller here, so that they go up on a slow line. A PDF goes as it is. */
@@ -39,6 +41,8 @@ const button: React.CSSProperties = {
 
 // The papers checklist: what is in, what waits for a check, what came back and why, and sending one.
 export default function PaperList({ token, papers }: { token: string; papers: SelfPaper[] }) {
+  const w = useSay();
+  const lang = usePageLang();
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<{ key: string; text: string } | null>(null);
@@ -62,7 +66,7 @@ export default function PaperList({ token, papers }: { token: string; papers: Se
       }
     }
     setBusy(null);
-    if (problem) setError({ key: paper, text: fileError(problem) });
+    if (problem) setError({ key: paper, text: fileError(problem, lang) });
     router.refresh();
   }
 
@@ -71,7 +75,7 @@ export default function PaperList({ token, papers }: { token: string; papers: Se
     setError(null);
     const out = await removeFile(token, file);
     setBusy(null);
-    if (!out.ok) setError({ key: paper, text: fileError(out.error) });
+    if (!out.ok) setError({ key: paper, text: fileError(out.error, lang) });
     router.refresh();
   }
 
@@ -79,21 +83,21 @@ export default function PaperList({ token, papers }: { token: string; papers: Se
     <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 12 }}>
       {papers.map((p) => (
         <li key={p.key ?? p.name} style={{ border: '1px solid #d0d5dd', borderRadius: 10, padding: 12 }}>
-          <strong>{p.name_bn || p.name}</strong>
-          <div style={{ color: p.state === 'rejected' ? '#b42318' : undefined }}>{paperState(p.state)}</div>
-          {p.reason && <div>কারণ: {p.reason}</div>}
+          <strong>{nameIn(lang, p)}</strong>
+          <div style={{ color: p.state === 'rejected' ? '#b42318' : undefined }}>{paperState(p.state, lang)}</div>
+          {p.reason && <div>{w('কারণ', 'Why')}: {p.reason}</div>}
           {p.about && <div style={{ opacity: 0.75, fontSize: 14 }}>{p.about}</div>}
           {p.files?.map((f) => (
             <div key={f.key} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
               <span style={{ overflowWrap: 'anywhere' }}>📎 {f.name}</span>
               <button type="button" disabled={busy !== null} onClick={() => takeBack(p.key ?? '', f.key)}>
-                সরান
+                {w('সরান', 'Remove')}
               </button>
             </div>
           ))}
           {p.key && (p.files?.length ?? 0) < 3 && (
             <label style={{ ...button, marginTop: 8, opacity: busy ? 0.6 : 1 }}>
-              {busy === p.key ? 'পাঠানো হচ্ছে…' : p.files?.length ? 'আরেকটি পাতা দিন' : 'ছবি বা PDF দিন'}
+              {busy === p.key ? w('পাঠানো হচ্ছে…', 'Sending…') : p.files?.length ? w('আরেকটি পাতা দিন', 'Add another page') : w('ছবি বা PDF দিন', 'Add a photo or PDF')}
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp,application/pdf"

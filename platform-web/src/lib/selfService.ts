@@ -1,8 +1,10 @@
 // The applicant self-service page /a/<token> (spec §6.4, decisions D202). No login: the token in
 // the link opens the status; a 6-digit SMS code unlocks this browser for 24 hours (HttpOnly cookie).
 
+import { say, type PageLang } from './pageLang';
 import { customValues, rpcHeaders, rpcUrl, type CustomRaw, type PublicField } from './publicForm';
 
+type Pair = [bn: string, en: string];
 export type SelfStep = { name: string; name_bn?: string | null; state: 'done' | 'current' | 'todo' };
 export type SelfPaper = {
   name: string;
@@ -109,64 +111,67 @@ export function stepMark(s: SelfStep['state']): string {
   return s === 'done' ? '✓' : s === 'current' ? '⏳' : '○';
 }
 
-export function paperState(s: SelfPaper['state']): string {
+export function paperState(s: SelfPaper['state'], lang: PageLang = 'bn'): string {
+  const w = say(lang);
   switch (s) {
     case 'received':
-      return 'জমা হয়েছে ✓';
+      return w('জমা হয়েছে ✓', 'Received ✓');
     case 'not_needed':
-      return 'লাগবে না';
+      return w('লাগবে না', 'Not needed');
     case 'waiting':
-      return 'পাঠানো হয়েছে, অফিস দেখছে';
+      return w('পাঠানো হয়েছে, অফিস দেখছে', 'Sent, the office is checking');
     case 'rejected':
-      return 'আবার পাঠাতে হবে';
+      return w('আবার পাঠাতে হবে', 'Send it again');
     case 'optional':
-      return 'ঐচ্ছিক';
+      return w('ঐচ্ছিক', 'Optional');
     default:
-      return 'জমা হয়নি';
+      return w('জমা হয়নি', 'Not received');
   }
 }
 
-const CODE_ERRORS: Record<string, string> = {
-  inactive: 'এই লিংকটি আর চালু নেই। ভর্তি অফিস থেকে নতুন লিংক নিন।',
-  locked: 'অনেকবার ভুল কোড দেওয়া হয়েছে। ৩০ মিনিট পর আবার চেষ্টা করুন।',
-  no_phone: 'এই নম্বরে কোড পাঠানো যাচ্ছে না।',
-  too_many: 'অনেকবার কোড চাওয়া হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।',
-  call_office: 'এখন কোড পাঠানো যাচ্ছে না। অনুগ্রহ করে অফিসে কল করুন।',
-  wrong: 'কোডটি মেলেনি। আবার চেষ্টা করুন।',
-  expired: 'কোডের মেয়াদ শেষ। নতুন কোড চান।',
-  network: 'সংযোগ করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',
+const CODE_ERRORS: Record<string, Pair> = {
+  inactive: ['এই লিংকটি আর চালু নেই। ভর্তি অফিস থেকে নতুন লিংক নিন।', 'This link is no longer active. Ask the admission office for a new one.'],
+  locked: ['অনেকবার ভুল কোড দেওয়া হয়েছে। ৩০ মিনিট পর আবার চেষ্টা করুন।', 'Too many wrong codes. Try again in 30 minutes.'],
+  no_phone: ['এই নম্বরে কোড পাঠানো যাচ্ছে না।', 'We cannot send a code to this number.'],
+  too_many: ['অনেকবার কোড চাওয়া হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।', 'Too many codes were asked for. Try again later.'],
+  call_office: ['এখন কোড পাঠানো যাচ্ছে না। অনুগ্রহ করে অফিসে কল করুন।', 'We cannot send a code now. Please call the office.'],
+  wrong: ['কোডটি মেলেনি। আবার চেষ্টা করুন।', 'The code does not match. Try again.'],
+  expired: ['কোডের মেয়াদ শেষ। নতুন কোড চান।', 'The code is too old. Ask for a new one.'],
+  network: ['সংযোগ করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।', 'No connection. Check the internet and try again.'],
 };
 
-export function codeError(e: string | null | undefined): string {
-  return CODE_ERRORS[e ?? ''] ?? CODE_ERRORS.network;
+export function codeError(e: string | null | undefined, lang: PageLang = 'bn'): string {
+  return say(lang)(...(CODE_ERRORS[e ?? ''] ?? CODE_ERRORS.network));
 }
 
-const DHAKA_DAY = new Intl.DateTimeFormat('bn-BD', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'long' });
+const days = (o: Intl.DateTimeFormatOptions) => ({ bn: new Intl.DateTimeFormat('bn-BD', { timeZone: 'Asia/Dhaka', ...o }), en: new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', ...o }) });
+const DHAKA_DAY = days({ day: 'numeric', month: 'long' });
 
-export function dhakaDay(iso: string | null | undefined): string | null {
+export function dhakaDay(iso: string | null | undefined, lang: PageLang = 'bn'): string | null {
   if (!iso) return null;
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? null : DHAKA_DAY.format(d);
+  return Number.isNaN(d.getTime()) ? null : DHAKA_DAY[lang].format(d);
 }
 
 /** The two names the server gives a fee, in Bangla; staff can write any other. */
-export function feeHead(head: string): string {
-  return head === 'Form fee' ? 'ফরম ফি' : head === 'Admission fee' ? 'ভর্তি ফি' : head;
+export function feeHead(head: string, lang: PageLang = 'bn'): string {
+  return lang === 'en' ? head : head === 'Form fee' ? 'ফরম ফি' : head === 'Admission fee' ? 'ভর্তি ফি' : head;
 }
 
 /** What is still to do, in order (spec §6.4.4 "To do" cards that this build has). */
-export function todo(info: SelfInfo): string[] {
+export function todo(info: SelfInfo, lang: PageLang = 'bn'): string[] {
+  const w = say(lang);
   const out: string[] = [];
   if (info.admitted) return out;
   if (info.offer?.result === 'selected' && !info.offer.answer && !info.offer.late) {
-    const by = dhakaDay(info.offer.confirm_by);
-    out.push(by ? `${by}-এর মধ্যে ভর্তির প্রস্তাবের উত্তর দিন` : 'ভর্তির প্রস্তাবের উত্তর দিন');
+    const by = dhakaDay(info.offer.confirm_by, lang);
+    out.push(by ? w(`${by}-এর মধ্যে ভর্তির প্রস্তাবের উত্তর দিন`, `Answer the admission offer by ${by}`) : w('ভর্তির প্রস্তাবের উত্তর দিন', 'Answer the admission offer'));
   }
-  if (info.form === 'todo') out.push('আপনার ফর্ম পূরণ করুন');
-  if (info.form === 'draft') out.push('ফর্মটি শেষ করে জমা দিন');
-  if ((info.tests_to_book ?? 0) > 0) out.push('ভর্তি পরীক্ষার সময় বেছে নিন');
-  if (info.payment) out.push(`${feeHead(info.payment.head)} পরিশোধ করুন`);
-  if ((info.papers_missing ?? 0) > 0) out.push(`${info.papers_missing}টি কাগজ জমা দিন`);
+  if (info.form === 'todo') out.push(w('আপনার ফর্ম পূরণ করুন', 'Fill in your form'));
+  if (info.form === 'draft') out.push(w('ফর্মটি শেষ করে জমা দিন', 'Finish and send your form'));
+  if ((info.tests_to_book ?? 0) > 0) out.push(w('ভর্তি পরীক্ষার সময় বেছে নিন', 'Choose a time for the admission test'));
+  if (info.payment) out.push(w(`${feeHead(info.payment.head)} পরিশোধ করুন`, `Pay the ${info.payment.head.toLowerCase()}`));
+  if ((info.papers_missing ?? 0) > 0) out.push(w(`${info.papers_missing}টি কাগজ জমা দিন`, `Give ${info.papers_missing} ${info.papers_missing === 1 ? 'paper' : 'papers'}`));
   return out;
 }
 
@@ -185,17 +190,19 @@ export type SelfForm = {
   custom?: Record<string, unknown>;
 };
 
-export const FORM_LABELS: Record<string, string> = {
-  name: 'পুরো নাম',
-  alt_phone: 'আরেকটি মোবাইল নম্বর',
-  whatsapp: 'হোয়াটসঅ্যাপ নম্বর',
-  email: 'ইমেইল',
-  area: 'এলাকা / ঠিকানা',
-  workplace: 'এখনকার শিক্ষাপ্রতিষ্ঠান বা কর্মস্থল',
-  guardian_name: 'অভিভাবকের নাম',
-  guardian_relation: 'অভিভাবকের সাথে সম্পর্ক',
-  guardian_phone: 'অভিভাবকের মোবাইল নম্বর',
+export const FORM_LABELS: Record<string, Pair> = {
+  name: ['পুরো নাম', 'Full name'],
+  alt_phone: ['আরেকটি মোবাইল নম্বর', 'Another mobile number'],
+  whatsapp: ['হোয়াটসঅ্যাপ নম্বর', 'WhatsApp number'],
+  email: ['ইমেইল', 'Email'],
+  area: ['এলাকা / ঠিকানা', 'Area / address'],
+  workplace: ['এখনকার শিক্ষাপ্রতিষ্ঠান বা কর্মস্থল', 'Present school, college or workplace'],
+  guardian_name: ['অভিভাবকের নাম', 'Guardian\'s name'],
+  guardian_relation: ['অভিভাবকের সাথে সম্পর্ক', 'How the guardian is related'],
+  guardian_phone: ['অভিভাবকের মোবাইল নম্বর', 'Guardian\'s mobile number'],
 };
+/** What a built-in field is called; a field this build does not know shows its key. */
+export const formLabel = (key: string, lang: PageLang = 'bn'): string => (FORM_LABELS[key] ? say(lang)(...FORM_LABELS[key]) : key);
 
 /** What the server keeps, as the page's inputs hold it: numbers become text. */
 export function rawValues(custom: Record<string, unknown> | undefined): CustomRaw {
@@ -220,39 +227,39 @@ export function formPayload(
   return { ...values, custom: custom ?? raw };
 }
 
-const FORM_ERRORS: Record<string, string> = {
-  code: 'সময় শেষ হয়ে গেছে। আগের পাতায় গিয়ে আবার কোড দিয়ে খুলুন।',
-  closed: 'এই ধাপটি এখন বন্ধ আছে।',
-  locked: 'ফর্মটি জমা হয়ে গেছে। বদলাতে চাইলে অফিসকে বলুন।',
-  name: 'আপনার পুরো নাম লিখুন।',
-  required: 'তারকা (*) দেওয়া সব ঘর পূরণ করুন।',
-  phone: 'সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)।',
-  email: 'ইমেইল ঠিকানাটি আবার দেখুন।',
-  number: 'সংখ্যার ঘরে শুধু সংখ্যা লিখুন।',
-  invalid: 'তথ্যগুলো আবার দেখে পাঠান।',
-  network: 'সংযোগ করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',
+const FORM_ERRORS: Record<string, Pair> = {
+  code: ['সময় শেষ হয়ে গেছে। আগের পাতায় গিয়ে আবার কোড দিয়ে খুলুন।', 'The time is over. Go back to the page before and enter a new code.'],
+  closed: ['এই ধাপটি এখন বন্ধ আছে।', 'This step is closed now.'],
+  locked: ['ফর্মটি জমা হয়ে গেছে। বদলাতে চাইলে অফিসকে বলুন।', 'The form is already sent. To change it, tell the office.'],
+  name: ['আপনার পুরো নাম লিখুন।', 'Type your full name.'],
+  required: ['তারকা (*) দেওয়া সব ঘর পূরণ করুন।', 'Fill in every box with a star (*).'],
+  phone: ['সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)।', 'Give a right mobile number (01XXXXXXXXX).'],
+  email: ['ইমেইল ঠিকানাটি আবার দেখুন।', 'Look at the email address again.'],
+  number: ['সংখ্যার ঘরে শুধু সংখ্যা লিখুন।', 'Write only numbers in number boxes.'],
+  invalid: ['তথ্যগুলো আবার দেখে পাঠান।', 'Look at the answers again, then send.'],
+  network: ['সংযোগ করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।', 'No connection. Check the internet and try again.'],
 };
 
-export function formError(e: string | null | undefined): string {
-  return FORM_ERRORS[e ?? ''] ?? FORM_ERRORS.network;
+export function formError(e: string | null | undefined, lang: PageLang = 'bn'): string {
+  return say(lang)(...(FORM_ERRORS[e ?? ''] ?? FORM_ERRORS.network));
 }
 
 export const MAX_FILE = 4 * 1024 * 1024;
 
-const FILE_ERRORS: Record<string, string> = {
+const FILE_ERRORS: Record<string, Pair> = {
   code: FORM_ERRORS.code,
   closed: FORM_ERRORS.closed,
-  type: 'শুধু ছবি (JPG, PNG, WebP) বা PDF পাঠানো যায়।',
-  size: 'ফাইলটি বড়। ৪ MB-এর ছোট ফাইল দিন।',
-  paper: 'এই কাগজটি আর তালিকায় নেই। পাতাটি রিফ্রেশ করুন।',
-  done: 'এই কাগজটি আগেই জমা হয়েছে।',
-  paper_full: 'একটি কাগজের জন্য একবারে ৩টি ফাইল পাঠানো যায়।',
-  too_many: 'আজ আর ফাইল পাঠানো যাবে না। কাল আবার চেষ্টা করুন বা অফিসে কথা বলুন।',
-  gone: 'অফিস ফাইলটি দেখে ফেলেছে, এখন আর সরানো যাবে না।',
+  type: ['শুধু ছবি (JPG, PNG, WebP) বা PDF পাঠানো যায়।', 'Only photos (JPG, PNG, WebP) or PDF can be sent.'],
+  size: ['ফাইলটি বড়। ৪ MB-এর ছোট ফাইল দিন।', 'The file is too big. Give one smaller than 4 MB.'],
+  paper: ['এই কাগজটি আর তালিকায় নেই। পাতাটি রিফ্রেশ করুন।', 'This paper is no longer on the list. Refresh the page.'],
+  done: ['এই কাগজটি আগেই জমা হয়েছে।', 'This paper is already in.'],
+  paper_full: ['একটি কাগজের জন্য একবারে ৩টি ফাইল পাঠানো যায়।', 'Up to 3 files can be sent for one paper.'],
+  too_many: ['আজ আর ফাইল পাঠানো যাবে না। কাল আবার চেষ্টা করুন বা অফিসে কথা বলুন।', 'No more files today. Try again tomorrow or talk to the office.'],
+  gone: ['অফিস ফাইলটি দেখে ফেলেছে, এখন আর সরানো যাবে না।', 'The office has seen the file, so it cannot be removed.'],
 };
 
-export function fileError(e: string | null | undefined): string {
-  return FILE_ERRORS[e ?? ''] ?? FORM_ERRORS.network;
+export function fileError(e: string | null | undefined, lang: PageLang = 'bn'): string {
+  return say(lang)(...(FILE_ERRORS[e ?? ''] ?? FORM_ERRORS.network));
 }
 
 /** New width and height so that the longest side is at most [max]; never larger than it was. */
@@ -265,34 +272,35 @@ export function fitWithin(w: number, h: number, max = 1600): [number, number] {
 // The admission test and the offer (§6.4.4 4-5, D317)
 // ---------------------------------------------------------------------------
 
-const DHAKA_DATE = new Intl.DateTimeFormat('bn-BD', { timeZone: 'Asia/Dhaka', weekday: 'long', day: 'numeric', month: 'long' });
+const DHAKA_DATE = days({ weekday: 'long', day: 'numeric', month: 'long' });
 
 export function bnNumber(n: number | string): string {
   return String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
 }
 
 /** "শুক্রবার ১৫ জানুয়ারি, সকাল ১০:০০" in Dhaka time. */
-export function dhakaTime(iso: string | null | undefined): string {
+export function dhakaTime(iso: string | null | undefined, lang: PageLang = 'bn'): string {
   const d = new Date(iso ?? '');
   if (Number.isNaN(d.getTime())) return '';
   const local = new Date(d.getTime() + 6 * 60 * 60 * 1000);
   const h = local.getUTCHours();
+  if (lang === 'en') return `${DHAKA_DATE.en.format(d)}, ${h % 12 || 12}:${String(local.getUTCMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
   const part = h < 4 ? 'রাত' : h < 6 ? 'ভোর' : h < 12 ? 'সকাল' : h < 15 ? 'দুপুর' : h < 18 ? 'বিকেল' : h < 20 ? 'সন্ধ্যা' : 'রাত';
-  return `${DHAKA_DATE.format(d)}, ${part} ${bnNumber(h % 12 || 12)}:${bnNumber(String(local.getUTCMinutes()).padStart(2, '0'))}`;
+  return `${DHAKA_DATE.bn.format(d)}, ${part} ${bnNumber(h % 12 || 12)}:${bnNumber(String(local.getUTCMinutes()).padStart(2, '0'))}`;
 }
 
-const STEP_ERRORS: Record<string, string> = {
+const STEP_ERRORS: Record<string, Pair> = {
   code: FORM_ERRORS.code,
   closed: FORM_ERRORS.closed,
-  full: 'এই সময়ের আসন এইমাত্র শেষ হয়ে গেছে। অন্য একটি সময় বেছে নিন।',
-  late: 'এখন আর এখান থেকে করা যাবে না। অনুগ্রহ করে অফিসে যোগাযোগ করুন।',
-  answered: 'আপনার উত্তর আগেই জমা হয়েছে। বদলাতে চাইলে অফিসকে বলুন।',
-  name: 'আপনার পুরো নাম লিখুন।',
-  reason: 'কেন ভর্তি হচ্ছেন না, এক লাইনে লিখুন।',
+  full: ['এই সময়ের আসন এইমাত্র শেষ হয়ে গেছে। অন্য একটি সময় বেছে নিন।', 'The last seat at this time was just taken. Choose another time.'],
+  late: ['এখন আর এখান থেকে করা যাবে না। অনুগ্রহ করে অফিসে যোগাযোগ করুন।', 'This can no longer be done here. Please contact the office.'],
+  answered: ['আপনার উত্তর আগেই জমা হয়েছে। বদলাতে চাইলে অফিসকে বলুন।', 'Your answer is already in. To change it, tell the office.'],
+  name: ['আপনার পুরো নাম লিখুন।', 'Type your full name.'],
+  reason: ['কেন ভর্তি হচ্ছেন না, এক লাইনে লিখুন।', 'Write in one line why you are not joining.'],
 };
 
-export function stepError(e: string | null | undefined): string {
-  return STEP_ERRORS[e ?? ''] ?? FORM_ERRORS.network;
+export function stepError(e: string | null | undefined, lang: PageLang = 'bn'): string {
+  return say(lang)(...(STEP_ERRORS[e ?? ''] ?? FORM_ERRORS.network));
 }
 
 const icsTime = (d: Date) => d.toISOString().replace(/[-:]|\.\d{3}/g, '');

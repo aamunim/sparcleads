@@ -1,11 +1,14 @@
 'use client';
 
 import { useState } from 'react';
+import { usePageLang, useSay } from '@/components/PageLang';
 import { stepError } from '@/lib/selfService';
 import { startPayment } from './actions';
 
 // "Pay ৳X": makes (or finds) the payment link and opens its page, where the gateway button is.
 export default function PayButton({ token, amount }: { token: string; amount: string }) {
+  const w = useSay();
+  const lang = usePageLang();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -18,7 +21,7 @@ export default function PayButton({ token, amount }: { token: string; amount: st
       return;
     }
     setBusy(false);
-    setError(stepError(r.error));
+    setError(stepError(r.error, lang));
   }
 
   return (
@@ -29,7 +32,7 @@ export default function PayButton({ token, amount }: { token: string; amount: st
         disabled={busy}
         style={{ width: '100%', padding: 12, fontSize: 16, background: '#1f6f4a', color: '#fff', border: 0, borderRadius: 8 }}
       >
-        {busy ? 'একটু অপেক্ষা করুন…' : `${amount} পরিশোধ করুন`}
+        {busy ? w('একটু অপেক্ষা করুন…', 'One moment…') : w(`${amount} পরিশোধ করুন`, `Pay ${amount}`)}
       </button>
       {error && (
         <p role="alert" style={{ color: '#b42318' }}>

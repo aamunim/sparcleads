@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { usePageLang, useSay } from '@/components/PageLang';
 import { codeError } from '@/lib/selfService';
 import { requestCode, verifyCode } from './actions';
 
@@ -11,6 +12,8 @@ const box: React.CSSProperties = { display: 'block', width: '100%', padding: 10,
 
 // Unlock this browser: choose a masked number, get a 6-digit code by SMS, type it.
 export default function CodeBox({ token, targets }: Props) {
+  const w = useSay();
+  const lang = usePageLang();
   const router = useRouter();
   const [target, setTarget] = useState(targets[0]?.key ?? '');
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -19,7 +22,7 @@ export default function CodeBox({ token, targets }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   if (targets.length === 0) {
-    return <p>এই আবেদনে কোনো মোবাইল নম্বর নেই। অনুগ্রহ করে অফিসে আসুন।</p>;
+    return <p>{w('এই আবেদনে কোনো মোবাইল নম্বর নেই। অনুগ্রহ করে অফিসে আসুন।', 'This application has no mobile number. Please come to the office.')}</p>;
   }
 
   async function send() {
@@ -28,7 +31,7 @@ export default function CodeBox({ token, targets }: Props) {
     const r = await requestCode(token, target);
     setBusy(false);
     if (r.ok) setSentTo(r.masked ?? '');
-    else setError(codeError(r.error));
+    else setError(codeError(r.error, lang));
   }
 
   async function check(e: React.FormEvent) {
@@ -38,7 +41,7 @@ export default function CodeBox({ token, targets }: Props) {
     const r = await verifyCode(token, code);
     setBusy(false);
     if (r.ok) router.refresh();
-    else setError(codeError(r.error));
+    else setError(codeError(r.error, lang));
   }
 
   return (
@@ -51,7 +54,7 @@ export default function CodeBox({ token, targets }: Props) {
       {sentTo === null ? (
         <>
           <label>
-            কোন নম্বরে কোড যাবে
+            {w('কোন নম্বরে কোড যাবে', 'Send the code to')}
             <select style={box} value={target} onChange={(e) => setTarget(e.target.value)}>
               {targets.map((t) => (
                 <option key={t.key} value={t.key}>
@@ -61,12 +64,12 @@ export default function CodeBox({ token, targets }: Props) {
             </select>
           </label>
           <button type="button" style={box} disabled={busy} onClick={send}>
-            কোড পাঠান
+            {w('কোড পাঠান', 'Send code')}
           </button>
         </>
       ) : (
         <form onSubmit={check} style={{ display: 'grid', gap: 10 }}>
-          <span>{sentTo} নম্বরে ৬ অঙ্কের কোড পাঠানো হয়েছে।</span>
+          <span>{w(`${sentTo} নম্বরে ৬ অঙ্কের কোড পাঠানো হয়েছে।`, `We sent a 6-digit code to ${sentTo}.`)}</span>
           <input
             style={box}
             inputMode="numeric"
@@ -74,13 +77,13 @@ export default function CodeBox({ token, targets }: Props) {
             maxLength={6}
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            aria-label="কোড"
+            aria-label={w('কোড', 'Code')}
           />
           <button type="submit" style={box} disabled={busy}>
-            খুলুন
+            {w('খুলুন', 'Open')}
           </button>
           <button type="button" style={{ ...box, background: 'transparent', border: 0, color: '#1f6f4a' }} onClick={() => setSentTo(null)}>
-            আবার কোড চান
+            {w('আবার কোড চান', 'Ask for a new code')}
           </button>
         </form>
       )}
