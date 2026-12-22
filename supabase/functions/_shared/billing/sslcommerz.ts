@@ -11,6 +11,7 @@ import {
   type GatewayEnv,
   GatewayError,
   type Outcome,
+  type RefundInput,
   registerGateway,
   type Started,
   type StartInput,
@@ -136,6 +137,33 @@ export class SslcommerzAdapter implements GatewayAdapter {
       return { status: 'failed', reason: `SSLCommerz: ${said}` };
     }
     return { status: 'pending', reason: 'SSLCommerz does not know this payment yet.' };
+  }
+
+  async refund(input: RefundInput): Promise<string> {
+    const q = new URLSearchParams({
+      bank_tran_id: input.transactionId,
+      refund_amount: input.amount.toFixed(2),
+      refund_remarks: input.reason.slice(0, 200),
+      refe_id: input.invoiceNumber,
+      store_id: this.cfg.storeId,
+      store_passwd: this.cfg.password,
+      v: '1',
+      format: 'json',
+    });
+    const r = await this.call(`/validator/api/merchantTransIDvalidationAPI.php?${q}`);
+    // "processing" means they took it and the bank does the rest
+    if (r.APIConnect === 'DONE' && (r.status === 'success' || r.status === 'processing')) {
+      return String(r.refund_ref_id || r.bank_tran_id || input.transactionId).slice(0, 100);
+    }
+    if (
+      r.status === 'failed' ||
+      ['INVALID_REQUEST', 'FAILED', 'INACTIVE'].includes(String(r.APIConnect))
+    ) {
+      throw new GatewayError(
+        `SSLCommerz: ${String(r.errorReason || r.APIConnect || 'refused').slice(0, 180)}`,
+      );
+    }
+    throw new GatewayError('SSLCommerz gave no clear answer.', true);
   }
 }
 

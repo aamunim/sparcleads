@@ -97,3 +97,36 @@ export async function refundPayment(form: FormData): Promise<void> {
   revalidatePath('/console/billing');
   redirect(`/console/billing?msg=${encodeURIComponent(msg)}`);
 }
+
+// Sends the refund to bKash or SSLCommerz (D324). The billing-worker function does it; the page shows how it went.
+export async function refundThroughGateway(form: FormData): Promise<void> {
+  const supabase = await serverSupabase();
+  let msg = 'Not sent.';
+  if (supabase) {
+    const { error } = await supabase.rpc('platform_gateway_refund', {
+      p_payment: String(form.get('payment') ?? ''),
+      p_amount: Number(form.get('amount') ?? 0),
+      p_reason: String(form.get('reason') ?? ''),
+    });
+    msg = error ? error.message : 'Sent to the gateway. Reload in a minute to see the answer.';
+  }
+  revalidatePath('/console/billing');
+  redirect(`/console/billing?msg=${encodeURIComponent(msg)}`);
+}
+
+export async function resolveGatewayRefund(form: FormData): Promise<void> {
+  const supabase = await serverSupabase();
+  let msg = 'Not saved.';
+  if (supabase) {
+    const went = form.get('went') === 'yes';
+    const { data, error } = await supabase.rpc('platform_gateway_refund_resolve', {
+      p_id: String(form.get('refund') ?? ''),
+      p_went: went,
+      p_reference: String(form.get('reference') ?? ''),
+      p_reason: String(form.get('reason') ?? ''),
+    });
+    msg = error ? error.message : went ? `Recorded as credit note ${data}.` : 'Closed: no money went back. You can send it again.';
+  }
+  revalidatePath('/console/billing');
+  redirect(`/console/billing?msg=${encodeURIComponent(msg)}`);
+}
