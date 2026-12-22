@@ -4,11 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -46,6 +49,9 @@ internal fun ScheduleDialog(repo: LeadRepository, reportId: String, reportName: 
     var editing by remember { mutableStateOf<ReportSchedule?>(null) }
     var frequency by remember { mutableStateOf("daily") }
     var weekday by remember { mutableIntStateOf(6) }
+    var monthDay by remember { mutableIntStateOf(1) }
+    var byEmail by remember { mutableStateOf(false) }
+    var canEmail by remember { mutableStateOf(false) }
     var hour by remember { mutableIntStateOf(21) }
     var chosen by remember { mutableStateOf<List<String>>(emptyList()) }
     var adding by remember { mutableStateOf(false) }
@@ -54,12 +60,15 @@ internal fun ScheduleDialog(repo: LeadRepository, reportId: String, reportName: 
     LaunchedEffect(Unit) {
         val today = LocalDate.now().toString()
         repo.teamActivity(today, today).onSuccess { people = it.people }
+        canEmail = repo.emailCanSend().getOrDefault(false)
     }
     val dayNames = stringResource(S.string.bld_weekdays_sun).split(",")
     fun edit(s: ReportSchedule?) {
         editing = s
         frequency = s?.frequency ?: "daily"
         weekday = s?.weekday ?: 6
+        monthDay = s?.monthDay ?: 1
+        byEmail = s?.byEmail ?: false
         hour = s?.hour ?: 21
         chosen = s?.recipients?.map { it.userId } ?: emptyList()
         adding = true
@@ -74,17 +83,8 @@ internal fun ScheduleDialog(repo: LeadRepository, reportId: String, reportName: 
                     val l = list ?: return@Column
                     if (l.isEmpty()) Text(stringResource(S.string.bld_schedule_none), color = c.textMuted)
                     l.forEach { s ->
-                        val whenText =
-                            (
-                                if (s.frequency ==
-                                    "weekly"
-                                ) {
-                                    dayNames.getOrElse(s.weekday ?: 0) { "" }
-                                } else {
-                                    stringResource(S.string.bld_daily)
-                                }
-                                ) +
-                                " · " + "%02d:00".format(s.hour)
+                        val whenText = scheduleDay(s.frequency, s.weekday, s.monthDay, dayNames) + " · " + "%02d:00".format(s.hour) +
+                            (if (s.byEmail) " · " + stringResource(S.string.bld_schedule_mail_short) else "")
                         ListLine(whenText, s.recipients.joinToString { it.name }, onClick = if (s.mine) ({ edit(s) }) else null) {
                             if (s.mine) {
                                 IconButton(onClick = {
@@ -106,7 +106,12 @@ internal fun ScheduleDialog(repo: LeadRepository, reportId: String, reportName: 
                                 weekday = d
                             })
                         }
+                        FilterPill(stringResource(S.string.bld_monthly), selected = frequency == "monthly", onClick = {
+                            frequency =
+                                "monthly"
+                        })
                     }
+                    if (frequency == "monthly") MonthDays(monthDay) { monthDay = it }
                     CapText(stringResource(S.string.bld_schedule_hour))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(7, 9, 12, 15, 18, 20, 21, 22).forEach { h ->
@@ -123,6 +128,10 @@ internal fun ScheduleDialog(repo: LeadRepository, reportId: String, reportName: 
                             FilterPill(p.name, selected = on, onClick = { chosen = if (on) chosen - p.userId else chosen + p.userId })
                         }
                     }
+                    // while email is off, a schedule that had it can still be switched off
+                    if (canEmail || byEmail) {
+                        ScheduleMail(byEmail) { byEmail = it }
+                    }
                 }
             }
         },
@@ -133,7 +142,16 @@ internal fun ScheduleDialog(repo: LeadRepository, reportId: String, reportName: 
                         val me = repo.currentUserId()
                         val who = (chosen.map { if (it == "me") me else it } + (if (chosen.isEmpty()) listOf(me) else emptyList()))
                             .filterNotNull().distinct()
-                        repo.reportScheduleSave(editing?.id, reportId, frequency, if (frequency == "weekly") weekday else null, hour, who)
+                        repo.reportScheduleSave(
+                            editing?.id,
+                            reportId,
+                            frequency,
+                            weekday.takeIf { frequency == "weekly" },
+                            monthDay.takeIf { frequency == "monthly" },
+                            hour,
+                            who,
+                            byEmail
+                        )
                             .onSuccess {
                                 adding = false
                                 error = null
@@ -150,4 +168,38 @@ internal fun ScheduleDialog(repo: LeadRepository, reportId: String, reportName: 
             if (adding) TextButton(onClick = { adding = false }) { Text(stringResource(S.string.common_cancel)) }
         }
     )
+}
+
+/** "Every day", a weekday's name, or the day of the month (31 is always the last day). */
+@Composable
+internal fun scheduleDay(frequency: String, weekday: Int?, monthDay: Int?, dayNames: List<String>): String = when (frequency) {
+    "weekly" -> dayNames.getOrElse(weekday ?: 0) { "" }
+    "monthly" -> if (monthDay == 31) {
+        stringResource(S.string.bld_month_last)
+    } else {
+        stringResource(S.string.bld_month_day_x, monthDay ?: 1)
+    }
+    else -> stringResource(S.string.bld_daily)
+}
+
+/** The days of a month to pick from; 29 and 30 fall on the last day of a shorter month. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun MonthDays(day: Int, onPick: (Int) -> Unit) {
+    CapText(stringResource(S.string.bld_schedule_month_day))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        (1..30).forEach { d -> FilterPill(d.toString(), selected = day == d, onClick = { onPick(d) }) }
+        FilterPill(stringResource(S.string.bld_month_last), selected = day == 31, onClick = { onPick(31) })
+    }
+}
+
+@Composable
+internal fun ScheduleMail(on: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(S.string.bld_schedule_mail), style = At.type.body)
+            Text(stringResource(S.string.bld_schedule_mail_hint), style = At.type.bodySmall, color = At.colors.textMuted)
+        }
+        Switch(checked = on, onCheckedChange = onChange)
+    }
 }

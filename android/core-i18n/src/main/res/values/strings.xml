@@ -951,6 +951,9 @@
     <string name="bld_many_note">%1$s can have several choices, so one record can count in more than one row. The total counts it once.</string>
     <string name="bld_me">Me</string>
     <string name="bld_measure">Measure</string>
+    <string name="bld_month_day_x">Day %1$d of the month</string>
+    <string name="bld_month_last">Last day of the month</string>
+    <string name="bld_monthly">Every month</string>
     <string name="bld_no">No</string>
     <string name="bld_none">None</string>
     <string name="bld_other">Other</string>
@@ -964,6 +967,10 @@
     <string name="bld_schedule">Send on a schedule</string>
     <string name="bld_schedule_add">Add a time</string>
     <string name="bld_schedule_hour">At</string>
+    <string name="bld_schedule_mail">Also send by email</string>
+    <string name="bld_schedule_mail_hint">To the address each person signs in with. Someone who turned these notices off gets no email.</string>
+    <string name="bld_schedule_mail_short">email</string>
+    <string name="bld_schedule_month_day">Day of the month</string>
     <string name="bld_schedule_none">Not scheduled yet.</string>
     <string name="bld_schedule_note">Each person gets the report as they would see it in the app, as a notice. Tap it to open the report.</string>
     <string name="bld_schedule_to">Send to</string>
