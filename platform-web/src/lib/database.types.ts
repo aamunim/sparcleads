@@ -6198,6 +6198,9 @@ isOneToOne: false
 "events_access":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"events_compare":
+{ Args: { "p_year"?: number }; Returns: Json
+                           },
 "events_list":
 { Args: { "p_tab"?: string }; Returns: Json
                            },

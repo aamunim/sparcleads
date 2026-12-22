@@ -72,6 +72,7 @@ import com.sparcleads.atracker.core.model.EmailBatch
 import com.sparcleads.atracker.core.model.EmailBulkSent
 import com.sparcleads.atracker.core.model.EmailPreview
 import com.sparcleads.atracker.core.model.EmailState
+import com.sparcleads.atracker.core.model.EventCompare
 import com.sparcleads.atracker.core.model.EventDetail
 import com.sparcleads.atracker.core.model.EventLeadRow
 import com.sparcleads.atracker.core.model.EventReport
@@ -3876,6 +3877,11 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_event", id)
             put("p_preview", preview)
         }
+    )
+
+    suspend fun eventsCompare(year: Int?): Result<EventCompare> = api.rpc(
+        "events_compare",
+        buildJsonObject { year?.let { put("p_year", it) } }
     )
 
     suspend fun eventReport(id: String): Result<EventReport> = api.rpc("event_report", buildJsonObject { put("p_event", id) })
