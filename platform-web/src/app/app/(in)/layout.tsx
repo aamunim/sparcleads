@@ -37,7 +37,7 @@ export default async function WebLayout({ children }: { children: ReactNode }) {
     <LangProvider lang={lang} path="/app"><div className="console" lang={lang}>
       <WebShell
         institution={inBangla(state.member, lang)} person={state.boot.profile.full_name ?? ''} email={state.email}
-        more={state.more} students={state.students} signOut={signOut}
+        more={state.more} allowed={{ students: state.students, reports: state.reports }} signOut={signOut}
       >
         {children}
       </WebShell>

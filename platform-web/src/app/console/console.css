@@ -19,6 +19,7 @@
   --c-danger: #b91c1c; --c-danger-bg: #fde2e2;
   --c-ai: #5b21b6; --c-ai-bg: #f1eafe;
   --c-teal: #115e59; --c-teal-bg: #e6f4f1;
+  --c-chart-1: #2a47b8; --c-chart-2: #c2610c; /* checked for colour blindness on both surfaces */
   --c-neutral: #4b5563; --c-neutral-bg: #eef0f4;
   --c-note-bg: #fffbeb; --c-note-line: #f5e3b3;
   --c-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
@@ -50,6 +51,7 @@
     --c-danger: #ff9b9b; --c-danger-bg: #4a1d22;
     --c-ai: #c7b0ff; --c-ai-bg: #2f2350;
     --c-teal: #7fd6cb; --c-teal-bg: #133a38;
+    --c-chart-1: #6b8af0; --c-chart-2: #d97706;
     --c-neutral: #c3c9d6; --c-neutral-bg: #262f46;
     --c-note-bg: #3a3218; --c-note-line: #5a4c22;
     --c-shadow: none;
@@ -384,3 +386,40 @@
   .console .with-panel { display: block; }
   .console .lead-panel { position: fixed; inset: 0 0 0 auto; z-index: 61; width: min(440px, 100vw); max-height: none; border-radius: 0; box-shadow: var(--c-shadow-lg); }
 }
+
+/* Reports of the institutions' website (D342) */
+.console .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; align-items: start; margin-bottom: 16px; }
+.console .pair > .card { margin: 0; }
+.console .filters label.date { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; font-size: 13px; color: var(--c-muted); }
+.console .filters .date input { width: auto; }
+.console .hbars { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.console .hbars li { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.console .hbars .name { flex: 0 0 34%; overflow-wrap: anywhere; }
+.console .hbars .track { flex: 1; min-width: 20px; }
+.console .hbars .track span { display: block; height: 12px; min-width: 2px; background: var(--c-chart-1); border-radius: 0 4px 4px 0; }
+.console .hbars b { min-width: 28px; text-align: right; font-variant-numeric: tabular-nums; }
+.console .hbars .extra { flex: 0 0 76px; font-size: 12px; }
+.console .trend { margin: 0; min-width: 0; }
+.console .trend figcaption { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin-bottom: 10px; font-size: 13px; }
+.console .trend .legend { display: inline-flex; align-items: center; gap: 6px; color: var(--c-text-2); }
+.console .trend .legend i, .console .trend .tip i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; }
+.console .trend i.s1 { background: var(--c-chart-1); }
+.console .trend i.s2 { background: var(--c-chart-2); }
+.console .trend-body { display: flex; gap: 8px; }
+.console .trend-axis { display: flex; flex-direction: column; justify-content: space-between; height: 166px; margin: -8px 0; font-size: 11px; line-height: 16px; color: var(--c-muted); text-align: right; min-width: 24px; }
+.console .trend-plot { position: relative; flex: 1; min-width: 0; height: 150px; margin-right: 5px; touch-action: pan-y; }
+.console .trend-plot svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.console .trend-plot polyline { fill: none; stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.console .trend-plot polyline.s1 { stroke: var(--c-chart-1); }
+.console .trend-plot polyline.s2 { stroke: var(--c-chart-2); }
+.console .trend-plot .grid-line { stroke: var(--c-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.console .trend-plot .dot { position: absolute; width: 8px; height: 8px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--c-surface); box-sizing: content-box; }
+.console .trend-plot .cross { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--c-muted); opacity: 0.5; }
+.console .trend-plot .tip { position: absolute; top: 4px; z-index: 2; display: grid; gap: 2px; padding: 8px 10px; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--c-radius-sm); box-shadow: var(--c-shadow-lg); font-size: 12px; white-space: nowrap; pointer-events: none; }
+.console .trend-plot .tip span { display: flex; align-items: center; gap: 6px; }
+.console .trend-days { display: flex; justify-content: space-between; margin: 6px 5px 0 32px; font-size: 11px; color: var(--c-muted); }
+.console .table-wrap.tall { max-height: 320px; overflow-y: auto; }
+.console table.heat { width: auto; border-collapse: separate; border-spacing: 2px; }
+.console table.heat th, .console table.heat td { padding: 0; border: 0; min-width: 26px; height: 24px; text-align: center; font-size: 11px; background: none; }
+.console table.heat th[scope=row] { min-width: 44px; text-align: left; }
+.console table.heat tbody td { background: var(--c-line-soft); border-radius: 4px; }
