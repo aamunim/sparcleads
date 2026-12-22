@@ -3965,7 +3965,7 @@
     <string name="phn_paste">Paste</string>
     <string name="phn_paste_none">No mobile number found in what you copied</string>
     <string name="phn_picked">%1$d numbers picked</string>
-    <string name="phn_privacy">The list is read on this phone only. Nothing is sent until you pick a number and save it.</string>
+    <string name="phn_privacy">The numbers in this list are sent to the server only to show which are already leads. Only the ones you pick are saved.</string>
     <string name="phn_rest_kept">The other %1$d numbers are in drafts</string>
     <string name="phn_search">Search number or name</string>
     <string name="phn_times">%1$d times</string>

@@ -3616,7 +3616,7 @@
   "phn_paste": "Paste",
   "phn_paste_none": "No mobile number found in what you copied",
   "phn_picked": "%1$d numbers picked",
-  "phn_privacy": "The list is read on this phone only. Nothing is sent until you pick a number and save it.",
+  "phn_privacy": "The numbers in this list are sent to the server only to show which are already leads. Only the ones you pick are saved.",
   "phn_rest_kept": "The other %1$d numbers are in drafts",
   "phn_search": "Search number or name",
   "phn_times": "%1$d times",
