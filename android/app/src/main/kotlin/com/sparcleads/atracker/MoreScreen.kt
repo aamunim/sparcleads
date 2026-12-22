@@ -71,6 +71,7 @@ data class MoreData(
     val supervisorOn: Boolean = false,
     /** SMS is on and this person may send (§5.2 8.5). */
     val canSendSms: Boolean = false,
+    val canEmailMany: Boolean = false,
     /** Referrers and the referral inbox (§6.1 12.1). */
     val canSeeReferrals: Boolean = false,
     val canSeeEvents: Boolean = false,
@@ -240,6 +241,17 @@ private fun MoreBody(data: MoreData, onOpen: (String) -> Unit, banners: @Composa
                             icon = AtIcons.MessageSquare,
                             tone = c.info,
                             onClick = { onOpen("sms") }
+                        )
+                    }
+                }
+                if (data.canEmailMany) {
+                    add {
+                        NavRow(
+                            stringResource(S.string.emc_title),
+                            subtitle = stringResource(S.string.emc_more_sub),
+                            icon = AtIcons.Mail,
+                            tone = c.teal,
+                            onClick = { onOpen("emails") }
                         )
                     }
                 }

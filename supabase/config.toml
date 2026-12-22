@@ -74,3 +74,7 @@ verify_jwt = false
 # Sign-in with an SMS code: nobody is signed in yet. The database limits the tries and decides who may.
 [functions.otp-login]
 verify_jwt = false
+
+# Woken by private.email_kick() (cron email-tick and right after an action) with the shared secret header.
+[functions.email-worker]
+verify_jwt = false

@@ -14,7 +14,10 @@ data class EmailProvider(
     @SerialName("reply_to") val replyTo: String? = null,
     @SerialName("is_active") val isActive: Boolean = false,
     @SerialName("key_set") val keySet: Boolean = false,
-    @SerialName("key_hint") val keyHint: String? = null
+    @SerialName("key_hint") val keyHint: String? = null,
+    @SerialName("smtp_host") val smtpHost: String? = null,
+    @SerialName("smtp_port") val smtpPort: Int? = null,
+    @SerialName("smtp_user") val smtpUser: String? = null
 )
 
 /** An address that bounced or complained, so emails to it stop (§5.6.8). */
@@ -59,3 +62,81 @@ data class LeadEmail(
 
 @Serializable
 data class LeadEmails(val suppressed: Boolean = false, val items: List<LeadEmail> = emptyList())
+
+/** A file put up for an email (D314). */
+data class EmailFile(val id: String, val name: String, val size: Int)
+
+object EmailFiles {
+    const val MAX_FILES = 5
+    const val MAX_BYTES = 10 * 1024 * 1024
+    val TYPES = listOf(
+        "application/pdf",
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+
+    /** Whether one more file of [size] bytes still fits. */
+    fun fits(files: List<EmailFile>, size: Int): Boolean = files.size < MAX_FILES && size > 0 && files.sumOf { it.size } + size <= MAX_BYTES
+}
+
+@Serializable
+data class EmailTo(@SerialName("lead_id") val leadId: String, val name: String = "", val email: String = "")
+
+@Serializable
+data class EmailFirst(val name: String = "", val email: String = "", val subject: String = "", val body: String = "")
+
+/** Counts for an email to many leads (`lead_email_preview`). */
+@Serializable
+data class EmailPreview(
+    val selected: Int = 0,
+    @SerialName("other_group") val otherGroup: Int = 0,
+    @SerialName("no_email") val noEmail: Int = 0,
+    @SerialName("same_email") val sameEmail: Int = 0,
+    val stopped: Int = 0,
+    @SerialName("will_get") val willGet: Int = 0,
+    @SerialName("left_today") val leftToday: Int = 0,
+    @SerialName("daily_cap") val dailyCap: Int = 0,
+    val first: EmailFirst? = null,
+    val names: List<EmailTo> = emptyList()
+) {
+    /** How many wait for the next days because of the daily limit. */
+    val later: Int get() = (willGet - leftToday).coerceAtLeast(0)
+}
+
+@Serializable
+data class EmailBulkSent(@SerialName("batch_id") val batchId: String, val queued: Int = 0, val skipped: Int = 0)
+
+@Serializable
+data class EmailBatchRow(
+    val id: Long,
+    @SerialName("lead_id") val leadId: String? = null,
+    val name: String? = null,
+    val email: String = "",
+    val status: String = "queued",
+    val error: String? = null,
+    val at: String? = null,
+    @SerialName("not_before") val notBefore: String? = null
+)
+
+/** One email to many leads, in the history. */
+@Serializable
+data class EmailBatch(
+    val id: String,
+    val group: String = "active",
+    @SerialName("filter_label") val filterLabel: String? = null,
+    val subject: String = "",
+    val body: String = "",
+    val files: List<String> = emptyList(),
+    val total: Int = 0,
+    val by: String? = null,
+    val at: String = "",
+    val stopped: Boolean = false,
+    val sent: Int = 0,
+    val failed: Int = 0,
+    val cancelled: Int = 0,
+    val waiting: Int = 0,
+    val rows: List<EmailBatchRow> = emptyList()
+)

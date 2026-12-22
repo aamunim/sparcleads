@@ -3,7 +3,8 @@
   "specifiers": {
     "jsr:@std/assert@1": "1.0.19",
     "jsr:@std/internal@^1.0.12": "1.0.14",
-    "npm:@anthropic-ai/sdk@1.12.0": "1.12.0"
+    "npm:@anthropic-ai/sdk@1.12.0": "1.12.0",
+    "npm:nodemailer@6.10.1": "6.10.1"
   },
   "jsr": {
     "@std/assert@1.0.19": {
@@ -82,6 +83,9 @@
         "@babel/runtime",
         "ts-algebra"
       ]
+    },
+    "nodemailer@6.10.1": {
+      "integrity": "sha512-Z+iLaBGVaSjbIzQ4pX6XV41HrooLsQ10ZWPUehGmuantvzWoDVBnmsdUcOIDM1t+yPor5pDhVlDESgOMEGxhHA=="
     },
     "standardwebhooks@1.4.1": {
       "integrity": "sha512-K1p/g4/3BBh3lQE/u9F3Oa5Do2+pN35JUaxJf2UL8I13tZpV22SZ+JPbgelyD/pikkjrRj9cNBB2rbKwpg0GFA==",

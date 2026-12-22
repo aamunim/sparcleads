@@ -86,6 +86,7 @@ fun BulkBar(
     canDelete: Boolean,
     onGive: (() -> Unit)?,
     onSms: (() -> Unit)? = null,
+    onEmail: (() -> Unit)? = null,
     onDone: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -231,6 +232,7 @@ fun BulkBar(
         onStage = { dialog = BulkDialog.STAGE },
         onGive = onGive,
         onSms = onSms,
+        onEmail = onEmail,
         onShare = { if (ids.size > 50) onDone(context.getString(S.string.bulk_share_max)) else sharing = true },
         onDelete = if (canDelete) {
             { dialog = BulkDialog.DELETE }
@@ -249,6 +251,7 @@ internal fun BulkTiles(
     onStage: () -> Unit,
     onGive: (() -> Unit)?,
     onSms: (() -> Unit)?,
+    onEmail: (() -> Unit)? = null,
     onShare: () -> Unit,
     onDelete: (() -> Unit)?
 ) {
@@ -267,6 +270,7 @@ internal fun BulkTiles(
                 ActionTile(AtIcons.Layers, stringResource(S.string.bulk_stage), c.info, onStage, width = w)
                 onGive?.let { ActionTile(AtIcons.Handshake, stringResource(S.string.la_give), c.ai, it, width = w) }
                 onSms?.let { ActionTile(AtIcons.MessageSquare, stringResource(S.string.smsc_bulk), c.sky, it, width = w) }
+                onEmail?.let { ActionTile(AtIcons.Mail, stringResource(S.string.emc_bulk), c.teal, it, width = w) }
                 ActionTile(AtIcons.Share2, stringResource(S.string.share_button), c.ok, onShare, width = w)
                 onDelete?.let { ActionTile(AtIcons.Trash2, stringResource(S.string.bulk_delete), c.danger, it, width = w) }
             }

@@ -197,7 +197,7 @@ fun ContactBar(
         })
     }
     if (emailing) {
-        EmailSheet(repo, lead, zone, onDismiss = { emailing = false }, onSent = { text ->
+        EmailSheet(repo, prefsKey.substringBefore(":"), lead, zone, onDismiss = { emailing = false }, onSent = { text ->
             emailing = false
             message = text
             onLogged()

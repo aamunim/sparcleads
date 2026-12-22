@@ -68,6 +68,9 @@ import com.sparcleads.atracker.core.model.DupGroups
 import com.sparcleads.atracker.core.model.DuplicateLead
 import com.sparcleads.atracker.core.model.DuplicatePair
 import com.sparcleads.atracker.core.model.EmailAdmin
+import com.sparcleads.atracker.core.model.EmailBatch
+import com.sparcleads.atracker.core.model.EmailBulkSent
+import com.sparcleads.atracker.core.model.EmailPreview
 import com.sparcleads.atracker.core.model.EmailState
 import com.sparcleads.atracker.core.model.EventDetail
 import com.sparcleads.atracker.core.model.EventLeadRow
@@ -2155,6 +2158,39 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun emailProviderDelete(id: String): Result<Unit> = api.rpcUnit("email_provider_delete", buildJsonObject { put("p_id", id) })
 
     suspend fun emailUnsuppress(email: String): Result<Unit> = api.rpcUnit("email_unsuppress", buildJsonObject { put("p_email", email) })
+
+    suspend fun emailBulkCan(): Result<Boolean> = api.rpc("email_bulk_can")
+
+    suspend fun emailPreview(p: JsonObject): Result<EmailPreview> = api.rpc("lead_email_preview", buildJsonObject { put("p", p) })
+
+    suspend fun emailBulkSend(p: JsonObject): Result<EmailBulkSent> = api.rpc("lead_email_bulk_send", buildJsonObject { put("p", p) })
+
+    suspend fun emailBatches(): Result<List<EmailBatch>> = api.rpc("email_batches_list", buildJsonObject { put("p_limit", 100) })
+
+    suspend fun emailBatch(id: String, status: String?): Result<EmailBatch> = api.rpc(
+        "email_batch_detail",
+        buildJsonObject {
+            put("p_batch", id)
+            put("p_status", status)
+        }
+    )
+
+    suspend fun emailBatchCancel(id: String): Result<Int> = api.rpc("email_batch_cancel", buildJsonObject { put("p_batch", id) })
+
+    /** Puts a file in the private bucket `email-files` and records it; returns its id (D314). */
+    suspend fun emailFileAdd(institutionId: String, name: String, mime: String, bytes: ByteArray): Result<String> {
+        val path = "$institutionId/${java.util.UUID.randomUUID()}"
+        api.guard { storageCall("object/email-files/$path", "POST", bytes, mime) }.onFailure { return Result.failure(it) }
+        return api.rpc(
+            "email_file_add",
+            buildJsonObject {
+                put("p_name", name)
+                put("p_mime", mime)
+                put("p_size", bytes.size)
+                put("p_path", path)
+            }
+        )
+    }
 
     suspend fun emailSendTest(): Result<Long> = api.rpc("email_send_test", buildJsonObject {})
 
