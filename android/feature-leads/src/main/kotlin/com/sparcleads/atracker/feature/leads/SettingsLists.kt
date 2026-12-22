@@ -45,8 +45,10 @@ import com.sparcleads.atracker.core.model.CampaignStat
 import com.sparcleads.atracker.core.model.DayRange
 import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.ListItem
+import com.sparcleads.atracker.core.model.PipelinePlan
 import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.StageColors
+import com.sparcleads.atracker.core.model.StageLeads
 import com.sparcleads.atracker.core.model.StageRequirement
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
@@ -107,8 +109,18 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
     var papers by remember { mutableStateOf<List<AdmissionPaper>>(emptyList()) }
     var fields by remember { mutableStateOf<List<FieldDef>>(emptyList()) }
 
+    // stages (D305): which courses use each, its leads, and where they go when it is switched off
+    var courses by remember { mutableStateOf<List<ListItem>>(emptyList()) }
+    var counts by remember { mutableStateOf<List<StageLeads>>(emptyList()) }
+    var course by remember { mutableStateOf<String?>(null) }
+    var moving by remember { mutableStateOf<StageMove?>(null) }
+
     fun reload() {
         scope.launch { repo.listItems(list).onSuccess { items = it }.onFailure { e -> error = e.message } }
+        if (list == SettingsList.STAGES) {
+            scope.launch { repo.listItems(SettingsList.COURSES).onSuccess { r -> courses = r.filter { it.isActive } } }
+            scope.launch { repo.pipelineCounts().onSuccess { counts = it } }
+        }
         if (list == SettingsList.CAMPAIGNS) {
             scope.launch { repo.listItems(SettingsList.SOURCES).onSuccess { sources = it } }
             scope.launch { repo.campaignStats().onSuccess { r -> stats = r.associateBy { it.campaignId } } }
@@ -134,6 +146,21 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
         }
     }
 
+    fun finish(result: Result<Unit>) {
+        result.onSuccess { error = null }.onFailure { e -> error = e.message }
+        reload()
+    }
+
+    /** On: the course goes through this stage. Off with leads in it: ask where they go first. */
+    fun useForCourse(item: ListItem, courseId: String, on: Boolean) {
+        val n = PipelinePlan.leadsIn(counts, item.id, courseId)
+        if (!on && n > 0) {
+            moving = StageMove(item, n, courseId)
+            return
+        }
+        scope.launch { finish(if (on) repo.useStage(item.id, courseId) else repo.retireStage(item.id, null, courseId)) }
+    }
+
     /** Stages move by swapping sort_order with the neighbour (§2.12.2 ↑/↓). */
     fun move(item: ListItem, up: Boolean) {
         val open = items.orEmpty().filter { it.kind == "open" }.sortedBy { it.sortOrder }
@@ -157,9 +184,18 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
             papers = papers,
             fields = fields,
             onSave = { row ->
-                save(editing?.id, row) {
-                    adding = false
+                val old = editing
+                val off = row["is_active"]?.toString() == "false"
+                val n = old?.let { PipelinePlan.leadsIn(counts, it.id) } ?: 0
+                if (list == SettingsList.STAGES && old != null && old.kind == "open" && off && n > 0) {
+                    // the leads move first; the other changes of the sheet are saved after
+                    moving = StageMove(old, n, courseId = null, save = row)
                     editing = null
+                } else {
+                    save(old?.id, row) {
+                        adding = false
+                        editing = null
+                    }
                 }
             },
             onDelete = editing?.takeIf { !it.isSystem }?.let { e ->
@@ -177,6 +213,24 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
                 adding = false
                 editing = null
             }
+        )
+    }
+
+    moving?.let { m ->
+        StageMoveSheet(
+            move = m,
+            targets = PipelinePlan.targets(items.orEmpty(), m.stage, m.courseId, counts),
+            onMove = { to ->
+                moving = null
+                scope.launch {
+                    repo.retireStage(m.stage.id, to, m.courseId)
+                        .onSuccess {
+                            finish(m.save?.let { row -> repo.saveItem(list, m.stage.id, row).map { } } ?: Result.success(Unit))
+                        }
+                        .onFailure { e -> finish(Result.failure(e)) }
+                }
+            },
+            onDismiss = { moving = null }
         )
     }
 
@@ -199,6 +253,14 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
                         } else {
                             list2 to emptyList()
                         }
+                        val picked = course?.takeIf { id -> courses.any { it.id == id } }
+                        if (list == SettingsList.STAGES && courses.isNotEmpty()) {
+                            item { CourseChips(courses, picked, onPick = { course = it }) }
+                        }
+                        if (picked != null) {
+                            item { CourseStages(openRows.filter { it.isActive }, picked, counts, ::useForCourse) }
+                            return@LazyColumn
+                        }
                         item {
                             RowGroup(
                                 rows = openRows.map<ListItem, @Composable () -> Unit> { item ->
@@ -208,6 +270,7 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
                                             list,
                                             sources = sources,
                                             stat = stats[item.id],
+                                            leads = PipelinePlan.leadsIn(counts, item.id),
                                             onClick = { editing = item },
                                             onUp = if (list == SettingsList.STAGES) ({ move(item, true) }) else null,
                                             onDown = if (list == SettingsList.STAGES) ({ move(item, false) }) else null
@@ -241,7 +304,8 @@ internal fun ItemRow(
     sources: List<ListItem> = emptyList(),
     stat: CampaignStat? = null,
     onUp: (() -> Unit)? = null,
-    onDown: (() -> Unit)? = null
+    onDown: (() -> Unit)? = null,
+    leads: Int = 0
 ) {
     val c = At.colors
     Row(
@@ -255,6 +319,7 @@ internal fun ItemRow(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(localName(item.name, item.nameBn), style = At.type.name, color = if (item.isActive) c.text else c.textMuted)
             val marks = listOfNotNull(
+                leads.takeIf { it > 0 }?.let { stringResource(S.string.stage_leads_count, it) },
                 item.requirements.size.takeIf { it > 0 }?.let { stringResource(S.string.stage_needs_count, it) },
                 item.staleDays?.let { stringResource(S.string.stage_stale_mark, it) },
                 if (item.askDate) stringResource(S.string.settings_asks_date, item.dateLabel ?: "") else null,

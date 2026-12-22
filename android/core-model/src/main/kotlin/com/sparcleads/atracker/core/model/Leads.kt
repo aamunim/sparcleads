@@ -556,6 +556,31 @@ data class MergePreview(
 @Serializable
 data class SameNumberLead(val id: String, val name: String, val phone: String? = null)
 
+/** `pipeline_counts`: the leads of one course (null = none chosen) in one stage (D305). */
+@Serializable
+data class StageLeads(
+    @SerialName("stage_id") val stageId: String,
+    @SerialName("course_id") val courseId: String? = null,
+    val leads: Int = 0
+)
+
+/** What the pipeline screen needs to know before a stage is switched off or taken off a course. */
+object PipelinePlan {
+    fun leadsIn(counts: List<StageLeads>, stageId: String, courseId: String? = null): Int =
+        counts.filter { it.stageId == stageId && (courseId == null || it.courseId == courseId) }.sumOf { it.leads }
+
+    fun uses(stage: ListItem, courseId: String): Boolean = stage.courseIds == null || courseId in stage.courseIds
+
+    /** Stages that can take the leads of [from] ([courseId] = only that course's leads move); `stage_retire` checks the same. */
+    fun targets(stages: List<ListItem>, from: ListItem, courseId: String?, counts: List<StageLeads>): List<ListItem> {
+        val courses = courseId?.let { setOf(it) }
+            ?: counts.filter { it.stageId == from.id && it.leads > 0 }.mapNotNull { it.courseId }.toSet()
+        return stages
+            .filter { s -> s.id != from.id && s.kind == "open" && s.isActive && courses.all { uses(s, it) } }
+            .sortedBy { it.sortOrder }
+    }
+}
+
 /** A row of a Settings list (§2.12): courses, sources, Not Now reasons, tags, lead types or stages. */
 @Serializable
 data class ListItem(
@@ -574,6 +599,8 @@ data class ListItem(
     @SerialName("follow_up_days") val followUpDays: Int? = null,
     val requirements: List<StageRequirement> = emptyList(),
     @SerialName("stale_days") val staleDays: Int? = null,
+    /** Stages: the courses that use it; null = every course (D305). */
+    @SerialName("course_ids") val courseIds: List<String>? = null,
     /** Campaigns (D240): where the leads come from, what it cost and when it ran. */
     @SerialName("source_id") val sourceId: String? = null,
     val cost: Double? = null,

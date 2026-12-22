@@ -5795,5 +5795,13 @@
   "stage_stale_mark": "Stale after %1$d days",
   "stage_missing": "Still needed: %1$s",
   "stage_move_anyway": "Move anyway (write why)",
-  "act_requirements_skipped": "Moved without what the stage needs"
+  "act_requirements_skipped": "Moved without what the stage needs",
+  "stage_all_courses": "All courses",
+  "stage_leads_count": "%1$d leads",
+  "stage_course_hint": "Switch on the stages this course goes through.",
+  "stage_move_title": "Move the leads first",
+  "stage_move_body": "%1$d leads are in %2$s. Where should they go?",
+  "stage_move_quiet": "Automation rules and messages do not run for this move.",
+  "stage_move_button": "Move",
+  "stage_move_none": "No stage can take these leads. Add one first."
 }

@@ -5795,5 +5795,13 @@
   "stage_stale_mark": "%1$d দিনে পুরোনো",
   "stage_missing": "বাকি আছে: %1$s",
   "stage_move_anyway": "তবুও সরান (কারণ লিখুন)",
-  "act_requirements_skipped": "ধাপের শর্ত ছাড়াই সরানো হয়েছে"
+  "act_requirements_skipped": "ধাপের শর্ত ছাড়াই সরানো হয়েছে",
+  "stage_all_courses": "সব কোর্স",
+  "stage_leads_count": "%1$dটি লিড",
+  "stage_course_hint": "এই কোর্স যেসব ধাপ দিয়ে যায়, সেগুলো চালু রাখুন।",
+  "stage_move_title": "আগে লিডগুলো সরান",
+  "stage_move_body": "%2$s ধাপে %1$dটি লিড আছে। এগুলো কোথায় যাবে?",
+  "stage_move_quiet": "এভাবে সরালে অটোমেশন রুল চলবে না, কোনো মেসেজও যাবে না।",
+  "stage_move_button": "সরান",
+  "stage_move_none": "এই লিডগুলো নেওয়ার মতো কোনো ধাপ নেই। আগে একটা ধাপ যোগ করুন।"
 }

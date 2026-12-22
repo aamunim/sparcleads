@@ -203,6 +203,7 @@ import com.sparcleads.atracker.core.model.SmsTestResult
 import com.sparcleads.atracker.core.model.SmsTestSent
 import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.model.StageCheck
+import com.sparcleads.atracker.core.model.StageLeads
 import com.sparcleads.atracker.core.model.StructCopyResult
 import com.sparcleads.atracker.core.model.Structure
 import com.sparcleads.atracker.core.model.StudentRefPreview
@@ -2456,6 +2457,27 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun listItems(list: SettingsList): Result<List<ListItem>> = api.guard {
         api.supabase.postgrest.from(list.table).select { order("sort_order", Order.ASCENDING) }.decodeList<ListItem>()
     }
+
+    /** Leads per stage and course, for the pipeline screen (D305). */
+    suspend fun pipelineCounts(): Result<List<StageLeads>> = api.rpc("pipeline_counts")
+
+    /** Switches a stage off, or takes [courseId] off it; its leads go to [toStageId]. */
+    suspend fun retireStage(stageId: String, toStageId: String?, courseId: String?): Result<Unit> = api.rpcUnit(
+        "stage_retire",
+        buildJsonObject {
+            put("p_stage_id", stageId)
+            put("p_to_stage_id", toStageId)
+            put("p_course_id", courseId)
+        }
+    )
+
+    suspend fun useStage(stageId: String, courseId: String): Result<Unit> = api.rpcUnit(
+        "stage_use",
+        buildJsonObject {
+            put("p_stage_id", stageId)
+            put("p_course_id", courseId)
+        }
+    )
 
     /** Leads, open leads and admissions per campaign (D240). */
     suspend fun campaignStats(): Result<List<CampaignStat>> = api.rpc<List<CampaignStat>>("campaign_stats")

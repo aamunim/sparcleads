@@ -1,4 +1,3 @@
-
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
@@ -6500,6 +6499,9 @@ isOneToOne: false
 "payment_receipt":
 { Args: { "p_id": string }; Returns: Json
                            },
+"pipeline_counts":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "plan_status":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -7155,6 +7157,12 @@ isOneToOne: false
                            },
 "stage_check":
 { Args: { "p_lead_id": string,"p_stage_id": string }; Returns: Json
+                           },
+"stage_retire":
+{ Args: { "p_course_id"?: string,"p_stage_id": string,"p_to_stage_id"?: string }; Returns: number
+                           },
+"stage_use":
+{ Args: { "p_course_id": string,"p_stage_id": string }; Returns: undefined
                            },
 "star_lead":
 { Args: { "p_lead_id": string,"p_on": boolean }; Returns: undefined
