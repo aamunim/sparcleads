@@ -1375,6 +1375,17 @@ internal fun SecurityPolicyBody(
                         }
                     )
                 }
+                RowGroup(
+                    rows = listOf {
+                        SetSwitchLine(
+                            stringResource(S.string.is_sec_sms_sign_in),
+                            stringResource(S.string.is_sec_sms_sign_in_sub),
+                            form.smsSignIn
+                        ) {
+                            onChange(form.copy(smsSignIn = it))
+                        }
+                    }
+                )
                 CapText(stringResource(S.string.is_sec_app_lock), Modifier.padding(start = 4.dp, top = 4.dp))
                 AtCard {
                     Segmented(

@@ -8,6 +8,7 @@ import { geminiTest } from './gemini.ts';
 import { runChances } from './chance.ts';
 import { runChats } from './chat.ts';
 import { runCredits } from './credit.ts';
+import { runSmsDrafts } from './sms.ts';
 import { runSupervisor } from './supervisor.ts';
 import { type Deps, type Provider, rpc } from './core.ts';
 
@@ -54,6 +55,7 @@ async function runTests(deps: Deps): Promise<number> {
 export const JOBS: ((deps: Deps) => Promise<number>)[] = [
   runTests,
   runChats,
+  runSmsDrafts,
   runChances,
   runCredits,
   runSupervisor,

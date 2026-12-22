@@ -41,7 +41,15 @@ class SecurityPolicyTest {
     @Test fun formKeepsTheNewParts() {
         val base = Json.parseToJsonElement("""{"integrity": {"on_fail": "block"}}""").jsonObject
         val form =
-            SecurityForm(bySms = true, byEmail = false, appLockMode = "required", appLockMaxMin = 5, noReuseLast = 3, expiryDays = 90)
+            SecurityForm(
+                bySms = true,
+                smsSignIn = true,
+                byEmail = false,
+                appLockMode = "required",
+                appLockMaxMin = 5,
+                noReuseLast = 3,
+                expiryDays = 90
+            )
         val saved = form.into(base)
         assertEquals(form, SecurityForm.from(saved))
         assertTrue(saved["integrity"] is JsonObject)

@@ -25,6 +25,25 @@ class SupabaseRpc(val supabase: SupabaseClient) {
         Unit
     }
 
+    /** POSTs JSON to a public Edge Function (nobody needs to be signed in) and gives back its JSON, errors too. */
+    suspend fun function(name: String, body: JsonObject): String = withContext(Dispatchers.IO) {
+        val base = supabase.supabaseUrl.let { if (it.startsWith("http")) it else "https://$it" }
+        val conn = URL("$base/functions/v1/$name").openConnection() as HttpURLConnection
+        try {
+            conn.requestMethod = "POST"
+            conn.connectTimeout = 20_000
+            conn.readTimeout = 30_000
+            conn.setRequestProperty("apikey", supabase.supabaseKey)
+            conn.setRequestProperty("Content-Type", "application/json")
+            conn.doOutput = true
+            conn.outputStream.use { it.write(body.toString().toByteArray()) }
+            val stream = if (conn.responseCode in 200..299) conn.inputStream else conn.errorStream
+            stream?.use { it.readBytes().decodeToString() }.orEmpty()
+        } finally {
+            conn.disconnect()
+        }
+    }
+
     /** A Storage REST call as the signed-in person; the bucket's policies decide. */
     suspend fun storage(
         rest: String,

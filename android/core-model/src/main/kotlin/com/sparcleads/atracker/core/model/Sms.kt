@@ -190,3 +190,9 @@ data class LeadSms(
 object SmsFields {
     val all = listOf("{first_name}", "{name}", "{course}", "{stage}", "{student_id}", "{fee_due}", "{owner}", "{owner_phone}")
 }
+
+/** AI drafts for the SMS Center (D313). [status]: pending, working, done or failed. */
+@Serializable
+data class SmsAiResult(val status: String = "pending", val drafts: List<String> = emptyList()) {
+    val waiting: Boolean get() = status == "pending" || status == "working"
+}

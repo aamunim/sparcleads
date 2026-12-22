@@ -162,6 +162,8 @@ data class SecurityForm(
     val byAuthenticator: Boolean = true,
     val byEmail: Boolean = true,
     val bySms: Boolean = false,
+    /** Members may sign in with a code to their mobile instead of a password (D313). */
+    val smsSignIn: Boolean = false,
     val appLockMode: String = "optional",
     val appLockMaxMin: Int = 15,
     val absoluteDays: Int = 30,
@@ -206,6 +208,7 @@ data class SecurityForm(
                     "lock_after" to JsonPrimitive(lockAfter),
                     "lock_minutes" to JsonPrimitive(lockMinutes)
                 ),
+                "sms_sign_in" to JsonPrimitive(smsSignIn),
                 "screen_protection" to part("screen_protection", "block_screenshots" to JsonPrimitive(blockScreenshots))
             )
         )
@@ -237,6 +240,7 @@ data class SecurityForm(
                 byAuthenticator = ways?.get("authenticator")?.jsonPrimitive?.booleanOrNull ?: d.byAuthenticator,
                 byEmail = ways?.get("email")?.jsonPrimitive?.booleanOrNull ?: d.byEmail,
                 bySms = ways?.get("sms")?.jsonPrimitive?.booleanOrNull ?: d.bySms,
+                smsSignIn = o?.get("sms_sign_in")?.jsonPrimitive?.booleanOrNull ?: d.smsSignIn,
                 appLockMode = lock.str("mode").ifBlank { d.appLockMode },
                 appLockMaxMin = lock.int("max_timeout_min") ?: d.appLockMaxMin,
                 absoluteDays = ses.int("absolute_days") ?: d.absoluteDays,

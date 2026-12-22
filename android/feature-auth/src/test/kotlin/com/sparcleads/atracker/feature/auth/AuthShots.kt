@@ -45,6 +45,26 @@ class AuthShots {
 
     @Test fun signInError() = shot("sign-in-error") { SignIn("Invalid login credentials") }
 
+    @Test fun smsNumber() = shot("sms-number") { Sms(sent = false) }
+
+    @Test fun smsCode() = shot("sms-code") { Sms(sent = true) }
+
+    @Composable
+    private fun Sms(sent: Boolean) = SmsSignInBody(
+        phone = "01300000001",
+        onPhone = {},
+        code = if (sent) "123" else "",
+        onCode = {},
+        sent = sent,
+        wait = 24,
+        busy = false,
+        error = null,
+        onSend = {},
+        onVerify = {},
+        onChangeNumber = {},
+        onBack = {}
+    )
+
     @Test fun message() = shot("message") {
         MessageScreen("Waiting for approval", "Greenfield College will let you in soon.") {
             TextButton(onClick = {}) { Text("Check again") }
