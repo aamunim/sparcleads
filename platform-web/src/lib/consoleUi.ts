@@ -79,7 +79,7 @@ export const taka = (n: number | null | undefined) => `৳${Math.round(Number(n)
 // Navigation: one list for the sidebar and the command palette.
 export type NavItem = { href: string; label: string; icon: IconName; badge?: 'support' | 'deletions'; keywords?: string };
 export type IconName =
-  | 'chart' | 'dashboard' | 'building' | 'plus' | 'card' | 'layers' | 'flag' | 'megaphone' | 'box' | 'chat' | 'alert'
+  | 'chart' | 'dashboard' | 'building' | 'plus' | 'download' | 'card' | 'layers' | 'flag' | 'megaphone' | 'box' | 'chat' | 'alert'
   | 'shield' | 'trash' | 'users' | 'settings' | 'search' | 'menu' | 'close' | 'logout' | 'arrow' | 'clock' | 'coin' | 'bolt'
   | 'book';
 

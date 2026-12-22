@@ -6,6 +6,7 @@ const PATHS: Record<IconName, string> = {
   building: 'M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6',
   chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   plus: 'M12 5v14M5 12h14',
+  download: 'M12 4v11M7 11l5 5 5-5M5 20h14',
   card: 'M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20',
   layers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',
   flag: 'M4 21V4h12l-2 4 2 4H4',
