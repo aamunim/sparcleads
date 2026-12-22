@@ -7,6 +7,7 @@ import { taka } from '@/lib/consoleUi';
 import { hoursMinutes } from '@/lib/web';
 import { OUTCOME, RATING, waLink, when } from '@/lib/webLeads';
 import { canTalk } from '@/lib/webFee';
+import { ownShown, type FieldDef } from '@/lib/webForm';
 import { choicesFor, itemName, type Lookups } from '@/lib/webLookups';
 import { canPay, type PayInfo } from '@/lib/webPay';
 import { ActForm } from './ActForm';
@@ -14,6 +15,7 @@ import { LeadActs } from './LeadActs';
 import { PaperList, type Papers } from './PaperList';
 
 type Lead = {
+  custom?: Record<string, unknown> | null;
   id: string; name: string | null; phone: string | null; alt_phone: string | null; extra_phones: string[] | null; whatsapp_number: string | null;
   email: string | null; area: string | null; guardian_name: string | null; guardian_phone: string | null; guardian_relation: string | null;
   source_id: string | null; rating: string | null; score: number | null; notes: string | null; stage_id: string; assigned_to: string | null;
@@ -32,7 +34,8 @@ type Fee = Omit<PayInfo, 'negotiations'> & {
   negotiations: { id: string; course_id: string; paid: number; course: string; course_bn: string | null; status: string; numbers: { full: number; discount: number; final: number } }[];
   payments: { id: string; kind: string; receipt_no: string | null; amount: number; method: string; paid_at: string; received_by: string | null; voided_at: string | null }[];
 };
-export type LeadData = { papers: Papers | null; places: string[]; fee: Fee | null; got: Got; touches: Touch[]; pipeline: Pipeline | null; starred: boolean; canAdmit: boolean; canCancel: boolean };
+type Own = { title: 'lead' | 'student'; defs: FieldDef[]; values: Record<string, unknown> };
+export type LeadData = { papers: Papers | null; places: string[]; fee: Fee | null; got: Got; touches: Touch[]; pipeline: Pipeline | null; starred: boolean; canAdmit: boolean; canCancel: boolean; own: Own[] };
 
 /** One lead with its newest calls, notes and stages. A merged lead gives the one it went into. */
 export async function readLead(id: string): Promise<LeadData | { error: string }> {
@@ -48,8 +51,17 @@ export async function readLead(id: string): Promise<LeadData | { error: string }
     supabase.rpc('can_mark_admitted'), supabase.rpc('can_cancel_admission'),
     supabase.rpc('touch_lead', { p_lead_id: id }), // counts as opened, as in the app
   ]);
+  // the institution's own fields (D229), and the student's own once admitted (D258)
+  const student = !!(pipeline.data as unknown as Pipeline | null)?.admission?.admitted_at;
+  const [leadDefs, studentDefs, studentGot] = await Promise.all([
+    supabase.rpc('fields_list', { p_entity: 'lead' }), student ? supabase.rpc('fields_list', { p_entity: 'student' }) : null, student ? supabase.rpc('student_fields', { p_lead_id: id }) : null,
+  ]);
+  const own: Own[] = [
+    { title: 'lead', defs: (leadDefs.data ?? []) as unknown as FieldDef[], values: got.lead.custom ?? {} },
+    { title: 'student', defs: (studentDefs?.data ?? []) as unknown as FieldDef[], values: (studentGot?.data as unknown as { values: Record<string, unknown> | null } | null)?.values ?? {} },
+  ];
   return {
-    got, touches: (touches.data ?? []) as unknown as Touch[], pipeline: pipeline.data as unknown as Pipeline | null,
+    own, got, touches: (touches.data ?? []) as unknown as Touch[], pipeline: pipeline.data as unknown as Pipeline | null,
     starred: !!star.data?.length, canAdmit: admit.data === true, canCancel: cancel.data === true,
     papers: papers.data as unknown as Papers | null, places: (places.data ?? []) as unknown as string[], fee: fee.data as unknown as Fee | null,
   };
@@ -57,6 +69,18 @@ export async function readLead(id: string): Promise<LeadData | { error: string }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return children ? <><dt>{label}</dt><dd>{children}</dd></> : null;
+}
+
+/** The filled own fields as rows, in the order the institution set. */
+function OwnRows({ own, t, lang }: { own: Own; t: T; lang: Lang }) {
+  return own.defs.map((f) => {
+    const x = ownShown(f, own.values[f.key], lang, t);
+    return x && (
+      <Row key={f.key} label={(lang === 'bn' && f.label_bn) || f.label_en}>
+        {x.href ? <a href={x.href} {...(f.type === 'url' && { target: '_blank', rel: 'noreferrer' })}>{x.text}</a> : <span style={{ whiteSpace: 'pre-wrap' }}>{x.text}</span>}
+      </Row>
+    );
+  });
 }
 
 /** The fee and its receipts, for people who use fees; taking and voiding by who may (D346). */
@@ -162,9 +186,13 @@ export function LeadBody({ data, look, t, lang, back }: { data: LeadData; look: 
         </Row>
         <Row label={t('Area')}>{lead.area}</Row>
         <Row label={t('Source')}>{name(look.sources, lead.source_id)}</Row>
+        {data.own.filter((o) => o.title === 'lead').map((o) => <OwnRows key={o.title} own={o} t={t} lang={lang} />)}
         <Row label={t('Score')}>{lead.score}</Row>
         <Row label={t('Added')}>{at(lead.created_at)}</Row>
       </dl>
+      {data.own.filter((o) => o.title === 'student' && o.defs.some((f) => ownShown(f, o.values[f.key], lang, t))).map((o) => (
+        <details key={o.title}><summary>{t('Student details')}</summary><dl className="kv"><OwnRows own={o} t={t} lang={lang} /></dl></details>
+      ))}
       <PaperList key={`papers-${lead.id}`} lead={lead.id} data={data.papers} places={data.places} back={back} />
       <FeeList key={`fee-${lead.id}`} data={data.fee} lead={lead.id} back={back} t={t} lang={lang} at={at} />
       <h3>{t('Last calls and notes')}</h3>

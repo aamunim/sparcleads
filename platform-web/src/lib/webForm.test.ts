@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { WEB_BN } from './webBn';
 import { BN } from './consoleBn';
-import { customToSave, EMPTY, nextValues, ownFields, problems, readValues, rulesFrom, sectionsOf, toRow, valuesFrom, type FieldDef, type Values } from './webForm';
+import { customToSave, EMPTY, nextValues, ownFields, problems, readValues, rulesFrom, sectionsOf, toRow, valuesFrom, type FieldDef, type Values, ownShown } from './webForm';
 
 const def = (key: string, type: string, config = {}, sort = 0): FieldDef => ({ id: key, key, type, label_en: key, label_bn: key, help_en: null, help_bn: null, config, sort, archived: false });
 const v = (x: Partial<Values>): Values => ({ ...EMPTY, name: 'Rahim', phone: '01300000001', ...x });
@@ -83,5 +83,20 @@ describe('what is saved', () => {
   it('trusts nothing about its shape', () => {
     expect(readValues(null)).toEqual(EMPTY);
     expect(readValues({ name: 5, courses: ['c', 1], custom: { a: 'x', b: {} } })).toEqual({ ...EMPTY, courses: ['c'], custom: { a: 'x' } });
+  });
+});
+
+describe('an own field to read', () => {
+  const f = (type: string, config: FieldDef['config'] = {}): FieldDef => ({ id: type, key: type, type, label_en: type, label_bn: type, help_en: null, help_bn: null, config, sort: 1, archived: false });
+  const show = (type: string, v: unknown, config: FieldDef['config'] = {}) => ownShown(f(type, config), v, 'en', (s) => s);
+  const options = [{ key: 'a', label_en: 'One', label_bn: 'এক' }, { key: 'b', label_en: 'Two' }];
+  it('names choices and leaves out what is empty', () => {
+    expect([show('dropdown', 'a', { options }), show('dropdown', 'gone', { options }), show('multi_select', ['a', 'b'], { options }), show('yes_no', false)]).toEqual([{ text: 'One' }, { text: 'gone' }, { text: 'One, Two' }, { text: 'No' }]);
+    expect(ownShown(f('multi_select', { options }), ['a', 'b'], 'bn', (s) => s)).toEqual({ text: 'এক, Two' });
+    expect([show('text', ''), show('text', null), show('multi_select', []), show('rating', 0), show('text', { x: 1 }), ownShown({ ...f('text'), archived: true }, 'x', 'en', (s) => s)]).toEqual([null, null, null, null, null, null]);
+  });
+  it('writes numbers, dates and links', () => {
+    expect([show('integer', 0), show('currency', 125000), show('rating', 4), show('date', '2010-03-05')]).toEqual([{ text: '0' }, { text: '৳1,25,000' }, { text: '★★★★' }, { text: '5 Mar 2010' }]);
+    expect([show('phone', '01300000001'), show('url', 'https://example.com'), show('url', 'javascript:alert(1)')]).toEqual([{ text: '01300000001', href: 'tel:01300000001' }, { text: 'https://example.com', href: 'https://example.com' }, { text: 'javascript:alert(1)' }]);
   });
 });
