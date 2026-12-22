@@ -7,6 +7,7 @@ import { hoursMinutes } from '@/lib/web';
 import { OUTCOME, RATING, waLink, when } from '@/lib/webLeads';
 import { choicesFor, itemName, type Lookups } from '@/lib/webLookups';
 import { LeadActs } from './LeadActs';
+import { PaperList, type Papers } from './PaperList';
 
 type Lead = {
   id: string; name: string | null; phone: string | null; alt_phone: string | null; extra_phones: string[] | null; whatsapp_number: string | null;
@@ -22,13 +23,12 @@ type Pipeline = {
   lost: { at: string; note: string | null; reason: string | null; by: string | null } | null;
   admission: { admitted_at: string | null; cancelled_at: string | null; course: string | null; batch: string | null; section: string | null; student_ref: string | null } | null;
 };
-type Papers = { required: number; received: number; kept_at: string | null; papers: { id: string; name: string; name_bn: string | null; is_required: boolean; applies: boolean; status: string | null; note: string | null }[] };
 type Fee = {
   enabled: boolean; can_use: boolean; paid: number; due: number | null;
   negotiations: { id: string; course: string; course_bn: string | null; status: string; numbers: { full: number; discount: number; final: number } }[];
   payments: { id: string; kind: string; receipt_no: string | null; amount: number; method: string; paid_at: string; received_by: string | null; voided_at: string | null }[];
 };
-export type LeadData = { papers: Papers | null; fee: Fee | null;  got: Got; touches: Touch[]; pipeline: Pipeline | null; starred: boolean };
+export type LeadData = { papers: Papers | null; places: string[]; fee: Fee | null; got: Got; touches: Touch[]; pipeline: Pipeline | null; starred: boolean };
 
 /** One lead with its newest calls, notes and stages. A merged lead gives the one it went into. */
 export async function readLead(id: string): Promise<LeadData | { error: string }> {
@@ -37,43 +37,21 @@ export async function readLead(id: string): Promise<LeadData | { error: string }
   if (error) return { error: error.message };
   const got = data as unknown as Got;
   if (got.redirect) return got.redirect === id ? { error: 'This lead no longer exists.' } : readLead(got.redirect);
-  const [touches, pipeline, star, papers, fee] = await Promise.all([
+  const [touches, pipeline, star, papers, fee, places] = await Promise.all([
     supabase.rpc('lead_touches', { p_lead_id: id, p_limit: 10 }), supabase.rpc('lead_pipeline', { p_lead_id: id }),
     supabase.from('lead_stars').select('lead_id').eq('lead_id', id).limit(1), // row security: only my own stars
-    supabase.rpc('lead_papers', { p_lead_id: id }), supabase.rpc('lead_fee', { p_lead_id: id }),
+    supabase.rpc('lead_papers', { p_lead_id: id }), supabase.rpc('lead_fee', { p_lead_id: id }), supabase.rpc('paper_place_suggestions'),
     supabase.rpc('touch_lead', { p_lead_id: id }), // counts as opened, as in the app
   ]);
   return {
     got, touches: (touches.data ?? []) as unknown as Touch[], pipeline: pipeline.data as unknown as Pipeline | null,
     starred: !!star.data?.length,
-    papers: papers.data as unknown as Papers | null, fee: fee.data as unknown as Fee | null,
+    papers: papers.data as unknown as Papers | null, places: (places.data ?? []) as unknown as string[], fee: fee.data as unknown as Fee | null,
   };
 }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return children ? <><dt>{label}</dt><dd>{children}</dd></> : null;
-}
-
-/** Which papers are in, read only. */
-function PaperList({ data, t, lang }: { data: Papers | null; t: T; lang: Lang }) {
-  const list = (data?.papers ?? []).filter((x) => x.applies);
-  if (!data || !list.length) return null;
-  return (
-    <details>
-      <summary>{t('Papers: {0} of {1} in', data.received, data.required)}</summary>
-      <ul className="list">
-        {list.map((x) => (
-          <li key={x.id}>
-            <span className="grow">{(lang === 'bn' && x.name_bn) || x.name}{!x.is_required && <span className="muted"> {t('(optional)')}</span>}{x.note && <span className="muted" style={{ display: 'block' }}>{x.note}</span>}</span>
-            <Pill tone={x.status === 'received' ? 'ok' : x.status === 'not_needed' || !x.is_required ? 'neutral' : 'warn'}>
-              {x.status === 'received' ? t('Received') : x.status === 'not_needed' ? t('Not needed') : t('Not received')}
-            </Pill>
-          </li>
-        ))}
-      </ul>
-      {data.kept_at && <p className="muted">{t('Kept at: {0}', data.kept_at)}</p>}
-    </details>
-  );
 }
 
 /** The fee and its receipts, read only and only for people who use fees. */
@@ -151,7 +129,7 @@ export function LeadBody({ data, look, t, lang, back }: { data: LeadData; look: 
         <Row label={t('Score')}>{lead.score}</Row>
         <Row label={t('Added')}>{at(lead.created_at)}</Row>
       </dl>
-      <PaperList data={data.papers} t={t} lang={lang} />
+      <PaperList key={`papers-${lead.id}`} lead={lead.id} data={data.papers} places={data.places} back={back} />
       <FeeList data={data.fee} t={t} lang={lang} at={at} />
       <h3>{t('Last calls and notes')}</h3>
       {data.touches.length === 0 && <p className="muted">{t('No call or note yet.')}</p>}

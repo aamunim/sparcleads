@@ -7,8 +7,8 @@ import { useT } from '@/components/console/Lang';
 import { safeBack } from '@/lib/webActs';
 
 /** A form that changes leads: an error stays by the form with what was typed, a success closes it and shows a short message. */
-export function ActForm({ back, children, className = 'stack', errorFirst, ...rest }: {
-  back: string; children: ReactNode; className?: string; errorFirst?: boolean;
+export function ActForm({ back, children, className = 'stack', errorFirst, keepOpen, ...rest }: {
+  back: string; children: ReactNode; className?: string; errorFirst?: boolean; keepOpen?: boolean;
 } & Omit<FormHTMLAttributes<HTMLFormElement>, 'action' | 'onSubmit'>) {
   const t = useT();
   const router = useRouter();
@@ -29,7 +29,7 @@ export function ActForm({ back, children, className = 'stack', errorFirst, ...re
           try { r = await changeLeads(data); } catch { r = { error: t('That did not reach the server. Check the internet and try again.') }; }
           if ('error' in r) { setError(r.error); return; }
           form.reset();
-          form.closest('details')?.removeAttribute('open');
+          if (!keepOpen) form.closest('details')?.removeAttribute('open');
           const to = safeBack(back);
           router.replace(`${to}${to.includes('?') ? '&' : '?'}msg=${encodeURIComponent(r.done)}`, { scroll: false });
         });

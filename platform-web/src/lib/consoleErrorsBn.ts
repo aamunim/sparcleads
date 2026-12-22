@@ -182,4 +182,13 @@ export const ERRORS_BN: [en: string, bn: string][] = [
   ['{0} has a choice that does not exist.', '{0} ঘরের বাছাইটা আর নেই।'],
   ['Not a valid mobile number: {0}', 'মোবাইল নম্বর ঠিক নয়: {0}'],
   ['Unknown record type.', 'কোন ধরনের তথ্য বোঝা যায়নি।'],
+  // papers on the website (D345)
+  ['This institution is read-only.', 'এই প্রতিষ্ঠানে এখন শুধু দেখা যায়, বদলানো যায় না।'],
+  ['The applicant took this file back.', 'আবেদনকারী এই ফাইলটা ফেরত নিয়েছেন।'],
+  ['This file was already checked.', 'এই ফাইলটা আগেই দেখা হয়েছে।'],
+  ['Say what is wrong, so that the applicant can fix it.', 'কী ভুল তা লিখুন, যেন আবেদনকারী ঠিক করতে পারেন।'],
+  ['Paper not found.', 'কাগজটা পাওয়া যায়নি।'],
+  ['Unknown status.', 'অবস্থাটা বোঝা যায়নি।'],
+  ['Unknown copy type.', 'কপির ধরন বোঝা যায়নি।'],
+  ['Only a received original can be handed back.', 'শুধু পাওয়া মূল কপি ফেরত দেওয়া যায়।'],
 ];
