@@ -76,3 +76,30 @@ Deno.test('a bad token shape and an unknown token both look like not found', asy
   assertEquals(unknown.status, 404);
   assertEquals(await unknown.text(), 'no');
 });
+
+Deno.test('a delivery report goes to its own function', async () => {
+  const f = fake();
+  const res = await handle(
+    new Request(
+      `https://x/functions/v1/sms-inbound/report/${TOKEN}?msgid=M-7&status=DELIVRD&msisdn=8801300000004`,
+    ),
+    f.deps,
+  );
+  assertEquals(res.status, 200);
+  assertEquals(f.calls[0], {
+    p_token: TOKEN,
+    p_ref: 'M-7',
+    p_status: 'DELIVRD',
+    p_phone: '8801300000004',
+  });
+});
+
+Deno.test('a report without a number or a status is refused', async () => {
+  const f = fake();
+  const res = await handle(
+    new Request(`https://x/functions/v1/sms-inbound/report/${TOKEN}?status=DELIVRD`),
+    f.deps,
+  );
+  assertEquals(res.status, 400);
+  assertEquals(f.calls.length, 0);
+});

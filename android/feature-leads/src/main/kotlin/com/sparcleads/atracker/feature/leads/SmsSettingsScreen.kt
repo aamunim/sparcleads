@@ -32,12 +32,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.MessagingInbound
 import com.sparcleads.atracker.core.model.RoleChoice
 import com.sparcleads.atracker.core.model.SmsAdmin
 import com.sparcleads.atracker.core.model.SmsBalance
@@ -56,6 +58,7 @@ import com.sparcleads.atracker.core.ui.ListLine
 import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.RowGroup
 import com.sparcleads.atracker.core.ui.Segmented
+import java.time.ZoneId
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
@@ -82,6 +85,9 @@ fun SmsSettingsScreen(repo: LeadRepository, onHistory: () -> Unit, onBack: () ->
     var editSender by remember { mutableStateOf<Pair<SmsProvider, SmsSender?>?>(null) }
     var confirm by remember { mutableStateOf<Pair<String, suspend () -> Result<Unit>>?>(null) }
     var balance by remember { mutableStateOf<SmsBalance?>(null) }
+    var link by remember { mutableStateOf<MessagingInbound?>(null) }
+    val context = LocalContext.current
+    val copied = stringResource(S.string.mr_copied)
     val scope = rememberCoroutineScope()
     BackHandler(onBack = onBack)
     LaunchedEffect(reload) {
@@ -95,6 +101,8 @@ fun SmsSettingsScreen(repo: LeadRepository, onHistory: () -> Unit, onBack: () ->
             }
         }
         if (roles.isEmpty()) repo.roleChoices().onSuccess { roles = it }
+        // only for people who manage messaging rules; without it the card stays away
+        if (link == null) repo.inboundLink().onSuccess { link = it }
     }
     fun ask(q: String, run: suspend () -> Result<Unit>) {
         confirm = q to run
@@ -234,6 +242,12 @@ fun SmsSettingsScreen(repo: LeadRepository, onHistory: () -> Unit, onBack: () ->
                 }
             }
             Button(onClick = { newProvider = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(S.string.sms_add_company)) }
+            link?.takeIf { it.token.isNotEmpty() && d.providers.isNotEmpty() }?.let { l ->
+                SmsReportLink(repo.smsReportBase(), l) {
+                    copyText(context, it)
+                    android.widget.Toast.makeText(context, copied, android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
             TextButton(onClick = onHistory) { Text(stringResource(S.string.sms_sent_so_far)) }
 
             val active = d.providers.firstOrNull { it.isActive }
@@ -309,6 +323,30 @@ fun SmsSettingsScreen(repo: LeadRepository, onHistory: () -> Unit, onBack: () ->
             },
             dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(S.string.common_close)) } }
         )
+    }
+}
+
+/** The address an SMS company calls to say what was delivered (D312), and when it last did. */
+@Composable
+internal fun SmsReportLink(base: String, link: MessagingInbound, onCopy: (String) -> Unit) {
+    val c = At.colors
+    AtCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(S.string.sms_report_t), style = At.type.name, color = c.text)
+            Text(stringResource(S.string.sms_report_d), style = At.type.bodySmall, color = c.textMuted)
+            Text(
+                base.substringAfter("//").substringBefore("/") + "/…/report/" + link.token.take(6) + "…",
+                style = At.type.bodySmall,
+                color = c.textMuted
+            )
+            val last = LeadTime.dayTime(link.lastReportAt, ZoneId.systemDefault())
+            Text(
+                if (last == null) stringResource(S.string.sms_report_none) else stringResource(S.string.sms_report_last, last),
+                style = At.type.bodySmall,
+                color = if (last == null) c.textMuted else c.ok.fg
+            )
+            FilterPill(stringResource(S.string.mr_copy), selected = false, icon = AtIcons.Copy, onClick = { onCopy(base + link.token) })
+        }
     }
 }
 

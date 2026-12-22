@@ -22,7 +22,8 @@ private fun JsonObject.words(key: String): List<String> =
 data class MessagingInbound(
     val token: String = "",
     @SerialName("created_at") val createdAt: String? = null,
-    @SerialName("last_received_at") val lastReceivedAt: String? = null
+    @SerialName("last_received_at") val lastReceivedAt: String? = null,
+    @SerialName("last_report_at") val lastReportAt: String? = null
 )
 
 @Serializable

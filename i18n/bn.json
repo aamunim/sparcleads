@@ -2462,7 +2462,7 @@
   "sms_sender_default": "ডিফল্ট",
   "sms_p_name": "কোম্পানির নাম",
   "sms_p_url": "পাঠানোর লিংক",
-  "sms_p_url_hint": "মান যেখানে বসবে সেখানে {api_key}, {sender_id}, {number} ও {message} লিখুন।",
+  "sms_p_url_hint": "মান যেখানে বসবে সেখানে {api_key}, {sender_id}, {number} ও {message} লিখুন। কোম্পানি নিজের রেফারেন্স পাঠাতে দিলে সেখানে {ref} লিখুন।",
   "sms_p_format": "ফোন নম্বরের ধরন",
   "sms_p_key": "এপিআই কী",
   "sms_p_key_saved": "সংরক্ষিত (…%1$s)। রাখতে চাইলে খালি রাখুন।",
@@ -5886,5 +5886,15 @@
   "bld_schedule_month_day": "মাসের কত তারিখ",
   "bld_schedule_mail": "ইমেইলেও পাঠান",
   "bld_schedule_mail_hint": "যে ঠিকানায় সাইন ইন করেন সেখানে যাবে। যিনি এই নোটিশ বন্ধ রেখেছেন তিনি ইমেইল পাবেন না।",
-  "bld_schedule_mail_short": "ইমেইল"
+  "bld_schedule_mail_short": "ইমেইল",
+  "smsc_filters": "ফিল্টার",
+  "smsc_filters_n": "ফিল্টার · %1$d",
+  "smsc_filter_apply": "এই ফিল্টার লাগান",
+  "smsc_filter_apply_n": "লাগান · %1$d জন পাবেন",
+  "smsc_st_delivered": "পৌঁছেছে",
+  "smsc_st_undelivered": "পৌঁছায়নি",
+  "sms_report_t": "ডেলিভারি রিপোর্ট",
+  "sms_report_d": "এই ঠিকানা আপনার SMS কোম্পানিকে ডেলিভারি রিপোর্ট (DLR) URL হিসেবে দিন। তাহলে কোন SMS ফোনে পৌঁছেছে তা হিস্ট্রিতে দেখা যাবে। ঠিকানাটি গোপন রাখুন।",
+  "sms_report_none": "এখনো কোনো রিপোর্ট আসেনি।",
+  "sms_report_last": "শেষ রিপোর্ট: %1$s"
 }
