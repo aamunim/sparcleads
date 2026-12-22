@@ -77,7 +77,7 @@ class LeadActionShots {
     @Test fun bulk() {
         rule.setContent {
             AppTheme {
-                BulkTiles({}, {}, {}, {}, {}, {}, {}, {})
+                BulkTiles({}, {}, {}, {}, {}, {}, {}, {}, {})
             }
         }
         rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/lead-bulk-tiles.png")
