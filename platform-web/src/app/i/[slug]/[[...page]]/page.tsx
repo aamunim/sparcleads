@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { PageLangProvider, PageLangSwitch } from '@/components/PageLang';
+import { getPageLang } from '@/lib/pageLangServer';
 import { isValidSlug } from '@/lib/publicPath';
 import { fetchResults, resultsView, type ResultRow } from '@/lib/publicResults';
 import { collegeName, fetchFormInfo, tabTitle, type FormInfo } from '@/lib/publicForm';
@@ -47,14 +49,21 @@ function Closed() {
   );
 }
 
-function FormPage({ slug, info, refCode }: { slug: string; info: FormInfo; refCode: string | null }) {
+async function FormPage({ slug, info, refCode }: { slug: string; info: FormInfo; refCode: string | null }) {
+  const lang = await getPageLang();
+  const college = collegeName(info, lang);
   return (
-    <main>
-      <header style={{ background: '#1f6f4a', color: '#fff', padding: '12px 16px', margin: '-8px -8px 12px' }}>
-        <strong>{collegeName(info)}</strong>
-        {info.institution && info.institution !== collegeName(info) && <div style={{ opacity: 0.85 }}>{info.institution}</div>}
-      </header>
-      <AdmissionForm slug={slug} info={info} refCode={refCode} />
+    <main lang={lang}>
+      <PageLangProvider lang={lang}>
+        <header style={{ background: '#1f6f4a', color: '#fff', padding: '6px 16px', margin: '-8px -8px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+          <div>
+            <strong>{college}</strong>
+            {info.institution && info.institution !== college && <div style={{ opacity: 0.85 }}>{info.institution}</div>}
+          </div>
+          <PageLangSwitch />
+        </header>
+        <AdmissionForm slug={slug} info={info} refCode={refCode} />
+      </PageLangProvider>
     </main>
   );
 }

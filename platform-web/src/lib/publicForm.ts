@@ -1,6 +1,8 @@
 // The public refer and apply pages (spec §6.3 [03 §14], decisions D201):
 // /i/<slug>/refer/<code> and /i/<slug>/apply[?ref=<code>]. One request to load, one to send.
 
+import { nameIn, say, type PageLang } from "./pageLang";
+
 export type FormCourse = {
   id: string;
   name: string;
@@ -185,6 +187,21 @@ export const CALL_TIMES = [
   "সন্ধ্যা",
   "যেকোনো সময়",
 ] as const;
+export const ANY_TIME = CALL_TIMES[4];
+
+const CHOICES_EN: Record<string, string> = {
+  "স্নাতক (অনার্স/ডিগ্রি)": "Bachelor (honours / degree)",
+  স্নাতকোত্তর: "Master's",
+  অন্যান্য: "Other",
+  সকাল: "Morning",
+  দুপুর: "Noon",
+  বিকাল: "Afternoon",
+  সন্ধ্যা: "Evening",
+  "যেকোনো সময়": "Any time",
+};
+/** What a choice is called on the page. The office always gets the Bangla value, whatever the page's language. */
+export const choiceName = (v: string, lang: PageLang): string =>
+  (lang === "en" && CHOICES_EN[v]) || v;
 
 /** 01XXXXXXXXX from what people type (spaces, dashes, +880 / 880). Null when it is not a BD mobile. */
 export function bdMobile(raw: string): string | null {
@@ -197,8 +214,11 @@ export function bdMobile(raw: string): string | null {
   return /^01[3-9]\d{8}$/.test(d) ? d : null;
 }
 
-export function collegeName(info: FormInfo): string {
-  return info.short_name || info.institution_bn || info.institution || "";
+export function collegeName(info: FormInfo, lang: PageLang = "bn"): string {
+  return (
+    info.short_name ||
+    nameIn(lang, { name: info.institution, name_bn: info.institution_bn })
+  );
 }
 
 /** The tab title names the inviter when there is one. */
@@ -263,28 +283,74 @@ export function validate(f: FormFields, info: FormInfo): FieldError | null {
   return null;
 }
 
-const ERRORS: Record<string, string> = {
-  name: "অনুগ্রহ করে আপনার পুরো নাম লিখুন।",
-  phone: "সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)।",
-  branch: "একটি শাখা বেছে নিন।",
-  course: "একটি কোর্স বেছে নিন।",
-  required: "তারকা (*) দেওয়া সব ঘর পূরণ করুন।",
-  number: "সংখ্যার ঘরে শুধু সংখ্যা লিখুন।",
-  busy: "এই মুহূর্তে অনেকে ফর্ম পাঠাচ্ছেন। কয়েক মিনিট পর আবার চেষ্টা করুন।",
-  too_many:
+const ERRORS: Record<string, [bn: string, en: string]> = {
+  name: [
+    "অনুগ্রহ করে আপনার পুরো নাম লিখুন।",
+    "Please type your full name.",
+  ],
+  phone: [
+    "সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)।",
+    "Give a right mobile number (01XXXXXXXXX).",
+  ],
+  branch: [
+    "একটি শাখা বেছে নিন।",
+    "Choose a branch.",
+  ],
+  course: [
+    "একটি কোর্স বেছে নিন।",
+    "Choose a course.",
+  ],
+  required: [
+    "তারকা (*) দেওয়া সব ঘর পূরণ করুন।",
+    "Fill in every box with a star (*).",
+  ],
+  number: [
+    "সংখ্যার ঘরে শুধু সংখ্যা লিখুন।",
+    "Write only numbers in number boxes.",
+  ],
+  busy: [
+    "এই মুহূর্তে অনেকে ফর্ম পাঠাচ্ছেন। কয়েক মিনিট পর আবার চেষ্টা করুন।",
+    "Many people are sending the form right now. Try again in a few minutes.",
+  ],
+  too_many: [
     "এই নম্বর থেকে অনেকবার পাঠানো হয়েছে। এক ঘণ্টা পর আবার চেষ্টা করুন।",
-  expired: "পাতাটি অনেকক্ষণ খোলা ছিল। পাতাটি রিফ্রেশ করে আবার পাঠান।",
-  closed: "এই ফর্মটি এখন বন্ধ আছে।",
-  invalid: "তথ্যগুলো আবার দেখে পাঠান।",
-  wrong_code: "কোডটি মেলেনি। আবার চেষ্টা করুন।",
-  wait: "একটু পরে নতুন কোড চাইতে পারবেন।",
-  code_limit:
+    "This number was sent too many times. Try again in an hour.",
+  ],
+  expired: [
+    "পাতাটি অনেকক্ষণ খোলা ছিল। পাতাটি রিফ্রেশ করে আবার পাঠান।",
+    "The page was open for a long time. Refresh it and send again.",
+  ],
+  closed: [
+    "এই ফর্মটি এখন বন্ধ আছে।",
+    "This form is closed now.",
+  ],
+  invalid: [
+    "তথ্যগুলো আবার দেখে পাঠান।",
+    "Look at the answers again, then send.",
+  ],
+  wrong_code: [
+    "কোডটি মেলেনি। আবার চেষ্টা করুন।",
+    "The code does not match. Try again.",
+  ],
+  wait: [
+    "একটু পরে নতুন কোড চাইতে পারবেন।",
+    "You can ask for a new code a little later.",
+  ],
+  code_limit: [
     "এখন আর নতুন কোড পাঠানো যাচ্ছে না। কিছুক্ষণ পর ফর্মটি আবার পাঠান।",
-  network: "ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করুন।",
+    "No more new codes now. Send the form again later.",
+  ],
+  network: [
+    "ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করুন।",
+    "No connection. Try again.",
+  ],
 };
 
-export function errorText(code: string | null | undefined): string {
-  return ERRORS[code ?? ""] ?? ERRORS.invalid;
+export function errorText(
+  code: string | null | undefined,
+  lang: PageLang = "bn",
+): string {
+  return say(lang)(...(ERRORS[code ?? ""] ?? ERRORS.invalid));
 }
 
 export function rpcUrl(name: string): string | null {

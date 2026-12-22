@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { usePageLang, useSay } from "@/components/PageLang";
+import { nameIn } from "@/lib/pageLang";
 import { SELF_TOKEN } from "@/lib/selfService";
 import {
+  ANY_TIME,
   bdMobile,
   CALL_TIMES,
+  choiceName,
   collegeName,
   customValues,
   EDUCATION,
@@ -65,10 +68,13 @@ const box: React.CSSProperties = {
 
 function Chips({
   options,
+  names,
   value,
   onPick,
 }: {
   options: readonly string[];
+  /** What to show for a value; the value itself is what is sent. */
+  names: (v: string) => string;
   value: string;
   onPick: (v: string) => void;
 }) {
@@ -88,7 +94,7 @@ function Chips({
             color: value === o ? "#fff" : "inherit",
           }}
         >
-          {o}
+          {names(o)}
         </button>
       ))}
     </div>
@@ -241,6 +247,10 @@ export function CustomInput({
 
 // The light Bangla admission page (spec §6.3 14.3): who invited you, three steps, the form, thanks.
 export default function AdmissionForm({ slug, info, refCode }: Props) {
+  const w = useSay();
+  const lang = usePageLang();
+  const choice = (v: string) => choiceName(v, lang);
+  const say = (e: string | null | undefined) => errorText(e, lang);
   const courses = info.courses ?? [];
   const [f, setF] = useState<FormFields>({
     name: "",
@@ -255,6 +265,11 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
   const custom = info.custom_fields ?? [];
   const [cv, setCv] = useState<CustomRaw>({});
   const texts = info.layout?.texts ?? {};
+  // the institution's own texts; the other language when only that one was written
+  const own = (bn?: string, en?: string) => (lang === "en" ? en || bn : bn || en);
+  const intro = own(texts.intro_bn, texts.intro_en);
+  const thanks = own(texts.thanks_bn, texts.thanks_en);
+  const timed = f.call_time !== "" && f.call_time !== ANY_TIME;
   const shown = (k: string) => fieldRule(info, k) !== "hidden";
   const star = (k: string) => (fieldRule(info, k) === "required" ? " *" : "");
   const [trap, setTrap] = useState("");
@@ -279,7 +294,7 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
     const t = setTimeout(() => setResendIn((n) => n - 1), 1000);
     return () => clearTimeout(t);
   }, [resendIn]);
-  const college = collegeName(info);
+  const college = collegeName(info, lang);
   const inviter = info.inviter;
 
   // one open per browser visit
@@ -316,12 +331,12 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
     e.preventDefault();
     const bad = validate(f, info);
     if (bad) {
-      setError(errorText(bad));
+      setError(say(bad));
       return;
     }
-    if (missingCustom(custom, cv)) return setError(errorText("required"));
+    if (missingCustom(custom, cv)) return setError(say("required"));
     const values = customValues(custom, cv);
-    if (!values) return setError(errorText("number"));
+    if (!values) return setError(say("number"));
     setBusy(true);
     setError(null);
     const out = await rpc("public_submit", {
@@ -337,8 +352,8 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
       p_device_hash: null,
     });
     setBusy(false);
-    if (!out) return setError(errorText("network"));
-    if (out.ok !== true) return setError(errorText(out.error as string));
+    if (!out) return setError(say("network"));
+    if (out.ok !== true) return setError(say(out.error as string));
     if (out.need_code) {
       setResendIn(60);
       return setVerify({
@@ -358,8 +373,8 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
       p_code: code.trim(),
     });
     setBusy(false);
-    if (!out) return setError(errorText("network"));
-    if (out.ok !== true) return setError(errorText("wrong_code"));
+    if (!out) return setError(say("network"));
+    if (out.ok !== true) return setError(say("wrong_code"));
     finish(out);
   }
 
@@ -371,10 +386,10 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
       p_verification_id: verify.id,
     });
     setBusy(false);
-    if (!out) return setError(errorText("network"));
+    if (!out) return setError(say("network"));
     if (out.ok !== true) {
       if (out.error === "wait") setResendIn(Number(out.seconds) || 60);
-      return setError(errorText(out.error as string));
+      return setError(say(out.error as string));
     }
     setCode("");
     setResendIn(60);
@@ -382,17 +397,16 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
 
   if (done) {
     return (
-      <section lang="bn">
-        <h2>ধন্যবাদ! আপনার তথ্য আমরা পেয়েছি।</h2>
-        {texts.thanks_bn ? (
-          <p style={{ whiteSpace: "pre-line" }}>{texts.thanks_bn}</p>
+      <section lang={lang}>
+        <h2>{w("ধন্যবাদ! আপনার তথ্য আমরা পেয়েছি।", "Thank you! We have your details.")}</h2>
+        {thanks ? (
+          <p style={{ whiteSpace: "pre-line" }}>{thanks}</p>
         ) : (
           <p>
-            {college}-এর একজন প্রতিনিধি{" "}
-            {f.call_time && f.call_time !== "যেকোনো সময়"
-              ? `${f.call_time}য়`
-              : "শীঘ্রই"}{" "}
-            আপনাকে কল করবেন।
+            {w(
+              `${college}-এর একজন প্রতিনিধি ${timed ? `${f.call_time}য়` : "শীঘ্রই"} আপনাকে কল করবেন।`,
+              `Somebody from ${college} will call you ${timed ? `in the ${choice(f.call_time).toLowerCase()}` : "soon"}.`,
+            )}
           </p>
         )}
         {next && (
@@ -410,18 +424,18 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
                   textDecoration: "none",
                 }}
               >
-                আবেদন চালিয়ে যান ›
+                {w("আবেদন চালিয়ে যান ›", "Continue your application ›")}
               </a>
             </p>
             <p>
-              মোবাইলে আসা কোড দিয়ে ফর্ম পূরণ, কাগজ পাঠানো আর আবেদনের অবস্থা দেখতে পারবেন। এখনই বা পরে; পাতাটি সেভ করে রাখুন।
+              {w("মোবাইলে আসা কোড দিয়ে ফর্ম পূরণ, কাগজ পাঠানো আর আবেদনের অবস্থা দেখতে পারবেন। এখনই বা পরে; পাতাটি সেভ করে রাখুন।", "With a code sent to your mobile you can fill in the form, send papers and see how your application goes. Now or later; save the page.")}
             </p>
           </section>
         )}
         {info.phone && (
           <p>
             <a href={`tel:${info.phone}`}>
-              📞 এখনই কলেজে কল করুন ({info.phone})
+              {w("📞 এখনই কলেজে কল করুন", "📞 Call us now")} ({info.phone})
             </a>
           </p>
         )}
@@ -431,7 +445,7 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
   }
 
   return (
-    <section lang="bn" style={{ maxWidth: 480 }}>
+    <section lang={lang} style={{ maxWidth: 480 }}>
       {inviter?.name && (
         <div
           style={{
@@ -458,7 +472,10 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
           </span>
           <div>
             <strong>
-              {inviter.name} আপনাকে {college}-তে আমন্ত্রণ জানিয়েছেন
+              {w(
+                `${inviter.name} আপনাকে ${college}-তে আমন্ত্রণ জানিয়েছেন`,
+                `${inviter.name} invites you to ${college}`,
+              )}
             </strong>
             {inviter.info && (
               <div style={{ opacity: 0.75 }}>{inviter.info}</div>
@@ -467,9 +484,9 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
         </div>
       )}
       <ol>
-        <li>নিচের ফর্মটি পূরণ করুন</li>
-        <li>আমাদের প্রতিনিধি আপনাকে কল করবেন</li>
-        <li>কলেজে এসে ভর্তি নিশ্চিত করুন</li>
+        <li>{w("নিচের ফর্মটি পূরণ করুন", "Fill in the form below")}</li>
+        <li>{w("আমাদের প্রতিনিধি আপনাকে কল করবেন", "We call you")}</li>
+        <li>{w("কলেজে এসে ভর্তি নিশ্চিত করুন", "Come and confirm your admission")}</li>
       </ol>
       {error && (
         <p role="alert" style={{ color: "#b42318" }}>
@@ -478,21 +495,26 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
       )}
       {verify ? (
         <form onSubmit={sendCode}>
-          <p>{verify.masked} নম্বরে একটি ৬ অঙ্কের কোড পাঠানো হয়েছে।</p>
+          <p>
+            {w(
+              `${verify.masked} নম্বরে একটি ৬ অঙ্কের কোড পাঠানো হয়েছে।`,
+              `We sent a 6-digit code to ${verify.masked}.`,
+            )}
+          </p>
           <input
             style={box}
             inputMode="numeric"
             maxLength={6}
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            aria-label="কোড"
+            aria-label={w("কোড", "Code")}
           />
           <button
             type="submit"
             disabled={busy}
             style={{ ...box, marginTop: 12 }}
           >
-            নিশ্চিত করুন
+            {w("নিশ্চিত করুন", "Confirm")}
           </button>
           <button
             type="button"
@@ -507,13 +529,16 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
             }}
           >
             {resendIn > 0
-              ? `নতুন কোড চাইতে পারবেন ${resendIn} সেকেন্ড পরে`
-              : "কোড পাননি? নতুন কোড পাঠান"}
+              ? w(
+                  `নতুন কোড চাইতে পারবেন ${resendIn} সেকেন্ড পরে`,
+                  `You can ask for a new code in ${resendIn} seconds`,
+                )
+              : w("কোড পাননি? নতুন কোড পাঠান", "No code? Send a new one")}
           </button>
         </form>
       ) : (
         <form onSubmit={send} style={{ display: "grid", gap: 12 }}>
-          {texts.intro_bn && (
+          {intro && (
             <p
               style={{
                 margin: 0,
@@ -523,11 +548,11 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
                 whiteSpace: "pre-line",
               }}
             >
-              {texts.intro_bn}
+              {intro}
             </p>
           )}
           <label>
-            পুরো নাম *
+            {w("পুরো নাম *", "Full name *")}
             <input
               style={box}
               value={f.name}
@@ -536,7 +561,7 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
             />
           </label>
           <label>
-            মোবাইল নম্বর *
+            {w("মোবাইল নম্বর *", "Mobile number *")}
             <input
               style={box}
               inputMode="tel"
@@ -546,18 +571,18 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
               onBlur={() => setPhoneHint(f.phone !== "" && !bdMobile(f.phone))}
             />
             {phoneHint && (
-              <span style={{ color: "#b42318" }}>{errorText("phone")}</span>
+              <span style={{ color: "#b42318" }}>{say("phone")}</span>
             )}
           </label>
           {branches.length > 1 && shown("branch") && (
             <label>
-              শাখা{star("branch")}
+              {w("শাখা", "Branch")}{star("branch")}
               <select
                 style={box}
                 value={f.branch_id}
                 onChange={(e) => pickBranch(e.target.value)}
               >
-                <option value="">সব শাখা</option>
+                <option value="">{w("সব শাখা", "All branches")}</option>
                 {branches.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.name}
@@ -568,16 +593,16 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
           )}
           {courses.length > 0 && shown("course") && (
             <label>
-              কোর্স{star("course")}
+              {w("কোর্স", "Course")}{star("course")}
               <select
                 style={box}
                 value={f.course_id}
                 onChange={(e) => pickCourse(e.target.value)}
               >
-                {shownCourses.length > 1 && <option value="">বেছে নিন</option>}
+                {shownCourses.length > 1 && <option value="">{w("বেছে নিন", "Choose")}</option>}
                 {shownCourses.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.name_bn || c.name}
+                    {nameIn(lang, c)}
                   </option>
                 ))}
               </select>
@@ -585,9 +610,10 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
           )}
           {shown("education") && (
             <div>
-              বর্তমান শিক্ষা{star("education")}
+              {w("বর্তমান শিক্ষা", "Education now")}{star("education")}
               <Chips
                 options={EDUCATION}
+                names={choice}
                 value={f.education}
                 onPick={set("education")}
               />
@@ -595,15 +621,16 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
           )}
           {shown("call_time") && (
             <div>
-              কখন কল করলে সুবিধা{star("call_time")}
+              {w("কখন কল করলে সুবিধা", "Best time to call")}{star("call_time")}
               <Chips
                 options={CALL_TIMES}
+                names={choice}
                 value={f.call_time}
                 onPick={set("call_time")}
               />
             </div>
           )}
-          {fieldGroups(custom, cv).map(([title, group], gi) => (
+          {fieldGroups(custom, cv, lang === "en").map(([title, group], gi) => (
             <div key={gi} style={{ display: "contents" }}>
               {title && (
                 <h3 style={{ margin: "12px 0 0", fontSize: 16 }}>{title}</h3>
@@ -620,10 +647,10 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
           ))}
           {shown("area") && (
             <label>
-              এলাকা{star("area")}
+              {w("এলাকা", "Area")}{star("area")}
               <input
                 style={box}
-                placeholder="যেমন: মিরপুর, ঢাকা"
+                placeholder={w("যেমন: মিরপুর, ঢাকা", "For example: Mirpur, Dhaka")}
                 maxLength={80}
                 value={f.area}
                 onChange={(e) => set("area")(e.target.value)}
@@ -632,7 +659,7 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
           )}
           {shown("note") && (
             <label>
-              প্রশ্ন বা নোট{star("note")}
+              {w("প্রশ্ন বা নোট", "Question or note")}{star("note")}
               <textarea
                 style={box}
                 rows={3}
@@ -656,7 +683,7 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
             disabled={busy}
             style={{ ...box, background: "#1f6f4a", color: "#fff", border: 0 }}
           >
-            {busy ? "পাঠানো হচ্ছে…" : "পাঠান"}
+            {busy ? w("পাঠানো হচ্ছে…", "Sending…") : w("পাঠান", "Send")}
           </button>
         </form>
       )}
