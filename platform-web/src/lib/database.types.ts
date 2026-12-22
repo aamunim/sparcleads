@@ -4680,14 +4680,14 @@ isOneToOne: false
                   ]
                 },"sms_ai_jobs": {
                   Row: {
-                    "ask": NonNullable<Json>,"created_at": string,"done_at": string | null,"drafts": NonNullable<Json>,"error": string | null,"id": string,"institution_id": string,"plan": Json,"started_at": string | null,"status": string,"tries": number,"user_id": string
+                    "ask": NonNullable<Json>,"created_at": string,"done_at": string | null,"drafts": NonNullable<Json>,"error": string | null,"id": string,"institution_id": string,"plan": NonNullable<Json>,"started_at": string | null,"status": string,"tries": number,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ask": NonNullable<Json>,"created_at"?: string,"done_at"?: string | null,"drafts"?: NonNullable<Json>,"error"?: string | null,"id"?: string,"institution_id": string,"plan"?: Json,"started_at"?: string | null,"status"?: string,"tries"?: number,"user_id": string
+                    "ask": NonNullable<Json>,"created_at"?: string,"done_at"?: string | null,"drafts"?: NonNullable<Json>,"error"?: string | null,"id"?: string,"institution_id": string,"plan"?: NonNullable<Json>,"started_at"?: string | null,"status"?: string,"tries"?: number,"user_id": string
                   }
                   Update: {
-                    "ask"?: NonNullable<Json>,"created_at"?: string,"done_at"?: string | null,"drafts"?: NonNullable<Json>,"error"?: string | null,"id"?: string,"institution_id"?: string,"plan"?: Json,"started_at"?: string | null,"status"?: string,"tries"?: number,"user_id"?: string
+                    "ask"?: NonNullable<Json>,"created_at"?: string,"done_at"?: string | null,"drafts"?: NonNullable<Json>,"error"?: string | null,"id"?: string,"institution_id"?: string,"plan"?: NonNullable<Json>,"started_at"?: string | null,"status"?: string,"tries"?: number,"user_id"?: string
                   }
                   Relationships: [
                     {
