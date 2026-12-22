@@ -38,6 +38,14 @@ internal fun activityLabel(action: String) = when (action) {
     "sms_sent" -> S.string.act_sms_sent
     "email_sent" -> S.string.act_email_sent
     "email_bounced" -> S.string.act_email_bounced
+    "self_link_sent" -> S.string.act_self_link_sent
+    "self_link_revoked" -> S.string.act_self_link_revoked
+    "self_opened" -> S.string.act_self_opened
+    "self_unlocked" -> S.string.act_self_unlocked
+    "self_form_submitted" -> S.string.act_self_form_submitted
+    "self_form_reopened" -> S.string.act_self_form_reopened
+    "self_paper_uploaded" -> S.string.act_self_paper_uploaded
+    "paper_file_rejected" -> S.string.act_paper_file_rejected
     "email_unsubscribed" -> S.string.act_email_unsubscribed
     "stage" -> S.string.act_stage
     "rating" -> S.string.act_rating

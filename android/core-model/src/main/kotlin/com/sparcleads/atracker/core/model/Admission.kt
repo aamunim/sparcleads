@@ -202,6 +202,8 @@ data class LeadPapers(
     val received: Int = 0,
     val missing: Int = 0,
     @SerialName("can_edit") val canEdit: Boolean = false,
+    /** Papers the applicant sent that nobody has checked (D316). */
+    @SerialName("files_waiting") val filesWaiting: Int = 0,
     val papers: List<LeadPaper> = emptyList()
 )
 
@@ -222,8 +224,33 @@ data class LeadPaper(
     @SerialName("received_at") val receivedAt: String? = null,
     @SerialName("received_by") val receivedBy: String? = null,
     @SerialName("returned_at") val returnedAt: String? = null,
-    @SerialName("returned_by") val returnedBy: String? = null
+    @SerialName("returned_by") val returnedBy: String? = null,
+    val files: List<PaperFile> = emptyList()
 )
+
+/** One file the applicant sent for a paper (D316). */
+@Serializable
+data class PaperFile(
+    val id: String,
+    val name: String = "",
+    val mime: String = "application/pdf",
+    val size: Int = 0,
+    val path: String = "",
+    /** waiting, accepted or rejected */
+    val status: String = "waiting",
+    val reason: String? = null,
+    val at: String? = null,
+    val by: String? = null
+) {
+    val isWaiting: Boolean get() = status == "waiting"
+    val isPdf: Boolean get() = mime == "application/pdf"
+    val extension: String get() = when (mime) {
+        "image/jpeg" -> "jpg"
+        "image/png" -> "png"
+        "image/webp" -> "webp"
+        else -> "pdf"
+    }
+}
 
 /** `set_lead_paper`'s answer: what is still missing, and the Ready stage to offer. */
 @Serializable

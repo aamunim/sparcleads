@@ -102,7 +102,7 @@ const chip = (on: boolean): React.CSSProperties => ({
 });
 
 /** One of the institution's own fields (D230), drawn by its type. */
-function CustomInput({
+export function CustomInput({
   f,
   value,
   onChange,

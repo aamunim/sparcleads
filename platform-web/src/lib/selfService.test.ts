@@ -1,5 +1,19 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { codeError, fetchSelf, paperState, sessionCookie, stepMark, todo, type SelfInfo } from './selfService';
+import {
+  codeError,
+  fetchSelf,
+  fileError,
+  fitWithin,
+  formError,
+  formPayload,
+  paperState,
+  rawValues,
+  sessionCookie,
+  stepMark,
+  todo,
+  type SelfInfo,
+} from './selfService';
+import type { PublicField } from './publicForm';
 
 const TOKEN = 'a'.repeat(43);
 
@@ -46,5 +60,34 @@ describe('selfService', () => {
     expect(url).toBe('https://db.example.org/rest/v1/rpc/self_info');
     expect(JSON.parse(init.body as string)).toEqual({ p_token: TOKEN, p_session: 'sess', p_user_agent: 'Mozilla' });
     expect(init.cache).toBe('no-store');
+  });
+});
+
+describe('the form and the papers (D316)', () => {
+  it('asks for the form first, until it is sent', () => {
+    expect(todo({ active: true, form: 'todo', papers_missing: 1 })).toEqual(['আপনার ফর্ম পূরণ করুন', '1টি কাগজ জমা দিন']);
+    expect(todo({ active: true, form: 'draft' })).toEqual(['ফর্মটি শেষ করে জমা দিন']);
+    expect(todo({ active: true, form: 'submitted' })).toEqual([]);
+    expect(paperState('waiting')).toBe('পাঠানো হয়েছে, অফিস দেখছে');
+  });
+
+  it('turns saved answers into what the inputs hold, and back', () => {
+    const fields = [{ key: 'gpa', type: 'decimal', label_bn: 'জিপিএ', required: true }] as PublicField[];
+    const raw = rawValues({ gpa: 4.5, yes: true, many: ['a', 'b'], none: null });
+    expect(raw).toEqual({ gpa: '4.5', yes: true, many: ['a', 'b'] });
+    expect(formPayload({ name: 'A' }, fields, raw, true)).toEqual({ name: 'A', custom: { gpa: 4.5 } });
+  });
+
+  it('keeps a half-typed number in the draft but does not send it', () => {
+    const fields = [{ key: 'gpa', type: 'decimal', label_bn: 'জিপিএ', required: true }] as PublicField[];
+    expect(formPayload({}, fields, { gpa: '4..' }, true)).toBeNull();
+    expect(formPayload({}, fields, { gpa: '4..' }, false)).toEqual({ custom: { gpa: '4..' } });
+  });
+
+  it('makes big pictures smaller and leaves small ones', () => {
+    expect(fitWithin(4000, 3000)).toEqual([1600, 1200]);
+    expect(fitWithin(800, 600)).toEqual([800, 600]);
+    expect(fileError('type')).toContain('PDF');
+    expect(formError('nope')).toBe(formError('network'));
   });
 });

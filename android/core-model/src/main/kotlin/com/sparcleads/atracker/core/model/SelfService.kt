@@ -17,6 +17,10 @@ data class SelfLinkStatus(
     @SerialName("expires_at") val expiresAt: String? = null,
     @SerialName("last_opened_at") val lastOpenedAt: String? = null,
     val opens: Int = 0,
+    /** The applicant's form: null (not started), draft or submitted (D316). */
+    val form: String? = null,
+    @SerialName("form_at") val formAt: String? = null,
+    @SerialName("files_waiting") val filesWaiting: Int = 0,
     val sessions: List<SelfSession> = emptyList()
 )
 

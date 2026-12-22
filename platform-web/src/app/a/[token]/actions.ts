@@ -2,7 +2,7 @@
 
 import { cookies, headers } from 'next/headers';
 import { rpcHeaders, rpcUrl } from '@/lib/publicForm';
-import { SELF_TOKEN, sessionCookie } from '@/lib/selfService';
+import { SELF_TOKEN, sessionCookie, type SelfForm } from '@/lib/selfService';
 
 type Answer = { ok: boolean; error?: string; masked?: string };
 
@@ -40,4 +40,33 @@ export async function verifyCode(token: string, code: string): Promise<Answer> {
     maxAge: 24 * 60 * 60,
   });
   return { ok: true };
+}
+
+async function session(token: string): Promise<string | null> {
+  return (await cookies()).get(sessionCookie(token).name)?.value ?? null;
+}
+
+export async function loadForm(token: string): Promise<SelfForm> {
+  if (!SELF_TOKEN.test(token)) return { ok: false, error: 'closed' };
+  const out = await rpc('self_form', { p_token: token, p_session: await session(token) });
+  return (out as SelfForm | null) ?? { ok: false, error: 'network' };
+}
+
+export async function saveForm(token: string, values: Record<string, unknown>, submit: boolean): Promise<Answer> {
+  if (!SELF_TOKEN.test(token)) return { ok: false, error: 'closed' };
+  const out = await rpc('self_form_save', {
+    p_token: token,
+    p_session: await session(token),
+    p_values: values,
+    p_submit: submit,
+  });
+  if (!out) return { ok: false, error: 'network' };
+  return { ok: out.ok === true, error: out.error as string | undefined };
+}
+
+export async function removeFile(token: string, file: string): Promise<Answer> {
+  if (!SELF_TOKEN.test(token)) return { ok: false, error: 'closed' };
+  const out = await rpc('self_file_remove', { p_token: token, p_session: await session(token), p_file: file });
+  if (!out) return { ok: false, error: 'network' };
+  return { ok: out.ok === true, error: out.error as string | undefined };
 }

@@ -2726,6 +2726,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"lead_paper_files": {
+                  Row: {
+                    "created_at": string,"id": string,"institution_id": string,"lead_id": string,"mime": string,"name": string,"paper_id": string,"reject_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"size_bytes": number,"status": string,"storage_path": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"institution_id": string,"lead_id": string,"mime": string,"name": string,"paper_id": string,"reject_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"size_bytes": number,"status"?: string,"storage_path": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"institution_id"?: string,"lead_id"?: string,"mime"?: string,"name"?: string,"paper_id"?: string,"reject_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"size_bytes"?: number,"status"?: string,"storage_path"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_paper_files_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_paper_files_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_paper_files_paper_id_fkey"
+      columns: ["paper_id"]
+isOneToOne: false
+      referencedRelation: "admission_papers"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"lead_paper_folders": {
                   Row: {
                     "institution_id": string,"kept_at": string,"lead_id": string,"updated_at": string,"updated_by": string | null
@@ -4409,6 +4441,32 @@ isOneToOne: false
       columns: ["institution_id"]
 isOneToOne: false
       referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"self_forms": {
+                  Row: {
+                    "draft": NonNullable<Json>,"institution_id": string,"lead_id": string,"reopened_at": string | null,"reopened_by": string | null,"saved_at": string | null,"submitted_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "draft"?: NonNullable<Json>,"institution_id": string,"lead_id": string,"reopened_at"?: string | null,"reopened_by"?: string | null,"saved_at"?: string | null,"submitted_at"?: string | null
+                  }
+                  Update: {
+                    "draft"?: NonNullable<Json>,"institution_id"?: string,"lead_id"?: string,"reopened_at"?: string | null,"reopened_by"?: string | null,"saved_at"?: string | null,"submitted_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "self_forms_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "self_forms_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: true
+      referencedRelation: "leads"
       referencedColumns: ["id"]
     }
                   ]
@@ -6641,6 +6699,12 @@ isOneToOne: false
 "otp_login_start":
 { Args: { "p_ip": string,"p_phone": string }; Returns: Json
                            },
+"paper_file_ok":
+{ Args: { "p_name": string }; Returns: boolean
+                           },
+"paper_file_review":
+{ Args: { "p_accept": boolean,"p_id": string,"p_reason"?: string }; Returns: Json
+                           },
 "paper_place_suggestions":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -7153,6 +7217,18 @@ isOneToOne: false
 "section_set_seats":
 { Args: { "p_id": string,"p_seats": number }; Returns: undefined
                            },
+"self_file_remove":
+{ Args: { "p_file": string,"p_session": string,"p_token": string }; Returns: Json
+                           },
+"self_form":
+{ Args: { "p_session": string,"p_token": string }; Returns: Json
+                           },
+"self_form_reopen":
+{ Args: { "p_lead": string }; Returns: undefined
+                           },
+"self_form_save":
+{ Args: { "p_session": string,"p_submit": boolean,"p_token": string,"p_values": Json }; Returns: Json
+                           },
 "self_info":
 { Args: { "p_session"?: string,"p_token": string,"p_user_agent"?: string }; Returns: Json
                            },
@@ -7170,6 +7246,15 @@ isOneToOne: false
                            },
 "self_sessions_end":
 { Args: { "p_lead": string }; Returns: number
+                           },
+"self_upload_begin":
+{ Args: { "p_mime": string,"p_name": string,"p_paper": string,"p_session": string,"p_size": number,"p_token": string }; Returns: Json
+                           },
+"self_upload_done":
+{ Args: { "p_id": string,"p_ok": boolean }; Returns: (string)[]
+                           },
+"self_upload_trashed":
+{ Args: { "p_paths": (string)[] }; Returns: undefined
                            },
 "self_verify_otp":
 { Args: { "p_code": string,"p_token": string,"p_user_agent"?: string }; Returns: Json

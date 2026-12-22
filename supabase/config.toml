@@ -82,3 +82,7 @@ verify_jwt = false
 # Called by the email company (Resend, SendGrid, Postmark); checks the secret address and its signature.
 [functions.email-events]
 verify_jwt = false
+
+# The applicant page's server sends papers here; self_upload_begin() checks the link and the session (D316)
+[functions.self-upload]
+verify_jwt = false

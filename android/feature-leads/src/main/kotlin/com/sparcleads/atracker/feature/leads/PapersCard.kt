@@ -16,15 +16,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.LeadPaper
 import com.sparcleads.atracker.core.model.Lookups
+import com.sparcleads.atracker.core.model.PaperFile
 import com.sparcleads.atracker.core.model.ReadyStage
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
@@ -45,6 +48,7 @@ import com.sparcleads.atracker.core.ui.Segmented
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.Instant
 import java.time.ZoneId
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -64,6 +68,12 @@ internal fun PapersCard(vm: LeadPageViewModel, state: LeadPageState, lookups: Lo
     var detail by remember { mutableStateOf<LeadPaper?>(null) }
     var folder by remember { mutableStateOf(false) }
     var ready by remember { mutableStateOf<ReadyStage?>(null) }
+    var rejecting by remember { mutableStateOf<PaperFile?>(null) }
+    var fileNote by remember { mutableStateOf<Int?>(null) }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    // papers the applicant sent open the card by themselves (D316)
+    LaunchedEffect(p.filesWaiting > 0) { if (p.filesWaiting > 0) open = true }
     val canEdit = p.canEdit && !state.busy
     val c = At.colors
     val onResult: (com.sparcleads.atracker.core.model.PaperResult) -> Unit = { r -> ready = r.ready }
@@ -72,6 +82,7 @@ internal fun PapersCard(vm: LeadPageViewModel, state: LeadPageState, lookups: Lo
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(AtIcons.FileText, null, Modifier.size(20.dp), tint = c.textMuted)
             Text(stringResource(S.string.papers_title), style = At.type.name, modifier = Modifier.weight(1f))
+            if (p.filesWaiting > 0) Pill(stringResource(S.string.pf_n_to_check, p.filesWaiting), c.info)
             if (p.required > 0) {
                 Pill(
                     stringResource(S.string.papers_n_of_m, p.received, p.required),
@@ -89,6 +100,23 @@ internal fun PapersCard(vm: LeadPageViewModel, state: LeadPageState, lookups: Lo
             Text(stringResource(S.string.papers_none), style = At.type.bodySmall, color = c.textMuted)
             return@AtCard
         }
+        fileNote?.let { Text(stringResource(it), style = At.type.bodySmall, color = c.textMuted) }
+        PaperFilesBlock(
+            papers = p.papers,
+            zone = zone,
+            canEdit = canEdit,
+            onOpen = { f ->
+                fileNote = S.string.pf_opening
+                scope.launch {
+                    fileNote = vm.paperFile(f.path).fold(
+                        onSuccess = { if (openPaper(context, f, it)) null else S.string.pf_no_app },
+                        onFailure = { S.string.pf_open_failed }
+                    )
+                }
+            },
+            onAccept = { f -> vm.paperReview(f.id, true, null, onResult) },
+            onReject = { rejecting = it }
+        )
         ListLine(
             title = p.keptAt?.let { stringResource(S.string.papers_kept_at, it) } ?: stringResource(S.string.papers_kept_at_none),
             sub = null,
@@ -136,6 +164,12 @@ internal fun PapersCard(vm: LeadPageViewModel, state: LeadPageState, lookups: Lo
         }
     }
 
+    rejecting?.let { f ->
+        PaperRejectDialog(state.busy, onSend = { why ->
+            vm.paperReview(f.id, false, why) {}
+            rejecting = null
+        }, onDismiss = { rejecting = null })
+    }
     detail?.let { paper ->
         PaperSheet(paper, zone, state.busy, onSave = { row ->
             vm.setPaper(paper.id, row) { r ->
