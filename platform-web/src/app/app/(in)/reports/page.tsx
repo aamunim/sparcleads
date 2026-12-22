@@ -71,7 +71,7 @@ export default async function WebReports({ searchParams }: { searchParams: Promi
   const cell = new Map(heat.map((h) => [`${h.dow}-${h.hour}`, h]));
   return (
     <main className="wide">
-      <PageHeader title={t('Reports')} subtitle={`${day(from)} – ${day(to)} · ${r?.team_view ? t('The leads you may see') : t('Your own leads')}`} actions={<Link className="btn secondary" href="/app/reports/builder">{t('Report builder')}</Link>} />
+      <PageHeader title={t('Reports')} subtitle={`${day(from)} – ${day(to)} · ${r?.team_view ? t('The leads you may see') : t('Your own leads')}`} actions={<><Link className="btn secondary" href="/app/reports/builder">{t('Report builder')}</Link><Link className="btn secondary" href="/app/reports/compare">{t('Compare')}</Link></>} />
       <nav className="filters" aria-label={t('Period')}>
         {PERIODS.map((p) => (
           <Link key={p.key} className={`chip${key === p.key ? ' on' : ''}`} aria-current={key === p.key || undefined} href={reportsHref(q, { period: p.key === 'month' ? '' : p.key })}>{t(p.label)}</Link>

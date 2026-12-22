@@ -7,6 +7,8 @@ import { ERRORS_BN } from './consoleErrorsBn';
 import { WEB_BN } from './webBn';
 import { CODE_ERROR, NEXT_CALLS, WEB_NAV } from './web';
 import { CHIPS, COLUMNS, OUTCOME, RATING, SORTS } from './webLeads';
+import { BUILDER_PERIODS, dims, measures, SOURCES, STATUS } from './webBuilder';
+import { DEEDS, METRICS, SPANS_B } from './webCompare';
 import { PERIODS, WEEK } from './webReports';
 import { STUDENT_CHIPS, STUDENT_SORTS } from './webStudents';
 import { asLang, errorBn, makeT, translate } from './consoleText';
@@ -45,6 +47,8 @@ describe('the console in Bangla', () => {
       greeting(),
       ...Object.values(CODE_ERROR), ...NEXT_CALLS.map((x) => x.label), ...WEB_NAV.flatMap((g) => [g.title, ...g.items.map((i) => i.label)]),
       ...[...PERIODS, ...WEEK, ...STUDENT_CHIPS, ...STUDENT_SORTS, ...CHIPS, ...COLUMNS, ...SORTS, ...Object.values(RATING)].map((x) => x.label), ...Object.values(OUTCOME),
+      ...Object.values({ ...METRICS, ...SPANS_B, ...DEEDS }), 'Per day', 'Per working day',
+      ...SOURCES.flatMap((x) => [x.label, ...measures(x.key).map((m) => m.label), ...dims(x.key, [], true, false).map((d) => d.label)]), ...BUILDER_PERIODS.map((x) => x.label), ...Object.values(STATUS),
     ];
     expect(lists.filter((x) => !(x in BN) && !(x in WEB_BN))).toEqual([]);
     expect(Object.keys(WEB_BN).filter((x) => x in BN)).toEqual([]);

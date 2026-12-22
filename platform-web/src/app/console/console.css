@@ -479,6 +479,13 @@
 .console .bar-cell { min-width: 120px; width: 40%; }
 .console .bar-cell span { display: block; height: 10px; background: var(--c-chart-1); border-radius: 0 4px 4px 0; }
 .console .bar-cell .old { height: 5px; margin-top: 2px; opacity: 0.4; }
+/* comparing people (D352) */
+.console table.compare th[colspan] { text-align: center; border-left: 1px solid var(--c-border); }
+.console table.compare tbody th { text-align: left; font-weight: 500; white-space: nowrap; }
+.console table.compare td { white-space: nowrap; font-size: 13px; padding-left: 8px; padding-right: 8px; }
+.console table.compare tr > th:first-child:not([class]) { position: sticky; left: 0; z-index: 1; }
+.console table.compare small { display: block; min-height: 1.3em; font-weight: 400; }
+.console table.compare tbody tr:last-child { font-weight: 600; }
 .console table.grid2 { width: auto; }
 .console table.grid2 td { text-align: right; font-variant-numeric: tabular-nums; }
 .console .form-end { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 0; background: var(--c-bg); }
