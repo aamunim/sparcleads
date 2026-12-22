@@ -4,7 +4,8 @@ import type { Lang, T } from '@/lib/consoleText';
 import { serverSupabase } from '@/lib/supabase/server';
 import { hoursMinutes } from '@/lib/web';
 import { OUTCOME, RATING, waLink, when } from '@/lib/webLeads';
-import { itemName, type Lookups } from '@/lib/webLookups';
+import { choicesFor, itemName, type Lookups } from '@/lib/webLookups';
+import { LeadActs } from './LeadActs';
 
 type Lead = {
   id: string; name: string | null; phone: string | null; alt_phone: string | null; extra_phones: string[] | null; whatsapp_number: string | null;
@@ -20,7 +21,7 @@ type Pipeline = {
   lost: { at: string; note: string | null; reason: string | null; by: string | null } | null;
   admission: { admitted_at: string | null; cancelled_at: string | null; course: string | null; batch: string | null; section: string | null; student_ref: string | null } | null;
 };
-export type LeadData = { got: Got; touches: Touch[]; pipeline: Pipeline | null };
+export type LeadData = { got: Got; touches: Touch[]; pipeline: Pipeline | null; starred: boolean };
 
 /** One lead with its newest calls, notes and stages. A merged lead gives the one it went into. */
 export async function readLead(id: string): Promise<LeadData | { error: string }> {
@@ -29,11 +30,12 @@ export async function readLead(id: string): Promise<LeadData | { error: string }
   if (error) return { error: error.message };
   const got = data as unknown as Got;
   if (got.redirect) return got.redirect === id ? { error: 'This lead no longer exists.' } : readLead(got.redirect);
-  const [touches, pipeline] = await Promise.all([
+  const [touches, pipeline, star] = await Promise.all([
     supabase.rpc('lead_touches', { p_lead_id: id, p_limit: 10 }), supabase.rpc('lead_pipeline', { p_lead_id: id }),
+    supabase.from('lead_stars').select('lead_id').eq('lead_id', id).limit(1), // row security: only my own stars
     supabase.rpc('touch_lead', { p_lead_id: id }), // counts as opened, as in the app
   ]);
-  return { got, touches: (touches.data ?? []) as unknown as Touch[], pipeline: pipeline.data as unknown as Pipeline | null };
+  return { got, touches: (touches.data ?? []) as unknown as Touch[], pipeline: pipeline.data as unknown as Pipeline | null, starred: !!star.data?.length };
 }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -41,7 +43,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** What the side panel and the lead's own page show. */
-export function LeadBody({ data, look, t, lang }: { data: LeadData; look: Lookups; t: T; lang: Lang }) {
+export function LeadBody({ data, look, t, lang, back }: { data: LeadData; look: Lookups; t: T; lang: Lang; back: string }) {
   const { lead, courses, tags } = data.got;
   const p = data.pipeline;
   const at = (iso: string | null) => when(iso, lang, look.timeZone);
@@ -49,6 +51,8 @@ export function LeadBody({ data, look, t, lang }: { data: LeadData; look: Lookup
   const numbers = [...new Set([lead.phone, lead.alt_phone, ...(lead.extra_phones ?? [])].filter((x): x is string => !!x))];
   const wa = waLink(lead.whatsapp_number || lead.phone);
   const late = lead.next_follow_up_at && new Date(lead.next_follow_up_at) < new Date();
+  const kind = look.stages.find((x) => x.id === lead.stage_id)?.kind;
+  const { stages, reasons, people } = choicesFor(look, courses, lang);
   const talk = (sec: number) => { const [h, m] = hoursMinutes(sec); return h ? t('{0} h {1} min', h, m) : t('{0} min', m); };
   return (
     <>
@@ -57,6 +61,13 @@ export function LeadBody({ data, look, t, lang }: { data: LeadData; look: Lookup
         {lead.rating && RATING[lead.rating] && <Pill tone={RATING[lead.rating].tone}>{t(RATING[lead.rating].label)}</Pill>}
         {tags.map((id) => <Pill key={id}>{name(look.tags, id)}</Pill>)}
       </div>
+      {data.got.can_edit ? (
+        <LeadActs
+          key={lead.id} id={lead.id} back={back} starred={data.starred} rating={lead.rating} canGive={data.got.can_assign}
+          closed={kind === 'open' ? 'open' : kind === 'lost' ? 'lost' : 'done'} reasons={reasons}
+          stages={stages.filter((x) => x.id !== lead.stage_id)} people={people.filter((x) => x.id !== lead.assigned_to)}
+        />
+      ) : <p className="muted">{t('You can look at this lead, not change it.')}</p>}
       {p?.admission?.admitted_at && !p.admission.cancelled_at && (
         <p>{t('Admitted')}: {[p.admission.course, p.admission.batch, p.admission.section, p.admission.student_ref].filter(Boolean).join(' · ')}</p>
       )}

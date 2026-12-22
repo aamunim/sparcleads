@@ -30,6 +30,8 @@ describe('the console in Bangla', () => {
         if (!(key in BN) && !(key in WEB_BN)) missing.add(key);
       }
     }
+    // what the lead forms answer with
+    for (const m of readFileSync('src/lib/webActs.ts', 'utf8').matchAll(/(?:error|done|\?|:)[: ]+'([A-Z][^']+\.)'/g)) if (!(m[1] in BN) && !(m[1] in WEB_BN) && !errorBn(m[1])) missing.add(m[1]);
     expect(seen).toBeGreaterThan(600);
     expect([...missing]).toEqual([]);
   });
@@ -83,8 +85,8 @@ describe('the console in Bangla', () => {
       if (!f.endsWith('.sql')) continue;
       for (const m of readFileSync(join(dir, f), 'utf8').matchAll(/^create (?:or replace )?function (?:public|private)\.(\w+)\([\s\S]*?\n\$\$;/gm)) defs.set(m[1], m[0]);
     }
-    const src = [...files('src/app/console'), ...files('src/components/console'), ...files('src/app/app'), ...files('src/components/web'), 'src/lib/webSession.ts', 'src/lib/webLookups.ts'].map((f) => readFileSync(f, 'utf8')).join('\n');
-    const queue = [...new Set([...src.matchAll(/rpc\('(\w+)'/g)].map((m) => m[1]))].filter((n) => defs.has(n));
+    const src = [...files('src/app/console'), ...files('src/components/console'), ...files('src/app/app'), ...files('src/components/web'), 'src/lib/webSession.ts', 'src/lib/webLookups.ts', 'src/lib/webActs.ts'].map((f) => readFileSync(f, 'utf8')).join('\n');
+    const queue = [...new Set([...src.matchAll(/(?:rpc\(|fn: )'(\w+)'/g)].map((m) => m[1]))].filter((n) => defs.has(n));
     expect(queue.length).toBeGreaterThan(60);
     const seen = new Set<string>();
     const missing = new Set<string>();
@@ -106,8 +108,8 @@ describe('the console in Bangla', () => {
 
   it('calls only functions that the database has', () => {
     const types = readFileSync('src/lib/database.types.ts', 'utf8');
-    const src = [...files('src/app/app'), ...files('src/components/web'), 'src/lib/webSession.ts', 'src/lib/webLookups.ts'].map((f) => readFileSync(f, 'utf8')).join('\n');
-    const names = [...new Set([...src.matchAll(/rpc\('(\w+)'/g)].map((m) => m[1]))];
+    const src = [...files('src/app/app'), ...files('src/components/web'), 'src/lib/webSession.ts', 'src/lib/webLookups.ts', 'src/lib/webActs.ts'].map((f) => readFileSync(f, 'utf8')).join('\n');
+    const names = [...new Set([...src.matchAll(/(?:rpc\(|fn: )'(\w+)'/g)].map((m) => m[1]))];
     expect(names.length).toBeGreaterThan(15);
     expect(names.filter((n) => !types.includes(`"${n}":`))).toEqual([]);
   });
