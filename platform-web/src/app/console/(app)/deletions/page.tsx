@@ -3,6 +3,7 @@ import { serverSupabase } from '@/lib/supabase/server';
 import { ErrorNote, PageHeader } from '@/components/console/ui';
 import { AccountRequests, type AccountRequest } from './AccountRequests';
 import { decideDelete } from './actions';
+import { getT } from '@/lib/consoleLang';
 
 type Req = {
   id: string;
@@ -21,6 +22,7 @@ type Req = {
 
 // Delete requests (§8.4.5): a second platform admin with platform.delete approves or rejects within 48 hours.
 export default async function Deletions() {
+  const t = await getT();
   const supabase = await serverSupabase();
   const { data, error } = await supabase!.rpc('platform_delete_requests');
   if (error) return <ErrorNote message={error.message} />;
@@ -28,17 +30,16 @@ export default async function Deletions() {
   const rows = (data ?? []) as unknown as Req[];
   return (
     <main>
-      <PageHeader title="Delete requests" />
+      <PageHeader title={t('Delete requests')} />
       <p className="muted">
-        Deleting at once needs two platform admins. Ask from the institution&apos;s page; someone else approves here. Approving deletes
-        everything at once and can&apos;t be undone.
+        {t('Deleting at once needs two platform admins. Ask from the institution\'s page; someone else approves here. Approving deletes everything at once and can\'t be undone.')}
       </p>
       {rows.length === 0 ? (
-        <p>No requests.</p>
+        <p>{t('No requests.')}</p>
       ) : (
         <div className="table-wrap"><table>
           <thead>
-            <tr><th>Institution</th><th>Reason</th><th>Asked</th><th>State</th><th /></tr>
+            <tr><th>{t('Institution')}</th><th>{t('Reason')}</th><th>{t('Asked')}</th><th>{t('State')}</th><th /></tr>
           </thead>
           <tbody>
             {rows.map((r) => (
@@ -47,17 +48,17 @@ export default async function Deletions() {
                 <td>{r.reason}</td>
                 <td>{r.requested_by} · {dhakaTime(r.requested_at)}</td>
                 <td>
-                  {r.state}
-                  {r.state === 'pending' && <div className="muted">until {dhakaTime(r.expires_at)}</div>}
+                  {t(r.state)}
+                  {r.state === 'pending' && <div className="muted">{t('until')} {dhakaTime(r.expires_at)}</div>}
                   {r.decided_by && <div className="muted">{r.decided_by} · {dhakaTime(r.decided_at)}{r.decision_note ? ` · ${r.decision_note}` : ''}</div>}
                 </td>
                 <td>
                   {r.state === 'pending' && (
                     <form action={decideDelete} className="row">
                       <input type="hidden" name="request" value={r.id} />
-                      <input name="note" placeholder="Note" maxLength={500} />
-                      {!r.mine && <button type="submit" name="decision" value="approve" className="danger">Approve and delete</button>}
-                      <button type="submit" name="decision" value="reject">{r.mine ? 'Cancel' : 'Reject'}</button>
+                      <input name="note" placeholder={t('Note')} maxLength={500} />
+                      {!r.mine && <button type="submit" name="decision" value="approve" className="danger">{t('Approve and delete')}</button>}
+                      <button type="submit" name="decision" value="reject">{r.mine ? t('Cancel') : t('Reject')}</button>
                     </form>
                   )}
                 </td>

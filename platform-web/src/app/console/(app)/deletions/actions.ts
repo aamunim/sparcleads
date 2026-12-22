@@ -3,12 +3,14 @@
 import { redirect } from 'next/navigation';
 import { serverSupabase } from '@/lib/supabase/server';
 import { institutionBack } from '@/lib/consoleUi';
+import { getT } from '@/lib/consoleLang';
 
 // Four-eyes delete (§8.4.5): one admin asks, another approves within 48 hours.
 export async function requestDelete(form: FormData): Promise<void> {
+  const t = await getT();
   const supabase = await serverSupabase();
   const inst = String(form.get('institution') ?? '');
-  let msg = 'Delete request sent. Another platform admin has to approve it within 48 hours.';
+  let msg = t('Delete request sent. Another platform admin has to approve it within 48 hours.');
   if (supabase) {
     const { error } = await supabase.rpc('platform_delete_request', {
       p_institution: inst,
@@ -21,9 +23,10 @@ export async function requestDelete(form: FormData): Promise<void> {
 }
 
 export async function decideDelete(form: FormData): Promise<void> {
+  const t = await getT();
   const supabase = await serverSupabase();
   const approve = form.get('decision') === 'approve';
-  let msg = approve ? 'Deleted. The certificate is in the audit log.' : 'Request closed.';
+  let msg = approve ? t('Deleted. The certificate is in the audit log.') : t('Request closed.');
   if (supabase) {
     const { error } = await supabase.rpc('platform_delete_decide', {
       p_request: String(form.get('request') ?? ''),
@@ -37,9 +40,10 @@ export async function decideDelete(form: FormData): Promise<void> {
 
 // A request made without signing in (§1.10, D300).
 export async function decideAccountDeletion(form: FormData): Promise<void> {
+  const t = await getT();
   const supabase = await serverSupabase();
   const remove = form.get('decision') === 'delete';
-  let msg = remove ? 'The account is deleted.' : 'Request closed.';
+  let msg = remove ? t('The account is deleted.') : t('Request closed.');
   if (supabase) {
     const id = String(form.get('request') ?? '');
     // whose photo to remove after deleting (D301)
@@ -58,9 +62,10 @@ export async function decideAccountDeletion(form: FormData): Promise<void> {
 
 // Break-glass (§8.4.6): one hour of support access without the owner's yes, when a Platform owner has turned it on.
 export async function breakGlass(form: FormData): Promise<void> {
+  const t = await getT();
   const supabase = await serverSupabase();
   const inst = String(form.get('institution') ?? '');
-  let msg = 'Emergency access is open for one hour. The owners have been told.';
+  let msg = t('Emergency access is open for one hour. The owners have been told.');
   if (supabase) {
     const { error } = await supabase.rpc('platform_break_glass', {
       p_institution: inst,
@@ -73,9 +78,10 @@ export async function breakGlass(form: FormData): Promise<void> {
 }
 
 export async function setBreakGlass(form: FormData): Promise<void> {
+  const t = await getT();
   const supabase = await serverSupabase();
   const on = form.get('on') === 'true';
-  let msg = on ? 'Break-glass is on.' : 'Break-glass is off.';
+  let msg = on ? t('Break-glass is on.') : t('Break-glass is off.');
   if (supabase) {
     const { error } = await supabase.rpc('platform_break_glass_set', { p_on: on, p_reason: String(form.get('reason') ?? '') });
     if (error) msg = error.message;

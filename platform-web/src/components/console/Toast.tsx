@@ -2,9 +2,11 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { useT } from './Lang';
 
 // Shows ?msg= (and ?pack=) from a server action as a toast, then drops it from the address (D222).
 export function Toast() {
+  const t = useT();
   const params = useSearchParams();
   const router = useRouter();
   const path = usePathname();
@@ -25,7 +27,7 @@ export function Toast() {
   return (
     <div className="toast" role="status">
       <span>{shown}</span>
-      <button type="button" aria-label="Close" onClick={() => setShown(null)}>✕</button>
+      <button type="button" aria-label={t('Close')} onClick={() => setShown(null)}>✕</button>
     </div>
   );
 }

@@ -1,5 +1,9 @@
 // The console's look and small "smart" rules (D222), kept apart from the pages so they are tested.
 
+import { makeT, type T } from './consoleText';
+
+const plain = makeT('en');
+
 export type Tone = 'info' | 'ok' | 'warn' | 'danger' | 'ai' | 'teal' | 'neutral';
 
 const STATUS_TONE: Record<string, Tone> = {
@@ -131,12 +135,12 @@ export function activeNav(path: string): string | null {
 }
 
 /** Pages whose label or keywords hold every word of the query. */
-export function matchNav(query: string): NavItem[] {
+export function matchNav(query: string, t: T = plain): NavItem[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const all = NAV.flatMap((g) => g.items);
   if (words.length === 0) return all;
   return all.filter((i) => {
-    const hay = `${i.label} ${i.keywords ?? ''}`.toLowerCase();
+    const hay = `${i.label} ${t(i.label)} ${i.keywords ?? ''}`.toLowerCase();
     return words.every((w) => hay.includes(w));
   });
 }
@@ -203,75 +207,75 @@ export type AttentionInput = {
 };
 export type Attention = { key: string; tone: Tone; icon: IconName; title: string; detail: string; href: string; action: string; rank: number };
 
-export function attentionItems(a: AttentionInput, now: Date = new Date()): Attention[] {
+export function attentionItems(a: AttentionInput, now: Date = new Date(), t: T = plain): Attention[] {
   const out: Attention[] = [];
   const n = (v: number | null | undefined) => Math.max(0, Number(v) || 0);
-  const s = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+  const s = (count: number, one: string, many = `${one}s`) => `${count} ${t(count === 1 ? one : many)}`;
   const others = (a.deletes ?? []).filter((d) => !d.mine);
   if (others.length) {
     const soon = others.map((d) => new Date(d.expires_at).getTime()).sort((x, y) => x - y)[0];
     const hours = Math.max(0, Math.round((soon - now.getTime()) / 3_600_000));
     out.push({
-      key: 'deletes', tone: 'danger', icon: 'trash', rank: 0, href: '/console/deletions', action: 'Decide',
-      title: `${s(others.length, 'delete request')} waiting for a second admin`,
-      detail: `${others.map((d) => d.institution ?? 'Unknown').slice(0, 3).join(', ')} · first one expires in ${hours} h`,
+      key: 'deletes', tone: 'danger', icon: 'trash', rank: 0, href: '/console/deletions', action: t('Decide'),
+      title: t('{0} waiting for a second admin', s(others.length, 'delete request')),
+      detail: t('{0} · first one expires in {1} h', others.map((d) => d.institution ?? t('Unknown')).slice(0, 3).join(', '), hours),
     });
   }
   if (n(a.gatewayChecks)) {
     out.push({
-      key: 'gateway', tone: 'warn', icon: 'coin', rank: 1, href: '/console/billing?status=open', action: 'Check',
-      title: `${s(n(a.gatewayChecks), 'online payment')} to check by hand`,
-      detail: 'The gateway did not give a clear answer, or the amount did not match',
+      key: 'gateway', tone: 'warn', icon: 'coin', rank: 1, href: '/console/billing?status=open', action: t('Check'),
+      title: t('{0} to check by hand', s(n(a.gatewayChecks), 'online payment')),
+      detail: t('The gateway did not give a clear answer, or the amount did not match'),
     });
   }
   if (n(a.overdue?.count)) {
     out.push({
-      key: 'overdue', tone: 'danger', icon: 'card', rank: 2, href: '/console/billing?status=open', action: 'Review',
-      title: `${s(n(a.overdue?.count), 'invoice')} overdue`, detail: `${taka(a.overdue?.total)} not paid after the due date`,
+      key: 'overdue', tone: 'danger', icon: 'card', rank: 2, href: '/console/billing?status=open', action: t('Review'),
+      title: t('{0} overdue', s(n(a.overdue?.count), 'invoice')), detail: t('{0} not paid after the due date', taka(a.overdue?.total)),
     });
   }
   if (n(a.pastDue)) {
     out.push({
-      key: 'past_due', tone: 'warn', icon: 'clock', rank: 3, href: '/console?status=past_due', action: 'Open list',
-      title: `${s(n(a.pastDue), 'institution')} past due`, detail: 'They become read-only if nothing is paid',
+      key: 'past_due', tone: 'warn', icon: 'clock', rank: 3, href: '/console?status=past_due', action: t('Open list'),
+      title: t('{0} past due', s(n(a.pastDue), 'institution')), detail: t('They become read-only if nothing is paid'),
     });
   }
   if (n(a.supportUnread)) {
     out.push({
-      key: 'support', tone: 'ai', icon: 'chat', rank: 4, href: '/console/support', action: 'Reply',
-      title: `${s(n(a.supportUnread), 'unread support message')}`,
-      detail: n(a.openTopics) ? `${s(n(a.openTopics), 'open topic')} in the inbox` : 'People are waiting for an answer',
+      key: 'support', tone: 'ai', icon: 'chat', rank: 4, href: '/console/support', action: t('Reply'),
+      title: s(n(a.supportUnread), 'unread support message'),
+      detail: n(a.openTopics) ? t('{0} in the inbox', s(n(a.openTopics), 'open topic')) : t('People are waiting for an answer'),
     });
   }
   if (n(a.trialsEnding)) {
     out.push({
-      key: 'trials', tone: 'info', icon: 'clock', rank: 5, href: '/console?trial=1', action: 'Open list',
-      title: `${s(n(a.trialsEnding), 'trial')} end in 7 days`, detail: 'A good time to call and help them pick a plan',
+      key: 'trials', tone: 'info', icon: 'clock', rank: 5, href: '/console?trial=1', action: t('Open list'),
+      title: t('{0} end in 7 days', s(n(a.trialsEnding), 'trial')), detail: t('A good time to call and help them pick a plan'),
     });
   }
   const cron = (a.cronFailures ?? []).filter((c) => c.failures > 0);
   if (cron.length) {
     out.push({
-      key: 'cron', tone: 'danger', icon: 'bolt', rank: 6, href: '/console/audit', action: 'Details',
-      title: `${s(cron.length, 'scheduled job')} failing`, detail: cron.map((c) => `${c.job} × ${c.failures}`).join(', '),
+      key: 'cron', tone: 'danger', icon: 'bolt', rank: 6, href: '/console/audit', action: t('Details'),
+      title: t('{0} failing', s(cron.length, 'scheduled job')), detail: cron.map((c) => `${c.job} × ${c.failures}`).join(', '),
     });
   }
   if (n(a.deadWebhooks)) {
     out.push({
-      key: 'webhooks', tone: 'warn', icon: 'bolt', rank: 7, href: '/console', action: 'Find',
-      title: `${s(n(a.deadWebhooks), 'webhook')} gave up in 24 h`, detail: 'An institution’s endpoint keeps failing',
+      key: 'webhooks', tone: 'warn', icon: 'bolt', rank: 7, href: '/console', action: t('Find'),
+      title: t('{0} gave up in 24 h', s(n(a.deadWebhooks), 'webhook')), detail: t('An institution’s endpoint keeps failing'),
     });
   }
   if (n(a.openCrashes)) {
     out.push({
-      key: 'crashes', tone: 'warn', icon: 'alert', rank: 8, href: '/console/crashes', action: 'Open',
-      title: `${s(n(a.openCrashes), 'open crash', 'open crashes')}`, detail: 'Reported by the Android app',
+      key: 'crashes', tone: 'warn', icon: 'alert', rank: 8, href: '/console/crashes', action: t('See'),
+      title: s(n(a.openCrashes), 'open crash', 'open crashes'), detail: t('Reported by the Android app'),
     });
   }
   if (n(a.smsFailed)) {
     out.push({
-      key: 'sms', tone: 'neutral', icon: 'alert', rank: 9, href: '/console', action: 'Find',
-      title: `${s(n(a.smsFailed), 'SMS', 'SMS')} failed to send`, detail: 'Usually a provider balance or sender id problem',
+      key: 'sms', tone: 'neutral', icon: 'alert', rank: 9, href: '/console', action: t('Find'),
+      title: t('{0} failed to send', s(n(a.smsFailed), 'SMS', 'SMS')), detail: t('Usually a provider balance or sender id problem'),
     });
   }
   return out.sort((x, y) => x.rank - y.rank);
