@@ -6192,5 +6192,10 @@
   "ly_move_go": "Move",
   "bld_schedule_files": "Attach the report as",
   "bld_file_xlsx": "Excel",
-  "bld_file_pdf": "PDF"
+  "bld_file_pdf": "PDF",
+  "em_track": "Count who opened",
+  "em_track_d": "Only for an email to many leads",
+  "em_track_note": "A rough number: some mail apps hide pictures, others open everything by themselves. Tell people in your privacy policy. It needs the delivery address below; with Resend also turn tracking on for your domain there. A mail server (SMTP) cannot count.",
+  "emh_st_opened": "Opened",
+  "emh_st_clicked": "Clicked a link"
 }

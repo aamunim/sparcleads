@@ -1,7 +1,7 @@
 -- The platform's own SMS sender and AI keys, paid with credits (D321).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(33);
+select plan(38);
 insert into auth.users (id, email) values
     ('a0000000-0000-4000-8000-00000000000a', 'asha@test.invalid'),
     ('c0000000-0000-4000-8000-00000000000c', 'kamal@test.invalid'),
@@ -138,6 +138,24 @@ select is(private.credit_left(pg_temp.inst(), 'ai'), 3, 'An own key costs no cre
 update private.platform_service set sms = sms || '{"on": false}';
 update public.sms_providers set is_active = is_platform;
 select ok(private.sms_ready(pg_temp.inst()) is null, 'When the platform stops, nothing is sent');
+
+-- delivery reports for the platform's SMS come to one address (D331)
+reset role;
+update public.sms_messages set provider_ref = 'pr' || id, status = 'sent', delivery = null;
+insert into public.sms_batches (id, institution_id, audience, group_key, message, sender_text, sender_kind, provider_id)
+select '0b000000-0000-4000-8000-000000000009', institution_id, audience, group_key, message, sender_text, sender_kind, pg_temp.s('own') from public.sms_batches limit 1;
+insert into public.sms_messages (institution_id, batch_id, phone, body, parts, status, provider_ref) values
+    (pg_temp.inst(), '0b000000-0000-4000-8000-000000000009', '01300000077', 'own', 1, 'sent', 'own1');
+create temp table rt as select report_token as t, (select min(id) from public.sms_messages where body = 'hello') as id from private.platform_service;
+select is(public.sms_delivery_report((select t from rt), 'pr' || (select id from rt), 'DELIVRD', '8801300000001'), true, 'The platform company reports one');
+select is((select delivery from public.sms_messages where id = (select id from rt)), 'delivered', 'it is marked');
+select is(public.sms_delivery_report((select t from rt), 'own1', 'DELIVRD'), false, 'not an SMS of an own company');
+select throws_ok($$select public.sms_delivery_report('0123456789abcdef0123456789abcdef', 'x', '1')$$, '42501', 'Unknown link.', 'Any other address is unknown');
+set local role authenticated;
+select pg_temp.as_user('f');
+select ok(length(public.platform_service_get() ->> 'report_token') = 32
+    and public.platform_service_get() ->> 'last_report_at' is not null, 'Platform staff see the address');
+reset role;
 
 select * from finish();
 rollback;

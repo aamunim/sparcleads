@@ -62,6 +62,11 @@ class EmailShots {
             onAdd = {},
             onRemove = {}
         )
+        EmailTrackingLine(true) {}
+        Text(
+            emailStateText("sent", "delivered", opened = true) + " · " + emailStateText("sent", "delivered", opened = true, clicked = true)
+        )
+        assertTrue(emailStateText("sent", "bounced", opened = true).startsWith("⚠"))
         EmailBatchCard(
             EmailBatch(
                 id = "b",
@@ -70,6 +75,9 @@ class EmailShots {
                 body = "প্রিয় {first_name}, ভর্তির শেষ তারিখ ৩১ ডিসেম্বর।",
                 files = listOf("Admission-circular-2027-final.pdf"),
                 sent = 480,
+                delivered = 455,
+                opened = 210,
+                clicked = 38,
                 failed = 3,
                 waiting = 42,
                 by = "Asha",

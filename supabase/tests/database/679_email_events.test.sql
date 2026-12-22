@@ -1,7 +1,7 @@
 -- What became of an email: delivered, bounced or marked as spam; and one-click unsubscribe (D315).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(31);
 insert into auth.users (id, email) values
     ('a0000000-0000-4000-8000-00000000000a', 'asha@test.invalid'),
     ('c0000000-0000-4000-8000-00000000000c', 'kamal@test.invalid');
@@ -119,6 +119,42 @@ delete from public.contact_consent;
 select ok(public.optout_page_submit((select optout_token from public.contact_points where kind = 'email' and value_norm = 'rahim@example.com'), false, null, 'Mail'),
     'one click');
 select is((select count(*)::int from public.lead_activity where action = 'email_unsubscribed' and lead_id = pg_temp.s('l1')), 1, 'on the timeline');
+
+-- opens and clicks (D331): off by default, and only for an email to many leads
+reset role;
+insert into public.email_batches (id, institution_id, group_key, subject, body, category, total) values
+    ('7b000000-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'active', 'S', 'B', 'news', 2);
+insert into public.email_messages (institution_id, lead_id, provider_id, category, to_email, subject, body, batch_id, status, provider_message_id)
+select '11111111-1111-4111-8111-111111111111', pg_temp.s('l1'), pg_temp.s('p1'), 'news', 'open' || i || '@example.com', 'S', 'B', '7b000000-0000-4000-8000-000000000001', 'sent', 'o' || i
+from generate_series(1, 2) i;
+create function pg_temp.op(p_ref text, p_kind text, p_id text) returns integer language sql as $$
+    select public.email_events_in((select token from hook), jsonb_build_array(jsonb_build_object('id', p_id, 'ref', p_ref, 'email',
+        case when p_ref like 'o%' then replace(p_ref, 'o', 'open') || '@example.com' else 'rahim@example.com' end, 'kind', p_kind))) $$;
+create function pg_temp.track(p_kind text) returns jsonb language plpgsql as $$
+declare r jsonb;
+begin
+    -- another kind of account would get another address
+    perform set_config('session_replication_role', 'replica', true);
+    update public.email_providers set kind = p_kind where id = pg_temp.s('p1');
+    r := private.email_request((select id from public.email_messages where provider_message_id = 'o1')) -> 'body';
+    update public.email_providers set kind = 'resend' where id = pg_temp.s('p1');
+    perform set_config('session_replication_role', 'origin', true);
+    return r;
+end $$;
+select is(pg_temp.op('o1', 'opened', 'op1'), 0, 'nothing is counted while tracking is off');
+select is(pg_temp.track('postmark') -> 'TrackOpens', 'false'::jsonb, 'and the service is told not to track');
+update public.app_settings set value = value || '{"open_tracking": true}' where institution_id = '11111111-1111-4111-8111-111111111111' and key = 'email';
+select is(jsonb_build_array(pg_temp.track('postmark') -> 'TrackOpens', pg_temp.track('postmark') -> 'TrackLinks'), '[true, "HtmlOnly"]'::jsonb, 'Postmark is asked per email');
+select is(pg_temp.track('sendgrid') -> 'tracking_settings' -> 'open_tracking' -> 'enable', 'true'::jsonb, 'and SendGrid');
+select is(array[pg_temp.op('o1', 'opened', 'op2'), pg_temp.op('o1', 'opened', 'op3'), pg_temp.op('o2', 'clicked', 'op4')], array[1, 0, 1], 'the first of each counts');
+select is((select ref from m where n = 1) is not null and pg_temp.op((select ref from m where n = 1), 'opened', 'op5') = 0, true, 'not for an email to one lead');
+select is((select private.email_batch_json(b) - 'at' - 'body' @> '{"opened": 2, "clicked": 1, "delivered": 2}' from public.email_batches b where b.id = '7b000000-0000-4000-8000-000000000001'),
+    true, 'a click means it was opened and arrived');
+set local role authenticated;
+select pg_temp.as_user('a');
+select is((select jsonb_agg(r ->> 'email') from jsonb_array_elements(public.email_batch_detail('7b000000-0000-4000-8000-000000000001', 'clicked') -> 'rows') r),
+    '["open2@example.com"]'::jsonb, 'who clicked');
+select ok((select bool_or(r ->> 'opened_at' is not null) from jsonb_array_elements(public.lead_emails(pg_temp.s('l1')) -> 'items') r), 'and on the lead');
 
 select * from finish();
 rollback;

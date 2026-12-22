@@ -153,9 +153,13 @@ fun EmailSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
                         ListLine(title = stringResource(S.string.em_free_text), sub = stringResource(S.string.em_free_text_d)) {
                             Switch(checked = bool("free_text", true), onCheckedChange = { edit("free_text", JsonPrimitive(it)) })
                         }
-                    }
+                    },
+                    { EmailTrackingLine(bool("open_tracking", false)) { edit("open_tracking", JsonPrimitive(it)) } }
                 )
             )
+            if (bool("open_tracking", false)) {
+                Text(stringResource(S.string.em_track_note), style = At.type.bodySmall, color = c.textMuted)
+            }
             EmailNumberRow(stringResource(S.string.sms_per_minute), int("per_minute", 60), 1..300) { edit("per_minute", JsonPrimitive(it)) }
             EmailNumberRow(stringResource(S.string.em_daily_cap), int("daily_cap", 500), 1..50000) { edit("daily_cap", JsonPrimitive(it)) }
             Text(stringResource(S.string.em_sent_today, d.sentToday), style = At.type.bodySmall, color = c.textMuted)
@@ -356,9 +360,19 @@ internal fun EmailHookCard(p: EmailProvider, onCopy: () -> Unit, onKey: () -> Un
     }
 }
 
+/** Counting who opened an email to many leads; off until the institution wants it (§5.6, D331). */
+@Composable
+internal fun EmailTrackingLine(on: Boolean, onChange: (Boolean) -> Unit) {
+    ListLine(title = stringResource(S.string.em_track), sub = stringResource(S.string.em_track_d)) {
+        Switch(checked = on, onCheckedChange = onChange)
+    }
+}
+
 /** ✓ Sent, ✓✓ Delivered, ⚠ Bounced: the state of one email in words (§5.6.8). */
 @Composable
-internal fun emailStateText(status: String, delivery: String?): String = when {
+internal fun emailStateText(status: String, delivery: String?, opened: Boolean = false, clicked: Boolean = false): String = when {
+    clicked && delivery == "delivered" -> "🔗 " + stringResource(S.string.emh_st_clicked)
+    opened && delivery == "delivered" -> "👁 " + stringResource(S.string.emh_st_opened)
     delivery == "delivered" -> "✓✓ " + stringResource(S.string.smsc_st_delivered)
     delivery == "bounced" -> "⚠ " + stringResource(S.string.emh_st_bounced)
     delivery == "complained" -> "⚠ " + stringResource(S.string.emh_st_spam)
@@ -376,7 +390,8 @@ internal fun LeadEmailsBlock(e: LeadEmails, zone: ZoneId) {
     if (e.items.isEmpty()) return
     CapText(stringResource(S.string.emc_history))
     e.items.take(5).forEach { m ->
-        ListLine(m.subject, listOfNotNull(emailStateText(m.status, m.delivery), LeadTime.dayTime(m.at, zone), m.by).joinToString(" · "))
+        val state = emailStateText(m.status, m.delivery, m.openedAt != null, m.clickedAt != null)
+        ListLine(m.subject, listOfNotNull(state, LeadTime.dayTime(m.at, zone), m.by).joinToString(" · "))
     }
 }
 

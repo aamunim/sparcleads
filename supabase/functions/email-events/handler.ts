@@ -1,7 +1,7 @@
 // email-events: the address Resend, SendGrid or Postmark sends what became of an email to,
 // /functions/v1/email-events/<token> (§5.6.7, D315). Resend and SendGrid sign their calls: without the
 // saved key, or with a wrong signature, nothing is taken. Postmark does not sign, so there the secret
-// address alone counts. The events go to email_events_in(), which only knows emails this institution sent.
+// address alone counts. Opens and clicks (D331) count only where the institution turned them on. The events go to email_events_in(), which only knows emails this institution sent.
 
 export type Env = { SUPABASE_URL?: string; SUPABASE_SERVICE_ROLE_KEY?: string };
 export type Deps = { env: Env; fetch: typeof fetch; now: () => number };
@@ -11,7 +11,15 @@ export type Event = {
   ref?: string;
   mid?: string;
   email: string;
-  kind: 'delivered' | 'delayed' | 'soft' | 'hard' | 'dropped' | 'complaint';
+  kind:
+    | 'delivered'
+    | 'delayed'
+    | 'soft'
+    | 'hard'
+    | 'dropped'
+    | 'complaint'
+    | 'opened'
+    | 'clicked';
   note?: string;
 };
 
@@ -92,6 +100,8 @@ export function resendEvents(p: unknown, id?: string): Event[] {
     'email.complained': 'complaint',
     'email.bounced': bounce.type === 'Transient' ? 'soft' : 'hard',
     'email.suppressed': 'dropped',
+    'email.opened': 'opened',
+    'email.clicked': 'clicked',
   } as Record<string, Event['kind']>)[String(row(p).type)];
   if (!kind) return [];
   return (Array.isArray(d.to) ? d.to : [d.to]).filter((e) => typeof e === 'string').map((
@@ -114,7 +124,10 @@ export function sendgridEvents(p: unknown): Event[] {
       bounce: e.type === 'blocked' ? 'soft' : 'hard',
       dropped: 'dropped',
       spamreport: 'complaint',
-    } as Record<string, Event['kind']>)[String(e.event)];
+      // Apple Mail opens every email by itself; that says nothing about the person
+      open: e.sg_machine_open === true ? '' : 'opened',
+      click: 'clicked',
+    } as Record<string, Event['kind'] | ''>)[String(e.event)];
     const email = text(e.email);
     if (!kind || !email) return [];
     return [{
@@ -134,6 +147,10 @@ export function postmarkEvents(p: unknown): Event[] {
     ? 'delivered'
     : e.RecordType === 'SpamComplaint'
     ? 'complaint'
+    : e.RecordType === 'Open'
+    ? 'opened'
+    : e.RecordType === 'Click'
+    ? 'clicked'
     : e.RecordType !== 'Bounce'
     ? undefined
     : ['HardBounce', 'BadEmailAddress'].includes(type)
