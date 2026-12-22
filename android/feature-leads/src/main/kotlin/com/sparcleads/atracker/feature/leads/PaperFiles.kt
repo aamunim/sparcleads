@@ -61,7 +61,7 @@ internal fun PaperFilesBlock(
                 rows = waiting.map<Pair<LeadPaper, PaperFile>, @Composable () -> Unit> { (paper, f) ->
                     {
                         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            FileLine(paper, f, zone, c.warn) { onOpen(f) }
+                            FileLine(paper, f, zone, c.warn.fg) { onOpen(f) }
                             if (canEdit) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     AtButton(
@@ -90,7 +90,7 @@ internal fun PaperFilesBlock(
         if (checked.isNotEmpty()) {
             RowGroup(
                 rows = checked.map<Pair<LeadPaper, PaperFile>, @Composable () -> Unit> { (paper, f) ->
-                    { FileLine(paper, f, zone, if (f.status == "accepted") c.ok else c.danger) { onOpen(f) } }
+                    { FileLine(paper, f, zone, if (f.status == "accepted") c.ok.fg else c.danger.fg) { onOpen(f) } }
                 }
             )
         }

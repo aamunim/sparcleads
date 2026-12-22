@@ -156,10 +156,10 @@ internal fun SelfFormLine(s: SelfLinkStatus, zone: ZoneId, onReopen: () -> Unit)
     val c = At.colors
     val day = LeadTime.dayTime(s.formAt, zone).orEmpty()
     when (s.form) {
-        "submitted" -> Text(stringResource(S.string.ss_form_sent, day), style = At.type.body, color = c.ok)
+        "submitted" -> Text(stringResource(S.string.ss_form_sent, day), style = At.type.body, color = c.ok.fg)
         "draft" -> Text(stringResource(S.string.ss_form_draft, day), style = At.type.bodySmall, color = c.textMuted)
         else -> if (s.active) Text(stringResource(S.string.ss_form_none), style = At.type.bodySmall, color = c.textMuted)
     }
-    if (s.filesWaiting > 0) Text(stringResource(S.string.ss_files_wait, s.filesWaiting), style = At.type.bodySmall, color = c.warn)
+    if (s.filesWaiting > 0) Text(stringResource(S.string.ss_files_wait, s.filesWaiting), style = At.type.bodySmall, color = c.warn.fg)
     if (s.form == "submitted" && s.canSend) TextButton(onClick = onReopen) { Text(stringResource(S.string.ss_form_reopen)) }
 }

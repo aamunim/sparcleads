@@ -7251,10 +7251,10 @@ isOneToOne: false
 { Args: { "p_mime": string,"p_name": string,"p_paper": string,"p_session": string,"p_size": number,"p_token": string }; Returns: Json
                            },
 "self_upload_done":
-{ Args: { "p_id": string,"p_ok": boolean }; Returns: string[]
+{ Args: { "p_id": string,"p_ok": boolean }; Returns: (string)[]
                            },
 "self_upload_trashed":
-{ Args: { "p_paths": string[] }; Returns: undefined
+{ Args: { "p_paths": (string)[] }; Returns: undefined
                            },
 "self_verify_otp":
 { Args: { "p_code": string,"p_token": string,"p_user_agent"?: string }; Returns: Json
