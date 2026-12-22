@@ -1128,6 +1128,12 @@ class LeadRepository(private val api: SupabaseRpc) {
         buildJsonObject { put("p_lead_ids", buildJsonArray { leadIds.take(300).forEach { add(JsonPrimitive(it)) } }) }
     )
 
+    /** What the card design needs beyond the list's rows (D307). */
+    suspend fun leadCardFacts(leadIds: List<String>): Result<List<com.sparcleads.atracker.core.model.CardFacts>> = api.rpc(
+        "lead_card_facts",
+        buildJsonObject { put("p_lead_ids", buildJsonArray { leadIds.take(300).forEach { add(JsonPrimitive(it)) } }) }
+    )
+
     suspend fun endCallLock(leadId: String?): Result<Unit> = api.rpcUnit("end_call_lock", buildJsonObject { put("p_lead_id", leadId) })
 
     /** Null when nobody else was in touch within the window. */

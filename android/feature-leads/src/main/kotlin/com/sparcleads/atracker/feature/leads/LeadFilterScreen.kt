@@ -139,7 +139,7 @@ private fun visitLabel(v: String) = when (v) {
     else -> S.string.lfs_v_never
 }
 
-private fun feeLabel(v: String) = when (v) {
+internal fun feeLabel(v: String) = when (v) {
     "negotiating" -> S.string.lfs_f_negotiating
     "discount_waiting" -> S.string.lfs_f_discount_waiting
     "discount_given" -> S.string.lfs_f_discount_given

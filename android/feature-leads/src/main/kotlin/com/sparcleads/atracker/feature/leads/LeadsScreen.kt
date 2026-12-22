@@ -198,6 +198,7 @@ fun LeadsContent(
     LaunchedEffect(state.query) { marked = emptySet() }
     // the long-press action sheet (D279): opens when nothing is marked; while marking, a long press marks
     var actionRow by remember { mutableStateOf<LeadRow?>(null) }
+    var actionMode by remember { mutableStateOf("main") }
     var sortOpen by remember { mutableStateOf(false) }
     var boardMode by rememberSaveable { mutableStateOf(false) }
     var filterOpen by rememberSaveable { mutableStateOf(false) }
@@ -391,7 +392,12 @@ fun LeadsContent(
             }
             HorizontalDivider(color = c.outline)
             when {
-                boardMode && board != null -> board { if (rowActions != null) actionRow = it }
+                boardMode && board != null -> board {
+                    if (rowActions != null) {
+                        actionMode = "main"
+                        actionRow = it
+                    }
+                }
                 state.error && state.rows.isEmpty() -> EmptyState(
                     stringResource(S.string.leads_load_error),
                     icon = AtIcons.WifiOff,
@@ -406,16 +412,29 @@ fun LeadsContent(
                     onAction = onAdd
                 )
                 else -> Column(Modifier.weight(1f)) {
-                    LeadList(state.rows, state, zone, listState, marked, onOpen = { id ->
-                        if (marked.isNotEmpty()) marked = if (id in marked) marked - id else marked + id else onOpen(id)
-                    }, onMark = { id ->
-                        val row = state.rows.firstOrNull { it.id == id }
-                        if (marked.isEmpty() && rowActions != null && row != null) {
-                            actionRow = row
-                        } else if (bulk != null) {
-                            marked = if (id in marked) marked - id else marked + id
+                    LeadList(
+                        state.rows, state, zone, listState, marked, onOpen = { id ->
+                            if (marked.isNotEmpty()) marked = if (id in marked) marked - id else marked + id else onOpen(id)
+                        }, onMark = { id ->
+                            val row = state.rows.firstOrNull { it.id == id }
+                            if (marked.isEmpty() && rowActions != null && row != null) {
+                                actionMode = "main"
+                                actionRow = row
+                            } else if (bulk != null) {
+                                marked = if (id in marked) marked - id else marked + id
+                            }
+                        }, onStar = actions.star, onCall = onCall, onPeek = actions.peek, onSms = rowActions?.onSms,
+                        onNext = if (rowActions !=
+                            null
+                        ) {
+                            { row ->
+                                actionMode = "next"
+                                actionRow = row
+                            }
+                        } else {
+                            null
                         }
-                    }, onStar = actions.star, onCall = onCall, onPeek = actions.peek)
+                    )
                 }
             }
             if (marked.isNotEmpty() && bulk != null) bulk(marked.toList()) { marked = emptySet() }
@@ -428,6 +447,7 @@ fun LeadsContent(
                     state.lookups,
                     zone,
                     if (bulk != null && !boardMode) h.withSelectMany { marked = setOf(it) } else h,
+                    startMode = actionMode,
                     onDismiss = { actionRow = null }
                 )
             }
@@ -455,7 +475,9 @@ private fun LeadList(
     onMark: (String) -> Unit,
     onStar: (LeadRow) -> Unit,
     onCall: ((String) -> Unit)?,
-    onPeek: (String) -> Unit = {}
+    onPeek: (String) -> Unit = {},
+    onSms: ((LeadRow) -> Unit)? = null,
+    onNext: ((LeadRow) -> Unit)? = null
 ) {
     val now = remember(rows) { Instant.now() }
     val classic = ListDesignPrefs.design(LocalContext.current).collectAsStateWithLifecycle().value == ListDesignPrefs.CLASSIC
@@ -484,7 +506,7 @@ private fun LeadList(
                 if (classic) {
                     ClassicLeadRow(row, state, zone, now, group, row.id in marked, onOpen, onMark, onCall)
                 } else {
-                    LeadCard(row, state, zone, now, group, row.id in marked, onOpen, onMark, onStar, onCall, onPeek)
+                    LeadCard(row, state, zone, now, group, row.id in marked, onOpen, onMark, onStar, onCall, onPeek, onSms, onNext)
                 }
             }
         }
@@ -500,7 +522,7 @@ private fun LeadList(
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
-private fun LeadCard(
+internal fun LeadCard(
     row: LeadRow,
     state: LeadsState,
     zone: ZoneId,
@@ -511,10 +533,11 @@ private fun LeadCard(
     onMark: (String) -> Unit,
     onStar: (LeadRow) -> Unit,
     onCall: ((String) -> Unit)?,
-    onPeek: (String) -> Unit = {}
+    onPeek: (String) -> Unit = {},
+    onSms: ((LeadRow) -> Unit)? = null,
+    onNext: ((LeadRow) -> Unit)? = null
 ) {
     val c = At.colors
-    val context = LocalContext.current
     val stage = state.lookups.stage(row.stageId)
     val closed = row.closedAt != null
     val tone = when (row.rating) {
@@ -523,6 +546,9 @@ private fun LeadCard(
         else -> c.info
     }
     val shape = AtShape.card
+    // the facts picked in Settings → Lead cards → Card design (D307); more than two get the card's full width
+    val meta = cardFactTexts(row, state, now, zone).ifEmpty { listOfNotNull(row.contact) }
+    val wide = meta.size > 2
     // the new card (D282): who and the big call button on top, then one row of chips, then the last call or note
     Column(
         Modifier
@@ -554,7 +580,8 @@ private fun LeadCard(
                         row.name,
                         style = At.type.name.copy(fontSize = 16.sp),
                         color = c.text,
-                        maxLines = 1,
+                        // three buttons leave less room, so a long name goes on to a second line
+                        maxLines = if (state.cardDesign.actions.size > 2) 2 else 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, false)
                     )
@@ -567,44 +594,11 @@ private fun LeadCard(
                         tint = if (row.starred) c.warn.strong else c.textFaint.copy(alpha = 0.6f)
                     )
                 }
-                val courses = row.courseIds.mapNotNull { id -> state.lookups.courses.firstOrNull { it.id == id }?.displayName() }
-                val meta = listOfNotNull(courses.firstOrNull(), state.lookups.source(row.sourceId)?.displayName()).ifEmpty {
-                    listOfNotNull(row.contact)
-                }
-                if (meta.isNotEmpty()) {
-                    Text(
-                        meta.joinToString(" · "),
-                        style = At.type.bodySmall,
-                        color = c.textMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                if (meta.isNotEmpty() && !wide) CardFactsLine(meta, 1)
             }
-            if (!closed) {
-                val wa = row.whatsappNumber ?: row.phone
-                if (wa != null || row.whatsappUsername != null) {
-                    CircleIconButton(
-                        AtIcons.MessageCircle,
-                        stringResource(S.string.lcard_wa_a11y, row.name),
-                        {
-                            openLeadWhatsApp(context, wa, row.whatsappUsername, null, WaTrack(row.id, row.name, "lead_list")).message?.let {
-                                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                        container = c.whatsapp.bg,
-                        tint = c.whatsapp.fg,
-                        size = 40.dp
-                    )
-                }
-                if (row.phone != null && onCall != null) {
-                    // the call goes straight out from the list (D281)
-                    CircleIconButton(AtIcons.Phone, stringResource(S.string.lcard_call_a11y, row.name), {
-                        onCall(row.id)
-                    }, container = c.ok.fg, tint = c.onPrimary, size = 48.dp)
-                }
-            }
+            if (!closed) CardButtons(row, state.cardDesign.actions, onCall, onSms, onPeek, onNext)
         }
+        if (wide) CardFactsLine(meta, 3)
         val chips = buildList {
             stage?.let { st ->
                 val col = stageColor(st.color)
@@ -622,6 +616,9 @@ private fun LeadCard(
                 ScoreBand.of(row.score)?.let { band ->
                     add(Triple(stringResource(scoreBandLabel(band)) + (row.score?.let { " · $it%" } ?: ""), c.ai, null))
                 }
+            }
+            state.cardDesign.badges.filter { it.shows(row, state.cardFacts[row.id], stageDays(row, now)) }.forEach {
+                add(Triple(it.text, badgeTone(it.color), null))
             }
             if (closed) add(Triple(stringResource(S.string.lead_closed), c.neutral, null))
         }

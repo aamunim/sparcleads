@@ -399,7 +399,7 @@ fun VisitSettingsBody(
 // --------------------------------------------------------------------------------- Lead cards (D235)
 
 @Composable
-fun LeadCardsSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
+fun LeadCardsSettingsScreen(repo: LeadRepository, onCardDesign: () -> Unit, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -441,6 +441,7 @@ fun LeadCardsSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
         },
         onSave = s.save,
         onRetry = { s.tries++ },
+        onCardDesign = onCardDesign,
         onBack = onBack
     )
 }
@@ -465,6 +466,7 @@ fun LeadCardsSettingsBody(
     onDesignAll: (String) -> Unit,
     onSave: () -> Unit,
     onRetry: () -> Unit,
+    onCardDesign: () -> Unit = {},
     onBack: () -> Unit
 ) {
     val c = At.colors
@@ -505,6 +507,17 @@ fun LeadCardsSettingsBody(
             if (cfg == null && loadError == null) Loading()
             if (cfg != null) {
                 if (error != null) Banner(error, c.danger, icon = AtIcons.TriangleAlert)
+
+                RowGroup(
+                    rows = listOf {
+                        ListLine(
+                            title = stringResource(S.string.cd_title),
+                            sub = stringResource(S.string.cd_sub),
+                            leading = { Icon(AtIcons.SlidersHorizontal, null, tint = c.primary) },
+                            onClick = onCardDesign
+                        ) { Icon(AtIcons.ChevronRight, null, tint = c.textMuted) }
+                    }
+                )
 
                 CapText(stringResource(S.string.lc_stale_cap))
                 Row(

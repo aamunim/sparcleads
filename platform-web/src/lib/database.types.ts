@@ -6109,6 +6109,9 @@ isOneToOne: false
 "lead_calls":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
+"lead_card_facts":
+{ Args: { "p_lead_ids": (string)[] }; Returns: Json
+                           },
 "lead_creators":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
