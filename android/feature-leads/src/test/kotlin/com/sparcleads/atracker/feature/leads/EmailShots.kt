@@ -15,6 +15,9 @@ import com.sparcleads.atracker.core.model.EmailBatch
 import com.sparcleads.atracker.core.model.EmailFile
 import com.sparcleads.atracker.core.model.EmailFiles
 import com.sparcleads.atracker.core.model.EmailPreview
+import com.sparcleads.atracker.core.model.EmailProvider
+import com.sparcleads.atracker.core.model.LeadEmail
+import com.sparcleads.atracker.core.model.LeadEmails
 import com.sparcleads.atracker.core.ui.AppTheme
 import com.sparcleads.atracker.core.ui.At
 import java.time.ZoneId
@@ -83,6 +86,38 @@ class EmailShots {
             EmailAccountForm("smtp", "Test One", "office@example.org", host = "smtp.example.org", user = "office@example.org"),
             savedHint = "••••"
         ) {}
+    }
+
+    @Test
+    fun events() = shot("email-events") {
+        val p = EmailProvider(id = "p", kind = "resend", fromName = "Test One", fromAddress = "admission@example.org", hookToken = "t")
+        EmailHookCard(p, {}, {})
+        EmailHookCard(p.copy(hookSigned = true, lastEventAt = "2026-12-22T05:00:00Z"), {}, {})
+        LeadEmailsBlock(
+            LeadEmails(
+                suppressed = true,
+                items = listOf(
+                    LeadEmail(
+                        3,
+                        subject = "ভর্তি বিজ্ঞপ্তি ২০২৭",
+                        status = "sent",
+                        delivery = "bounced",
+                        at = "2026-12-22T05:00:00Z",
+                        by = "Asha"
+                    ),
+                    LeadEmail(
+                        2,
+                        subject = "ফি জমার তারিখ",
+                        status = "sent",
+                        delivery = "delivered",
+                        at = "2026-12-20T05:00:00Z",
+                        by = "Asha"
+                    ),
+                    LeadEmail(1, subject = "স্বাগতম", status = "sent", at = "2026-12-18T05:00:00Z", by = "Asha")
+                )
+            ),
+            ZoneId.of("Asia/Dhaka")
+        )
     }
 
     @Test

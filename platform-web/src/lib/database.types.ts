@@ -1392,6 +1392,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"email_events": {
+                  Row: {
+                    "created_at": string,"email": string,"event_id": string | null,"id": number,"institution_id": string,"kind": string,"message_id": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email": string,"event_id"?: string | null,"id"?: never,"institution_id": string,"kind": string,"message_id"?: number | null
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string,"event_id"?: string | null,"id"?: never,"institution_id"?: string,"kind"?: string,"message_id"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_events_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_events_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: false
+      referencedRelation: "email_messages"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"email_files": {
                   Row: {
                     "created_at": string,"created_by": string | null,"id": string,"institution_id": string,"mime": string,"name": string,"size_bytes": number,"storage_path": string
@@ -1414,14 +1440,14 @@ isOneToOne: false
                   ]
                 },"email_messages": {
                   Row: {
-                    "attachments": NonNullable<Json>,"batch_id": string | null,"body": string,"category": string,"cc_email": string | null,"created_at": string,"created_by": string | null,"done_at": string | null,"error": string | null,"http_status": number | null,"id": number,"institution_id": string,"is_test": boolean,"lead_id": string | null,"ledger_id": number | null,"not_before": string | null,"provider_id": string | null,"provider_message_id": string | null,"request_id": number | null,"response": string | null,"sent_at": string | null,"status": string,"subject": string,"template_id": string | null,"to_email": string,"tries": number,"via_worker": boolean,"worker_at": string | null
+                    "attachments": NonNullable<Json>,"batch_id": string | null,"body": string,"category": string,"cc_email": string | null,"created_at": string,"created_by": string | null,"delivery": string | null,"delivery_note": string | null,"done_at": string | null,"error": string | null,"http_status": number | null,"id": number,"institution_id": string,"is_test": boolean,"lead_id": string | null,"ledger_id": number | null,"not_before": string | null,"provider_id": string | null,"provider_message_id": string | null,"request_id": number | null,"response": string | null,"sent_at": string | null,"status": string,"subject": string,"template_id": string | null,"to_email": string,"tries": number,"via_worker": boolean,"worker_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "attachments"?: NonNullable<Json>,"batch_id"?: string | null,"body": string,"category"?: string,"cc_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"error"?: string | null,"http_status"?: number | null,"id"?: never,"institution_id": string,"is_test"?: boolean,"lead_id"?: string | null,"ledger_id"?: number | null,"not_before"?: string | null,"provider_id"?: string | null,"provider_message_id"?: string | null,"request_id"?: number | null,"response"?: string | null,"sent_at"?: string | null,"status"?: string,"subject": string,"template_id"?: string | null,"to_email": string,"tries"?: number,"via_worker"?: boolean,"worker_at"?: string | null
+                    "attachments"?: NonNullable<Json>,"batch_id"?: string | null,"body": string,"category"?: string,"cc_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"delivery"?: string | null,"delivery_note"?: string | null,"done_at"?: string | null,"error"?: string | null,"http_status"?: number | null,"id"?: never,"institution_id": string,"is_test"?: boolean,"lead_id"?: string | null,"ledger_id"?: number | null,"not_before"?: string | null,"provider_id"?: string | null,"provider_message_id"?: string | null,"request_id"?: number | null,"response"?: string | null,"sent_at"?: string | null,"status"?: string,"subject": string,"template_id"?: string | null,"to_email": string,"tries"?: number,"via_worker"?: boolean,"worker_at"?: string | null
                   }
                   Update: {
-                    "attachments"?: NonNullable<Json>,"batch_id"?: string | null,"body"?: string,"category"?: string,"cc_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"error"?: string | null,"http_status"?: number | null,"id"?: never,"institution_id"?: string,"is_test"?: boolean,"lead_id"?: string | null,"ledger_id"?: number | null,"not_before"?: string | null,"provider_id"?: string | null,"provider_message_id"?: string | null,"request_id"?: number | null,"response"?: string | null,"sent_at"?: string | null,"status"?: string,"subject"?: string,"template_id"?: string | null,"to_email"?: string,"tries"?: number,"via_worker"?: boolean,"worker_at"?: string | null
+                    "attachments"?: NonNullable<Json>,"batch_id"?: string | null,"body"?: string,"category"?: string,"cc_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"delivery"?: string | null,"delivery_note"?: string | null,"done_at"?: string | null,"error"?: string | null,"http_status"?: number | null,"id"?: never,"institution_id"?: string,"is_test"?: boolean,"lead_id"?: string | null,"ledger_id"?: number | null,"not_before"?: string | null,"provider_id"?: string | null,"provider_message_id"?: string | null,"request_id"?: number | null,"response"?: string | null,"sent_at"?: string | null,"status"?: string,"subject"?: string,"template_id"?: string | null,"to_email"?: string,"tries"?: number,"via_worker"?: boolean,"worker_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -5949,11 +5975,20 @@ isOneToOne: false
 "email_can_send":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"email_events_in":
+{ Args: { "p_events": Json,"p_token": string }; Returns: number
+                           },
 "email_file_add":
 { Args: { "p_mime": string,"p_name": string,"p_path": string,"p_size": number }; Returns: string
                            },
 "email_file_path_ok":
 { Args: { "p_name": string }; Returns: boolean
+                           },
+"email_hook":
+{ Args: { "p_token": string }; Returns: Json
+                           },
+"email_hook_key_save":
+{ Args: { "p_id": string,"p_key": string }; Returns: undefined
                            },
 "email_provider_delete":
 { Args: { "p_id": string }; Returns: undefined

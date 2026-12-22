@@ -17,7 +17,11 @@ data class EmailProvider(
     @SerialName("key_hint") val keyHint: String? = null,
     @SerialName("smtp_host") val smtpHost: String? = null,
     @SerialName("smtp_port") val smtpPort: Int? = null,
-    @SerialName("smtp_user") val smtpUser: String? = null
+    @SerialName("smtp_user") val smtpUser: String? = null,
+    /** The secret end of the address this service reports deliveries and bounces to (D315). */
+    @SerialName("hook_token") val hookToken: String? = null,
+    @SerialName("hook_signed") val hookSigned: Boolean = false,
+    @SerialName("last_event_at") val lastEventAt: String? = null
 )
 
 /** An address that bounced or complained, so emails to it stop (§5.6.8). */
@@ -57,7 +61,9 @@ data class LeadEmail(
     val status: String = "queued",
     val error: String? = null,
     val at: String? = null,
-    val by: String? = null
+    val by: String? = null,
+    /** delivered, delayed, bounced or complained; null while the email service said nothing. */
+    val delivery: String? = null
 )
 
 @Serializable
@@ -118,7 +124,9 @@ data class EmailBatchRow(
     val status: String = "queued",
     val error: String? = null,
     val at: String? = null,
-    @SerialName("not_before") val notBefore: String? = null
+    @SerialName("not_before") val notBefore: String? = null,
+    val delivery: String? = null,
+    @SerialName("delivery_note") val deliveryNote: String? = null
 )
 
 /** One email to many leads, in the history. */
@@ -135,6 +143,8 @@ data class EmailBatch(
     val at: String = "",
     val stopped: Boolean = false,
     val sent: Int = 0,
+    val delivered: Int = 0,
+    val bounced: Int = 0,
     val failed: Int = 0,
     val cancelled: Int = 0,
     val waiting: Int = 0,

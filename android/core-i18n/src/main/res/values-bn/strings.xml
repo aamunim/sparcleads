@@ -153,7 +153,9 @@
     <string name="act_days">%1$d দিন</string>
     <string name="act_deleted">মুছে ফেলা হয়েছে</string>
     <string name="act_due">নির্ধারিত</string>
+    <string name="act_email_bounced">ইমেইল পৌঁছায়নি</string>
     <string name="act_email_sent">ইমেইল পাঠানো হয়েছে</string>
+    <string name="act_email_unsubscribed">ইমেইল আর চান না বলেছেন</string>
     <string name="act_entry_restored">ফিরিয়ে আনা হয়েছে</string>
     <string name="act_feedback_received">⭐ মতামত পাওয়া গেছে</string>
     <string name="act_feedback_sent">⭐ মতামতের অনুরোধ পাঠানো হয়েছে</string>
@@ -1913,6 +1915,16 @@
     <string name="emc_stopped">%1$d জন ইমেইল চান না বা ঠিকানা কাজ করে না</string>
     <string name="emc_stopped_n">%1$d টি ইমেইল থামানো হয়েছে।</string>
     <string name="emc_title">ইমেইল সেন্টার</string>
+    <string name="emh_hint">এই ঠিকানাটি ইমেইল সার্ভিসের webhook সেটিংসে দিন (delivery, bounce, spam complaint)। যে ঠিকানায় ইমেইল পৌঁছায় না, সেখানে নিজে থেকেই পাঠানো বন্ধ হবে।</string>
+    <string name="emh_hint_key">এই ঠিকানাটি ইমেইল সার্ভিসের webhook সেটিংসে দিন (delivered, bounced, spam), তারপর তাদের signing key এখানে রাখুন। যে ঠিকানায় ইমেইল পৌঁছায় না, সেখানে নিজে থেকেই পাঠানো বন্ধ হবে।</string>
+    <string name="emh_key">Signing key</string>
+    <string name="emh_last">শেষ রিপোর্ট: %1$s</string>
+    <string name="emh_no_key">এখনো signing key নেই: রিপোর্ট নেওয়া হচ্ছে না।</string>
+    <string name="emh_none">এখনো কোনো রিপোর্ট আসেনি।</string>
+    <string name="emh_st_bounced">পৌঁছায়নি</string>
+    <string name="emh_st_spam">স্প্যাম বলেছেন</string>
+    <string name="emh_suppressed">এই ঠিকানায় ইমেইল পৌঁছায়নি। ঠিকানাটি দেখে লিডে ঠিক করে দিন।</string>
+    <string name="emh_title">%1$s থেকে ডেলিভারি রিপোর্ট</string>
     <string name="error_offline">আপনি অফলাইনে আছেন। পরিবর্তনগুলো এই ফোনে সেভ আছে, অনলাইনে এলে পাঠানো হবে।</string>
     <string name="ev_admitted">ভর্তি</string>
     <string name="ev_assign_capturer">যিনি তথ্য নিয়েছেন</string>

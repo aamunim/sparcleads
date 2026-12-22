@@ -37,6 +37,8 @@ internal fun activityLabel(action: String) = when (action) {
     "created" -> S.string.act_created
     "sms_sent" -> S.string.act_sms_sent
     "email_sent" -> S.string.act_email_sent
+    "email_bounced" -> S.string.act_email_bounced
+    "email_unsubscribed" -> S.string.act_email_unsubscribed
     "stage" -> S.string.act_stage
     "rating" -> S.string.act_rating
     "assigned" -> S.string.act_assigned

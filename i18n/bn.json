@@ -5957,5 +5957,17 @@
   "emc_files_busy": "আপলোড হচ্ছে…",
   "emc_files_hint": "সর্বোচ্চ ৫টি ফাইল, মোট ১০ MB: PDF, ছবি, Word বা Excel।",
   "emc_files_too_big": "ফাইল বেশি হয়ে গেছে, অথবা মোট ১০ MB ছাড়িয়ে গেছে।",
-  "emc_files_type": "শুধু PDF, ছবি, Word (.docx) আর Excel (.xlsx) পাঠানো যায়।"
+  "emc_files_type": "শুধু PDF, ছবি, Word (.docx) আর Excel (.xlsx) পাঠানো যায়।",
+  "act_email_bounced": "ইমেইল পৌঁছায়নি",
+  "act_email_unsubscribed": "ইমেইল আর চান না বলেছেন",
+  "emh_title": "%1$s থেকে ডেলিভারি রিপোর্ট",
+  "emh_hint_key": "এই ঠিকানাটি ইমেইল সার্ভিসের webhook সেটিংসে দিন (delivered, bounced, spam), তারপর তাদের signing key এখানে রাখুন। যে ঠিকানায় ইমেইল পৌঁছায় না, সেখানে নিজে থেকেই পাঠানো বন্ধ হবে।",
+  "emh_hint": "এই ঠিকানাটি ইমেইল সার্ভিসের webhook সেটিংসে দিন (delivery, bounce, spam complaint)। যে ঠিকানায় ইমেইল পৌঁছায় না, সেখানে নিজে থেকেই পাঠানো বন্ধ হবে।",
+  "emh_key": "Signing key",
+  "emh_no_key": "এখনো signing key নেই: রিপোর্ট নেওয়া হচ্ছে না।",
+  "emh_none": "এখনো কোনো রিপোর্ট আসেনি।",
+  "emh_last": "শেষ রিপোর্ট: %1$s",
+  "emh_st_bounced": "পৌঁছায়নি",
+  "emh_st_spam": "স্প্যাম বলেছেন",
+  "emh_suppressed": "এই ঠিকানায় ইমেইল পৌঁছায়নি। ঠিকানাটি দেখে লিডে ঠিক করে দিন।"
 }
