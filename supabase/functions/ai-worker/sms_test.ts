@@ -1,0 +1,83 @@
+import { assert, assertEquals } from 'jsr:@std/assert@1';
+import type { Deps } from './core.ts';
+import { cleanDrafts, maxLetters, runSms, type SmsJob } from './sms.ts';
+
+const job: SmsJob = {
+  id: 'j1',
+  institution_id: 'i1',
+  providers: ['claude'],
+  keys: { claude: 'sk-ant-api03-TESTKEYTESTKEYTESTKEY' },
+  model: 'claude-sonnet-5-5',
+  gemini_model: null,
+  ask: {
+    goal: 'Open day on Friday',
+    hint: '',
+    tone: 'friendly',
+    language: 'bn',
+    parts: 2,
+    draft: '',
+    group: 'active',
+    audience: 40,
+    filter_label: '',
+    institution: 'Test One',
+    courses: ['B.Ed'],
+  },
+};
+
+function deps(answer: Response) {
+  const saved: Record<string, unknown>[] = [];
+  let prompt = '';
+  const d: Deps = {
+    env: { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'svc' },
+    fetch: ((input: string | URL | Request, init?: RequestInit) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (url.includes('/rest/v1/rpc/')) {
+        if (url.endsWith('sms_ai_save')) saved.push(JSON.parse(String(init?.body)));
+        return Promise.resolve(new Response('', { status: 200 }));
+      }
+      prompt = String(init?.body ?? '');
+      return Promise.resolve(answer);
+    }) as typeof fetch,
+    now: () => 0,
+    defer: () => {},
+  };
+  return { d, saved, prompt: () => prompt };
+}
+
+Deno.test('drafts are saved, and the AI is told how long they may be', async () => {
+  const f = deps(Response.json({
+    id: 'm',
+    type: 'message',
+    role: 'assistant',
+    model: 'claude-sonnet-5-5',
+    content: [{ type: 'text', text: '{"drafts": ["এক", " এক ", "দুই"]}' }],
+    stop_reason: 'end_turn',
+    stop_sequence: null,
+    usage: {
+      input_tokens: 1,
+      output_tokens: 1,
+      cache_read_input_tokens: 0,
+      cache_creation_input_tokens: 0,
+    },
+  }));
+  await runSms(f.d, job);
+  assertEquals(f.saved[0].p_drafts, ['এক', 'দুই']);
+  assert(f.prompt().includes('max_letters\\":134'));
+});
+
+Deno.test('a refused key ends in a failed ask', async () => {
+  const f = deps(
+    Response.json({ type: 'error', error: { type: 'authentication_error', message: 'no' } }, {
+      status: 401,
+    }),
+  );
+  await runSms(f.d, job);
+  assertEquals(f.saved[0].p_drafts, []);
+  assert(String(f.saved[0].p_error).length > 0);
+});
+
+Deno.test('lengths and odd answers', () => {
+  assertEquals(maxLetters('en', 1), 160);
+  assertEquals(maxLetters('bn', 9), 201);
+  assertEquals(cleanDrafts({ drafts: 'x' }), []);
+});

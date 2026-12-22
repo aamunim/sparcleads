@@ -89,6 +89,9 @@ fun SmsCenterScreen(
     var balance by remember { mutableStateOf<SmsBalance?>(null) }
     var senders by remember { mutableStateOf<List<SmsSender>>(emptyList()) }
     var templates by remember { mutableStateOf<List<MessageTemplate>>(emptyList()) }
+    var aiCan by remember { mutableStateOf(false) }
+    var aiOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { repo.smsAiCan().onSuccess { aiCan = it } }
     var group by remember { mutableStateOf(draft?.group ?: "active") }
     var ids by remember { mutableStateOf(draft?.ids) }
     var q by remember { mutableStateOf("") }
@@ -161,6 +164,22 @@ fun SmsCenterScreen(
 
     val groupLabel = groupName(group)
     val filterText = filters.active().map { stringResource(filterLabel(it)) }.joinToString(", ")
+    if (aiOpen) {
+        SmsAiSheet(
+            repo,
+            about = buildJsonObject {
+                put("group", group)
+                preview?.willGet?.let { put("audience", "$it") }
+                put("filter_label", filterText)
+            },
+            current = message,
+            onUse = {
+                message = it.take(1000)
+                aiOpen = false
+            },
+            onDismiss = { aiOpen = false }
+        )
+    }
     if (filterOpen) {
         SmsFilterSheet(
             repo,
@@ -325,6 +344,9 @@ fun SmsCenterScreen(
                     showTemplates = !showTemplates
                     showFields = false
                 })
+                if (aiCan) {
+                    FilterPill(stringResource(S.string.smsai_open), selected = false, icon = AtIcons.Sparkles, onClick = { aiOpen = true })
+                }
                 FilterPill(stringResource(S.string.smsc_fields), selected = showFields, onClick = {
                     showFields = !showFields
                     showTemplates = false

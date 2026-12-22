@@ -194,6 +194,7 @@ import com.sparcleads.atracker.core.model.SharePerson
 import com.sparcleads.atracker.core.model.Shares
 import com.sparcleads.atracker.core.model.ShownOnce
 import com.sparcleads.atracker.core.model.SmsAdmin
+import com.sparcleads.atracker.core.model.SmsAiResult
 import com.sparcleads.atracker.core.model.SmsBadNumber
 import com.sparcleads.atracker.core.model.SmsBalance
 import com.sparcleads.atracker.core.model.SmsBatch
@@ -2053,6 +2054,13 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun smsBalance(): Result<SmsBalance> = api.rpc("sms_balance_get", buildJsonObject {})
 
     suspend fun smsCheckNow(): Result<Unit> = api.rpcUnit("sms_check_now", buildJsonObject {})
+
+    /** Can the AI write SMS drafts for me here (D313)? */
+    suspend fun smsAiCan(): Result<Boolean> = api.rpc("sms_ai_can")
+
+    suspend fun smsAiAsk(p: JsonObject): Result<String> = api.rpc("sms_ai_ask", buildJsonObject { put("p", p) })
+
+    suspend fun smsAiResult(id: String): Result<SmsAiResult> = api.rpc("sms_ai_result", buildJsonObject { put("p_id", id) })
 
     suspend fun smsPreview(p: JsonObject): Result<SmsPreview> = api.rpc("lead_sms_preview", buildJsonObject { put("p", p) })
 

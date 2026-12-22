@@ -75,7 +75,9 @@ internal fun SignInLayout(
     busy: Boolean,
     onSubmit: () -> Unit,
     onForgot: () -> Unit,
-    onSignUp: () -> Unit
+    onSignUp: () -> Unit,
+    /** Sign in with an SMS code; null while no institution offers it. */
+    onSms: (() -> Unit)? = null
 ) {
     val c = At.colors
     var showPassword by rememberSaveable { mutableStateOf(false) }
@@ -137,6 +139,9 @@ internal fun SignInLayout(
                     }
                     ErrorText(error)
                     BusyButton(stringResource(S.string.auth_sign_in_button), busy, onSubmit)
+                    if (onSms != null) {
+                        TextButton(onClick = onSms, modifier = Modifier.fillMaxWidth()) { Text(stringResource(S.string.auth_sms_link)) }
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         HorizontalDivider(Modifier.weight(1f), color = c.divider)
                         Text(stringResource(S.string.auth_new_here), style = At.type.caption, color = c.textMuted)

@@ -9,6 +9,7 @@ import com.sparcleads.atracker.core.model.InstitutionTypes
 import com.sparcleads.atracker.core.model.InvitePreview
 import com.sparcleads.atracker.core.model.LevelDraft
 import com.sparcleads.atracker.core.model.Members
+import com.sparcleads.atracker.core.model.OtpAnswer
 import com.sparcleads.atracker.core.model.PackPreview
 import com.sparcleads.atracker.core.model.PasswordCheck
 import com.sparcleads.atracker.core.model.PasswordRejected
@@ -18,6 +19,7 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.status.SessionStatus
+import io.github.jan.supabase.auth.user.UserSession
 import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.JsonObject
@@ -36,6 +38,29 @@ class TenantRepository(private val api: SupabaseRpc, private val devicePrefs: De
             this.email = email.trim()
             this.password = password
         }
+    }
+
+    /** Does any institution let its people sign in with a code to their mobile (D313)? */
+    suspend fun otpLoginReady(): Result<Boolean> = api.rpc("otp_login_ready")
+
+    suspend fun otpLoginSend(phone: String): Result<OtpAnswer> = otpLogin("send", phone, null)
+
+    /** A right code signs in at once. */
+    suspend fun otpLoginVerify(phone: String, code: String): Result<OtpAnswer> = otpLogin("verify", phone, code).mapCatching { a ->
+        if (a.ok) {
+            val s = checkNotNull(a.session)
+            supabase.auth.importSession(api.json.decodeFromJsonElement(UserSession.serializer(), s))
+        }
+        a.copy(session = null)
+    }
+
+    private suspend fun otpLogin(action: String, phone: String, code: String?): Result<OtpAnswer> = api.guard {
+        val body = buildJsonObject {
+            put("action", action)
+            put("phone", phone)
+            code?.let { put("code", it) }
+        }
+        api.json.decodeFromString<OtpAnswer>(api.function("otp-login", body).ifBlank { "{\"error\": \"server\"}" })
     }
 
     suspend fun signUp(fullName: String, email: String, password: String) = api.guard {

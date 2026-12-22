@@ -70,3 +70,7 @@ verify_jwt = false
 # Payment gateways send the payer back here; the result is confirmed with the gateway, never trusted.
 [functions.billing-webhook]
 verify_jwt = false
+
+# Sign-in with an SMS code: nobody is signed in yet. The database limits the tries and decides who may.
+[functions.otp-login]
+verify_jwt = false

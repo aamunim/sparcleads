@@ -191,12 +191,15 @@ fun SignInScreen(vm: BootViewModel) {
     when (mode) {
         "sign_up" -> SignUpForm(vm, onBack = { mode = "sign_in" })
         "reset" -> ResetForm(vm, onBack = { mode = "sign_in" })
-        else -> SignInForm(vm, onSignUp = { mode = "sign_up" }, onForgot = { mode = "reset" })
+        "sms" -> SmsSignInForm(vm, onBack = { mode = "sign_in" })
+        else -> SignInForm(vm, onSignUp = { mode = "sign_up" }, onForgot = { mode = "reset" }, onSms = { mode = "sms" })
     }
 }
 
 @Composable
-private fun SignInForm(vm: BootViewModel, onSignUp: () -> Unit, onForgot: () -> Unit) {
+private fun SignInForm(vm: BootViewModel, onSignUp: () -> Unit, onForgot: () -> Unit, onSms: () -> Unit) {
+    var smsReady by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { smsReady = vm.otpLoginReady() }
     var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -223,7 +226,8 @@ private fun SignInForm(vm: BootViewModel, onSignUp: () -> Unit, onForgot: () -> 
             }
         },
         onForgot = onForgot,
-        onSignUp = onSignUp
+        onSignUp = onSignUp,
+        onSms = onSms.takeIf { smsReady }
     )
 }
 

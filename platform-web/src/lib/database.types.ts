@@ -3088,6 +3088,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"login_otps": {
+                  Row: {
+                    "code_hash": string | null,"expires_at": string,"id": number,"ip": string,"phone": string,"sent_at": string,"tries": number,"used_at": string | null,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code_hash"?: string | null,"expires_at": string,"id"?: never,"ip"?: string,"phone": string,"sent_at"?: string,"tries"?: number,"used_at"?: string | null,"user_id"?: string | null
+                  }
+                  Update: {
+                    "code_hash"?: string | null,"expires_at"?: string,"id"?: never,"ip"?: string,"phone"?: string,"sent_at"?: string,"tries"?: number,"used_at"?: string | null,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"lost_reasons": {
                   Row: {
                     "asks_competitor": boolean,"course_ids": (string)[],"group_key": string,"id": string,"institution_id": string,"is_active": boolean,"name": string,"name_bn": string | null,"note_required": boolean,"parent_id": string | null,"sort_order": number,"suggest_revive_months": number | null,"updated_at": string
@@ -4468,6 +4482,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "permissions"
       referencedColumns: ["key"]
+    }
+                  ]
+                },"sms_ai_jobs": {
+                  Row: {
+                    "ask": NonNullable<Json>,"created_at": string,"done_at": string | null,"drafts": NonNullable<Json>,"error": string | null,"id": string,"institution_id": string,"started_at": string | null,"status": string,"tries": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ask": NonNullable<Json>,"created_at"?: string,"done_at"?: string | null,"drafts"?: NonNullable<Json>,"error"?: string | null,"id"?: string,"institution_id": string,"started_at"?: string | null,"status"?: string,"tries"?: number,"user_id": string
+                  }
+                  Update: {
+                    "ask"?: NonNullable<Json>,"created_at"?: string,"done_at"?: string | null,"drafts"?: NonNullable<Json>,"error"?: string | null,"id"?: string,"institution_id"?: string,"started_at"?: string | null,"status"?: string,"tries"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sms_ai_jobs_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
     }
                   ]
                 },"sms_balance_cache": {
@@ -6487,6 +6521,15 @@ isOneToOne: false
 "optouts_list":
 { Args: { "p_before"?: string,"p_channel"?: string,"p_limit"?: number }; Returns: Json
                            },
+"otp_login_check":
+{ Args: { "p_code": string,"p_ip": string,"p_phone": string }; Returns: Json
+                           },
+"otp_login_ready":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"otp_login_start":
+{ Args: { "p_ip": string,"p_phone": string }; Returns: Json
+                           },
 "paper_place_suggestions":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -7103,6 +7146,21 @@ isOneToOne: false
                            },
 "sms_admin_get":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"sms_ai_ask":
+{ Args: { "p": Json }; Returns: string
+                           },
+"sms_ai_can":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"sms_ai_claim":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
+"sms_ai_result":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"sms_ai_save":
+{ Args: { "p_drafts": Json,"p_error"?: string,"p_id": string }; Returns: undefined
                            },
 "sms_balance_ask":
 { Args: { "p_force"?: boolean }; Returns: Json

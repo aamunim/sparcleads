@@ -148,6 +148,12 @@ class BootViewModel(
 
     suspend fun signIn(email: String, password: String) = repo.signIn(email, password)
 
+    suspend fun otpLoginReady() = repo.otpLoginReady().getOrDefault(false)
+
+    suspend fun otpLoginSend(phone: String) = repo.otpLoginSend(phone)
+
+    suspend fun otpLoginVerify(phone: String, code: String) = repo.otpLoginVerify(phone, code)
+
     suspend fun signUp(name: String, email: String, password: String) = repo.signUp(name, email, password)
 
     suspend fun sendPasswordReset(email: String) = repo.sendPasswordReset(email)

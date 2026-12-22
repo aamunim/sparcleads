@@ -585,6 +585,10 @@
       "insert": "insert into public.supervisor_reports (institution_id, kind, period) values ('{inst}', 'daily', current_date)",
       "readable_by_member": false
     },
+    "sms_ai_jobs": {
+      "insert": "insert into public.sms_ai_jobs (institution_id, user_id, ask) values ('{inst}', '{user}', '{}')",
+      "readable_by_member": false
+    },
     "supervisor_asks": {
       "insert": "insert into public.supervisor_asks (institution_id, user_id, question) values ('{inst}', '{user}', 'How is it going?')",
       "readable_by_member": false
