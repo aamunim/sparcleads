@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.EmailAdmin
+import com.sparcleads.atracker.core.model.EmailFile
 import com.sparcleads.atracker.core.model.EmailProvider
 import com.sparcleads.atracker.core.model.Lead
 import com.sparcleads.atracker.core.model.MessageTemplate
@@ -63,11 +64,11 @@ import com.sparcleads.atracker.core.ui.FilterPill
 import com.sparcleads.atracker.core.ui.ListLine
 import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.RowGroup
-import com.sparcleads.atracker.core.ui.Segmented
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -185,7 +186,8 @@ fun EmailSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
                             if (p.isActive) Pill(stringResource(S.string.sms_in_use), c.ok)
                         }
                         Text(
-                            emailKindName(p.kind) + (p.replyTo?.let { " · " + stringResource(S.string.em_reply_to_x, it) } ?: ""),
+                            emailKindName(p.kind) + (p.smtpHost?.let { " · $it" } ?: "") +
+                                (p.replyTo?.let { " · " + stringResource(S.string.em_reply_to_x, it) } ?: ""),
                             style = At.type.bodySmall,
                             color = c.textMuted
                         )
@@ -280,17 +282,12 @@ fun EmailSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
     }
 }
 
-private fun emailProviderJson(p: EmailProvider, active: Boolean): JsonObject = buildJsonObject {
-    put("kind", p.kind)
-    put("from_name", p.fromName)
-    put("from_address", p.fromAddress)
-    put("reply_to", p.replyTo)
-    put("is_active", active)
-}
+private fun emailProviderJson(p: EmailProvider, active: Boolean): JsonObject = EmailAccountForm.of(p).copy(active = active).toJson()
 
 private fun emailKindName(kind: String) = when (kind) {
     "sendgrid" -> "SendGrid"
     "postmark" -> "Postmark"
+    "smtp" -> "SMTP"
     else -> "Resend"
 }
 
@@ -322,76 +319,120 @@ private fun EmailNumberRow(label: String, value: Int, range: IntRange, onChange:
     }
 }
 
+/** What is typed for an email account; [key] is empty when the saved one stays. */
+internal data class EmailAccountForm(
+    val kind: String = "resend",
+    val name: String = "",
+    val from: String = "",
+    val reply: String = "",
+    val host: String = "",
+    val port: Int = 465,
+    val user: String = "",
+    val key: String = "",
+    val active: Boolean = true
+) {
+    val ready: Boolean get() = name.isNotBlank() && from.isNotBlank() && (kind != "smtp" || (host.isNotBlank() && user.isNotBlank()))
+
+    fun toJson(): JsonObject = buildJsonObject {
+        put("kind", kind)
+        put("from_name", name.trim())
+        put("from_address", from.trim())
+        put("reply_to", reply.trim())
+        put("api_key", key.trim())
+        put("is_active", active)
+        if (kind == "smtp") {
+            put("smtp_host", host.trim())
+            put("smtp_port", port)
+            put("smtp_user", user.trim())
+        }
+    }
+
+    companion object {
+        fun of(p: EmailProvider?) = if (p == null) {
+            EmailAccountForm()
+        } else {
+            EmailAccountForm(
+                p.kind,
+                p.fromName,
+                p.fromAddress,
+                p.replyTo.orEmpty(),
+                p.smtpHost.orEmpty(),
+                p.smtpPort ?: 465,
+                p.smtpUser.orEmpty(),
+                active = p.isActive
+            )
+        }
+    }
+}
+
 @Composable
 private fun EmailProviderDialog(p: EmailProvider?, onDismiss: () -> Unit, onSave: (JsonObject) -> Unit) {
-    var kind by remember { mutableStateOf(p?.kind ?: "resend") }
-    var name by remember { mutableStateOf(p?.fromName ?: "") }
-    var from by remember { mutableStateOf(p?.fromAddress ?: "") }
-    var reply by remember { mutableStateOf(p?.replyTo ?: "") }
-    var key by remember { mutableStateOf("") }
-    var active by remember { mutableStateOf(p?.isActive ?: true) }
-    val c = At.colors
+    var form by remember { mutableStateOf(EmailAccountForm.of(p)) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (p == null) S.string.em_add_account else S.string.sms_edit)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Segmented(listOf("resend" to "Resend", "sendgrid" to "SendGrid", "postmark" to "Postmark"), selected = kind, onSelect = {
-                    kind = it
-                })
-                OutlinedTextField(name, { name = it.take(60) }, label = { Text(stringResource(S.string.em_from_name)) }, singleLine = true)
-                OutlinedTextField(
-                    from,
-                    { from = it.take(200) },
-                    label = { Text(stringResource(S.string.em_from_address)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
-                )
-                Text(stringResource(S.string.em_from_hint), style = At.type.bodySmall, color = c.textMuted)
-                OutlinedTextField(
-                    reply,
-                    { reply = it.take(200) },
-                    label = { Text(stringResource(S.string.em_reply_to)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
-                )
-                OutlinedTextField(
-                    key,
-                    { key = it.take(500) },
-                    label = { Text(stringResource(S.string.sms_p_key)) },
-                    placeholder = { Text(if (p?.keySet == true) stringResource(S.string.sms_p_key_saved, p.keyHint ?: "") else "") },
-                    visualTransformation = PasswordVisualTransformation(),
-                    singleLine = true
-                )
-                Text(stringResource(S.string.sms_p_key_hint), style = At.type.bodySmall, color = c.textMuted)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(S.string.sms_in_use), style = At.type.body, modifier = Modifier.weight(1f))
-                    Switch(checked = active, onCheckedChange = { active = it })
-                }
+                EmailAccountFields(form, savedHint = p?.keyHint?.takeIf { p.keySet }) { form = it }
             }
         },
         confirmButton = {
-            TextButton(enabled = name.isNotBlank() && from.isNotBlank(), onClick = {
-                onSave(
-                    buildJsonObject {
-                        put("kind", kind)
-                        put("from_name", name.trim())
-                        put("from_address", from.trim())
-                        put("reply_to", reply.trim())
-                        put("api_key", key.trim())
-                        put("is_active", active)
-                    }
-                )
-            }) { Text(stringResource(S.string.common_save)) }
+            TextButton(enabled = form.ready, onClick = { onSave(form.toJson()) }) { Text(stringResource(S.string.common_save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_close)) } }
     )
 }
 
+/** The fields of an email account: a sending service with a key, or a mailbox through SMTP (D314). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun EmailAccountFields(f: EmailAccountForm, savedHint: String?, onChange: (EmailAccountForm) -> Unit) {
+    val c = At.colors
+    val smtp = f.kind == "smtp"
+
+    @Composable
+    fun field(value: String, label: String, max: Int = 200, type: KeyboardType = KeyboardType.Text, set: (String) -> Unit) =
+        OutlinedTextField(
+            value,
+            { set(it.take(max)) },
+            Modifier.fillMaxWidth(),
+            label = { Text(label) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = type)
+        )
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        listOf("resend", "sendgrid", "postmark", "smtp").forEach { k ->
+            FilterPill(emailKindName(k), selected = f.kind == k, onClick = { onChange(f.copy(kind = k)) })
+        }
+    }
+    field(f.name, stringResource(S.string.em_from_name), 60) { onChange(f.copy(name = it)) }
+    field(f.from, stringResource(S.string.em_from_address), type = KeyboardType.Email) { onChange(f.copy(from = it)) }
+    Text(stringResource(if (smtp) S.string.em_smtp_from_hint else S.string.em_from_hint), style = At.type.bodySmall, color = c.textMuted)
+    field(f.reply, stringResource(S.string.em_reply_to), type = KeyboardType.Email) { onChange(f.copy(reply = it)) }
+    if (smtp) {
+        field(f.host, stringResource(S.string.em_smtp_host), type = KeyboardType.Uri) { onChange(f.copy(host = it)) }
+        field(f.user, stringResource(S.string.em_smtp_user), type = KeyboardType.Email) { onChange(f.copy(user = it)) }
+    }
+    OutlinedTextField(
+        f.key,
+        { onChange(f.copy(key = it.take(500))) },
+        Modifier.fillMaxWidth(),
+        label = { Text(stringResource(if (smtp) S.string.em_smtp_password else S.string.sms_p_key)) },
+        placeholder = { Text(savedHint?.let { stringResource(S.string.sms_p_key_saved, it) } ?: "") },
+        visualTransformation = PasswordVisualTransformation(),
+        singleLine = true
+    )
+    Text(stringResource(if (smtp) S.string.em_smtp_hint else S.string.sms_p_key_hint), style = At.type.bodySmall, color = c.textMuted)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(S.string.sms_in_use), style = At.type.body, modifier = Modifier.weight(1f))
+        Switch(checked = f.active, onCheckedChange = { onChange(f.copy(active = it)) })
+    }
+}
+
 /** ✉ Email to one lead (§5.6.5): an email template or free text, a subject, a copy to me, then the status. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EmailSheet(repo: LeadRepository, lead: Lead, zone: ZoneId, onDismiss: () -> Unit, onSent: (String) -> Unit) {
+fun EmailSheet(repo: LeadRepository, institutionId: String, lead: Lead, zone: ZoneId, onDismiss: () -> Unit, onSent: (String) -> Unit) {
     val scope = rememberCoroutineScope()
     var list by remember { mutableStateOf<List<MessageTemplate>?>(null) }
     var ctx by remember { mutableStateOf<TemplateContext?>(null) }
@@ -402,6 +443,8 @@ fun EmailSheet(repo: LeadRepository, lead: Lead, zone: ZoneId, onDismiss: () -> 
     var subject by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
     var ccMe by remember { mutableStateOf(false) }
+    var files by remember { mutableStateOf<List<EmailFile>>(emptyList()) }
+    var uploading by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(lead.id) {
@@ -480,8 +523,9 @@ fun EmailSheet(repo: LeadRepository, lead: Lead, zone: ZoneId, onDismiss: () -> 
                     Checkbox(checked = ccMe, onCheckedChange = { ccMe = it })
                     Text(stringResource(S.string.em_cc_me))
                 }
+                EmailFilesRow(repo, institutionId, files, { files = it }, { uploading = it })
                 status?.let { Text(it, color = c.textBody) }
-                Button(enabled = !busy && to.isNotBlank() && subject.isNotBlank() && body.isNotBlank(), onClick = {
+                Button(enabled = !busy && !uploading && to.isNotBlank() && subject.isNotBlank() && body.isNotBlank(), onClick = {
                     busy = true
                     error = null
                     scope.launch {
@@ -492,6 +536,7 @@ fun EmailSheet(repo: LeadRepository, lead: Lead, zone: ZoneId, onDismiss: () -> 
                                 put("subject", subject.trim())
                                 put("body", body.trim())
                                 put("cc_me", ccMe)
+                                put("files", JsonArray(files.map { JsonPrimitive(it.id) }))
                                 picked?.let { put("template_id", it.id) }
                             }
                         ).getOrElse {

@@ -84,9 +84,12 @@ fun LeadsRoot(
     // marked leads handed to the SMS Center (kept in memory)
     var smsDraft by remember { mutableStateOf<SmsDraft?>(null) }
     var canSms by remember { mutableStateOf(false) }
+    var emailDraft by remember { mutableStateOf<SmsDraft?>(null) }
+    var canEmailMany by remember { mutableStateOf(false) }
     val context = LocalContext.current
     LaunchedEffect(institutionId) { boardAllowed = repo.canUseBoard().getOrDefault(false) }
     LaunchedEffect(institutionId) { canSms = repo.smsCanSend().getOrDefault(false) }
+    LaunchedEffect(institutionId) { canEmailMany = repo.emailBulkCan().getOrDefault(false) }
     val zone = runCatching { ZoneId.of(timeZone) }.getOrDefault(ZoneId.of("Asia/Dhaka"))
     // unsaved Add lead forms of this user in this institution (§2.55)
     val draftHook = remember(me, institutionId) { me?.let { DraftHook(DraftStore(context), it, institutionId) } }
@@ -175,6 +178,15 @@ fun LeadsRoot(
                                     smsDraft = SmsDraft(ids, context.getString(S.string.share_n_leads, ids.size))
                                     clear()
                                     push("sms")
+                                }
+                            } else {
+                                null
+                            },
+                            onEmail = if (canEmailMany) {
+                                {
+                                    emailDraft = SmsDraft(ids, context.getString(S.string.share_n_leads, ids.size))
+                                    clear()
+                                    push("emails")
                                 }
                             } else {
                                 null
@@ -467,6 +479,28 @@ fun LeadsRoot(
                         smsDraft = null
                         pop()
                     }
+                )
+                top == "emails" -> EmailCenterScreen(
+                    repo,
+                    institutionId,
+                    draft = emailDraft,
+                    onHistory = { push("emailhistory") },
+                    onOpenBatch = {
+                        emailDraft = null
+                        replaceTop("emailbatch/$it")
+                    },
+                    onBack = {
+                        emailDraft = null
+                        pop()
+                    }
+                )
+                top == "emailhistory" -> EmailHistoryScreen(repo, zone, onOpen = { push("emailbatch/$it") }, onBack = { pop() })
+                top.startsWith("emailbatch/") -> EmailBatchScreen(
+                    repo,
+                    zone,
+                    top.removePrefix("emailbatch/"),
+                    onOpenLead = { push("lead/$it") },
+                    onBack = { pop() }
                 )
                 top == "synchealth" -> SyncHealthScreen(repo, zone, onBack = { pop() })
                 top == "smshistory" -> SmsHistoryScreen(repo, zone, onOpen = { push("smsbatch/$it") }, onBack = { pop() })

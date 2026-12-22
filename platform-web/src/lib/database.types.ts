@@ -1372,19 +1372,65 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"email_messages": {
+                },"email_batches": {
                   Row: {
-                    "body": string,"category": string,"cc_email": string | null,"created_at": string,"created_by": string | null,"done_at": string | null,"error": string | null,"http_status": number | null,"id": number,"institution_id": string,"is_test": boolean,"lead_id": string | null,"ledger_id": number | null,"not_before": string | null,"provider_id": string | null,"provider_message_id": string | null,"request_id": number | null,"response": string | null,"sent_at": string | null,"status": string,"subject": string,"template_id": string | null,"to_email": string,"tries": number
+                    "attachments": NonNullable<Json>,"body": string,"cancelled_at": string | null,"category": string,"created_at": string,"created_by": string | null,"filter_label": string | null,"group_key": string,"id": string,"institution_id": string,"subject": string,"total": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"category"?: string,"cc_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"error"?: string | null,"http_status"?: number | null,"id"?: never,"institution_id": string,"is_test"?: boolean,"lead_id"?: string | null,"ledger_id"?: number | null,"not_before"?: string | null,"provider_id"?: string | null,"provider_message_id"?: string | null,"request_id"?: number | null,"response"?: string | null,"sent_at"?: string | null,"status"?: string,"subject": string,"template_id"?: string | null,"to_email": string,"tries"?: number
+                    "attachments"?: NonNullable<Json>,"body": string,"cancelled_at"?: string | null,"category"?: string,"created_at"?: string,"created_by"?: string | null,"filter_label"?: string | null,"group_key": string,"id"?: string,"institution_id": string,"subject": string,"total"?: number
                   }
                   Update: {
-                    "body"?: string,"category"?: string,"cc_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"error"?: string | null,"http_status"?: number | null,"id"?: never,"institution_id"?: string,"is_test"?: boolean,"lead_id"?: string | null,"ledger_id"?: number | null,"not_before"?: string | null,"provider_id"?: string | null,"provider_message_id"?: string | null,"request_id"?: number | null,"response"?: string | null,"sent_at"?: string | null,"status"?: string,"subject"?: string,"template_id"?: string | null,"to_email"?: string,"tries"?: number
+                    "attachments"?: NonNullable<Json>,"body"?: string,"cancelled_at"?: string | null,"category"?: string,"created_at"?: string,"created_by"?: string | null,"filter_label"?: string | null,"group_key"?: string,"id"?: string,"institution_id"?: string,"subject"?: string,"total"?: number
                   }
                   Relationships: [
                     {
+      foreignKeyName: "email_batches_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"email_files": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"institution_id": string,"mime": string,"name": string,"size_bytes": number,"storage_path": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id": string,"mime": string,"name": string,"size_bytes": number,"storage_path": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id"?: string,"mime"?: string,"name"?: string,"size_bytes"?: number,"storage_path"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_files_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"email_messages": {
+                  Row: {
+                    "attachments": NonNullable<Json>,"batch_id": string | null,"body": string,"category": string,"cc_email": string | null,"created_at": string,"created_by": string | null,"done_at": string | null,"error": string | null,"http_status": number | null,"id": number,"institution_id": string,"is_test": boolean,"lead_id": string | null,"ledger_id": number | null,"not_before": string | null,"provider_id": string | null,"provider_message_id": string | null,"request_id": number | null,"response": string | null,"sent_at": string | null,"status": string,"subject": string,"template_id": string | null,"to_email": string,"tries": number,"via_worker": boolean,"worker_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attachments"?: NonNullable<Json>,"batch_id"?: string | null,"body": string,"category"?: string,"cc_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"error"?: string | null,"http_status"?: number | null,"id"?: never,"institution_id": string,"is_test"?: boolean,"lead_id"?: string | null,"ledger_id"?: number | null,"not_before"?: string | null,"provider_id"?: string | null,"provider_message_id"?: string | null,"request_id"?: number | null,"response"?: string | null,"sent_at"?: string | null,"status"?: string,"subject": string,"template_id"?: string | null,"to_email": string,"tries"?: number,"via_worker"?: boolean,"worker_at"?: string | null
+                  }
+                  Update: {
+                    "attachments"?: NonNullable<Json>,"batch_id"?: string | null,"body"?: string,"category"?: string,"cc_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"error"?: string | null,"http_status"?: number | null,"id"?: never,"institution_id"?: string,"is_test"?: boolean,"lead_id"?: string | null,"ledger_id"?: number | null,"not_before"?: string | null,"provider_id"?: string | null,"provider_message_id"?: string | null,"request_id"?: number | null,"response"?: string | null,"sent_at"?: string | null,"status"?: string,"subject"?: string,"template_id"?: string | null,"to_email"?: string,"tries"?: number,"via_worker"?: boolean,"worker_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_messages_batch_id_fkey"
+      columns: ["batch_id"]
+isOneToOne: false
+      referencedRelation: "email_batches"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "email_messages_institution_id_fkey"
       columns: ["institution_id"]
 isOneToOne: false
@@ -1418,14 +1464,14 @@ isOneToOne: false
                   ]
                 },"email_providers": {
                   Row: {
-                    "created_at": string,"from_address": string,"from_name": string,"id": string,"institution_id": string,"is_active": boolean,"key_hint": string | null,"kind": string,"reply_to": string | null,"updated_at": string
+                    "created_at": string,"from_address": string,"from_name": string,"id": string,"institution_id": string,"is_active": boolean,"key_hint": string | null,"kind": string,"reply_to": string | null,"smtp_host": string | null,"smtp_port": number | null,"smtp_user": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"from_address": string,"from_name": string,"id"?: string,"institution_id": string,"is_active"?: boolean,"key_hint"?: string | null,"kind": string,"reply_to"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"from_address": string,"from_name": string,"id"?: string,"institution_id": string,"is_active"?: boolean,"key_hint"?: string | null,"kind": string,"reply_to"?: string | null,"smtp_host"?: string | null,"smtp_port"?: number | null,"smtp_user"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"from_address"?: string,"from_name"?: string,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"key_hint"?: string | null,"kind"?: string,"reply_to"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"from_address"?: string,"from_name"?: string,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"key_hint"?: string | null,"kind"?: string,"reply_to"?: string | null,"smtp_host"?: string | null,"smtp_port"?: number | null,"smtp_user"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -5888,8 +5934,26 @@ isOneToOne: false
 "email_admin_get":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"email_batch_cancel":
+{ Args: { "p_batch": string }; Returns: number
+                           },
+"email_batch_detail":
+{ Args: { "p_batch": string,"p_status"?: string }; Returns: Json
+                           },
+"email_batches_list":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
+"email_bulk_can":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "email_can_send":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"email_file_add":
+{ Args: { "p_mime": string,"p_name": string,"p_path": string,"p_size": number }; Returns: string
+                           },
+"email_file_path_ok":
+{ Args: { "p_name": string }; Returns: boolean
                            },
 "email_provider_delete":
 { Args: { "p_id": string }; Returns: undefined
@@ -5908,6 +5972,12 @@ isOneToOne: false
                            },
 "email_unsuppress":
 { Args: { "p_email": string }; Returns: undefined
+                           },
+"email_worker_claim":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
+"email_worker_done":
+{ Args: { "p_content": string,"p_error"?: string,"p_id": number,"p_status": number }; Returns: undefined
                            },
 "end_call_lock":
 { Args: { "p_lead_id"?: string }; Returns: undefined
@@ -6166,6 +6236,12 @@ isOneToOne: false
                            },
 "lead_duplicates_of":
 { Args: { "p_lead_id": string }; Returns: Json
+                           },
+"lead_email_bulk_send":
+{ Args: { "p": Json }; Returns: Json
+                           },
+"lead_email_preview":
+{ Args: { "p": Json }; Returns: Json
                            },
 "lead_emails":
 { Args: { "p_lead": string }; Returns: Json
