@@ -309,7 +309,7 @@ object DayRange {
 @Serializable
 data class ActivityHit(val n: Int = 0, val at: String? = null, val by: String? = null, val info: String? = null)
 
-/** A row of `saved_filters`: the person's own and the ones shared with everyone. */
+/** A saved view (D306): the person's own, or shared with everyone or some roles. */
 @Serializable
 data class SavedFilter(
     val id: String,
@@ -317,7 +317,28 @@ data class SavedFilter(
     val filters: JsonObject = JsonObject(emptyMap()),
     @SerialName("is_shared") val isShared: Boolean = false,
     @SerialName("owner_id") val ownerId: String? = null,
-    @SerialName("sort_order") val sortOrder: Int = 0
+    /** The sort's key (`LeadSort.key`); null keeps the list's sort. */
+    val sort: String? = null,
+    /** For a shared view: the roles it is for; null = everyone. */
+    @SerialName("role_keys") val roleKeys: List<String>? = null,
+    /** Meant for me, so it gets a chip on the list. */
+    val chip: Boolean = true,
+    @SerialName("can_edit") val canEdit: Boolean = false
+) {
+    /** The list shows exactly this view. */
+    fun matches(current: LeadFilters, currentSort: String): Boolean =
+        LeadFilters.from(filters) == current && (sort == null || sort == currentSort)
+}
+
+@Serializable
+data class ViewRole(val key: String, @SerialName("name_en") val nameEn: String, @SerialName("name_bn") val nameBn: String? = null)
+
+/** `list_views`: the views I see, and whether I may share mine. */
+@Serializable
+data class ListViews(
+    val views: List<SavedFilter> = emptyList(),
+    @SerialName("can_share") val canShare: Boolean = false,
+    val roles: List<ViewRole> = emptyList()
 )
 
 /** The pick lists of the filter sheet that are not in [Lookups]. */

@@ -101,7 +101,8 @@ class LeadsActions(
     val clearSearch: () -> Boolean = { false },
     val setFilters: (LeadFilters) -> Unit = {},
     val openFilters: () -> Unit = {},
-    val saveFilter: (String, Boolean, LeadFilters) -> Unit = { _, _, _ -> },
+    val saveFilter: (ViewEdit) -> Unit = {},
+    val applyView: (SavedFilter) -> Unit = {},
     val deleteSavedFilter: (SavedFilter) -> Unit = {},
     val peek: (String) -> Unit = {},
     val closePeek: () -> Unit = {},
@@ -147,6 +148,7 @@ fun LeadsScreen(
             setFilters = vm::setFilters,
             openFilters = vm::openFilters,
             saveFilter = vm::saveFilter,
+            applyView = vm::applyView,
             deleteSavedFilter = vm::deleteSavedFilter,
             peek = vm::openPeek,
             closePeek = vm::closePeek,
@@ -214,6 +216,12 @@ fun LeadsContent(
             countFor = actions.countFor,
             onApply = {
                 actions.setFilters(it)
+                filterOpen = false
+            },
+            sort = state.query.sort,
+            roles = state.viewRoles,
+            onApplyView = {
+                actions.applyView(it)
                 filterOpen = false
             },
             onSave = actions.saveFilter,
@@ -336,6 +344,8 @@ fun LeadsContent(
                         icon = AtIcons.SlidersHorizontal
                     )
                 }
+                val views = state.savedFilters.filter { it.chip }
+                if (views.isNotEmpty()) ViewChips(views, state.query.filters, state.query.sort.key, actions.applyView)
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = AtSpace.screen),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
