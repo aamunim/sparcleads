@@ -85,3 +85,7 @@ export const CODE_ERROR: Record<string, string> = {
   off: 'Your institution does not use this way.',
   not_ready: 'The code could not be sent. Try another way.',
 };
+
+export type Theme = 'auto' | 'light' | 'dark';
+export const THEME_COOKIE = 'web_theme';
+export const asTheme = (v: string | null | undefined): Theme => (v === 'light' || v === 'dark' ? v : 'auto');

@@ -32,7 +32,8 @@
   font-size: 14px;
 }
 @media (prefers-color-scheme: dark) {
-  .console {
+  .console:not([data-theme=light]) {
+    color-scheme: dark;
     --c-bg: #0e1424;
     --c-surface: #172036;
     --c-surface-2: #1b2540;
@@ -57,6 +58,33 @@
     --c-shadow: none;
     --c-shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
   }
+}
+/* Chosen by hand on the institutions' website (D344); a test keeps the two lists the same */
+.console[data-theme=dark] {
+  color-scheme: dark;
+  --c-bg: #0e1424;
+  --c-surface: #172036;
+  --c-surface-2: #1b2540;
+  --c-hover: #222d4a;
+  --c-line: #2b3654;
+  --c-line-soft: #232d48;
+  --c-text: #e8ecf5;
+  --c-text-2: #c9d0de;
+  --c-muted: #9aa4b8;
+  --c-primary: #8ea6ff;
+  --c-primary-hover: #b3c3ff;
+  --c-on-primary: #0e1424;
+  --c-info: #a9bcff; --c-info-bg: #1f2c55;
+  --c-ok: #7ad69a; --c-ok-bg: #173a27;
+  --c-warn: #f3b46b; --c-warn-bg: #3d2a12;
+  --c-danger: #ff9b9b; --c-danger-bg: #4a1d22;
+  --c-ai: #c7b0ff; --c-ai-bg: #2f2350;
+  --c-teal: #7fd6cb; --c-teal-bg: #133a38;
+  --c-chart-1: #6b8af0; --c-chart-2: #d97706;
+  --c-neutral: #c3c9d6; --c-neutral-bg: #262f46;
+  --c-note-bg: #3a3218; --c-note-line: #5a4c22;
+  --c-shadow: none;
+  --c-shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
 }
 
 /* Shell: grouped sidebar + top bar + content */
@@ -442,3 +470,5 @@
 .console .lead-form .saved { margin: 0; padding: 10px 14px; background: var(--c-ok-bg); border-radius: var(--c-radius-sm); }
 .console .form-end { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 0; background: var(--c-bg); }
 .console .form-end .error { flex-basis: 100%; margin: 0; }
+
+.console select.theme { width: auto; padding-block: 5px; font-size: 13px; }

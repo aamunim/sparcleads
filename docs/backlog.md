@@ -28,7 +28,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 **Spec features not built**
 - Pipeline and list view builders (2.30–2.35). Done: stage requirements and per-stage stale days (D303), course pipelines and moving leads off a stage (D305), saved views (D306), lead card designer (D307). List grouping and the board course picker (D308), views and card design for the Students list (D309).
 - Voice notes with transcription (2.44), Google Drive files (2.45). Phone contact groups (2.47): done in D337.
-- Web console for institutions (9.1): sign-in and dashboard done in D338, leads table in D339, changes to leads in D340, students table in D341, reports in D342, adding and editing a lead in D343; theme choice, renamed words still open.
+- Web console for institutions (9.1): sign-in and dashboard done in D338, leads table in D339, changes to leads in D340, students table in D341, reports in D342, adding and editing a lead in D343, renamed words and light or dark in D344; report builder, exports, admission, payments and papers on the website still open.
 - [x] The signed-out account deletion page and the console screen for its requests (D300).
 - [x] Profile photo and email change (D301). Colleagues' photos in lists and an admin changing a member's email (D310).
 - [x] Opted-out CSV export and the Play update card (D298).
@@ -67,7 +67,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Voice notes with transcription (2.44), Google Drive files (2.45). Phone contact groups (2.47): done in D337.
 - Full offline field work (2.56), Google Calendar sync (2.57), call-tracking numbers (2.58).
 - ~~Alumni (6.1–6.2)~~: the referrer part is built; the rest is out of scope by the product boundary (D337).
-- Web console for institutions (9.1): sign-in and dashboard done in D338, leads table in D339, changes to leads in D340, students table in D341, reports in D342, adding and editing a lead in D343; theme choice, renamed words still open.
+- Web console for institutions (9.1): sign-in and dashboard done in D338, leads table in D339, changes to leads in D340, students table in D341, reports in D342, adding and editing a lead in D343, renamed words and light or dark in D344; report builder, exports, admission, payments and papers on the website still open.
 
 ## 3. Earlier backlog
 - Billing: SMS and AI from wallets done in D321, delivery reports for the platform's SMS in D331; still open: email staff on new support message; support voice notes and three-finger screenshot in the app.

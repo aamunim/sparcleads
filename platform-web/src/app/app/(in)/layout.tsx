@@ -4,7 +4,7 @@ import '../../console/console.css';
 import { LangProvider } from '@/components/console/Lang';
 import { WebShell } from '@/components/web/WebShell';
 import { inBangla } from '@/lib/web';
-import { getWebLang, getWebT, webState } from '@/lib/webSession';
+import { getWebLang, getWebT, getWebTheme, webState, webWords } from '@/lib/webSession';
 import { signOut } from '../actions';
 
 export const metadata: Metadata = { title: 'Admission Tracker' };
@@ -15,9 +15,11 @@ export default async function WebLayout({ children }: { children: ReactNode }) {
   const t = await getWebT();
   const lang = await getWebLang();
   const state = await webState();
+  const theme = await getWebTheme();
+  const words = state.kind === 'in' ? await webWords() : null;
   if (state.kind !== 'in') {
     return (
-      <LangProvider lang={lang} path="/app"><div className="console auth" lang={lang}>
+      <LangProvider lang={lang} path="/app" words={words}><div className="console auth" data-theme={theme} lang={lang}>
         <main>
           {state.kind === 'closed' ? (
             <>
@@ -34,8 +36,8 @@ export default async function WebLayout({ children }: { children: ReactNode }) {
     );
   }
   return (
-    <LangProvider lang={lang} path="/app"><div className="console" lang={lang}>
-      <WebShell
+    <LangProvider lang={lang} path="/app" words={words}><div className="console" data-theme={theme} lang={lang}>
+      <WebShell theme={theme}
         institution={inBangla(state.member, lang)} person={state.boot.profile.full_name ?? ''} email={state.email}
         more={state.more} allowed={{ students: state.students, reports: state.reports }} signOut={signOut}
       >

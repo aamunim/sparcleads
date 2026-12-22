@@ -8,7 +8,8 @@ import { LangSwitch, useT } from '@/components/console/Lang';
 import { Toast } from '@/components/console/Toast';
 import { initials } from '@/lib/consoleUi';
 import { browserSupabase } from '@/lib/supabase/browser';
-import { activeWebNav, browserLabel, WEB_NAV } from '@/lib/web';
+import { activeWebNav, browserLabel, WEB_NAV, type Theme } from '@/lib/web';
+import { ThemeSwitch } from './ThemeSwitch';
 
 const DEVICE_KEY = 'web_device';
 
@@ -39,8 +40,8 @@ function useDeviceSession() {
 }
 
 // The frame of the institutions' website (D338), in the console's look.
-export function WebShell({ institution, person, email, more, allowed, signOut, children }: {
-  institution: string; person: string; email: string; more: boolean; allowed: { students: boolean; reports: boolean }; signOut: () => Promise<void>; children: ReactNode;
+export function WebShell({ theme, institution, person, email, more, allowed, signOut, children }: {
+  theme: Theme; institution: string; person: string; email: string; more: boolean; allowed: { students: boolean; reports: boolean }; signOut: () => Promise<void>; children: ReactNode;
 }) {
   const t = useT();
   const path = usePathname();
@@ -91,6 +92,7 @@ export function WebShell({ institution, person, email, more, allowed, signOut, c
             <Icon name="menu" />
           </button>
           <span className="spacer" />
+          <ThemeSwitch theme={theme} />
           <LangSwitch />
         </header>
         {children}
