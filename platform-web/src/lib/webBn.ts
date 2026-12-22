@@ -489,4 +489,6 @@ export const WEB_BN: Record<string, string> = {
   'Answered: not now.': 'উত্তর দেওয়া হয়েছে: এখন না।',
   'The new fee list is used.': 'নতুন ফি তালিকা দেওয়া হয়েছে।',
   'Sent for approval. You get a message when it is answered.': 'অনুমোদন চাওয়া হয়েছে। উত্তর এলে মেসেজ পাবেন।',
+  // own fields on the lead panel (D350)
+  'Student details': 'শিক্ষার্থীর তথ্য',
 };

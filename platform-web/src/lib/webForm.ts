@@ -199,3 +199,28 @@ export function readValues(x: unknown): Values {
   v.custom = Object.fromEntries(Object.entries((o.custom ?? {}) as Json).filter(([, c]) => typeof c === 'string'));
   return v as Values;
 }
+
+/** An own field's saved value to read: choices by their names, links only to numbers, mail and web pages. Null when there is nothing to show. */
+export function ownShown(f: FieldDef, value: unknown, lang: 'en' | 'bn', t: (s: string) => string): { text: string; href?: string } | null {
+  if (f.archived || value === null || value === undefined || value === '' || (typeof value === 'object' && !Array.isArray(value))) return null;
+  const option = (k: unknown) => {
+    const o = (f.config.options ?? []).find((x) => x.key === String(k));
+    return (o && ((lang === 'bn' && o.label_bn) || o.label_en || o.label_bn)) || String(k);
+  };
+  const text = Array.isArray(value) ? value.map(option).join(', ') : String(value).trim();
+  if (!text) return null;
+  switch (f.type) {
+    case 'yes_no': return { text: t(text === 'true' ? 'Yes' : 'No') };
+    case 'dropdown': case 'multi_select': return { text: Array.isArray(value) ? text : option(value) };
+    case 'rating': { const n = Math.min(5, Math.max(0, Math.round(Number(value) || 0))); return n ? { text: '★'.repeat(n) } : null; }
+    case 'currency': return { text: `৳${Number(value).toLocaleString('en-IN')}` };
+    case 'date': {
+      const d = new Date(`${text.slice(0, 10)}T00:00:00Z`);
+      return { text: Number.isNaN(d.getTime()) ? text : new Intl.DateTimeFormat(lang === 'bn' ? 'bn-BD-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(d) };
+    }
+    case 'phone': return { text, href: `tel:${text}` };
+    case 'email': return { text, href: `mailto:${text}` };
+    case 'url': return /^https?:\/\//i.test(text) ? { text, href: text } : { text };
+    default: return { text };
+  }
+}
