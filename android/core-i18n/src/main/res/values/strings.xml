@@ -4235,6 +4235,14 @@
     <string name="preset_this_evening">This evening 6 pm</string>
     <string name="preset_today">Today</string>
     <string name="preset_tomorrow">Tomorrow</string>
+    <string name="ps_ai_d">No key needed. Each AI answer costs one credit.</string>
+    <string name="ps_ai_empty">AI credit is used up. Top up in More → Plan and usage.</string>
+    <string name="ps_ai_t">Use the platform\'s AI</string>
+    <string name="ps_credit">Credit left: %1$d</string>
+    <string name="ps_sender">Sender: %1$s</string>
+    <string name="ps_sms_d">No SMS company or key needed. Each part of an SMS costs one credit.</string>
+    <string name="ps_sms_empty">SMS credit is used up. SMS wait until you top up in More → Plan and usage.</string>
+    <string name="ps_sms_t">Use the platform\'s SMS</string>
     <string name="push_allow">Allow</string>
     <string name="push_disclosure_body">The app tells you when a lead is given to you, a call is due, or something needs your approval. Nothing on this phone is read for this.</string>
     <string name="push_disclosure_title">Allow notifications?</string>
@@ -5128,6 +5136,8 @@
     <string name="smsc_confirm_q">Send to %1$d people?</string>
     <string name="smsc_counter">%1$d/%2$d · %3$d SMS</string>
     <string name="smsc_counting">Counting…</string>
+    <string name="smsc_credit_left">%1$d credits left</string>
+    <string name="smsc_credit_short">Not enough SMS credit (needs %1$d, have %2$d)</string>
     <string name="smsc_detail">SMS send</string>
     <string name="smsc_fields">Fields</string>
     <string name="smsc_filter_apply">Use these filters</string>

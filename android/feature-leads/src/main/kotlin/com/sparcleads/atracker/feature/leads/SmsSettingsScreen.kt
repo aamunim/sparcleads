@@ -191,6 +191,7 @@ fun SmsSettingsScreen(repo: LeadRepository, onHistory: () -> Unit, onBack: () ->
                 }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(S.string.common_save)) }
             }
 
+            PlatformServiceCard(sms = true, p = d.platform, on = d.platform.on) { use -> act { repo.smsPlatformUse(use) } }
             CapText(stringResource(S.string.sms_companies))
             d.providers.forEach { p ->
                 AtCard(Modifier.fillMaxWidth()) {
@@ -251,8 +252,10 @@ fun SmsSettingsScreen(repo: LeadRepository, onHistory: () -> Unit, onBack: () ->
             TextButton(onClick = onHistory) { Text(stringResource(S.string.sms_sent_so_far)) }
 
             val active = d.providers.firstOrNull { it.isActive }
-            if (active != null) {
-                TestSms(repo, active.senders.filter { it.isActive })
+            if (active != null || d.platform.on) {
+                var senders by remember(d) { mutableStateOf(active?.senders.orEmpty().filter { it.isActive }) }
+                LaunchedEffect(d) { if (active == null) repo.smsSenders().onSuccess { senders = it } }
+                TestSms(repo, senders)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = {
                         scope.launch {

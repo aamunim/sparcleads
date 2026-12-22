@@ -4235,6 +4235,14 @@
     <string name="preset_this_evening">আজ সন্ধ্যা ৬টা</string>
     <string name="preset_today">আজ</string>
     <string name="preset_tomorrow">আগামীকাল</string>
+    <string name="ps_ai_d">নিজের কী লাগবে না। এআইয়ের প্রতি উত্তরে এক ক্রেডিট খরচ হয়।</string>
+    <string name="ps_ai_empty">এআই ক্রেডিট শেষ। More → প্ল্যান ও ব্যবহার থেকে টপ-আপ করুন।</string>
+    <string name="ps_ai_t">প্ল্যাটফর্মের এআই ব্যবহার করুন</string>
+    <string name="ps_credit">ক্রেডিট বাকি: %1$d</string>
+    <string name="ps_sender">প্রেরক: %1$s</string>
+    <string name="ps_sms_d">নিজের এসএমএস কোম্পানি বা কী লাগবে না। এসএমএসের প্রতি অংশে এক ক্রেডিট খরচ হয়।</string>
+    <string name="ps_sms_empty">এসএমএস ক্রেডিট শেষ। More → প্ল্যান ও ব্যবহার থেকে টপ-আপ করা পর্যন্ত এসএমএস অপেক্ষায় থাকবে।</string>
+    <string name="ps_sms_t">প্ল্যাটফর্মের এসএমএস ব্যবহার করুন</string>
     <string name="push_allow">অনুমতি দিন</string>
     <string name="push_disclosure_body">কেউ আপনাকে লিড দিলে, কলের সময় হলে বা কোনো অনুমোদন দরকার হলে অ্যাপ জানাবে। এর জন্য ফোনের কিছু পড়া হয় না।</string>
     <string name="push_disclosure_title">নোটিফিকেশনের অনুমতি দেবেন?</string>
@@ -5128,6 +5136,8 @@
     <string name="smsc_confirm_q">%1$d জনকে পাঠাবেন?</string>
     <string name="smsc_counter">%1$d/%2$d · %3$d এসএমএস</string>
     <string name="smsc_counting">গোনা হচ্ছে…</string>
+    <string name="smsc_credit_left">%1$d ক্রেডিট বাকি</string>
+    <string name="smsc_credit_short">যথেষ্ট এসএমএস ক্রেডিট নেই (লাগবে %1$d, আছে %2$d)</string>
     <string name="smsc_detail">এসএমএস পাঠানো</string>
     <string name="smsc_fields">ফিল্ড</string>
     <string name="smsc_filter_apply">এই ফিল্টার লাগান</string>

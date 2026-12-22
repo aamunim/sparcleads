@@ -6062,5 +6062,15 @@
   "ev_cmp_cpa": "Cost per admission",
   "ev_cmp_low": "The lowest cost is first. Events without a cost are last.",
   "ev_cmp_funnel_x": "Contacted %1$d · Admitted %2$d",
-  "ev_poster": "Poster to print (PDF)"
+  "ev_poster": "Poster to print (PDF)",
+  "ps_sms_t": "Use the platform's SMS",
+  "ps_sms_d": "No SMS company or key needed. Each part of an SMS costs one credit.",
+  "ps_ai_t": "Use the platform's AI",
+  "ps_ai_d": "No key needed. Each AI answer costs one credit.",
+  "ps_credit": "Credit left: %1$d",
+  "ps_sms_empty": "SMS credit is used up. SMS wait until you top up in More → Plan and usage.",
+  "ps_ai_empty": "AI credit is used up. Top up in More → Plan and usage.",
+  "ps_sender": "Sender: %1$s",
+  "smsc_credit_short": "Not enough SMS credit (needs %1$d, have %2$d)",
+  "smsc_credit_left": "%1$d credits left"
 }
