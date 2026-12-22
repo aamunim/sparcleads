@@ -9,7 +9,7 @@ import {
   GatewayError,
   sameAmount,
 } from '../_shared/billing/gateway.ts';
-import '../_shared/billing/bkash.ts';
+import '../_shared/billing/all.ts';
 import { type DbEnv, rpc } from '../_shared/billing/db.ts';
 
 export type Deps = { env: DbEnv & GatewayEnv & { PUBLIC_WEB_URL?: string }; fetch: typeof fetch };

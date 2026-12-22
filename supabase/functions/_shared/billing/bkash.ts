@@ -117,8 +117,7 @@ export class BkashAdapter implements GatewayAdapter {
   }
 
   callbackPaymentId(params: URLSearchParams): string | null {
-    const id = params.get('paymentID');
-    return id && /^[A-Za-z0-9_-]{6,80}$/.test(id) ? id : null;
+    return readId(params);
   }
 
   static outcome(r: BkashReply): Outcome {
@@ -172,4 +171,9 @@ export class BkashAdapter implements GatewayAdapter {
   }
 }
 
-registerGateway('bkash', (env, fetcher) => BkashAdapter.fromEnv(env, fetcher));
+function readId(params: URLSearchParams): string | null {
+  const id = params.get('paymentID');
+  return id && /^[A-Za-z0-9_-]{6,80}$/.test(id) ? id : null;
+}
+
+registerGateway('bkash', (env, fetcher) => BkashAdapter.fromEnv(env, fetcher), readId);

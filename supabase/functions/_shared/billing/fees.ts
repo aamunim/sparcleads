@@ -2,17 +2,18 @@
 // the institution's merchant keys. They come from the database, for one request, and are never logged.
 
 import { adapterFor, type GatewayAdapter, type GatewayEnv } from './gateway.ts';
-import './bkash.ts';
+import './all.ts';
 
 const BASE: Record<string, { live: string; test: string }> = {
   bkash: {
     live: 'https://tokenized.pay.bka.sh/v1.2.0-beta',
     test: 'https://tokenized.sandbox.bka.sh/v1.2.0-beta',
   },
+  nagad: {
+    live: 'https://api.mynagad.com/api/dfs',
+    test: 'https://sandbox-ssl.mynagad.com/api/dfs',
+  },
 };
-
-// The names of the keys; the same list is in the database (private.gateway_keys).
-const KEYS: Record<string, string[]> = { bkash: ['app_key', 'app_secret', 'username', 'password'] };
 
 /** An institution's keys under the names the adapters read: app_key → PLATFORM_BKASH_APP_KEY. */
 export function feeEnv(
@@ -37,10 +38,4 @@ export function feeAdapter(
   fetcher: typeof fetch,
 ): GatewayAdapter | null {
   return adapterFor(gateway, feeEnv(gateway, live, keys), fetcher);
-}
-
-/** Only to read the payment id out of a callback, before we know whose keys to use. */
-export function feeReader(gateway: string, fetcher: typeof fetch): GatewayAdapter | null {
-  const blank = Object.fromEntries((KEYS[gateway] ?? []).map((k) => [k, 'x']));
-  return feeAdapter(gateway, false, blank, fetcher);
 }

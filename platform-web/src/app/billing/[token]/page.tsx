@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 // After a gateway sends the payer back (billing-webhook adds ?pay=…).
 // Gateways with an adapter in billing-pay; the rest show "coming soon".
-const ONLINE = new Set(["bkash"]);
+const ONLINE = new Set(["bkash", "nagad"]);
 const GATEWAY_LABEL: Record<string, string> = {
   bkash: "bKash",
   nagad: "Nagad",

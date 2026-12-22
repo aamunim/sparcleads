@@ -2,8 +2,8 @@
 // believed: we ask the gateway with the institution's keys, then record the result (idempotent) and
 // send the payer back to the pay page.
 
-import { sameAmount } from '../_shared/billing/gateway.ts';
-import { feeAdapter, feeReader } from '../_shared/billing/fees.ts';
+import { idReader, sameAmount } from '../_shared/billing/gateway.ts';
+import { feeAdapter } from '../_shared/billing/fees.ts';
 import { type DbEnv, rpc } from '../_shared/billing/db.ts';
 
 export type Deps = { env: DbEnv & { PUBLIC_WEB_URL?: string }; fetch: typeof fetch };
@@ -47,13 +47,13 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (req.method !== 'GET' && req.method !== 'POST') return new Response(null, { status: 405 });
   const url = new URL(req.url);
   const gateway = url.pathname.match(/fee-webhook\/([a-z]{2,20})\/?$/)?.[1];
-  const reader = gateway ? feeReader(gateway, deps.fetch) : null;
+  const reader = gateway ? idReader(gateway) : null;
   if (!gateway || !reader) return new Response('Unknown gateway.', { status: 404 });
   const params = new URLSearchParams(url.search);
   if (req.method === 'POST' && (req.headers.get('content-type') ?? '').includes('form')) {
     for (const [k, v] of new URLSearchParams((await req.text()).slice(0, 8192))) params.set(k, v);
   }
-  const paymentId = reader.callbackPaymentId(params);
+  const paymentId = reader(params);
   if (!paymentId) return new Response('No payment.', { status: 400 });
   const ref = `${gateway}:${paymentId}`;
   let found: Lookup | null;
