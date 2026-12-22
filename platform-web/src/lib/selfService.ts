@@ -38,7 +38,36 @@ export type SelfInfo = {
   papers_missing?: number;
   papers?: SelfPaper[];
   payment?: { head: string; amount: number; expires_at: string; token?: string | null } | null;
-  offer?: { result: 'selected' | 'waitlist'; confirm_by?: string | null } | null;
+  offer?: SelfOffer | null;
+  /** Admission tests: only in an unlocked browser (D317). */
+  tests?: SelfTest[] | null;
+  tests_to_book?: number | null;
+};
+
+export type SelfOffer = {
+  result: 'selected' | 'waitlist';
+  confirm_by?: string | null;
+  answer?: 'accepted' | 'declined' | null;
+  can_answer?: boolean | null;
+  late?: boolean | null;
+  test?: string | null;
+  fee?: number | null;
+  discount?: number | null;
+};
+
+export type SelfTest = {
+  key: string;
+  name: string;
+  booked?: {
+    at: string;
+    place?: string | null;
+    room?: string | null;
+    card: string;
+    slot?: string | null;
+    can_change?: boolean;
+    can_cancel?: boolean;
+  } | null;
+  slots?: { key: string; at: string; place?: string | null; left: number }[];
 };
 
 export const SELF_TOKEN = /^[A-Za-z0-9_-]{32,64}$/;
@@ -119,12 +148,13 @@ export function dhakaDay(iso: string | null | undefined): string | null {
 export function todo(info: SelfInfo): string[] {
   const out: string[] = [];
   if (info.admitted) return out;
-  if (info.offer?.result === 'selected') {
+  if (info.offer?.result === 'selected' && !info.offer.answer && !info.offer.late) {
     const by = dhakaDay(info.offer.confirm_by);
-    out.push(by ? `${by}-এর মধ্যে ভর্তি নিশ্চিত করুন` : 'ভর্তি নিশ্চিত করুন');
+    out.push(by ? `${by}-এর মধ্যে ভর্তির প্রস্তাবের উত্তর দিন` : 'ভর্তির প্রস্তাবের উত্তর দিন');
   }
   if (info.form === 'todo') out.push('আপনার ফর্ম পূরণ করুন');
   if (info.form === 'draft') out.push('ফর্মটি শেষ করে জমা দিন');
+  if ((info.tests_to_book ?? 0) > 0) out.push('ভর্তি পরীক্ষার সময় বেছে নিন');
   if (info.payment) out.push(`${info.payment.head} পরিশোধ করুন`);
   if ((info.papers_missing ?? 0) > 0) out.push(`${info.papers_missing}টি কাগজ জমা দিন`);
   return out;
@@ -219,4 +249,68 @@ export function fileError(e: string | null | undefined): string {
 export function fitWithin(w: number, h: number, max = 1600): [number, number] {
   const k = Math.min(1, max / Math.max(w, h));
   return [Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))];
+}
+
+// ---------------------------------------------------------------------------
+// The admission test and the offer (§6.4.4 4-5, D317)
+// ---------------------------------------------------------------------------
+
+const DHAKA_DATE = new Intl.DateTimeFormat('bn-BD', { timeZone: 'Asia/Dhaka', weekday: 'long', day: 'numeric', month: 'long' });
+
+export function bnNumber(n: number | string): string {
+  return String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+}
+
+/** "শুক্রবার ১৫ জানুয়ারি, সকাল ১০:০০" in Dhaka time. */
+export function dhakaTime(iso: string | null | undefined): string {
+  const d = new Date(iso ?? '');
+  if (Number.isNaN(d.getTime())) return '';
+  const local = new Date(d.getTime() + 6 * 60 * 60 * 1000);
+  const h = local.getUTCHours();
+  const part = h < 4 ? 'রাত' : h < 6 ? 'ভোর' : h < 12 ? 'সকাল' : h < 15 ? 'দুপুর' : h < 18 ? 'বিকেল' : h < 20 ? 'সন্ধ্যা' : 'রাত';
+  return `${DHAKA_DATE.format(d)}, ${part} ${bnNumber(h % 12 || 12)}:${bnNumber(String(local.getUTCMinutes()).padStart(2, '0'))}`;
+}
+
+const STEP_ERRORS: Record<string, string> = {
+  code: FORM_ERRORS.code,
+  closed: FORM_ERRORS.closed,
+  full: 'এই সময়ের আসন এইমাত্র শেষ হয়ে গেছে। অন্য একটি সময় বেছে নিন।',
+  late: 'এখন আর এখান থেকে করা যাবে না। অনুগ্রহ করে অফিসে যোগাযোগ করুন।',
+  answered: 'আপনার উত্তর আগেই জমা হয়েছে। বদলাতে চাইলে অফিসকে বলুন।',
+  name: 'আপনার পুরো নাম লিখুন।',
+  reason: 'কেন ভর্তি হচ্ছেন না, এক লাইনে লিখুন।',
+};
+
+export function stepError(e: string | null | undefined): string {
+  return STEP_ERRORS[e ?? ''] ?? FORM_ERRORS.network;
+}
+
+const icsTime = (d: Date) => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
+const icsText = (s: string) => s.replace(/([\\;,])/g, '\\$1').replace(/\r?\n/g, '\\n');
+
+/** A calendar file for the booked test, with a reminder the day before. */
+export function testCalendar(test: SelfTest, college: string): string | null {
+  const start = new Date(test.booked?.at ?? '');
+  if (!test.booked || Number.isNaN(start.getTime())) return null;
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//sparcleads//self-service//BN',
+    'BEGIN:VEVENT',
+    `UID:${test.key}@sparcleads`,
+    `DTSTAMP:${icsTime(start)}`,
+    `DTSTART:${icsTime(start)}`,
+    `DTEND:${icsTime(new Date(start.getTime() + 60 * 60 * 1000))}`,
+    `SUMMARY:${icsText(`${test.name} · ${college}`)}`,
+    ...(test.booked.place ? [`LOCATION:${icsText(test.booked.place)}`] : []),
+    `DESCRIPTION:${icsText(`Admit card: ${test.booked.card}`)}`,
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:Reminder',
+    'TRIGGER:-P1D',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
+    '',
+  ].join('\r\n');
 }
