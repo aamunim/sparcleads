@@ -465,9 +465,22 @@
 .console .lead-form .span { grid-column: 1 / -1; }
 .console .lead-form .fields > .check { align-self: center; }
 .console .lead-form .ticks { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-.console .lead-form .same { margin-top: 14px; padding: 12px 14px; background: var(--c-warn-bg); border-radius: var(--c-radius-sm); display: grid; gap: 8px; }
-.console .lead-form .same ul { margin: 0; padding-left: 18px; }
+.console .same { margin-top: 14px; padding: 12px 14px; background: var(--c-warn-bg); border-radius: var(--c-radius-sm); display: grid; gap: 8px; }
+.console .same ul { margin: 0; padding-left: 18px; }
 .console .lead-form .saved { margin: 0; padding: 10px 14px; background: var(--c-ok-bg); border-radius: var(--c-radius-sm); }
+/* the report builder (D351) */
+.console .builder { display: grid; gap: 14px; }
+.console .builder .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 14px 16px; }
+.console .builder .fields > label { display: grid; gap: 5px; font-size: 13px; color: var(--c-text-2); }
+.console .builder .fields select { width: 100%; }
+.console .builder fieldset { margin-top: 10px; max-height: 220px; overflow: auto; }
+.console .builder .ticks { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.console .builder .form-end { position: static; background: none; padding: 0; align-items: flex-start; }
+.console .bar-cell { min-width: 120px; width: 40%; }
+.console .bar-cell span { display: block; height: 10px; background: var(--c-chart-1); border-radius: 0 4px 4px 0; }
+.console .bar-cell .old { height: 5px; margin-top: 2px; opacity: 0.4; }
+.console table.grid2 { width: auto; }
+.console table.grid2 td { text-align: right; font-variant-numeric: tabular-nums; }
 .console .form-end { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 0; background: var(--c-bg); }
 .console .form-end .error { flex-basis: 100%; margin: 0; }
 
