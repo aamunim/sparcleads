@@ -417,14 +417,6 @@ alter table public.saved_filters
 
 -- apps of D306 send no group: their views keep the list's own
 drop function public.saved_filter_save(uuid, text, jsonb, boolean, text[], text);
-create policy saved_filters_select on public.saved_filters for select to authenticated
-    using (institution_id = (select public.current_institution_id()) and (select public.is_active_member())
-           and (owner_id = (select auth.uid())
-                or (is_shared and (role_keys is null or (select public.current_role_key()) = any (role_keys)
-                                   or (select private.can_share_views())))));
-
--- older apps send the first four only: they get a view for everyone, without a sort
-drop function public.saved_filter_save(uuid, text, jsonb, boolean);
 create function public.saved_filter_save(p_id uuid, p_name text, p_filters jsonb, p_shared boolean default false,
     p_roles text[] default null, p_sort text default null, p_group text default null)
 returns uuid
