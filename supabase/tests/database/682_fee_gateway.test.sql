@@ -1,7 +1,7 @@
 -- Applicants pay with the institution's own gateway account (§6.4.4 6, §3.18, D318).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(38);
+select plan(39);
 
 insert into auth.users (id, email) values
     ('a0000000-0000-4000-8000-00000000000a', 'asha@test.invalid'),
@@ -121,6 +121,7 @@ select is(public.fee_gateway_get() #> '{gateways,1}', '{"key": "nagad", "name": 
 select public.fee_gateway_save('{"provider": "nagad", "live": true, "keys": {"merchant_id": "683002007", "public_key": "PUB", "private_key": "PRIV"}}');
 select is(public.fee_gateway_get() ->> 'ready', 'true', 'Nagad is connected');
 select ok(position('PRIV' in public.fee_gateway_get()::text) = 0, 'and its private key is not shown');
+select is(public.fee_gateway_get() #> '{gateways,2,fields}', '["store_id", "store_password"]'::jsonb, 'and SSLCommerz for its own (D323)');
 
 select * from finish();
 rollback;

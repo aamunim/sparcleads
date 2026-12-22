@@ -13,6 +13,10 @@ const BASE: Record<string, { live: string; test: string }> = {
     live: 'https://api.mynagad.com/api/dfs',
     test: 'https://sandbox-ssl.mynagad.com/api/dfs',
   },
+  sslcommerz: {
+    live: 'https://securepay.sslcommerz.com',
+    test: 'https://sandbox.sslcommerz.com',
+  },
 };
 
 /** An institution's keys under the names the adapters read: app_key → PLATFORM_BKASH_APP_KEY. */
