@@ -2190,6 +2190,29 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     suspend fun smsAiAsk(p: JsonObject): Result<String> = api.rpc("sms_ai_ask", buildJsonObject { put("p", p) })
 
+    /** [question]: any, more_admissions or admitted. [skip] leaves out who got an SMS in the last 3 days. */
+    suspend fun smsAiPlanAsk(question: String, language: String, skip: Boolean): Result<String> = api.rpc(
+        "sms_ai_plan_ask",
+        buildJsonObject {
+            put(
+                "p",
+                buildJsonObject {
+                    put("question", question)
+                    put("language", language)
+                    put("skip", skip)
+                }
+            )
+        }
+    )
+
+    suspend fun smsAiGroupIds(key: String, skip: Boolean): Result<List<String>> = api.rpc(
+        "sms_ai_group_ids",
+        buildJsonObject {
+            put("p_key", key)
+            put("p_skip", skip)
+        }
+    )
+
     suspend fun smsAiResult(id: String): Result<SmsAiResult> = api.rpc("sms_ai_result", buildJsonObject { put("p_id", id) })
 
     suspend fun smsPreview(p: JsonObject): Result<SmsPreview> = api.rpc("lead_sms_preview", buildJsonObject { put("p", p) })

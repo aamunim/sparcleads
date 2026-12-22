@@ -37,7 +37,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 **Extras left for later**
 - Billing: charging the renewal automatically (needs a contract with bKash or SSLCommerz, D324), Nagad refunds, refunds of applicants' fees through the gateway.
 - Lead sources: a saved list view as the filter of a Google Sheet (Facebook Lead Ads done in D325, Google Sheets in D326; both need the platform's keys).
-- Messaging (email done in D314 and D315): the AI picking whom to SMS (AI drafts and SMS sign-in done in D313).
+- Messaging: email done in D314, D315 and D331; AI drafts and SMS sign-in in D313, the AI picking whom to SMS in D332.
 - Reports: Report Builder charts and export done in D195–D196, scheduled delivery in D197 and D311 (monthly, email), Excel and PDF with the email in D330. Still open: WhatsApp to staff.
 - Self-service page: downloads, QR and "Continue your application" (form and papers: D316; test and offer: D317; payment: D318, needs the institution's bKash merchant account).
 - Event mode: after-fair follow-up recipes, Home "Live event" card, morning notices (offline capture: D319; QR poster and compare: D320).

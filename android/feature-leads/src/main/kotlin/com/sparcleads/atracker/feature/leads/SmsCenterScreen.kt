@@ -91,9 +91,12 @@ fun SmsCenterScreen(
     var templates by remember { mutableStateOf<List<MessageTemplate>>(emptyList()) }
     var aiCan by remember { mutableStateOf(false) }
     var aiOpen by remember { mutableStateOf(false) }
+    var planOpen by remember { mutableStateOf(false) }
+    var plan by remember { mutableStateOf(SmsPlan()) }
     LaunchedEffect(Unit) { repo.smsAiCan().onSuccess { aiCan = it } }
     var group by remember { mutableStateOf(draft?.group ?: "active") }
     var ids by remember { mutableStateOf(draft?.ids) }
+    var idsLabel by remember { mutableStateOf(draft?.label.orEmpty()) }
     var q by remember { mutableStateOf("") }
     var mine by remember { mutableStateOf(false) }
     var filters by remember { mutableStateOf(LeadFilters()) }
@@ -180,6 +183,26 @@ fun SmsCenterScreen(
             onDismiss = { aiOpen = false }
         )
     }
+    if (planOpen) {
+        SmsPlanSheet(
+            repo,
+            plan,
+            onChange = { plan = it },
+            onUse = { g, label, leads ->
+                group = g.group
+                ids = leads
+                idsLabel = label
+                q = ""
+                filters = LeadFilters()
+                exclude = emptySet()
+                showNames = false
+                message = g.message.take(1000)
+                plan = plan.copy(used = g.key)
+                planOpen = false
+            },
+            onDismiss = { planOpen = false }
+        )
+    }
     if (filterOpen) {
         SmsFilterSheet(
             repo,
@@ -226,6 +249,7 @@ fun SmsCenterScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
+            if (aiCan) SmsPlanCard(onOpen = { planOpen = true })
             Segmented(
                 listOf(
                     "active" to stringResource(S.string.smsc_g_active),
@@ -249,7 +273,7 @@ fun SmsCenterScreen(
             val chosen = ids
             if (chosen != null) {
                 FilterPill(
-                    stringResource(S.string.smsc_chosen, draft?.label ?: "", chosen.size),
+                    stringResource(S.string.smsc_chosen, idsLabel, chosen.size),
                     selected = true,
                     icon = AtIcons.X,
                     onClick = { ids = null }
