@@ -131,4 +131,5 @@ export const ERRORS_BN: [en: string, bn: string][] = [
   ['Too many tries. Wait 15 minutes and try again.', 'অনেকবার চেষ্টা হয়েছে। 15 মিনিট পরে আবার করুন।'],
   ['Too many wrong codes. Wait 15 minutes and try again.', 'অনেকবার ভুল কোড দেওয়া হয়েছে। 15 মিনিট পরে আবার চেষ্টা করুন।'],
   ['Choose email or SMS.', 'ইমেইল বা SMS বেছে নিন।'],
+  ['This lead no longer exists.', 'এই লিড আর নেই।'],
 ];

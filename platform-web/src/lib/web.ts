@@ -29,6 +29,7 @@ export const inBangla = (m: Pick<Membership, 'name' | 'name_bn'>, lang: 'en' | '
 
 export const WEB_NAV: { title: string; items: { href: string; label: string; icon: IconName }[] }[] = [
   { title: 'Home', items: [{ href: '/app', label: 'Dashboard', icon: 'dashboard' }] },
+  { title: 'Work', items: [{ href: '/app/leads', label: 'Leads', icon: 'users' }] },
 ];
 
 /** The menu item of a path: the longest that starts it; "/app" only for itself. */
@@ -43,13 +44,13 @@ export type HomeSummary = {
 };
 export type NextCalls = { overdue: number; today: number; tomorrow: number; this_week: number; later: number; not_set: number };
 
-export const NEXT_CALLS: { key: keyof NextCalls; label: string; tone: Tone }[] = [
-  { key: 'overdue', label: 'Late', tone: 'danger' },
-  { key: 'today', label: 'Today', tone: 'info' },
+export const NEXT_CALLS: { key: keyof NextCalls; label: string; tone: Tone; chip?: string }[] = [
+  { key: 'overdue', label: 'Late', tone: 'danger', chip: 'late' },
+  { key: 'today', label: 'Today', tone: 'info', chip: 'today' },
   { key: 'tomorrow', label: 'Tomorrow', tone: 'neutral' },
   { key: 'this_week', label: 'This week', tone: 'neutral' },
   { key: 'later', label: 'Later', tone: 'neutral' },
-  { key: 'not_set', label: 'No next call', tone: 'warn' },
+  { key: 'not_set', label: 'No next call', tone: 'warn', chip: 'no_call' },
 ];
 
 /** 3725 → [1, 2] hours and minutes; under a minute counts as one when there was any talk. */
