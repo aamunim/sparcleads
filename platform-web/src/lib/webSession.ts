@@ -38,7 +38,7 @@ export type WebState =
   | { kind: 'no_server' }
   | { kind: 'error'; message: string }
   | { kind: 'closed'; name: string; addOn: boolean; more: boolean }
-  | { kind: 'in'; boot: Boot; member: Membership; email: string; more: boolean; students: boolean; reports: boolean };
+  | { kind: 'in'; boot: Boot; member: Membership; email: string; more: boolean; students: boolean; discounts: boolean; reports: boolean };
 
 /** Signed in, second step done, institution chosen, website open for this person. Sends them to the missing step. Once per request. */
 export const webState = cache(async (): Promise<WebState> => {
@@ -61,6 +61,6 @@ export const webState = cache(async (): Promise<WebState> => {
   const access = web as unknown as { web_enabled: boolean; allowed: boolean };
   const more = enterable(boot).length > 1;
   if (!access.allowed) return { kind: 'closed', name: member.name, addOn: access.web_enabled, more };
-  const [{ data: students }, { data: reports }] = await Promise.all([supabase.rpc('can_see_students'), supabase.rpc('can_see_reports')]);
-  return { kind: 'in', students: students === true, reports: reports === true, boot, member, email: user.email ?? '', more };
+  const [{ data: students }, { data: reports }, { data: discounts }] = await Promise.all([supabase.rpc('can_see_students'), supabase.rpc('can_see_reports'), supabase.rpc('can_use_fees')]);
+  return { kind: 'in', students: students === true, discounts: discounts === true, reports: reports === true, boot, member, email: user.email ?? '', more };
 });

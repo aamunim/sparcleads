@@ -6,6 +6,7 @@ import { serverSupabase } from '@/lib/supabase/server';
 import { taka } from '@/lib/consoleUi';
 import { hoursMinutes } from '@/lib/web';
 import { OUTCOME, RATING, waLink, when } from '@/lib/webLeads';
+import { canTalk } from '@/lib/webFee';
 import { choicesFor, itemName, type Lookups } from '@/lib/webLookups';
 import { canPay, type PayInfo } from '@/lib/webPay';
 import { ActForm } from './ActForm';
@@ -27,7 +28,7 @@ type Pipeline = {
   admission: { admitted_at: string | null; cancelled_at: string | null; cancel_reason?: string | null; course: string | null; batch: string | null; section: string | null; student_ref: string | null } | null;
 };
 type Fee = Omit<PayInfo, 'negotiations'> & {
-  can_use: boolean; can_void: boolean; paid: number; due: number | null;
+  can_use: boolean; can_edit: boolean; can_void: boolean; paid: number; due: number | null;
   negotiations: { id: string; course_id: string; paid: number; course: string; course_bn: string | null; status: string; numbers: { full: number; discount: number; final: number } }[];
   payments: { id: string; kind: string; receipt_no: string | null; amount: number; method: string; paid_at: string; received_by: string | null; voided_at: string | null }[];
 };
@@ -62,7 +63,8 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 function FeeList({ data, lead, back, t, lang, at }: { data: Fee | null; lead: string; back: string; t: T; lang: Lang; at: (iso: string) => string }) {
   if (!data?.enabled) return null;
   const pay = canPay(data);
-  if (!pay && (!data.can_use || (!data.negotiations.length && !data.payments.length))) return null;
+  const talk = data.can_use && (data.negotiations.length > 0 || canTalk(data));
+  if (!pay && !talk && (!data.can_use || !data.payments.length)) return null;
   return (
     <details>
       <summary>{Number(data.due) > 0 ? t('Fee: {0} paid, {1} due', taka(data.paid), taka(data.due)) : t('Fee: {0} paid', taka(data.paid))}</summary>
@@ -92,7 +94,10 @@ function FeeList({ data, lead, back, t, lang, at }: { data: Fee | null; lead: st
           </li>
         ))}
       </ul>
-      {pay && <Link className="btn small" href={`/app/leads/${lead}/pay`}>{t('Take a payment')}</Link>}
+      <div className="acts">
+        {pay && <Link className="btn small" href={`/app/leads/${lead}/pay`}>{t('Take a payment')}</Link>}
+        {talk && <Link className="btn secondary small" href={`/app/leads/${lead}/fee`}>{t('Fee talk and discounts')}</Link>}
+      </div>
     </details>
   );
 }

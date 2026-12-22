@@ -41,7 +41,7 @@ function useDeviceSession() {
 
 // The frame of the institutions' website (D338), in the console's look.
 export function WebShell({ theme, institution, person, email, more, allowed, signOut, children }: {
-  theme: Theme; institution: string; person: string; email: string; more: boolean; allowed: { students: boolean; reports: boolean }; signOut: () => Promise<void>; children: ReactNode;
+  theme: Theme; institution: string; person: string; email: string; more: boolean; allowed: { students: boolean; discounts: boolean; reports: boolean }; signOut: () => Promise<void>; children: ReactNode;
 }) {
   const t = useT();
   const path = usePathname();

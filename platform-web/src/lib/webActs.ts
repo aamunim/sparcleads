@@ -1,3 +1,5 @@
+import { feeAct } from './webFee';
+
 // Changes to leads from the website (D340): a form becomes one call of the database, kept apart so it is tested.
 
 export type Act = { fn: string; args: Record<string, unknown>; done: string; bulk: boolean };
@@ -94,7 +96,7 @@ export function actFrom({ get, ids, timeZone }: Get): Act | { error: string } {
     case 'star':
       return { fn: 'star_lead', args: { p_lead_id: id, p_on: get('value') === '1' }, done: get('value') === '1' ? 'Starred.' : 'Star removed.', bulk: false };
     default:
-      return { error: 'Choose what to do.' };
+      return feeAct(id, get) ?? { error: 'Choose what to do.' };
   }
 }
 
@@ -110,7 +112,7 @@ export function outcome(data: unknown): { done: number; skipped: number; error: 
 }
 
 /** Only an address of the leads and students pages, so a form cannot send a person elsewhere. */
-export const safeBack = (v: string): string => (/^\/app\/(leads(\/[0-9a-f-]{36})?|students)(\?[^#\\\s]*)?$/i.test(v) ? v : '/app/leads');
+export const safeBack = (v: string): string => (/^\/app\/(leads(\/[0-9a-f-]{36}(\/fee)?)?|students|discounts)(\?[^#\\\s]*)?$/i.test(v) ? v : '/app/leads');
 
 /** After the last missing paper the database names the stage that says so; null when there is nothing to tell. */
 export function readyStage(data: unknown): { name: string; name_bn: string | null } | null {
