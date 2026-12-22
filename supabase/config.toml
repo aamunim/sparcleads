@@ -78,3 +78,7 @@ verify_jwt = false
 # Woken by private.email_kick() (cron email-tick and right after an action) with the shared secret header.
 [functions.email-worker]
 verify_jwt = false
+
+# Called by the email company (Resend, SendGrid, Postmark); checks the secret address and its signature.
+[functions.email-events]
+verify_jwt = false

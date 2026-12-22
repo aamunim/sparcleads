@@ -589,6 +589,10 @@
       "insert": "insert into public.email_files (institution_id, name, mime, size_bytes, storage_path) values ('{inst}', 'a.pdf', 'application/pdf', 10, '{inst}/{tag}')",
       "readable_by_member": false
     },
+    "email_events": {
+      "insert": "insert into public.email_events (institution_id, email, kind) values ('{inst}', 'a@example.com', 'delivered')",
+      "readable_by_member": false
+    },
     "email_batches": {
       "insert": "insert into public.email_batches (institution_id, group_key, subject, body) values ('{inst}', 'active', 'Hi', 'Hello')",
       "readable_by_member": false

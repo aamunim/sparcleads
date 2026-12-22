@@ -37,7 +37,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 **Extras left for later**
 - Billing: SMS/AI from wallets, Nagad, SSLCommerz, refunds, auto-renewal, bKash IPN.
 - Lead sources: Facebook Lead Ads, Google Sheets.
-- Messaging: email bounces and the unsubscribe page (SMTP, files and email to many leads done in D314); the AI picking whom to SMS (AI drafts and SMS sign-in done in D313).
+- Messaging (email done in D314 and D315): the AI picking whom to SMS (AI drafts and SMS sign-in done in D313).
 - Reports: Report Builder charts and export done in D195–D196, scheduled delivery in D197 and D311 (monthly, email). Still open: Excel/PDF attached to the email, WhatsApp to staff.
 - Self-service page: form completion, paper upload, test booking, offer acceptance, payment.
 - Event mode: offline capture, QR poster, event compare.
@@ -73,7 +73,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Billing: spend SMS/AI from wallets via `private.credit_use`; Nagad and SSLCommerz; gateway refunds; tokenised auto-renewal; bKash IPN; email staff on new support message; support voice notes and three-finger screenshot in the app.
 - Lead sources: Facebook Lead Ads, Google Sheets.
 - Console: Bangla/English switch, "credits low" attention item, links from dead webhooks / failed SMS to the institution.
-- Messaging: email bounces and the unsubscribe page; SMTP, files and email to many leads done in D314; SMS Center filters and delivery reports done in D312, AI drafts in D313.
+- Messaging: email done in D314 and D315; SMS Center filters and delivery reports done in D312, AI drafts in D313.
 - Reports: Report Builder charts and export done in D195–D196, scheduled delivery in D197 and D311 (monthly, email). Still open: Excel/PDF attached to the email, WhatsApp to staff.
 - Other: rest of self-service, referral extras, rest of event mode, more AI extras.
 
@@ -107,7 +107,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - D131: per-level academic years.
 - D167: AI shares for admission contribution; its Excel export.
 - D183: done (delivery reports in D312, sign-in by SMS in D313).
-- D190 (email): platform default sender, SPF/DKIM check, bounce/complaint webhooks, the public unsubscribe page. SMTP, files and bulk email done in D314.
+- D190 (email): platform default sender, SPF/DKIM check, opened/clicked. SMTP, files and bulk email done in D314, bounces and one-click unsubscribe in D315.
 - D202 (self-service): form completion, paper upload, test booking, offer acceptance, payment inside the page, downloads, QR, auto-send, "Continue your application".
 - D203 (events): offline capture queue, after-fair follow-up recipes, Home "Live event" card, morning notices, QR poster, event compare.
 - App lock (1.26) is built in D247, fingerprint unlock in D263. The upload pipeline (2.48) was dropped in D254.

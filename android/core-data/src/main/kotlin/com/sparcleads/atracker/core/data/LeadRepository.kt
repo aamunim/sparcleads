@@ -2157,6 +2157,17 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     suspend fun emailProviderDelete(id: String): Result<Unit> = api.rpcUnit("email_provider_delete", buildJsonObject { put("p_id", id) })
 
+    suspend fun emailHookKeySave(id: String, key: String): Result<Unit> = api.rpcUnit(
+        "email_hook_key_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_key", key)
+        }
+    )
+
+    /** Where an email service reports deliveries and bounces to; the account's own token goes at the end (D315). */
+    fun emailHookBase(): String = smsInboundBase().replace("/sms-inbound/", "/email-events/")
+
     suspend fun emailUnsuppress(email: String): Result<Unit> = api.rpcUnit("email_unsuppress", buildJsonObject { put("p_email", email) })
 
     suspend fun emailBulkCan(): Result<Boolean> = api.rpc("email_bulk_can")

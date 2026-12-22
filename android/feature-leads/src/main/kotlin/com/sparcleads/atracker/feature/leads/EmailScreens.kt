@@ -39,6 +39,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -50,6 +51,7 @@ import com.sparcleads.atracker.core.model.EmailAdmin
 import com.sparcleads.atracker.core.model.EmailFile
 import com.sparcleads.atracker.core.model.EmailProvider
 import com.sparcleads.atracker.core.model.Lead
+import com.sparcleads.atracker.core.model.LeadEmails
 import com.sparcleads.atracker.core.model.MessageTemplate
 import com.sparcleads.atracker.core.model.TemplateContext
 import com.sparcleads.atracker.core.model.TemplateFill
@@ -90,6 +92,8 @@ fun EmailSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
     var adding by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf<Pair<String, suspend () -> Result<Unit>>?>(null) }
     var testing by remember { mutableStateOf(false) }
+    var keyFor by remember { mutableStateOf<EmailProvider?>(null) }
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     BackHandler(onBack = onBack)
     LaunchedEffect(reload) {
@@ -213,6 +217,9 @@ fun EmailSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
                     }
                 }
             }
+            d.providers.filter { it.isActive && it.kind != "smtp" && it.hookToken != null }.forEach { p ->
+                EmailHookCard(p, onCopy = { copyText(context, repo.emailHookBase() + p.hookToken) }, onKey = { keyFor = p })
+            }
             Button(onClick = { adding = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(S.string.em_add_account)) }
             if (d.providers.any { it.isActive && it.keySet }) {
                 Button(enabled = !testing, onClick = {
@@ -267,6 +274,29 @@ fun EmailSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
             act { repo.emailProviderSave(id, json) }
         }
     }
+    keyFor?.let { p ->
+        var key by remember(p.id) { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { keyFor = null },
+            title = { Text(stringResource(S.string.emh_key)) },
+            text = {
+                OutlinedTextField(
+                    key,
+                    { key = it.take(500) },
+                    Modifier.fillMaxWidth(),
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(enabled = key.isNotBlank(), onClick = {
+                    keyFor = null
+                    act { repo.emailHookKeySave(p.id, key.trim()) }
+                }) { Text(stringResource(S.string.common_save)) }
+            },
+            dismissButton = { TextButton(onClick = { keyFor = null }) { Text(stringResource(S.string.common_close)) } }
+        )
+    }
     confirm?.let { (q, run) ->
         AlertDialog(
             onDismissRequest = { confirm = null },
@@ -289,6 +319,65 @@ private fun emailKindName(kind: String) = when (kind) {
     "postmark" -> "Postmark"
     "smtp" -> "SMTP"
     else -> "Resend"
+}
+
+/** Where the email service tells what became of each email: the address to paste there, and its signing key (D315). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun EmailHookCard(p: EmailProvider, onCopy: () -> Unit, onKey: () -> Unit) {
+    val c = At.colors
+    // Postmark does not sign what it sends
+    val signs = p.kind != "postmark"
+    AtCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(S.string.emh_title, emailKindName(p.kind)), style = At.type.name, color = c.text)
+            Text(stringResource(if (signs) S.string.emh_hint_key else S.string.emh_hint), style = At.type.bodySmall, color = c.textMuted)
+            val last = LeadTime.dayTime(p.lastEventAt, ZoneId.systemDefault())
+            Text(
+                when {
+                    signs && !p.hookSigned -> stringResource(S.string.emh_no_key)
+                    last == null -> stringResource(S.string.emh_none)
+                    else -> stringResource(S.string.emh_last, last)
+                },
+                style = At.type.bodySmall,
+                color = if (signs && !p.hookSigned) {
+                    c.warn.fg
+                } else if (last == null) {
+                    c.textMuted
+                } else {
+                    c.ok.fg
+                }
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterPill(stringResource(S.string.mr_copy), selected = false, icon = AtIcons.Copy, onClick = onCopy)
+                if (signs) FilterPill(stringResource(S.string.emh_key), selected = p.hookSigned, icon = AtIcons.Pencil, onClick = onKey)
+            }
+        }
+    }
+}
+
+/** ✓ Sent, ✓✓ Delivered, ⚠ Bounced: the state of one email in words (§5.6.8). */
+@Composable
+internal fun emailStateText(status: String, delivery: String?): String = when {
+    delivery == "delivered" -> "✓✓ " + stringResource(S.string.smsc_st_delivered)
+    delivery == "bounced" -> "⚠ " + stringResource(S.string.emh_st_bounced)
+    delivery == "complained" -> "⚠ " + stringResource(S.string.emh_st_spam)
+    status == "sent" -> "✓ " + stringResource(S.string.smsc_st_sent)
+    status == "failed" -> "✕ " + stringResource(S.string.smsc_st_failed)
+    status == "cancelled" -> "⏹ " + stringResource(S.string.smsc_st_stopped)
+    else -> "⏳ " + stringResource(S.string.smsc_st_waiting)
+}
+
+/** The emails this lead got before, newest first, and a warning when the address stopped working. */
+@Composable
+internal fun LeadEmailsBlock(e: LeadEmails, zone: ZoneId) {
+    val c = At.colors
+    if (e.suppressed) Banner(stringResource(S.string.emh_suppressed), c.warn, icon = AtIcons.TriangleAlert)
+    if (e.items.isEmpty()) return
+    CapText(stringResource(S.string.emc_history))
+    e.items.take(5).forEach { m ->
+        ListLine(m.subject, listOfNotNull(emailStateText(m.status, m.delivery), LeadTime.dayTime(m.at, zone), m.by).joinToString(" · "))
+    }
 }
 
 @Composable
@@ -436,6 +525,7 @@ fun EmailSheet(repo: LeadRepository, institutionId: String, lead: Lead, zone: Zo
     val scope = rememberCoroutineScope()
     var list by remember { mutableStateOf<List<MessageTemplate>?>(null) }
     var ctx by remember { mutableStateOf<TemplateContext?>(null) }
+    var past by remember { mutableStateOf<LeadEmails?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var picked by remember { mutableStateOf<MessageTemplate?>(null) }
     var writing by remember { mutableStateOf(false) }
@@ -450,6 +540,7 @@ fun EmailSheet(repo: LeadRepository, institutionId: String, lead: Lead, zone: Zo
     LaunchedEffect(lead.id) {
         repo.templates("email", lead.id).onSuccess { list = it.templates }.onFailure { error = it.message }
         repo.templateContext(lead.id).onSuccess { ctx = it }.onFailure { error = it.message }
+        repo.leadEmails(lead.id).onSuccess { past = it }
     }
     val today = LocalDate.now(zone)
     fun fill(t: MessageTemplate, text: String): String =
@@ -490,6 +581,7 @@ fun EmailSheet(repo: LeadRepository, institutionId: String, lead: Lead, zone: Zo
                             HorizontalDivider()
                         }
                         TextButton(onClick = { writing = true }) { Text(stringResource(S.string.em_write)) }
+                        past?.let { LeadEmailsBlock(it, zone) }
                     }
                 }
             } else {

@@ -514,6 +514,8 @@ internal fun EmailBatchCard(b: EmailBatch, zone: ZoneId, onClick: (() -> Unit)?)
             Text(
                 buildString {
                     append("✅ ${b.sent}")
+                    if (b.delivered > 0) append("  📬 ${b.delivered}")
+                    if (b.bounced > 0) append("  ⚠ ${b.bounced}")
                     if (b.failed > 0) append("  ❌ ${b.failed}")
                     if (b.cancelled > 0) append("  ⏹ ${b.cancelled}")
                     if (b.waiting > 0) append("  ⏳ ${b.waiting}")
@@ -571,25 +573,21 @@ fun EmailBatchScreen(repo: LeadRepository, zone: ZoneId, id: String, onOpenLead:
                 })
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(
+                listOfNotNull(
                     null to stringResource(S.string.smsc_all),
                     "sent" to stringResource(S.string.smsc_st_sent) + " ${x.sent}",
+                    ("bounced" to stringResource(S.string.emh_st_bounced) + " ${x.bounced}").takeIf { x.bounced > 0 },
                     "failed" to stringResource(S.string.smsc_st_failed) + " ${x.failed}",
                     "waiting" to stringResource(S.string.smsc_st_waiting) + " ${x.waiting}",
                     "cancelled" to stringResource(S.string.smsc_st_stopped) + " ${x.cancelled}"
                 ).forEach { (k, label) -> FilterPill(label, selected = filter == k, onClick = { filter = k }) }
             }
             x.rows.forEach { r ->
-                val icon = when (r.status) {
-                    "sent" -> "✅"
-                    "failed" -> "❌"
-                    "cancelled" -> "⏹"
-                    else -> "⏳"
-                }
                 val leadId = r.leadId
                 ListLine(
-                    "$icon " + (r.name ?: r.email),
+                    r.name ?: r.email,
                     listOfNotNull(
+                        emailStateText(r.status, r.delivery),
                         r.email,
                         LeadTime.dayTime(
                             r.notBefore?.takeIf {
@@ -598,7 +596,7 @@ fun EmailBatchScreen(repo: LeadRepository, zone: ZoneId, id: String, onOpenLead:
                             zone
                         )
                     ).joinToString(" · ") +
-                        (r.error?.let { "\n$it" } ?: ""),
+                        ((r.error ?: r.deliveryNote)?.let { "\n$it" } ?: ""),
                     onClick = leadId?.let { { onOpenLead(it) } }
                 )
             }
