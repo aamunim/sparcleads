@@ -16,6 +16,13 @@ class SavedViewTest {
     }
 
     @Test
+    fun aGroupedViewNeedsItsGrouping() {
+        val view = SavedFilter(id = "v", name = "Late", filters = late.toJson(), groupBy = "stage")
+        assertTrue(view.matches(late, "name", "stage"))
+        assertFalse(view.matches(late, "name", null))
+    }
+
+    @Test
     fun aViewWithoutASortFitsAnySort() {
         val view = SavedFilter(id = "v", name = "Late", filters = late.toJson())
         assertTrue(view.matches(late, "newest"))

@@ -983,6 +983,7 @@
     <string name="bld_weekdays_sun">Sun,Mon,Tue,Wed,Thu,Fri,Sat</string>
     <string name="bld_year_before">a year before</string>
     <string name="bld_yes">Yes</string>
+    <string name="board_all_courses">All courses</string>
     <string name="board_drop_hint">Drop it on a stage above</string>
     <string name="board_empty">No leads here</string>
     <string name="board_hint">Hold a card to move its stage or for more</string>
@@ -3233,6 +3234,13 @@
     <string name="leads_dups_a11y">Possible duplicates</string>
     <string name="leads_empty_body">Add your first lead with ＋.</string>
     <string name="leads_empty_title">No leads yet</string>
+    <string name="leads_group">Group</string>
+    <string name="leads_group_chip">Group: %1$s</string>
+    <string name="leads_group_empty">Not set</string>
+    <string name="leads_group_head">%1$s · %2$d</string>
+    <string name="leads_group_nobody">Nobody yet</string>
+    <string name="leads_group_none">No groups</string>
+    <string name="leads_group_stage">Stage</string>
     <string name="leads_handovers_a11y">Hand-overs</string>
     <string name="leads_list_a11y">List view</string>
     <string name="leads_list_view">List</string>
@@ -5621,6 +5629,7 @@
     <string name="view_edit">Edit view</string>
     <string name="view_edit_a11y">Edit %1$s</string>
     <string name="view_everyone">Everyone</string>
+    <string name="view_keep_group">Keep the grouping: %1$s</string>
     <string name="view_keep_sort">Keep the sort: %1$s</string>
     <string name="view_new_filters">Use the filters picked now</string>
     <string name="view_roles_hint">Who sees it</string>

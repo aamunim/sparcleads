@@ -319,6 +319,8 @@ data class SavedFilter(
     @SerialName("owner_id") val ownerId: String? = null,
     /** The sort's key (`LeadSort.key`); null keeps the list's sort. */
     val sort: String? = null,
+    /** The grouping's key (`LeadGroup.key`); null keeps the list's grouping. */
+    @SerialName("group_by") val groupBy: String? = null,
     /** For a shared view: the roles it is for; null = everyone. */
     @SerialName("role_keys") val roleKeys: List<String>? = null,
     /** Meant for me, so it gets a chip on the list. */
@@ -326,8 +328,8 @@ data class SavedFilter(
     @SerialName("can_edit") val canEdit: Boolean = false
 ) {
     /** The list shows exactly this view. */
-    fun matches(current: LeadFilters, currentSort: String): Boolean =
-        LeadFilters.from(filters) == current && (sort == null || sort == currentSort)
+    fun matches(current: LeadFilters, currentSort: String, currentGroup: String? = null): Boolean =
+        LeadFilters.from(filters) == current && (sort == null || sort == currentSort) && (groupBy == null || groupBy == currentGroup)
 }
 
 @Serializable

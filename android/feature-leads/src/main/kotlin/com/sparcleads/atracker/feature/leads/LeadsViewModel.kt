@@ -14,6 +14,7 @@ import com.sparcleads.atracker.core.model.LeadCardDesign
 import com.sparcleads.atracker.core.model.LeadCardsConfig
 import com.sparcleads.atracker.core.model.LeadFilters
 import com.sparcleads.atracker.core.model.LeadFiltersConfig
+import com.sparcleads.atracker.core.model.LeadGroup
 import com.sparcleads.atracker.core.model.LeadRow
 import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.Lookups
@@ -113,6 +114,7 @@ class LeadsViewModel(
 
     fun search(text: String) = change(_state.value.query.copy(search = text), debounce = true)
     fun sort(sort: LeadSort) = change(_state.value.query.copy(sort = sort))
+    fun group(group: LeadGroup?) = change(_state.value.query.copy(group = group))
     fun toggleMine() = change(_state.value.query.copy(mine = !_state.value.query.mine))
     fun toggleStarred() = change(_state.value.query.copy(starred = !_state.value.query.starred))
     fun toggleClosed() = change(_state.value.query.copy(includeClosed = !_state.value.query.includeClosed))
@@ -147,18 +149,18 @@ class LeadsViewModel(
     /** A view's filters and sort; tapping the view that is showing goes back to the plain list. */
     fun applyView(view: SavedFilter) {
         val q = _state.value.query
-        if (view.matches(q.filters, q.sort.key)) {
-            change(q.copy(filters = LeadFilters(), sort = LeadSort.NEXT_CALL))
+        if (view.matches(q.filters, q.sort.key, q.group?.key)) {
+            change(q.copy(filters = LeadFilters(), sort = LeadSort.NEXT_CALL, group = null))
             return
         }
         val sort = LeadSort.entries.firstOrNull { it.key == view.sort && (!it.ai || _state.value.aiChance) }
-        change(q.copy(filters = LeadFilters.from(view.filters), sort = sort ?: q.sort))
+        change(q.copy(filters = LeadFilters.from(view.filters), sort = sort ?: q.sort, group = LeadGroup.of(view.groupBy) ?: q.group))
     }
 
     fun saveFilter(edit: ViewEdit) {
         _state.value = _state.value.copy(filterError = null)
         viewModelScope.launch {
-            repo.savedFilterSave(edit.id, edit.name.trim(), edit.filters.toJson(), edit.shared, edit.roles, edit.sort)
+            repo.savedFilterSave(edit.id, edit.name.trim(), edit.filters.toJson(), edit.shared, edit.roles, edit.sort, edit.group)
                 .onSuccess { loadViews() }
                 .onFailure { _state.value = _state.value.copy(filterError = it.message) }
         }

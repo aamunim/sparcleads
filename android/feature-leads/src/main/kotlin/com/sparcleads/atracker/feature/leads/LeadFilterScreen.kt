@@ -44,6 +44,7 @@ import com.sparcleads.atracker.core.model.DayRange
 import com.sparcleads.atracker.core.model.FilterField
 import com.sparcleads.atracker.core.model.FilterLists
 import com.sparcleads.atracker.core.model.LeadFilters
+import com.sparcleads.atracker.core.model.LeadGroup
 import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.SavedFilter
@@ -234,6 +235,7 @@ fun LeadFilterBody(
     countFor: (suspend (LeadFilters) -> Int?)? = null,
     onApply: (LeadFilters) -> Unit,
     sort: LeadSort = LeadSort.NEXT_CALL,
+    group: LeadGroup? = null,
     roles: List<ViewRole> = emptyList(),
     onApplyView: (SavedFilter) -> Unit = {},
     onSave: (ViewEdit) -> Unit,
@@ -273,7 +275,7 @@ fun LeadFilterBody(
             naming = false
             editing = null
         }
-        SaveViewDialog(editing, canShare, roles, sort, f, onDismiss = close) {
+        SaveViewDialog(editing, canShare, roles, sort, group, f, onDismiss = close) {
             close()
             onSave(it)
         }
@@ -559,7 +561,8 @@ fun LeadFilterBody(
                 { naming = true },
                 kind = ButtonKind.Outline,
                 icon = AtIcons.Bookmark,
-                enabled = !f.isEmpty
+                // a sort or a grouping alone makes a view too
+                enabled = !f.isEmpty || group != null || sort != LeadSort.NEXT_CALL
             )
         }
     }

@@ -58,6 +58,7 @@ import com.sparcleads.atracker.core.data.ListDesignPrefs
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.ActivityFilter
 import com.sparcleads.atracker.core.model.LeadFilters
+import com.sparcleads.atracker.core.model.LeadGroup
 import com.sparcleads.atracker.core.model.LeadRow
 import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.NextCallGroup
@@ -91,6 +92,7 @@ import java.time.format.DateTimeFormatter
 class LeadsActions(
     val search: (String) -> Unit = {},
     val sort: (LeadSort) -> Unit = {},
+    val group: (LeadGroup?) -> Unit = {},
     val toggleMine: () -> Unit = {},
     val toggleStarred: () -> Unit = {},
     val toggleClosed: () -> Unit = {},
@@ -137,6 +139,7 @@ fun LeadsScreen(
         actions = LeadsActions(
             search = vm::search,
             sort = vm::sort,
+            group = vm::group,
             toggleMine = vm::toggleMine,
             toggleStarred = vm::toggleStarred,
             toggleClosed = vm::toggleClosed,
@@ -200,6 +203,7 @@ fun LeadsContent(
     var actionRow by remember { mutableStateOf<LeadRow?>(null) }
     var actionMode by remember { mutableStateOf("main") }
     var sortOpen by remember { mutableStateOf(false) }
+    var groupOpen by remember { mutableStateOf(false) }
     var boardMode by rememberSaveable { mutableStateOf(false) }
     var filterOpen by rememberSaveable { mutableStateOf(false) }
     if (filterOpen) {
@@ -220,6 +224,7 @@ fun LeadsContent(
                 filterOpen = false
             },
             sort = state.query.sort,
+            group = state.query.group,
             roles = state.viewRoles,
             onApplyView = {
                 actions.applyView(it)
@@ -249,6 +254,14 @@ fun LeadsContent(
             actions.sort(it)
             sortOpen = false
         }, onDismiss = { sortOpen = false })
+    }
+    if (groupOpen) {
+        AtSheet(title = stringResource(S.string.leads_group), onDismiss = { groupOpen = false }) {
+            GroupOptions(state.query.group) {
+                actions.group(it)
+                groupOpen = false
+            }
+        }
     }
 
     Box(Modifier.fillMaxSize().background(c.background)) {
@@ -344,9 +357,31 @@ fun LeadsContent(
                         },
                         icon = AtIcons.SlidersHorizontal
                     )
+                    // the board is grouped by stage already
+                    if (!boardMode) {
+                        val g = state.query.group
+                        FilterPill(
+                            if (g == null) {
+                                stringResource(S.string.leads_group)
+                            } else {
+                                stringResource(S.string.leads_group_chip, stringResource(groupByLabel(g)))
+                            },
+                            g != null,
+                            { groupOpen = true },
+                            icon = AtIcons.Layers
+                        )
+                    }
                 }
                 val views = state.savedFilters.filter { it.chip }
-                if (views.isNotEmpty()) ViewChips(views, state.query.filters, state.query.sort.key, actions.applyView)
+                if (views.isNotEmpty()) {
+                    ViewChips(
+                        views,
+                        state.query.filters,
+                        state.query.sort.key,
+                        state.query.group?.key,
+                        actions.applyView
+                    )
+                }
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = AtSpace.screen),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -482,7 +517,8 @@ private fun LeadList(
     val now = remember(rows) { Instant.now() }
     val classic = ListDesignPrefs.design(LocalContext.current).collectAsStateWithLifecycle().value == ListDesignPrefs.CLASSIC
     // group headings only when sorted by next call (§2.4 item 13)
-    val grouped = state.query.sort == LeadSort.NEXT_CALL && state.query.search.isBlank()
+    val by = state.query.group
+    val grouped = by == null && state.query.sort == LeadSort.NEXT_CALL && state.query.search.isBlank()
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
@@ -490,7 +526,15 @@ private fun LeadList(
         verticalArrangement = Arrangement.spacedBy(if (classic) 4.dp else 10.dp)
     ) {
         var lastGroup: NextCallGroup? = null
-        rows.forEach { row ->
+        // the picked grouping (D308); rows of an earlier load carry no count yet
+        var lastKey: String? = null
+        rows.forEachIndexed { i, row ->
+            if (by != null && row.groupN != null && (i == 0 || row.groupKey != lastKey)) {
+                lastKey = row.groupKey
+                item(key = "by-$i") {
+                    CapText(groupHeading(row, by, state.lookups), Modifier.padding(start = 4.dp, top = 4.dp), color = At.colors.textMuted)
+                }
+            }
             val group = LeadTime.group(row.nextFollowUpAt, now, zone)
             if (grouped && group != lastGroup) {
                 lastGroup = group

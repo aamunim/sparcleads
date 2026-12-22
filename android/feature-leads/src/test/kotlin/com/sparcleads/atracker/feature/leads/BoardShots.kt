@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.sparcleads.atracker.core.model.LeadRow
+import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.Stage
 import com.sparcleads.atracker.core.ui.AppTheme
 import com.sparcleads.atracker.core.ui.At
@@ -96,6 +97,7 @@ class BoardShots {
         rule.setContent {
             AppTheme(darkTheme = dark) {
                 Column(Modifier.fillMaxWidth().background(At.colors.background)) {
+                    BoardCourses(listOf(LookupItem("bba", "BBA"), LookupItem("cse", "CSE"), LookupItem("eee", "EEE")), "bba") {}
                     BoardHeader(columns, current = 1, onPick = {}, dropTarget = dropOn, dragging = dropOn != null)
                     BoardLane(
                         columns[1],

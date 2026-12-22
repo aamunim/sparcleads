@@ -4288,14 +4288,14 @@ isOneToOne: false
                   ]
                 },"saved_filters": {
                   Row: {
-                    "created_at": string,"filters": NonNullable<Json>,"id": string,"institution_id": string,"is_shared": boolean,"name": string,"owner_id": string,"role_keys": (string)[] | null,"sort": string | null,"sort_order": number
+                    "created_at": string,"filters": NonNullable<Json>,"group_by": string | null,"id": string,"institution_id": string,"is_shared": boolean,"name": string,"owner_id": string,"role_keys": (string)[] | null,"sort": string | null,"sort_order": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"filters": NonNullable<Json>,"id"?: string,"institution_id": string,"is_shared"?: boolean,"name": string,"owner_id": string,"role_keys"?: (string)[] | null,"sort"?: string | null,"sort_order"?: number
+                    "created_at"?: string,"filters": NonNullable<Json>,"group_by"?: string | null,"id"?: string,"institution_id": string,"is_shared"?: boolean,"name": string,"owner_id": string,"role_keys"?: (string)[] | null,"sort"?: string | null,"sort_order"?: number
                   }
                   Update: {
-                    "created_at"?: string,"filters"?: NonNullable<Json>,"id"?: string,"institution_id"?: string,"is_shared"?: boolean,"name"?: string,"owner_id"?: string,"role_keys"?: (string)[] | null,"sort"?: string | null,"sort_order"?: number
+                    "created_at"?: string,"filters"?: NonNullable<Json>,"group_by"?: string | null,"id"?: string,"institution_id"?: string,"is_shared"?: boolean,"name"?: string,"owner_id"?: string,"role_keys"?: (string)[] | null,"sort"?: string | null,"sort_order"?: number
                   }
                   Relationships: [
                     {
@@ -6964,7 +6964,7 @@ isOneToOne: false
 { Args: { "p_id": string }; Returns: undefined
                            },
 "saved_filter_save":
-{ Args: { "p_filters": Json,"p_id": string,"p_name": string,"p_roles"?: (string)[],"p_shared"?: boolean,"p_sort"?: string }; Returns: string
+{ Args: { "p_filters": Json,"p_group"?: string,"p_id": string,"p_name": string,"p_roles"?: (string)[],"p_shared"?: boolean,"p_sort"?: string }; Returns: string
                            },
 "saved_report_delete":
 { Args: { "p_id": string }; Returns: undefined
