@@ -2037,6 +2037,8 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     suspend fun smsAdmin(): Result<SmsAdmin> = api.rpc("sms_admin_get", buildJsonObject {})
 
+    suspend fun smsPlatformUse(on: Boolean): Result<Unit> = api.rpcUnit("sms_platform_use", buildJsonObject { put("p_on", on) })
+
     suspend fun smsProviderSave(id: String?, p: JsonObject): Result<String> = api.rpc(
         "sms_provider_save",
         buildJsonObject {

@@ -49,7 +49,8 @@ data class AiAdmin(
     val gemini: AiProvider = AiProvider(),
     @SerialName("month_spent") val monthSpent: Double = 0.0,
     val budget: Double = 80.0,
-    @SerialName("budget_ok") val budgetOk: Boolean = true
+    @SerialName("budget_ok") val budgetOk: Boolean = true,
+    val platform: PlatformService = PlatformService()
 )
 
 object AiKeys {

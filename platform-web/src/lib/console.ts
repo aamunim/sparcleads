@@ -261,3 +261,21 @@ export function settingsFromForm(get: (k: string) => string | null, group: 'bill
   }
   return out;
 }
+
+/** Console → Settings → "Platform SMS and AI" to platform_service_save (D321). An empty key keeps the stored one. */
+export function platformServiceFromForm(get: (k: string) => string | null): { sms: Record<string, unknown>; ai: Record<string, unknown> } {
+  const t = (k: string) => (get(k) ?? '').trim();
+  return {
+    sms: {
+      on: get('sms_on') === 'on',
+      send_url: t('sms_send_url'),
+      method: t('sms_method'),
+      sender_id: t('sms_sender_id'),
+      sender_kind: t('sms_sender_kind'),
+      number_format: t('sms_number_format'),
+      success_match: t('sms_success_match'),
+      api_key: t('sms_api_key'),
+    },
+    ai: { claude: get('ai_claude') === 'on', gemini: get('ai_gemini') === 'on', gemini_model: t('ai_gemini_model') },
+  };
+}

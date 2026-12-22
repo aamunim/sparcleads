@@ -125,74 +125,82 @@ fun AiSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
             error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
             Text(stringResource(S.string.ai_intro), style = At.type.bodySmall, color = c.textMuted)
 
-            ProviderCard(
-                provider = "claude",
-                name = stringResource(S.string.ai_claude),
-                about = stringResource(S.string.ai_claude_d),
-                p = d.claude,
-                on = on("claude"),
-                onSwitch = { editProv("claude", "on", JsonPrimitive(it)) },
-                onSaveKey = { key -> act { repo.aiKeySet("claude", key) } },
-                onTest = { act { repo.aiKeyTest("claude") } },
-                onRemove = { confirm = it to { repo.aiKeyRemove("claude") } }
-            )
-            ProviderCard(
-                provider = "gemini",
-                name = stringResource(S.string.ai_gemini),
-                about = stringResource(S.string.ai_gemini_d),
-                p = d.gemini,
-                on = on("gemini"),
-                onSwitch = { editProv("gemini", "on", JsonPrimitive(it)) },
-                onSaveKey = { key -> act { repo.aiKeySet("gemini", key) } },
-                onTest = { act { repo.aiKeyTest("gemini") } },
-                onRemove = { confirm = it to { repo.aiKeyRemove("gemini") } }
-            ) {
-                if (d.gemini.models.isNotEmpty()) {
-                    val chosen = (prov("gemini")["model"] as? JsonPrimitive)?.content.orEmpty()
-                    CapText(stringResource(S.string.ai_gemini_model))
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterPill(stringResource(S.string.ai_model_auto), selected = chosen.isEmpty(), onClick = {
-                            editProv("gemini", "model", JsonPrimitive(""))
-                        })
-                        d.gemini.models.forEach { m ->
-                            FilterPill(m, selected = chosen == m, onClick = { editProv("gemini", "model", JsonPrimitive(m)) })
+            val platform = d.platform.available && (a["use_platform"] as? JsonPrimitive)?.content == "true"
+            PlatformServiceCard(sms = false, p = d.platform, on = platform) {
+                cfg = JsonObject(a + ("use_platform" to JsonPrimitive(it)))
+                dirty = true
+            }
+            // with the platform's AI there is no own key and no dollar budget
+            if (!platform) {
+                ProviderCard(
+                    provider = "claude",
+                    name = stringResource(S.string.ai_claude),
+                    about = stringResource(S.string.ai_claude_d),
+                    p = d.claude,
+                    on = on("claude"),
+                    onSwitch = { editProv("claude", "on", JsonPrimitive(it)) },
+                    onSaveKey = { key -> act { repo.aiKeySet("claude", key) } },
+                    onTest = { act { repo.aiKeyTest("claude") } },
+                    onRemove = { confirm = it to { repo.aiKeyRemove("claude") } }
+                )
+                ProviderCard(
+                    provider = "gemini",
+                    name = stringResource(S.string.ai_gemini),
+                    about = stringResource(S.string.ai_gemini_d),
+                    p = d.gemini,
+                    on = on("gemini"),
+                    onSwitch = { editProv("gemini", "on", JsonPrimitive(it)) },
+                    onSaveKey = { key -> act { repo.aiKeySet("gemini", key) } },
+                    onTest = { act { repo.aiKeyTest("gemini") } },
+                    onRemove = { confirm = it to { repo.aiKeyRemove("gemini") } }
+                ) {
+                    if (d.gemini.models.isNotEmpty()) {
+                        val chosen = (prov("gemini")["model"] as? JsonPrimitive)?.content.orEmpty()
+                        CapText(stringResource(S.string.ai_gemini_model))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            FilterPill(stringResource(S.string.ai_model_auto), selected = chosen.isEmpty(), onClick = {
+                                editProv("gemini", "model", JsonPrimitive(""))
+                            })
+                            d.gemini.models.forEach { m ->
+                                FilterPill(m, selected = chosen == m, onClick = { editProv("gemini", "model", JsonPrimitive(m)) })
+                            }
+                        }
+                        d.gemini.model?.let {
+                            Text(stringResource(S.string.ai_model_in_use, it), style = At.type.bodySmall, color = c.textMuted)
                         }
                     }
-                    d.gemini.model?.let {
-                        Text(stringResource(S.string.ai_model_in_use, it), style = At.type.bodySmall, color = c.textMuted)
-                    }
+                    Text(stringResource(S.string.ai_gemini_data), style = At.type.bodySmall, color = c.warn.fg)
                 }
-                Text(stringResource(S.string.ai_gemini_data), style = At.type.bodySmall, color = c.warn.fg)
-            }
 
-            CapText(stringResource(S.string.ai_budget))
-            Text(
-                stringResource(S.string.ai_budget_d),
-                style = At.type.bodySmall,
-                color = c.textMuted
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                AiKeys.budgets.forEach { b ->
-                    FilterPill(
-                        if (b == 0) stringResource(S.string.ai_no_limit) else "$$b",
-                        selected = budget == b,
-                        onClick = {
-                            cfg = JsonObject(a + ("monthly_budget" to JsonPrimitive(b)))
-                            dirty = true
-                        }
-                    )
+                CapText(stringResource(S.string.ai_budget))
+                Text(
+                    stringResource(S.string.ai_budget_d),
+                    style = At.type.bodySmall,
+                    color = c.textMuted
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    AiKeys.budgets.forEach { b ->
+                        FilterPill(
+                            if (b == 0) stringResource(S.string.ai_no_limit) else "$$b",
+                            selected = budget == b,
+                            onClick = {
+                                cfg = JsonObject(a + ("monthly_budget" to JsonPrimitive(b)))
+                                dirty = true
+                            }
+                        )
+                    }
                 }
+                Text(
+                    if (d.budget > 0) {
+                        stringResource(S.string.ai_spent_of, money(d.monthSpent), money(d.budget))
+                    } else {
+                        stringResource(S.string.ai_spent, money(d.monthSpent))
+                    },
+                    style = At.type.body,
+                    color = if (d.budgetOk) c.text else c.danger.fg
+                )
+                if (!d.budgetOk) Banner(stringResource(S.string.ai_budget_over), c.danger, icon = AtIcons.TriangleAlert)
             }
-            Text(
-                if (d.budget > 0) {
-                    stringResource(S.string.ai_spent_of, money(d.monthSpent), money(d.budget))
-                } else {
-                    stringResource(S.string.ai_spent, money(d.monthSpent))
-                },
-                style = At.type.body,
-                color = if (d.budgetOk) c.text else c.danger.fg
-            )
-            if (!d.budgetOk) Banner(stringResource(S.string.ai_budget_over), c.danger, icon = AtIcons.TriangleAlert)
             Button(
                 onClick = {
                     act {
@@ -318,6 +326,7 @@ private fun stateLabel(p: AiProvider): Pair<String, Tone> {
         "no_key" -> stringResource(S.string.ai_state_no_key) to c.warn
         "refused" -> stringResource(S.string.ai_state_refused) to c.danger
         "no_credit" -> stringResource(S.string.ai_state_no_credit) to c.danger
+        "credit_used" -> stringResource(S.string.ai_state_no_credit) to c.danger
         "resting" -> stringResource(S.string.ai_state_resting) to c.warn
         "no_model" -> stringResource(S.string.ai_state_no_model) to c.warn
         else -> p.state to c.neutral

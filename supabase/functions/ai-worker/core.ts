@@ -9,6 +9,9 @@ export type Env = {
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
   PUSH_SEND_SECRET?: string;
+  /** The platform's own keys, for institutions that pay with AI credit (D321). */
+  PLATFORM_AI_ANTHROPIC_KEY?: string;
+  PLATFORM_AI_GEMINI_KEY?: string;
 };
 
 export type Deps = {
@@ -36,6 +39,18 @@ export async function rpc(deps: Deps, name: string, body: unknown): Promise<unkn
   return text ? JSON.parse(text) : null;
 }
 
+/** What the database sends as the key when an institution uses the platform's AI. */
+export const PLATFORM = 'platform';
+
+function realKey(deps: Deps, provider: Provider, key: string): string {
+  if (key !== PLATFORM) return key;
+  const own = provider === 'claude'
+    ? deps.env.PLATFORM_AI_ANTHROPIC_KEY
+    : deps.env.PLATFORM_AI_GEMINI_KEY;
+  if (!own) throw new AiError('error', 'The platform AI is not set up.');
+  return own;
+}
+
 /** One JSON answer from one provider; problems are recorded, usage goes to the ledger. */
 export async function ask(
   deps: Deps,
@@ -46,9 +61,10 @@ export async function ask(
   q: JsonAsk,
 ): Promise<JsonAnswer> {
   try {
+    const k = realKey(deps, provider, key);
     const a = provider === 'claude'
-      ? await claudeJson(key, deps.fetch, q)
-      : await geminiJson(key, deps.fetch, q);
+      ? await claudeJson(k, deps.fetch, q)
+      : await geminiJson(k, deps.fetch, q);
     await rpc(deps, 'ai_worker_usage', {
       p_institution_id: institutionId,
       p_feature: feature,
@@ -63,12 +79,16 @@ export async function ask(
   } catch (e) {
     const err = e instanceof AiError ? e : new AiError('error', shortError(e));
     if (err.problem !== 'error' || provider === 'claude') {
+      // a refused platform key is not the institution's fault: rest for a while, never "your key is refused"
+      const mine = key !== PLATFORM;
+      const sticky = err.problem === 'key_refused' || err.problem === 'no_credit';
+      if (!mine && sticky) console.error('platform AI key problem', provider, err.problem);
       await rpc(deps, 'ai_worker_problem', {
         p_institution_id: institutionId,
         p_provider: provider,
-        p_problem: err.problem,
-        p_error: err.message,
-        p_pause_minutes: err.pauseMinutes ?? null,
+        p_problem: mine || !sticky ? err.problem : 'error',
+        p_error: mine || !sticky ? err.message : 'The platform AI is resting.',
+        p_pause_minutes: err.pauseMinutes ?? (!mine && sticky ? 30 : null),
       });
     }
     throw err;

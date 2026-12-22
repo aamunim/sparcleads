@@ -1,7 +1,7 @@
 import { DAY_SETTINGS, dhakaTime } from '@/lib/console';
 import { serverSupabase } from '@/lib/supabase/server';
 import { Card, ErrorNote, PageHeader } from '@/components/console/ui';
-import { saveSettings } from './actions';
+import { savePlatformService, saveSettings } from './actions';
 import { setBreakGlass } from '../deletions/actions';
 
 type Billing = {
@@ -13,6 +13,14 @@ type Settings = {
   updated: Record<string, { at: string; by: string | null }>;
   can_billing: boolean;
   can_app: boolean;
+};
+
+type PlatformService = {
+  sms: Record<string, string | boolean | undefined>;
+  sms_key_set: boolean;
+  sms_users: number;
+  ai: { claude?: boolean; gemini?: boolean; gemini_model?: string };
+  can_change: boolean;
 };
 
 const DAY_LABELS: Record<(typeof DAY_SETTINGS)[number], string> = {
@@ -33,6 +41,9 @@ export default async function SettingsPage() {
   const v = s.values;
   const { data: bgData } = await supabase!.rpc('platform_break_glass_status');
   const bg = bgData as unknown as { enabled: boolean; can_change: boolean } | null;
+  const { data: psData } = await supabase!.rpc('platform_service_get');
+  const ps = psData as unknown as PlatformService | null;
+  const sms = (k: string) => (typeof ps?.sms[k] === 'string' ? (ps.sms[k] as string) : '');
   const b: Billing = v.billing ?? {};
   const n = (k: string) => (typeof v[k] === 'number' ? (v[k] as number) : '');
   const when = (k: string) => (s.updated[k] ? `changed ${dhakaTime(s.updated[k].at)} by ${s.updated[k].by ?? '—'}` : '');
@@ -88,6 +99,53 @@ export default async function SettingsPage() {
         <input name="reason" required minLength={3} maxLength={300} placeholder="Reason for the change" disabled={!s.can_billing} />
         <button type="submit" disabled={!s.can_billing}>Save billing settings</button>
       </form>
+
+      {ps && (
+        <>
+          <h2>Platform SMS and AI</h2>
+          <p className="muted">
+            Institutions can use these instead of their own SMS company or AI key. They pay with credits: one per SMS part, one per AI answer.
+            {' '}{ps.sms_users} institution(s) use the platform SMS now.
+          </p>
+          <form action={savePlatformService} className="stack">
+            <fieldset disabled={!ps.can_change}>
+              <legend>SMS</legend>
+              <label className="check"><input type="checkbox" name="sms_on" defaultChecked={ps.sms.on === true} /> Offer the platform SMS</label>
+              <label>Send address
+                <input name="sms_send_url" maxLength={1000} defaultValue={sms('send_url')}
+                  placeholder="https://…?api_key={api_key}&senderid={sender_id}&number={number}&message={message}" />
+              </label>
+              <label>Method
+                <select name="sms_method" defaultValue={sms('method') || 'GET'}><option>GET</option><option>POST</option></select>
+              </label>
+              <label>API key<input name="sms_api_key" type="password" autoComplete="off" maxLength={500}
+                placeholder={ps.sms_key_set ? 'Saved. Leave empty to keep it.' : ''} /></label>
+              <label>Sender ID<input name="sms_sender_id" maxLength={15} defaultValue={sms('sender_id')} /></label>
+              <label>Kind
+                <select name="sms_sender_kind" defaultValue={sms('sender_kind') || 'masking'}>
+                  <option value="masking">Masking (a name)</option><option value="non_masking">Non-masking (a number)</option>
+                </select>
+              </label>
+              <label>Number format
+                <select name="sms_number_format" defaultValue={sms('number_format') || '880'}>
+                  <option value="0">01…</option><option value="880">8801…</option><option value="+880">+8801…</option>
+                </select>
+              </label>
+              <label>“Sent” pattern in the answer<input name="sms_success_match" maxLength={200} defaultValue={sms('success_match')} /></label>
+            </fieldset>
+            <fieldset disabled={!ps.can_change}>
+              <legend>AI</legend>
+              <p className="muted">Turn one on only after its key is set as a secret of the ai-worker function
+                (<code>PLATFORM_AI_ANTHROPIC_KEY</code>, <code>PLATFORM_AI_GEMINI_KEY</code>).</p>
+              <label className="check"><input type="checkbox" name="ai_claude" defaultChecked={ps.ai.claude === true} /> Claude</label>
+              <label className="check"><input type="checkbox" name="ai_gemini" defaultChecked={ps.ai.gemini === true} /> Gemini</label>
+              <label>Gemini model<input name="ai_gemini_model" maxLength={80} defaultValue={ps.ai.gemini_model ?? ''} /></label>
+            </fieldset>
+            <input name="reason" required minLength={3} maxLength={300} placeholder="Reason for the change" disabled={!ps.can_change} />
+            <button type="submit" disabled={!ps.can_change}>Save platform SMS and AI</button>
+          </form>
+        </>
+      )}
 
       <h2>App</h2>
       <form action={saveSettings} className="stack">

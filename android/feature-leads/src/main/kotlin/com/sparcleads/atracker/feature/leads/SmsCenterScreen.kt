@@ -435,7 +435,8 @@ fun SmsCenterScreen(
         // the fixed bottom bar
         val p = preview
         val tooSoon = schedule?.let { it.isBefore(Instant.now().plusSeconds(60)) } == true
-        val ready = p != null && p.willGet > 0 && message.isNotBlank() && sender != null && !counting && !sending && !tooSoon
+        val ready = p != null && p.willGet > 0 && message.isNotBlank() && sender != null && !counting && !sending && !tooSoon &&
+            !p.shortOfCredit
         Surface(color = c.surface, modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -453,10 +454,14 @@ fun SmsCenterScreen(
                         when {
                             tooSoon -> stringResource(S.string.smsc_later_time)
                             message.isBlank() -> stringResource(S.string.smsc_write)
-                            else -> stringResource(S.string.smsc_parts, p?.parts ?: 0)
+                            p?.shortOfCredit == true -> stringResource(S.string.smsc_credit_short, p.parts, p.credit ?: 0)
+                            else -> listOfNotNull(
+                                stringResource(S.string.smsc_parts, p?.parts ?: 0),
+                                p?.credit?.let { stringResource(S.string.smsc_credit_left, it) }
+                            ).joinToString(" · ")
                         },
                         style = At.type.bodySmall,
-                        color = if (tooSoon) c.danger.fg else c.textMuted
+                        color = if (tooSoon || p?.shortOfCredit == true) c.danger.fg else c.textMuted
                     )
                 }
                 Button(enabled = ready, onClick = { confirm = true }) {

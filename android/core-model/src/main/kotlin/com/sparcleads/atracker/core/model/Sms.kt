@@ -31,12 +31,17 @@ data class SmsProvider(
     val senders: List<SmsSender> = emptyList()
 )
 
+/** The platform's own SMS or AI, paid with credits (D321). [sender] is only for SMS. */
+@Serializable
+data class PlatformService(val available: Boolean = false, val on: Boolean = false, val sender: String? = null, val credit: Int = 0)
+
 @Serializable
 data class SmsAdmin(
     val settings: JsonObject = JsonObject(emptyMap()),
     @SerialName("module_on") val moduleOn: Boolean = false,
     @SerialName("pg_net") val pgNet: Boolean = true,
-    val providers: List<SmsProvider> = emptyList()
+    val providers: List<SmsProvider> = emptyList(),
+    val platform: PlatformService = PlatformService()
 )
 
 @Serializable
@@ -110,9 +115,14 @@ data class SmsPreview(
     val parts: Int = 0,
     /** Letters of the STOP link added at the end of each SMS (0 when Messaging rules have it off). */
     @SerialName("stop_len") val stopLen: Int = 0,
+    /** Credits left when the platform's SMS is used; null with an own SMS company. */
+    val credit: Int? = null,
     val first: SmsFirst? = null,
     val names: List<SmsName> = emptyList()
-)
+) {
+    /** More parts than credits: the server would refuse this send. */
+    val shortOfCredit: Boolean get() = credit != null && parts > credit
+}
 
 @Serializable
 data class SmsBadNumber(

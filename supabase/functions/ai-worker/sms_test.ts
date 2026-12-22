@@ -81,3 +81,45 @@ Deno.test('lengths and odd answers', () => {
   assertEquals(maxLetters('bn', 9), 201);
   assertEquals(cleanDrafts({ drafts: 'x' }), []);
 });
+
+Deno.test("the platform's key: taken from the worker's secrets, and a refusal never blames the institution", async () => {
+  let key = '';
+  const problems: Record<string, unknown>[] = [];
+  const d: Deps = {
+    env: {
+      SUPABASE_URL: 'https://db.test',
+      SUPABASE_SERVICE_ROLE_KEY: 'svc',
+      PLATFORM_AI_ANTHROPIC_KEY: 'sk-ant-platform',
+    },
+    fetch: ((input: string | URL | Request, init?: RequestInit) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (url.includes('/rest/v1/rpc/')) {
+        if (url.endsWith('ai_worker_problem')) problems.push(JSON.parse(String(init?.body)));
+        return Promise.resolve(new Response('', { status: 200 }));
+      }
+      key = new Headers(input instanceof Request ? input.headers : init?.headers).get(
+        'authorization',
+      ) ??
+        '';
+      return Promise.resolve(
+        Response.json({ type: 'error', error: { type: 'authentication_error', message: 'no' } }, {
+          status: 401,
+        }),
+      );
+    }) as typeof fetch,
+    now: () => 0,
+    defer: () => {},
+  };
+  await runSms(d, { ...job, keys: { claude: 'platform' } });
+  assertEquals(key, 'Bearer sk-ant-platform');
+  assertEquals(problems[0].p_problem, 'error');
+  assertEquals(problems[0].p_pause_minutes, 30);
+
+  // without the secret nothing is asked
+  key = '';
+  await runSms({ ...d, env: { ...d.env, PLATFORM_AI_ANTHROPIC_KEY: undefined } }, {
+    ...job,
+    keys: { claude: 'platform' },
+  });
+  assertEquals(key, '');
+});

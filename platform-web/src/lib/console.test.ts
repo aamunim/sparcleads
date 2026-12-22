@@ -148,3 +148,13 @@ describe('restore and gateway log (D285)', () => {
     expect(gatewayRef('x'.repeat(300))?.length).toBe(200);
   });
 });
+
+describe('platformServiceFromForm', () => {
+  it('reads switches and trims text', async () => {
+    const { platformServiceFromForm } = await import('./console');
+    const form: Record<string, string> = { sms_on: 'on', sms_send_url: ' https://p.example/{number}{message} ', sms_sender_id: 'SPARC', ai_claude: 'on' };
+    const p = platformServiceFromForm((k) => form[k] ?? null);
+    expect(p.sms).toMatchObject({ on: true, send_url: 'https://p.example/{number}{message}', sender_id: 'SPARC', api_key: '' });
+    expect(p.ai).toEqual({ claude: true, gemini: false, gemini_model: '' });
+  });
+});
