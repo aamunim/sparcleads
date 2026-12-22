@@ -68,10 +68,11 @@ select is((select count(*)::int from public.notifications where user_id = 'a0000
 select is((select count(*)::int from public.user_events where user_id = 'a0000000-0000-4000-8000-00000000000a' and action = 'email_changed'
            and actor_id = 'b0000000-0000-4000-8000-00000000000b'), 1, 'with who did it');
 
-update public.memberships set status = 'deactivated' where user_id = 'b0000000-0000-4000-8000-00000000000b';
+select set_config('request.jwt.claims', '', true);
+update public.memberships set status = 'deactivated' where user_id = 'c0000000-0000-4000-8000-00000000000c';
 select pg_temp.as_user('a');
 set local role authenticated;
-select ok(not public.can_see_staff_photo('b0000000-0000-4000-8000-00000000000b'), 'someone who left is no longer shown');
+select ok(not public.can_see_staff_photo('c0000000-0000-4000-8000-00000000000c'), 'someone who left is no longer shown');
 
 select * from finish();
 rollback;
