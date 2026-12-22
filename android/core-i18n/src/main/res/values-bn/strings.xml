@@ -5049,8 +5049,16 @@
     <string name="st_staff_many_yes">একজন সদস্যকে কয়েকটি ব্রাঞ্চে সীমিত রাখা যাবে।</string>
     <string name="st_taken">%1$s ভর্তি</string>
     <string name="st_title">কাঠামো</string>
+    <string name="stage_all_courses">সব কোর্স</string>
+    <string name="stage_course_hint">এই কোর্স যেসব ধাপ দিয়ে যায়, সেগুলো চালু রাখুন।</string>
+    <string name="stage_leads_count">%1$dটি লিড</string>
     <string name="stage_missing">বাকি আছে: %1$s</string>
     <string name="stage_move_anyway">তবুও সরান (কারণ লিখুন)</string>
+    <string name="stage_move_body">%2$s ধাপে %1$dটি লিড আছে। এগুলো কোথায় যাবে?</string>
+    <string name="stage_move_button">সরান</string>
+    <string name="stage_move_none">এই লিডগুলো নেওয়ার মতো কোনো ধাপ নেই। আগে একটা ধাপ যোগ করুন।</string>
+    <string name="stage_move_quiet">এভাবে সরালে অটোমেশন রুল চলবে না, কোনো মেসেজও যাবে না।</string>
+    <string name="stage_move_title">আগে লিডগুলো সরান</string>
     <string name="stage_need_area">এলাকা</string>
     <string name="stage_need_course">কোর্স</string>
     <string name="stage_need_email">ইমেইল</string>

@@ -5049,8 +5049,16 @@
     <string name="st_staff_many_yes">A member can be limited to several branches.</string>
     <string name="st_taken">%1$s admitted</string>
     <string name="st_title">Structure</string>
+    <string name="stage_all_courses">All courses</string>
+    <string name="stage_course_hint">Switch on the stages this course goes through.</string>
+    <string name="stage_leads_count">%1$d leads</string>
     <string name="stage_missing">Still needed: %1$s</string>
     <string name="stage_move_anyway">Move anyway (write why)</string>
+    <string name="stage_move_body">%1$d leads are in %2$s. Where should they go?</string>
+    <string name="stage_move_button">Move</string>
+    <string name="stage_move_none">No stage can take these leads. Add one first.</string>
+    <string name="stage_move_quiet">Automation rules and messages do not run for this move.</string>
+    <string name="stage_move_title">Move the leads first</string>
     <string name="stage_need_area">Area</string>
     <string name="stage_need_course">Course</string>
     <string name="stage_need_email">Email</string>
