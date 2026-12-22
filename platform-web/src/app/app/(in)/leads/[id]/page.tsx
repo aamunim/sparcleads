@@ -19,7 +19,7 @@ export default async function WebLead({ params }: { params: Promise<{ id: string
   if (lead.got.lead.id !== id) redirect(`/app/leads/${lead.got.lead.id}`); // merged into another
   return (
     <main>
-      <PageHeader crumbs={crumbs} title={lead.got.lead.name || t('No name')} />
+      <PageHeader crumbs={crumbs} title={lead.got.lead.name || t('No name')} actions={lead.got.can_edit && <Link className="btn secondary" href={`/app/leads/${id}/edit`}>{t('Edit')}</Link>} />
       <Card><LeadBody data={lead} look={look} t={t} lang={lang} back={`/app/leads/${id}`} /></Card>
     </main>
   );
