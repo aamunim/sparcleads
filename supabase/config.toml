@@ -79,6 +79,10 @@ verify_jwt = false
 [functions.facebook-leads]
 verify_jwt = false
 
+# Woken by private.sheets_kick() (cron google-sheets and right after a change) with the shared secret header.
+[functions.google-sheets]
+verify_jwt = false
+
 # Applicants' payments with the institution's own gateway: the pay page posts to fee-pay, the gateway comes back to fee-webhook.
 [functions.fee-pay]
 verify_jwt = false

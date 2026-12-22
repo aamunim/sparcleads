@@ -199,6 +199,7 @@ import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.ShareLead
 import com.sparcleads.atracker.core.model.SharePerson
 import com.sparcleads.atracker.core.model.Shares
+import com.sparcleads.atracker.core.model.SheetLinks
 import com.sparcleads.atracker.core.model.ShownOnce
 import com.sparcleads.atracker.core.model.SmsAdmin
 import com.sparcleads.atracker.core.model.SmsAiResult
@@ -1925,6 +1926,35 @@ class LeadRepository(private val api: SupabaseRpc) {
         buildJsonObject {
             put("p_form", form)
             put("p", p)
+        }
+    )
+
+    // Google Sheets (D326)
+    suspend fun sheets(): Result<SheetLinks> = api.rpc("sheets_get", buildJsonObject {})
+
+    /** [direction]: in (its rows become leads) or out (leads are written to it). */
+    suspend fun sheetAdd(url: String, direction: String): Result<Unit> = api.rpcUnit(
+        "sheet_add",
+        buildJsonObject {
+            put("p_url", url)
+            put("p_direction", direction)
+        }
+    )
+
+    suspend fun sheetSave(id: String, p: JsonObject): Result<Unit> = api.rpcUnit(
+        "sheet_save",
+        buildJsonObject {
+            put("p_id", id)
+            put("p", p)
+        }
+    )
+
+    /** [what]: open, run or remove. */
+    suspend fun sheetDo(id: String, what: String): Result<Unit> = api.rpcUnit(
+        "sheet_do",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_do", what)
         }
     )
 
