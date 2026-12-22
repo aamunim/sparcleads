@@ -293,4 +293,16 @@ export const ERRORS_BN: [en: string, bn: string][] = [
   ['Up to 50 saved reports each.', 'একজন সর্বোচ্চ ৫০টি রিপোর্ট সেভ করতে পারেন।'],
   ['Only the person who saved a report can change it.', 'যিনি রিপোর্ট সেভ করেছেন শুধু তিনিই বদলাতে পারেন।'],
   ['Only the person who saved a report can delete it.', 'যিনি রিপোর্ট সেভ করেছেন শুধু তিনিই মুছতে পারেন।'],
+  // comparing people on the website (D352)
+  ['You may not see this person\'s work.', 'এই ব্যক্তির কাজ দেখার অনুমতি আপনার নেই।'],
+  ['You may not see money in reports.', 'রিপোর্টে টাকার হিসাব দেখার অনুমতি আপনার নেই।'],
+  ['You may not compare people. (Settings → Roles → Compare people and periods)', 'তুলনা করার অনুমতি আপনার নেই। (সেটিংস → রোল)'],
+  ['Pick an activity.', 'একটা কাজ বেছে নিন।'],
+  ['Choose both periods.', 'দুইটা সময়ই বেছে নিন।'],
+  ['Pick at least one activity.', 'অন্তত একটা কাজ বেছে নিন।'],
+  ['Pick up to 20 activities.', 'সর্বোচ্চ ২০টি কাজ বেছে নেওয়া যায়।'],
+  ['Pick at least one person you may see.', 'অন্তত একজন বেছে নিন, যাঁর কাজ আপনি দেখতে পারেন।'],
+  ['Up to 200 people in one report.', 'একটা রিপোর্টে সর্বোচ্চ ২০০ জন।'],
+  ['Only admins and Team Leads can see team activity. (Settings → Team activity)', 'টিমের কাজ শুধু অ্যাডমিন আর টিম লিডার দেখতে পারেন। (সেটিংস → টিমের কাজ)'],
+  ['You may not compare people.', 'তুলনা করার অনুমতি আপনার নেই।'],
 ];

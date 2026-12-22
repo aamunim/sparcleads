@@ -90,7 +90,7 @@ export type Row = { k1: string | null; l1: Label; k2: string | null; l2: Label; 
 export type Result = { source: Source; measure: string; group_by: string[]; from: string; to: string; prev_year: boolean; total: { n: number; v: number | null; pn: number | null; pv: number | null }; rows: Row[]; truncated: boolean };
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const STATUS: Record<string, string> = { done: 'Done', pending: 'Waiting', missed: 'Missed', cancelled: 'Cancelled', rescheduled: 'Moved' };
+export const STATUS: Record<string, string> = { done: 'Done', pending: 'Waiting', missed: 'Missed', cancelled: 'Cancelled', rescheduled: 'Moved' };
 
 /** What a group is called in the table. */
 export function keyName(source: Source, dim: string, key: string | null, label: Label, t: T, bangla: boolean): string {

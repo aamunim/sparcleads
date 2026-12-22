@@ -13,7 +13,7 @@ export async function saveReport(input: { id: string | null; name: string; confi
   if ((await webState()).kind !== 'in' || !supabase) return { error: t('The website is not open for you') };
   const { data, error } = await supabase.rpc('builder_save', { p_id: (isId(input.id ?? undefined) ? input.id : null) as never, p_name: String(input.name).slice(0, 200), p_config: configFrom(input.config) as never, p_shared: input.shared === true });
   if (error) return { error: t(error.message) };
-  revalidatePath('/app/reports/builder');
+  revalidatePath('/app/reports', 'layout');
   return { id: data as string };
 }
 
@@ -23,6 +23,6 @@ export async function deleteReport(id: string): Promise<{ error: string } | null
   if ((await webState()).kind !== 'in' || !supabase || !isId(id)) return { error: t('The website is not open for you') };
   const { error } = await supabase.rpc('saved_report_delete', { p_id: id });
   if (error) return { error: t(error.message) };
-  revalidatePath('/app/reports/builder');
+  revalidatePath('/app/reports', 'layout');
   return null;
 }

@@ -2,8 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { deleteReport, saveReport } from '@/app/app/(in)/reports/builder/actions';
+import { saveReport } from '@/app/app/(in)/reports/builder/actions';
 import { useLang, useT } from '@/components/console/Lang';
+import { SaveReport, type Kept } from '@/components/web/SaveReport';
 import { BUILDER_PERIODS, builderHref, configFrom, dims, filterCount, fits, measures, SOURCES, type Config, type FILTER_KEYS, type OwnDim, type Source } from '@/lib/webBuilder';
 
 type Item = { id: string; name: string };
@@ -11,15 +12,12 @@ export type Lists = { [K in (typeof FILTER_KEYS)[number]]: Item[] };
 
 /** What to count, how to split it, the time and the filters. "Show" puts it in the address, so it can be kept or sent. */
 export function BuilderForm({ first, report, own, lists, departments, money, share }: {
-  first: Config; report: { id: string; name: string; shared: boolean; mine: boolean } | null; own: OwnDim[]; lists: Lists; departments: boolean; money: boolean; share: boolean;
+  first: Config; report: Kept; own: OwnDim[]; lists: Lists; departments: boolean; money: boolean; share: boolean;
 }) {
   const t = useT();
   const bangla = useLang() === 'bn';
   const router = useRouter();
   const [c, setC] = useState(first);
-  const [name, setName] = useState(report?.name ?? '');
-  const [shared, setShared] = useState(report?.shared ?? false);
-  const [said, setSaid] = useState<{ text: string; bad: boolean } | null>(null);
   const [busy, go] = useTransition();
   const put = (x: Partial<Config>) => setC((o) => ({ ...o, ...x }));
   const split = dims(c.source, own, departments, bangla);
@@ -28,18 +26,11 @@ export function BuilderForm({ first, report, own, lists, departments, money, sha
   const group = (i: 0 | 1, d: string) => put({ group_by: (i ? [d1, d] : d ? [d, d === d2 ? '' : d2] : []).filter(Boolean) });
   const pick = (list: string[] | undefined, id: string) => (list?.includes(id) ? list.filter((x) => x !== id) : [...(list ?? []), id]);
   const names: Record<(typeof FILTER_KEYS)[number], string> = { course_ids: t('Course'), source_ids: t('Source'), branch_ids: t('Branch'), department_ids: t('Department'), stage_ids: t('Stage') };
-  const call = (work: () => Promise<void>) => { setSaid(null); go(async () => { try { await work(); } catch { setSaid({ bad: true, text: t('That did not reach the server. Check the internet and try again.') }); } }); };
-  const save = (id: string | null) => call(async () => {
-    const r = await saveReport({ id, name, config: c, shared });
-    if ('error' in r) { setSaid({ bad: true, text: r.error }); return; }
-    setSaid({ bad: false, text: t('Report saved.') });
-    router.replace(builderHref(c, r.id));
-  });
   const ticks = (title: string, items: { id: string; name: string }[], on: string[] | undefined, flip: (id: string) => void) => items.length > 0 && (
     <fieldset key={title}><legend>{title}</legend><div className="ticks">{items.map((x) => <label key={x.id} className="check"><input type="checkbox" checked={!!on?.includes(x.id)} onChange={() => flip(x.id)} /> {x.name}</label>)}</div></fieldset>
   );
   return (
-    <form className="card builder" aria-busy={busy} onSubmit={(e) => { e.preventDefault(); setSaid(null); go(() => router.push(builderHref(c, report?.id))); }}>
+    <form className="card builder" aria-busy={busy} onSubmit={(e) => { e.preventDefault(); go(() => router.push(builderHref(c, report?.id))); }}>
       <div className="fields">
         <label>{t('Report on')}
           <select value={c.source} onChange={(e) => setC(configFrom({ ...c, source: e.target.value as Source }))}>{SOURCES.filter((s) => money || s.key !== 'payments' || c.source === s.key).map((s) => <option key={s.key} value={s.key}>{t(s.label)}</option>)}</select>
@@ -69,24 +60,7 @@ export function BuilderForm({ first, report, own, lists, departments, money, sha
       </details>
       <div className="form-end">
         <button className="btn" disabled={busy}>{busy ? t('Working…') : t('Show the report')}</button>
-        <details className="act">
-          <summary className="btn secondary">{t('Save')}</summary>
-          <div className="stack">
-            <label>{t('Name of the report')}<input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
-            {share && <label className="check"><input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} /> {t('Share with everyone who sees reports')}</label>}
-            <span className="row">
-              <button type="button" disabled={busy || !name.trim()} onClick={() => save(report?.mine ? report.id : null)}>{report?.mine ? t('Save the changes') : t('Save')}</button>
-              {report?.mine && <button type="button" className="secondary" disabled={busy || !name.trim()} onClick={() => save(null)}>{t('Save as new')}</button>}
-              {report?.mine && (
-                <button type="button" className="danger" disabled={busy} onClick={() => {
-                  if (!window.confirm(t('Delete this saved report?'))) return;
-                  call(async () => { const r = await deleteReport(report.id); if (r) { setSaid({ bad: true, text: r.error }); return; } router.replace(builderHref(c)); });
-                }}>{t('Delete')}</button>
-              )}
-            </span>
-          </div>
-        </details>
-        {said && <p role={said.bad ? 'alert' : 'status'} className={said.bad ? 'error' : 'muted'} style={{ margin: 0 }}>{said.text}</p>}
+        <SaveReport report={report} share={share} busy={busy} shareLabel={t('Share with everyone who sees reports')} save={(id, name, shared) => saveReport({ id, name, config: c, shared })} href={(id) => builderHref(c, id)} />
       </div>
     </form>
   );
