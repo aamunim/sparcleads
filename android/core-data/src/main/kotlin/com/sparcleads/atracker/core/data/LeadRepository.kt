@@ -2444,6 +2444,7 @@ class LeadRepository(private val api: SupabaseRpc) {
         hour: Int,
         recipients: List<String>,
         byEmail: Boolean,
+        files: List<String>,
         active: Boolean = true
     ): Result<String> = api.rpc(
         "report_schedule_save",
@@ -2457,6 +2458,7 @@ class LeadRepository(private val api: SupabaseRpc) {
                     put("weekday", weekday)
                     put("month_day", monthDay)
                     put("by_email", byEmail)
+                    put("files", JsonArray(files.map { JsonPrimitive(it) }))
                     put("hour", hour)
                     put("recipients", JsonArray(recipients.map { JsonPrimitive(it) }))
                     put("active", active)

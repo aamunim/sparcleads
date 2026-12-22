@@ -6189,5 +6189,8 @@
   "ly_move_sub": "From the shared current year",
   "ly_move_count": "%1$d open leads and %2$d batches without students will move to this year. Admitted students stay in the year they are in.",
   "ly_move_none": "There is nothing to move: no open lead or empty batch of this level is in the shared year.",
-  "ly_move_go": "Move"
+  "ly_move_go": "Move",
+  "bld_schedule_files": "Attach the report as",
+  "bld_file_xlsx": "Excel",
+  "bld_file_pdf": "PDF"
 }

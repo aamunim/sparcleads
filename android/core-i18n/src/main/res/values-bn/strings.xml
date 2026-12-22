@@ -965,6 +965,8 @@
     <string name="bld_d_weekday">সপ্তাহের দিন</string>
     <string name="bld_daily">প্রতিদিন</string>
     <string name="bld_empty">এই সময়ে কিছু নেই।</string>
+    <string name="bld_file_pdf">PDF</string>
+    <string name="bld_file_xlsx">Excel</string>
     <string name="bld_filters">ফিল্টার</string>
     <string name="bld_filters_x">ফিল্টার (%1$d)</string>
     <string name="bld_group">ভাগ করো</string>
@@ -997,6 +999,7 @@
     <string name="bld_run">রিপোর্ট দেখাও</string>
     <string name="bld_schedule">নির্ধারিত সময়ে পাঠাও</string>
     <string name="bld_schedule_add">সময় যোগ করো</string>
+    <string name="bld_schedule_files">সঙ্গে রিপোর্টের ফাইল</string>
     <string name="bld_schedule_hour">কয়টায়</string>
     <string name="bld_schedule_mail">ইমেইলেও পাঠান</string>
     <string name="bld_schedule_mail_hint">যে ঠিকানায় সাইন ইন করেন সেখানে যাবে। যিনি এই নোটিশ বন্ধ রেখেছেন তিনি ইমেইল পাবেন না।</string>

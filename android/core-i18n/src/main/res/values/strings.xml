@@ -965,6 +965,8 @@
     <string name="bld_d_weekday">Day of week</string>
     <string name="bld_daily">Every day</string>
     <string name="bld_empty">Nothing in this period.</string>
+    <string name="bld_file_pdf">PDF</string>
+    <string name="bld_file_xlsx">Excel</string>
     <string name="bld_filters">Filters</string>
     <string name="bld_filters_x">Filters (%1$d)</string>
     <string name="bld_group">Group by</string>
@@ -997,6 +999,7 @@
     <string name="bld_run">Show report</string>
     <string name="bld_schedule">Send on a schedule</string>
     <string name="bld_schedule_add">Add a time</string>
+    <string name="bld_schedule_files">Attach the report as</string>
     <string name="bld_schedule_hour">At</string>
     <string name="bld_schedule_mail">Also send by email</string>
     <string name="bld_schedule_mail_hint">To the address each person signs in with. Someone who turned these notices off gets no email.</string>

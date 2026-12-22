@@ -41,7 +41,8 @@ class ScheduleShots {
                     Text(scheduleDay("monthly", null, 5, days), color = At.colors.text)
                     Text(scheduleDay("monthly", null, 31, days), color = At.colors.text)
                     MonthDays(5) {}
-                    ScheduleMail(true) {}
+                    Text(scheduleMailText(listOf("xlsx", "pdf")), color = At.colors.text)
+                    ScheduleMail(true, listOf("xlsx"), onFiles = {}) {}
                 }
             }
         }
