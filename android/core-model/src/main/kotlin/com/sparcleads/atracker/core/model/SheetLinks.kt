@@ -4,7 +4,12 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class SheetFilters(@SerialName("stage_id") val stageId: String? = null, @SerialName("source_id") val sourceId: String? = null)
+data class SheetFilters(
+    @SerialName("stage_id") val stageId: String? = null,
+    @SerialName("source_id") val sourceId: String? = null,
+    /** A saved view of the Leads list, in place of a stage and a source (D336). */
+    @SerialName("view_id") val viewId: String? = null
+)
 
 /** A Google Sheet that brings leads ("in") or gets them ("out"). */
 @Serializable
@@ -57,5 +62,6 @@ data class SheetLinks(
     val links: List<SheetLink> = emptyList(),
     val courses: List<FbOption> = emptyList(),
     val sources: List<FbOption> = emptyList(),
-    val stages: List<FbOption> = emptyList()
+    val stages: List<FbOption> = emptyList(),
+    val views: List<FbOption> = emptyList()
 )
