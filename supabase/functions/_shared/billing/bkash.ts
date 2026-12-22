@@ -11,6 +11,7 @@ import {
   type GatewayEnv,
   GatewayError,
   type Outcome,
+  type RefundInput,
   registerGateway,
   type Started,
   type StartInput,
@@ -168,6 +169,30 @@ export class BkashAdapter implements GatewayAdapter {
       this.auth(token),
     );
     return BkashAdapter.outcome(status);
+  }
+
+  async refund(input: RefundInput): Promise<string> {
+    let token: string;
+    try {
+      token = await this.token();
+    } catch (e) {
+      // nothing was sent yet
+      throw new GatewayError(e instanceof Error ? e.message : 'bKash refused the token.');
+    }
+    const r = await this.post('/tokenized/checkout/payment/refund', {
+      paymentID: input.paymentId,
+      trxID: input.transactionId,
+      amount: input.amount.toFixed(2),
+      sku: input.invoiceNumber.slice(0, 50),
+      reason: input.reason.slice(0, 100),
+    }, this.auth(token));
+    if (typeof r.refundTrxID === 'string' && r.refundTrxID && r.transactionStatus === 'Completed') {
+      return r.refundTrxID;
+    }
+    if (r.statusCode !== undefined && r.statusCode !== '0000') {
+      throw new GatewayError(String(r.statusMessage ?? `bKash: ${r.statusCode}`).slice(0, 200));
+    }
+    throw new GatewayError(`bKash: ${String(r.transactionStatus ?? 'no clear answer')}`, true);
   }
 }
 

@@ -71,6 +71,10 @@ verify_jwt = false
 [functions.billing-webhook]
 verify_jwt = false
 
+# Woken by private.billing_worker_kick() (cron billing-worker and right after a refund is asked) with the shared secret header.
+[functions.billing-worker]
+verify_jwt = false
+
 # Applicants' payments with the institution's own gateway: the pay page posts to fee-pay, the gateway comes back to fee-webhook.
 [functions.fee-pay]
 verify_jwt = false

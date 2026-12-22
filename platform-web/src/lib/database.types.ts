@@ -6315,6 +6315,15 @@ isOneToOne: false
 "forms_overview":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"gateway_pending_claim":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
+"gateway_refund_claim":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
+"gateway_refund_done":
+{ Args: { "p_id": string,"p_note"?: string,"p_reference"?: string,"p_status": string }; Returns: undefined
+                           },
 "get_form":
 { Args: { "p_form_key": string,"p_level_id"?: string }; Returns: Json
                            },
@@ -6947,6 +6956,12 @@ isOneToOne: false
                            },
 "platform_gateway_events":
 { Args: { "p_ref": string }; Returns: Json
+                           },
+"platform_gateway_refund":
+{ Args: { "p_amount": number,"p_payment": string,"p_reason": string }; Returns: string
+                           },
+"platform_gateway_refund_resolve":
+{ Args: { "p_id": string,"p_reason": string,"p_reference": string,"p_went": boolean }; Returns: string
                            },
 "platform_help_feedback":
 { Args: { "p_article_key": string }; Returns: Json

@@ -96,3 +96,25 @@ Deno.test('an error never carries the store password', async () => {
   assertEquals(f.adapter.callbackPaymentId(new URLSearchParams(`tran_id=${ID}`)), ID);
   assertEquals(f.adapter.callbackPaymentId(new URLSearchParams('tran_id=a:b')), null);
 });
+
+Deno.test('a refund: taken, refused, or not clear', async () => {
+  const input = {
+    paymentId: ID,
+    transactionId: 'B77',
+    amount: 400,
+    reason: 'Wrong plan',
+    invoiceNumber: 'INV-1',
+  };
+  const f = fake({ APIConnect: 'DONE', status: 'processing', refund_ref_id: 'RR1' });
+  assertEquals(await f.adapter.refund(input), 'RR1');
+  const q = new URL(f.calls[0].url).searchParams;
+  assertEquals([q.get('bank_tran_id'), q.get('refund_amount')], ['B77', '400.00']);
+  const no = await assertRejects(
+    () => fake({ APIConnect: 'DONE', status: 'failed', errorReason: 'Over' }).adapter.refund(input),
+    GatewayError,
+    'Over',
+  );
+  assertEquals(no.retryable, false);
+  const odd = await assertRejects(() => fake({}).adapter.refund(input), GatewayError);
+  assertEquals(odd.retryable, true);
+});

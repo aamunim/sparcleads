@@ -31,6 +31,15 @@ export type Outcome = {
   reason?: string;
 };
 
+export type RefundInput = {
+  /** The gateway's id of the payment, and its transaction id. */
+  paymentId: string;
+  transactionId: string;
+  amount: number;
+  reason: string;
+  invoiceNumber: string;
+};
+
 export interface GatewayAdapter {
   readonly name: string;
   /** billing_payments.method for this gateway. */
@@ -43,6 +52,11 @@ export interface GatewayAdapter {
    * the gateway (execute or query) and never takes the callback's word for it.
    */
   confirm(paymentId: string, params: URLSearchParams): Promise<Outcome>;
+  /**
+   * Gives money back and returns the gateway's reference. Throws a GatewayError: not retryable means the
+   * gateway clearly said no, retryable means we do not know. Missing when the gateway has no such call.
+   */
+  refund?(input: RefundInput): Promise<string>;
 }
 
 export class GatewayError extends Error {

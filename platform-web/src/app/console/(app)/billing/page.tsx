@@ -3,9 +3,10 @@ import { serverSupabase } from '@/lib/supabase/server';
 import { invoiceTone, taka } from '@/lib/consoleUi';
 import { Drawer } from '@/components/console/Drawer';
 import { Card, Empty, ErrorNote, PageHeader, Pill, Tabs } from '@/components/console/ui';
-import { confirmPayment, discountInvoice, refundPayment, saveCoupon, writeOffInvoice } from './actions';
+import { confirmPayment, discountInvoice, refundPayment, refundThroughGateway, resolveGatewayRefund, saveCoupon, writeOffInvoice } from './actions';
 
-type Payment = { id: string; method: string; amount: number; status: string; reference: string | null; duplicate: boolean; refunded: number };
+type Payment = { id: string; method: string; amount: number; status: string; reference: string | null; duplicate: boolean; refunded: number;
+  can_gateway: boolean | null; gateway_refund: { id: string; amount: number; status: string; note: string | null } | null };
 type Slip = { path: string; at: string; note: string | null; url?: string };
 type Invoice = {
   id: string; number: string; kind: string; period: string; total: number; status: string; plan: string | null;
@@ -96,8 +97,37 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
                           ? <span className="muted">{p.reference}</span>
                           : <a className="muted" href={`/console/billing/events?ref=${encodeURIComponent(p.reference)}`}>{p.reference}</a>)}
                         {p.refunded > 0 && <span className="muted">refunded {taka(p.refunded)}</span>}
+                        {p.gateway_refund && p.gateway_refund.status !== 'done' && (
+                          <Pill tone={p.gateway_refund.status === 'failed' || p.gateway_refund.status === 'unknown' ? 'danger' : 'warn'}>
+                            {`refund ${taka(p.gateway_refund.amount)} ${p.gateway_refund.status === 'unknown' ? 'needs a check' : p.gateway_refund.status}`}
+                          </Pill>
+                        )}
+                        {p.gateway_refund?.status === 'failed' && p.gateway_refund.note && <span className="muted">{p.gateway_refund.note}</span>}
+                        {p.gateway_refund?.status === 'unknown' && (
+                          <Drawer label="Check refund" variant="ghost" title={`Refund ${i.number}: what happened?`}>
+                            <form action={resolveGatewayRefund} className="stack">
+                              <input type="hidden" name="refund" value={p.gateway_refund.id} />
+                              <p className="muted">{p.gateway_refund.note} Look in the {p.method} merchant panel first: sending it again could pay it back twice.</p>
+                              <label className="check"><input type="radio" name="went" value="yes" required /> The money went back</label>
+                              <label className="check"><input type="radio" name="went" value="no" /> It did not</label>
+                              <label>Refund reference<input name="reference" /></label>
+                              <label>What you saw<input name="reason" required minLength={3} /></label>
+                              <button type="submit">Save</button>
+                            </form>
+                          </Drawer>
+                        )}
+                        {p.can_gateway && p.status === 'succeeded' && !['queued', 'working', 'unknown'].includes(p.gateway_refund?.status ?? '') && (
+                          <Drawer label="Refund through gateway" variant="ghost" title={`Refund ${i.number} through ${p.method}`}>
+                            <form action={refundThroughGateway} className="stack">
+                              <input type="hidden" name="payment" value={p.id} />
+                              <label>Amount (৳)<input name="amount" type="number" min={1} step="0.01" max={p.amount - p.refunded} defaultValue={p.amount - p.refunded} required /></label>
+                              <label>Reason<input name="reason" required minLength={3} /></label>
+                              <button type="submit" className="danger">Send the money back</button>
+                            </form>
+                          </Drawer>
+                        )}
                         {(p.status === 'succeeded' || (p.status === 'refunded' && p.refunded < p.amount)) && (
-                          <Drawer label="Refund" variant="ghost" title={`Refund ${i.number}`}>
+                          <Drawer label="Record refund" variant="ghost" title={`Refund ${i.number}`}>
                             <form action={refundPayment} className="stack">
                               <input type="hidden" name="payment" value={p.id} />
                               <label>Amount (৳)<input name="amount" type="number" min={1} max={p.amount - p.refunded} defaultValue={p.amount - p.refunded} required /></label>
