@@ -102,6 +102,7 @@ private fun tileText(key: String): Pair<Int, Int> = when (key) {
     "confighistory" -> S.string.hub_confighistory_t to S.string.hub_confighistory_d
     "integrations" -> S.string.hub_integrations_t to S.string.hub_integrations_d
     "facebook" -> S.string.fb_title to S.string.fb_sub
+    "sheets" -> S.string.gs_title to S.string.gs_sub
     "assignment" -> S.string.hub_assignment_t to S.string.hub_assignment_d
     "automation" -> S.string.hub_automation_t to S.string.hub_automation_d
     "scoring" -> S.string.hub_scoring_t to S.string.hub_scoring_d

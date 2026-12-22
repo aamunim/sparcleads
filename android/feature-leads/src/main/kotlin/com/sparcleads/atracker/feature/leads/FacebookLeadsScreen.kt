@@ -286,8 +286,10 @@ private fun FbFormSheet(f: FbForm, d: FacebookLeads, onDismiss: () -> Unit, onSa
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(AtSpace.gap)) {
             RowGroup(rows = listOf { SwitchLine(stringResource(S.string.fb_take), stringResource(S.string.fb_take_hint), on) { on = it } })
             FbFormBody(f.copy(map = map.toMap()), onField = { key, field -> map[key] = field })
-            FbPick(stringResource(S.string.fb_course), stringResource(S.string.fb_course_none), d.courses, course) { course = it }
-            FbPick(stringResource(S.string.fb_campaign), stringResource(S.string.fb_campaign_ad), d.campaigns, campaign) { campaign = it }
+            OptionPick(stringResource(S.string.fb_course), stringResource(S.string.fb_course_none), d.courses, course) { course = it }
+            OptionPick(stringResource(S.string.fb_campaign), stringResource(S.string.fb_campaign_ad), d.campaigns, campaign) {
+                campaign = it
+            }
         }
     }
 }
@@ -310,7 +312,7 @@ internal fun FbFormBody(f: FbForm, onField: (String, String) -> Unit) {
     }
 }
 
-private fun fbField(key: String): Int = when (key) {
+internal fun fbField(key: String): Int = when (key) {
     "name" -> S.string.fb_f_name
     "phone" -> S.string.fb_f_phone
     "alt_phone" -> S.string.fb_f_alt_phone
@@ -324,7 +326,7 @@ private fun fbField(key: String): Int = when (key) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FbPick(title: String, none: String, options: List<FbOption>, picked: String?, onPick: (String?) -> Unit) {
+internal fun OptionPick(title: String, none: String, options: List<FbOption>, picked: String?, onPick: (String?) -> Unit) {
     CapText(title)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         FilterPill(none, selected = picked == null, onClick = { onPick(null) })

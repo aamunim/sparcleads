@@ -128,6 +128,7 @@ Supabase Dashboard → Edge Functions → Secrets, or `supabase secrets set NAME
 | [ ] | [ ] | `PUBLIC_WEB_URL` | Not secret: the web address (e.g. `https://app.example.org`) that `billing-webhook` sends the payer back to after paying | Later: Stage 8 | | — |
 | [ ] | [ ] | `PLATFORM_NAGAD_*`, `PLATFORM_SSLCOMMERZ_*` | Platform merchant credentials for Nagad and cards: no adapter yet (D221) | Later | | per gateway rules |
 | [ ] | [ ] | `PLATFORM_ELEVENLABS_KEY` | ElevenLabs key for voice-note transcription with timestamps (platform-paid, metered per institution) | Later: Stage 2 (voice notes) | | every 6 months |
+| [ ] | [ ] | `PLATFORM_GOOGLE_SHEETS_SA_JSON` | A Google service account (JSON key) with the Google Sheets API on; institutions share their sheets with its address (D326) | google-sheets | | yearly |
 | [ ] | [ ] | `PLATFORM_META_APP_ID`, `PLATFORM_META_APP_SECRET`, `PLATFORM_META_VERIFY_TOKEN` | The platform's Meta app for Facebook Lead Ads (OAuth + leadgen webhook, D325); the verify token is a word we make up and type at Meta. `PLATFORM_META_GRAPH_VERSION` is optional | facebook-leads | | yearly |
 | [ ] | [ ] | `PLATFORM_AI_ANTHROPIC_KEY`, `PLATFORM_AI_GEMINI_KEY` | Only if the platform offers metered AI | Optional: Stage 7 | | every 6 months |
 | [ ] | [ ] | `IP_GEO_API_KEY` | Only if approximate login place lookup is turned on (1.26.5) | Optional | | yearly |

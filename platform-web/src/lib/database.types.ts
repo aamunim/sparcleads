@@ -7523,6 +7523,36 @@ isOneToOne: false
 "share_people":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"sheet_add":
+{ Args: { "p_direction": string,"p_url": string }; Returns: string
+                           },
+"sheet_columns_of":
+{ Args: { "p_id": string }; Returns: (string)[]
+                           },
+"sheet_do":
+{ Args: { "p_do": string,"p_id": string }; Returns: undefined
+                           },
+"sheet_done":
+{ Args: { "p_count": number,"p_error"?: string,"p_id": string,"p_more"?: boolean,"p_waiting"?: number }; Returns: undefined
+                           },
+"sheet_opened":
+{ Args: { "p_headers": Json,"p_id": string,"p_tab": string,"p_tabs": (string)[],"p_title": string }; Returns: undefined
+                           },
+"sheet_rows_in":
+{ Args: { "p_headers": Json,"p_id": string,"p_rows": Json }; Returns: Json
+                           },
+"sheet_rows_out":
+{ Args: { "p_id": string,"p_offset": number }; Returns: Json
+                           },
+"sheet_save":
+{ Args: { "p": Json,"p_id": string }; Returns: undefined
+                           },
+"sheets_claim":
+{ Args: { "p_email": string }; Returns: Json
+                           },
+"sheets_get":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "sign_out_member":
 { Args: { "p_user_id": string }; Returns: number
                            },

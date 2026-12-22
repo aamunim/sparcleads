@@ -69,6 +69,7 @@ object SettingsHub {
         HubTile("confighistory", "data", listOf("settings.manage")),
         HubTile("integrations", "data", listOf("settings.manage")),
         HubTile("facebook", "data", listOf("settings.manage"), needsWrite = true),
+        HubTile("sheets", "data", listOf("settings.manage"), needsWrite = true),
         HubTile("assignment", "rules", listOf("config.assignment"), needsWrite = true),
         HubTile("automation", "rules", listOf("config.rules", "settings.manage"), needsWrite = true),
         HubTile("scoring", "rules", listOf("settings.manage"), needsWrite = true),
