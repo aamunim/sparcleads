@@ -133,6 +133,9 @@ data class PaymentDone(
     @SerialName("request_id") val requestId: String? = null
 ) {
     val pendingApproval get() = status == "pending_approval"
+
+    /** On its way back through the gateway (D335). */
+    val sending get() = status == "sending"
 }
 
 /** The text receipt (`payment_receipt`, §3.10 8.5). */

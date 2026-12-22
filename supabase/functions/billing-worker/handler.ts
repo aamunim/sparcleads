@@ -1,6 +1,7 @@
 // billing-worker: woken by private.billing_worker_kick() (pg_net, cron `billing-worker` and right after a
 // refund is asked). It answers at once and works in the background (D324):
-//  - refunds staff asked for go to the gateway, each exactly once;
+//  - refunds staff asked for go to the gateway, each exactly once: of our own bills with our keys, of
+//    applicants' fees with the institution's keys (D335);
 //  - pending payments whose payer never came back are asked about again. Only a success is acted on:
 //    a "failed" here is someone who closed the page, and telling the owner a day later helps nobody.
 
@@ -30,6 +31,9 @@ type Refund = {
   amount: number;
   reason: string;
   number: string;
+  /** Set for an applicant's payment: the institution's own account (D335). */
+  live?: boolean;
+  keys?: Record<string, unknown> | null;
 };
 type Pending = { scope: 'bill' | 'fee'; ref: string; gateway: string };
 type Bill = { number: string; total: number; payment_status: string };
@@ -43,15 +47,24 @@ type Fee = {
 
 const say = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 200);
 
-export async function runRefund(deps: Deps, r: Refund): Promise<void> {
+export async function runRefund(
+  deps: Deps,
+  r: Refund,
+  scope: 'bill' | 'fee' = 'bill',
+): Promise<void> {
   const done = (status: string, reference: string | null, note: string | null) =>
-    rpc(deps.env, deps.fetch, 'gateway_refund_done', {
+    rpc(deps.env, deps.fetch, scope === 'bill' ? 'gateway_refund_done' : 'fee_refund_done', {
       p_id: r.id,
       p_status: status,
       p_reference: reference,
       p_note: note,
     });
-  const adapter = adapterFor(r.gateway, deps.env, deps.fetch);
+  // the institution's keys or ours, never one in place of the other
+  const adapter = scope === 'bill'
+    ? adapterFor(r.gateway, deps.env, deps.fetch)
+    : r.live && r.keys
+    ? feeAdapter(r.gateway, true, r.keys, deps.fetch)
+    : null;
   if (!adapter?.refund) {
     await done('failed', null, 'This gateway is not set up for refunds.');
     return;
@@ -123,15 +136,22 @@ export async function runPending(deps: Deps, p: Pending): Promise<boolean> {
 }
 
 export async function work(deps: Deps): Promise<void> {
-  try {
-    const refunds = await rpc<Refund[]>(deps.env, deps.fetch, 'gateway_refund_claim', {
-      p_limit: 5,
-    });
-    for (const r of refunds) {
-      await runRefund(deps, r).catch((e) => console.error('billing-worker refund', say(e)));
+  for (const scope of ['bill', 'fee'] as const) {
+    try {
+      const refunds = await rpc<Refund[]>(
+        deps.env,
+        deps.fetch,
+        scope === 'bill' ? 'gateway_refund_claim' : 'fee_refund_claim',
+        { p_limit: 5 },
+      );
+      for (const r of refunds) {
+        await runRefund(deps, r, scope).catch((e) =>
+          console.error('billing-worker refund', say(e))
+        );
+      }
+    } catch (e) {
+      console.error('billing-worker refunds', say(e));
     }
-  } catch (e) {
-    console.error('billing-worker refunds', say(e));
   }
   try {
     const list = await rpc<Pending[]>(deps.env, deps.fetch, 'gateway_pending_claim', {

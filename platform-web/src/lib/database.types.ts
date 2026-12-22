@@ -6306,6 +6306,9 @@ isOneToOne: false
 "fee_apply_course_list":
 { Args: { "p_lead_id": string,"p_reason"?: string }; Returns: Json
                            },
+"fee_attempt_refund":
+{ Args: { "p_attempt": string,"p_reason": string }; Returns: Json
+                           },
 "fee_gateway_get":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -6323,6 +6326,18 @@ isOneToOne: false
                            },
 "fee_pay_started":
 { Args: { "p_amount": number,"p_gateway": string,"p_live": boolean,"p_ref": string,"p_token": string }; Returns: undefined
+                           },
+"fee_refund_claim":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
+"fee_refund_done":
+{ Args: { "p_id": string,"p_note"?: string,"p_reference"?: string,"p_status": string }; Returns: undefined
+                           },
+"fee_refund_info":
+{ Args: { "p_lead_id": string }; Returns: Json
+                           },
+"fee_refund_resolve":
+{ Args: { "p_id": string,"p_reference"?: string,"p_went": boolean }; Returns: undefined
                            },
 "feedback_files_removed":
 { Args: { "p_ids": (string)[] }; Returns: number

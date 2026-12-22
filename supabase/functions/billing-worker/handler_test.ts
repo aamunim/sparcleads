@@ -61,6 +61,31 @@ Deno.test('a clear no is failed; no answer is unknown and never sent again', asy
   assertEquals(closed(none).p_status, 'failed');
 });
 
+Deno.test("an applicant's money goes back with the institution's keys, never with ours", async () => {
+  const ok = {
+    '/payment/refund': () => ({
+      statusCode: '0000',
+      refundTrxID: 'RF9',
+      transactionStatus: 'Completed',
+    }),
+    '/rpc/fee_refund_done': () => null,
+  };
+  const keys = { app_key: 'inst-key', app_secret: 's', username: 'u', password: 'p' };
+  const s = setup(ok);
+  await runRefund(s.deps, { ...REFUND, live: true, keys }, 'fee');
+  assertEquals((s.sent('/token/grant')[0] as Record<string, unknown>).app_key, 'inst-key');
+  const done = s.sent('/rpc/fee_refund_done')[0] as Record<string, unknown>;
+  assertEquals([done.p_status, done.p_reference], ['done', 'RF9']);
+  assertEquals(s.sent('/rpc/gateway_refund_done'), []);
+  const none = setup(ok);
+  await runRefund(none.deps, { ...REFUND, live: true, keys: null }, 'fee');
+  assertEquals(none.sent('/payment/refund'), []);
+  assertEquals(
+    (none.sent('/rpc/fee_refund_done')[0] as Record<string, unknown>).p_status,
+    'failed',
+  );
+});
+
 const PENDING = { scope: 'bill' as const, ref: 'bkash:PAY1', gateway: 'bkash' };
 const lookup = {
   '/rpc/billing_gateway_lookup': () => ({

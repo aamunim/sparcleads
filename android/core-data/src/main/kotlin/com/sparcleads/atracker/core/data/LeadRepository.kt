@@ -82,6 +82,7 @@ import com.sparcleads.atracker.core.model.EventsAccess
 import com.sparcleads.atracker.core.model.ExternalAppsPage
 import com.sparcleads.atracker.core.model.FacebookLeads
 import com.sparcleads.atracker.core.model.FbPageChoice
+import com.sparcleads.atracker.core.model.FeeRefundInfo
 import com.sparcleads.atracker.core.model.FeedbackReport
 import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.FieldDraft
@@ -2300,6 +2301,28 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     /** The keys go up once and are never read back; an empty one keeps what is stored. */
     suspend fun saveOnlinePay(row: JsonObject): Result<Unit> = api.rpcUnit("fee_gateway_save", buildJsonObject { put("p", row) })
+
+    suspend fun feeRefundInfo(leadId: String): Result<FeeRefundInfo> = api.rpc(
+        "fee_refund_info",
+        buildJsonObject { put("p_lead_id", leadId) }
+    )
+
+    /** Somebody looked in the gateway's panel: did the money go? */
+    suspend fun feeRefundResolve(id: String, went: Boolean): Result<Unit> = api.rpcUnit(
+        "fee_refund_resolve",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_went", went)
+        }
+    )
+
+    suspend fun feeAttemptRefund(id: String, reason: String): Result<PaymentDone> = api.rpc(
+        "fee_attempt_refund",
+        buildJsonObject {
+            put("p_attempt", id)
+            put("p_reason", reason)
+        }
+    )
 
     suspend fun emailAdmin(): Result<EmailAdmin> = api.rpc("email_admin_get", buildJsonObject {})
 

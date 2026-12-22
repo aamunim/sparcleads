@@ -28,16 +28,20 @@ import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.OnlinePay
+import com.sparcleads.atracker.core.model.PayAttempt
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtScreen
+import com.sparcleads.atracker.core.ui.AtSheet
 import com.sparcleads.atracker.core.ui.AtSpace
 import com.sparcleads.atracker.core.ui.Banner
+import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.ButtonKind
 import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.FilterPill
 import com.sparcleads.atracker.core.ui.ListLine
+import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.OutlinedTextField
 import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.RowGroup
@@ -58,6 +62,7 @@ fun OnlinePayScreen(repo: LeadRepository, zone: ZoneId, onBack: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
+    var returning by remember { mutableStateOf<PayAttempt?>(null) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(reload) { repo.onlinePay().onSuccess { data = it }.onFailure { error = it.message } }
     fun save(row: JsonObject) {
@@ -83,8 +88,36 @@ fun OnlinePayScreen(repo: LeadRepository, zone: ZoneId, onBack: () -> Unit) {
             } else {
                 OnlinePayStatus(d)
                 if (d.canEdit) OnlinePayForm(d, busy, ::save)
-                OnlinePayRecent(d, zone)
+                OnlinePayRecent(d, zone) { returning = it }
             }
+        }
+    }
+    returning?.let { a ->
+        var why by remember { mutableStateOf("") }
+        AtSheet(
+            title = stringResource(S.string.fref_loose_title, taka(a.amount)),
+            subtitle = a.lead,
+            onDismiss = { returning = null },
+            buttons = {
+                OutlinedButton(onClick = { returning = null }) { Text(stringResource(S.string.common_cancel)) }
+                Button(enabled = !busy && why.isNotBlank(), onClick = {
+                    busy = true
+                    error = null
+                    scope.launch {
+                        repo.feeAttemptRefund(a.id.orEmpty(), why.trim()).onSuccess { reload++ }.onFailure { error = it.message }
+                        returning = null
+                        busy = false
+                    }
+                }) { Text(stringResource(S.string.fref_loose)) }
+            }
+        ) {
+            Text(stringResource(S.string.fref_loose_body), style = At.type.bodySmall, color = At.colors.textMuted)
+            OutlinedTextField(
+                why,
+                { why = it.take(300) },
+                label = { Text(stringResource(S.string.fee_why_req)) },
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }
@@ -190,8 +223,15 @@ private fun OnlinePayForm(d: OnlinePay, busy: Boolean, onSave: (JsonObject) -> U
 
 private const val MAX_KEY = 4000
 
+private fun refundLabel(status: String): Int = when (status) {
+    "done" -> S.string.fref_st_done
+    "failed" -> S.string.fref_st_failed
+    "unknown" -> S.string.fref_st_unknown
+    else -> S.string.fref_st_going
+}
+
 @Composable
-internal fun OnlinePayRecent(d: OnlinePay, zone: ZoneId) {
+internal fun OnlinePayRecent(d: OnlinePay, zone: ZoneId, onReturn: (PayAttempt) -> Unit = {}) {
     if (d.recent.isEmpty()) return
     val c = At.colors
     CapText(stringResource(S.string.opay_recent))
@@ -203,9 +243,13 @@ internal fun OnlinePayRecent(d: OnlinePay, zone: ZoneId) {
                     sub = listOfNotNull(
                         LeadTime.dayTime(a.at, zone),
                         if (a.live) null else stringResource(S.string.opay_test_try),
-                        a.reason
+                        a.refund?.let { stringResource(refundLabel(it.status)) } ?: a.reason
                     ).joinToString(" · ")
                 ) {
+                    if (a.loose) {
+                        AtButton(stringResource(S.string.fref_loose), { onReturn(a) }, kind = ButtonKind.Outline, compact = true)
+                        return@ListLine
+                    }
                     when (a.status) {
                         "succeeded" -> Pill(stringResource(S.string.plink_paid), c.ok)
                         "failed" -> Pill(stringResource(S.string.opay_failed), c.danger)
