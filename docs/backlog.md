@@ -40,7 +40,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Messaging: email done in D314, D315 and D331; AI drafts and SMS sign-in in D313, the AI picking whom to SMS in D332.
 - Reports: Report Builder charts and export done in D195–D196, scheduled delivery in D197 and D311 (monthly, email), Excel and PDF with the email in D330. Still open: WhatsApp to staff.
 - Self-service page: downloads, QR and "Continue your application" (form and papers: D316; test and offer: D317; payment: D318, needs the institution's bKash merchant account).
-- Event mode: speed-to-lead for event leads starts at capture, not at the call time (after-fair follow-up, Home card and morning notice: D334).
+- Event mode: done (after-fair follow-up, Home card and morning notice in D334, speed-to-lead after the event in D358).
 - Technical: Hilt, AGP 9 / Gradle 9 (wait until closed testing ends).
 
 **Blocked (needs an outside service or the owner's choice)**
