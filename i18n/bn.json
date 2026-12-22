@@ -5859,5 +5859,18 @@
   "leads_group_nobody": "এখনো কারও দায়িত্বে নেই",
   "leads_group_empty": "দেওয়া নেই",
   "view_keep_group": "গ্রুপ রাখুন: %1$s",
-  "board_all_courses": "সব কোর্স"
+  "board_all_courses": "সব কোর্স",
+  "scd_title": "স্টুডেন্ট কার্ডের ডিজাইন",
+  "scd_sub": "স্টুডেন্ট তালিকার কার্ডে কী দেখাবে, সবার জন্য",
+  "scd_marks": "চিহ্ন (%2$d-এর মধ্যে %1$d)",
+  "scd_marks_help": "চিহ্ন শুধু দরকার হলেই দেখায়, যেমন ফি বাকি থাকলে।",
+  "scd_f_batch": "ব্যাচ",
+  "scd_f_section": "সেকশন",
+  "scd_f_admitted": "ভর্তির তারিখ",
+  "scd_m_steps": "নিশ্চিত করার ধাপ",
+  "scd_next_call_v": "পরের কল %1$s",
+  "scd_sample_batch": "সকাল",
+  "scd_save_view": "ভিউ সেভ করুন",
+  "scd_view_keeps": "ভিউয়ে চিপ, কোর্স আর সাজানোর নিয়ম থাকে।",
+  "scd_view_delete": "ভিউ মুছুন"
 }

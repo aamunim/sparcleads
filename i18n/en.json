@@ -5859,5 +5859,18 @@
   "leads_group_nobody": "Nobody yet",
   "leads_group_empty": "Not set",
   "view_keep_group": "Keep the grouping: %1$s",
-  "board_all_courses": "All courses"
+  "board_all_courses": "All courses",
+  "scd_title": "Student card design",
+  "scd_sub": "What a card of the Students list shows, for everyone",
+  "scd_marks": "Marks (%1$d of %2$d)",
+  "scd_marks_help": "A mark shows only when it applies, such as a fee that is still due.",
+  "scd_f_batch": "Batch",
+  "scd_f_section": "Section",
+  "scd_f_admitted": "Admission date",
+  "scd_m_steps": "Confirmation steps",
+  "scd_next_call_v": "next call %1$s",
+  "scd_sample_batch": "Morning",
+  "scd_save_view": "Save view",
+  "scd_view_keeps": "A view keeps the chip, the course and the sort.",
+  "scd_view_delete": "Delete view"
 }

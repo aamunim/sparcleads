@@ -207,6 +207,7 @@ import com.sparcleads.atracker.core.model.StageCheck
 import com.sparcleads.atracker.core.model.StageLeads
 import com.sparcleads.atracker.core.model.StructCopyResult
 import com.sparcleads.atracker.core.model.Structure
+import com.sparcleads.atracker.core.model.StudentPicks
 import com.sparcleads.atracker.core.model.StudentRefPreview
 import com.sparcleads.atracker.core.model.StudentsPage
 import com.sparcleads.atracker.core.model.StudentsSummary
@@ -346,6 +347,9 @@ class LeadRepository(private val api: SupabaseRpc) {
     /** Saved views of the leads list (D306); row security and `list_views` decide which. */
     suspend fun listViews(): Result<ListViews> = api.rpc("list_views")
 
+    /** Saved views of the Students list (D309). */
+    suspend fun studentViews(): Result<ListViews> = api.rpc("list_views", buildJsonObject { put("p_list", "students") })
+
     /** Adds ([id] null) or changes a view. [roles] limits a shared one; [sort] null keeps the list's sort. */
     suspend fun savedFilterSave(
         id: String?,
@@ -354,7 +358,8 @@ class LeadRepository(private val api: SupabaseRpc) {
         shared: Boolean,
         roles: List<String>,
         sort: String?,
-        group: String?
+        group: String?,
+        list: String = "leads"
     ): Result<String> = api.rpc(
         "saved_filter_save",
         buildJsonObject {
@@ -365,6 +370,8 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_roles", if (roles.isEmpty()) JsonNull else buildJsonArray { roles.forEach { add(JsonPrimitive(it)) } })
             put("p_sort", sort)
             put("p_group", group)
+            // left out for leads, so a server of before D309 still saves them
+            if (list != "leads") put("p_list", list)
         }
     )
 
@@ -941,23 +948,23 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     suspend fun staffSmsStatus(): Result<com.sparcleads.atracker.core.model.StaffSmsStatus> = api.rpc("staff_sms_status")
 
-    suspend fun students(q: String?, chip: String, sort: String, yearId: String?, offset: Int, limit: Int = 30): Result<StudentsPage> =
-        api.rpc(
-            "students_list",
-            buildJsonObject {
-                put(
-                    "p",
-                    buildJsonObject {
-                        put("q", q)
-                        put("chip", chip)
-                        put("sort", sort)
-                        put("year_id", yearId)
-                        put("offset", offset)
-                        put("limit", limit)
-                    }
-                )
-            }
-        )
+    suspend fun students(q: String?, picks: StudentPicks, yearId: String?, offset: Int, limit: Int = 30): Result<StudentsPage> = api.rpc(
+        "students_list",
+        buildJsonObject {
+            put(
+                "p",
+                buildJsonObject {
+                    put("q", q)
+                    put("chip", picks.chip)
+                    put("sort", picks.sort)
+                    put("course_id", picks.courseId)
+                    put("year_id", yearId)
+                    put("offset", offset)
+                    put("limit", limit)
+                }
+            )
+        }
+    )
 
     suspend fun studentsSummary(yearId: String?): Result<StudentsSummary> =
         api.rpc("students_summary", buildJsonObject { put("p_year_id", yearId) })

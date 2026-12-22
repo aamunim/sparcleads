@@ -128,9 +128,15 @@ fun LeadsRoot(
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
-                top == "students" -> StudentsScreen(repo, zone, onOpen = {
-                    push("lead/$it")
-                }, onBack = onExit, showBack = bottomBar == null)
+                top == "students" -> StudentsScreen(
+                    repo,
+                    listState.lookups.courses.filter { it.isActive },
+                    zone,
+                    onOpen = { push("lead/$it") },
+                    onCall = { id, phone -> quickCall.start(QuickCallTarget(id, phone)) },
+                    onBack = onExit,
+                    showBack = bottomBar == null
+                )
                 top == "list" -> LeadsScreen(
                     vm = list,
                     zone = zone,
@@ -337,7 +343,12 @@ fun LeadsRoot(
                 top == "creditsettings" && canConfigCalendar -> CreditSettingsScreen(repo, onBack = { pop() })
                 top == "roles" -> RolesScreen(repo, onBack = { pop() })
                 top == "webaccess" && canConfigCalendar -> WebAccessSettingsScreen(repo, onBack = { pop() })
-                top == "studentstab" && canConfigCalendar -> StudentsTabSettingsScreen(repo, onBack = { pop() })
+                top == "studentstab" && canConfigCalendar -> StudentsTabSettingsScreen(
+                    repo,
+                    onCardDesign = { push("studentcard") },
+                    onBack = { pop() }
+                )
+                top == "studentcard" && canConfigCalendar -> StudentCardDesignScreen(repo, zone, onBack = { pop() })
                 top == "contactsaccess" && canConfigCalendar -> ContactsAccessSettingsScreen(repo, onBack = { pop() })
                 top == "staffsms" && canConfigCalendar -> StaffSmsSettingsScreen(repo, onBack = { pop() })
                 top == "structure" && canConfigCalendar -> StructureScreen(repo, onBack = { pop() })

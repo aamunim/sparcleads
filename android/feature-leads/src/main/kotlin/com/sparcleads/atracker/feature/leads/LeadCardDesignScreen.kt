@@ -187,7 +187,7 @@ fun LeadCardDesignBody(
 /** Chips to pick from; the picked ones carry their place, as the card shows them in that order. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Picks(options: List<Pair<String, String>>, picked: List<String>, max: Int, onToggle: (String) -> Unit) {
+internal fun Picks(options: List<Pair<String, String>>, picked: List<String>, max: Int, onToggle: (String) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         options.forEach { (key, label) ->
             val at = picked.indexOf(key)
