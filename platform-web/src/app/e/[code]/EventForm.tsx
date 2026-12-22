@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { EDUCATION, errorText, rpcHeaders, rpcUrl } from "@/lib/publicForm";
+import { usePageLang, useSay } from "@/components/PageLang";
+import { nameIn } from "@/lib/pageLang";
+import { choiceName, EDUCATION, errorText, rpcHeaders, rpcUrl } from "@/lib/publicForm";
 import {
   eventPayload,
   validateEvent,
@@ -28,6 +30,9 @@ const empty: EventFields = {
 };
 
 export default function EventForm({ code, info }: Props) {
+  const w = useSay();
+  const lang = usePageLang();
+  const say = (e: string | null | undefined) => errorText(e, lang);
   const courses = info.courses ?? [];
   const asked = info.fields ?? [];
   const [f, setF] = useState<EventFields>({
@@ -44,9 +49,9 @@ export default function EventForm({ code, info }: Props) {
   async function send(e: React.FormEvent) {
     e.preventDefault();
     const bad = validateEvent(f, info);
-    if (bad) return setError(errorText(bad));
+    if (bad) return setError(say(bad));
     const url = rpcUrl("public_event_register");
-    if (!url) return setError(errorText("network"));
+    if (!url) return setError(say("network"));
     setBusy(true);
     setError(null);
     try {
@@ -62,11 +67,11 @@ export default function EventForm({ code, info }: Props) {
       const out = res.ok
         ? ((await res.json()) as { ok?: boolean; error?: string })
         : null;
-      if (!out) setError(errorText("network"));
-      else if (out.ok !== true) setError(errorText(out.error));
+      if (!out) setError(say("network"));
+      else if (out.ok !== true) setError(say(out.error));
       else setDone(true);
     } catch {
-      setError(errorText("network"));
+      setError(say("network"));
     } finally {
       setBusy(false);
     }
@@ -75,8 +80,8 @@ export default function EventForm({ code, info }: Props) {
   if (done) {
     return (
       <section>
-        <h2>ধন্যবাদ! আপনার তথ্য আমরা পেয়েছি।</h2>
-        <p>আমাদের একজন প্রতিনিধি শীঘ্রই আপনাকে কল করবেন।</p>
+        <h2>{w("ধন্যবাদ! আপনার তথ্য আমরা পেয়েছি।", "Thank you! We have your details.")}</h2>
+        <p>{w("আমাদের একজন প্রতিনিধি শীঘ্রই আপনাকে কল করবেন।", "One of us will call you soon.")}</p>
         <button
           type="button"
           onClick={() => {
@@ -87,7 +92,7 @@ export default function EventForm({ code, info }: Props) {
             setDone(false);
           }}
         >
-          আরেকজনের তথ্য দিন
+          {w("আরেকজনের তথ্য দিন", "Add another person")}
         </button>
       </section>
     );
@@ -101,7 +106,7 @@ export default function EventForm({ code, info }: Props) {
         </p>
       )}
       <label>
-        আপনার নাম *
+        {w("আপনার নাম *", "Your name *")}
         <input
           style={box}
           value={f.name}
@@ -111,7 +116,7 @@ export default function EventForm({ code, info }: Props) {
         />
       </label>
       <label>
-        মোবাইল নম্বর *
+        {w("মোবাইল নম্বর *", "Mobile number *")}
         <input
           style={box}
           value={f.phone}
@@ -124,16 +129,16 @@ export default function EventForm({ code, info }: Props) {
       </label>
       {asked.includes("course") && courses.length > 0 && (
         <label>
-          কোন কোর্সে আগ্রহী *
+          {w("কোন কোর্সে আগ্রহী *", "Course you are interested in *")}
           <select
             style={box}
             value={f.course_id}
             onChange={(e) => set("course_id")(e.target.value)}
           >
-            <option value="">বেছে নিন</option>
+            <option value="">{w("বেছে নিন", "Choose")}</option>
             {courses.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name_bn || c.name}
+                {nameIn(lang, c)}
               </option>
             ))}
           </select>
@@ -141,16 +146,16 @@ export default function EventForm({ code, info }: Props) {
       )}
       {asked.includes("education") && (
         <label>
-          শিক্ষাগত যোগ্যতা
+          {w("শিক্ষাগত যোগ্যতা", "Education")}
           <select
             style={box}
             value={f.education}
             onChange={(e) => set("education")(e.target.value)}
           >
-            <option value="">বেছে নিন</option>
+            <option value="">{w("বেছে নিন", "Choose")}</option>
             {EDUCATION.map((x) => (
               <option key={x} value={x}>
-                {x}
+                {choiceName(x, lang)}
               </option>
             ))}
           </select>
@@ -158,7 +163,7 @@ export default function EventForm({ code, info }: Props) {
       )}
       {asked.includes("area") && (
         <label>
-          এলাকা
+          {w("এলাকা", "Area")}
           <input
             style={box}
             value={f.area}
@@ -181,7 +186,7 @@ export default function EventForm({ code, info }: Props) {
         disabled={busy}
         style={{ padding: 12, fontSize: 16 }}
       >
-        {busy ? "পাঠানো হচ্ছে…" : "পাঠান"}
+        {busy ? w("পাঠানো হচ্ছে…", "Sending…") : w("পাঠান", "Send")}
       </button>
     </form>
   );

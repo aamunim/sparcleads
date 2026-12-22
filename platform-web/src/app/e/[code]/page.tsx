@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { PageLangProvider, PageLangSwitch } from "@/components/PageLang";
+import { getPageLang } from "@/lib/pageLangServer";
 import { eventTitle, fetchEventInfo } from "@/lib/eventForm";
 import EventForm from "./EventForm";
 
@@ -37,20 +39,27 @@ export default async function EventPage({ params }: Props) {
       </main>
     );
   }
+  const lang = await getPageLang();
   return (
-    <main lang="bn" style={{ maxWidth: 480 }}>
+    <main lang={lang} style={{ maxWidth: 480 }}>
+      <PageLangProvider lang={lang}>
       <header
         style={{
           background: "#1f6f4a",
           color: "#fff",
-          padding: "12px 16px",
+          padding: "6px 16px",
           margin: "-8px -8px 12px",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
         }}
       >
         <strong>{info.short_name || info.institution}</strong>
+        <PageLangSwitch />
       </header>
       <h1 style={{ fontSize: 22 }}>{info.event}</h1>
       <EventForm code={code.trim().toUpperCase()} info={info} />
+      </PageLangProvider>
     </main>
   );
 }

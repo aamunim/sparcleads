@@ -1,6 +1,10 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   bdMobile,
+  CALL_TIMES,
+  choiceName,
+  EDUCATION,
   coursesIn,
   customValues,
   errorText,
@@ -247,5 +251,22 @@ describe("branches (D290)", () => {
     ).toBeNull();
     const one = { ...req, branches: [two.branches![0]] };
     expect(validate({ ...fields, course_id: "c7" }, one)).toBeNull();
+  });
+});
+
+describe("the form in English (D354)", () => {
+  it("names every choice, and leaves the value that is sent alone", () => {
+    for (const v of [...EDUCATION, ...CALL_TIMES]) {
+      expect(choiceName(v, "en")).toMatch(/^[\x20-\x7E]+$/);
+      expect(choiceName(v, "bn")).toBe(v);
+    }
+    expect(errorText("wrong_code", "en")).toBe("The code does not match. Try again.");
+    expect(errorText("something new", "en")).toBe("Look at the answers again, then send.");
+  });
+  it("has an English text beside every Bangla one", () => {
+    for (const f of ["src/app/i/[slug]/[[...page]]/AdmissionForm.tsx", "src/app/e/[code]/EventForm.tsx"]) {
+      const bare = readFileSync(f, "utf8").split("\n").filter((l) => /[\u0985-\u09B9]/.test(l) && !/w\("|^\s*`|^\s*"[^"]*",$/.test(l));
+      expect(bare).toEqual([]);
+    }
   });
 });
