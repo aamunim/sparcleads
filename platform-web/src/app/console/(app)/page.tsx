@@ -111,7 +111,7 @@ export default async function InstitutionsPage({ searchParams }: Props) {
         </div>
       )}
 
-      {error && <p role="alert" className="error">{error.message} <a href={href({})}>{t('Retry')}</a></p>}
+      {error && <p role="alert" className="error">{t(error.message)} <a href={href({})}>{t('Retry')}</a></p>}
       {!error && res.rows.length === 0 && (
         <div className="card"><Empty title={t('No institutions here')} hint={active.length ? t('Try removing a filter.') : t('Create the first one.')}
           action={active.length ? <a className="btn secondary" href="/console">{t('Clear filters')}</a> : <Link className="btn" href="/console/new">{t('New institution')}</Link>} /></div>

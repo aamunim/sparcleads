@@ -18,7 +18,7 @@ export async function saveAnnouncement(form: FormData): Promise<void> {
       p_id: id as string,
       p: announcementFromForm((k) => form.getAll(k).map(String)) as never,
     });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   revalidatePath('/console/announcements');
   redirect(`/console/announcements?msg=${encodeURIComponent(msg)}`);

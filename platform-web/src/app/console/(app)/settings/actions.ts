@@ -17,7 +17,7 @@ export async function saveSettings(form: FormData): Promise<void> {
       p: settingsFromForm((k) => form.get(k)?.toString() ?? null, group) as never,
       p_reason: String(form.get('reason') ?? ''),
     });
-    msg = error ? error.message : data ? t('Saved {0} setting(s).', data) : msg;
+    msg = error ? t(error.message) : data ? t('Saved {0} setting(s).', data) : msg;
   }
   revalidatePath('/console/settings');
   redirect(`/console/settings?msg=${encodeURIComponent(msg)}`);
@@ -33,7 +33,7 @@ export async function savePlatformService(form: FormData): Promise<void> {
       p: platformServiceFromForm((k) => form.get(k)?.toString() ?? null) as never,
       p_reason: String(form.get('reason') ?? ''),
     });
-    msg = error ? error.message : t('Saved.');
+    msg = error ? t(error.message) : t('Saved.');
   }
   revalidatePath('/console/settings');
   redirect(`/console/settings?msg=${encodeURIComponent(msg)}`);

@@ -17,7 +17,7 @@ export async function saveHelp(form: FormData): Promise<void> {
   const supabase = await serverSupabase();
   if (!msg && supabase) {
     const { error } = await supabase.rpc('platform_help_save', { p_kind: kind, p_row: row as never });
-    msg = error ? error.message : t('Saved.');
+    msg = error ? t(error.message) : t('Saved.');
   }
   revalidatePath('/console/help');
   const tab = kind === 'article' ? 'articles' : `${kind}s`;

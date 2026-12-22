@@ -204,13 +204,23 @@ export type AttentionInput = {
   deadWebhooks?: number | null;
   openCrashes?: number | null;
   smsFailed?: number | null;
+  deadWebhooksOf?: Whose[];
+  smsFailedOf?: Whose[];
+  creditsLow?: { id: string; name: string; kind: string; left: number }[];
 };
-export type Attention = { key: string; tone: Tone; icon: IconName; title: string; detail: string; href: string; action: string; rank: number };
+type Whose = { id: string; name: string; n: number };
+export type Attention = {
+  key: string; tone: Tone; icon: IconName; title: string; detail: string; href: string; action: string; rank: number;
+  /** The institutions it is about, each with its own link (D329). */
+  links?: { label: string; href: string }[];
+};
 
 export function attentionItems(a: AttentionInput, now: Date = new Date(), t: T = plain): Attention[] {
   const out: Attention[] = [];
   const n = (v: number | null | undefined) => Math.max(0, Number(v) || 0);
   const s = (count: number, one: string, many = `${one}s`) => `${count} ${t(count === 1 ? one : many)}`;
+  const whose = (list: Whose[] | undefined, tab: string) =>
+    (list ?? []).map((x) => ({ label: `${x.name} (${x.n})`, href: `/console/institutions/${x.id}?tab=${tab}` }));
   const others = (a.deletes ?? []).filter((d) => !d.mine);
   if (others.length) {
     const soon = others.map((d) => new Date(d.expires_at).getTime()).sort((x, y) => x - y)[0];
@@ -240,6 +250,19 @@ export function attentionItems(a: AttentionInput, now: Date = new Date(), t: T =
       title: t('{0} past due', s(n(a.pastDue), 'institution')), detail: t('They become read-only if nothing is paid'),
     });
   }
+  const low = a.creditsLow ?? [];
+  if (low.length) {
+    const ids = [...new Set(low.map((x) => x.id))];
+    const empty = new Set(low.filter((x) => x.left <= 0).map((x) => x.id)).size;
+    out.push({
+      key: 'credits', tone: empty ? 'danger' : 'warn', icon: 'coin', rank: 3.5, href: `/console/institutions/${ids[0]}?tab=credits`, action: t('See'),
+      title: t('{0} low on credit', s(ids.length, 'institution')),
+      detail: empty ? t('{0} with none left, so their SMS or AI waits', empty) : t('They use the platform’s SMS or AI'),
+      links: low.slice(0, 5).map((x) => ({
+        label: `${x.name} (${t(x.kind === 'sms' ? 'SMS' : 'AI')} ${x.left})`, href: `/console/institutions/${x.id}?tab=credits`,
+      })),
+    });
+  }
   if (n(a.supportUnread)) {
     out.push({
       key: 'support', tone: 'ai', icon: 'chat', rank: 4, href: '/console/support', action: t('Reply'),
@@ -264,6 +287,7 @@ export function attentionItems(a: AttentionInput, now: Date = new Date(), t: T =
     out.push({
       key: 'webhooks', tone: 'warn', icon: 'bolt', rank: 7, href: '/console', action: t('Find'),
       title: t('{0} gave up in 24 h', s(n(a.deadWebhooks), 'webhook')), detail: t('An institution’s endpoint keeps failing'),
+      links: whose(a.deadWebhooksOf, 'support'),
     });
   }
   if (n(a.openCrashes)) {
@@ -276,6 +300,7 @@ export function attentionItems(a: AttentionInput, now: Date = new Date(), t: T =
     out.push({
       key: 'sms', tone: 'neutral', icon: 'alert', rank: 9, href: '/console', action: t('Find'),
       title: t('{0} failed to send', s(n(a.smsFailed), 'SMS', 'SMS')), detail: t('Usually a provider balance or sender id problem'),
+      links: whose(a.smsFailedOf, 'credits'),
     });
   }
   return out.sort((x, y) => x.rank - y.rank);

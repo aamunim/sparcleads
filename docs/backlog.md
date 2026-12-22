@@ -72,7 +72,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 ## 3. Earlier backlog
 - Billing: delivery reports for the platform's SMS (SMS and AI from wallets done in D321); email staff on new support message; support voice notes and three-finger screenshot in the app.
 - Lead sources: a saved list view as the filter of a Google Sheet (Facebook Lead Ads done in D325, Google Sheets in D326; both need the platform's keys).
-- Console: database error messages in Bangla (the switch itself is done in D327), "credits low" attention item, links from dead webhooks / failed SMS to the institution.
+- [x] Console: database errors in Bangla, institutions low on credit, whose webhooks and SMS failed (D329).
 - Messaging: email done in D314 and D315; SMS Center filters and delivery reports done in D312, AI drafts in D313.
 - Reports: Report Builder charts and export done in D195–D196, scheduled delivery in D197 and D311 (monthly, email). Still open: Excel/PDF attached to the email, WhatsApp to staff.
 - Other: rest of self-service, referral extras, rest of event mode, more AI extras.

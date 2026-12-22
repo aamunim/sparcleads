@@ -20,7 +20,7 @@ export async function confirmPayment(form: FormData): Promise<void> {
       p_reference: String(form.get('reference') ?? ''),
       p_reason: String(form.get('reason') ?? ''),
     });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   revalidatePath('/console/billing');
   redirect(`/console/billing?msg=${encodeURIComponent(msg)}`);
@@ -40,7 +40,7 @@ export async function adjustBilling(form: FormData): Promise<void> {
       p_reason: String(form.get('reason') ?? ''),
       p_invoice: invoice || undefined,
     });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   redirect(institutionBack(inst, form, msg));
 }
@@ -51,7 +51,7 @@ export async function saveCoupon(form: FormData): Promise<void> {
   let msg = t('Coupon saved.');
   if (supabase) {
     const { error } = await supabase.rpc('platform_coupon_save', { p: couponFromForm((k) => form.get(k)?.toString() ?? null) });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   revalidatePath('/console/billing');
   redirect(`/console/billing?msg=${encodeURIComponent(msg)}`);
@@ -67,7 +67,7 @@ export async function discountInvoice(form: FormData): Promise<void> {
       p_amount: Number(form.get('amount') ?? 0),
       p_reason: String(form.get('reason') ?? ''),
     });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   revalidatePath('/console/billing');
   redirect(`/console/billing?msg=${encodeURIComponent(msg)}`);
@@ -82,7 +82,7 @@ export async function writeOffInvoice(form: FormData): Promise<void> {
       p_invoice: String(form.get('invoice') ?? ''),
       p_reason: String(form.get('reason') ?? ''),
     });
-    msg = error ? error.message : t('Written off with credit note {0}.', data);
+    msg = error ? t(error.message) : t('Written off with credit note {0}.', data);
   }
   revalidatePath('/console/billing');
   redirect(`/console/billing?msg=${encodeURIComponent(msg)}`);
@@ -99,7 +99,7 @@ export async function refundPayment(form: FormData): Promise<void> {
       p_reason: String(form.get('reason') ?? ''),
       p_reference: String(form.get('reference') ?? '') || undefined,
     });
-    msg = error ? error.message : t('Refund recorded as credit note {0}. Pay it back by hand if no gateway did.', data);
+    msg = error ? t(error.message) : t('Refund recorded as credit note {0}. Pay it back by hand if no gateway did.', data);
   }
   revalidatePath('/console/billing');
   redirect(`/console/billing?msg=${encodeURIComponent(msg)}`);
@@ -116,7 +116,7 @@ export async function refundThroughGateway(form: FormData): Promise<void> {
       p_amount: Number(form.get('amount') ?? 0),
       p_reason: String(form.get('reason') ?? ''),
     });
-    msg = error ? error.message : t('Sent to the gateway. Reload in a minute to see the answer.');
+    msg = error ? t(error.message) : t('Sent to the gateway. Reload in a minute to see the answer.');
   }
   revalidatePath('/console/billing');
   redirect(`/console/billing?msg=${encodeURIComponent(msg)}`);
@@ -134,7 +134,7 @@ export async function resolveGatewayRefund(form: FormData): Promise<void> {
       p_reference: String(form.get('reference') ?? ''),
       p_reason: String(form.get('reason') ?? ''),
     });
-    msg = error ? error.message : went ? t('Recorded as credit note {0}.', data) : t('Closed: no money went back. You can send it again.');
+    msg = error ? t(error.message) : went ? t('Recorded as credit note {0}.', data) : t('Closed: no money went back. You can send it again.');
   }
   revalidatePath('/console/billing');
   redirect(`/console/billing?msg=${encodeURIComponent(msg)}`);

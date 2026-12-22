@@ -19,7 +19,7 @@ export async function savePack(form: FormData): Promise<void> {
       p_name: String(form.get('name') ?? ''),
       p_note: String(form.get('note') ?? '') || null,
     });
-    msg = error ? error.message : t('Saved {0} v{1}.', data?.name, data?.version);
+    msg = error ? t(error.message) : t('Saved {0} v{1}.', data?.name, data?.version);
   }
   revalidatePath('/console/packs');
   redirect(institutionBack(inst, form, msg, 'pack'));
@@ -38,7 +38,7 @@ export async function applyPack(form: FormData): Promise<void> {
       p_overwrite: form.get('overwrite') === 'on',
       p_reason: String(form.get('reason') ?? ''),
     });
-    msg = error ? error.message : t('Applied: {0} added, {1} changed (version {2}).', data?.added, data?.changed, data?.version);
+    msg = error ? t(error.message) : t('Applied: {0} added, {1} changed (version {2}).', data?.added, data?.changed, data?.version);
   }
   redirect(`/console/packs?pack=${pack}&inst=${inst}&msg=${encodeURIComponent(msg)}`);
 }

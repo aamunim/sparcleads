@@ -823,4 +823,7 @@ export const BN: Record<string, string> = {
   'done': 'হয়েছে',
   'denied': 'না বলেছে',
   'See': 'দেখুন',
+  '{0} low on credit': '{0} ক্রেডিট কম',
+  '{0} with none left, so their SMS or AI waits': '{0}টির ক্রেডিট একেবারে শেষ, তাই SMS বা AI থেমে আছে',
+  'They use the platform’s SMS or AI': 'এরা প্ল্যাটফর্মের SMS বা AI ব্যবহার করে',
 };
