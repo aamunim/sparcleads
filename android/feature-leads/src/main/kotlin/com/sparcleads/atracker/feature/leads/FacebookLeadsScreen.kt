@@ -224,7 +224,7 @@ internal fun FbPageCard(p: FbPage, zone: ZoneId, onForm: (FbForm) -> Unit) {
         ListLine(
             title = p.name,
             sub = listOfNotNull(
-                p.lastLeadAt?.let { stringResource(S.string.fb_last, LeadTime.dayTime(it, zone)) } ?: stringResource(S.string.fb_no_lead),
+                LeadTime.dayTime(p.lastLeadAt, zone)?.let { stringResource(S.string.fb_last, it) } ?: stringResource(S.string.fb_no_lead),
                 if (p.failed > 0) stringResource(S.string.fb_failed, p.failed) else null
             ).joinToString(" · ")
         ) {
