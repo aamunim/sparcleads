@@ -36,7 +36,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 
 **Extras left for later**
 - Billing: charging the renewal automatically (needs a contract with bKash or SSLCommerz, D324), Nagad refunds, refunds of applicants' fees through the gateway.
-- Lead sources: Facebook Lead Ads, Google Sheets.
+- Lead sources: Google Sheets (Facebook Lead Ads done in D325; needs Meta's app review).
 - Messaging (email done in D314 and D315): the AI picking whom to SMS (AI drafts and SMS sign-in done in D313).
 - Reports: Report Builder charts and export done in D195–D196, scheduled delivery in D197 and D311 (monthly, email). Still open: Excel/PDF attached to the email, WhatsApp to staff.
 - Self-service page: downloads, QR and "Continue your application" (form and papers: D316; test and offer: D317; payment: D318, needs the institution's bKash merchant account).
@@ -71,7 +71,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 
 ## 3. Earlier backlog
 - Billing: delivery reports for the platform's SMS (SMS and AI from wallets done in D321); email staff on new support message; support voice notes and three-finger screenshot in the app.
-- Lead sources: Facebook Lead Ads, Google Sheets.
+- Lead sources: Google Sheets (Facebook Lead Ads done in D325; needs Meta's app review).
 - Console: Bangla/English switch, "credits low" attention item, links from dead webhooks / failed SMS to the institution.
 - Messaging: email done in D314 and D315; SMS Center filters and delivery reports done in D312, AI drafts in D313.
 - Reports: Report Builder charts and export done in D195–D196, scheduled delivery in D197 and D311 (monthly, email). Still open: Excel/PDF attached to the email, WhatsApp to staff.

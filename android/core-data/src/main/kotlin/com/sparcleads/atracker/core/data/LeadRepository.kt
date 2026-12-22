@@ -79,6 +79,8 @@ import com.sparcleads.atracker.core.model.EventReport
 import com.sparcleads.atracker.core.model.EventRow
 import com.sparcleads.atracker.core.model.EventsAccess
 import com.sparcleads.atracker.core.model.ExternalAppsPage
+import com.sparcleads.atracker.core.model.FacebookLeads
+import com.sparcleads.atracker.core.model.FbPageChoice
 import com.sparcleads.atracker.core.model.FeedbackReport
 import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.FieldDraft
@@ -1883,6 +1885,48 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     /** Where the lead API lives for this app's project. */
     fun leadApiUrl(): String = IntegrationText.apiUrl(api.supabase.supabaseUrl)
+
+    // Facebook Lead Ads (D325)
+    suspend fun facebookLeads(): Result<FacebookLeads> = api.rpc("facebook_get", buildJsonObject {})
+
+    /** The address to open in the browser; it works once, for 15 minutes. */
+    suspend fun facebookConnectUrl(): Result<String> = api.rpc<String>("facebook_connect_start", buildJsonObject {})
+        .map {
+            "${api.supabase.supabaseUrl.trimEnd('/').let { u ->
+                if (u.startsWith("http")) u else "https://$u"
+            }}/functions/v1/facebook-leads/connect?state=$it"
+        }
+
+    /** The Pages behind the code of the browser; null when the code is wrong. */
+    suspend fun facebookCode(code: String): Result<List<FbPageChoice>?> = api.rpc(
+        "facebook_connect_code",
+        buildJsonObject { put("p_code", code) }
+    )
+
+    suspend fun facebookPageConnect(code: String, page: String): Result<Unit> = api.rpcUnit(
+        "facebook_page_connect",
+        buildJsonObject {
+            put("p_code", code)
+            put("p_page", page)
+        }
+    )
+
+    /** [what]: forms, missed or remove. */
+    suspend fun facebookPageDo(page: String, what: String): Result<Unit> = api.rpcUnit(
+        "facebook_page_do",
+        buildJsonObject {
+            put("p_page", page)
+            put("p_do", what)
+        }
+    )
+
+    suspend fun facebookFormSave(form: String, p: JsonObject): Result<Unit> = api.rpcUnit(
+        "facebook_form_save",
+        buildJsonObject {
+            put("p_form", form)
+            put("p", p)
+        }
+    )
 
     // Platform announcements (§8.4.7)
     suspend fun announcements(appVersion: String?): Result<List<Announcement>> =

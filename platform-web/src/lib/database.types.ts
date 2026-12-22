@@ -6246,6 +6246,45 @@ isOneToOne: false
 "external_apps_list":
 { Args: { "p_portal"?: string,"p_result"?: string }; Returns: Json
                            },
+"facebook_claim":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"facebook_connect_back":
+{ Args: { "p_pages": Json,"p_state": string }; Returns: string
+                           },
+"facebook_connect_code":
+{ Args: { "p_code": string }; Returns: Json
+                           },
+"facebook_connect_open":
+{ Args: { "p_state": string }; Returns: boolean
+                           },
+"facebook_connect_start":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"facebook_events":
+{ Args: { "p_events": Json }; Returns: number
+                           },
+"facebook_form_save":
+{ Args: { "p": Json,"p_form": string }; Returns: undefined
+                           },
+"facebook_get":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"facebook_lead_failed":
+{ Args: { "p_auth"?: boolean,"p_error": string,"p_leadgen": string }; Returns: undefined
+                           },
+"facebook_lead_save":
+{ Args: { "p_lead": Json,"p_page": string }; Returns: string
+                           },
+"facebook_page_connect":
+{ Args: { "p_code": string,"p_page": string }; Returns: undefined
+                           },
+"facebook_page_do":
+{ Args: { "p_do": string,"p_page": string }; Returns: undefined
+                           },
+"facebook_page_done":
+{ Args: { "p_auth"?: boolean,"p_do": string,"p_error"?: string,"p_forms"?: Json,"p_page": string }; Returns: undefined
+                           },
 "fee_apply_course_list":
 { Args: { "p_lead_id": string,"p_reason"?: string }; Returns: Json
                            },

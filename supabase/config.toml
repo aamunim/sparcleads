@@ -75,6 +75,10 @@ verify_jwt = false
 [functions.billing-worker]
 verify_jwt = false
 
+# Facebook Lead Ads: the browser and Facebook come without a user JWT; /work is woken with the shared secret header.
+[functions.facebook-leads]
+verify_jwt = false
+
 # Applicants' payments with the institution's own gateway: the pay page posts to fee-pay, the gateway comes back to fee-webhook.
 [functions.fee-pay]
 verify_jwt = false
