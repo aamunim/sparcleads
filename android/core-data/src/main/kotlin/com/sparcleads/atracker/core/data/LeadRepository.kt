@@ -904,6 +904,19 @@ class LeadRepository(private val api: SupabaseRpc) {
         }
     )
 
+    /** A paper the applicant sent, from the private bucket (D316). */
+    suspend fun paperFile(path: String): Result<ByteArray> = api.guard { storageCall("object/authenticated/applicant-papers/$path", "GET") }
+
+    /** Accepts a sent paper, or sends it back with [reason] for the applicant. */
+    suspend fun paperFileReview(id: String, accept: Boolean, reason: String?): Result<PaperResult> = api.rpc(
+        "paper_file_review",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_accept", accept)
+            put("p_reason", reason)
+        }
+    )
+
     suspend fun setPaperReturned(leadId: String, paperId: String, returned: Boolean): Result<Unit> = api.rpcUnit(
         "set_paper_returned",
         buildJsonObject {
@@ -3803,6 +3816,9 @@ class LeadRepository(private val api: SupabaseRpc) {
     )
 
     suspend fun selfLinkRevoke(leadId: String): Result<Unit> = api.rpcUnit("self_link_revoke", buildJsonObject { put("p_lead", leadId) })
+
+    /** Lets the applicant change a form that was already sent (D316). */
+    suspend fun selfFormReopen(leadId: String): Result<Unit> = api.rpcUnit("self_form_reopen", buildJsonObject { put("p_lead", leadId) })
 
     suspend fun selfSessionsEnd(leadId: String): Result<Int> = api.rpc("self_sessions_end", buildJsonObject { put("p_lead", leadId) })
 

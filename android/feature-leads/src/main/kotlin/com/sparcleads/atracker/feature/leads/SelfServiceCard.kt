@@ -79,6 +79,7 @@ internal fun SelfServiceCard(repo: LeadRepository, leadId: String, zone: ZoneId,
             } else {
                 Text(stringResource(S.string.ss_none), style = At.type.bodySmall, color = c.textMuted)
             }
+            SelfFormLine(s, zone) { act { repo.selfFormReopen(leadId) } }
             fresh?.let { url ->
                 Banner(stringResource(S.string.ss_once), c.warn, icon = AtIcons.TriangleAlert)
                 Text(url, style = At.type.bodySmall, color = c.text)
@@ -147,4 +148,18 @@ internal fun SelfServiceCard(repo: LeadRepository, leadId: String, zone: ZoneId,
             dismissButton = { TextButton(onClick = { asking = null }) { Text(stringResource(S.string.common_cancel)) } }
         )
     }
+}
+
+/** Where the applicant's form stands and how many papers wait; a sent form can be opened again (D316). */
+@Composable
+internal fun SelfFormLine(s: SelfLinkStatus, zone: ZoneId, onReopen: () -> Unit) {
+    val c = At.colors
+    val day = LeadTime.dayTime(s.formAt, zone).orEmpty()
+    when (s.form) {
+        "submitted" -> Text(stringResource(S.string.ss_form_sent, day), style = At.type.body, color = c.ok)
+        "draft" -> Text(stringResource(S.string.ss_form_draft, day), style = At.type.bodySmall, color = c.textMuted)
+        else -> if (s.active) Text(stringResource(S.string.ss_form_none), style = At.type.bodySmall, color = c.textMuted)
+    }
+    if (s.filesWaiting > 0) Text(stringResource(S.string.ss_files_wait, s.filesWaiting), style = At.type.bodySmall, color = c.warn)
+    if (s.form == "submitted" && s.canSend) TextButton(onClick = onReopen) { Text(stringResource(S.string.ss_form_reopen)) }
 }

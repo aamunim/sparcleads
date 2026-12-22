@@ -21,7 +21,7 @@ insert into k values ('l1', public.create_lead('{"name": "Ayaan", "phone": "0130
 
 -- 1–3. the list and the editor
 select is((select array_agg(x ->> 'form_key' order by n) from jsonb_array_elements(public.forms_overview()) with ordinality t(x, n)),
-    array['add_lead', 'edit_lead', 'admission', 'guardian', 'payment', 'public_apply', 'public_refer'], 'seven forms listed');
+    array['add_lead', 'edit_lead', 'admission', 'guardian', 'payment', 'public_apply', 'public_refer', 'self_form'], 'eight forms listed');
 select is(public.form_settings('guardian') -> 'builtin_fields',
     '["relation", "name", "phone", "whatsapp", "occupation", "nid"]'::jsonb, 'the guardian form''s fields');
 select is(public.form_settings('payment') -> 'show_only', '["paid_at"]'::jsonb, 'the payment day is show-or-hide only');

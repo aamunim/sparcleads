@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
 import { allowLookup } from '@/lib/verifyDocument';
 import { taka } from '@/lib/paymentLink';
-import { dhakaDay, fetchSelf, paperState, sessionCookie, stepMark, todo } from '@/lib/selfService';
+import { dhakaDay, fetchSelf, sessionCookie, stepMark, todo } from '@/lib/selfService';
 import CodeBox from './CodeBox';
+import PaperList from './PaperList';
 
 type Props = { params: Promise<{ token: string }> };
 
@@ -99,16 +100,21 @@ export default async function SelfServicePage({ params }: Props) {
           )}
           {info.unlocked ? (
             <>
+              {info.form && (
+                <section>
+                  <h2>আবেদন ফর্ম</h2>
+                  <p>
+                    {info.form === 'submitted' ? 'ফর্ম জমা হয়েছে ✓ ' : ''}
+                    <a href={`/a/${token}/form`}>
+                      {info.form === 'submitted' ? 'ফর্ম দেখুন ›' : info.form === 'draft' ? 'ফর্ম শেষ করুন ›' : 'ফর্ম পূরণ করুন ›'}
+                    </a>
+                  </p>
+                </section>
+              )}
               {(info.papers?.length ?? 0) > 0 && (
                 <section>
                   <h2>কাগজপত্র</h2>
-                  <ul>
-                    {info.papers!.map((p) => (
-                      <li key={p.name}>
-                        {p.name_bn || p.name}: {paperState(p.state)}
-                      </li>
-                    ))}
-                  </ul>
+                  <PaperList token={token} papers={info.papers!} />
                 </section>
               )}
               {info.payment?.token && (
@@ -126,7 +132,7 @@ export default async function SelfServicePage({ params }: Props) {
             </>
           ) : (
             <section>
-              <h2>কাগজপত্র ও পরিশোধ দেখুন</h2>
+              <h2>ফর্ম, কাগজপত্র ও পরিশোধ</h2>
               <p>নিরাপত্তার জন্য মোবাইলে একটি কোড পাঠানো হবে।</p>
               <CodeBox token={token} targets={info.targets ?? []} />
             </section>

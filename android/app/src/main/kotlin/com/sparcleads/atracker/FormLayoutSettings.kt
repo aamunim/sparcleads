@@ -72,6 +72,9 @@ import kotlinx.serialization.json.jsonPrimitive
 
 private val APP_FORMS = listOf("add_lead", "edit_lead")
 private val WEB_FORMS = listOf("public_apply", "public_refer")
+
+/** The form on the applicant's own page (D316): only fields, no junk protection or texts. */
+private const val SELF_FORM = "self_form"
 private val TEXT_KEYS = listOf("thanks_bn", "thanks_en", "intro_bn", "intro_en")
 
 private fun formName(key: String): Int = when (key) {
@@ -81,6 +84,7 @@ private fun formName(key: String): Int = when (key) {
     "guardian" -> S.string.fl_guardian
     "payment" -> S.string.fl_payment
     "public_apply" -> S.string.fl_public_apply
+    SELF_FORM -> S.string.fl_self_form
     else -> S.string.fl_public_refer
 }
 
@@ -112,6 +116,15 @@ private fun builtinLabel(formKey: String, key: String): Int? = if (formKey in RE
         "area" -> S.string.fl_pb_area
         "note" -> S.string.fl_pb_note
         else -> null
+    }
+} else if (formKey == SELF_FORM) {
+    when (key) {
+        "name" -> S.string.fl_pb_name
+        "whatsapp" -> S.string.fl_f_whatsapp
+        "guardian_name" -> S.string.gd_name
+        "guardian_relation" -> S.string.gd_relation
+        "guardian_phone" -> S.string.gd_phone
+        else -> LeadFieldLabels.res(key)
     }
 } else {
     LeadFieldLabels.res(key)
@@ -173,7 +186,7 @@ internal fun FormsBody(rows: List<FormSummary>?, error: String?, onOpen: (String
                 CapText(stringResource(S.string.fl_record_forms))
                 FormGroup(rows.filter { it.formKey in RECORD_FORMS }, onOpen)
                 CapText(stringResource(S.string.fl_web_forms))
-                FormGroup(rows.filter { it.formKey in WEB_FORMS }, onOpen)
+                FormGroup(rows.filter { it.formKey in WEB_FORMS || it.formKey == SELF_FORM }, onOpen)
                 Text(stringResource(S.string.fl_later), style = At.type.bodySmall, color = c.textMuted)
             }
         }
@@ -201,8 +214,8 @@ private fun FormGroup(rows: List<FormSummary>, onOpen: (String) -> Unit) {
                 NavRow(
                     stringResource(formName(f.formKey)),
                     subtitle = sub.joinToString(" · "),
-                    icon = if (f.formKey in WEB_FORMS) AtIcons.Globe else AtIcons.FileText,
-                    tone = if (f.formKey in WEB_FORMS) c.ok else c.info,
+                    icon = if (f.formKey in WEB_FORMS || f.formKey == SELF_FORM) AtIcons.Globe else AtIcons.FileText,
+                    tone = if (f.formKey in WEB_FORMS || f.formKey == SELF_FORM) c.ok else c.info,
                     onClick = { onOpen(f.formKey) }
                 )
             }
@@ -239,7 +252,18 @@ internal fun formDraftOf(s: FormSettings, defs: List<FieldDef>): FormDraft {
     val modes = buildMap {
         s.builtinFields.forEach { put(it, rules.mode(it)) }
         // a public form starts without the custom fields; the lead forms show them
-        custom.forEach { put(it.key, rules.modes[it.key] ?: if (s.isPublic) FieldMode.HIDDEN else FieldMode.SHOW) }
+        custom.forEach {
+            put(
+                it.key,
+                rules.modes[it.key] ?: if (s.isPublic ||
+                    s.formKey == SELF_FORM
+                ) {
+                    FieldMode.HIDDEN
+                } else {
+                    FieldMode.SHOW
+                }
+            )
+        }
     }
     val keys = custom.map { it.key }.toSet()
     return FormDraft(
@@ -452,7 +476,19 @@ private fun FieldsTab(formKey: String, s: FormSettings, defs: List<FieldDef>, d:
             }
         }
     )
-    Text(stringResource(S.string.fl_builtin_note), style = At.type.caption, color = c.textMuted)
+    Text(
+        stringResource(
+            if (formKey ==
+                SELF_FORM
+            ) {
+                S.string.fl_self_note
+            } else {
+                S.string.fl_builtin_note
+            }
+        ),
+        style = At.type.caption,
+        color = c.textMuted
+    )
     if (s.isRecord) {
         // own fields for these records come later (D257); some fields follow other settings
         val note = when (formKey) {
@@ -520,7 +556,7 @@ private fun FieldsTab(formKey: String, s: FormSettings, defs: List<FieldDef>, d:
             )
         }
         Text(
-            stringResource(if (s.isPublic) S.string.fl_custom_note_public else S.string.fl_custom_note),
+            stringResource(if (s.isPublic || s.formKey == SELF_FORM) S.string.fl_custom_note_public else S.string.fl_custom_note),
             style = At.type.caption,
             color = c.textMuted
         )

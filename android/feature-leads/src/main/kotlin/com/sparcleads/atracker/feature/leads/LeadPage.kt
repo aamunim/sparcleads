@@ -307,6 +307,11 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
     fun paperReturned(paperId: String, returned: Boolean, onDone: () -> Unit) =
         act(null, onDone) { repo.setPaperReturned(id, paperId, returned) }
 
+    fun paperReview(fileId: String, accept: Boolean, reason: String?, onDone: (com.sparcleads.atracker.core.model.PaperResult) -> Unit) =
+        actWith(null, onDone) { repo.paperFileReview(fileId, accept, reason) }
+
+    suspend fun paperFile(path: String): Result<ByteArray> = repo.paperFile(path)
+
     fun paperFolder(keptAt: String?, onDone: () -> Unit) = act(null, onDone) { repo.setPaperFolder(id, keptAt) }
 
     suspend fun paperPlaces(): List<String> = repo.paperPlaces().getOrDefault(emptyList())
