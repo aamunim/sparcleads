@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { Shell } from '@/components/console/Shell';
 import { serverSupabase } from '@/lib/supabase/server';
 import '../console.css';
+import { getLang, getT } from '@/lib/consoleLang';
+import { LangProvider } from '@/components/console/Lang';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,8 +17,9 @@ async function signOut() {
 
 // Every console page: signed in, two-step sign-in done, and platform staff (§8.4.1). The frame is D222.
 export default async function ConsoleLayout({ children }: { children: ReactNode }) {
+  const t = await getT();
   const supabase = await serverSupabase();
-  if (!supabase) return <div className="console auth"><main><p>This deployment has no Supabase settings yet.</p></main></div>;
+  if (!supabase) return <div className="console auth"><main><p>{t('This deployment has no Supabase settings yet.')}</p></main></div>;
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/console/login');
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -26,9 +29,9 @@ export default async function ConsoleLayout({ children }: { children: ReactNode 
     return (
       <div className="console auth">
         <main>
-          <h1>No platform access</h1>
-          <p className="muted">This account is not platform staff.</p>
-          <form action={signOut}><button type="submit" className="secondary">Sign out</button></form>
+          <h1>{t('No platform access')}</h1>
+          <p className="muted">{t('This account is not platform staff.')}</p>
+          <form action={signOut}><button type="submit" className="secondary">{t('Sign out')}</button></form>
         </main>
       </div>
     );
@@ -41,11 +44,12 @@ export default async function ConsoleLayout({ children }: { children: ReactNode 
   ]);
   const waiting = ((dels ?? []) as unknown as { state: string; mine: boolean }[]).filter((d) => d.state === 'pending' && !d.mine).length
     + ((accounts ?? []) as unknown as { status: string }[]).filter((a) => a.status === 'open').length;
+  const lang = await getLang();
   return (
-    <div className="console">
+    <LangProvider lang={lang}><div className="console" lang={lang}>
       <Shell email={user.email ?? ''} role={String(me.role ?? '')} badges={{ support: Number(unread) || 0, deletions: waiting }} signOut={signOut}>
         {children}
       </Shell>
-    </div>
+    </div></LangProvider>
   );
 }

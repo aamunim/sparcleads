@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import { inviteUrl } from '@/lib/console';
+import { getT } from '@/lib/consoleLang';
 import { serverSupabase } from '@/lib/supabase/server';
 
 export type CreateState = { error?: string; inviteLink?: string; code?: string; institutionId?: string };
@@ -10,7 +11,7 @@ export type CreateState = { error?: string; inviteLink?: string; code?: string; 
 // Create and invite (§8.4.5).
 export async function createInstitution(_prev: CreateState, form: FormData): Promise<CreateState> {
   const supabase = await serverSupabase();
-  if (!supabase) return { error: 'This deployment has no Supabase settings yet.' };
+  if (!supabase) return { error: (await getT())('This deployment has no Supabase settings yet.') };
   const { data, error } = await supabase.rpc('platform_create_institution', {
     p_name: String(form.get('name') ?? ''),
     p_slug: String(form.get('slug') ?? ''),
@@ -29,7 +30,7 @@ export type SuspendState = { error?: string; status?: string };
 
 export async function setSuspended(_prev: SuspendState, form: FormData): Promise<SuspendState> {
   const supabase = await serverSupabase();
-  if (!supabase) return { error: 'This deployment has no Supabase settings yet.' };
+  if (!supabase) return { error: (await getT())('This deployment has no Supabase settings yet.') };
   const id = String(form.get('id'));
   const { data, error } = await supabase.rpc('platform_set_suspended', {
     p_id: id,

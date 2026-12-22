@@ -5,12 +5,14 @@ import { revalidatePath } from 'next/cache';
 import { serverSupabase } from '@/lib/supabase/server';
 import { institutionBack } from '@/lib/consoleUi';
 import { PLAN_METERS, modulesFromText, planLimitsFromForm } from '@/lib/console';
+import { getT } from '@/lib/consoleLang';
 
 // Plans and limits (§8.2 item 4): a saved plan is a new version; an institution is put on a plan with a reason.
 
 export async function savePlan(form: FormData): Promise<void> {
+  const t = await getT();
   const supabase = await serverSupabase();
-  let msg = 'Saved.';
+  let msg = t('Saved.');
   if (supabase) {
     const num = (k: string) => {
       const v = String(form.get(k) ?? '').trim();
@@ -26,16 +28,17 @@ export async function savePlan(form: FormData): Promise<void> {
       p_limits: planLimitsFromForm((k) => form.get(k)?.toString() ?? null, PLAN_METERS),
       p_modules: modulesFromText(String(form.get('modules') ?? '')) as string[],
     });
-    msg = error ? error.message : `Saved ${data?.key} v${data?.version}.`;
+    msg = error ? error.message : t('Saved {0} v{1}.', data?.key, data?.version);
   }
   revalidatePath('/console/plans');
   redirect(`/console/plans?msg=${encodeURIComponent(msg)}`);
 }
 
 export async function setPlan(form: FormData): Promise<void> {
+  const t = await getT();
   const supabase = await serverSupabase();
   const inst = String(form.get('institution') ?? '');
-  let msg = 'Plan set.';
+  let msg = t('Plan set.');
   if (supabase) {
     const renews = String(form.get('renews_at') ?? '');
     const { error } = await supabase.rpc('platform_set_plan', {
@@ -51,8 +54,9 @@ export async function setPlan(form: FormData): Promise<void> {
 }
 
 export async function savePack(form: FormData): Promise<void> {
+  const t = await getT();
   const supabase = await serverSupabase();
-  let msg = 'Pack saved.';
+  let msg = t('Pack saved.');
   if (supabase) {
     const { error } = await supabase.rpc('platform_credit_pack_save', {
       p: {
@@ -73,8 +77,9 @@ export async function savePack(form: FormData): Promise<void> {
 }
 
 export async function savePlanCredits(form: FormData): Promise<void> {
+  const t = await getT();
   const supabase = await serverSupabase();
-  let msg = 'Included credits saved.';
+  let msg = t('Included credits saved.');
   if (supabase) {
     const { error } = await supabase.rpc('platform_plan_credits', {
       p_key: String(form.get('key') ?? ''),

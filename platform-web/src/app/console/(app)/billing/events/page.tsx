@@ -1,6 +1,7 @@
 import { dhakaTime, gatewayRef } from '@/lib/console';
 import { serverSupabase } from '@/lib/supabase/server';
 import { Card, Empty, ErrorNote, PageHeader, Pill } from '@/components/console/ui';
+import { getT } from '@/lib/consoleLang';
 
 type GatewayEvent = { kind: 'start' | 'finish' | 'error'; detail: Record<string, unknown>; at: string };
 
@@ -8,6 +9,7 @@ const KIND_TONE = { start: 'info', finish: 'ok', error: 'danger' } as const;
 
 // Gateway log (D285): every start, finish and error a payment gateway sent for one reference, oldest first.
 export default async function GatewayEventsPage({ searchParams }: { searchParams: Promise<{ ref?: string }> }) {
+  const t = await getT();
   const ref = gatewayRef((await searchParams).ref);
   const supabase = await serverSupabase();
   let events: GatewayEvent[] = [];
@@ -19,17 +21,17 @@ export default async function GatewayEventsPage({ searchParams }: { searchParams
   return (
     <main>
       <PageHeader
-        crumbs={<a href="/console/billing">Billing &amp; invoices</a>}
-        title="Gateway log"
-        subtitle="What bKash or another gateway sent for one payment. Paste the reference from an invoice or from the institution."
+        crumbs={<a href="/console/billing">{t('Billing & invoices')}</a>}
+        title={t('Gateway log')}
+        subtitle={t('What bKash or another gateway sent for one payment. Paste the reference from an invoice or from the institution.')}
       />
       <form className="row" action="/console/billing/events">
-        <input name="ref" defaultValue={ref ?? ''} placeholder="Payment reference, for example TRX…" required maxLength={200} aria-label="Payment reference" />
-        <button type="submit">Show</button>
+        <input name="ref" defaultValue={ref ?? ''} placeholder={t('Payment reference, for example TRX…')} required maxLength={200} aria-label={t('Payment reference')} />
+        <button type="submit">{t('Show')}</button>
       </form>
       {ref && (
-        <Card title={`Reference ${ref}`}>
-          {events.length === 0 ? <Empty title="Nothing logged for this reference" hint="Check the reference, or the payment never reached the gateway." /> : (
+        <Card title={t('Reference {0}', ref)}>
+          {events.length === 0 ? <Empty title={t('Nothing logged for this reference')} hint={t('Check the reference, or the payment never reached the gateway.')} /> : (
             <ul className="timeline">
               {events.map((e, i) => (
                 <li key={i}>

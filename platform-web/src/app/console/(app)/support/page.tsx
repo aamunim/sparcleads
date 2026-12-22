@@ -2,12 +2,14 @@ import Link from 'next/link';
 import { dhakaTime, TOPIC_KIND, TOPIC_STATUS } from '@/lib/console';
 import { serverSupabase } from '@/lib/supabase/server';
 import { ErrorNote, PageHeader } from '@/components/console/ui';
+import { getT } from '@/lib/consoleLang';
 
 type Row = { chat_user: string; name: string; institution: string | null; last_at: string; last: string | null; unread: number; open_topics: number };
 type Topic = { id: string; chat_user: string; name: string; kind: string; message: string; status: string; updated_at: string };
 
 // Support inbox (§8.1, §8.4): every person's chat, newest first, and the open topics.
 export default async function SupportInbox({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const tr = await getT();
   const { q } = await searchParams;
   const supabase = await serverSupabase();
   const [{ data: rows, error }, { data: topics }] = await Promise.all([
@@ -19,23 +21,23 @@ export default async function SupportInbox({ searchParams }: { searchParams: Pro
   const open = (topics ?? []) as Topic[];
   return (
     <main>
-      <PageHeader title="Support inbox" subtitle={`${chats.filter((c) => c.unread > 0).length} chat(s) with unread messages · ${open.length} open topic(s)`} />
+      <PageHeader title={tr('Support inbox')} subtitle={tr('{0} chat(s) with unread messages · {1} open topic(s)', chats.filter((c) => c.unread > 0).length, open.length)} />
       <form className="row">
-        <input name="q" defaultValue={q ?? ''} placeholder="Search by name" />
-        <button type="submit">Search</button>
+        <input name="q" defaultValue={q ?? ''} placeholder={tr('Search by name')} />
+        <button type="submit">{tr('Search')}</button>
       </form>
-      <h2>Open topics ({open.length})</h2>
+      <h2>{tr('Open topics (')}{open.length})</h2>
       <ul>
         {open.map((t) => (
           <li key={t.id}>
-            <Link href={`/console/support/${t.chat_user}`}>{TOPIC_KIND[t.kind] ?? t.kind} · {t.name}</Link> · {TOPIC_STATUS[t.status] ?? t.status} · {t.message} <span className="muted">{dhakaTime(t.updated_at)}</span>
+            <Link href={`/console/support/${t.chat_user}`}>{tr(TOPIC_KIND[t.kind] ?? t.kind)} · {t.name}</Link> · {tr(TOPIC_STATUS[t.status] ?? t.status)} · {t.message} <span className="muted">{dhakaTime(t.updated_at)}</span>
           </li>
         ))}
-        {open.length === 0 && <li>None</li>}
+        {open.length === 0 && <li>{tr('None')}</li>}
       </ul>
-      <h2>Chats</h2>
+      <h2>{tr('Chats')}</h2>
       <div className="table-wrap"><table>
-        <thead><tr><th>Person</th><th>Institution</th><th>Last message</th><th>Unread</th><th>Open topics</th><th>When</th></tr></thead>
+        <thead><tr><th>{tr('Person')}</th><th>{tr('Institution')}</th><th>{tr('Last message')}</th><th>{tr('Unread')}</th><th>{tr('Open topics')}</th><th>{tr('When')}</th></tr></thead>
         <tbody>
           {chats.map((r) => (
             <tr key={r.chat_user}>
@@ -47,7 +49,7 @@ export default async function SupportInbox({ searchParams }: { searchParams: Pro
               <td className="muted">{dhakaTime(r.last_at)}</td>
             </tr>
           ))}
-          {chats.length === 0 && <tr><td colSpan={6}>No chats yet</td></tr>}
+          {chats.length === 0 && <tr><td colSpan={6}>{tr('No chats yet')}</td></tr>}
         </tbody>
       </table></div>
     </main>

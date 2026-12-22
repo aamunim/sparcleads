@@ -1,9 +1,12 @@
+'use client';
+
 import type { ReactNode } from 'react';
 import { statusLabel } from '@/lib/console';
 import { healthTone, meterLevel, sparkPoints, statusTone, type IconName, type Tone } from '@/lib/consoleUi';
 import { Icon } from './Icon';
+import { useT } from './Lang';
 
-// Server-safe building blocks of the console (D222). Client parts live in their own files.
+// Building blocks of the console (D222). They know the language, so they run in the browser too (D327).
 
 export function PageHeader({ title, subtitle, actions, crumbs }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; crumbs?: ReactNode }) {
   return (
@@ -39,7 +42,8 @@ export function Pill({ tone = 'neutral', children }: { tone?: Tone; children: Re
 }
 
 export function StatusPill({ status }: { status: string }) {
-  return <Pill tone={statusTone(status)}>{statusLabel(status)}</Pill>;
+  const t = useT();
+  return <Pill tone={statusTone(status)}>{t(statusLabel(status))}</Pill>;
 }
 
 export function Sparkline({ values, label, tone = 'info', width = 120, height = 28 }: { values: number[]; label: string; tone?: Tone; width?: number; height?: number }) {
@@ -55,12 +59,13 @@ export function Sparkline({ values, label, tone = 'info', width = 120, height = 
 export function Kpi({ label, value, sub, subTone, spark, sparkTone, href }: {
   label: string; value: ReactNode; sub?: ReactNode; subTone?: 'up' | 'down' | 'flat'; spark?: number[]; sparkTone?: Tone; href?: string;
 }) {
+  const t = useT();
   const body = (
     <>
       <span className="label">{label}</span>
       <span className="value">{value}</span>
       {sub && <span className={`sub ${subTone === 'up' ? 'up' : subTone === 'down' ? 'down' : 'muted'}`}>{sub}</span>}
-      {spark && <Sparkline values={spark} label={`${label} trend`} tone={sparkTone} />}
+      {spark && <Sparkline values={spark} label={t('{0} trend', label)} tone={sparkTone} />}
     </>
   );
   return href ? <a className="card kpi" href={href}>{body}</a> : <div className="card kpi">{body}</div>;
@@ -72,9 +77,10 @@ export function Meter({ used, max }: { used: number; max: number | null | undefi
 }
 
 export function Health({ value }: { value: number }) {
+  const t = useT();
   const tone = healthTone(value);
   return (
-    <span className="health" title={`Health ${value} of 100`}>
+    <span className="health" title={t('Health {0} of 100', value)}>
       <span className={`meter ${tone}`}><span style={{ width: `${Math.max(4, Math.min(100, value))}%` }} /></span>
       {value}
     </span>
@@ -109,11 +115,12 @@ export function Tabs({ items, active, label }: { items: { key: string; label: st
 }
 
 export function ErrorNote({ message, retry }: { message: string; retry?: string }) {
+  const t = useT();
   return (
     <main>
       <Card>
         <p role="alert" className="error">{message}</p>
-        {retry && <p><a href={retry} className="btn secondary">Try again</a></p>}
+        {retry && <p><a href={retry} className="btn secondary">{t('Try again')}</a></p>}
       </Card>
     </main>
   );

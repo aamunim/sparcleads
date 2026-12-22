@@ -4,12 +4,14 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { serverSupabase } from '@/lib/supabase/server';
 import { announcementFromForm } from '@/lib/console';
+import { getT } from '@/lib/consoleLang';
 
 // Announcements (§8.4.7): save a draft or live one, end one now.
 
 export async function saveAnnouncement(form: FormData): Promise<void> {
+  const t = await getT();
   const supabase = await serverSupabase();
-  let msg = 'Saved.';
+  let msg = t('Saved.');
   if (supabase) {
     const id = String(form.get('id') ?? '') || null;
     const { error } = await supabase.rpc('platform_announcement_save', {

@@ -3,12 +3,14 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { serverSupabase } from '@/lib/supabase/server';
+import { getT } from '@/lib/consoleLang';
 
 // Feature flags (§8.2 item 5): off / some (percent) / all, per-institution overrides, and a kill switch that wins.
 
 export async function saveFlag(form: FormData): Promise<void> {
+  const t = await getT();
   const supabase = await serverSupabase();
-  let msg = 'Saved.';
+  let msg = t('Saved.');
   if (supabase) {
     const { error } = await supabase.rpc('platform_flag_save', {
       p_key: String(form.get('key') ?? '').trim(),
@@ -25,9 +27,10 @@ export async function saveFlag(form: FormData): Promise<void> {
 }
 
 export async function targetFlag(form: FormData): Promise<void> {
+  const t = await getT();
   const supabase = await serverSupabase();
   const back = String(form.get('back') ?? '/console/flags');
-  let msg = 'Saved.';
+  let msg = t('Saved.');
   if (supabase) {
     const enabled = String(form.get('enabled') ?? '');
     const { error } = await supabase.rpc('platform_flag_target', {
@@ -44,8 +47,9 @@ export async function targetFlag(form: FormData): Promise<void> {
 
 // One role, or one active member by email or phone (D302).
 export async function addFlagPerson(form: FormData): Promise<void> {
+  const t = await getT();
   const supabase = await serverSupabase();
-  let msg = 'Saved.';
+  let msg = t('Saved.');
   if (supabase) {
     const { error } = await supabase.rpc('platform_flag_person_add', {
       p_key: String(form.get('key') ?? ''),
@@ -61,8 +65,9 @@ export async function addFlagPerson(form: FormData): Promise<void> {
 }
 
 export async function removeFlagPerson(form: FormData): Promise<void> {
+  const t = await getT();
   const supabase = await serverSupabase();
-  let msg = 'Removed.';
+  let msg = t('Removed.');
   if (supabase) {
     const { error } = await supabase.rpc('platform_flag_person_remove', {
       p_id: String(form.get('id') ?? ''),

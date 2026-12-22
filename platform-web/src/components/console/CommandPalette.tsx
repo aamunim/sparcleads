@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { statusLabel } from '@/lib/console';
 import { matchNav, taka } from '@/lib/consoleUi';
 import { Icon } from './Icon';
+import { useT } from './Lang';
 
 type Inst = { id: string; name: string; short_id: string; status: string };
 type Inv = { id: string; number: string; institution: string; institution_id: string; status: string; total: number };
@@ -12,6 +13,7 @@ type Hit = { href: string; title: string; hint?: string; group: string };
 
 // Ctrl+K / ⌘K: jump to any page, institution (name, short id, email, phone) or invoice number (D222).
 export function CommandPalette() {
+  const t = useT();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
@@ -43,23 +45,23 @@ export function CommandPalette() {
     const term = q.trim();
     if (term.length < 2) { setFound({ institutions: [], invoices: [] }); return; }
     const ctl = new AbortController();
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       setBusy(true);
       try {
         const res = await fetch(`/console/search?q=${encodeURIComponent(term)}`, { signal: ctl.signal });
         if (res.ok) setFound(await res.json());
       } catch { /* typing on */ } finally { setBusy(false); }
     }, 200);
-    return () => { clearTimeout(t); ctl.abort(); };
+    return () => { clearTimeout(timer); ctl.abort(); };
   }, [q]);
 
   const hits: Hit[] = useMemo(() => {
-    const pages = matchNav(q).map((p) => ({ href: p.href, title: p.label, group: 'Pages' }));
-    const inst = found.institutions.map((i) => ({ href: `/console/institutions/${i.id}`, title: i.name, hint: `${i.short_id} · ${statusLabel(i.status)}`, group: 'Institutions' }));
-    const inv = found.invoices.map((i) => ({ href: `/console/billing?status=${i.status}#inv-${i.id}`, title: i.number, hint: `${i.institution} · ${taka(i.total)} · ${i.status}`, group: 'Invoices' }));
-    const more = q.trim().length >= 2 ? [{ href: `/console?q=${encodeURIComponent(q.trim())}`, title: `Search institutions for “${q.trim()}”`, group: 'Institutions' }] : [];
+    const pages = matchNav(q, t).map((p) => ({ href: p.href, title: t(p.label), group: t('Pages') }));
+    const inst = found.institutions.map((i) => ({ href: `/console/institutions/${i.id}`, title: i.name, hint: `${i.short_id} · ${t(statusLabel(i.status))}`, group: t('Institutions') }));
+    const inv = found.invoices.map((i) => ({ href: `/console/billing?status=${i.status}#inv-${i.id}`, title: i.number, hint: `${i.institution} · ${taka(i.total)} · ${t(i.status)}`, group: t('Invoices') }));
+    const more = q.trim().length >= 2 ? [{ href: `/console?q=${encodeURIComponent(q.trim())}`, title: t('Search institutions for “{0}”', q.trim()), group: t('Institutions') }] : [];
     return [...inst, ...inv, ...more, ...pages];
-  }, [q, found]);
+  }, [q, found, t]);
 
   useEffect(() => { setActive(0); }, [hits.length]);
 
@@ -73,18 +75,18 @@ export function CommandPalette() {
     <>
       <button type="button" className="cmdk-trigger" onClick={() => setOpen(true)} aria-haspopup="dialog">
         <Icon name="search" />
-        <span className="cmdk-text">Search institutions, phone, invoice…</span>
+        <span className="cmdk-text">{t('Search institutions, phone, invoice…')}</span>
         <kbd>Ctrl K</kbd>
       </button>
       {open && (
         <div className="cmdk-scrim" onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
-          <div className="cmdk" role="dialog" aria-modal="true" aria-label="Search">
+          <div className="cmdk" role="dialog" aria-modal="true" aria-label={t('Search')}>
             <input
               ref={input}
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Type a name, short id, phone, email or invoice number"
-              aria-label="Search"
+              placeholder={t('Type a name, short id, phone, email or invoice number')}
+              aria-label={t('Search')}
               aria-controls="cmdk-list"
               onKeyDown={(e) => {
                 if (e.key === 'Escape') setOpen(false);
@@ -104,9 +106,9 @@ export function CommandPalette() {
                   </a>
                 </li>
               ))}
-              {hits.length === 0 && <li className="group">{busy ? 'Searching…' : 'Nothing found'}</li>}
+              {hits.length === 0 && <li className="group">{busy ? t('Searching…') : t('Nothing found')}</li>}
             </ul>
-            <div className="foot">↑ ↓ to move · Enter to open · Esc to close{busy ? ' · searching…' : ''}</div>
+            <div className="foot">{t('↑ ↓ to move · Enter to open · Esc to close')}{busy ? t(' · searching…') : ''}</div>
           </div>
         </div>
       )}
