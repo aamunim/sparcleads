@@ -119,7 +119,7 @@ export function ErrorNote({ message, retry }: { message: string; retry?: string 
   return (
     <main>
       <Card>
-        <p role="alert" className="error">{message}</p>
+        <p role="alert" className="error">{t(message)}</p>
         {retry && <p><a href={retry} className="btn secondary">{t('Try again')}</a></p>}
       </Card>
     </main>

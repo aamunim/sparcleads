@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { institutionListArgs, type InstitutionRow } from '@/lib/console';
+import { getT } from '@/lib/consoleLang';
 import { serverSupabase } from '@/lib/supabase/server';
 
 type Invoice = { id: string; number: string; institution_id: string; institution: string; status: string; total: number; page_path: string };
@@ -16,7 +17,7 @@ export async function GET(req: NextRequest) {
     supabase.rpc('platform_institutions_list', { p: institutionListArgs({ q, sort: 'name' }, 6) as never }),
     looksLikeInvoice ? supabase.rpc('platform_invoices', {}) : Promise.resolve({ data: [], error: null }),
   ]);
-  if (list.error) return NextResponse.json({ error: list.error.message }, { status: 403 });
+  if (list.error) return NextResponse.json({ error: (await getT())(list.error.message) }, { status: 403 });
   const rows = ((list.data as { rows?: InstitutionRow[] } | null)?.rows ?? []).map((r) => ({
     id: r.id, name: r.name, short_id: r.short_id, status: r.status,
   }));

@@ -17,7 +17,7 @@ export async function bulkExtendTrial(form: FormData): Promise<void> {
   if (supabase) {
     for (const id of ids) {
       const { error } = await supabase.rpc('platform_billing_adjust', { p_institution: id, p_kind: 'extend_trial', p_days: days, p_reason: reason });
-      if (error) errors.push(error.message);
+      if (error) errors.push(t(error.message));
       else done += 1;
     }
   }
@@ -32,7 +32,7 @@ export async function addNote(form: FormData): Promise<void> {
   let msg = t('Note added.');
   if (supabase) {
     const { error } = await supabase.rpc('platform_note_add', { p_institution: inst, p_body: String(form.get('body') ?? '') });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   redirect(institutionBack(inst, form, msg));
 }
@@ -50,7 +50,7 @@ export async function adjustCredits(form: FormData): Promise<void> {
       p_delta: Number(form.get('delta') ?? 0),
       p_reason: String(form.get('reason') ?? ''),
     });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   redirect(institutionBack(inst, form, msg));
 }
@@ -63,7 +63,7 @@ export async function restoreInstitution(form: FormData): Promise<void> {
   let msg = t('Restored. The institution is active again.');
   if (supabase) {
     const { error } = await supabase.rpc('platform_restore_institution', { p_id: inst, p_reason: String(form.get('reason') ?? '') });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   redirect(institutionBack(inst, form, msg));
 }

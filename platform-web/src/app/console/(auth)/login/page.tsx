@@ -22,7 +22,7 @@ export default function ConsoleLogin() {
     setError(null);
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setBusy(false);
-    if (error) setError(error.message);
+    if (error) setError(t(error.message));
     else router.replace('/console/mfa');
   }
 

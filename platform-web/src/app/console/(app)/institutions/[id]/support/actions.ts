@@ -20,7 +20,7 @@ export async function requestSupport(form: FormData): Promise<void> {
       p_role: String(form.get('role') ?? 'admin'),
       p_hours: Number(form.get('hours') ?? 4) || 4,
     });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   redirect(institutionBack(inst, form, msg));
 }
@@ -44,7 +44,7 @@ export async function supportFix(form: FormData): Promise<void> {
       p_reason: String(form.get('reason') ?? ''),
     });
     const r = data as { added?: number; changed?: number } | null;
-    msg = error ? error.message : t('Done: {0} added, {1} changed. It is in their audit log and setup history.', r?.added ?? 0, r?.changed ?? 0);
+    msg = error ? t(error.message) : t('Done: {0} added, {1} changed. It is in their audit log and setup history.', r?.added ?? 0, r?.changed ?? 0);
   }
   redirect(`/console/institutions/${inst}/support?msg=${encodeURIComponent(msg)}`);
 }

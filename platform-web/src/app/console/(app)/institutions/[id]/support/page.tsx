@@ -17,7 +17,7 @@ export default async function SupportView({ params }: { params: Promise<{ id: st
   if (error) {
     return (
       <main>
-        <p role="alert" className="error">{error.message}</p>
+        <p role="alert" className="error">{t(error.message)}</p>
         <p><a href={`/console/institutions/${id}`}>{t('Back to the institution')}</a></p>
       </main>
     );

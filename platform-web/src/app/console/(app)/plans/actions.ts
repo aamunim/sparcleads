@@ -28,7 +28,7 @@ export async function savePlan(form: FormData): Promise<void> {
       p_limits: planLimitsFromForm((k) => form.get(k)?.toString() ?? null, PLAN_METERS),
       p_modules: modulesFromText(String(form.get('modules') ?? '')) as string[],
     });
-    msg = error ? error.message : t('Saved {0} v{1}.', data?.key, data?.version);
+    msg = error ? t(error.message) : t('Saved {0} v{1}.', data?.key, data?.version);
   }
   revalidatePath('/console/plans');
   redirect(`/console/plans?msg=${encodeURIComponent(msg)}`);
@@ -48,7 +48,7 @@ export async function setPlan(form: FormData): Promise<void> {
       p_reason: String(form.get('reason') ?? ''),
       p_renews_at: renews ? `${renews}T00:00:00+06:00` : undefined,
     });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   redirect(institutionBack(inst, form, msg));
 }
@@ -70,7 +70,7 @@ export async function savePack(form: FormData): Promise<void> {
         sort: Number(form.get('sort') ?? 0),
       },
     });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   revalidatePath('/console/plans');
   redirect(`/console/plans?msg=${encodeURIComponent(msg)}`);
@@ -86,7 +86,7 @@ export async function savePlanCredits(form: FormData): Promise<void> {
       p_sms: Number(form.get('sms') || 0),
       p_ai: Number(form.get('ai') || 0),
     });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   revalidatePath('/console/plans');
   redirect(`/console/plans?msg=${encodeURIComponent(msg)}`);

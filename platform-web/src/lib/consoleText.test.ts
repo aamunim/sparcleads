@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { STATUS_LABEL, TOPIC_KIND, TOPIC_STATUS, PLAN_METERS } from './console';
 import { BN } from './consoleBn';
-import { asLang, makeT, translate } from './consoleText';
+import { ERRORS_BN } from './consoleErrorsBn';
+import { asLang, errorBn, makeT, translate } from './consoleText';
 import { INSTITUTION_TABS, INSTITUTION_VIEWS, NAV, attentionItems, greeting } from './consoleUi';
 
 function files(dir: string): string[] {
@@ -56,5 +57,56 @@ describe('the console in Bangla', () => {
     const one = (t?: ReturnType<typeof makeT>) => attentionItems({ pastDue: 3 }, new Date(), t)[0].title;
     expect(one()).toBe('3 institutions past due');
     expect(one(makeT('bn'))).toBe('3 প্রতিষ্ঠান বকেয়ায়');
+  });
+
+  it('puts the values of an error in the Bangla sentence', () => {
+    expect(errorBn('Not enough sms credit (needs 40, have 3).')).toBe('sms ক্রেডিট কম আছে (লাগবে 40, আছে 3)।');
+    expect(errorBn('At most ৳1,250.00 can be refunded.')).toBe('সর্বোচ্চ ৳1,250.00 ফেরত দেওয়া যাবে।');
+    expect(errorBn('duplicate key value violates unique constraint "x"')).toBeNull();
+    expect(translate('bn', 'Give a reason.')).toBe('একটা কারণ দিন।');
+    expect(translate('en', 'Give a reason.')).toBe('Give a reason.');
+    // the send address has {number} of its own, which is not a value
+    expect(errorBn(ERRORS_BN.find(([en]) => en.includes('{number}'))![0])).toContain('{message}');
+  });
+
+  it('has every error that the console\'s functions can answer with', () => {
+    const dir = '../supabase/migrations';
+    const defs = new Map<string, string>();
+    for (const f of readdirSync(dir).sort()) {
+      if (!f.endsWith('.sql')) continue;
+      for (const m of readFileSync(join(dir, f), 'utf8').matchAll(/^create (?:or replace )?function (?:public|private)\.(\w+)\([\s\S]*?\n\$\$;/gm)) defs.set(m[1], m[0]);
+    }
+    const src = [...files('src/app/console'), ...files('src/components/console')].map((f) => readFileSync(f, 'utf8')).join('\n');
+    const queue = [...new Set([...src.matchAll(/rpc\('(\w+)'/g)].map((m) => m[1]))].filter((n) => defs.has(n));
+    expect(queue.length).toBeGreaterThan(60);
+    const seen = new Set<string>();
+    const missing = new Set<string>();
+    const left = new Set(['Unknown notification kind: %']); // a mistake in our own code, not in what a person did
+    while (queue.length) {
+      const name = queue.pop()!;
+      if (seen.has(name)) continue;
+      seen.add(name);
+      const body = defs.get(name)!;
+      for (const m of body.matchAll(/(?:private|public)\.(\w+)\s*\(/g)) if (defs.has(m[1])) queue.push(m[1]);
+      for (const m of body.matchAll(/raise exception\s+'((?:[^']|\'\')*)'/g)) {
+        const text = m[1].replace(/\'\'/g, "'");
+        // "%" is a value, "%%" a percent sign
+        if (!left.has(text) && errorBn(text.replace(/%%|%/g, (x) => (x === '%%' ? '%' : '7'))) === null) missing.add(`${name}: ${text}`);
+      }
+    }
+    expect([...missing]).toEqual([]);
+  });
+
+  it('names the institutions behind an item', () => {
+    const items = attentionItems({
+      smsFailed: 4, smsFailedOf: [{ id: 'a', name: 'Asha School', n: 4 }],
+      creditsLow: [{ id: 'b', name: 'Bina College', kind: 'sms', left: 0 }, { id: 'b', name: 'Bina College', kind: 'ai', left: 5 }],
+    });
+    expect(items.map((x) => x.key)).toEqual(['credits', 'sms']);
+    expect(items[0]).toMatchObject({ title: '1 institution low on credit', tone: 'danger', detail: '1 with none left, so their SMS or AI waits' });
+    expect(items[0].links).toEqual([
+      { label: 'Bina College (SMS 0)', href: '/console/institutions/b?tab=credits' }, { label: 'Bina College (AI 5)', href: '/console/institutions/b?tab=credits' }]);
+    expect(items[1].links).toEqual([{ label: 'Asha School (4)', href: '/console/institutions/a?tab=credits' }]);
+    expect(attentionItems({ creditsLow: [{ id: 'b', name: 'B', kind: 'ai', left: 5 }] })[0].tone).toBe('warn');
   });
 });

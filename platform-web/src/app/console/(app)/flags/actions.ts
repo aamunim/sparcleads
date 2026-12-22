@@ -20,7 +20,7 @@ export async function saveFlag(form: FormData): Promise<void> {
       p_killed: form.get('killed') === 'on',
       p_reason: String(form.get('reason') ?? ''),
     });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   revalidatePath('/console/flags');
   redirect(`/console/flags?msg=${encodeURIComponent(msg)}`);
@@ -39,7 +39,7 @@ export async function targetFlag(form: FormData): Promise<void> {
       p_enabled: (enabled === '' ? null : enabled === 'on') as boolean,
       p_reason: String(form.get('reason') ?? ''),
     });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   revalidatePath('/console/flags');
   redirect(`${back.startsWith('/console/') ? back : '/console/flags'}?msg=${encodeURIComponent(msg)}`);
@@ -58,7 +58,7 @@ export async function addFlagPerson(form: FormData): Promise<void> {
       p_member: String(form.get('member') ?? '') || undefined,
       p_reason: String(form.get('reason') ?? ''),
     });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   revalidatePath('/console/flags');
   redirect(`/console/flags?msg=${encodeURIComponent(msg)}`);
@@ -73,7 +73,7 @@ export async function removeFlagPerson(form: FormData): Promise<void> {
       p_id: String(form.get('id') ?? ''),
       p_reason: String(form.get('reason') ?? ''),
     });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   revalidatePath('/console/flags');
   redirect(`/console/flags?msg=${encodeURIComponent(msg)}`);

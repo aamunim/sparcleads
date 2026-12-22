@@ -17,7 +17,7 @@ export async function setAdmin(form: FormData): Promise<void> {
       p_role: String(form.get('role') ?? 'read_only'),
       p_name: String(form.get('name') ?? '') || undefined,
     });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   revalidatePath('/console/admins');
   redirect(`/console/admins?msg=${encodeURIComponent(msg)}`);
@@ -29,7 +29,7 @@ export async function removeAdmin(form: FormData): Promise<void> {
   let msg = t('Removed.');
   if (supabase) {
     const { error } = await supabase.rpc('platform_admin_remove', { p_user: String(form.get('user') ?? '') });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   revalidatePath('/console/admins');
   redirect(`/console/admins?msg=${encodeURIComponent(msg)}`);

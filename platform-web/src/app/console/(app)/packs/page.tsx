@@ -22,7 +22,7 @@ export default async function Packs({ searchParams }: { searchParams: Promise<{ 
   let diffError: string | null = null;
   if (pack && inst) {
     const r = await supabase!.rpc('platform_pack_preview', { p_pack: pack, p_institution: inst });
-    if (r.error) diffError = r.error.message;
+    if (r.error) diffError = t(r.error.message);
     else diff = r.data as unknown as Diff;
   }
   return (

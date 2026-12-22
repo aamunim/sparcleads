@@ -6,12 +6,14 @@ import { Icon } from '@/components/console/Icon';
 import { Card, Empty, ErrorNote, IconTile, Kpi, PageHeader, Pill } from '@/components/console/ui';
 import { getT } from '@/lib/consoleLang';
 
+type Whose = { id: string; name: string; n: number };
 type Dash = {
   days: number;
   institutions: { total: number; by_status: Record<string, number>; new: number; trials_ending: number };
   revenue: { mrr: number; paying: number };
   usage: { dau: number; wau: number; mau: number; leads: number; admissions: number; sms: number; ai_runs: number; ai_cost_usd: number };
-  health: { cron_failures: { job: string; failures: number }[]; open_crashes: number; open_topics: number; dead_webhooks_24h: number; sms_failed: number };
+  health: { cron_failures: { job: string; failures: number }[]; open_crashes: number; open_topics: number; dead_webhooks_24h: number; sms_failed: number;
+    dead_webhooks_of?: Whose[]; sms_failed_of?: Whose[]; credits_low?: { id: string; name: string; kind: string; left: number }[] };
   daily: { day: string; institutions: number; leads: number }[];
 };
 
@@ -65,6 +67,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     deadWebhooks: d.health.dead_webhooks_24h,
     openCrashes: d.health.open_crashes,
     smsFailed: d.health.sms_failed,
+    deadWebhooksOf: d.health.dead_webhooks_of,
+    smsFailedOf: d.health.sms_failed_of,
+    creditsLow: d.health.credits_low,
   }, new Date(), t);
   const daily = rev?.daily ?? [];
   const mrrTrend = trend(d.revenue.mrr, rev?.mrr_then);
@@ -118,6 +123,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                     <div className="grow">
                       <div style={{ fontWeight: 600 }}>{a.title}</div>
                       <div className="muted">{a.detail}</div>
+                      {!!a.links?.length && (
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 12px', marginTop: 4 }}>
+                          {a.links.map((l) => <a key={l.label} href={l.href}>{l.label}</a>)}
+                        </div>
+                      )}
                     </div>
                     <a className="btn secondary small" href={a.href}>{a.action} <Icon name="arrow" size={14} /></a>
                   </li>

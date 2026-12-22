@@ -19,7 +19,7 @@ export async function createInstitution(_prev: CreateState, form: FormData): Pro
     p_owner_name: String(form.get('owner_name') ?? '') || null,
     p_name_bn: String(form.get('name_bn') ?? '') || null,
   });
-  if (error) return { error: error.message };
+  if (error) return { error: (await getT())(error.message) };
   const h = await headers();
   const origin = `${h.get('x-forwarded-proto') ?? 'https'}://${h.get('host')}`;
   revalidatePath('/console');
@@ -37,7 +37,7 @@ export async function setSuspended(_prev: SuspendState, form: FormData): Promise
     p_suspended: form.get('suspend') === 'true',
     p_reason: String(form.get('reason') ?? ''),
   });
-  if (error) return { error: error.message };
+  if (error) return { error: (await getT())(error.message) };
   revalidatePath(`/console/institutions/${id}`);
   return { status: data as string };
 }

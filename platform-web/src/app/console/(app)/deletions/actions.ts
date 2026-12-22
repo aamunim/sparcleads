@@ -17,7 +17,7 @@ export async function requestDelete(form: FormData): Promise<void> {
       p_name_confirm: String(form.get('name_confirm') ?? ''),
       p_reason: String(form.get('reason') ?? ''),
     });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   redirect(institutionBack(inst, form, msg));
 }
@@ -33,7 +33,7 @@ export async function decideDelete(form: FormData): Promise<void> {
       p_approve: approve,
       p_note: String(form.get('note') ?? '') || undefined,
     });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   redirect(`/console/deletions?msg=${encodeURIComponent(msg)}`);
 }
@@ -54,7 +54,7 @@ export async function decideAccountDeletion(form: FormData): Promise<void> {
       p_delete: remove,
       p_note: String(form.get('note') ?? '') || undefined,
     });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
     else if (remove && user) await supabase.storage.from('avatars').remove([`${user}/photo.jpg`]);
   }
   redirect(`/console/deletions?msg=${encodeURIComponent(msg)}`);
@@ -72,7 +72,7 @@ export async function breakGlass(form: FormData): Promise<void> {
       p_access: String(form.get('access') ?? 'view'),
       p_reason: String(form.get('reason') ?? ''),
     });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   redirect(institutionBack(inst, form, msg));
 }
@@ -84,7 +84,7 @@ export async function setBreakGlass(form: FormData): Promise<void> {
   let msg = on ? t('Break-glass is on.') : t('Break-glass is off.');
   if (supabase) {
     const { error } = await supabase.rpc('platform_break_glass_set', { p_on: on, p_reason: String(form.get('reason') ?? '') });
-    if (error) msg = error.message;
+    if (error) msg = t(error.message);
   }
   redirect(`/console/settings?msg=${encodeURIComponent(msg)}`);
 }
