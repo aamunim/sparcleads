@@ -84,6 +84,7 @@
     <string name="acc_photo_bad">ছবিটা পড়া গেল না।</string>
     <string name="acc_photo_change">ছবি বদলান</string>
     <string name="acc_photo_remove">সরান</string>
+    <string name="acc_photo_who">আপনার প্রতিষ্ঠানের সবাই আপনার ছবি দেখতে পান।</string>
     <string name="acc_privacy">গোপনীয়তা নীতি</string>
     <string name="acc_profile_short">প্রোফাইল</string>
     <string name="acc_profile_sub">সব প্রতিষ্ঠানে একই</string>
@@ -3489,6 +3490,12 @@
     <string name="mem_area_none_picked">কিছু বাছাই করা হয়নি: সেভ করলে পুরো প্রতিষ্ঠানই থাকবে।</string>
     <string name="mem_area_result">শুধু এসব জায়গার কোর্সের লিড দেখবেন (আর কোর্স ছাড়া যে লিড নিজে যোগ করেছেন)।</string>
     <string name="mem_area_some">নির্দিষ্ট এলাকা</string>
+    <string name="mem_email">সাইন-ইন ইমেইল</string>
+    <string name="mem_email_body">নিশ্চিত করার লিংক ছাড়াই সাথে সাথে বদলে যায়। এরপর তিনি নতুন ইমেইল দিয়ে সাইন ইন করবেন, পাসওয়ার্ড রিসেটের মেইলও সেখানে যাবে। বানান দেখে নিন।</string>
+    <string name="mem_email_change">বদলান</string>
+    <string name="mem_email_new">নতুন ইমেইল</string>
+    <string name="mem_email_now">এখনই ইমেইল বদলান</string>
+    <string name="mem_email_title">%1$s-এর ইমেইল বদলান</string>
     <string name="members_active">সক্রিয়</string>
     <string name="members_active_n">সক্রিয় · %1$d</string>
     <string name="members_code_invite">কোড দিয়ে আমন্ত্রণ</string>

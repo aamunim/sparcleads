@@ -26,7 +26,7 @@ export default function PrivacyPage() {
 
       <h2>What we keep about staff</h2>
       <ul>
-        <li>Your name, email, mobile and WhatsApp number, and your photo if you add one.</li>
+        <li>Your name, email, mobile and WhatsApp number, and your photo if you add one. People in your institution see your photo.</li>
         <li>The institutions you belong to, your role and your team.</li>
         <li>
           The phones you are signed in on: model, app version, an identifier for notifications and part of the internet

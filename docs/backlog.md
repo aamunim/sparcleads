@@ -30,7 +30,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Voice notes with transcription (2.44), Google Drive files (2.45), phone contact groups (2.47).
 - Alumni (6.1–6.2); web console for institutions (9.1).
 - [x] The signed-out account deletion page and the console screen for its requests (D300).
-- [x] Profile photo and email change (D301). Still open: colleagues' photos in lists, an admin changing someone's email.
+- [x] Profile photo and email change (D301). Colleagues' photos in lists and an admin changing a member's email (D310).
 - [x] Opted-out CSV export and the Play update card (D298).
 - [x] Speed check by role or member (D302).
 

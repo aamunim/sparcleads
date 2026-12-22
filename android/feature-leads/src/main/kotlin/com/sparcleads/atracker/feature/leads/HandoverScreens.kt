@@ -57,7 +57,6 @@ import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtSpace
 import com.sparcleads.atracker.core.ui.AtTopBar
-import com.sparcleads.atracker.core.ui.Avatar
 import com.sparcleads.atracker.core.ui.Banner
 import com.sparcleads.atracker.core.ui.BottomActionBar
 import com.sparcleads.atracker.core.ui.Button
@@ -68,6 +67,7 @@ import com.sparcleads.atracker.core.ui.IconAction
 import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.OutlinedTextField
 import com.sparcleads.atracker.core.ui.RowGroup
+import com.sparcleads.atracker.core.ui.StaffAvatar
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.Instant
 import java.time.ZoneId
@@ -150,7 +150,7 @@ fun GiveToScreen(repo: LeadRepository, leadIds: List<String>, leadName: String, 
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
-                                    Avatar(p.name, letters = 2)
+                                    StaffAvatar(p.userId, p.name)
                                     Column(Modifier.weight(1f)) {
                                         Text(
                                             p.name + if (p.isMe) " " + stringResource(S.string.ho_you) else "",

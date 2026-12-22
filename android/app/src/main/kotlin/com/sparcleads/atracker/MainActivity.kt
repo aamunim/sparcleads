@@ -72,28 +72,30 @@ class MainActivity : FragmentActivity() {
                 }
                 AppLockGate(container.securityRepository, status.bootstrap.institution.id, onSignOut = signOutHere) {
                     WithTerms(status.bootstrap.institution.id, container.leadRepository) {
-                        HomeScreen(
-                            status = status,
-                            notifications = container.notificationRepository,
-                            security = container.securityRepository,
-                            leads = container.leadRepository,
-                            tenant = container.tenantRepository,
-                            me = container.currentUserId(),
-                            callSync = container.callSync,
-                            openLead = openLead,
-                            typeStep = justCreated == status.bootstrap.institution.id,
-                            onTypeStepDone = boot::typeStepDone,
-                            onLeadOpened = { pendingLead.value = null },
-                            setupChecklist = { container.tenantRepository.setupChecklist() },
-                            onSwitch = onSwitch,
-                            onEnterInstitution = { boot.choose(it) },
-                            onSignOut = signOutHere,
-                            onLanguageSaved = { language, digits ->
-                                LocalePrefs.save(this, language, digits)
-                                boot.saveLanguage(language, digits)
-                                recreate()
-                            }
-                        )
+                        WithStaffPhotos(status.bootstrap.institution.id, container.securityRepository) {
+                            HomeScreen(
+                                status = status,
+                                notifications = container.notificationRepository,
+                                security = container.securityRepository,
+                                leads = container.leadRepository,
+                                tenant = container.tenantRepository,
+                                me = container.currentUserId(),
+                                callSync = container.callSync,
+                                openLead = openLead,
+                                typeStep = justCreated == status.bootstrap.institution.id,
+                                onTypeStepDone = boot::typeStepDone,
+                                onLeadOpened = { pendingLead.value = null },
+                                setupChecklist = { container.tenantRepository.setupChecklist() },
+                                onSwitch = onSwitch,
+                                onEnterInstitution = { boot.choose(it) },
+                                onSignOut = signOutHere,
+                                onLanguageSaved = { language, digits ->
+                                    LocalePrefs.save(this, language, digits)
+                                    boot.saveLanguage(language, digits)
+                                    recreate()
+                                }
+                            )
+                        }
                     }
                 }
             }

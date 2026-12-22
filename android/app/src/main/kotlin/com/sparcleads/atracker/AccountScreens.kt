@@ -336,6 +336,12 @@ internal fun ProfileForm(
                         Pill(role, c.info)
                         Text(institution, style = At.type.bodySmall, color = c.textMuted)
                     }
+                    Text(
+                        stringResource(S.string.acc_photo_who),
+                        style = At.type.caption,
+                        color = c.textMuted,
+                        textAlign = TextAlign.Center
+                    )
                     if (photoError != null) Text(photoError, style = At.type.caption, color = c.danger.fg, textAlign = TextAlign.Center)
                     Text(
                         stringResource(S.string.acc_role_hint),

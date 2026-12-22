@@ -98,6 +98,9 @@ class SecurityRepository(private val api: SupabaseRpc, private val devicePrefs: 
     /** My photo's bytes; [path] is `profile().avatarUrl`. */
     suspend fun photo(path: String): Result<ByteArray> = api.guard { api.storage("object/authenticated/avatars/$path", "GET") }
 
+    /** The colleagues who have a photo: user id to a version that changes with it (D310). */
+    suspend fun staffPhotos(): Result<Map<String, String>> = api.rpc("staff_photos")
+
     /** Uploads [jpeg] as my one photo (D301). */
     suspend fun setPhoto(jpeg: ByteArray): Result<Unit> = api.guard {
         api.storage("object/avatars/${photoPath()}", "POST", jpeg, "image/jpeg", upsert = true)

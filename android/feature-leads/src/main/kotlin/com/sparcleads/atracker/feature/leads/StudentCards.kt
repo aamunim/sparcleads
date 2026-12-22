@@ -88,7 +88,7 @@ private fun StudentMarks(s: StudentRow, marks: List<String>) = marks.forEach { m
     }
 }
 
-/** One student as the design says. With buttons, the marks go under the facts so the name keeps its room. */
+/** One student as the design says. With buttons or three marks, the marks go under the facts so the name keeps its room. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun StudentLine(s: StudentRow, design: StudentCardDesign, zone: ZoneId, onCall: () -> Unit, onClick: () -> Unit) {
@@ -97,7 +97,15 @@ internal fun StudentLine(s: StudentRow, design: StudentCardDesign, zone: ZoneId,
     // the classic list design (D227) leaves out the avatar so more rows fit
     val classic = ListDesignPrefs.design(context).collectAsState().value == ListDesignPrefs.CLASSIC
     val facts = studentFacts(s, design, zone)
-    if (design.actions.isEmpty()) {
+    val shown = design.marks.count { m ->
+        when (m) {
+            "steps" -> s.confirmedAt != null || s.wfNextReady
+            "fee_due" -> (s.feeDue ?: 0.0) > 0
+            "papers" -> s.papersMissing > 0
+            else -> s.studentRef != null
+        }
+    }
+    if (design.actions.isEmpty() && shown <= 2) {
         ListLine(title = s.name, sub = facts, leading = if (classic) null else ({ Avatar(s.name, size = 40.dp) }), onClick = onClick) {
             StudentMarks(s, design.marks)
         }

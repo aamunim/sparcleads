@@ -54,6 +54,7 @@ import com.sparcleads.atracker.core.ui.FilterPill
 import com.sparcleads.atracker.core.ui.ListLine
 import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.RowGroup
+import com.sparcleads.atracker.core.ui.StaffAvatar
 import com.sparcleads.atracker.core.ui.StatTile
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -185,6 +186,7 @@ private fun PersonCard(p: TeamPerson, alertMinutes: Int, zone: ZoneId, onClick: 
     val c = At.colors
     AtCard(onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            StaffAvatar(p.userId, p.name, size = 40.dp)
             Box(Modifier.size(10.dp).clip(CircleShape).background(if (p.online) c.ok.fg else c.outline))
             Column(Modifier.weight(1f)) {
                 Text(p.name, style = At.type.name)
