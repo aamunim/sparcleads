@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sparcleads.atracker.core.data.CrashReporter
 import com.sparcleads.atracker.core.data.DraftStore
+import com.sparcleads.atracker.core.data.EventStore
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.DupLead
@@ -94,6 +95,14 @@ fun LeadsRoot(
     // unsaved Add lead forms of this user in this institution (§2.55)
     val draftHook = remember(me, institutionId) { me?.let { DraftHook(DraftStore(context), it, institutionId) } }
     LaunchedEffect(draftHook) { draftHook?.let { h -> runCatching { h.store.keepOnly(h.userId, h.institutionId) } } }
+    // events kept on the phone belong to this person here; leads that wait go up (D319)
+    LaunchedEffect(me, institutionId) {
+        me?.let {
+            val events = EventStore.get(context)
+            events.open(it, institutionId)
+            events.send(repo, it)
+        }
+    }
     var undoDraft by remember { mutableStateOf<LeadDraft?>(null) }
     // a number picked on Import numbers for the Add lead form under it (D224)
     var formPick by remember { mutableStateOf<LeadDraft?>(null) }
@@ -438,13 +447,14 @@ fun LeadsRoot(
                 top == "referrerimport" -> ReferrerImportScreen(repo, listState.lookups, onBack = { pop() })
                 top == "referrerdups" -> ReferrerDuplicatesScreen(repo, onBack = { pop() })
                 top == "referralsettings" && canConfigCalendar -> ReferralSettingsScreen(repo, listState.lookups, onBack = { pop() })
-                top == "events" -> EventsScreen(repo, zone, onOpen = {
+                top == "events" -> EventsScreen(repo, zone, listState.lookups.courses, onOpen = {
                     push("event/$it")
                 }, onNew = { push("eventedit/new") }, onBack = { pop() })
                 top.startsWith("event/") -> EventScreen(
                     repo,
                     top.removePrefix("event/"),
                     zone,
+                    listState.lookups.courses,
                     resultsBase,
                     onEdit = { push("eventedit/" + top.removePrefix("event/")) },
                     onCapture = { push("eventcapture/" + top.removePrefix("event/")) },
@@ -462,7 +472,7 @@ fun LeadsRoot(
                 top.startsWith("eventcapture/") -> EventCaptureScreen(
                     repo,
                     top.removePrefix("eventcapture/"),
-                    listState.lookups,
+                    listState.lookups.courses,
                     onOpenLead = { push("lead/$it") },
                     onBack = { pop() }
                 )

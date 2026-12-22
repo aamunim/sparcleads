@@ -6042,5 +6042,17 @@
   "opay_recent": "Last tries",
   "opay_test_try": "Test",
   "opay_failed": "Not paid",
-  "act_self_payment_started": "Applicant started an online payment"
+  "act_self_payment_started": "Applicant started an online payment",
+  "ev_off_open": "Capture at an event",
+  "ev_off_list": "No internet. These events are kept on this phone.",
+  "ev_off_none": "No event is live now on this phone. Open your event once with internet before the fair.",
+  "ev_off_waiting_x": "%1$d leads wait on this phone for internet",
+  "ev_off_saved_x": "Saved on this phone: %1$s",
+  "ev_off_see": "See",
+  "ev_off_title": "Waiting on this phone",
+  "ev_off_hint": "They are sent by themselves when there is internet. Do not remove the app before that.",
+  "ev_off_refused_x": "Not accepted: %1$s",
+  "ev_off_delete_again": "Tap again to delete it for good",
+  "ev_off_send": "Send now",
+  "ev_off_recent": "This number was written down a few minutes ago. Save again?"
 }

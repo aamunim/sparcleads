@@ -40,7 +40,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Messaging (email done in D314 and D315): the AI picking whom to SMS (AI drafts and SMS sign-in done in D313).
 - Reports: Report Builder charts and export done in D195–D196, scheduled delivery in D197 and D311 (monthly, email). Still open: Excel/PDF attached to the email, WhatsApp to staff.
 - Self-service page: downloads, QR and "Continue your application" (form and papers: D316; test and offer: D317; payment: D318, needs the institution's bKash merchant account).
-- Event mode: offline capture, QR poster, event compare.
+- Event mode: QR poster, event compare (offline capture: D319).
 - Technical: Hilt, AGP 9 / Gradle 9; per-level academic years.
 
 **Blocked (needs an outside service or the owner's choice)**
@@ -109,5 +109,5 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - D183: done (delivery reports in D312, sign-in by SMS in D313).
 - D190 (email): platform default sender, SPF/DKIM check, opened/clicked. SMTP, files and bulk email done in D314, bounces and one-click unsubscribe in D315.
 - D202 (self-service): downloads, QR, auto-send, "Continue your application".
-- D203 (events): offline capture queue, after-fair follow-up recipes, Home "Live event" card, morning notices, QR poster, event compare.
+- D203 (events): after-fair follow-up recipes, Home "Live event" card, morning notices, QR poster, event compare.
 - App lock (1.26) is built in D247, fingerprint unlock in D263. The upload pipeline (2.48) was dropped in D254.
