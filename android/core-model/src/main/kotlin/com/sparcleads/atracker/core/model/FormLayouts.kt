@@ -14,10 +14,11 @@ import kotlinx.serialization.json.jsonPrimitive
 /** How a form treats one field (D230). */
 enum class FieldMode { SHOW, REQUIRED, HIDDEN }
 
-/** "Show only when [key] is one of [values]" (D255); [key] is `rating` or an own choice / yes-no field. */
+/** "Show only when [key] is one of [values]" (D255); [key] is `rating`, `course` (D361) or an own choice / yes-no field. */
 data class FieldCondition(val key: String, val values: List<String>) {
     /** Holds for these typed values ([raw] as the form keeps them; several choices joined with ","). */
-    fun holds(raw: Map<String, String>, rating: String? = null): Boolean {
+    fun holds(raw: Map<String, String>, rating: String? = null, courses: Collection<String> = emptyList()): Boolean {
+        if (key == "course") return courses.any { it in values }
         val v = if (key == "rating") rating.orEmpty() else raw[key].orEmpty()
         return v.split(',').map { it.trim() }.any { it.isNotEmpty() && it in values }
     }
@@ -48,7 +49,8 @@ data class FormRules(
     fun required(key: String) = mode(key) == FieldMode.REQUIRED
 
     /** Whether [key]'s condition (if any) holds for these values. */
-    fun shows(key: String, raw: Map<String, String>, rating: String? = null): Boolean = conditions[key]?.holds(raw, rating) ?: true
+    fun shows(key: String, raw: Map<String, String>, rating: String? = null, courses: Collection<String> = emptyList()): Boolean =
+        conditions[key]?.holds(raw, rating, courses) ?: true
 
     /** Custom fields this form shows, in the layout's order; a field the layout requires reads as required. */
     fun apply(defs: List<FieldDef>): List<FieldDef> {
@@ -67,8 +69,12 @@ data class FormRules(
     }
 
     /** The fields of [apply] whose conditions hold for these values (D255). */
-    fun visible(defs: List<FieldDef>, raw: Map<String, String>, rating: String? = null): List<FieldDef> =
-        apply(defs).filter { shows(it.key, raw, rating) }
+    fun visible(
+        defs: List<FieldDef>,
+        raw: Map<String, String>,
+        rating: String? = null,
+        courses: Collection<String> = emptyList()
+    ): List<FieldDef> = apply(defs).filter { shows(it.key, raw, rating, courses) }
 
     /** [fields] split into their sections, in order; the first group has no section. Empty groups are left out. */
     fun grouped(fields: List<FieldDef>): List<Pair<FormSection?, List<FieldDef>>> {
@@ -95,8 +101,8 @@ data class FormRules(
     }
 
     /** Raw values with the answers of fields a condition hides removed, when the layout says so. */
-    fun cleared(raw: Map<String, String>, rating: String? = null): Map<String, String> =
-        if (!clearHidden) raw else raw.filterKeys { shows(it, raw, rating) }
+    fun cleared(raw: Map<String, String>, rating: String? = null, courses: Collection<String> = emptyList()): Map<String, String> =
+        if (!clearHidden) raw else raw.filterKeys { shows(it, raw, rating, courses) }
 
     /**
      * Built-in fields the form requires that [form] leaves empty, for the "fill these" line. Branch and department

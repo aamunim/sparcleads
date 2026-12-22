@@ -41,6 +41,7 @@ import com.sparcleads.atracker.core.model.FormSection
 import com.sparcleads.atracker.core.model.FormSettings
 import com.sparcleads.atracker.core.model.FormSummary
 import com.sparcleads.atracker.core.model.FormTestResult
+import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.RECORD_FORMS
 import com.sparcleads.atracker.core.model.formTexts
 import com.sparcleads.atracker.core.ui.At
@@ -72,6 +73,7 @@ import kotlinx.serialization.json.jsonPrimitive
 
 private val APP_FORMS = listOf("add_lead", "edit_lead")
 private val WEB_FORMS = listOf("public_apply", "public_refer")
+private val LEAD_FORMS = listOf("add_lead", "edit_lead")
 
 /** The form on the applicant's own page (D316): only fields, no junk protection or texts. */
 private const val SELF_FORM = "self_form"
@@ -291,6 +293,7 @@ internal fun FormDraft.toLayout(s: FormSettings): JsonObject {
 fun FormEditScreen(leads: LeadRepository, formKey: String, onBack: () -> Unit) {
     var settings by remember { mutableStateOf<FormSettings?>(null) }
     var defs by remember { mutableStateOf<List<FieldDef>>(emptyList()) }
+    var courses by remember { mutableStateOf<List<LookupItem>>(emptyList()) }
     var loaded by remember { mutableStateOf<FormDraft?>(null) }
     var draft by remember { mutableStateOf<FormDraft?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -306,6 +309,7 @@ fun FormEditScreen(leads: LeadRepository, formKey: String, onBack: () -> Unit) {
             else -> "lead"
         }
         val f = leads.fieldsList(entity).getOrNull().orEmpty()
+        if (formKey in LEAD_FORMS) courses = leads.lookups().getOrNull()?.courses.orEmpty()
         leads.formSettings(formKey).onSuccess { s ->
             defs = f
             settings = s
@@ -359,7 +363,8 @@ fun FormEditScreen(leads: LeadRepository, formKey: String, onBack: () -> Unit) {
             { ConsentTextCard(leads) }
         } else {
             null
-        }
+        },
+        courses = courses
     )
 }
 
@@ -381,7 +386,8 @@ internal fun FormEditBody(
     onRetry: () -> Unit,
     onBack: () -> Unit,
     startTab: String? = null,
-    consent: (@Composable () -> Unit)? = null
+    consent: (@Composable () -> Unit)? = null,
+    courses: List<LookupItem> = emptyList()
 ) {
     val c = At.colors
     val isPublic = formKey in WEB_FORMS
@@ -445,7 +451,7 @@ internal fun FormEditBody(
             if (error != null) Banner(error, c.danger, icon = AtIcons.TriangleAlert)
             if (tabs.size > 1) Segmented(tabs, tab, { tab = it })
             when (tab) {
-                "fields" -> FieldsTab(formKey, settings, defs, draft, onChange)
+                "fields" -> FieldsTab(formKey, settings, defs, draft, courses, onChange)
                 "protect" -> ProtectTab(settings, draft, problem, test, onChange, onTest)
                 else -> TextsTab(draft, onChange, consent)
             }
@@ -456,7 +462,14 @@ internal fun FormEditBody(
 // ------------------------------------------------------------------------------------------- Fields tab
 
 @Composable
-private fun FieldsTab(formKey: String, s: FormSettings, defs: List<FieldDef>, d: FormDraft, onChange: (FormDraft) -> Unit) {
+private fun FieldsTab(
+    formKey: String,
+    s: FormSettings,
+    defs: List<FieldDef>,
+    d: FormDraft,
+    courses: List<LookupItem>,
+    onChange: (FormDraft) -> Unit
+) {
     val c = At.colors
     val bangla = java.util.Locale.getDefault().language == "bn"
     fun set(key: String, m: FieldMode) = onChange(d.withMode(key, m))
@@ -542,7 +555,7 @@ private fun FieldsTab(formKey: String, s: FormSettings, defs: List<FieldDef>, d:
                             extra = {
                                 if (mode != FieldMode.HIDDEN) {
                                     FieldExtras(
-                                        condition = cond?.let { conditionText(it, byKey, bangla) },
+                                        condition = cond?.let { conditionText(it, byKey, courses, bangla) },
                                         controls = d.dependents(f.key).isNotEmpty(),
                                         sectionStart = f.key in d.sections,
                                         onCondition = { conditionFor = f.key },
@@ -578,7 +591,7 @@ private fun FieldsTab(formKey: String, s: FormSettings, defs: List<FieldDef>, d:
             ConditionSheet(
                 field = f,
                 current = d.conditions[key],
-                controllers = conditionControllers(formKey, key, d, custom),
+                controllers = conditionControllers(formKey, key, d, custom, courses),
                 bangla = bangla,
                 onSave = { cond ->
                     onChange(d.copy(conditions = if (cond == null) d.conditions - key else d.conditions + (key to cond)))
@@ -699,12 +712,18 @@ private fun FieldExtras(condition: String?, controls: Boolean, sectionStart: Boo
 internal data class Controller(val key: String, val label: String, val options: List<Pair<String, String>>)
 
 @Composable
-private fun conditionControllers(formKey: String, self: String, d: FormDraft, custom: List<FieldDef>): List<Controller> {
+private fun conditionControllers(
+    formKey: String,
+    self: String,
+    d: FormDraft,
+    custom: List<FieldDef>,
+    courses: List<LookupItem>
+): List<Controller> {
     val bangla = java.util.Locale.getDefault().language == "bn"
     val yes = stringResource(S.string.cf_yes)
     val no = stringResource(S.string.cf_no)
     val out = mutableListOf<Controller>()
-    if (formKey in listOf("add_lead", "edit_lead") && d.modes["rating"] != FieldMode.HIDDEN) {
+    if (formKey in LEAD_FORMS && d.modes["rating"] != FieldMode.HIDDEN) {
         out += Controller(
             "rating",
             stringResource(S.string.lead_rating),
@@ -714,6 +733,12 @@ private fun conditionControllers(formKey: String, self: String, d: FormDraft, cu
                 "cold" to stringResource(S.string.rating_cold)
             )
         )
+    }
+    // a course switched off stays while a condition uses it, so saving again does not lose it
+    val used = d.conditions[self]?.takeIf { it.key == "course" }?.values.orEmpty()
+    val choices = courses.filter { it.isActive || it.id in used }
+    if (formKey in LEAD_FORMS && choices.isNotEmpty() && d.modes["course"] != FieldMode.HIDDEN) {
+        out += Controller("course", stringResource(S.string.lead_courses), choices.map { it.id to it.label(bangla) })
     }
     custom.filter {
         it.key != self && it.type in FormRules.CONDITION_TYPES && d.modes[it.key] != FieldMode.HIDDEN && it.key !in d.conditions
@@ -727,10 +752,16 @@ private fun conditionControllers(formKey: String, self: String, d: FormDraft, cu
     return out
 }
 
+private fun LookupItem.label(bangla: Boolean) = if (bangla) nameBn?.takeIf { it.isNotBlank() } ?: name else name
+
 @Composable
-private fun conditionText(cond: FieldCondition, byKey: Map<String, FieldDef>, bangla: Boolean): String {
+private fun conditionText(cond: FieldCondition, byKey: Map<String, FieldDef>, courses: List<LookupItem>, bangla: Boolean): String {
     val f = byKey[cond.key]
-    val name = if (cond.key == "rating") stringResource(S.string.lead_rating) else f?.label(bangla) ?: cond.key
+    val name = when (cond.key) {
+        "rating" -> stringResource(S.string.lead_rating)
+        "course" -> stringResource(S.string.lead_courses)
+        else -> f?.label(bangla) ?: cond.key
+    }
     val yes = stringResource(S.string.cf_yes)
     val no = stringResource(S.string.cf_no)
     val ratings = mapOf(
@@ -742,6 +773,7 @@ private fun conditionText(cond: FieldCondition, byKey: Map<String, FieldDef>, ba
     val values = cond.values.map { v ->
         when {
             cond.key == "rating" -> ratings[v] ?: v
+            cond.key == "course" -> courses.firstOrNull { it.id == v }?.label(bangla) ?: "—"
             f?.type == "yes_no" -> if (v == "true") yes else no
             else -> opts[v] ?: v
         }

@@ -13,6 +13,7 @@ import com.sparcleads.atracker.core.model.FormSection
 import com.sparcleads.atracker.core.model.FormSettings
 import com.sparcleads.atracker.core.model.FormSummary
 import com.sparcleads.atracker.core.model.FormTestResult
+import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.ui.AppTheme
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -179,7 +180,7 @@ class FormLayoutShots {
                 modes = it.modes + ("birth_date" to FieldMode.SHOW),
                 conditions = mapOf(
                     "ssc_gpa" to FieldCondition("hostel", listOf("true")),
-                    "birth_date" to FieldCondition("rating", listOf("hot"))
+                    "birth_date" to FieldCondition("course", listOf("sci", "com"))
                 ),
                 sections = mapOf("blood_group" to FormSection("স্বাস্থ্য ও থাকা", "Health and stay", collapsed = true)),
                 clearHidden = true
@@ -188,7 +189,8 @@ class FormLayoutShots {
         FormEditBody(
             "add_lead", leadSettings, defs, draft,
             changed = true, busy = false, saved = false, error = null, test = null,
-            onChange = {}, onReset = {}, onTest = {}, onPublish = {}, onRetry = {}, onBack = {}
+            onChange = {}, onReset = {}, onTest = {}, onPublish = {}, onRetry = {}, onBack = {},
+            courses = listOf(LookupItem("sci", "Science", "বিজ্ঞান"), LookupItem("com", "Commerce", "ব্যবসায় শিক্ষা"))
         )
     }
 

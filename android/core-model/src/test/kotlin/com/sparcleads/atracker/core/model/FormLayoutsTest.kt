@@ -2,6 +2,7 @@ package com.sparcleads.atracker.core.model
 
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -82,6 +83,11 @@ class FormLayoutsTest {
         assertEquals(listOf("hostel", "ssc_gpa", "birth_date"), back.visible(defs, mapOf("hostel" to "true"), "hot").map { it.key })
         // several choices count when one of them is picked
         assertTrue(FieldCondition("x", listOf("b")).holds(mapOf("x" to "a,b")))
+        // the chosen courses, not an own field that happens to be called "course" (D361)
+        val science = FieldCondition("course", listOf("sci"))
+        assertTrue(science.holds(emptyMap(), null, listOf("com", "sci")))
+        assertFalse(science.holds(mapOf("course" to "sci"), null, listOf("com")))
+        assertFalse(science.holds(emptyMap()))
 
         val groups = back.grouped(back.visible(defs, mapOf("hostel" to "true"), "warm"))
         assertEquals(listOf(null, "পড়াশোনা"), groups.map { it.first?.titleBn })

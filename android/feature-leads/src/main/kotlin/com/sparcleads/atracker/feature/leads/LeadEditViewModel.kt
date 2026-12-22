@@ -56,7 +56,7 @@ data class LeadEditState(
         form.problems(coursesExist = lookups.courses.any { it.isActive } && rules.required("course"))
 
     /** Custom fields this form shows, in the layout's order (D230), whose conditions hold now (D255). */
-    val formFields: List<FieldDef> get() = rules.visible(fields, form.custom, form.rating)
+    val formFields: List<FieldDef> get() = rules.visible(fields, form.custom, form.rating, form.courseIds)
 
     /** [formFields] in the layout's sections (D255). */
     val formGroups get() = rules.grouped(formFields)
@@ -72,7 +72,7 @@ data class LeadEditState(
     fun customToSave(): JsonObject? {
         if (fields.none { !it.archived && it.editable }) return null
         val base = original?.custom ?: JsonObject(emptyMap())
-        val next = CustomFields.merge(fields, rules.cleared(form.custom, form.rating), base)
+        val next = CustomFields.merge(fields, rules.cleared(form.custom, form.rating, form.courseIds), base)
         return next.takeIf { it != base }
     }
     val sourceLocked: Boolean get() = original?.sourceId != null
