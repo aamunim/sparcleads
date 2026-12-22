@@ -37,7 +37,8 @@ export type SelfInfo = {
   form?: 'todo' | 'draft' | 'submitted' | null;
   papers_missing?: number;
   papers?: SelfPaper[];
-  payment?: { head: string; amount: number; expires_at: string; token?: string | null } | null;
+  /** An open payment link, or (can_start) the amount due that can be paid from here (D318). */
+  payment?: { head: string; amount: number; expires_at?: string | null; token?: string | null; can_start?: boolean } | null;
   offer?: SelfOffer | null;
   /** Admission tests: only in an unlocked browser (D317). */
   tests?: SelfTest[] | null;
@@ -144,6 +145,11 @@ export function dhakaDay(iso: string | null | undefined): string | null {
   return Number.isNaN(d.getTime()) ? null : DHAKA_DAY.format(d);
 }
 
+/** The two names the server gives a fee, in Bangla; staff can write any other. */
+export function feeHead(head: string): string {
+  return head === 'Form fee' ? 'ফরম ফি' : head === 'Admission fee' ? 'ভর্তি ফি' : head;
+}
+
 /** What is still to do, in order (spec §6.4.4 "To do" cards that this build has). */
 export function todo(info: SelfInfo): string[] {
   const out: string[] = [];
@@ -155,7 +161,7 @@ export function todo(info: SelfInfo): string[] {
   if (info.form === 'todo') out.push('আপনার ফর্ম পূরণ করুন');
   if (info.form === 'draft') out.push('ফর্মটি শেষ করে জমা দিন');
   if ((info.tests_to_book ?? 0) > 0) out.push('ভর্তি পরীক্ষার সময় বেছে নিন');
-  if (info.payment) out.push(`${info.payment.head} পরিশোধ করুন`);
+  if (info.payment) out.push(`${feeHead(info.payment.head)} পরিশোধ করুন`);
   if ((info.papers_missing ?? 0) > 0) out.push(`${info.papers_missing}টি কাগজ জমা দিন`);
   return out;
 }

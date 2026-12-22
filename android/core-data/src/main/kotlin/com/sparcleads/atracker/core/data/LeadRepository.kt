@@ -149,6 +149,7 @@ import com.sparcleads.atracker.core.model.NumberLead
 import com.sparcleads.atracker.core.model.NumberPatterns
 import com.sparcleads.atracker.core.model.NumberPreview
 import com.sparcleads.atracker.core.model.OfficeCalendar
+import com.sparcleads.atracker.core.model.OnlinePay
 import com.sparcleads.atracker.core.model.OpenNudge
 import com.sparcleads.atracker.core.model.OptOut
 import com.sparcleads.atracker.core.model.OptOutExportRow
@@ -2165,6 +2166,11 @@ class LeadRepository(private val api: SupabaseRpc) {
     // Email (§5.6)
 
     suspend fun emailCanSend(): Result<Boolean> = api.rpc("email_can_send", buildJsonObject {})
+
+    suspend fun onlinePay(): Result<OnlinePay> = api.rpc("fee_gateway_get", buildJsonObject {})
+
+    /** The keys go up once and are never read back; an empty one keeps what is stored. */
+    suspend fun saveOnlinePay(row: JsonObject): Result<Unit> = api.rpcUnit("fee_gateway_save", buildJsonObject { put("p", row) })
 
     suspend fun emailAdmin(): Result<EmailAdmin> = api.rpc("email_admin_get", buildJsonObject {})
 

@@ -71,6 +71,13 @@ verify_jwt = false
 [functions.billing-webhook]
 verify_jwt = false
 
+# Applicants' payments with the institution's own gateway: the pay page posts to fee-pay, the gateway comes back to fee-webhook.
+[functions.fee-pay]
+verify_jwt = false
+
+[functions.fee-webhook]
+verify_jwt = false
+
 # Sign-in with an SMS code: nobody is signed in yet. The database limits the tries and decides who may.
 [functions.otp-login]
 verify_jwt = false

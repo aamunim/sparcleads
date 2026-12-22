@@ -31,6 +31,7 @@ object SettingsHub {
         HubTile("admission", "admissions", listOf("settings.manage"), needsWrite = true),
         HubTile("papers", "admissions", listOf("settings.manage"), needsWrite = true),
         HubTile("fees", "admissions", listOf("settings.manage"), needsWrite = true),
+        HubTile("onlinepay", "admissions", listOf("settings.manage"), needsWrite = true),
         HubTile("workflow", "admissions", listOf("settings.manage"), needsWrite = true),
         HubTile("approvalflows", "admissions", listOf("settings.manage"), needsWrite = true),
         HubTile("numbers", "admissions", listOf("settings.manage"), needsWrite = true),

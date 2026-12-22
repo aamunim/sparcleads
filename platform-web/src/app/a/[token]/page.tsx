@@ -2,9 +2,10 @@ import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
 import { allowLookup } from '@/lib/verifyDocument';
 import { taka } from '@/lib/paymentLink';
-import { dhakaDay, dhakaTime, fetchSelf, sessionCookie, stepMark, testCalendar, todo } from '@/lib/selfService';
+import { dhakaDay, dhakaTime, feeHead, fetchSelf, sessionCookie, stepMark, testCalendar, todo } from '@/lib/selfService';
 import CodeBox from './CodeBox';
 import OfferBox from './OfferBox';
+import PayButton from './PayButton';
 import PaperList from './PaperList';
 import TestList from './TestList';
 
@@ -172,16 +173,20 @@ export default async function SelfServicePage({ params }: Props) {
                   <PaperList token={token} papers={info.papers!} />
                 </section>
               )}
-              {info.payment?.token && (
+              {info.payment && (info.payment.token || info.payment.can_start) && (
                 <section>
                   <h2>পরিশোধ</h2>
                   <p>
-                    {info.payment.head}: {taka(info.payment.amount)}
+                    {feeHead(info.payment.head)}: {taka(info.payment.amount)}
                     {dhakaDay(info.payment.expires_at) && ` · ${dhakaDay(info.payment.expires_at)} পর্যন্ত`}
                   </p>
-                  <p>
-                    <a href={`/pay/${info.payment.token}`}>পরিশোধের পাতা খুলুন ›</a>
-                  </p>
+                  {info.payment.token ? (
+                    <p>
+                      <a href={`/pay/${info.payment.token}`}>পরিশোধের পাতা খুলুন ›</a>
+                    </p>
+                  ) : (
+                    <PayButton token={token} amount={taka(info.payment.amount)} />
+                  )}
                 </section>
               )}
             </>

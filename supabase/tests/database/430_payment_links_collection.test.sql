@@ -43,6 +43,8 @@ values ('11111111-1111-4111-8111-111111111111', 'fees',
     (select default_value from public.setting_definitions where key = 'fees')
     || jsonb_build_object('payments', (select default_value -> 'payments' from public.setting_definitions where key = 'fees')
         || '{"gateway": {"provider": "bkash", "link_hours": 48}}'));
+insert into public.institution_modules (institution_id, module_key, enabled) values ('11111111-1111-4111-8111-111111111111', 'online_payment', true);
+insert into private.fee_gateway_keys (tenant_id, gateway, keys) values ('11111111-1111-4111-8111-111111111111', 'bkash', '{}');
 set local role authenticated;
 
 select is(public.lead_payment_links(pg_temp.s('l1')) ->> 'gateway', 'bKash', 'the gateway''s name');
