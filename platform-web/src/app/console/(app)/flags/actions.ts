@@ -41,3 +41,35 @@ export async function targetFlag(form: FormData): Promise<void> {
   revalidatePath('/console/flags');
   redirect(`${back.startsWith('/console/') ? back : '/console/flags'}?msg=${encodeURIComponent(msg)}`);
 }
+
+// One role, or one active member by email or phone (D302).
+export async function addFlagPerson(form: FormData): Promise<void> {
+  const supabase = await serverSupabase();
+  let msg = 'Saved.';
+  if (supabase) {
+    const { error } = await supabase.rpc('platform_flag_person_add', {
+      p_key: String(form.get('key') ?? ''),
+      p_institution: String(form.get('institution') ?? ''),
+      p_role: String(form.get('role') ?? '') || undefined,
+      p_member: String(form.get('member') ?? '') || undefined,
+      p_reason: String(form.get('reason') ?? ''),
+    });
+    if (error) msg = error.message;
+  }
+  revalidatePath('/console/flags');
+  redirect(`/console/flags?msg=${encodeURIComponent(msg)}`);
+}
+
+export async function removeFlagPerson(form: FormData): Promise<void> {
+  const supabase = await serverSupabase();
+  let msg = 'Removed.';
+  if (supabase) {
+    const { error } = await supabase.rpc('platform_flag_person_remove', {
+      p_id: String(form.get('id') ?? ''),
+      p_reason: String(form.get('reason') ?? ''),
+    });
+    if (error) msg = error.message;
+  }
+  revalidatePath('/console/flags');
+  redirect(`/console/flags?msg=${encodeURIComponent(msg)}`);
+}

@@ -32,7 +32,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - [x] The signed-out account deletion page and the console screen for its requests (D300).
 - [x] Profile photo and email change (D301). Still open: colleagues' photos in lists, an admin changing someone's email.
 - [x] Opted-out CSV export and the Play update card (D298).
-- Speed check by role or member.
+- [x] Speed check by role or member (D302).
 
 **Extras left for later**
 - Billing: SMS/AI from wallets, Nagad, SSLCommerz, refunds, auto-renewal, bKash IPN.
@@ -97,7 +97,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 
 ### More tab rows missing (§1.20)
 - Profile page, change password, delete my account, privacy policy: done in D226. The signed-out deletion request and its console screen done in D300. Profile photo and email change done in D301.
-- Push health, notification check, speed check, list design (New / Classic), what's new, opted out list, form inbox: done in D227. Opted-out CSV export and the Play update card done in D298. Still open: speed check by role or member.
+- Push health, notification check, speed check, list design (New / Classic), what's new, opted out list, form inbox: done in D227. Opted-out CSV export and the Play update card done in D298. Speed check by role or member done in D302.
 - Security (2FA with an authenticator, devices, "not me") and the switcher on the profile card are done in D226; app lock and email/SMS second factors in D247.
 
 ### Left "for later" in decisions

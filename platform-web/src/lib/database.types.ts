@@ -1587,6 +1587,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"feature_flag_people": {
+                  Row: {
+                    "created_at": string,"flag_key": string,"id": string,"role_key": string | null,"target_institution": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"flag_key": string,"id"?: string,"role_key"?: string | null,"target_institution": string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"flag_key"?: string,"id"?: string,"role_key"?: string | null,"target_institution"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "feature_flag_people_flag_key_fkey"
+      columns: ["flag_key"]
+isOneToOne: false
+      referencedRelation: "feature_flags"
+      referencedColumns: ["key"]
+    },{
+      foreignKeyName: "feature_flag_people_target_institution_fkey"
+      columns: ["target_institution"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"feature_flag_targets": {
                   Row: {
                     "enabled": boolean,"flag_key": string,"target_institution": string
@@ -6554,6 +6580,12 @@ isOneToOne: false
                            },
 "platform_delete_requests":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"platform_flag_person_add":
+{ Args: { "p_institution": string,"p_key": string,"p_member"?: string,"p_reason"?: string,"p_role"?: string }; Returns: undefined
+                           },
+"platform_flag_person_remove":
+{ Args: { "p_id": string,"p_reason": string }; Returns: undefined
                            },
 "platform_flag_save":
 { Args: { "p_description": string,"p_key": string,"p_killed": boolean,"p_percent": number,"p_reason": string,"p_state": string }; Returns: undefined
