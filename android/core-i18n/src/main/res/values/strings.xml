@@ -533,6 +533,7 @@
     <string name="ar_a_notify_owner">tell the lead\'s owner</string>
     <string name="ar_a_notify_tl">tell the Team Leader</string>
     <string name="ar_a_notify_user">tell %1$s</string>
+    <string name="ar_a_self_link">send the link to the applicant\'s own page by SMS</string>
     <string name="ar_a_sms">send the SMS \"%1$s\"</string>
     <string name="ar_a_stage">move to \"%1$s\"</string>
     <string name="ar_a_tag_add">add the tag \"%1$s\"</string>
@@ -553,6 +554,7 @@
     <string name="ar_at_field">Set a field</string>
     <string name="ar_at_next_call">Next call</string>
     <string name="ar_at_notify">Tell someone</string>
+    <string name="ar_at_self_link">Send the applicant\'s page</string>
     <string name="ar_at_sms">SMS</string>
     <string name="ar_at_stage">Change stage</string>
     <string name="ar_at_tag_add">Add tag</string>
@@ -577,6 +579,7 @@
     <string name="ar_code_failed">something went wrong</string>
     <string name="ar_code_field_gone">the field was removed</string>
     <string name="ar_code_freq_cap">got too many messages lately</string>
+    <string name="ar_code_has_link">already has a link</string>
     <string name="ar_code_no_consent">no consent for messages</string>
     <string name="ar_code_no_email">no email address</string>
     <string name="ar_code_no_number">no mobile number</string>
@@ -586,6 +589,7 @@
     <string name="ar_code_opted_out">the number asked for no messages</string>
     <string name="ar_code_quiet">quiet hours</string>
     <string name="ar_code_same">already so</string>
+    <string name="ar_code_self_off">the applicant\'s page is off</string>
     <string name="ar_code_sms_off">SMS is not set up</string>
     <string name="ar_code_stage_gone">the stage is no longer on the list</string>
     <string name="ar_code_tag_gone">the tag was deleted</string>
@@ -665,6 +669,8 @@
     <string name="ar_runs_none">No runs here yet.</string>
     <string name="ar_runs_note">\"Skipped\" is not an error: a limit, consent or a condition kept the action from running. A rule stops if it runs more than 10 times an hour on one lead or a rule chain goes deeper than 3.</string>
     <string name="ar_runs_sub">Last 200 runs</string>
+    <string name="ar_self_link_note">The applicant gets an SMS with a link to their own page: papers, payment and how the application goes. A lead that already has a link keeps it, and no SMS goes.</string>
+    <string name="ar_self_link_off">The applicant\'s page is not switched on yet. The rule cannot send it until it is.</string>
     <string name="ar_sentence">When %1$s, then %2$s.</string>
     <string name="ar_sentence_if">When %1$s, if %2$s, then %3$s.</string>
     <string name="ar_sms_off">SMS is not set up yet. Rule SMS fail until it is.</string>

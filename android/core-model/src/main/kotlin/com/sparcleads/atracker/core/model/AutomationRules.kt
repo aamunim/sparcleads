@@ -219,15 +219,19 @@ data class RuleAction(
             else -> true
         }
 
-    val sendsMessage: Boolean get() = type == "sms" || type == "email" || (then + otherwise).any { it.sendsMessage }
+    val sendsMessage: Boolean get() = type in MESSAGES || (then + otherwise).any { it.sendsMessage }
 
     /** How many actions this step counts as (a branch counts itself and the actions on both sides). */
     val weight: Int get() = 1 + then.size + otherwise.size
 
     companion object {
         val TYPES = listOf(
-            "next_call", "stage", "assign", "tag_add", "tag_remove", "field", "sms", "email", "notify", "escalate", "wait", "branch"
+            "next_call", "stage", "assign", "tag_add", "tag_remove", "field", "sms", "email", "self_link", "notify", "escalate", "wait",
+            "branch"
         )
+
+        /** The actions that send the lead a message, so the daily limit counts them. */
+        val MESSAGES = setOf("sms", "email", "self_link")
 
         /** What a branch side may hold: no waits and no branches inside a branch. */
         val PLAIN = TYPES - setOf("wait", "branch")
@@ -452,7 +456,14 @@ data class RuleFieldOption(
 )
 
 @Serializable
-data class RuleCan(val assign: Boolean = false, val edit: Boolean = false, val sms: Boolean = false, val email: Boolean = false)
+data class RuleCan(
+    val assign: Boolean = false,
+    val edit: Boolean = false,
+    val sms: Boolean = false,
+    val email: Boolean = false,
+    /** Applicant self-service is on and the website has an address (D355). */
+    @SerialName("self_link") val selfLink: Boolean? = null
+)
 
 /** What the editor's pickers offer (`rule_options`). */
 @Serializable

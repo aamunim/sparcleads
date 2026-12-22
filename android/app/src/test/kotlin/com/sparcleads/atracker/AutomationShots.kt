@@ -218,7 +218,7 @@ class AutomationShots {
                     RuleAction(
                         "branch",
                         conditions = listOf(RuleCondition("stage", ids = listOf("s1", "s2"))),
-                        then = listOf(RuleAction("next_call", unit = "hours", n = 2), RuleAction("notify", to = "owner")),
+                        then = listOf(RuleAction("next_call", unit = "hours", n = 2), RuleAction("self_link")),
                         otherwise = listOf(RuleAction("tag_remove", tagId = "t1"))
                     )
                 ),
