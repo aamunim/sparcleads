@@ -24,14 +24,14 @@ type Pipeline = {
   history: { from: string | null; to: string; at: string; note: string | null; by: string | null }[];
   follow_up: { due_at: string; note: string | null } | null;
   lost: { at: string; note: string | null; reason: string | null; by: string | null } | null;
-  admission: { admitted_at: string | null; cancelled_at: string | null; course: string | null; batch: string | null; section: string | null; student_ref: string | null } | null;
+  admission: { admitted_at: string | null; cancelled_at: string | null; cancel_reason?: string | null; course: string | null; batch: string | null; section: string | null; student_ref: string | null } | null;
 };
 type Fee = Omit<PayInfo, 'negotiations'> & {
   can_use: boolean; can_void: boolean; paid: number; due: number | null;
   negotiations: { id: string; course_id: string; paid: number; course: string; course_bn: string | null; status: string; numbers: { full: number; discount: number; final: number } }[];
   payments: { id: string; kind: string; receipt_no: string | null; amount: number; method: string; paid_at: string; received_by: string | null; voided_at: string | null }[];
 };
-export type LeadData = { papers: Papers | null; places: string[]; fee: Fee | null; got: Got; touches: Touch[]; pipeline: Pipeline | null; starred: boolean };
+export type LeadData = { papers: Papers | null; places: string[]; fee: Fee | null; got: Got; touches: Touch[]; pipeline: Pipeline | null; starred: boolean; canAdmit: boolean; canCancel: boolean };
 
 /** One lead with its newest calls, notes and stages. A merged lead gives the one it went into. */
 export async function readLead(id: string): Promise<LeadData | { error: string }> {
@@ -40,15 +40,16 @@ export async function readLead(id: string): Promise<LeadData | { error: string }
   if (error) return { error: error.message };
   const got = data as unknown as Got;
   if (got.redirect) return got.redirect === id ? { error: 'This lead no longer exists.' } : readLead(got.redirect);
-  const [touches, pipeline, star, papers, fee, places] = await Promise.all([
+  const [touches, pipeline, star, papers, fee, places, admit, cancel] = await Promise.all([
     supabase.rpc('lead_touches', { p_lead_id: id, p_limit: 10 }), supabase.rpc('lead_pipeline', { p_lead_id: id }),
     supabase.from('lead_stars').select('lead_id').eq('lead_id', id).limit(1), // row security: only my own stars
     supabase.rpc('lead_papers', { p_lead_id: id }), supabase.rpc('lead_fee', { p_lead_id: id }), supabase.rpc('paper_place_suggestions'),
+    supabase.rpc('can_mark_admitted'), supabase.rpc('can_cancel_admission'),
     supabase.rpc('touch_lead', { p_lead_id: id }), // counts as opened, as in the app
   ]);
   return {
     got, touches: (touches.data ?? []) as unknown as Touch[], pipeline: pipeline.data as unknown as Pipeline | null,
-    starred: !!star.data?.length,
+    starred: !!star.data?.length, canAdmit: admit.data === true, canCancel: cancel.data === true,
     papers: papers.data as unknown as Papers | null, places: (places.data ?? []) as unknown as string[], fee: fee.data as unknown as Fee | null,
   };
 }
@@ -122,8 +123,22 @@ export function LeadBody({ data, look, t, lang, back }: { data: LeadData; look: 
           stages={stages.filter((x) => x.id !== lead.stage_id)} people={people.filter((x) => x.id !== lead.assigned_to)}
         />
       ) : <p className="muted">{t('You can look at this lead, not change it.')}</p>}
+      {data.got.can_edit && data.canAdmit && (kind === 'open' || kind === 'lost') && (
+        <p style={{ margin: 0 }}><Link className="btn small" href={`/app/leads/${lead.id}/admit`}>{t('Admit')}</Link></p>
+      )}
       {p?.admission?.admitted_at && !p.admission.cancelled_at && (
         <p>{t('Admitted')}: {[p.admission.course, p.admission.batch, p.admission.section, p.admission.student_ref].filter(Boolean).join(' · ')}</p>
+      )}
+      {p?.admission?.cancelled_at && <p>{t('Admission cancelled')}{p.admission.cancel_reason && `: ${p.admission.cancel_reason}`}</p>}
+      {data.got.can_edit && data.canCancel && p?.admission?.admitted_at && !p.admission.cancelled_at && (
+        <details className="act">
+          <summary className="btn secondary small">{t('Cancel the admission')}</summary>
+          <ActForm back={back}>
+            <input type="hidden" name="id" value={lead.id} /><input type="hidden" name="do" value="cancel_admission" />
+            <label>{t('Why is it cancelled?')}<input name="note" required maxLength={200} /></label>
+            <button type="submit" className="danger">{t('Cancel the admission')}</button>
+          </ActForm>
+        </details>
       )}
       {p?.lost && <p>{t('Not now')}: {[p.lost.reason, p.lost.note].filter(Boolean).join(' · ')}</p>}
       <dl className="kv">

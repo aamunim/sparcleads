@@ -7,7 +7,7 @@ import { findSame, saveLead, type Same, type Saved } from '@/app/app/(in)/leads/
 import { useLang, useT } from '@/components/console/Lang';
 import { bdMobile } from '@/lib/publicForm';
 import { isHidden, isRequired, nextValues, ownFields, problems, sectionsOf, type FieldDef, type Rules, type Values } from '@/lib/webForm';
-import { Field, OwnInput, type Control } from './FormField';
+import { Field, OwnInput, type Control, unmark } from './FormField';
 
 type Option = { id: string; name: string };
 type TextKey = { [K in keyof Values]: Values[K] extends string ? K : never }[keyof Values];
@@ -83,7 +83,7 @@ export function LeadForm({ start: first, rules, defs, courses, sources, branches
   const need = (k: string) => isRequired(rules, k);
 
   return (
-    <form ref={box} className="lead-form" noValidate aria-busy={busy} onSubmit={(e) => { e.preventDefault(); save((e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'next'); }}>
+    <form ref={box} className="lead-form" noValidate aria-busy={busy} onChange={unmark(setBad)} onSubmit={(e) => { e.preventDefault(); save((e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'next'); }}>
       {saved && <p role="status" className="saved">{t('Lead added.')} <Link href={`/app/leads/${saved.id}`}>{saved.name}</Link></p>}
       <section className="card">
         <h2>{t('Who')}</h2>

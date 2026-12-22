@@ -8,7 +8,7 @@ import { useLang, useT } from '@/components/console/Lang';
 import { taka } from '@/lib/consoleUi';
 import { EMPTY, isHidden, isRequired, ownFields, type FieldDef, type Rules } from '@/lib/webForm';
 import { payCourses, payProblems, type PayInfo, type PayValues } from '@/lib/webPay';
-import { Field, OwnInput } from './FormField';
+import { Field, OwnInput, unmark } from './FormField';
 
 /** Takes a payment and goes to its receipt. */
 export function PayForm({ lead, info, rules, defs }: { lead: string; info: PayInfo; rules: Rules; defs: FieldDef[] }) {
@@ -46,7 +46,7 @@ export function PayForm({ lead, info, rules, defs }: { lead: string; info: PayIn
   };
 
   return (
-    <form ref={box} className="lead-form" noValidate aria-busy={busy} onSubmit={(e) => { e.preventDefault(); save(); }}>
+    <form ref={box} className="lead-form" noValidate aria-busy={busy} onChange={unmark(setBad)} onSubmit={(e) => { e.preventDefault(); save(); }}>
       <section className="card">
         <div className="fields">
           <Field name="course" label={t('Course')} required bad={bad.course} help={course && t('{0} due', taka(course.due))}>

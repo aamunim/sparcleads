@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { useLang, useT } from '@/components/console/Lang';
 import type { FieldDef } from '@/lib/webForm';
 
@@ -20,6 +20,12 @@ export function Field({ name, label, required, bad, help, children }: {
     </div>
   );
 }
+
+/** A field that was marked wrong is unmarked as soon as it changes; the next save looks again. Goes on the form. */
+export const unmark = (set: (f: (bad: Record<string, string>) => Record<string, string>) => void) => (e: FormEvent<HTMLFormElement>) => {
+  const name = (e.target as Element).closest('.field')?.querySelector('[id^="f-"]')?.id.slice(2);
+  if (name) set((bad) => (name in bad ? Object.fromEntries(Object.entries(bad).filter(([k]) => k !== name)) : bad));
+};
 
 /** One of the institution's own fields; several choices are kept joined with a comma. */
 export function OwnInput({ f, value: x, bad, onChange }: { f: FieldDef & { required: boolean }; value: string; bad?: string; onChange: (x: string) => void }) {
