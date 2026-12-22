@@ -9,6 +9,7 @@ import com.sparcleads.atracker.core.model.NotificationKind
 import com.sparcleads.atracker.core.model.NotificationsConfig
 import com.sparcleads.atracker.core.model.QuietHours
 import com.sparcleads.atracker.core.model.RoleChoice
+import com.sparcleads.atracker.core.model.SelfServiceConfig
 import com.sparcleads.atracker.core.model.WebAccessConfig
 import com.sparcleads.atracker.core.model.WebAccessInfo
 import com.sparcleads.atracker.core.ui.AppTheme
@@ -98,6 +99,27 @@ class TeamSettingsShots {
             }
         }
         rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/team-notifications.png")
+    }
+
+    @Test
+    fun applicantPage() {
+        rule.setContent {
+            AppTheme {
+                SelfServiceSettingsBody(
+                    cfg = SelfServiceConfig(),
+                    changed = true,
+                    loadError = null,
+                    error = null,
+                    saved = false,
+                    busy = false,
+                    onChange = {},
+                    onSave = {},
+                    onRetry = {},
+                    onBack = {}
+                )
+            }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/applicant-page-settings.png")
     }
 
     @Test

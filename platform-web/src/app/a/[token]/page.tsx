@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
-import { allowLookup } from '@/lib/verifyDocument';
+import { allowLookup, docTypeName } from '@/lib/verifyDocument';
 import { taka } from '@/lib/paymentLink';
 import { dhakaDay, dhakaTime, feeHead, fetchSelf, sessionCookie, stepMark, testCalendar, todo } from '@/lib/selfService';
 import CodeBox from './CodeBox';
@@ -59,7 +59,7 @@ export default async function SelfServicePage({ params }: Props) {
       <header style={{ background: '#1f6f4a', color: '#fff', padding: '12px 16px', margin: '-8px -8px 12px' }}>
         <strong>{college}</strong>
       </header>
-      <h1 style={{ fontSize: 22 }}>আসসালামু আলাইকুম, {info.first_name}</h1>
+      <h1 style={{ fontSize: 22 }}>{info.first_name ? `আসসালামু আলাইকুম, ${info.first_name}` : 'আসসালামু আলাইকুম'}</h1>
       {(info.course || info.year) && (
         <p>{[info.course?.name_bn || info.course?.name, info.year].filter(Boolean).join(' · ')}</p>
       )}
@@ -171,6 +171,22 @@ export default async function SelfServicePage({ params }: Props) {
                 <section>
                   <h2>কাগজপত্র</h2>
                   <PaperList token={token} papers={info.papers!} />
+                </section>
+              )}
+              {(info.documents?.length ?? 0) > 0 && (
+                <section>
+                  <h2>রসিদ ও চিঠি</h2>
+                  <ul>
+                    {info.documents!.map((d) => (
+                      <li key={d.key}>
+                        <a href={`/a/${token}/doc/${d.key}`}>
+                          {docTypeName(d.type)[1]} · {d.number}
+                        </a>
+                        {d.amount != null && ` · ${taka(d.amount)}`}
+                        {dhakaDay(d.at) && ` · ${dhakaDay(d.at)}`}
+                      </li>
+                    ))}
+                  </ul>
                 </section>
               )}
               {info.payment && (info.payment.token || info.payment.can_start) && (

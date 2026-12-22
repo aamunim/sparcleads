@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SELF_TOKEN } from "@/lib/selfService";
 import {
   bdMobile,
   CALL_TIMES,
@@ -256,6 +257,12 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
   const [phoneHint, setPhoneHint] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  // "Continue your application" (D333): the page asks for a code before it shows anything
+  const [next, setNext] = useState<string | null>(null);
+  const finish = (out: Record<string, unknown>) => {
+    if (typeof out.continue === "string" && SELF_TOKEN.test(out.continue)) setNext(out.continue);
+    setDone(true);
+  };
   const [verify, setVerify] = useState<{ id: string; masked: string } | null>(
     null,
   );
@@ -334,7 +341,7 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
         masked: out.masked as string,
       });
     }
-    setDone(true);
+    finish(out);
   }
 
   async function sendCode(e: React.FormEvent) {
@@ -348,7 +355,7 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
     setBusy(false);
     if (!out) return setError(errorText("network"));
     if (out.ok !== true) return setError(errorText("wrong_code"));
-    setDone(true);
+    finish(out);
   }
 
   async function resendCode() {
@@ -382,6 +389,29 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
               : "শীঘ্রই"}{" "}
             আপনাকে কল করবেন।
           </p>
+        )}
+        {next && (
+          <section>
+            <p>
+              <a
+                href={`/a/${next}`}
+                rel="noreferrer"
+                style={{
+                  display: "inline-block",
+                  padding: "10px 16px",
+                  borderRadius: 8,
+                  background: "#1f6f4a",
+                  color: "#fff",
+                  textDecoration: "none",
+                }}
+              >
+                আবেদন চালিয়ে যান ›
+              </a>
+            </p>
+            <p>
+              মোবাইলে আসা কোড দিয়ে ফর্ম পূরণ, কাগজ পাঠানো আর আবেদনের অবস্থা দেখতে পারবেন। এখনই বা পরে; পাতাটি সেভ করে রাখুন।
+            </p>
+          </section>
         )}
         {info.phone && (
           <p>

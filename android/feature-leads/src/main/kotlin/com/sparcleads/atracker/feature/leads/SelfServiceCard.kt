@@ -43,6 +43,7 @@ internal fun SelfServiceCard(repo: LeadRepository, leadId: String, zone: ZoneId,
     var reload by remember { mutableIntStateOf(0) }
     var error by remember { mutableStateOf<String?>(null) }
     var fresh by remember(leadId) { mutableStateOf<String?>(null) }
+    var showQr by remember { mutableStateOf(false) }
     var asking by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -68,6 +69,7 @@ internal fun SelfServiceCard(repo: LeadRepository, leadId: String, zone: ZoneId,
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             CapText(stringResource(S.string.ss_title))
             error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
+            if (s.active && s.fromForm) Text(stringResource(S.string.ss_from_form), style = At.type.bodySmall, color = c.textMuted)
             if (s.active) {
                 Text(stringResource(S.string.ss_active_x, LeadTime.day(s.expiresAt, zone).orEmpty()), style = At.type.body, color = c.text)
                 Text(
@@ -94,6 +96,9 @@ internal fun SelfServiceCard(repo: LeadRepository, leadId: String, zone: ZoneId,
                         runCatching { context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                     }, modifier = Modifier.weight(1f)) { Text(stringResource(S.string.rl_share)) }
                 }
+                OutlinedButton(onClick = {
+                    showQr = true
+                }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(S.string.ev_show_qr)) }
             }
             if (s.canSend) {
                 if (base == null) {
@@ -130,6 +135,7 @@ internal fun SelfServiceCard(repo: LeadRepository, leadId: String, zone: ZoneId,
             }
         }
     }
+    fresh?.takeIf { showQr }?.let { QrDialog(it, stringResource(S.string.ss_qr)) { showQr = false } }
     asking?.let { what ->
         AlertDialog(
             onDismissRequest = { asking = null },
