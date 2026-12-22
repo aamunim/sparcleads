@@ -83,3 +83,11 @@ Deno.test('unknown gateways and payments', async () => {
   assertEquals((await run({}, cb('x=1'))).res.status, 400);
   assertEquals((await run({ '/rpc/fee_pay_lookup': () => null })).res.status, 404);
 });
+
+Deno.test("Nagad's return is read without anybody's keys", async () => {
+  const r = await run(
+    { '/rpc/fee_pay_lookup': () => null },
+    cb('payment_ref_id=MDExMTE1NDk=', 'nagad'),
+  );
+  assertEquals(await r.res.text(), 'Unknown payment.');
+});

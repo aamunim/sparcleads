@@ -35,7 +35,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - [x] Speed check by role or member (D302).
 
 **Extras left for later**
-- Billing: Nagad, SSLCommerz, refunds, auto-renewal, bKash IPN.
+- Billing: SSLCommerz, refunds, auto-renewal, bKash IPN.
 - Lead sources: Facebook Lead Ads, Google Sheets.
 - Messaging (email done in D314 and D315): the AI picking whom to SMS (AI drafts and SMS sign-in done in D313).
 - Reports: Report Builder charts and export done in D195–D196, scheduled delivery in D197 and D311 (monthly, email). Still open: Excel/PDF attached to the email, WhatsApp to staff.
@@ -70,7 +70,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Web console for institutions (9.1).
 
 ## 3. Earlier backlog
-- Billing: delivery reports for the platform's SMS (SMS and AI from wallets done in D321); Nagad and SSLCommerz; gateway refunds; tokenised auto-renewal; bKash IPN; email staff on new support message; support voice notes and three-finger screenshot in the app.
+- Billing: delivery reports for the platform's SMS (SMS and AI from wallets done in D321); SSLCommerz; gateway refunds; tokenised auto-renewal; bKash IPN; email staff on new support message; support voice notes and three-finger screenshot in the app.
 - Lead sources: Facebook Lead Ads, Google Sheets.
 - Console: Bangla/English switch, "credits low" attention item, links from dead webhooks / failed SMS to the institution.
 - Messaging: email done in D314 and D315; SMS Center filters and delivery reports done in D312, AI drafts in D313.

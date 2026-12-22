@@ -3,7 +3,7 @@
 // record it as pending and send the payer on to the gateway's page (303, or JSON for scripts).
 
 import { adapterFor, type GatewayEnv, GatewayError } from '../_shared/billing/gateway.ts';
-import '../_shared/billing/bkash.ts';
+import '../_shared/billing/all.ts';
 import { type DbEnv, DbError, rpc } from '../_shared/billing/db.ts';
 
 export type Deps = { env: DbEnv & GatewayEnv; fetch: typeof fetch };

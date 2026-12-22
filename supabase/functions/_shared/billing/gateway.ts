@@ -53,10 +53,20 @@ export class GatewayError extends Error {
 
 export type AdapterFactory = (env: GatewayEnv, fetcher: typeof fetch) => GatewayAdapter | null;
 
-const factories = new Map<string, AdapterFactory>();
+/** Reads the payment id out of a callback; needs no keys. */
+export type IdReader = (params: URLSearchParams) => string | null;
 
-export function registerGateway(name: string, factory: AdapterFactory): void {
+const factories = new Map<string, AdapterFactory>();
+const readers = new Map<string, IdReader>();
+
+export function registerGateway(name: string, factory: AdapterFactory, reader: IdReader): void {
   factories.set(name, factory);
+  readers.set(name, reader);
+}
+
+/** For a callback that comes before we know whose keys to use; null for an unknown gateway. */
+export function idReader(name: string): IdReader | null {
+  return readers.get(name) ?? null;
 }
 
 /** The adapter for a gateway name, or null when unknown or its secrets are not set. */

@@ -4044,7 +4044,10 @@
     <string name="opay_hours">Hours a payment link stays open (1 to 168)</string>
     <string name="opay_k_app_key">App key</string>
     <string name="opay_k_app_secret">App secret</string>
+    <string name="opay_k_merchant_id">Merchant ID</string>
     <string name="opay_k_password">Password</string>
+    <string name="opay_k_private_key">Your private key</string>
+    <string name="opay_k_public_key">Nagad\'s public key</string>
     <string name="opay_k_username">Username</string>
     <string name="opay_keys_hint">%1$s gives these when you open a merchant account for online checkout. They are stored safely and never shown again.</string>
     <string name="opay_keys_saved">Keys are saved (%1$s). Leave a box empty to keep the stored key.</string>
@@ -4057,7 +4060,7 @@
     <string name="opay_off_hint">The stored keys are deleted too. Receipts already made stay.</string>
     <string name="opay_ready">Online payment is on. A paid link makes its receipt by itself.</string>
     <string name="opay_recent">Last tries</string>
-    <string name="opay_sub">Applicants pay fees with your own bKash merchant account</string>
+    <string name="opay_sub">Applicants pay fees with your own bKash or Nagad merchant account</string>
     <string name="opay_test_try">Test</string>
     <string name="opay_testing">Test mode: only the gateway\'s test account. No receipt is made, and applicants are not asked to pay on their own page.</string>
     <string name="opay_title">Online payment</string>
@@ -4240,7 +4243,7 @@
     <string name="ps_ai_t">Use the platform\'s AI</string>
     <string name="ps_credit">Credit left: %1$d</string>
     <string name="ps_sender">Sender: %1$s</string>
-    <string name="ps_sms_d">No SMS company or key needed. Each part of an SMS costs one credit.</string>
+    <string name="ps_sms_d">No SMS company needed. One credit for each part of an SMS.</string>
     <string name="ps_sms_empty">SMS credit is used up. SMS wait until you top up in More → Plan and usage.</string>
     <string name="ps_sms_t">Use the platform\'s SMS</string>
     <string name="push_allow">Allow</string>

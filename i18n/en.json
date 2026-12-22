@@ -6021,7 +6021,7 @@
   "act_self_slot_cancelled": "Applicant cancelled the test time",
   "act_test_time_moved": "Test time moved",
   "opay_title": "Online payment",
-  "opay_sub": "Applicants pay fees with your own bKash merchant account",
+  "opay_sub": "Applicants pay fees with your own bKash or Nagad merchant account",
   "opay_module_off": "Turn on \"Online payment\" in Settings, Modules first.",
   "opay_not_ready": "Not connected yet. Choose the company and put in its keys.",
   "opay_testing": "Test mode: only the gateway's test account. No receipt is made, and applicants are not asked to pay on their own page.",
@@ -6064,7 +6064,7 @@
   "ev_cmp_funnel_x": "Contacted %1$d · Admitted %2$d",
   "ev_poster": "Poster to print (PDF)",
   "ps_sms_t": "Use the platform's SMS",
-  "ps_sms_d": "No SMS company or key needed. Each part of an SMS costs one credit.",
+  "ps_sms_d": "No SMS company needed. One credit for each part of an SMS.",
   "ps_ai_t": "Use the platform's AI",
   "ps_ai_d": "No key needed. Each AI answer costs one credit.",
   "ps_credit": "Credit left: %1$d",
@@ -6072,5 +6072,8 @@
   "ps_ai_empty": "AI credit is used up. Top up in More → Plan and usage.",
   "ps_sender": "Sender: %1$s",
   "smsc_credit_short": "Not enough SMS credit (needs %1$d, have %2$d)",
-  "smsc_credit_left": "%1$d credits left"
+  "smsc_credit_left": "%1$d credits left",
+  "opay_k_merchant_id": "Merchant ID",
+  "opay_k_public_key": "Nagad's public key",
+  "opay_k_private_key": "Your private key"
 }
