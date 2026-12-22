@@ -4,9 +4,10 @@ import { Icon } from '@/components/console/Icon';
 import { Card, Empty, PageHeader, Pill } from '@/components/console/ui';
 import { ActForm } from '@/components/web/ActForm';
 import { BulkBar, TickAll } from '@/components/web/LeadActs';
-import { LeadBody, readLead } from '@/components/web/LeadDetail';
+import { readLead } from '@/components/web/LeadDetail';
 import { LeadFilters } from '@/components/web/LeadFilters';
 import { LeadKeys } from '@/components/web/LeadKeys';
+import { LeadPanel } from '@/components/web/LeadPanel';
 import { serverSupabase } from '@/lib/supabase/server';
 import { CHIPS, COLS_COOKIE, COLUMNS, columnsFrom, filtered, hrefWith, isId, listParams, OUTCOME, pageOf, PAGE_SIZE, RATING, when, type Query } from '@/lib/webLeads';
 import { choicesFor, itemName, leadViews, lookups } from '@/lib/webLookups';
@@ -115,18 +116,7 @@ export default async function WebLeads({ searchParams }: { searchParams: Promise
             </ActForm>
           )}
         </Card>
-        {open && lead && (
-          <aside className="card lead-panel" aria-label={t('The chosen lead')}>
-            <div className="card-head">
-              <h2>{'error' in lead ? t('Lead') : lead.got.lead.name || t('No name')}</h2>
-              <div className="actions">
-                {!('error' in lead) && <Link className="btn secondary small" href={`/app/leads/${lead.got.lead.id}`}>{t('Full page')}</Link>}
-                <Link className="btn ghost small" href={hrefWith(q, { lead: '' })} scroll={false} aria-label={t('Close')}><Icon name="close" size={16} /></Link>
-              </div>
-            </div>
-            {'error' in lead ? <p role="alert" className="error">{t(lead.error)}</p> : <LeadBody data={lead} look={look} t={t} lang={lang} back={hrefWith(q, {})} />}
-          </aside>
-        )}
+        {open && lead && <LeadPanel data={lead} look={look} t={t} lang={lang} back={hrefWith(q, {})} close={hrefWith(q, { lead: '' })} />}
       </div>
       {pages > 1 && (
         <nav className="row" aria-label={t('Pages')}>

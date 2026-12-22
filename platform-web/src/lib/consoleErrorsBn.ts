@@ -166,4 +166,5 @@ export const ERRORS_BN: [en: string, bn: string][] = [
   ['Please write the note.', 'নোটটা লিখুন।'],
   ['A note can be at most 2,000 characters.', 'নোট সর্বোচ্চ 2,000 অক্ষরের হতে পারে।'],
   ['{0} cannot see leads of these courses.', '{0} এই কোর্সগুলোর লিড দেখতে পান না।'],
+  ['You can\'t see the Students tab.', 'স্টুডেন্ট পেজ দেখার অনুমতি আপনার নেই।'],
 ];

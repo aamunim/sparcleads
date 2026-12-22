@@ -7,6 +7,7 @@ import { ERRORS_BN } from './consoleErrorsBn';
 import { WEB_BN } from './webBn';
 import { CODE_ERROR, NEXT_CALLS, WEB_NAV } from './web';
 import { CHIPS, COLUMNS, OUTCOME, RATING, SORTS } from './webLeads';
+import { STUDENT_CHIPS, STUDENT_SORTS } from './webStudents';
 import { asLang, errorBn, makeT, translate } from './consoleText';
 import { INSTITUTION_TABS, INSTITUTION_VIEWS, NAV, attentionItems, greeting } from './consoleUi';
 
@@ -42,7 +43,7 @@ describe('the console in Bangla', () => {
       ...INSTITUTION_TABS.map((x) => x.label), ...INSTITUTION_VIEWS.map((x) => x.label), ...NAV.flatMap((g) => [g.title, ...g.items.map((i) => i.label)]),
       greeting(),
       ...Object.values(CODE_ERROR), ...NEXT_CALLS.map((x) => x.label), ...WEB_NAV.flatMap((g) => [g.title, ...g.items.map((i) => i.label)]),
-      ...[...CHIPS, ...COLUMNS, ...SORTS, ...Object.values(RATING)].map((x) => x.label), ...Object.values(OUTCOME),
+      ...[...STUDENT_CHIPS, ...STUDENT_SORTS, ...CHIPS, ...COLUMNS, ...SORTS, ...Object.values(RATING)].map((x) => x.label), ...Object.values(OUTCOME),
     ];
     expect(lists.filter((x) => !(x in BN) && !(x in WEB_BN))).toEqual([]);
     expect(Object.keys(WEB_BN).filter((x) => x in BN)).toEqual([]);

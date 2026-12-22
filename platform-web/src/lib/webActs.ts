@@ -89,5 +89,5 @@ export function outcome(data: unknown): { done: number; skipped: number; error: 
   };
 }
 
-/** Only an address of the leads pages, so a form cannot send a person elsewhere. */
-export const safeBack = (v: string): string => (/^\/app\/leads(\/[0-9a-f-]{36})?(\?[^#\\\s]*)?$/i.test(v) ? v : '/app/leads');
+/** Only an address of the leads and students pages, so a form cannot send a person elsewhere. */
+export const safeBack = (v: string): string => (/^\/app\/(leads(\/[0-9a-f-]{36})?|students)(\?[^#\\\s]*)?$/i.test(v) ? v : '/app/leads');
