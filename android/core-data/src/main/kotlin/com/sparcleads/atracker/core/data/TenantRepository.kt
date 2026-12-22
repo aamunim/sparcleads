@@ -162,6 +162,15 @@ class TenantRepository(private val api: SupabaseRpc, private val devicePrefs: De
         }
     )
 
+    /** Changes a member's sign-in email at once, without a confirm link (D310). */
+    suspend fun setMemberEmail(userId: String, email: String): Result<Unit> = api.rpcUnit(
+        "admin_set_user_email",
+        buildJsonObject {
+            put("p_user_id", userId)
+            put("p_email", email.trim())
+        }
+    )
+
     /** Branches, departments and classes (D287), for a member's Area. */
     suspend fun structure(): Result<com.sparcleads.atracker.core.model.Structure> = api.rpc("structure_get")
 

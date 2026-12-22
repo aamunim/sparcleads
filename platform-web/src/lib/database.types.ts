@@ -5287,6 +5287,9 @@ isOneToOne: false
 "add_negotiation_event":
 { Args: { "p_amount": number,"p_kind": string,"p_neg_id": string,"p_note"?: string }; Returns: undefined
                            },
+"admin_set_user_email":
+{ Args: { "p_email": string,"p_user_id": string }; Returns: undefined
+                           },
 "admission_batches":
 { Args: { "p_course_id": string,"p_year_id"?: string }; Returns: Json
                            },
@@ -5610,6 +5613,9 @@ isOneToOne: false
                            },
 "can_see_reports":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"can_see_staff_photo":
+{ Args: { "p_user_id": string }; Returns: boolean
                            },
 "can_see_students":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -7154,6 +7160,9 @@ isOneToOne: false
                            },
 "solve_crash":
 { Args: { "p_id": string,"p_solved": boolean }; Returns: undefined
+                           },
+"staff_photos":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "staff_security":
 { Args: Record<PropertyKey, never>; Returns: Json

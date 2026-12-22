@@ -61,6 +61,7 @@ import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.OutlinedTextField
 import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.RowGroup
+import com.sparcleads.atracker.core.ui.StaffAvatar
 import com.sparcleads.atracker.core.ui.TextButton
 import kotlinx.coroutines.launch
 
@@ -88,6 +89,7 @@ fun MembersScreen(
     var created by remember { mutableStateOf<CreatedInvite?>(null) }
     var editing by remember { mutableStateOf<MemberRow?>(null) }
     var inviteRole by remember { mutableStateOf<PendingInvite?>(null) }
+    var emailOf by remember { mutableStateOf<MemberRow?>(null) }
     var security by remember { mutableStateOf(false) }
     if (security) {
         StaffSecurityScreen(repo, canSignOut, canReset, onBack = { security = false })
@@ -132,6 +134,16 @@ fun MembersScreen(
             }
         }, onDismiss = { inviteRole = null })
     }
+    emailOf?.let { m ->
+        MemberEmailDialog(m, onSave = { email ->
+            repo.setMemberEmail(m.userId, email).onSuccess {
+                emailOf = null
+                editing = null
+                error = null
+                reload()
+            }.exceptionOrNull()?.message
+        }, onDismiss = { emailOf = null })
+    }
     editing?.let { m ->
         var practice by remember(m.userId) { mutableStateOf<Map<String, String>?>(null) }
         LaunchedEffect(m.userId) { if (canSeeTraining) repo.practiceProgressOf(m.userId).onSuccess { practice = it } }
@@ -146,7 +158,7 @@ fun MembersScreen(
                     }
                     .onFailure { e -> error = e.message }
             }
-        }, onDismiss = { editing = null })
+        }, onEmail = if (canScope) ({ emailOf = m }) else null, onDismiss = { editing = null })
     }
 
     val c = At.colors
@@ -212,7 +224,7 @@ fun MembersScreen(
                                     sub = listOfNotNull(m.email, if (m.status != "active") stringResource(S.string.members_off) else null)
                                         .joinToString(" · "),
                                     subColor = if (m.status != "active") c.danger.fg else c.textMuted,
-                                    avatar = { Avatar(name, tone = roleTone(m.roleKey), letters = 2) },
+                                    avatar = { StaffAvatar(m.userId, name, tone = roleTone(m.roleKey)) },
                                     onClick = if (m.me) null else ({ editing = m })
                                 ) { roleName(m)?.let { Pill(it, roleTone(m.roleKey)) } }
                             }
@@ -347,6 +359,7 @@ private fun MemberDialog(
     practice: Map<String, String>?,
     structure: Structure?,
     onSave: (String, Boolean, MemberArea?) -> Unit,
+    onEmail: (() -> Unit)?,
     onDismiss: () -> Unit
 ) {
     var role by remember { mutableStateOf(m.roleKey) }
@@ -366,6 +379,13 @@ private fun MemberDialog(
             ) { Text(stringResource(S.string.common_save)) }
         }
     ) {
+        if (onEmail != null) {
+            CapText(stringResource(S.string.mem_email))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(m.email ?: "—", modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                AtButton(stringResource(S.string.mem_email_change), onEmail, kind = ButtonKind.Tonal, compact = true)
+            }
+        }
         CapText(stringResource(S.string.members_role))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             roles.filter { it.canOffer || it.key == m.roleKey }.forEach { r ->

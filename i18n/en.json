@@ -5872,5 +5872,12 @@
   "scd_sample_batch": "Morning",
   "scd_save_view": "Save view",
   "scd_view_keeps": "A view keeps the chip, the course and the sort.",
-  "scd_view_delete": "Delete view"
+  "scd_view_delete": "Delete view",
+  "acc_photo_who": "People in your institution see your photo.",
+  "mem_email": "Sign-in email",
+  "mem_email_change": "Change",
+  "mem_email_title": "Change the email of %1$s",
+  "mem_email_body": "It changes at once, without a confirm link. From then on they sign in with the new email, and password reset mails go there. Check the spelling.",
+  "mem_email_new": "New email",
+  "mem_email_now": "Change email now"
 }

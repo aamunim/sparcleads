@@ -6,6 +6,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -53,10 +54,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
@@ -308,8 +311,13 @@ fun Avatar(
     tone: Tone = toneFor(name),
     size: Dp = 44.dp,
     ring: Boolean = false,
-    letters: Int = 1
+    letters: Int = 1,
+    photo: ImageBitmap? = null
 ) {
+    if (photo != null) {
+        Image(photo, null, modifier.size(size).clip(CircleShape), contentScale = ContentScale.Crop)
+        return
+    }
     val initials = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.take(letters)
         .joinToString("") { it.first().uppercase() }.ifEmpty { "?" }
     Box(

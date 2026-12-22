@@ -38,13 +38,13 @@ import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtSheet
 import com.sparcleads.atracker.core.ui.AtSpace
 import com.sparcleads.atracker.core.ui.AtTopBar
-import com.sparcleads.atracker.core.ui.Avatar
 import com.sparcleads.atracker.core.ui.Banner
 import com.sparcleads.atracker.core.ui.ButtonKind
 import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.RowGroup
+import com.sparcleads.atracker.core.ui.StaffAvatar
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.Instant
 import kotlinx.coroutines.launch
@@ -176,7 +176,7 @@ private fun StaffLine(m: StaffMember, now: Instant, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Avatar(m.name.ifBlank { "?" }, tone = if (m.meetsRules) c.neutral else c.danger, letters = 2)
+        StaffAvatar(m.userId, m.name.ifBlank { "?" }, tone = if (m.meetsRules) c.neutral else c.danger)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(m.name.ifBlank { "—" }, style = At.type.name, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(staffFacts(m, now), style = At.type.bodySmall, color = c.textMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)

@@ -58,6 +58,7 @@ import com.sparcleads.atracker.core.ui.FilterPill
 import com.sparcleads.atracker.core.ui.ListLine
 import com.sparcleads.atracker.core.ui.RowGroup
 import com.sparcleads.atracker.core.ui.SectionCard
+import com.sparcleads.atracker.core.ui.StaffAvatar
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.launch
@@ -225,6 +226,7 @@ private fun Podium(top: List<BoardRow>, onOpen: (String) -> Unit) {
             AtCard(Modifier.weight(1f), onClick = { onOpen(r.userId) }) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(medal, style = At.type.title)
+                    StaffAvatar(r.userId, r.name, size = 40.dp)
                     Text(r.name.substringBefore(' '), style = At.type.name, maxLines = 1)
                     Text("${r.total}", style = At.type.number, color = c.primary)
                     Text(
@@ -264,7 +266,12 @@ private fun BoardLine(r: BoardRow, mine: Boolean, onClick: () -> Unit) {
         title = r.name,
         sub = listOfNotNull(r.level?.let { "${it.icon} ${it.name}" }, if (r.streak > 0) "🔥 ${r.streak}" else null).joinToString(" · "),
         modifier = if (mine) Modifier.clip(AtShape.control).background(c.info.bg) else Modifier,
-        leading = { Text("#${r.rank}", style = At.type.name, modifier = Modifier.width(36.dp)) },
+        leading = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("#${r.rank}", style = At.type.name, modifier = Modifier.width(36.dp))
+                StaffAvatar(r.userId, r.name, size = 36.dp)
+            }
+        },
         onClick = onClick
     ) { Text("${r.total}", style = At.type.name) }
 }
