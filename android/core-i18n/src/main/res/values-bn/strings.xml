@@ -3965,7 +3965,7 @@
     <string name="phn_paste">পেস্ট</string>
     <string name="phn_paste_none">কপি করা লেখায় কোনো মোবাইল নম্বর পাওয়া যায়নি</string>
     <string name="phn_picked">%1$dটি নম্বর বাছাই করা হয়েছে</string>
-    <string name="phn_privacy">তালিকাটি শুধু এই ফোনেই পড়া হয়। আপনি নম্বর বেছে সেভ না করা পর্যন্ত কিছুই পাঠানো হয় না।</string>
+    <string name="phn_privacy">কোনগুলো আগে থেকেই লিড তা দেখাতে তালিকার নম্বরগুলো সার্ভারে পাঠানো হয়। শুধু আপনি যেগুলো বেছে নেন সেগুলোই সেভ হয়।</string>
     <string name="phn_rest_kept">বাকি %1$dটি নম্বর ড্রাফটে আছে</string>
     <string name="phn_search">নম্বর বা নাম খুঁজুন</string>
     <string name="phn_times">%1$d বার</string>

@@ -202,6 +202,7 @@ update public.platform_config set value = 'true' where key = 'self_serve_signup'
 2. Vercel → **Settings → Environment Variables**-এ যোগ করুন:
    - `NEXT_PUBLIC_SUPABASE_URL`;
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`।
+   - `NEXT_PUBLIC_PUBLISHER_NAME` আর `NEXT_PUBLIC_PRIVACY_EMAIL`: প্রাইভেসি পাতায় দেখায়, Play Console এ দুটো চায় (`docs/play/data-safety.md`)।
 3. GitHub → environment `web-production` বানান:
    - secret: `VERCEL_TOKEN`;
    - variables: `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`। এগুলো পাবেন Vercel project settings-এ, বা `vercel link` চালালে তৈরি হওয়া `.vercel/project.json`-এ।

@@ -33,6 +33,8 @@ Admission Tracker দিয়ে স্কুল, কলেজ আর কোচ
 - ভর্তি, কাগজপত্র, ফি ও রসিদ, সেকশনের আসন, রিপোর্ট আর টিম লিডারবোর্ড।
 - বাংলা ও ইংরেজি, লাইট ও ডার্ক মোড।
 
+Privacy policy text and the Data safety answers: `data-safety.md` (D304).
+
 ## Call log permission (decision: keep it, D299)
 
 `READ_CALL_LOG` stays in the Play build. Play Console → App content → **Sensitive permissions → Call log**:
