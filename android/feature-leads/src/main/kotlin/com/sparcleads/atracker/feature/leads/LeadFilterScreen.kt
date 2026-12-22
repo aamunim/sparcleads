@@ -44,8 +44,10 @@ import com.sparcleads.atracker.core.model.DayRange
 import com.sparcleads.atracker.core.model.FilterField
 import com.sparcleads.atracker.core.model.FilterLists
 import com.sparcleads.atracker.core.model.LeadFilters
+import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.SavedFilter
+import com.sparcleads.atracker.core.model.ViewRole
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -231,7 +233,10 @@ fun LeadFilterBody(
     /** How many leads the picks would show, for the Show button (D278); null when unknown. */
     countFor: (suspend (LeadFilters) -> Int?)? = null,
     onApply: (LeadFilters) -> Unit,
-    onSave: (name: String, shared: Boolean, LeadFilters) -> Unit,
+    sort: LeadSort = LeadSort.NEXT_CALL,
+    roles: List<ViewRole> = emptyList(),
+    onApplyView: (SavedFilter) -> Unit = {},
+    onSave: (ViewEdit) -> Unit,
     onDeleteSaved: (SavedFilter) -> Unit,
     onBack: () -> Unit
 ) {
@@ -251,6 +256,7 @@ fun LeadFilterBody(
     val keys = sheetKeys(order, aiChance)
     var opened by rememberSaveable { mutableStateOf(keys.take(2).toSet() + keys.filter { picks(it, start) > 0 }) }
     var naming by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<SavedFilter?>(null) }
     var deleting by remember { mutableStateOf<SavedFilter?>(null) }
     // 📅 custom days (§2.5): the range being picked and where it goes
     var picking by remember { mutableStateOf<Pair<String?, (String?) -> Unit>?>(null) }
@@ -262,10 +268,14 @@ fun LeadFilterBody(
         }
     }
 
-    if (naming) {
-        SaveFilterDialog(canShare, onDismiss = { naming = false }) { name, shared ->
+    if (naming || editing != null) {
+        val close = {
             naming = false
-            onSave(name, shared, f)
+            editing = null
+        }
+        SaveViewDialog(editing, canShare, roles, sort, f, onDismiss = close) {
+            close()
+            onSave(it)
         }
     }
     deleting?.let { d ->
@@ -318,18 +328,7 @@ fun LeadFilterBody(
                 RowGroup(
                     rows = saved.map<SavedFilter, @Composable () -> Unit> { s ->
                         {
-                            ListLine(
-                                title = s.name,
-                                sub = stringResource(if (s.isShared) S.string.lfs_saved_shared else S.string.lfs_saved_mine),
-                                leading = { Icon(AtIcons.Bookmark, null, tint = if (s.isShared) c.primary else c.textMuted) },
-                                onClick = { onApply(LeadFilters.from(s.filters)) }
-                            ) {
-                                if (s.ownerId == me || (s.isShared && canShare)) {
-                                    IconButton(onClick = { deleting = s }) {
-                                        Icon(AtIcons.Trash2, stringResource(S.string.lf_shared_delete_a11y, s.name), tint = c.danger.fg)
-                                    }
-                                }
-                            }
+                            ViewLine(s, roles, onApply = { onApplyView(s) }, onEdit = { editing = s }, onDelete = { deleting = s })
                         }
                     }
                 )
@@ -712,41 +711,4 @@ internal fun DayRangeDialog(value: String?, onDismiss: () -> Unit, onPick: (Stri
             Text(stringResource(S.string.lfs_range_title), Modifier.padding(start = 24.dp, top = 16.dp))
         })
     }
-}
-
-@Composable
-private fun SaveFilterDialog(canShare: Boolean, onDismiss: () -> Unit, onSave: (String, Boolean) -> Unit) {
-    val c = At.colors
-    var name by remember { mutableStateOf("") }
-    var shared by remember { mutableStateOf(false) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = AtShape.dialog,
-        containerColor = c.surface,
-        title = { Text(stringResource(S.string.lfs_save), style = At.type.heading) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it.take(40) },
-                    label = { Text(stringResource(S.string.lfs_name)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                if (canShare) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(S.string.lfs_share), style = At.type.body, color = c.text)
-                            Text(stringResource(S.string.lfs_share_sub), style = At.type.bodySmall, color = c.textMuted)
-                        }
-                        Switch(checked = shared, onCheckedChange = { shared = it })
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            AtButton(stringResource(S.string.common_save), { onSave(name, shared) }, enabled = name.isNotBlank(), compact = true)
-        },
-        dismissButton = { AtButton(stringResource(S.string.common_cancel), onDismiss, kind = ButtonKind.Ghost, compact = true) }
-    )
 }

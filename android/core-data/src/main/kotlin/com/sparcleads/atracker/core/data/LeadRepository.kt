@@ -122,6 +122,7 @@ import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.LeadVisits
 import com.sparcleads.atracker.core.model.Leaderboard
 import com.sparcleads.atracker.core.model.ListItem
+import com.sparcleads.atracker.core.model.ListViews
 import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.LotteriesPage
@@ -180,7 +181,6 @@ import com.sparcleads.atracker.core.model.RuleRuns
 import com.sparcleads.atracker.core.model.RuleTestResult
 import com.sparcleads.atracker.core.model.RulesList
 import com.sparcleads.atracker.core.model.SameNumberLead
-import com.sparcleads.atracker.core.model.SavedFilter
 import com.sparcleads.atracker.core.model.SavedReport
 import com.sparcleads.atracker.core.model.ScoreBandCounts
 import com.sparcleads.atracker.core.model.ScoreSettings
@@ -337,21 +337,26 @@ class LeadRepository(private val api: SupabaseRpc) {
         )
     }
 
-    /** The person's own saved filters and those shared with everyone (row security picks them). */
-    suspend fun savedFilters(): Result<List<SavedFilter>> = api.guard {
-        api.supabase.postgrest.from("saved_filters").select {
-            order("sort_order", Order.ASCENDING)
-            order("name", Order.ASCENDING)
-        }.decodeList<SavedFilter>()
-    }
+    /** Saved views of the leads list (D306); row security and `list_views` decide which. */
+    suspend fun listViews(): Result<ListViews> = api.rpc("list_views")
 
-    suspend fun savedFilterSave(name: String, filters: JsonObject, shared: Boolean): Result<String> = api.rpc(
+    /** Adds ([id] null) or changes a view. [roles] limits a shared one; [sort] null keeps the list's sort. */
+    suspend fun savedFilterSave(
+        id: String?,
+        name: String,
+        filters: JsonObject,
+        shared: Boolean,
+        roles: List<String>,
+        sort: String?
+    ): Result<String> = api.rpc(
         "saved_filter_save",
         buildJsonObject {
-            put("p_id", JsonNull)
+            put("p_id", id)
             put("p_name", name)
             put("p_filters", filters)
             put("p_shared", shared)
+            put("p_roles", if (roles.isEmpty()) JsonNull else buildJsonArray { roles.forEach { add(JsonPrimitive(it)) } })
+            put("p_sort", sort)
         }
     )
 

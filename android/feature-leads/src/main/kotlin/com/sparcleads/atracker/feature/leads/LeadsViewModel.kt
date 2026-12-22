@@ -41,6 +41,7 @@ data class LeadsState(
     val filterLists: FilterLists = FilterLists(),
     val savedFilters: List<SavedFilter> = emptyList(),
     val canShareFilters: Boolean = false,
+    val viewRoles: List<com.sparcleads.atracker.core.model.ViewRole> = emptyList(),
     val me: String? = null,
     val filterError: String? = null,
     /** Next-call counts for the filter chips (D274). */
@@ -97,6 +98,7 @@ class LeadsViewModel(
 
     init {
         loadCounters()
+        loadViews()
         viewModelScope.launch { repo.lookups().onSuccess { l -> _state.value = _state.value.copy(lookups = l) } }
         viewModelScope.launch { repo.aiChanceCanView().onSuccess { v -> _state.value = _state.value.copy(aiChance = v) } }
         viewModelScope.launch {
@@ -127,20 +129,39 @@ class LeadsViewModel(
                 repo.filterLists().onSuccess { l -> _state.value = _state.value.copy(filterLists = l) }
             }
         }
-        viewModelScope.launch { repo.savedFilters().onSuccess { l -> _state.value = _state.value.copy(savedFilters = l) } }
+        loadViews()
         viewModelScope.launch { repo.nextCallCounts().onSuccess { n -> _state.value = _state.value.copy(nextCallCounts = n) } }
         viewModelScope.launch {
             repo.leadFilterSettings().onSuccess { i ->
-                _state.value = _state.value.copy(canShareFilters = i.canEdit, filterOrder = LeadFiltersConfig.from(i.value).fields)
+                _state.value = _state.value.copy(filterOrder = LeadFiltersConfig.from(i.value).fields)
             }
         }
     }
 
-    fun saveFilter(name: String, shared: Boolean, filters: LeadFilters) {
+    private fun loadViews() {
+        viewModelScope.launch {
+            repo.listViews().onSuccess { r ->
+                _state.value = _state.value.copy(savedFilters = r.views, canShareFilters = r.canShare, viewRoles = r.roles)
+            }
+        }
+    }
+
+    /** A view's filters and sort; tapping the view that is showing goes back to the plain list. */
+    fun applyView(view: SavedFilter) {
+        val q = _state.value.query
+        if (view.matches(q.filters, q.sort.key)) {
+            change(q.copy(filters = LeadFilters(), sort = LeadSort.NEXT_CALL))
+            return
+        }
+        val sort = LeadSort.entries.firstOrNull { it.key == view.sort && (!it.ai || _state.value.aiChance) }
+        change(q.copy(filters = LeadFilters.from(view.filters), sort = sort ?: q.sort))
+    }
+
+    fun saveFilter(edit: ViewEdit) {
         _state.value = _state.value.copy(filterError = null)
         viewModelScope.launch {
-            repo.savedFilterSave(name.trim(), filters.toJson(), shared)
-                .onSuccess { repo.savedFilters().onSuccess { l -> _state.value = _state.value.copy(savedFilters = l) } }
+            repo.savedFilterSave(edit.id, edit.name.trim(), edit.filters.toJson(), edit.shared, edit.roles, edit.sort)
+                .onSuccess { loadViews() }
                 .onFailure { _state.value = _state.value.copy(filterError = it.message) }
         }
     }
