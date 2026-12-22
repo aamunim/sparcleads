@@ -2,6 +2,7 @@ package com.sparcleads.atracker.core.data
 
 import android.content.Context
 import com.sparcleads.atracker.core.model.LeadFilters
+import com.sparcleads.atracker.core.model.LeadGroup
 import com.sparcleads.atracker.core.model.LeadSort
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -39,6 +40,7 @@ object LeadsPinStore {
         put("closed", q.includeClosed)
         put("ai_hot", q.aiHot)
         put("filters", q.filters.toJson())
+        q.group?.let { put("group", it.key) }
     }
 
     fun decode(o: JsonObject): LeadQuery {
@@ -50,7 +52,8 @@ object LeadsPinStore {
             starred = flag("starred"),
             includeClosed = flag("closed"),
             aiHot = flag("ai_hot"),
-            filters = (o["filters"] as? JsonObject)?.let { LeadFilters.from(it) } ?: LeadFilters()
+            filters = (o["filters"] as? JsonObject)?.let { LeadFilters.from(it) } ?: LeadFilters(),
+            group = LeadGroup.of(o["group"]?.jsonPrimitive?.contentOrNull)
         )
     }
 }

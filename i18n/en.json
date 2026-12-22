@@ -5850,5 +5850,14 @@
   "cd_sample_name": "Tanvir Hasan",
   "cd_sample_person": "Rakib Hasan",
   "cd_sample_guardian": "Abdul Karim",
-  "cd_pick": "%1$d. %2$s"
+  "cd_pick": "%1$d. %2$s",
+  "leads_group": "Group",
+  "leads_group_chip": "Group: %1$s",
+  "leads_group_none": "No groups",
+  "leads_group_stage": "Stage",
+  "leads_group_head": "%1$s · %2$d",
+  "leads_group_nobody": "Nobody yet",
+  "leads_group_empty": "Not set",
+  "view_keep_group": "Keep the grouping: %1$s",
+  "board_all_courses": "All courses"
 }

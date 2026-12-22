@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.sparcleads.atracker.core.data.LeadQuery
 import com.sparcleads.atracker.core.model.DuplicateLead
 import com.sparcleads.atracker.core.model.FieldCondition
 import com.sparcleads.atracker.core.model.FieldDef
@@ -14,6 +15,7 @@ import com.sparcleads.atracker.core.model.FormRules
 import com.sparcleads.atracker.core.model.FormSection
 import com.sparcleads.atracker.core.model.LeadDraft
 import com.sparcleads.atracker.core.model.LeadForm
+import com.sparcleads.atracker.core.model.LeadGroup
 import com.sparcleads.atracker.core.model.LeadRow
 import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.Lookups
@@ -119,6 +121,17 @@ class LeadsShots {
     @Test fun list() = shot(
         "leads",
         state = LeadsState(rows = rows, total = 1284, lookups = lookups, loading = false, counters = LeadCounters(5, 14, 8, 21))
+    )
+
+    @Test fun listByStage() = shot(
+        "leads-grouped",
+        state = LeadsState(
+            rows = rows.sortedBy { it.stageId }.map { r -> r.copy(groupKey = r.stageId, groupN = rows.count { it.stageId == r.stageId }) },
+            query = LeadQuery(group = LeadGroup.STAGE),
+            total = 5,
+            lookups = lookups,
+            loading = false
+        )
     )
 
     @Test fun listDark() = shot(

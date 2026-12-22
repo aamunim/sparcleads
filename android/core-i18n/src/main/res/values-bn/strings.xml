@@ -983,6 +983,7 @@
     <string name="bld_weekdays_sun">রবি,সোম,মঙ্গল,বুধ,বৃহস্পতি,শুক্র,শনি</string>
     <string name="bld_year_before">এক বছর আগে</string>
     <string name="bld_yes">হ্যাঁ</string>
+    <string name="board_all_courses">সব কোর্স</string>
     <string name="board_drop_hint">উপরের কোনো ধাপের ওপর ছেড়ে দিন</string>
     <string name="board_empty">এখানে কোনো লিড নেই</string>
     <string name="board_hint">কার্ড চেপে ধরলে ধাপ বদলানো ও অন্য কাজ</string>
@@ -3233,6 +3234,13 @@
     <string name="leads_dups_a11y">সম্ভাব্য একই লিড</string>
     <string name="leads_empty_body">＋ দিয়ে প্রথম লিড যোগ করুন।</string>
     <string name="leads_empty_title">এখনো কোনো লিড নেই</string>
+    <string name="leads_group">গ্রুপ</string>
+    <string name="leads_group_chip">গ্রুপ: %1$s</string>
+    <string name="leads_group_empty">দেওয়া নেই</string>
+    <string name="leads_group_head">%1$s · %2$d</string>
+    <string name="leads_group_nobody">এখনো কারও দায়িত্বে নেই</string>
+    <string name="leads_group_none">গ্রুপ ছাড়া</string>
+    <string name="leads_group_stage">ধাপ</string>
     <string name="leads_handovers_a11y">হাতবদল</string>
     <string name="leads_list_a11y">তালিকা ভিউ</string>
     <string name="leads_list_view">তালিকা</string>
@@ -5621,6 +5629,7 @@
     <string name="view_edit">ভিউ বদলান</string>
     <string name="view_edit_a11y">%1$s বদলান</string>
     <string name="view_everyone">সবাই</string>
+    <string name="view_keep_group">গ্রুপ রাখুন: %1$s</string>
     <string name="view_keep_sort">সাজানো রাখুন: %1$s</string>
     <string name="view_new_filters">এখন বাছা ফিল্টার বসান</string>
     <string name="view_roles_hint">কারা দেখবেন</string>

@@ -40,7 +40,11 @@ data class LeadRow(
     /** Today's WhatsApp opens (D242); null when none. */
     val wa: WaToday? = null,
     /** The last call or note (D277); null when there is none. */
-    @SerialName("last_touch") val lastTouch: LastTouch? = null
+    @SerialName("last_touch") val lastTouch: LastTouch? = null,
+    /** On a grouped list (D308): the group's id or value (null = none), how many leads it has, and a person's name. */
+    @SerialName("group_key") val groupKey: String? = null,
+    @SerialName("group_n") val groupN: Int? = null,
+    @SerialName("group_label") val groupLabel: String? = null
 ) {
     /** What the card shows under the name: phone, else WhatsApp number or @username. */
     val contact: String? get() = phone ?: whatsappNumber ?: whatsappUsername?.let { "@$it" }
@@ -236,6 +240,19 @@ enum class LeadSort(val key: String) {
 
     /** The AI sorts, shown only to people who may see the AI chance. */
     val ai: Boolean get() = key.startsWith("ai_")
+}
+
+/** One group after another on the Leads list (D308), each in the chosen sort. */
+enum class LeadGroup(val key: String) {
+    STAGE("stage"),
+    COURSE("course"),
+    ASSIGNED("assigned_to"),
+    SOURCE("source"),
+    RATING("rating");
+
+    companion object {
+        fun of(key: String?): LeadGroup? = entries.firstOrNull { it.key == key }
+    }
 }
 
 /** What the Add / Edit lead form holds while typing (§2.10); also the body of a draft (§2.55). */

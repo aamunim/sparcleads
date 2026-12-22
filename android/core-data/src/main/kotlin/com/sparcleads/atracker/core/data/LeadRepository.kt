@@ -109,6 +109,7 @@ import com.sparcleads.atracker.core.model.LeadEmails
 import com.sparcleads.atracker.core.model.LeadFee
 import com.sparcleads.atracker.core.model.LeadFilterSettings
 import com.sparcleads.atracker.core.model.LeadFilters
+import com.sparcleads.atracker.core.model.LeadGroup
 import com.sparcleads.atracker.core.model.LeadGuardians
 import com.sparcleads.atracker.core.model.LeadPage
 import com.sparcleads.atracker.core.model.LeadPapers
@@ -291,7 +292,10 @@ data class LeadQuery(
     /** The "🔮 AI Hot" chip. */
     val aiHot: Boolean = false,
     /** The filter sheet (D236). */
-    val filters: LeadFilters = LeadFilters()
+    val filters: LeadFilters = LeadFilters(),
+    val group: LeadGroup? = null,
+    /** Only leads following this course's pipeline (D308, the board's course picker). */
+    val pipelineCourse: String? = null
 )
 
 /** Leads (RPCs of 20261202000900_leads_core.sql and 20261202001000_leads_list.sql). */
@@ -315,6 +319,8 @@ class LeadRepository(private val api: SupabaseRpc) {
                     query.nextCall?.let { put("next_call", it) }
                     if (query.includeClosed) put("closed", "include")
                     if (query.aiHot) put("ai_levels", strings(listOf("hot")))
+                    query.group?.let { put("group", it.key) }
+                    query.pipelineCourse?.let { put("pipeline_course", it) }
                 }
             )
         }
@@ -347,7 +353,8 @@ class LeadRepository(private val api: SupabaseRpc) {
         filters: JsonObject,
         shared: Boolean,
         roles: List<String>,
-        sort: String?
+        sort: String?,
+        group: String?
     ): Result<String> = api.rpc(
         "saved_filter_save",
         buildJsonObject {
@@ -357,6 +364,7 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_shared", shared)
             put("p_roles", if (roles.isEmpty()) JsonNull else buildJsonArray { roles.forEach { add(JsonPrimitive(it)) } })
             put("p_sort", sort)
+            put("p_group", group)
         }
     )
 

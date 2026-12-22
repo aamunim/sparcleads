@@ -39,6 +39,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,6 +73,7 @@ import com.sparcleads.atracker.core.data.LeadQuery
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.LeadRow
+import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.NextCallGroup
 import com.sparcleads.atracker.core.model.Stage
@@ -81,6 +83,7 @@ import com.sparcleads.atracker.core.ui.AtShape
 import com.sparcleads.atracker.core.ui.AtSpace
 import com.sparcleads.atracker.core.ui.Avatar
 import com.sparcleads.atracker.core.ui.CircleIconButton
+import com.sparcleads.atracker.core.ui.FilterPill
 import com.sparcleads.atracker.core.ui.Pill
 import java.time.Duration
 import java.time.Instant
@@ -120,10 +123,12 @@ class BoardViewModel(private val repo: LeadRepository, private val me: String?) 
     val columns: StateFlow<List<BoardColumn>> = _columns.asStateFlow()
 
     fun load(lookups: Lookups, query: LeadQuery) {
-        val stages = lookups.stages.filter { it.isOpen && it.isActive }.sortedBy { it.sortOrder }
+        // one course: only the stages of its pipeline (D305)
+        val stages = query.pipelineCourse?.let { lookups.openStagesFor(it) }
+            ?: lookups.stages.filter { it.isOpen && it.isActive }.sortedBy { it.sortOrder }
         _columns.value = stages.map { BoardColumn(it) }
         stages.forEach { stage ->
-            val q = query.copy(stageIds = listOf(stage.id), includeClosed = false)
+            val q = query.copy(stageIds = listOf(stage.id), includeClosed = false, group = null)
             viewModelScope.launch {
                 repo.page(q, me, offset = 0)
                     .onSuccess { page -> update(stage.id) { it.copy(rows = page.rows, total = page.total) } }
@@ -201,13 +206,17 @@ fun BoardView(
             }
         }
     }
-    LaunchedEffect(lookups, query, refreshKey) { vm.load(lookups, query) }
+    val courses = lookups.courses.filter { it.isActive }.sortedBy { it.sortOrder }
+    var courseId by rememberSaveable { mutableStateOf<String?>(null) }
+    val course = courseId?.takeIf { id -> courses.any { it.id == id } }
+    LaunchedEffect(lookups, query, refreshKey, course) { vm.load(lookups, query.copy(pipelineCourse = course)) }
     val lanes = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val current by remember { derivedStateOf { lanes.firstVisibleItemIndex } }
     val now = remember(columns) { Instant.now() }
     Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
         Column(Modifier.fillMaxSize()) {
+            if (courses.size > 1) BoardCourses(courses, course) { courseId = it }
             BoardHeader(
                 columns,
                 current,
@@ -258,6 +267,18 @@ fun BoardView(
                     .padding(horizontal = 14.dp, vertical = 10.dp)
             )
         }
+    }
+}
+
+/** Whose pipeline the board shows (D308): every course, or one with only its own stages and leads. */
+@Composable
+internal fun BoardCourses(courses: List<LookupItem>, picked: String?, onPick: (String?) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = AtSpace.screen, end = AtSpace.screen, top = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        FilterPill(stringResource(S.string.board_all_courses), picked == null, { onPick(null) })
+        courses.forEach { FilterPill(it.displayName(), picked == it.id, { onPick(it.id) }) }
     }
 }
 
