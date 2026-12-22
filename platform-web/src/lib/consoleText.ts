@@ -1,5 +1,6 @@
 import { BN } from './consoleBn';
 import { ERRORS_BN } from './consoleErrorsBn';
+import { WEB_BN } from './webBn';
 
 // The console in two languages (D327). The English text is the key, so a text without a Bangla one still shows.
 
@@ -26,7 +27,7 @@ export function errorBn(message: string): string | null {
 /** "{0} of {1}" with its values; in Bangla when there is one. */
 export function translate(lang: Lang, en: string, ...args: unknown[]): string {
   // A value from the database ("high_school") reads better with a space when it has no text of its own.
-  const text = (lang === 'bn' && (BN[en] ?? errorBn(en))) || (/^[a-z]+(_[a-z]+)+$/.test(en) ? en.replace(/_/g, ' ') : en);
+  const text = (lang === 'bn' && (BN[en] ?? WEB_BN[en] ?? errorBn(en))) || (/^[a-z]+(_[a-z]+)+$/.test(en) ? en.replace(/_/g, ' ') : en);
   return args.length ? text.replace(/\{(\d)\}/g, (_, i) => String(args[Number(i)] ?? '')) : text;
 }
 
