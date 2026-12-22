@@ -15,11 +15,12 @@ insert into public.memberships (institution_id, user_id, role_key) values
     ('11111111-1111-4111-8111-111111111111', 'b0000000-0000-4000-8000-00000000000b', 'owner');
 insert into public.platform_admins (user_id, role, full_name) values
     ('c0000000-0000-4000-8000-00000000000c', 'owner', 'Staff');
-insert into public.session_context (user_id, institution_id) values
-    ('a0000000-0000-4000-8000-00000000000a', '11111111-1111-4111-8111-111111111111'),
-    ('b0000000-0000-4000-8000-00000000000b', '11111111-1111-4111-8111-111111111111');
+insert into public.session_context (session_id, user_id, institution_id) values
+    ('5e550000-0000-4000-8000-00000000000a', 'a0000000-0000-4000-8000-00000000000a', '11111111-1111-4111-8111-111111111111'),
+    ('5e550000-0000-4000-8000-00000000000b', 'b0000000-0000-4000-8000-00000000000b', '11111111-1111-4111-8111-111111111111');
 create function pg_temp.as_user(p uuid) returns void language sql as $$
-    select set_config('request.jwt.claims', json_build_object('sub', p, 'role', 'authenticated', 'aal', 'aal2')::text, true)
+    select set_config('request.jwt.claims', json_build_object('sub', p, 'role', 'authenticated', 'aal', 'aal2',
+        'session_id', '5e550000-0000-4000-8000-00000000000' || left(p::text, 1))::text, true)
 $$;
 create function pg_temp.speed() returns boolean language sql as $$
     select (public.my_feature_flags() ->> 'speed_check')::boolean
