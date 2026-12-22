@@ -27,7 +27,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** A report as a table, ready to share as CSV, Excel or PDF (§4.7 "export CSV / Excel / PDF"). */
-internal class ReportTable(val title: String, val subtitle: String, val header: List<String>, val rows: List<List<Any?>>)
+internal class ReportTable(
+    val title: String,
+    val subtitle: String,
+    val header: List<String>,
+    val rows: List<List<Any?>>,
+    /** More sheets, in an Excel file only. */
+    val more: List<ReportTable> = emptyList()
+)
 
 internal object ReportExport {
     /** Writes the table in [format] ("csv", "xlsx" or "pdf") under the cache and opens the share sheet. */
@@ -38,7 +45,7 @@ internal object ReportExport {
             dir.listFiles()?.forEach { it.delete() }
             File(dir, "$safe.$format").apply {
                 when (format) {
-                    "xlsx" -> writeBytes(Xlsx.write(listOf(Xlsx.Sheet(t.title, listOf(t.header) + t.rows))))
+                    "xlsx" -> writeBytes(Xlsx.write((listOf(t) + t.more).map { Xlsx.Sheet(it.title, listOf(it.header) + it.rows) }))
                     "pdf" -> writePdf(this, t)
                     else -> writeText(Csv.write(t.header, t.rows.map { r -> r.map { it?.toString() } }), Charsets.UTF_8)
                 }
