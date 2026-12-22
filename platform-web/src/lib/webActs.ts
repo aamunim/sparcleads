@@ -71,6 +71,22 @@ export function actFrom({ get, ids, timeZone }: Get): Act | { error: string } {
     }
     case 'reopen':
       return { fn: 'reopen_lead', args: { p_lead_id: id, p_stage_id: get('value') || null, p_note: note }, done: 'Opened again.', bulk: false };
+    case 'paper': {
+      const status = ['received', 'not_needed'].includes(get('value')) ? get('value') : null;
+      return {
+        fn: 'set_lead_paper', done: 'Paper saved.', bulk: false,
+        args: { p_lead_id: id, p_paper_id: get('paper'), p_row: { status, copy_type: get('copy') === 'original' ? 'original' : 'photocopy', kept_at: get('kept').trim() || null, note } },
+      };
+    }
+    case 'paper_back':
+      return { fn: 'set_paper_returned', args: { p_lead_id: id, p_paper_id: get('paper'), p_returned: get('value') === '1' }, done: get('value') === '1' ? 'Handed back.' : 'Marked as back with us.', bulk: false };
+    case 'paper_place':
+      return { fn: 'set_paper_folder', args: { p_lead_id: id, p_kept_at: get('kept').trim() || null }, done: 'Place saved.', bulk: false };
+    case 'paper_file': {
+      const accept = get('value') === '1';
+      if (!accept && !note) return { error: 'Say what is wrong, so that the applicant can fix it.' };
+      return { fn: 'paper_file_review', args: { p_id: get('file'), p_accept: accept, p_reason: accept ? null : note }, done: accept ? 'Paper accepted.' : 'Sent back to the applicant.', bulk: false };
+    }
     case 'star':
       return { fn: 'star_lead', args: { p_lead_id: id, p_on: get('value') === '1' }, done: get('value') === '1' ? 'Starred.' : 'Star removed.', bulk: false };
     default:
@@ -91,3 +107,11 @@ export function outcome(data: unknown): { done: number; skipped: number; error: 
 
 /** Only an address of the leads and students pages, so a form cannot send a person elsewhere. */
 export const safeBack = (v: string): string => (/^\/app\/(leads(\/[0-9a-f-]{36})?|students)(\?[^#\\\s]*)?$/i.test(v) ? v : '/app/leads');
+
+/** After the last missing paper the database names the stage that says so; null when there is nothing to tell. */
+export function readyStage(data: unknown): { name: string; name_bn: string | null } | null {
+  return (data as { ready?: { name: string; name_bn: string | null } | null } | null)?.ready ?? null;
+}
+
+/** <institution>/<lead>/<random>.<type>: the only addresses of papers that applicants send. */
+export const isPaperPath = (v: string): boolean => /^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[\w-]+\.[a-z0-9]{2,5}$/i.test(v);

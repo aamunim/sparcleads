@@ -2,10 +2,10 @@
 
 import { revalidatePath } from 'next/cache';
 import { serverSupabase } from '@/lib/supabase/server';
-import { actFrom, outcome } from '@/lib/webActs';
+import { actFrom, outcome, readyStage } from '@/lib/webActs';
 import { isId } from '@/lib/webLeads';
 import { timeZone } from '@/lib/webLookups';
-import { getWebT, webState } from '@/lib/webSession';
+import { getWebLang, getWebT, webState } from '@/lib/webSession';
 
 /** One change to one or more leads. The database decides what this person may do. */
 export async function changeLeads(form: FormData): Promise<{ error: string } | { done: string }> {
@@ -25,5 +25,7 @@ export async function changeLeads(form: FormData): Promise<{ error: string } | {
   const r = lists ? outcome(data) : null;
   if (r && r.done === 0) return { error: r.error ? t(r.error) : t('Nothing changed: you can\'t change these leads, or they are already so.') };
   revalidatePath('/app', 'layout');
+  const ready = ['set_lead_paper', 'paper_file_review'].includes(act.fn) ? readyStage(data) : null;
+  if (ready) return { done: `${t(act.done)} ${t('All papers are in. The lead can go to “{0}”.', ((await getWebLang()) === 'bn' && ready.name_bn) || ready.name)}` };
   return { done: act.bulk && r ? [t(act.done), t('{0} leads', r.done), r.skipped ? t('{0} left out.', r.skipped) : ''].filter(Boolean).join(' ') : t(act.done) };
 }

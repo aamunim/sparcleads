@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actFrom, outcome, safeBack, zonedIso } from './webActs';
+import { actFrom, isPaperPath, outcome, readyStage, safeBack, zonedIso } from './webActs';
 
 const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
 const act = (f: Record<string, string>, ids = [id(1)]) => actFrom({ get: (k) => f[k] ?? '', ids, timeZone: 'Asia/Dhaka' });
@@ -50,5 +50,27 @@ describe('answers and addresses', () => {
     expect(safeBack(`/app/leads/${id(1)}`)).toBe(`/app/leads/${id(1)}`);
     expect(safeBack('/app/students?chip=mine')).toBe('/app/students?chip=mine');
     for (const bad of ['//evil.example', 'https://evil.example/app/leads', '/app/leads/../../console', '/app/leadsx', '']) expect(safeBack(bad)).toBe('/app/leads');
+  });
+});
+
+describe('papers', () => {
+  it('are ticked, described, handed back and checked', () => {
+    expect(act({ do: 'paper', paper: id(3), value: 'received', copy: 'original', kept: ' Shelf 1 ', note: '' })).toMatchObject({
+      fn: 'set_lead_paper', args: { p_lead_id: id(1), p_paper_id: id(3), p_row: { status: 'received', copy_type: 'original', kept_at: 'Shelf 1', note: null } },
+    });
+    expect(act({ do: 'paper', paper: id(3), value: '' })).toMatchObject({ args: { p_row: { status: null } } });
+    expect(act({ do: 'paper_back', paper: id(3), value: '1' })).toMatchObject({ fn: 'set_paper_returned', args: { p_returned: true } });
+    expect(act({ do: 'paper_place', kept: ' ' })).toMatchObject({ fn: 'set_paper_folder', args: { p_kept_at: null } });
+    expect(act({ do: 'paper_file', file: id(4), value: '1', note: 'x' })).toMatchObject({ fn: 'paper_file_review', args: { p_id: id(4), p_accept: true, p_reason: null } });
+    expect(act({ do: 'paper_file', file: id(4), value: '0' })).toEqual({ error: 'Say what is wrong, so that the applicant can fix it.' });
+  });
+  it('tell when the last one is in', () => {
+    expect(readyStage({ missing: 0, ready: { id: id(5), name: 'Ready', name_bn: null } })?.name).toBe('Ready');
+    expect(readyStage({ missing: 1, ready: null })).toBeNull();
+    expect(readyStage(null)).toBeNull();
+  });
+  it('open only from their own addresses', () => {
+    expect(isPaperPath(`${id(1)}/${id(2)}/ab12-cd.pdf`)).toBe(true);
+    for (const bad of ['', `${id(1)}/../x.pdf`, `${id(1)}/${id(2)}/a/b.pdf`, `../${id(1)}/${id(2)}/a.pdf`, `${id(1)}/${id(2)}/a.pdf?x=1`]) expect(isPaperPath(bad)).toBe(false);
   });
 });
