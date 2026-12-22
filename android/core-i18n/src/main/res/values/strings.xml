@@ -4048,6 +4048,8 @@
     <string name="opay_k_password">Password</string>
     <string name="opay_k_private_key">Your private key</string>
     <string name="opay_k_public_key">Nagad\'s public key</string>
+    <string name="opay_k_store_id">Store ID</string>
+    <string name="opay_k_store_password">Store password</string>
     <string name="opay_k_username">Username</string>
     <string name="opay_keys_hint">%1$s gives these when you open a merchant account for online checkout. They are stored safely and never shown again.</string>
     <string name="opay_keys_saved">Keys are saved (%1$s). Leave a box empty to keep the stored key.</string>
@@ -4060,7 +4062,7 @@
     <string name="opay_off_hint">The stored keys are deleted too. Receipts already made stay.</string>
     <string name="opay_ready">Online payment is on. A paid link makes its receipt by itself.</string>
     <string name="opay_recent">Last tries</string>
-    <string name="opay_sub">Applicants pay fees with your own bKash or Nagad merchant account</string>
+    <string name="opay_sub">Applicants pay fees with your own bKash, Nagad or SSLCommerz account</string>
     <string name="opay_test_try">Test</string>
     <string name="opay_testing">Test mode: only the gateway\'s test account. No receipt is made, and applicants are not asked to pay on their own page.</string>
     <string name="opay_title">Online payment</string>

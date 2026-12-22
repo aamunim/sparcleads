@@ -6021,7 +6021,7 @@
   "act_self_slot_cancelled": "Applicant cancelled the test time",
   "act_test_time_moved": "Test time moved",
   "opay_title": "Online payment",
-  "opay_sub": "Applicants pay fees with your own bKash or Nagad merchant account",
+  "opay_sub": "Applicants pay fees with your own bKash, Nagad or SSLCommerz account",
   "opay_module_off": "Turn on \"Online payment\" in Settings, Modules first.",
   "opay_not_ready": "Not connected yet. Choose the company and put in its keys.",
   "opay_testing": "Test mode: only the gateway's test account. No receipt is made, and applicants are not asked to pay on their own page.",
@@ -6075,5 +6075,7 @@
   "smsc_credit_left": "%1$d credits left",
   "opay_k_merchant_id": "Merchant ID",
   "opay_k_public_key": "Nagad's public key",
-  "opay_k_private_key": "Your private key"
+  "opay_k_private_key": "Your private key",
+  "opay_k_store_id": "Store ID",
+  "opay_k_store_password": "Store password"
 }

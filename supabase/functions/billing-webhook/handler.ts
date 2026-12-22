@@ -66,7 +66,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (!gateway || !adapter) return new Response('Unknown gateway.', { status: 404 });
   const params = new URLSearchParams(url.search);
   if (req.method === 'POST' && (req.headers.get('content-type') ?? '').includes('form')) {
-    for (const [k, v] of new URLSearchParams((await req.text()).slice(0, 4096))) params.set(k, v);
+    for (const [k, v] of new URLSearchParams((await req.text()).slice(0, 8192))) params.set(k, v);
   }
   const paymentId = adapter.callbackPaymentId(params);
   if (!paymentId) return new Response('No payment.', { status: 400 });

@@ -108,6 +108,8 @@ private fun keyLabel(field: String): Int? = when (field) {
     "merchant_id" -> S.string.opay_k_merchant_id
     "public_key" -> S.string.opay_k_public_key
     "private_key" -> S.string.opay_k_private_key
+    "store_id" -> S.string.opay_k_store_id
+    "store_password" -> S.string.opay_k_store_password
     else -> null
 }
 
