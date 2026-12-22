@@ -1366,6 +1366,8 @@
     <string name="chg_empty">No changes in this period.</string>
     <string name="chg_everyone">Everyone</string>
     <string name="chg_merged">Merged</string>
+    <string name="chg_more_leads">and %1$s more</string>
+    <string name="chg_n_leads">%1$s leads</string>
     <string name="chg_next_call">Next call</string>
     <string name="chg_note">Note</string>
     <string name="chg_other">Other</string>

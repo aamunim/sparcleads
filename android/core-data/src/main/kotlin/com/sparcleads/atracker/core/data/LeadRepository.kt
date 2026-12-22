@@ -3554,7 +3554,7 @@ class LeadRepository(private val api: SupabaseRpc) {
         q: String?,
         before: ChangeLine?
     ): Result<List<ChangeLine>> = api.rpc(
-        "activity_feed",
+        "activity_groups",
         buildJsonObject {
             put("p_from", from)
             put("p_to", to)

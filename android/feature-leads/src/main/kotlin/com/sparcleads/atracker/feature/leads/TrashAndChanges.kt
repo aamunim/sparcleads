@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
@@ -29,6 +30,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -39,6 +41,7 @@ import com.sparcleads.atracker.core.model.ChangeLine
 import com.sparcleads.atracker.core.model.ChangePeriod
 import com.sparcleads.atracker.core.model.DeletedLead
 import com.sparcleads.atracker.core.model.HandoverPerson
+import com.sparcleads.atracker.core.model.MessageDates
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -326,38 +329,15 @@ fun ChangeLogScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit
                 list.isEmpty() -> item { EmptyState(stringResource(S.string.chg_empty), icon = AtIcons.History) }
                 else -> {
                     item {
-                        RowGroup(
-                            rows = list.map<ChangeLine, @Composable () -> Unit> { line ->
-                                {
-                                    val k = ChangeKind.of(line.kind)
-                                    ListLine(
-                                        title = listOfNotNull(line.lead, stringResource(activityLabel(line.action))).joinToString(" · "),
-                                        sub = listOfNotNull(line.user, LeadTime.dayTime(line.at, zone)).joinToString(" · "),
-                                        onClick = { onOpen(line.leadId) }
-                                    ) {
-                                        if (canUndoMerge && line.canUndoMerge(list.orEmpty(), now)) {
-                                            AtButton(
-                                                stringResource(S.string.chg_unmerge),
-                                                { undoing = line },
-                                                kind = ButtonKind.Outline,
-                                                compact = true
-                                            )
-                                        } else if (line.canRestore) {
-                                            AtButton(
-                                                stringResource(S.string.lead_restore),
-                                                {
-                                                    scope.launch {
-                                                        repo.restore(line.id).onSuccess { reload++ }.onFailure { error = it.message }
-                                                    }
-                                                },
-                                                kind = ButtonKind.Outline,
-                                                compact = true
-                                            )
-                                        } else {
-                                            Pill(kindLabel(k), kindTone(k))
-                                        }
-                                    }
-                                }
+                        ChangeRows(
+                            list = list,
+                            zone = zone,
+                            now = now,
+                            canUndoMerge = canUndoMerge,
+                            onOpen = onOpen,
+                            onUnmerge = { undoing = it },
+                            onRestore = { line ->
+                                scope.launch { repo.restore(line.id).onSuccess { reload++ }.onFailure { error = it.message } }
                             }
                         )
                     }
@@ -387,4 +367,83 @@ fun ChangeLogScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit
             }
         }
     }
+}
+
+@Composable
+private fun count(n: Int): String =
+    if (LocalConfiguration.current.locales[0].language == "bn") MessageDates.bnDigits(n.toString()) else n.toString()
+
+/** The lines of the change log. A line for many leads (D356) opens to their names instead of to a lead. */
+@Composable
+fun ChangeRows(
+    list: List<ChangeLine>,
+    zone: ZoneId,
+    now: java.time.Instant,
+    canUndoMerge: Boolean,
+    onOpen: (String) -> Unit,
+    onUnmerge: (ChangeLine) -> Unit,
+    onRestore: (ChangeLine) -> Unit,
+    opened: Long? = null
+) {
+    var open by remember { mutableStateOf(setOfNotNull(opened)) }
+    val c = At.colors
+    RowGroup(
+        rows = list.map<ChangeLine, @Composable () -> Unit> { line ->
+            {
+                val k = ChangeKind.of(line.kind)
+                val many = line.n > 1
+                val who = if (many) stringResource(S.string.chg_n_leads, count(line.n)) else line.lead
+                val shown = many && line.id in open
+                Column {
+                    ListLine(
+                        title = listOfNotNull(who, stringResource(activityLabel(line.action))).joinToString(" · "),
+                        sub = listOfNotNull(line.user, LeadTime.dayTime(line.at, zone)).joinToString(" · "),
+                        onClick = {
+                            if (many) {
+                                open = if (shown) open - line.id else open + line.id
+                            } else {
+                                onOpen(line.leadId)
+                            }
+                        }
+                    ) {
+                        if (canUndoMerge && line.canUndoMerge(list, now)) {
+                            AtButton(
+                                stringResource(S.string.chg_unmerge),
+                                { onUnmerge(line) },
+                                kind = ButtonKind.Outline,
+                                compact = true
+                            )
+                        } else if (line.canRestore) {
+                            AtButton(
+                                stringResource(S.string.lead_restore),
+                                { onRestore(line) },
+                                kind = ButtonKind.Outline,
+                                compact = true
+                            )
+                        } else {
+                            Pill(kindLabel(k), kindTone(k))
+                        }
+                    }
+                    if (shown) {
+                        val names = line.leads.orEmpty()
+                        FlowRow(
+                            Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            names.forEach { l -> FilterPill(l.name ?: "—", selected = false, onClick = { onOpen(l.id) }) }
+                        }
+                        if (line.n > names.size) {
+                            Text(
+                                stringResource(S.string.chg_more_leads, count(line.n - names.size)),
+                                Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                                style = At.type.caption,
+                                color = c.textMuted
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    )
 }

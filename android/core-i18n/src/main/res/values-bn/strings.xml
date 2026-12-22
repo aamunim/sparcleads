@@ -533,7 +533,7 @@
     <string name="ar_a_notify_owner">দায়িত্বে যে আছে তাকে জানাও</string>
     <string name="ar_a_notify_tl">টিম লিডকে জানাও</string>
     <string name="ar_a_notify_user">%1$s-কে জানাও</string>
-    <string name="ar_a_self_link">SMS-এ আবেদনের পাতার লিংক পাঠানো</string>
+    <string name="ar_a_self_link">SMS-এ আবেদনের পাতার লিংক পাঠাও</string>
     <string name="ar_a_sms">\"%1$s\" SMS পাঠাও</string>
     <string name="ar_a_stage">\"%1$s\" ধাপে নাও</string>
     <string name="ar_a_tag_add">ট্যাগ \"%1$s\" যোগ করো</string>
@@ -1366,6 +1366,8 @@
     <string name="chg_empty">এই সময়ে কোনো পরিবর্তন নেই।</string>
     <string name="chg_everyone">সবাই</string>
     <string name="chg_merged">একত্র</string>
+    <string name="chg_more_leads">আরও %1$sটি</string>
+    <string name="chg_n_leads">%1$sটি লিড</string>
     <string name="chg_next_call">পরের কল</string>
     <string name="chg_note">নোট</string>
     <string name="chg_other">অন্যান্য</string>
