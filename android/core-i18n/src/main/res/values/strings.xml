@@ -1196,6 +1196,7 @@
     <string name="cd_note">Note</string>
     <string name="cd_note_a11y">Note on %1$s</string>
     <string name="cd_order_help">The numbers are the order on the card. To change it, tap to remove and tap again.</string>
+    <string name="cd_pick">%1$d. %2$s</string>
     <string name="cd_sample_guardian">Abdul Karim</string>
     <string name="cd_sample_name">Tanvir Hasan</string>
     <string name="cd_sample_person">Rakib Hasan</string>

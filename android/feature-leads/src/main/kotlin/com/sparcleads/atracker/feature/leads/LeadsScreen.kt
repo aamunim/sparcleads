@@ -546,6 +546,9 @@ internal fun LeadCard(
         else -> c.info
     }
     val shape = AtShape.card
+    // the facts picked in Settings → Lead cards → Card design (D307); more than two get the card's full width
+    val meta = cardFactTexts(row, state, now, zone).ifEmpty { listOfNotNull(row.contact) }
+    val wide = meta.size > 2
     // the new card (D282): who and the big call button on top, then one row of chips, then the last call or note
     Column(
         Modifier
@@ -577,7 +580,8 @@ internal fun LeadCard(
                         row.name,
                         style = At.type.name.copy(fontSize = 16.sp),
                         color = c.text,
-                        maxLines = 1,
+                        // three buttons leave less room, so a long name goes on to a second line
+                        maxLines = if (state.cardDesign.actions.size > 2) 2 else 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, false)
                     )
@@ -590,20 +594,11 @@ internal fun LeadCard(
                         tint = if (row.starred) c.warn.strong else c.textFaint.copy(alpha = 0.6f)
                     )
                 }
-                // the facts picked in Settings → Lead cards → Card design (D307)
-                val meta = cardFactTexts(row, state, now, zone).ifEmpty { listOfNotNull(row.contact) }
-                if (meta.isNotEmpty()) {
-                    Text(
-                        meta.joinToString(" · "),
-                        style = At.type.bodySmall,
-                        color = c.textMuted,
-                        maxLines = if (meta.size > 2) 2 else 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                if (meta.isNotEmpty() && !wide) CardFactsLine(meta, 1)
             }
             if (!closed) CardButtons(row, state.cardDesign.actions, onCall, onSms, onPeek, onNext)
         }
+        if (wide) CardFactsLine(meta, 3)
         val chips = buildList {
             stage?.let { st ->
                 val col = stageColor(st.color)

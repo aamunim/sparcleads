@@ -5849,5 +5849,6 @@
   "cd_next_a11y": "%1$s-এর পরের কল ঠিক করুন",
   "cd_sample_name": "তানভীর হাসান",
   "cd_sample_person": "রাকিব হাসান",
-  "cd_sample_guardian": "আব্দুল করিম"
+  "cd_sample_guardian": "আব্দুল করিম",
+  "cd_pick": "%1$d. %2$s"
 }

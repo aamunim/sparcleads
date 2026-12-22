@@ -160,8 +160,8 @@ fun LeadCardDesignBody(
                     rows = design.badges.mapIndexed<CardBadge, @Composable () -> Unit> { i, b ->
                         {
                             ListLine(
-                                title = conditionText(b, lookups, fields),
-                                sub = null,
+                                title = conditionName(b, fields),
+                                sub = conditionValues(b.on, lookups, fields).firstOrNull { it.first == b.value }?.second,
                                 leading = { Pill(b.text, badgeTone(b.color)) }
                             ) {
                                 IconButton(onClick = { onChange(design.copy(badges = design.badges.filterIndexed { n, _ -> n != i })) }) {
@@ -192,7 +192,7 @@ private fun Picks(options: List<Pair<String, String>>, picked: List<String>, max
         options.forEach { (key, label) ->
             val at = picked.indexOf(key)
             FilterChip(at >= 0, onClick = { onToggle(key) }, label = {
-                Text(if (at >= 0) "${at + 1}. $label" else label)
+                Text(if (at >= 0) stringResource(S.string.cd_pick, at + 1, label) else label)
             }, enabled = at >= 0 || picked.size < max)
         }
     }
@@ -296,12 +296,9 @@ private fun conditionValues(on: String, lookups: Lookups, fields: List<FieldDef>
 }
 
 @Composable
-private fun conditionText(b: CardBadge, lookups: Lookups, fields: List<FieldDef>): String {
-    val name = fields.firstOrNull { LeadCardDesign.FIELD + it.key == b.on }?.let { localName(it.labelEn, it.labelBn) }
+private fun conditionName(b: CardBadge, fields: List<FieldDef>): String =
+    fields.firstOrNull { LeadCardDesign.FIELD + it.key == b.on }?.let { localName(it.labelEn, it.labelBn) }
         ?: if (b.on.startsWith(LeadCardDesign.FIELD)) b.on.removePrefix(LeadCardDesign.FIELD) else stringResource(partLabel(b.on))
-    if (b.on == "not_called") return name
-    return name + ": " + (conditionValues(b.on, lookups, fields).firstOrNull { it.first == b.value }?.second ?: "—")
-}
 
 /** One new badge: when it shows, its text and colour. */
 @OptIn(ExperimentalLayoutApi::class)

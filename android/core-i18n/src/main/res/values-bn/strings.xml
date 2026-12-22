@@ -1196,6 +1196,7 @@
     <string name="cd_note">নোট</string>
     <string name="cd_note_a11y">%1$s-এর নোট</string>
     <string name="cd_order_help">নম্বরগুলো কার্ডে সাজানোর ক্রম। বদলাতে চাপ দিয়ে বাদ দিন, আবার চাপ দিন।</string>
+    <string name="cd_pick">%1$d. %2$s</string>
     <string name="cd_sample_guardian">আব্দুল করিম</string>
     <string name="cd_sample_name">তানভীর হাসান</string>
     <string name="cd_sample_person">রাকিব হাসান</string>

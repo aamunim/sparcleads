@@ -5849,5 +5849,6 @@
   "cd_next_a11y": "Set the next call for %1$s",
   "cd_sample_name": "Tanvir Hasan",
   "cd_sample_person": "Rakib Hasan",
-  "cd_sample_guardian": "Abdul Karim"
+  "cd_sample_guardian": "Abdul Karim",
+  "cd_pick": "%1$d. %2$s"
 }

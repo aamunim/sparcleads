@@ -25,7 +25,7 @@ insert into public.custom_field_defs (institution_id, entity, key, type, label_e
     ('11111111-1111-4111-8111-111111111111', 'lead', 'hidden', 'text', 'Hidden', 'Hidden', false, false),
     ('11111111-1111-4111-8111-111111111111', 'lead', 'other', 'text', 'Other', 'Other', true, false);
 
-select pg_temp.as_user('b');
+-- before anyone signs in, so the given owner stays (a new lead's owner is otherwise set by the assignment rules)
 insert into public.leads (id, institution_id, name, phone, stage_id, created_by, assigned_to, custom, fee_status)
 select v.id, i.id, v.name, v.phone,
     (select s.id from public.pipeline_stages s where s.institution_id = i.id and s.kind = 'open' order by s.sort_order limit 1),
@@ -38,6 +38,7 @@ where i.id = '11111111-1111-4111-8111-111111111111';
 insert into public.lead_guardians (institution_id, lead_id, name, is_primary) values
     ('11111111-1111-4111-8111-111111111111', 'c0000000-0000-4000-8000-000000000001', 'Abdul Karim', true);
 
+select pg_temp.as_user('b');
 set local role authenticated;
 select lives_ok($$select public.set_setting('lead_card_design', '{"facts": ["guardian", "field:ssc_gpa", "field:secret", "field:hidden"],
     "badges": [{"when": "fee", "is": "negotiating", "color": "amber", "text": "Fee talk"}], "actions": ["call", "note", "next_call"]}', 0)$$,

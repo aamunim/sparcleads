@@ -1,9 +1,14 @@
 package com.sparcleads.atracker.feature.leads
 
 import android.widget.Toast
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.CustomFields
@@ -63,6 +68,15 @@ internal fun cardFactTexts(row: LeadRow, state: LeadsState, now: Instant, zone: 
     }
 }
 
+@Composable
+internal fun CardFactsLine(facts: List<String>, lines: Int) = Text(
+    facts.joinToString(" · "),
+    style = At.type.bodySmall,
+    color = At.colors.textMuted,
+    maxLines = lines,
+    overflow = TextOverflow.Ellipsis
+)
+
 /** The card's buttons, in the design's order; one that cannot work for this lead is left out. */
 @Composable
 internal fun CardButtons(
@@ -77,36 +91,41 @@ internal fun CardButtons(
     val context = LocalContext.current
     // three buttons are a little smaller, so the name keeps its room
     val small = if (actions.size > 2) 36.dp else 40.dp
-    actions.forEach { a ->
-        when (a) {
-            "whatsapp" -> {
-                val wa = row.whatsappNumber ?: row.phone
-                if (wa != null || row.whatsappUsername != null) {
-                    CircleIconButton(AtIcons.MessageCircle, stringResource(S.string.lcard_wa_a11y, row.name), {
-                        openLeadWhatsApp(context, wa, row.whatsappUsername, null, WaTrack(row.id, row.name, "lead_list")).message?.let {
-                            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
-                        }
-                    }, container = c.whatsapp.bg, tint = c.whatsapp.fg, size = small)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(if (actions.size > 2) 6.dp else 12.dp)
+    ) {
+        actions.forEach { a ->
+            when (a) {
+                "whatsapp" -> {
+                    val wa = row.whatsappNumber ?: row.phone
+                    if (wa != null || row.whatsappUsername != null) {
+                        CircleIconButton(AtIcons.MessageCircle, stringResource(S.string.lcard_wa_a11y, row.name), {
+                            openLeadWhatsApp(context, wa, row.whatsappUsername, null, WaTrack(row.id, row.name, "lead_list")).message?.let {
+                                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+                            }
+                        }, container = c.whatsapp.bg, tint = c.whatsapp.fg, size = small)
+                    }
                 }
-            }
-            // the call goes straight out from the list (D281)
-            "call" -> if (row.phone != null && onCall != null) {
-                CircleIconButton(AtIcons.Phone, stringResource(S.string.lcard_call_a11y, row.name), {
-                    onCall(row.id)
-                }, container = c.ok.fg, tint = c.onPrimary, size = if (actions.size > 2) 40.dp else 48.dp)
-            }
-            "sms" -> if (row.phone != null && onSms != null) {
-                CircleIconButton(AtIcons.MessageSquare, stringResource(S.string.cd_sms_a11y, row.name), {
-                    onSms(row)
-                }, container = c.sky.bg, tint = c.sky.fg, size = small)
-            }
-            "note" -> CircleIconButton(AtIcons.FileText, stringResource(S.string.cd_note_a11y, row.name), {
-                onNote(row.id)
-            }, container = c.info.bg, tint = c.info.fg, size = small)
-            "next_call" -> if (onNext != null) {
-                CircleIconButton(AtIcons.Clock, stringResource(S.string.cd_next_a11y, row.name), {
-                    onNext(row)
-                }, container = c.warn.bg, tint = c.warn.fg, size = small)
+                // the call goes straight out from the list (D281)
+                "call" -> if (row.phone != null && onCall != null) {
+                    CircleIconButton(AtIcons.Phone, stringResource(S.string.lcard_call_a11y, row.name), {
+                        onCall(row.id)
+                    }, container = c.ok.fg, tint = c.onPrimary, size = if (actions.size > 2) 40.dp else 48.dp)
+                }
+                "sms" -> if (row.phone != null && onSms != null) {
+                    CircleIconButton(AtIcons.MessageSquare, stringResource(S.string.cd_sms_a11y, row.name), {
+                        onSms(row)
+                    }, container = c.sky.bg, tint = c.sky.fg, size = small)
+                }
+                "note" -> CircleIconButton(AtIcons.FileText, stringResource(S.string.cd_note_a11y, row.name), {
+                    onNote(row.id)
+                }, container = c.info.bg, tint = c.info.fg, size = small)
+                "next_call" -> if (onNext != null) {
+                    CircleIconButton(AtIcons.Clock, stringResource(S.string.cd_next_a11y, row.name), {
+                        onNext(row)
+                    }, container = c.warn.bg, tint = c.warn.fg, size = small)
+                }
             }
         }
     }
