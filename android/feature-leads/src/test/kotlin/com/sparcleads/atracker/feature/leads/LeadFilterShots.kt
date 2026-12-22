@@ -84,7 +84,7 @@ class LeadFilterShots {
                     canShare = false,
                     error = null,
                     onApply = {},
-                    onSave = { _, _, _ -> },
+                    onSave = {},
                     onDeleteSaved = {},
                     onBack = {}
                 )
