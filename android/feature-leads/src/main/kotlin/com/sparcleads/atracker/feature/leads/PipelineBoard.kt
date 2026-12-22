@@ -387,7 +387,7 @@ internal fun BoardLane(
             col.total == null -> CircularProgressIndicator(Modifier.padding(8.dp).size(24.dp), strokeWidth = 2.dp)
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(col.rows, key = { it.id }) { row -> BoardCard(row, zone, now, onOpen, onLongPress, onCall, dragger) }
+            items(col.rows, key = { it.id }) { row -> BoardCard(row, zone, now, onOpen, onLongPress, onCall, dragger, col.stage.staleDays) }
             val more = (col.total ?: 0) - col.rows.size
             if (more > 0) {
                 item {
@@ -414,7 +414,8 @@ private fun BoardCard(
     onOpen: (String) -> Unit,
     onLongPress: ((LeadRow) -> Unit)?,
     onCall: ((String) -> Unit)?,
-    dragger: BoardDragger? = null
+    dragger: BoardDragger? = null,
+    staleDays: Int? = null
 ) {
     val c = At.colors
     var place by remember { mutableStateOf(Offset.Zero) }
@@ -484,7 +485,7 @@ private fun BoardCard(
                     Text(
                         "· " + stringResource(S.string.board_stage_days, days),
                         style = At.type.caption,
-                        color = if (days >= STUCK_DAYS) c.warn.fg else c.textMuted,
+                        color = if (days >= (staleDays ?: STUCK_DAYS)) c.warn.fg else c.textMuted,
                         maxLines = 1
                     )
                 }

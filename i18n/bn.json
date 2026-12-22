@@ -5782,5 +5782,18 @@
   "acc_email_new": "নতুন ইমেইল",
   "acc_email_password": "আপনার পাসওয়ার্ড",
   "acc_email_send": "লিংক পাঠান",
-  "acc_email_pending": "%1$s ঠিকানায় কনফার্ম লিংক গেছে (পুরোনো ঠিকানাতেও যেতে পারে)। ততক্ষণ %2$s দিয়ে সাইন-ইন করবেন।"
+  "acc_email_pending": "%1$s ঠিকানায় কনফার্ম লিংক গেছে (পুরোনো ঠিকানাতেও যেতে পারে)। ততক্ষণ %2$s দিয়ে সাইন-ইন করবেন।",
+  "stage_needs": "এই ধাপে ঢোকার আগে যা লাগবে",
+  "stage_need_visit": "ক্যাম্পাস ভিজিট",
+  "stage_need_phone": "ফোন নম্বর",
+  "stage_need_email": "ইমেইল",
+  "stage_need_area": "এলাকা",
+  "stage_need_course": "কোর্স",
+  "stage_needs_count": "আগে %1$d টা লাগে",
+  "stage_stale": "যোগাযোগ ছাড়া পুরোনো ধরা হবে",
+  "stage_stale_default": "সাধারণ নিয়মে",
+  "stage_stale_mark": "%1$d দিনে পুরোনো",
+  "stage_missing": "বাকি আছে: %1$s",
+  "stage_move_anyway": "তবুও সরান (কারণ লিখুন)",
+  "act_requirements_skipped": "ধাপের শর্ত ছাড়াই সরানো হয়েছে"
 }

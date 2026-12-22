@@ -21,6 +21,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
@@ -45,12 +46,14 @@ import com.sparcleads.atracker.core.model.AdmitResult
 import com.sparcleads.atracker.core.model.Competitor
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.Stage
+import com.sparcleads.atracker.core.model.StageCheck
 import com.sparcleads.atracker.core.model.notNowTree
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtShape
 import com.sparcleads.atracker.core.ui.AtSheet
+import com.sparcleads.atracker.core.ui.Banner
 import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.ButtonKind
 import com.sparcleads.atracker.core.ui.CapText
@@ -129,7 +132,7 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
                             ) {
                                 when {
                                     s.id == current.id -> if (s.askDate) moveTo = s
-                                    s.askDate || s.noteRequired -> moveTo = s
+                                    s.askDate || s.noteRequired || s.requirements.isNotEmpty() -> moveTo = s
                                     else -> vm.move(s, null, null) {}
                                 }
                             }
@@ -208,8 +211,12 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
     }
 
     moveTo?.let { s ->
-        MoveStageDialog(s, isCurrent = s.id == current.id, zone, busy = state.busy, onMove = { note, due ->
-            vm.move(s, note, due) {
+        var check by remember(s.id) { mutableStateOf<StageCheck?>(null) }
+        LaunchedEffect(s.id) {
+            if (s.id != current.id && s.requirements.isNotEmpty()) vm.stageCheck(s).onSuccess { check = it }
+        }
+        MoveStageDialog(s, isCurrent = s.id == current.id, zone, busy = state.busy, check = check, onMove = { note, due, override ->
+            vm.move(s, note, due, override) {
                 moveTo =
                     null
             }
@@ -298,7 +305,8 @@ private fun MoveStageDialog(
     isCurrent: Boolean,
     zone: ZoneId,
     busy: Boolean,
-    onMove: (String?, String?) -> Unit,
+    check: StageCheck?,
+    onMove: (String?, String?, Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
     var note by remember { mutableStateOf("") }
@@ -307,7 +315,9 @@ private fun MoveStageDialog(
     var problem by remember { mutableStateOf<String?>(null) }
     val now = remember { Instant.now() }
     val dateLabel = stage.dateLabel ?: stringResource(S.string.move_date_default)
-    val needNote = stage.noteRequired && !isCurrent
+    var override by remember { mutableStateOf(false) }
+    val missing = check?.missing.orEmpty()
+    val needNote = (stage.noteRequired && !isCurrent) || override
     val errDate = stringResource(S.string.move_err_date, dateLabel.lowercase())
     val errFuture = stringResource(S.string.move_err_future)
     val errNote = stringResource(S.string.move_err_note)
@@ -316,17 +326,26 @@ private fun MoveStageDialog(
         onDismiss = onDismiss,
         buttons = {
             OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
-            Button(enabled = !busy, onClick = {
+            Button(enabled = !busy && (missing.isEmpty() || override), onClick = {
                 problem = when {
                     stage.askDate && due == null -> errDate
                     due != null && due!!.isBefore(Instant.now()) -> errFuture
                     needNote && note.isBlank() -> errNote
                     else -> null
                 }
-                if (problem == null) onMove(note, due?.toString())
+                if (problem == null) onMove(note, due?.toString(), override)
             }) { Text(stringResource(if (isCurrent) S.string.common_save else S.string.move_button)) }
         }
     ) {
+        if (missing.isNotEmpty()) {
+            Banner(stringResource(S.string.stage_missing, missing.joinToString(", ")), At.colors.warn, icon = AtIcons.TriangleAlert)
+            if (check?.canOverride == true) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(S.string.stage_move_anyway), Modifier.weight(1f))
+                    Switch(override, onCheckedChange = { override = it })
+                }
+            }
+        }
         if (stage.askDate) {
             CapText("$dateLabel *")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

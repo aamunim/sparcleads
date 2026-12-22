@@ -200,6 +200,7 @@
     <string name="act_rating">আগ্রহ বদলেছে</string>
     <string name="act_received">পাওয়া</string>
     <string name="act_reopened">আবার খোলা</string>
+    <string name="act_requirements_skipped">ধাপের শর্ত ছাড়াই সরানো হয়েছে</string>
     <string name="act_restored">ফিরিয়ে আনা হয়েছে</string>
     <string name="act_rule_applied">⚙️ অটোমেশন নিয়ম</string>
     <string name="act_saved">সংরক্ষিত হয়েছে।</string>
@@ -5048,6 +5049,18 @@
     <string name="st_staff_many_yes">একজন সদস্যকে কয়েকটি ব্রাঞ্চে সীমিত রাখা যাবে।</string>
     <string name="st_taken">%1$s ভর্তি</string>
     <string name="st_title">কাঠামো</string>
+    <string name="stage_missing">বাকি আছে: %1$s</string>
+    <string name="stage_move_anyway">তবুও সরান (কারণ লিখুন)</string>
+    <string name="stage_need_area">এলাকা</string>
+    <string name="stage_need_course">কোর্স</string>
+    <string name="stage_need_email">ইমেইল</string>
+    <string name="stage_need_phone">ফোন নম্বর</string>
+    <string name="stage_need_visit">ক্যাম্পাস ভিজিট</string>
+    <string name="stage_needs">এই ধাপে ঢোকার আগে যা লাগবে</string>
+    <string name="stage_needs_count">আগে %1$d টা লাগে</string>
+    <string name="stage_stale">যোগাযোগ ছাড়া পুরোনো ধরা হবে</string>
+    <string name="stage_stale_default">সাধারণ নিয়মে</string>
+    <string name="stage_stale_mark">%1$d দিনে পুরোনো</string>
     <string name="stsec_codes">%1$dটি কোড বাকি</string>
     <string name="stsec_devices">এখানে %1$dটি ডিভাইস</string>
     <string name="stsec_due">দুই ধাপ বাকি</string>

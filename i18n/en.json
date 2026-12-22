@@ -5782,5 +5782,18 @@
   "acc_email_new": "New email",
   "acc_email_password": "Your password",
   "acc_email_send": "Send link",
-  "acc_email_pending": "A confirm link went to %1$s (it may also ask at the old address). Until then you sign in with %2$s."
+  "acc_email_pending": "A confirm link went to %1$s (it may also ask at the old address). Until then you sign in with %2$s.",
+  "stage_needs": "Needed before a lead enters",
+  "stage_need_visit": "Campus visit",
+  "stage_need_phone": "Phone number",
+  "stage_need_email": "Email",
+  "stage_need_area": "Area",
+  "stage_need_course": "Course",
+  "stage_needs_count": "%1$d needed first",
+  "stage_stale": "Stale without contact after",
+  "stage_stale_default": "As usual",
+  "stage_stale_mark": "Stale after %1$d days",
+  "stage_missing": "Still needed: %1$s",
+  "stage_move_anyway": "Move anyway (write why)",
+  "act_requirements_skipped": "Moved without what the stage needs"
 }

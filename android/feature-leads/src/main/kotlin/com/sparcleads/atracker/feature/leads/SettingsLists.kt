@@ -40,11 +40,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.AdmissionPaper
 import com.sparcleads.atracker.core.model.CampaignStat
 import com.sparcleads.atracker.core.model.DayRange
+import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.ListItem
 import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.StageColors
+import com.sparcleads.atracker.core.model.StageRequirement
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -63,6 +66,7 @@ import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.RowGroup
 import com.sparcleads.atracker.core.ui.TextButton
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -99,6 +103,9 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
     // campaigns (D240): the sources to pick from and each campaign's leads
     var sources by remember { mutableStateOf<List<ListItem>>(emptyList()) }
     var stats by remember { mutableStateOf<Map<String, CampaignStat>>(emptyMap()) }
+    // stages (D303): what a stage can ask for
+    var papers by remember { mutableStateOf<List<AdmissionPaper>>(emptyList()) }
+    var fields by remember { mutableStateOf<List<FieldDef>>(emptyList()) }
 
     fun reload() {
         scope.launch { repo.listItems(list).onSuccess { items = it }.onFailure { e -> error = e.message } }
@@ -107,7 +114,13 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
             scope.launch { repo.campaignStats().onSuccess { r -> stats = r.associateBy { it.campaignId } } }
         }
     }
-    LaunchedEffect(list) { reload() }
+    LaunchedEffect(list) {
+        reload()
+        if (list == SettingsList.STAGES) {
+            repo.admissionPapers().onSuccess { r -> papers = r.filter { it.isActive } }
+            repo.fieldsList("lead").onSuccess { r -> fields = r.filterNot { it.archived } }
+        }
+    }
 
     fun save(id: String?, row: kotlinx.serialization.json.JsonObject, done: () -> Unit) {
         scope.launch {
@@ -141,6 +154,8 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
             list = list,
             item = editing,
             sources = sources,
+            papers = papers,
+            fields = fields,
             onSave = { row ->
                 save(editing?.id, row) {
                     adding = false
@@ -240,6 +255,8 @@ internal fun ItemRow(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(localName(item.name, item.nameBn), style = At.type.name, color = if (item.isActive) c.text else c.textMuted)
             val marks = listOfNotNull(
+                item.requirements.size.takeIf { it > 0 }?.let { stringResource(S.string.stage_needs_count, it) },
+                item.staleDays?.let { stringResource(S.string.stage_stale_mark, it) },
                 if (item.askDate) stringResource(S.string.settings_asks_date, item.dateLabel ?: "") else null,
                 if (item.noteRequired) stringResource(S.string.settings_needs_note) else null,
                 item.followUpDays?.let { stringResource(S.string.settings_next_call_days, it) }
@@ -278,6 +295,8 @@ private fun ItemDialog(
     sources: List<ListItem>,
     onSave: (kotlinx.serialization.json.JsonObject) -> Unit,
     onDelete: (() -> Unit)?,
+    papers: List<AdmissionPaper>,
+    fields: List<FieldDef>,
     nextSort: Int,
     onDismiss: () -> Unit
 ) {
@@ -289,6 +308,8 @@ private fun ItemDialog(
     var dateLabel by remember { mutableStateOf(item?.dateLabel.orEmpty()) }
     var noteRequired by remember { mutableStateOf(item?.noteRequired ?: false) }
     var followUp by remember { mutableStateOf(item?.followUpDays) }
+    var needs by remember { mutableStateOf(item?.requirements.orEmpty()) }
+    var staleDays by remember { mutableStateOf(item?.staleDays) }
     var confirmDelete by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf(false) }
     val campaign = list == SettingsList.CAMPAIGNS
@@ -359,6 +380,8 @@ private fun ItemDialog(
                                 if (askDate && dateLabel.isNotBlank()) put("date_label", dateLabel.trim()) else put("date_label", JsonNull)
                                 if (askDate || followUp == null) put("follow_up_days", JsonNull) else put("follow_up_days", followUp)
                                 put("note_required", noteRequired)
+                                put("requirements", JsonArray(needs.map { it.toJson() }))
+                                if (staleDays == null) put("stale_days", JsonNull) else put("stale_days", staleDays)
                             }
                         }
                     }
@@ -456,6 +479,21 @@ private fun ItemDialog(
                     Text("✎ " + stringResource(S.string.settings_note_required), modifier = Modifier.weight(1f))
                     Switch(noteRequired, onCheckedChange = { noteRequired = it })
                 }
+                StageNeeds(needs, papers, fields, onChange = { needs = it })
+                CapText(stringResource(S.string.stage_stale))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    (listOf<Int?>(null, 3, 7, 14, 30) + listOfNotNull(item?.staleDays)).distinct().forEach { d ->
+                        FilterChip(staleDays == d, onClick = { staleDays = d }, label = {
+                            Text(
+                                if (d == null) {
+                                    stringResource(S.string.stage_stale_default)
+                                } else {
+                                    stringResource(S.string.settings_next_call_days, d)
+                                }
+                            )
+                        })
+                    }
+                }
             }
         }
         if (!system) {
@@ -468,6 +506,38 @@ private fun ItemDialog(
             TextButton(onClick = { confirmDelete = true }) {
                 Text(stringResource(S.string.lead_delete), color = At.colors.danger.fg)
             }
+        }
+    }
+}
+
+/** "Before a lead enters": chips for a visit, filled fields and papers (§2.30). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun StageNeeds(
+    needs: List<StageRequirement>,
+    papers: List<AdmissionPaper>,
+    fields: List<FieldDef>,
+    onChange: (List<StageRequirement>) -> Unit
+) {
+    val builtIn = mapOf(
+        "phone" to S.string.stage_need_phone,
+        "email" to S.string.stage_need_email,
+        "area" to S.string.stage_need_area,
+        "course" to S.string.stage_need_course
+    )
+    val choices = listOf(StageRequirement("visit") to stringResource(S.string.stage_need_visit)) +
+        StageRequirement.FIELDS.map { StageRequirement("field", field = it) to stringResource(builtIn.getValue(it)) } +
+        fields.map { StageRequirement("field", field = "custom:${it.key}") to localName(it.labelEn, it.labelBn) } +
+        papers.map { StageRequirement("paper", paperId = it.id) to "📄 " + localName(it.name, it.nameBn) }
+    CapText(stringResource(S.string.stage_needs))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        choices.forEach { (need, label) ->
+            val on = need in needs
+            FilterChip(on, onClick = {
+                // a paper or field that is gone is dropped here, or the server would refuse the save
+                val kept = needs.filter { n -> choices.any { it.first == n } }
+                onChange(if (on) kept - need else (kept + need).take(StageRequirement.MAX))
+            }, label = { Text(label) })
         }
     }
 }
