@@ -279,4 +279,18 @@ export const ERRORS_BN: [en: string, bn: string][] = [
   ['You can\'t change the fee.', 'ফি বদলানোর অনুমতি আপনার নেই।'],
   ['Only an admitted student\'s fee can be changed.', 'শুধু ভর্তি হওয়া শিক্ষার্থীর ফি বদলানো যায়।'],
   ['More than the new fee is already paid (৳{0}). Refund first.', 'নতুন ফির চেয়ে বেশি (৳{0}) আগেই দেওয়া হয়েছে। আগে টাকা ফেরত দিন।'],
+  // the report builder on the website (D351)
+  ['Choose what to report on.', 'কী নিয়ে রিপোর্ট বেছে নিন।'],
+  ['Only admins and people who manage payments can see money.', 'টাকার হিসাব শুধু অ্যাডমিন আর যাঁরা পেমেন্ট দেখেন তাঁরা দেখতে পারেন।'],
+  ['That measure does not fit this source.', 'এই মাপ এই রিপোর্টে খাটে না।'],
+  ['Group by up to two things.', 'সর্বোচ্চ দুইভাবে ভাগ করা যায়।'],
+  ['Choose different things to group by.', 'আলাদা দুইটা ভাগ বেছে নিন।'],
+  ['That grouping does not fit this source.', 'এই ভাগ এই রিপোর্টে খাটে না।'],
+  ['That own-field filter does not fit this source.', 'নিজস্ব ফিল্ডের এই ফিল্টার এই রিপোর্টে খাটে না।'],
+  ['Filter by up to 5 own fields.', 'সর্বোচ্চ ৫টি নিজস্ব ফিল্ড দিয়ে ফিল্টার করা যায়।'],
+  ['You may not share reports.', 'রিপোর্ট শেয়ার করার অনুমতি আপনার নেই।'],
+  ['Give the report a name.', 'রিপোর্টের একটা নাম দিন।'],
+  ['Up to 50 saved reports each.', 'একজন সর্বোচ্চ ৫০টি রিপোর্ট সেভ করতে পারেন।'],
+  ['Only the person who saved a report can change it.', 'যিনি রিপোর্ট সেভ করেছেন শুধু তিনিই বদলাতে পারেন।'],
+  ['Only the person who saved a report can delete it.', 'যিনি রিপোর্ট সেভ করেছেন শুধু তিনিই মুছতে পারেন।'],
 ];
