@@ -2,9 +2,11 @@ import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
 import { allowLookup } from '@/lib/verifyDocument';
 import { taka } from '@/lib/paymentLink';
-import { dhakaDay, fetchSelf, sessionCookie, stepMark, todo } from '@/lib/selfService';
+import { dhakaDay, dhakaTime, fetchSelf, sessionCookie, stepMark, testCalendar, todo } from '@/lib/selfService';
 import CodeBox from './CodeBox';
+import OfferBox from './OfferBox';
 import PaperList from './PaperList';
+import TestList from './TestList';
 
 type Props = { params: Promise<{ token: string }> };
 
@@ -98,8 +100,61 @@ export default async function SelfServicePage({ params }: Props) {
               </ol>
             </section>
           )}
+          {info.offer && (
+            <section>
+              <h2>ভর্তির প্রস্তাব</h2>
+              {info.offer.result === 'waitlist' ? (
+                <p>আপনি অপেক্ষমাণ তালিকায় আছেন। আসন খালি হলে অফিস জানাবে।</p>
+              ) : info.offer.answer === 'accepted' ? (
+                <p>আপনি প্রস্তাবটি নিয়েছেন ✓ এখন অফিস ভর্তির বাকি কাজ জানাবে।</p>
+              ) : info.offer.answer === 'declined' ? (
+                <p>আপনি প্রস্তাবটি ফিরিয়ে দিয়েছেন। মত বদলালে অফিসে কল করুন।</p>
+              ) : (
+                <>
+                  <p>
+                    🎉 আপনি ভর্তির জন্য নির্বাচিত হয়েছেন{info.offer.test && ` (${info.offer.test})`}।
+                    {dhakaDay(info.offer.confirm_by) &&
+                      (info.offer.late
+                        ? ` উত্তর দেওয়ার শেষ দিন ছিল ${dhakaDay(info.offer.confirm_by)}। অফিসে কথা বলুন।`
+                        : ` ${dhakaDay(info.offer.confirm_by)}-এর মধ্যে উত্তর দিন।`)}
+                  </p>
+                  {info.offer.fee != null && (
+                    <p>
+                      ভর্তি ফি: {taka(info.offer.fee)}
+                      {info.offer.discount != null && ` (ছাড় ${taka(info.offer.discount)})`}
+                    </p>
+                  )}
+                  {info.offer.can_answer && <OfferBox token={token} />}
+                </>
+              )}
+            </section>
+          )}
           {info.unlocked ? (
             <>
+              {(info.tests?.length ?? 0) > 0 && (
+                <section>
+                  <h2>ভর্তি পরীক্ষা</h2>
+                  <TestList
+                    token={token}
+                    tests={info.tests!.map((t) => ({
+                      key: t.key,
+                      name: t.name,
+                      booked: t.booked
+                        ? {
+                            when: dhakaTime(t.booked.at),
+                            where: [t.booked.place, t.booked.room].filter(Boolean).join(' · '),
+                            card: t.booked.card,
+                            slot: t.booked.slot ?? null,
+                            canChange: t.booked.can_change === true,
+                            canCancel: t.booked.can_cancel === true,
+                          }
+                        : null,
+                      calendar: testCalendar(t, college ?? ''),
+                      slots: (t.slots ?? []).map((s) => ({ key: s.key, when: dhakaTime(s.at), where: s.place ?? '', left: s.left })),
+                    }))}
+                  />
+                </section>
+              )}
               {info.form && (
                 <section>
                   <h2>আবেদন ফর্ম</h2>
@@ -132,7 +187,7 @@ export default async function SelfServicePage({ params }: Props) {
             </>
           ) : (
             <section>
-              <h2>ফর্ম, কাগজপত্র ও পরিশোধ</h2>
+              <h2>ফর্ম, কাগজপত্র, পরীক্ষা ও পরিশোধ</h2>
               <p>নিরাপত্তার জন্য মোবাইলে একটি কোড পাঠানো হবে।</p>
               <CodeBox token={token} targets={info.targets ?? []} />
             </section>

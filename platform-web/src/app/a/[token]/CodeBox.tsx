@@ -79,7 +79,7 @@ export default function CodeBox({ token, targets }: Props) {
           <button type="submit" style={box} disabled={busy}>
             খুলুন
           </button>
-          <button type="button" style={{ ...box, background: 'transparent', border: 0 }} onClick={() => setSentTo(null)}>
+          <button type="button" style={{ ...box, background: 'transparent', border: 0, color: '#1f6f4a' }} onClick={() => setSentTo(null)}>
             আবার কোড চান
           </button>
         </form>

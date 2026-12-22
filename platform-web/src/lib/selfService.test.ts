@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  stepError,
+  testCalendar,
   codeError,
+  dhakaTime,
   fetchSelf,
   fileError,
   fitWithin,
@@ -31,7 +34,7 @@ describe('selfService', () => {
       payment: { head: 'Admission fee', amount: 5000, expires_at: '2026-12-10T00:00:00Z' },
       offer: { result: 'selected', confirm_by: null },
     };
-    expect(todo(info)).toEqual(['ভর্তি নিশ্চিত করুন', 'Admission fee পরিশোধ করুন', '2টি কাগজ জমা দিন']);
+    expect(todo(info)).toEqual(['ভর্তির প্রস্তাবের উত্তর দিন', 'Admission fee পরিশোধ করুন', '2টি কাগজ জমা দিন']);
     expect(todo({ ...info, admitted: true })).toEqual([]);
   });
 
@@ -89,5 +92,29 @@ describe('the form and the papers (D316)', () => {
     expect(fitWithin(800, 600)).toEqual([800, 600]);
     expect(fileError('type')).toContain('PDF');
     expect(formError('nope')).toBe(formError('network'));
+  });
+});
+
+describe('the test and the offer (D317)', () => {
+  const booked = { at: '2027-01-15T04:00:00Z', place: 'Main campus, Mirpur', card: 'S0001' };
+
+  it('asks for a test time, and for an answer only while one can be given', () => {
+    expect(todo({ active: true, tests_to_book: 1 })).toEqual(['ভর্তি পরীক্ষার সময় বেছে নিন']);
+    expect(todo({ active: true, offer: { result: 'selected', answer: 'accepted' } })).toEqual([]);
+    expect(todo({ active: true, offer: { result: 'selected', late: true } })).toEqual([]);
+  });
+
+  it('writes the time in words people use', () => {
+    expect(dhakaTime('2027-01-15T04:00:00Z')).toMatch(/জানু.*, সকাল ১০:০০$/);
+    expect(dhakaTime('2027-01-15T18:05:00Z')).toMatch(/, রাত ১২:০৫$/);
+    expect(dhakaTime('nope')).toBe('');
+  });
+
+  it('makes a calendar file for the booked time', () => {
+    const ics = testCalendar({ key: 'k', name: 'Science test', booked }, 'Test College');
+    expect(ics).toContain('DTSTART:20270115T040000Z');
+    expect(ics).toContain('LOCATION:Main campus\\, Mirpur');
+    expect(testCalendar({ key: 'k', name: 'Science test' }, 'x')).toBeNull();
+    expect(stepError('full')).toContain('অন্য একটি সময়');
   });
 });

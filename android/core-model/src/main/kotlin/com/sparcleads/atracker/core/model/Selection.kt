@@ -54,7 +54,14 @@ data class LeadTest(
     @SerialName("total_marks") val totalMarks: Double = 100.0,
     val status: String = "draft",
     val merit: MeritRow? = null,
-    @SerialName("offer_until") val offerUntil: String? = null
+    @SerialName("offer_until") val offerUntil: String? = null,
+    /** The applicant chose this time from their link (D317). */
+    @SerialName("self_booked") val selfBooked: Boolean = false,
+    /** accepted, declined, or null while there is no answer to the offer */
+    val answer: String? = null,
+    @SerialName("answer_at") val answerAt: String? = null,
+    @SerialName("answer_name") val answerName: String? = null,
+    @SerialName("answer_reason") val answerReason: String? = null
 )
 
 /** A board / BTEB / NU / university portal application, tracked only (`external_applications`). */
@@ -176,6 +183,16 @@ data class LotteryImportResult(
 @Serializable
 data class TestRoom(val name: String, val seats: Int)
 
+/** One time of a test, with its own seats (`test_slots`, D317). The id is empty until it is saved. */
+@Serializable
+data class TestSlot(
+    val id: String = "",
+    @SerialName("starts_at") val startsAt: String,
+    val place: String? = null,
+    val capacity: Int,
+    val booked: Int = 0
+)
+
 @Serializable
 data class TestCounts(val candidates: Int = 0, val marked: Int = 0, val absent: Int = 0)
 
@@ -202,7 +219,9 @@ data class TestCandidate(
     val absent: Boolean = false,
     val rank: Int? = null,
     val status: String? = null,
-    @SerialName("wait_no") val waitNo: Int? = null
+    @SerialName("wait_no") val waitNo: Int? = null,
+    @SerialName("slot_at") val slotAt: String? = null,
+    val answer: String? = null
 )
 
 /** An admission test (`admission_tests`; `test_get` adds the candidates). */
@@ -230,7 +249,10 @@ data class AdmissionTest(
     val merit: MeritSummary? = null,
     @SerialName("can_manage") val canManage: Boolean = false,
     @SerialName("can_mark") val canMark: Boolean = false,
-    val candidates: List<TestCandidate> = emptyList()
+    val candidates: List<TestCandidate> = emptyList(),
+    @SerialName("booking_open") val bookingOpen: Boolean = false,
+    @SerialName("change_hours") val changeHours: Int = 24,
+    val slots: List<TestSlot> = emptyList()
 )
 
 @Serializable

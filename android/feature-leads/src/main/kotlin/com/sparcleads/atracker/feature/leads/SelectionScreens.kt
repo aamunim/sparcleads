@@ -149,7 +149,7 @@ private fun statusLabel(s: String) = stringResource(
 )
 
 @Composable
-private fun meritLabel(s: String?) = stringResource(
+internal fun meritLabel(s: String?) = stringResource(
     when (s) {
         "selected" -> S.string.sel_m_selected
         "waitlist" -> S.string.sel_m_waitlist
@@ -185,6 +185,8 @@ private fun shareLink(context: Context, title: String, url: String) {
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "$title\n$url")
     runCatching { context.startActivity(Intent.createChooser(send, title)) }
 }
+
+internal fun marksText(v: Double?): String = num(v)
 
 private fun num(d: Double?): String = d?.let { if (it % 1.0 == 0.0) it.toLong().toString() else it.toString() } ?: ""
 
@@ -986,6 +988,7 @@ fun TestScreen(
     var reload by remember { mutableIntStateOf(0) }
     var editing by remember { mutableStateOf(false) }
     var meritOpen by remember { mutableStateOf(false) }
+    var slotsOpen by remember { mutableStateOf(false) }
     var unpublishing by remember { mutableStateOf(false) }
     var reasonFor by remember { mutableStateOf<JsonArray?>(null) }
     // marks typed but not saved yet: lead id → text ("" = no marks, "A" = absent)
@@ -1083,6 +1086,9 @@ fun TestScreen(
                     )
                 }
             }
+            if (t.slots.isNotEmpty() || t.canManage && t.status == "draft") {
+                TestSlotsBlock(t, zone, onEdit = if (t.canManage && t.status == "draft") ({ slotsOpen = true }) else null)
+            }
             if (t.status == "draft") Text(stringResource(S.string.sel_test_add_hint), style = At.type.bodySmall, color = c.textMuted)
             if (t.candidates.isEmpty()) {
                 EmptyState(stringResource(S.string.sel_candidates_none), icon = AtIcons.Users)
@@ -1091,7 +1097,7 @@ fun TestScreen(
                 RowGroup(
                     rows = t.candidates.map<TestCandidate, @Composable () -> Unit> { m ->
                         {
-                            CandidateRow(t, m, typed, busy, onOpenLead) { act ->
+                            CandidateRow(t, m, typed, busy, zone, onOpenLead) { act ->
                                 if (act ==
                                     "remove"
                                 ) {
@@ -1149,6 +1155,12 @@ fun TestScreen(
             scope.launch { repo.meritUnpublish(t.id, reason).onSuccess { reload++ }.onFailure { error = it.message } }
         }, onDismiss = { unpublishing = false })
     }
+    if (slotsOpen && t != null) {
+        TestSlotsSheet(repo, t, zone, onDone = {
+            slotsOpen = false
+            reload++
+        }, onDismiss = { slotsOpen = false })
+    }
     if (meritOpen && t != null) {
         MeritSheet(repo, t, onDone = {
             meritOpen = false
@@ -1163,13 +1175,20 @@ private fun CandidateRow(
     m: TestCandidate,
     typed: MutableMap<String, String>,
     busy: Boolean,
+    zone: ZoneId,
     onOpenLead: (String) -> Unit,
     onAction: (String) -> Unit
 ) {
     val c = At.colors
     ListLine(
         title = listOfNotNull(m.rank?.let { "$it." }, m.lead).joinToString(" "),
-        sub = listOfNotNull(m.admitCardNo, m.room, m.waitNo?.let { stringResource(S.string.sel_wait_no, it) }).joinToString(" · "),
+        sub = listOfNotNull(
+            m.admitCardNo,
+            m.slotAt?.let { LeadTime.dayTime(it, zone) },
+            m.room,
+            m.waitNo?.let { stringResource(S.string.sel_wait_no, it) },
+            answerLabel(m.answer)
+        ).joinToString(" · "),
         onClick = { onOpenLead(m.leadId) }
     ) {
         if (m.status != null) {
@@ -1343,31 +1362,7 @@ internal fun SelectionCard(repo: LeadRepository, leadId: String, courseIds: List
                 }
             }
         }
-        d.tests.forEach { t ->
-            ListLine(
-                title = t.name,
-                sub = listOfNotNull(
-                    stringResource(S.string.sel_admit_n, t.admitCardNo),
-                    t.room,
-                    LeadTime.dayTime(t.heldAt, zone),
-                    if (t.absent) stringResource(S.string.sel_m_absent) else t.marks?.let { "${num(it)}/${num(t.totalMarks)}" },
-                    t.merit?.rank?.let { stringResource(S.string.sel_rank_n, it) }
-                ).joinToString(" · ")
-            ) {
-                t.merit?.status?.let { s ->
-                    Pill(
-                        meritLabel(s),
-                        if (s == "selected") {
-                            c.ok
-                        } else if (s == "waitlist") {
-                            c.warn
-                        } else {
-                            c.neutral
-                        }
-                    )
-                }
-            }
-        }
+        d.tests.forEach { LeadTestLine(it, zone) }
         d.applications.forEach { a ->
             ListLine(
                 title = portalLabel(a.portal) + (a.portalName?.let { " · $it" } ?: ""),

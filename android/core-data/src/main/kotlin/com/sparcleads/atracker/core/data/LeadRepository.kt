@@ -670,6 +670,14 @@ class LeadRepository(private val api: SupabaseRpc) {
         }
     )
 
+    suspend fun saveTestSlots(testId: String, row: JsonObject): Result<Unit> = api.rpcUnit(
+        "test_slots_save",
+        buildJsonObject {
+            put("p_test_id", testId)
+            put("p", row)
+        }
+    )
+
     suspend fun testAddCandidates(testId: String, leadIds: List<String>): Result<Int> = api.rpc(
         "test_candidates_add",
         buildJsonObject {

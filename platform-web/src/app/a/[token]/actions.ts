@@ -70,3 +70,22 @@ export async function removeFile(token: string, file: string): Promise<Answer> {
   if (!out) return { ok: false, error: 'network' };
   return { ok: out.ok === true, error: out.error as string | undefined };
 }
+
+async function step(name: string, token: string, body: Record<string, unknown>): Promise<Answer> {
+  if (!SELF_TOKEN.test(token)) return { ok: false, error: 'closed' };
+  const out = await rpc(name, { p_token: token, p_session: await session(token), ...body });
+  if (!out) return { ok: false, error: 'network' };
+  return { ok: out.ok === true, error: out.error as string | undefined };
+}
+
+export async function bookSlot(token: string, slot: string): Promise<Answer> {
+  return step('self_book_slot', token, { p_slot: slot });
+}
+
+export async function cancelSlot(token: string, test: string): Promise<Answer> {
+  return step('self_cancel_slot', token, { p_test: test });
+}
+
+export async function answerOffer(token: string, accept: boolean, text: string): Promise<Answer> {
+  return step('self_offer_answer', token, { p_accept: accept, p_text: text });
+}

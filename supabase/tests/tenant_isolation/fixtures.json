@@ -696,6 +696,14 @@
     "wa_opens": {
       "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000962', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.wa_opens (institution_id, user_id, lead_id, opened_at, client_id) select '{inst}', '{user}', l.id, now(), 'fx-{tag}-0001' from l",
       "readable_by_member": true
+    },
+    "test_slots": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'Fx course {tag}') returning id), t as (insert into public.admission_tests (institution_id, course_id, name) select '{inst}', c.id, 'Fx test {tag}' from c returning id) insert into public.test_slots (institution_id, test_id, starts_at, capacity) select '{inst}', t.id, now(), 1 from t",
+      "readable_by_member": false
+    },
+    "offer_answers": {
+      "insert": "with c as (insert into public.courses (institution_id, name) values ('{inst}', 'Fx course {tag}') returning id), t as (insert into public.admission_tests (institution_id, course_id, name) select '{inst}', c.id, 'Fx test {tag}' from c returning id), l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000953', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.offer_answers (institution_id, lead_id, test_id, answer) select '{inst}', l.id, t.id, 'accepted' from t, l",
+      "readable_by_member": false
     }
   }
 }
