@@ -362,6 +362,18 @@
 .console .with-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 400px); gap: 16px; align-items: start; }
 .console .lead-panel { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow-y: auto; }
 .console tr.row-on td, .console tr.row-on:hover td { background: var(--c-info-bg); }
+.console[lang='bn'] .bulk .picked::before { content: counter(picked) 'টি বাছা'; }
+/* overflow: hidden would keep the bar from sticking to the window */
+.console .card.flush:has(form.selectable) { overflow: visible; }
+.console .card.flush form.selectable > .bulk { margin: 0 12px 12px; }
+.console .card.flush form.selectable > .error { padding: 12px 20px 0; }
+.console .bulk select { background: #2a3142; color: #fff; border-color: #3a4254; }
+.console .acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.console .act > summary { list-style: none; color: var(--c-text); }
+.console .act > summary::-webkit-details-marker { display: none; }
+.console .act[open] { flex: 1 1 100%; order: 1; }
+.console .act[open] > summary { border-color: var(--c-primary); color: var(--c-primary); }
+.console .act form.stack { max-width: 420px; padding: 12px; background: var(--c-surface-2); border: 1px solid var(--c-line); border-radius: var(--c-radius); }
 .console .menu { position: relative; margin-left: auto; }
 .console td.nw { white-space: nowrap; }
 .console .menu > summary { list-style: none; }

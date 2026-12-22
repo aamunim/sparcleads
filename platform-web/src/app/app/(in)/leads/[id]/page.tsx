@@ -20,7 +20,7 @@ export default async function WebLead({ params }: { params: Promise<{ id: string
   return (
     <main>
       <PageHeader crumbs={crumbs} title={lead.got.lead.name || t('No name')} />
-      <Card><LeadBody data={lead} look={look} t={t} lang={lang} /></Card>
+      <Card><LeadBody data={lead} look={look} t={t} lang={lang} back={`/app/leads/${id}`} /></Card>
     </main>
   );
 }

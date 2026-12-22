@@ -2,12 +2,14 @@ import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { Icon } from '@/components/console/Icon';
 import { Card, Empty, PageHeader, Pill } from '@/components/console/ui';
+import { ActForm } from '@/components/web/ActForm';
+import { BulkBar, TickAll } from '@/components/web/LeadActs';
 import { LeadBody, readLead } from '@/components/web/LeadDetail';
 import { LeadFilters } from '@/components/web/LeadFilters';
 import { LeadKeys } from '@/components/web/LeadKeys';
 import { serverSupabase } from '@/lib/supabase/server';
 import { CHIPS, COLS_COOKIE, COLUMNS, columnsFrom, filtered, hrefWith, isId, listParams, OUTCOME, pageOf, PAGE_SIZE, RATING, when, type Query } from '@/lib/webLeads';
-import { itemName, leadViews, lookups } from '@/lib/webLookups';
+import { choicesFor, itemName, leadViews, lookups } from '@/lib/webLookups';
 import { getWebLang, getWebT, webState } from '@/lib/webSession';
 
 type Lead = {
@@ -56,6 +58,7 @@ export default async function WebLeads({ searchParams }: { searchParams: Promise
       case 'added': return at(l.created_at);
     }
   };
+  const choices = choicesFor(look, null, lang);
   const shown = COLUMNS.filter((c) => columns.includes(c.key));
   return (
     <main className="wide full">
@@ -80,10 +83,12 @@ export default async function WebLeads({ searchParams }: { searchParams: Promise
       <div className={open ? 'with-panel' : undefined}>
         <Card flush>
           {rows.length === 0 ? !error && <Empty title={t('No lead here')} hint={filtered(q) ? t('Try fewer filters.') : t('New leads show here as soon as somebody adds one.')} /> : (
-            <div className="table-wrap">
+            <ActForm back={hrefWith(q, {})} className="selectable" errorFirst>
+              <div className="table-wrap">
               <table>
                 <thead>
                   <tr>
+                    <th><TickAll /></th>
                     <th>{t('Name')}</th>
                     {shown.map((c) => (
                       <th key={c.key} aria-sort={c.sort && p.sort === c.sort ? 'other' : undefined}>
@@ -95,6 +100,7 @@ export default async function WebLeads({ searchParams }: { searchParams: Promise
                 <tbody>
                   {rows.map((l) => (
                     <tr key={l.id} data-open={l.id === open} className={l.id === open ? 'row-on' : undefined}>
+                      <td><input type="checkbox" name="id" value={l.id} aria-label={t('Tick {0}', l.name || l.phone || '')} /></td>
                       <td className="nw">
                         <Link href={hrefWith(q, { lead: l.id })} scroll={false}><b>{l.name || t('No name')}</b></Link>
                         {l.starred && <span title={t('Starred')}> ★</span>}
@@ -104,7 +110,9 @@ export default async function WebLeads({ searchParams }: { searchParams: Promise
                   ))}
                 </tbody>
               </table>
-            </div>
+              </div>
+              <BulkBar stages={choices.stages} tags={choices.tags} people={choices.people} />
+            </ActForm>
           )}
         </Card>
         {open && lead && (
@@ -116,7 +124,7 @@ export default async function WebLeads({ searchParams }: { searchParams: Promise
                 <Link className="btn ghost small" href={hrefWith(q, { lead: '' })} scroll={false} aria-label={t('Close')}><Icon name="close" size={16} /></Link>
               </div>
             </div>
-            {'error' in lead ? <p role="alert" className="error">{t(lead.error)}</p> : <LeadBody data={lead} look={look} t={t} lang={lang} />}
+            {'error' in lead ? <p role="alert" className="error">{t(lead.error)}</p> : <LeadBody data={lead} look={look} t={t} lang={lang} back={hrefWith(q, {})} />}
           </aside>
         )}
       </div>
@@ -127,7 +135,7 @@ export default async function WebLeads({ searchParams }: { searchParams: Promise
           {page < pages && <Link className="btn secondary small" href={hrefWith(q, { page: String(page + 1), lead: '' })}>{t('Next')}</Link>}
         </nav>
       )}
-      <p className="muted hide-sm">{t('Keys: J and K next and previous lead, Enter the full page, Esc closes, / searches.')}</p>
+      <p className="muted hide-sm">{t('Keys: J and K next and previous lead, X ticks, Enter the full page, Esc closes, / searches.')}</p>
       <LeadKeys open={open} close={hrefWith(q, { lead: '' })} rows={rows.map((l) => ({ id: l.id, panel: hrefWith(q, { lead: l.id }), page: `/app/leads/${l.id}` }))} />
     </main>
   );
