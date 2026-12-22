@@ -87,6 +87,8 @@ export function actFrom({ get, ids, timeZone }: Get): Act | { error: string } {
       if (!accept && !note) return { error: 'Say what is wrong, so that the applicant can fix it.' };
       return { fn: 'paper_file_review', args: { p_id: get('file'), p_accept: accept, p_reason: accept ? null : note }, done: accept ? 'Paper accepted.' : 'Sent back to the applicant.', bulk: false };
     }
+    case 'cancel_admission':
+      return note ? { fn: 'cancel_admission', args: { p_lead_id: id, p_reason: note }, done: 'Admission cancelled.', bulk: false } : { error: 'Please write why.' };
     case 'pay_void':
       return note ? { fn: 'void_payment', args: { p_id: get('payment'), p_reason: note }, done: 'Payment is void.', bulk: false } : { error: 'Please write why.' };
     case 'star':
