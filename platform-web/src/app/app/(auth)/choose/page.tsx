@@ -3,12 +3,12 @@ import { AutoSubmit } from '@/components/web/AutoSubmit';
 import { StatusPill } from '@/components/console/ui';
 import { serverSupabase } from '@/lib/supabase/server';
 import { defaultInstitution, enterable, inBangla, type Boot } from '@/lib/web';
-import { getWebLang, getWebT } from '@/lib/webSession';
+import { getWebLang, getPlainT } from '@/lib/webSession';
 import { enterInstitution, signOut } from '../../actions';
 
 // Which institution to work in. After signing in the only one, or the last one, opens by itself.
 export default async function ChooseInstitution({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const t = await getWebT();
+  const t = await getPlainT();
   const lang = await getWebLang();
   const { error } = await searchParams;
   const supabase = await serverSupabase();

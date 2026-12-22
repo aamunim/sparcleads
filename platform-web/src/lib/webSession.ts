@@ -3,7 +3,8 @@ import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { LANG_COOKIE, makeT, type Lang, type T } from './consoleText';
 import { serverSupabase } from './supabase/server';
-import { enterable, type Boot, type Membership } from './web';
+import { wordsFrom, type Terms, type Words } from './termWords';
+import { asTheme, enterable, THEME_COOKIE, type Boot, type Membership, type Theme } from './web';
 
 // The institutions' website, server side (D338): who is signed in, and in which institution.
 
@@ -12,7 +13,24 @@ export async function getWebLang(): Promise<Lang> {
   return (await cookies()).get(LANG_COOKIE)?.value === 'en' ? 'en' : 'bn';
 }
 
+export async function getWebTheme(): Promise<Theme> {
+  return asTheme((await cookies()).get(THEME_COOKIE)?.value);
+}
+
+/** The words this institution renamed (Settings → Words in the app). Without them the pages still work. Once per request. */
+export const webWords = cache(async (): Promise<Words | null> => {
+  const { data } = (await (await serverSupabase())?.rpc('get_terms')) ?? { data: null };
+  return wordsFrom(data as unknown as Terms | null);
+});
+
+/** Texts of a page inside an institution, with its own words. */
 export async function getWebT(): Promise<T> {
+  const [lang, words] = await Promise.all([getWebLang(), webWords()]);
+  return makeT(lang, words);
+}
+
+/** Texts before an institution is entered. */
+export async function getPlainT(): Promise<T> {
   return makeT(await getWebLang());
 }
 
