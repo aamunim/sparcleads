@@ -105,7 +105,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - D95: voice notes in hand over (waits for file uploads); branch rule in lead visibility.
 - D120: done (grouped "N leads" lines in D356, the merge-undo button in D271).
 - D131: per-level academic years: done in D328.
-- D167: AI shares for admission contribution; its Excel export.
+- D167: done (AI shares in D206, the Excel file in D357).
 - D183: done (delivery reports in D312, sign-in by SMS in D313).
 - D190 (email): platform default sender, SPF/DKIM check. Opened/clicked done in D331. SMTP, files and bulk email done in D314, bounces and one-click unsubscribe in D315.
 - D202 (self-service): done (sending the link by an automation rule in D355; the page in English in D353; downloads, QR and "Continue your application" done in D333).

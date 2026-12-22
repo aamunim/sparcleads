@@ -150,6 +150,26 @@ object ShareText {
     /** "70%". */
     fun pct(share: Double): String = "${Math.round(share * 100)}%"
 
+    /**
+     * The students as rows of a file (D357): student, ID, course, day, how the shares were made ([how], [none] without
+     * recorded work), person, share in percent. A student has a row for each person, so a sheet can be sorted by person.
+     */
+    fun exportRows(
+        list: List<ContribStudentRow>,
+        zone: java.time.ZoneId,
+        bn: Boolean,
+        how: Map<String, String>,
+        none: String
+    ): List<List<Any?>> = list.flatMap { r ->
+        val day = runCatching { java.time.OffsetDateTime.parse(r.admittedAt).atZoneSameInstant(zone).toLocalDate().toString() }
+        val head = listOf(r.name, r.studentRef, r.courseBn?.takeIf { bn && it.isNotBlank() } ?: r.course, day.getOrDefault(r.admittedAt))
+        if (r.shares.isEmpty()) {
+            listOf(head + listOf(none, null, null))
+        } else {
+            r.shares.map { s -> head + listOf(how[r.method] ?: r.method, s.name, Math.round(s.share * 1000) / 10.0) }
+        }
+    }
+
     /** "+3", "−2", "0". */
     fun diff(now: Int, before: Int): String = (now - before).let {
         if (it > 0) {

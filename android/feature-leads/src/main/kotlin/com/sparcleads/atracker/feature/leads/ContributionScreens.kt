@@ -37,6 +37,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -61,6 +63,7 @@ import com.sparcleads.atracker.core.ui.Banner
 import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.CircleIconButton
 import com.sparcleads.atracker.core.ui.FilterPill
+import com.sparcleads.atracker.core.ui.IconAction
 import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.SectionCard
 import com.sparcleads.atracker.core.ui.StatTile
@@ -122,8 +125,18 @@ fun ContributionScreen(repo: LeadRepository, zone: ZoneId, onStudent: (String) -
     var sum by remember { mutableStateOf<ContribSummary?>(null) }
     var rows by remember { mutableStateOf<List<ContribStudentRow>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    var exporting by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     BackHandler(onBack = onBack)
     val (from, to) = contribPeriod(period, LocalDate.now(zone))
+    val shown = rows?.filter { status == "all" || it.method == status || (status == "manual" && it.method == "ai") }
+    if (exporting) {
+        ContributionExport(sum, shown.orEmpty(), from, to, zone, onDismiss = { exporting = false }) { t, format ->
+            exporting = false
+            scope.launch { ReportExport.share(context, t, "contribution-$from-$to", format) }
+        }
+    }
     LaunchedEffect(from, to) {
         sum = null
         error = null
@@ -135,7 +148,11 @@ fun ContributionScreen(repo: LeadRepository, zone: ZoneId, onStudent: (String) -
     }
     val c = At.colors
     Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
-        AtTopBar(stringResource(S.string.con_title), onBack = onBack)
+        AtTopBar(stringResource(S.string.con_title), onBack = onBack) {
+            if (sum != null && !shown.isNullOrEmpty()) {
+                IconAction(AtIcons.Download, stringResource(S.string.con_export), onClick = { exporting = true })
+            }
+        }
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -211,11 +228,10 @@ fun ContributionScreen(repo: LeadRepository, zone: ZoneId, onStudent: (String) -
                     "none" to S.string.con_no_work
                 ).forEach { (k, t) -> FilterPill(stringResource(t), selected = status == k, onClick = { status = k }) }
             }
-            val list = rows
-            if (list == null) {
+            if (shown == null) {
                 Loading(null)
             } else {
-                val shown = list.filter { status == "all" || it.method == status || (status == "manual" && it.method == "ai") }
+                if ((rows?.size ?: 0) >= 500) Banner(stringResource(S.string.con_newest_500), c.info, icon = AtIcons.Info)
                 if (shown.isEmpty()) Text(stringResource(S.string.rep_nothing), style = At.type.bodySmall, color = c.textMuted)
                 shown.forEach { r ->
                     AtCard(onClick = { onStudent(r.leadId) }) {
@@ -248,6 +264,44 @@ fun ContributionScreen(repo: LeadRepository, zone: ZoneId, onStudent: (String) -
             }
         }
     }
+}
+
+/** The students on the screen as a file (D357): a row for each person's share; Excel gets a second sheet with the people. */
+@Composable
+private fun ContributionExport(
+    sum: ContribSummary?,
+    list: List<ContribStudentRow>,
+    from: LocalDate,
+    to: LocalDate,
+    zone: ZoneId,
+    onDismiss: () -> Unit,
+    onPick: (ReportTable, String) -> Unit
+) {
+    val bn = LocalConfiguration.current.locales[0].language == "bn"
+    val how = mapOf(
+        "auto" to stringResource(S.string.con_worked_out),
+        "manual" to stringResource(S.string.con_by_hand),
+        "ai" to "AI"
+    )
+    val none = stringResource(S.string.con_no_work)
+    val header = listOf(
+        S.string.con_h_student,
+        S.string.con_h_ref,
+        S.string.con_h_course,
+        S.string.con_h_date,
+        S.string.con_h_how,
+        S.string.con_h_person,
+        S.string.con_h_share
+    ).map { stringResource(it) }
+    val people = ReportTable(
+        stringResource(S.string.con_each_person),
+        "",
+        listOf(S.string.con_h_person, S.string.con_worth, S.string.con_took_part).map { stringResource(it) },
+        sum?.people.orEmpty().map { listOf(it.name, it.worth, it.tookPart) }
+    )
+    val title = stringResource(S.string.con_export_title, from.toString(), to.toString())
+    val students = ReportTable(title, "", header, ShareText.exportRows(list, zone, bn, how, none), listOf(people))
+    ExportDialog(onDismiss = onDismiss) { onPick(students, it) }
 }
 
 // ---------------------------------------------------------------- one student (§4.3 2)

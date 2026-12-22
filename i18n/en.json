@@ -6301,5 +6301,15 @@
   "ar_code_self_off": "the applicant's page is off",
   "ar_code_has_link": "already has a link",
   "chg_n_leads": "%1$s leads",
-  "chg_more_leads": "and %1$s more"
+  "chg_more_leads": "and %1$s more",
+  "con_export": "Share as a file",
+  "con_export_title": "Admission contribution %1$s to %2$s",
+  "con_h_student": "Student",
+  "con_h_ref": "College ID",
+  "con_h_course": "Course",
+  "con_h_date": "Admitted on",
+  "con_h_how": "Shares by",
+  "con_h_person": "Person",
+  "con_h_share": "Share (%)",
+  "con_newest_500": "Only the newest 500 students are shown. Pick a shorter time to see and share the rest."
 }
