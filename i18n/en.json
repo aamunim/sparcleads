@@ -6293,5 +6293,11 @@
   "phn_saved_failed": "%1$d could not be saved. %2$s",
   "phn_undo": "Undo",
   "phn_undo_hint": "Undo takes back the leads that nobody has called yet.",
-  "phn_undone": "%1$d leads were taken back"
+  "phn_undone": "%1$d leads were taken back",
+  "ar_at_self_link": "Send the applicant's page",
+  "ar_a_self_link": "send the link to the applicant's own page by SMS",
+  "ar_self_link_note": "The applicant gets an SMS with a link to their own page: papers, payment and how the application goes. A lead that already has a link keeps it, and no SMS goes.",
+  "ar_self_link_off": "The applicant's page is not switched on yet. The rule cannot send it until it is.",
+  "ar_code_self_off": "the applicant's page is off",
+  "ar_code_has_link": "already has a link"
 }

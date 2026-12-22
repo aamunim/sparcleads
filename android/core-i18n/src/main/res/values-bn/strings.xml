@@ -533,6 +533,7 @@
     <string name="ar_a_notify_owner">দায়িত্বে যে আছে তাকে জানাও</string>
     <string name="ar_a_notify_tl">টিম লিডকে জানাও</string>
     <string name="ar_a_notify_user">%1$s-কে জানাও</string>
+    <string name="ar_a_self_link">SMS-এ আবেদনের পাতার লিংক পাঠানো</string>
     <string name="ar_a_sms">\"%1$s\" SMS পাঠাও</string>
     <string name="ar_a_stage">\"%1$s\" ধাপে নাও</string>
     <string name="ar_a_tag_add">ট্যাগ \"%1$s\" যোগ করো</string>
@@ -553,6 +554,7 @@
     <string name="ar_at_field">ফিল্ড সেট</string>
     <string name="ar_at_next_call">পরের কল</string>
     <string name="ar_at_notify">কাউকে জানাও</string>
+    <string name="ar_at_self_link">আবেদনের পাতা পাঠানো</string>
     <string name="ar_at_sms">SMS</string>
     <string name="ar_at_stage">ধাপ বদল</string>
     <string name="ar_at_tag_add">ট্যাগ যোগ</string>
@@ -577,6 +579,7 @@
     <string name="ar_code_failed">কিছু ভুল হয়েছে</string>
     <string name="ar_code_field_gone">ফিল্ডটা সরানো হয়েছে</string>
     <string name="ar_code_freq_cap">ইদানীং অনেক মেসেজ পেয়েছে</string>
+    <string name="ar_code_has_link">আগে থেকেই লিংক আছে</string>
     <string name="ar_code_no_consent">মেসেজের সম্মতি নেই</string>
     <string name="ar_code_no_email">ইমেইল ঠিকানা নেই</string>
     <string name="ar_code_no_number">মোবাইল নম্বর নেই</string>
@@ -586,6 +589,7 @@
     <string name="ar_code_opted_out">নম্বরটি মেসেজ নিতে মানা করেছে</string>
     <string name="ar_code_quiet">চুপ থাকার সময়</string>
     <string name="ar_code_same">আগেই তাই আছে</string>
+    <string name="ar_code_self_off">আবেদনের পাতা বন্ধ</string>
     <string name="ar_code_sms_off">SMS চালু নেই</string>
     <string name="ar_code_stage_gone">ধাপটা আর তালিকায় নেই</string>
     <string name="ar_code_tag_gone">ট্যাগটা মুছে গেছে</string>
@@ -665,6 +669,8 @@
     <string name="ar_runs_none">এখানে এখনো কিছু চলেনি।</string>
     <string name="ar_runs_note">\"বাদ গেছে\" মানে ভুল না: সীমা, সম্মতি বা শর্তের কারণে কাজটা করা হয়নি। এক লিডে ঘণ্টায় ১০ বারের বেশি নিয়ম চললে বা এক নিয়ম থেকে আরেক নিয়ম ৩ ধাপের বেশি চললে থামানো হয়।</string>
     <string name="ar_runs_sub">চলার ইতিহাস · শেষ ২০০টা</string>
+    <string name="ar_self_link_note">আবেদনকারী SMS-এ নিজের পাতার লিংক পাবেন: কাগজ, টাকা দেওয়া আর আবেদনের অবস্থা। যে লিডের লিংক আগে থেকেই চালু, তাকে নতুন SMS যাবে না।</string>
+    <string name="ar_self_link_off">আবেদনের পাতা এখনো চালু হয়নি। চালু না হওয়া পর্যন্ত নিয়ম এটি পাঠাতে পারবে না।</string>
     <string name="ar_sentence">যখন %1$s, তখন %2$s।</string>
     <string name="ar_sentence_if">যখন %1$s, যদি %2$s, তখন %3$s।</string>
     <string name="ar_sms_off">SMS এখনো চালু হয়নি। চালু না হওয়া পর্যন্ত নিয়মের SMS যাবে না।</string>

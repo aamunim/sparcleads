@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AutomationRulesTest {
@@ -92,5 +93,14 @@ class AutomationRulesTest {
     fun aWaitNeedsAnActionAfterIt() {
         assertEquals("wait", RuleDraft(name = "x", actions = listOf(RuleAction("escalate"), RuleAction("wait"))).missing)
         assertEquals("choice", RuleDraft(name = "x", actions = listOf(RuleAction("branch"))).missing)
+    }
+
+    @Test
+    fun sendingTheApplicantsPageNeedsNoChoiceAndCountsAsAMessage() {
+        val a = RuleAction.of("self_link")
+        assertTrue(a.complete)
+        assertTrue(a.sendsMessage)
+        assertTrue("self_link" in RuleAction.PLAIN)
+        assertEquals("""{"type":"self_link"}""", a.toJson().toString())
     }
 }

@@ -148,6 +148,7 @@ private fun actionTitle(type: String) = when (type) {
     "sms" -> S.string.ar_at_sms
     "email" -> S.string.ar_at_email
     "notify" -> S.string.ar_at_notify
+    "self_link" -> S.string.ar_at_self_link
     "wait" -> S.string.ar_at_wait
     "branch" -> S.string.ar_at_branch
     else -> S.string.ar_at_escalate
@@ -242,6 +243,7 @@ internal fun actionText(a: RuleAction, o: RuleOptions?): String {
             "user" -> stringResource(S.string.ar_a_notify_user, o?.member(a.userId) ?: pick)
             else -> stringResource(S.string.ar_a_notify_owner)
         }
+        "self_link" -> stringResource(S.string.ar_a_self_link)
         else -> stringResource(S.string.ar_a_escalate)
     }
 }
@@ -269,6 +271,8 @@ private fun codeText(code: String?) = when (code) {
     "template_gone" -> S.string.ar_code_template_gone
     "day_limit" -> S.string.ar_code_day_limit
     "sms_off" -> S.string.ar_code_sms_off
+    "self_off" -> S.string.ar_code_self_off
+    "has_link" -> S.string.ar_code_has_link
     "no_number" -> S.string.ar_code_no_number
     "email_off" -> S.string.ar_code_email_off
     "no_email" -> S.string.ar_code_no_email
@@ -1407,6 +1411,15 @@ private fun ActionSheet(start: RuleAction, o: RuleOptions?, onDone: (RuleAction)
                 ) { a = a.copy(n = it) }
                 Text(actionText(a, o), style = At.type.bodySmall, color = At.colors.textMuted)
                 Text(stringResource(S.string.ar_wait_note), style = At.type.caption, color = At.colors.textMuted)
+            }
+            "self_link" -> {
+                val off = when {
+                    o?.can?.selfLink == false -> S.string.ar_self_link_off
+                    o?.can?.sms == false -> S.string.ar_sms_off
+                    else -> null
+                }
+                if (off != null) Banner(stringResource(off), At.colors.warn, icon = AtIcons.Info)
+                Text(stringResource(S.string.ar_self_link_note), style = At.type.bodySmall, color = At.colors.textMuted)
             }
             else -> Text(stringResource(S.string.ar_escalate_note), style = At.type.bodySmall, color = At.colors.textMuted)
         }
