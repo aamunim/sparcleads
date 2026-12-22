@@ -5340,7 +5340,7 @@
   "fl_cond_when": "Show when this field…",
   "fl_cond_is": "…is one of these",
   "fl_cond_note": "Until then the field is hidden on the form and is not checked, even if it is required.",
-  "fl_cond_none": "No field to choose. A condition can use Rating, or an own choice or yes/no field that is shown and has no condition of its own.",
+  "fl_cond_none": "No field to choose from. A condition needs the rating, the course, or a shown choice or yes/no field of your own that has no condition itself.",
   "fl_cond_save": "Save",
   "fl_cond_remove": "Remove condition",
   "fl_sec_add": "New section from here",

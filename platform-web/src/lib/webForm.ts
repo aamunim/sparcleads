@@ -57,6 +57,7 @@ export const isRequired = (r: Rules, key: string) => mode(r, key) === 'required'
 function holds(r: Rules, key: string, v: Values): boolean {
   const c = r.when[key];
   if (!c) return true;
+  if (c.key === 'course') return v.courses.some((id) => c.values.includes(id));
   return (c.key === 'rating' ? v.rating : v.custom[c.key] ?? '').split(',').some((x) => c.values.includes(x.trim()) && x.trim() !== '');
 }
 

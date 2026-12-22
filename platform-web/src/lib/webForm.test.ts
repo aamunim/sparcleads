@@ -23,6 +23,11 @@ describe('the layout', () => {
     expect(ownFields(defs, r, v({ custom: { hostel: 'true' } })).map((f) => [f.key, f.required])).toEqual([['b', false], ['a', true], ['hostel', false], ['c', true]]);
     expect(sectionsOf(ownFields(defs, r, v({ custom: { hostel: 'true' } })), r).map((g) => [g.title?.title_en ?? null, g.fields.map((f) => f.key)])).toEqual([[null, ['b', 'c']], ['School', ['a', 'hostel']]]);
   });
+  it('shows a field for a course only', () => {
+    const c = rulesFrom({ sections: [{ fields: [{ key: 'a', required: true, show_if: { key: 'course', values: ['sci', 'math'] } }] }] });
+    const keys = (courses: string[]) => ownFields([def('a', 'text')], c, v({ courses })).map((f) => f.key);
+    expect([keys([]), keys(['com']), keys(['com', 'sci'])]).toEqual([[], [], ['a']]);
+  });
   it('clears what a condition hides, only when told to', () => {
     const base = { a: 'x', old: 'kept', c: 'c' };
     expect(customToSave(v({ custom: { a: 'x', c: 'c' } }), r, defs, base)).toEqual({ old: 'kept', c: 'c' });
