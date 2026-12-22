@@ -45,9 +45,10 @@ describe('answers and addresses', () => {
     expect(outcome({ done: 1, skipped: [{ reason: 'courses', message: 'M' }, {}] })).toEqual({ done: 1, skipped: 2, error: 'M' });
     expect(outcome(null)).toEqual({ done: 0, skipped: 0, error: null });
   });
-  it('goes back only to the leads pages', () => {
+  it('goes back only to the leads and students pages', () => {
     expect(safeBack('/app/leads?chip=mine&lead=x')).toBe('/app/leads?chip=mine&lead=x');
     expect(safeBack(`/app/leads/${id(1)}`)).toBe(`/app/leads/${id(1)}`);
+    expect(safeBack('/app/students?chip=mine')).toBe('/app/students?chip=mine');
     for (const bad of ['//evil.example', 'https://evil.example/app/leads', '/app/leads/../../console', '/app/leadsx', '']) expect(safeBack(bad)).toBe('/app/leads');
   });
 });

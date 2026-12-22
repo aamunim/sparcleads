@@ -1,10 +1,10 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { Icon } from '@/components/console/Icon';
 import { useT } from '@/components/console/Lang';
 import { COLS_COOKIE, COLUMNS, hrefWith, SORTS, type Query } from '@/lib/webLeads';
+import { useGo } from './useGo';
 
 type Option = { id: string; name: string };
 
@@ -13,10 +13,8 @@ export function LeadFilters({ q, stages, sources, courses, people, columns: save
   q: Query; stages: Option[]; sources: Option[]; courses: Option[]; people: Option[]; columns: string[]; sort: string;
 }) {
   const t = useT();
-  const router = useRouter();
-  const [busy, start] = useTransition();
   const [columns, setColumns] = useState(saved);
-  const go = (change: Query) => start(() => router.push(hrefWith(q, change)));
+  const { go, busy, refresh } = useGo(q, hrefWith);
   const pick = (key: string, label: string, options: Option[]) => (
     <select aria-label={label} value={q[key] ?? ''} onChange={(e) => go({ [key]: e.target.value })}>
       <option value="">{label}</option>
@@ -59,7 +57,7 @@ export function LeadFilters({ q, stages, sources, courses, people, columns: save
                   const next = e.target.checked ? [...columns, c.key] : columns.filter((x) => x !== c.key);
                   setColumns(next);
                   document.cookie = `${COLS_COOKIE}=${next.join('.')}; path=/app; max-age=31536000; samesite=lax`;
-                  start(() => router.refresh());
+                  refresh();
                 }}
               />
               {t(c.label)}

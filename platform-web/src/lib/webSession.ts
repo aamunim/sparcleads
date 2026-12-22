@@ -20,7 +20,7 @@ export type WebState =
   | { kind: 'no_server' }
   | { kind: 'error'; message: string }
   | { kind: 'closed'; name: string; addOn: boolean; more: boolean }
-  | { kind: 'in'; boot: Boot; member: Membership; email: string; more: boolean };
+  | { kind: 'in'; boot: Boot; member: Membership; email: string; more: boolean; students: boolean };
 
 /** Signed in, second step done, institution chosen, website open for this person. Sends them to the missing step. Once per request. */
 export const webState = cache(async (): Promise<WebState> => {
@@ -43,5 +43,6 @@ export const webState = cache(async (): Promise<WebState> => {
   const access = web as unknown as { web_enabled: boolean; allowed: boolean };
   const more = enterable(boot).length > 1;
   if (!access.allowed) return { kind: 'closed', name: member.name, addOn: access.web_enabled, more };
-  return { kind: 'in', boot, member, email: user.email ?? '', more };
+  const { data: students } = await supabase.rpc('can_see_students');
+  return { kind: 'in', students: students === true, boot, member, email: user.email ?? '', more };
 });

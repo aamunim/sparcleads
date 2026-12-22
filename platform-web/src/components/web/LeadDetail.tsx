@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pill } from '@/components/console/ui';
 import type { Lang, T } from '@/lib/consoleText';
 import { serverSupabase } from '@/lib/supabase/server';
+import { taka } from '@/lib/consoleUi';
 import { hoursMinutes } from '@/lib/web';
 import { OUTCOME, RATING, waLink, when } from '@/lib/webLeads';
 import { choicesFor, itemName, type Lookups } from '@/lib/webLookups';
@@ -21,7 +22,13 @@ type Pipeline = {
   lost: { at: string; note: string | null; reason: string | null; by: string | null } | null;
   admission: { admitted_at: string | null; cancelled_at: string | null; course: string | null; batch: string | null; section: string | null; student_ref: string | null } | null;
 };
-export type LeadData = { got: Got; touches: Touch[]; pipeline: Pipeline | null; starred: boolean };
+type Papers = { required: number; received: number; kept_at: string | null; papers: { id: string; name: string; name_bn: string | null; is_required: boolean; applies: boolean; status: string | null; note: string | null }[] };
+type Fee = {
+  enabled: boolean; can_use: boolean; paid: number; due: number | null;
+  negotiations: { id: string; course: string; course_bn: string | null; status: string; numbers: { full: number; discount: number; final: number } }[];
+  payments: { id: string; kind: string; receipt_no: string | null; amount: number; method: string; paid_at: string; received_by: string | null; voided_at: string | null }[];
+};
+export type LeadData = { papers: Papers | null; fee: Fee | null;  got: Got; touches: Touch[]; pipeline: Pipeline | null; starred: boolean };
 
 /** One lead with its newest calls, notes and stages. A merged lead gives the one it went into. */
 export async function readLead(id: string): Promise<LeadData | { error: string }> {
@@ -30,16 +37,69 @@ export async function readLead(id: string): Promise<LeadData | { error: string }
   if (error) return { error: error.message };
   const got = data as unknown as Got;
   if (got.redirect) return got.redirect === id ? { error: 'This lead no longer exists.' } : readLead(got.redirect);
-  const [touches, pipeline, star] = await Promise.all([
+  const [touches, pipeline, star, papers, fee] = await Promise.all([
     supabase.rpc('lead_touches', { p_lead_id: id, p_limit: 10 }), supabase.rpc('lead_pipeline', { p_lead_id: id }),
     supabase.from('lead_stars').select('lead_id').eq('lead_id', id).limit(1), // row security: only my own stars
+    supabase.rpc('lead_papers', { p_lead_id: id }), supabase.rpc('lead_fee', { p_lead_id: id }),
     supabase.rpc('touch_lead', { p_lead_id: id }), // counts as opened, as in the app
   ]);
-  return { got, touches: (touches.data ?? []) as unknown as Touch[], pipeline: pipeline.data as unknown as Pipeline | null, starred: !!star.data?.length };
+  return {
+    got, touches: (touches.data ?? []) as unknown as Touch[], pipeline: pipeline.data as unknown as Pipeline | null,
+    starred: !!star.data?.length,
+    papers: papers.data as unknown as Papers | null, fee: fee.data as unknown as Fee | null,
+  };
 }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return children ? <><dt>{label}</dt><dd>{children}</dd></> : null;
+}
+
+/** Which papers are in, read only. */
+function PaperList({ data, t, lang }: { data: Papers | null; t: T; lang: Lang }) {
+  const list = (data?.papers ?? []).filter((x) => x.applies);
+  if (!data || !list.length) return null;
+  return (
+    <details>
+      <summary>{t('Papers: {0} of {1} in', data.received, data.required)}</summary>
+      <ul className="list">
+        {list.map((x) => (
+          <li key={x.id}>
+            <span className="grow">{(lang === 'bn' && x.name_bn) || x.name}{!x.is_required && <span className="muted"> {t('(optional)')}</span>}{x.note && <span className="muted" style={{ display: 'block' }}>{x.note}</span>}</span>
+            <Pill tone={x.status === 'received' ? 'ok' : x.status === 'not_needed' || !x.is_required ? 'neutral' : 'warn'}>
+              {x.status === 'received' ? t('Received') : x.status === 'not_needed' ? t('Not needed') : t('Not received')}
+            </Pill>
+          </li>
+        ))}
+      </ul>
+      {data.kept_at && <p className="muted">{t('Kept at: {0}', data.kept_at)}</p>}
+    </details>
+  );
+}
+
+/** The fee and its receipts, read only and only for people who use fees. */
+function FeeList({ data, t, lang, at }: { data: Fee | null; t: T; lang: Lang; at: (iso: string) => string }) {
+  if (!data?.enabled || !data.can_use || (!data.negotiations.length && !data.payments.length)) return null;
+  return (
+    <details>
+      <summary>{Number(data.due) > 0 ? t('Fee: {0} paid, {1} due', taka(data.paid), taka(data.due)) : t('Fee: {0} paid', taka(data.paid))}</summary>
+      <dl className="kv">
+        {data.negotiations.map((n) => (
+          <Row key={n.id} label={(lang === 'bn' && n.course_bn) || n.course}>
+            <b>{taka(n.numbers.final)}</b>{n.numbers.discount > 0 && <span className="muted"> {t('({0} less {1})', taka(n.numbers.full), taka(n.numbers.discount))}</span>}{' '}
+            {n.status === 'locked' ? <Pill tone="ok">{t('Final')}</Pill> : <Pill>{t('Talking')}</Pill>}
+          </Row>
+        ))}
+      </dl>
+      <ul className="list">
+        {data.payments.map((x) => (
+          <li key={x.id}>
+            <span className="grow">{x.receipt_no}<span className="muted" style={{ display: 'block' }}>{[at(x.paid_at), x.method, x.received_by].filter(Boolean).join(' · ')}</span></span>
+            {x.voided_at ? <Pill>{t('Void')}</Pill> : <b>{x.kind === 'refund' ? '−' : ''}{taka(x.amount)}</b>}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
 }
 
 /** What the side panel and the lead's own page show. */
@@ -91,6 +151,8 @@ export function LeadBody({ data, look, t, lang, back }: { data: LeadData; look: 
         <Row label={t('Score')}>{lead.score}</Row>
         <Row label={t('Added')}>{at(lead.created_at)}</Row>
       </dl>
+      <PaperList data={data.papers} t={t} lang={lang} />
+      <FeeList data={data.fee} t={t} lang={lang} at={at} />
       <h3>{t('Last calls and notes')}</h3>
       {data.touches.length === 0 && <p className="muted">{t('No call or note yet.')}</p>}
       <ul className="timeline">
