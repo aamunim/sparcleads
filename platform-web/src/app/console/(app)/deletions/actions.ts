@@ -35,6 +35,22 @@ export async function decideDelete(form: FormData): Promise<void> {
   redirect(`/console/deletions?msg=${encodeURIComponent(msg)}`);
 }
 
+// A request made without signing in (§1.10, D300).
+export async function decideAccountDeletion(form: FormData): Promise<void> {
+  const supabase = await serverSupabase();
+  const remove = form.get('decision') === 'delete';
+  let msg = remove ? 'The account is deleted.' : 'Request closed.';
+  if (supabase) {
+    const { error } = await supabase.rpc('platform_account_deletion_decide', {
+      p_id: String(form.get('request') ?? ''),
+      p_delete: remove,
+      p_note: String(form.get('note') ?? '') || undefined,
+    });
+    if (error) msg = error.message;
+  }
+  redirect(`/console/deletions?msg=${encodeURIComponent(msg)}`);
+}
+
 // Break-glass (§8.4.6): one hour of support access without the owner's yes, when a Platform owner has turned it on.
 export async function breakGlass(form: FormData): Promise<void> {
   const supabase = await serverSupabase();

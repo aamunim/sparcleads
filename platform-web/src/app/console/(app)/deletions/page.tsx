@@ -1,6 +1,7 @@
 import { dhakaTime } from '@/lib/console';
 import { serverSupabase } from '@/lib/supabase/server';
 import { ErrorNote, PageHeader } from '@/components/console/ui';
+import { AccountRequests, type AccountRequest } from './AccountRequests';
 import { decideDelete } from './actions';
 
 type Req = {
@@ -23,6 +24,7 @@ export default async function Deletions() {
   const supabase = await serverSupabase();
   const { data, error } = await supabase!.rpc('platform_delete_requests');
   if (error) return <ErrorNote message={error.message} />;
+  const accounts = await supabase!.rpc('platform_account_deletions');
   const rows = (data ?? []) as unknown as Req[];
   return (
     <main>
@@ -64,6 +66,7 @@ export default async function Deletions() {
           </tbody>
         </table></div>
       )}
+      <AccountRequests rows={(accounts.data ?? []) as unknown as AccountRequest[]} error={accounts.error?.message} />
     </main>
   );
 }

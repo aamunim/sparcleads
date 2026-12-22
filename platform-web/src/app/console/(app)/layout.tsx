@@ -34,11 +34,13 @@ export default async function ConsoleLayout({ children }: { children: ReactNode 
     );
   }
   // Sidebar counts; a missing permission just shows no count.
-  const [{ data: unread }, { data: dels }] = await Promise.all([
+  const [{ data: unread }, { data: dels }, { data: accounts }] = await Promise.all([
     supabase.rpc('platform_support_unread'),
     supabase.rpc('platform_delete_requests'),
+    supabase.rpc('platform_account_deletions'),
   ]);
-  const waiting = ((dels ?? []) as unknown as { state: string; mine: boolean }[]).filter((d) => d.state === 'pending' && !d.mine).length;
+  const waiting = ((dels ?? []) as unknown as { state: string; mine: boolean }[]).filter((d) => d.state === 'pending' && !d.mine).length
+    + ((accounts ?? []) as unknown as { status: string }[]).filter((a) => a.status === 'open').length;
   return (
     <div className="console">
       <Shell email={user.email ?? ''} role={String(me.role ?? '')} badges={{ support: Number(unread) || 0, deletions: waiting }} signOut={signOut}>
