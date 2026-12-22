@@ -4536,14 +4536,14 @@ isOneToOne: true
                   ]
                 },"self_service_links": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"expires_at": string,"id": string,"institution_id": string,"last_opened_at": string | null,"lead_id": string,"opens": number,"otp_locked_until": string | null,"revoke_reason": string | null,"revoked_at": string | null,"revoked_by": string | null,"token_hash": string
+                    "created_at": string,"created_by": string | null,"expires_at": string,"for_phone": string | null,"id": string,"institution_id": string,"last_opened_at": string | null,"lead_id": string,"opens": number,"otp_locked_until": string | null,"revoke_reason": string | null,"revoked_at": string | null,"revoked_by": string | null,"token_hash": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"expires_at": string,"id"?: string,"institution_id": string,"last_opened_at"?: string | null,"lead_id": string,"opens"?: number,"otp_locked_until"?: string | null,"revoke_reason"?: string | null,"revoked_at"?: string | null,"revoked_by"?: string | null,"token_hash": string
+                    "created_at"?: string,"created_by"?: string | null,"expires_at": string,"for_phone"?: string | null,"id"?: string,"institution_id": string,"last_opened_at"?: string | null,"lead_id": string,"opens"?: number,"otp_locked_until"?: string | null,"revoke_reason"?: string | null,"revoked_at"?: string | null,"revoked_by"?: string | null,"token_hash": string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"expires_at"?: string,"id"?: string,"institution_id"?: string,"last_opened_at"?: string | null,"lead_id"?: string,"opens"?: number,"otp_locked_until"?: string | null,"revoke_reason"?: string | null,"revoked_at"?: string | null,"revoked_by"?: string | null,"token_hash"?: string
+                    "created_at"?: string,"created_by"?: string | null,"expires_at"?: string,"for_phone"?: string | null,"id"?: string,"institution_id"?: string,"last_opened_at"?: string | null,"lead_id"?: string,"opens"?: number,"otp_locked_until"?: string | null,"revoke_reason"?: string | null,"revoked_at"?: string | null,"revoked_by"?: string | null,"token_hash"?: string
                   }
                   Relationships: [
                     {
@@ -7405,6 +7405,9 @@ isOneToOne: false
                            },
 "self_cancel_slot":
 { Args: { "p_session": string,"p_test": string,"p_token": string }; Returns: Json
+                           },
+"self_document":
+{ Args: { "p_key": string,"p_session": string,"p_token": string }; Returns: Json
                            },
 "self_file_remove":
 { Args: { "p_file": string,"p_session": string,"p_token": string }; Returns: Json

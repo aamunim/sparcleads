@@ -43,7 +43,11 @@ export type SelfInfo = {
   /** Admission tests: only in an unlocked browser (D317). */
   tests?: SelfTest[] | null;
   tests_to_book?: number | null;
+  /** Receipts, letters and cards to open and print: only in an unlocked browser (D333). */
+  documents?: SelfDocumentLine[] | null;
 };
+
+export type SelfDocumentLine = { key: string; type: string; number: string; at: string; amount?: number | null };
 
 export type SelfOffer = {
   result: 'selected' | 'waitlist';
