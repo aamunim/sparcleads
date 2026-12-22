@@ -1,5 +1,5 @@
 // The public pay page /pay/<token> (spec §3.18, decisions D160): institution, the name's first letter,
-// what it is for, the amount and the link's state. The gateway hand-off comes with the first adapter.
+// what it is for, the amount and the link's state. The button posts to the Edge Function fee-pay (D318).
 
 import { VERIFY_TOKEN } from "./verifyDocument";
 
@@ -12,6 +12,8 @@ export type PaymentLink = {
   expires_at: string;
   gateway?: string | null;
   gateway_ready: boolean;
+  /** Only the gateway's test account is connected: no real money moves. */
+  test?: boolean;
 };
 
 const STATES: Record<PaymentLink["status"], [string, string]> = {
@@ -30,6 +32,30 @@ const STATES: Record<PaymentLink["status"], [string, string]> = {
 
 export function linkState(s: PaymentLink["status"]): [string, string] {
   return STATES[s] ?? STATES.cancelled;
+}
+
+const BACK: Record<string, [string, string]> = {
+  ok: ["Payment received.", "পরিশোধ পাওয়া গেছে।"],
+  failed: [
+    "The payment did not go through. You can try again.",
+    "পরিশোধ হয়নি। আবার চেষ্টা করতে পারেন।",
+  ],
+  check: [
+    "We are checking your payment. If money was taken, do not pay again: refresh this page in a few minutes or call the office.",
+    "আপনার পরিশোধ যাচাই হচ্ছে। টাকা কাটা হয়ে থাকলে আবার দেবেন না: কয়েক মিনিট পর পাতাটি রিফ্রেশ করুন বা অফিসে কল করুন।",
+  ],
+};
+
+/** What to say to a payer the gateway sent back (?pay=…). The link's own state wins once it is paid. */
+export function backMessage(
+  pay: string | undefined,
+  status: PaymentLink["status"],
+): [string, string] | null {
+  if (!pay || !BACK[pay] || status === "paid" || status === "review")
+    return null;
+  // "ok" on a link that is still open is not proof of anything (a test payment, or a typed address)
+  if (pay === "ok") return status === "open" ? null : BACK.ok;
+  return BACK[pay];
 }
 
 const MONEY = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });

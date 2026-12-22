@@ -89,3 +89,14 @@ export async function cancelSlot(token: string, test: string): Promise<Answer> {
 export async function answerOffer(token: string, accept: boolean, text: string): Promise<Answer> {
   return step('self_offer_answer', token, { p_accept: accept, p_text: text });
 }
+
+/** The address of the pay page for what is due; the link is made when the applicant asks to pay. */
+export async function startPayment(token: string): Promise<Answer & { url?: string }> {
+  if (!SELF_TOKEN.test(token)) return { ok: false, error: 'closed' };
+  const out = await rpc('self_pay_start', { p_token: token, p_session: await session(token) });
+  if (!out) return { ok: false, error: 'network' };
+  if (out.ok !== true || typeof out.pay !== 'string' || !SELF_TOKEN.test(out.pay)) {
+    return { ok: false, error: (out.error as string | undefined) ?? 'closed' };
+  }
+  return { ok: true, url: `/pay/${out.pay}` };
+}

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchPaymentLink, linkState, taka } from "./paymentLink";
+import { backMessage, fetchPaymentLink, linkState, taka } from "./paymentLink";
 
 const TOKEN = "c".repeat(43);
 
@@ -14,6 +14,15 @@ describe("pay page helpers", () => {
   it("explains each state in both languages", () => {
     expect(linkState("paid")[0]).toBe("Paid. Thank you.");
     expect(linkState("expired")[1]).toContain("মেয়াদ");
+  });
+
+  it("tells a payer who came back what happened, but never claims a payment the link does not show", () => {
+    expect(backMessage("failed", "open")?.[0]).toContain("try again");
+    expect(backMessage("check", "open")?.[1]).toContain("আবার দেবেন না");
+    expect(backMessage("ok", "open")).toBeNull();
+    expect(backMessage("failed", "paid")).toBeNull();
+    expect(backMessage("nonsense", "open")).toBeNull();
+    expect(backMessage(undefined, "open")).toBeNull();
   });
 
   it("asks Supabase only for a well-formed token", async () => {

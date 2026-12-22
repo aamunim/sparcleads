@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { feeHead } from "@/lib/selfService";
 import { allowLookup } from "@/lib/verifyDocument";
-import { fetchPaymentLink, linkState, taka } from "@/lib/paymentLink";
+import { backMessage, fetchPaymentLink, linkState, taka } from "@/lib/paymentLink";
 
-type Props = { params: Promise<{ token: string }> };
+type Props = {
+  params: Promise<{ token: string }>;
+  searchParams: Promise<{ pay?: string | string[] }>;
+};
 
 // Public pages are not for search engines (spec §0.8).
 export const metadata: Metadata = {
@@ -12,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 // A payment link sent to the applicant opens this page (spec §3.18).
-export default async function PayPage({ params }: Props) {
+export default async function PayPage({ params, searchParams }: Props) {
   const { token } = await params;
   const h = await headers();
   const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
@@ -35,10 +39,16 @@ export default async function PayPage({ params }: Props) {
     );
   }
   const [en, bn] = linkState(link.status);
+  const { pay } = await searchParams;
+  const said = backMessage(typeof pay === "string" ? pay : undefined, link.status);
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/+$/, "");
   return (
     <main>
       <p>{link.institution}</p>
-      <h1>{link.head}</h1>
+      <h1>
+        {feeHead(link.head) !== link.head && <span lang="bn">{feeHead(link.head)} · </span>}
+        {link.head}
+      </h1>
       <p
         style={{
           fontSize: 28,
@@ -52,15 +62,32 @@ export default async function PayPage({ params }: Props) {
       <p>
         {en} <span lang="bn">· {bn}</span>
       </p>
-      {link.status === "open" && (
-        <p>
-          {link.gateway ?? "Online"}: paying here is not connected yet. Please
-          pay at the office.{" "}
-          <span lang="bn">
-            এখানে পরিশোধ এখনও চালু হয়নি। অনুগ্রহ করে অফিসে পরিশোধ করুন।
-          </span>
+      {said && (
+        <p role="status">
+          <strong lang="bn">{said[1]}</strong> <span>{said[0]}</span>
         </p>
       )}
+      {link.status === "open" && link.test && link.gateway_ready && (
+        <p>
+          <strong lang="bn">পরীক্ষামূলক: আসল টাকা কাটা হবে না।</strong> Test mode: no real money is taken.
+        </p>
+      )}
+      {link.status === "open" &&
+        (link.gateway_ready && base ? (
+          <form method="post" action={`${base}/functions/v1/fee-pay`}>
+            <input type="hidden" name="token" value={token} />
+            <button type="submit">
+              <span lang="bn">{link.gateway ?? "অনলাইন"} দিয়ে পরিশোধ করুন</span> · Pay {taka(link.amount)}
+            </button>
+          </form>
+        ) : (
+          <p>
+            Paying here is not connected yet. Please pay at the office.{" "}
+            <span lang="bn">
+              এখানে পরিশোধ এখনও চালু হয়নি। অনুগ্রহ করে অফিসে পরিশোধ করুন।
+            </span>
+          </p>
+        ))}
     </main>
   );
 }

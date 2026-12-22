@@ -34,7 +34,7 @@ describe('selfService', () => {
       payment: { head: 'Admission fee', amount: 5000, expires_at: '2026-12-10T00:00:00Z' },
       offer: { result: 'selected', confirm_by: null },
     };
-    expect(todo(info)).toEqual(['ভর্তির প্রস্তাবের উত্তর দিন', 'Admission fee পরিশোধ করুন', '2টি কাগজ জমা দিন']);
+    expect(todo(info)).toEqual(['ভর্তির প্রস্তাবের উত্তর দিন', 'ভর্তি ফি পরিশোধ করুন', '2টি কাগজ জমা দিন']);
     expect(todo({ ...info, admitted: true })).toEqual([]);
   });
 

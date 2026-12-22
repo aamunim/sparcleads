@@ -3718,6 +3718,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"payment_attempts": {
+                  Row: {
+                    "amount": number,"created_at": string,"finished_at": string | null,"gateway": string,"id": string,"institution_id": string,"link_id": string,"live": boolean,"reason": string | null,"ref": string,"status": string,"txn": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"finished_at"?: string | null,"gateway": string,"id"?: string,"institution_id": string,"link_id": string,"live": boolean,"reason"?: string | null,"ref": string,"status"?: string,"txn"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"finished_at"?: string | null,"gateway"?: string,"id"?: string,"institution_id"?: string,"link_id"?: string,"live"?: boolean,"reason"?: string | null,"ref"?: string,"status"?: string,"txn"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_attempts_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payment_attempts_link_id_fkey"
+      columns: ["link_id"]
+isOneToOne: false
+      referencedRelation: "payment_links"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"payment_links": {
                   Row: {
                     "amount": number,"cancelled_at": string | null,"cancelled_by": string | null,"course_id": string | null,"created_at": string,"created_by": string | null,"expires_at": string,"gateway": string | null,"gateway_txn": string | null,"head": string,"id": string,"institution_id": string,"lead_id": string,"paid_amount": number | null,"paid_at": string | null,"payment_id": string | null,"status": string,"token": string
@@ -6220,6 +6246,24 @@ isOneToOne: false
 "fee_apply_course_list":
 { Args: { "p_lead_id": string,"p_reason"?: string }; Returns: Json
                            },
+"fee_gateway_get":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"fee_gateway_save":
+{ Args: { "p": Json }; Returns: undefined
+                           },
+"fee_pay_begin":
+{ Args: { "p_token": string }; Returns: Json
+                           },
+"fee_pay_finish":
+{ Args: { "p_amount": number,"p_reason": string,"p_ref": string,"p_status": string,"p_txn": string }; Returns: string
+                           },
+"fee_pay_lookup":
+{ Args: { "p_ref": string }; Returns: Json
+                           },
+"fee_pay_started":
+{ Args: { "p_amount": number,"p_gateway": string,"p_live": boolean,"p_ref": string,"p_token": string }; Returns: undefined
+                           },
 "feedback_files_removed":
 { Args: { "p_ids": (string)[] }; Returns: number
                            },
@@ -7319,6 +7363,9 @@ isOneToOne: false
                            },
 "self_offer_answer":
 { Args: { "p_accept": boolean,"p_session": string,"p_text": string,"p_token": string }; Returns: Json
+                           },
+"self_pay_start":
+{ Args: { "p_session": string,"p_token": string }; Returns: Json
                            },
 "self_request_otp":
 { Args: { "p_target": string,"p_token": string }; Returns: Json
