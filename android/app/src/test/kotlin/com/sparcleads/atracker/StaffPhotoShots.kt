@@ -9,12 +9,10 @@ import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
-import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
-import com.sparcleads.atracker.core.model.MemberRow
 import com.sparcleads.atracker.core.ui.AppTheme
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.ListLine
@@ -69,11 +67,11 @@ class StaffPhotoShots {
     fun email() {
         rule.setContent {
             AppTheme {
-                MemberEmailDialog(MemberRow("u1", "রাকিব হাসান", "rakib@example.com", roleKey = "counsellor", status = "active"), {
-                    null
-                }, {})
+                Column(Modifier.background(At.colors.background).padding(16.dp)) {
+                    MemberEmailFields("rakib@example.com", "এই ইমেইলে আরেকজনের অ্যাকাউন্ট আছে।") {}
+                }
             }
         }
-        rule.onNode(isDialog()).captureRoboImage("build/outputs/roborazzi/app/member-email.png")
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/app/member-email.png")
     }
 }

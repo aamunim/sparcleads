@@ -38,20 +38,9 @@ internal fun MemberEmailDialog(m: MemberRow, onSave: suspend (String) -> String?
         containerColor = At.colors.surface,
         title = { Text(stringResource(S.string.mem_email_title, m.name ?: m.email ?: "—"), style = At.type.heading) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(S.string.mem_email_body), style = At.type.bodySmall, color = At.colors.textMuted)
-                OutlinedTextField(
-                    value = email,
-                    onValueChange = {
-                        email = it.take(254)
-                        problem = null
-                    },
-                    label = { Text(stringResource(S.string.mem_email_new)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                problem?.let { Text(it, style = At.type.bodySmall, color = At.colors.danger.fg) }
+            MemberEmailFields(email, problem) {
+                email = it.take(254)
+                problem = null
             }
         },
         confirmButton = {
@@ -65,4 +54,21 @@ internal fun MemberEmailDialog(m: MemberRow, onSave: suspend (String) -> String?
         },
         dismissButton = { AtButton(stringResource(S.string.common_cancel), onDismiss, kind = ButtonKind.Ghost, compact = true) }
     )
+}
+
+/** The inside of the dialog, apart so that it can be drawn without a window. */
+@Composable
+internal fun MemberEmailFields(email: String, problem: String?, onEmail: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(S.string.mem_email_body), style = At.type.bodySmall, color = At.colors.textMuted)
+        OutlinedTextField(
+            value = email,
+            onValueChange = onEmail,
+            label = { Text(stringResource(S.string.mem_email_new)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+            modifier = Modifier.fillMaxWidth()
+        )
+        problem?.let { Text(it, style = At.type.bodySmall, color = At.colors.danger.fg) }
+    }
 }
