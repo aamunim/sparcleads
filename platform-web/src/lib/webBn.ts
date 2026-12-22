@@ -393,4 +393,9 @@ export const WEB_BN: Record<string, string> = {
   'Given back': 'ফেরত',
   'Amount': 'টাকা',
   'Print': 'প্রিন্ট',
+  // the leads as a file (D347)
+  'Download': 'ডাউনলোড',
+  'Making the file…': 'ফাইল তৈরি হচ্ছে…',
+  'The file could not be made.': 'ফাইলটা তৈরি করা যায়নি।',
+  'These are too many leads for one file. Choose fewer with the filters.': 'এক ফাইলের জন্য লিড বেশি হয়ে গেছে। ফিল্টার দিয়ে কমিয়ে নিন।',
 };

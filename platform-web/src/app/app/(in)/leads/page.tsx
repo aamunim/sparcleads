@@ -5,6 +5,7 @@ import { Card, Empty, PageHeader, Pill } from '@/components/console/ui';
 import { ActForm } from '@/components/web/ActForm';
 import { BulkBar, TickAll } from '@/components/web/LeadActs';
 import { readLead } from '@/components/web/LeadDetail';
+import { ExportButton } from '@/components/web/ExportButton';
 import { LeadFilters } from '@/components/web/LeadFilters';
 import { LeadKeys } from '@/components/web/LeadKeys';
 import { LeadPanel } from '@/components/web/LeadPanel';
@@ -32,8 +33,8 @@ export default async function WebLeads({ searchParams }: { searchParams: Promise
   const [look, views] = await Promise.all([lookups(state.member.institution_id), leadViews()]);
   const view = views.find((v) => v.id === q.view) ?? null;
   const p = listParams(q, state.boot.profile.id, view);
-  const [{ data, error }, lead, { data: may }] = await Promise.all([
-    supabase.rpc('leads_list', { p: p as never }), open ? readLead(open) : null, supabase.rpc('has_permission', { p_perm: 'leads.create' }),
+  const [{ data, error }, lead, { data: may }, { data: mayExport }] = await Promise.all([
+    supabase.rpc('leads_list', { p: p as never }), open ? readLead(open) : null, supabase.rpc('has_permission', { p_perm: 'leads.create' }), supabase.rpc('has_permission', { p_perm: 'leads.export' }),
   ]);
   const { rows = [], total = 0 } = (data ?? {}) as unknown as { rows?: Lead[]; total?: number };
   const columns = columnsFrom((await cookies()).get(COLS_COOKIE)?.value);
@@ -65,7 +66,12 @@ export default async function WebLeads({ searchParams }: { searchParams: Promise
   const shown = COLUMNS.filter((c) => columns.includes(c.key));
   return (
     <main className="wide full">
-      <PageHeader title={view ? view.name : t('Leads')} subtitle={t('{0} leads', total.toLocaleString('en-IN'))} actions={may && <Link className="btn" href="/app/leads/new"><Icon name="plus" size={16} /> {t('Add a lead')}</Link>} />
+      <PageHeader title={view ? view.name : t('Leads')} subtitle={t('{0} leads', total.toLocaleString('en-IN'))} actions={(may || mayExport) && (
+        <>
+          {mayExport && total > 0 && <ExportButton href={hrefWith(q, { lead: '', page: '' }).replace('/app/leads', '/app/leads/csv')} />}
+          {may && <Link className="btn" href="/app/leads/new"><Icon name="plus" size={16} /> {t('Add a lead')}</Link>}
+        </>
+      )} />
       <nav className="filters" aria-label={t('Quick filters')}>
         {CHIPS.map((c) => {
           const on = !view && (q.chip ?? 'open') === c.key;

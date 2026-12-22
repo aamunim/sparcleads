@@ -216,4 +216,8 @@ export const ERRORS_BN: [en: string, bn: string][] = [
   ['The payment date cannot be in the future.', 'পেমেন্টের তারিখ ভবিষ্যতের হতে পারে না।'],
   ['Only admins can enter a payment older than {0} days.', '{0} দিনের বেশি পুরোনো পেমেন্ট শুধু অ্যাডমিন লিখতে পারেন।'],
   ['That is more than the amount due (৳{0}).', 'এটা বাকির (৳{0}) চেয়ে বেশি।'],
+  // the leads as a file (D347)
+  ['Your role cannot export leads.', 'আপনার রোল দিয়ে লিড এক্সপোর্ট করা যায় না।'],
+  ['Dates must look like 2026-01-31.', 'তারিখ এভাবে লিখতে হবে: 2026-01-31।'],
+  ['The list view is gone, or no longer shared with you. Choose another.', 'তালিকার ভিউটা আর নেই, বা আপনার সঙ্গে শেয়ার করা নেই। অন্যটা বেছে নিন।'],
 ];
