@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,6 +37,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,11 +54,17 @@ import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.data.PhoneBook
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.ActivityText
+import com.sparcleads.atracker.core.model.FbOption
 import com.sparcleads.atracker.core.model.LeadDraft
+import com.sparcleads.atracker.core.model.LeadDrafts
 import com.sparcleads.atracker.core.model.LeadForm
+import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.NumberLead
 import com.sparcleads.atracker.core.model.PhoneEntry
+import com.sparcleads.atracker.core.model.PhoneGroup
 import com.sparcleads.atracker.core.model.PhoneNumbers
+import com.sparcleads.atracker.core.model.SavedNumbers
+import com.sparcleads.atracker.core.model.TagItem
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -72,6 +80,12 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 /** What was picked on Import numbers: one draft per number, with its name and intro. */
 typealias PickedNumbers = List<LeadDraft>
@@ -100,7 +114,16 @@ fun ImportNumbersScreen(
     var granted by remember { mutableIntStateOf(0) }
     val calls = remember { mutableStateOf<List<PhoneEntry>?>(null) }
     val contacts = remember { mutableStateOf<List<PhoneEntry>?>(null) }
+    var groups by remember { mutableStateOf<List<PhoneGroup>>(emptyList()) }
+    var group by remember { mutableStateOf<PhoneGroup?>(null) }
     var leads by remember { mutableStateOf<Map<String, NumberLead>>(emptyMap()) }
+    val scope = rememberCoroutineScope()
+    var saving by remember { mutableStateOf(false) }
+    var lookups by remember { mutableStateOf<Lookups?>(null) }
+    var tagItems by remember { mutableStateOf<List<TagItem>>(emptyList()) }
+    var progress by remember { mutableStateOf<Int?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var result by remember { mutableStateOf<SavedNumbers?>(null) }
     // phone -> (name, intro) of each picked number, in the order picked
     val picked = remember { mutableStateMapOf<String, Pair<String, String>>() }
     var order by remember { mutableStateOf(listOf<String>()) }
@@ -122,14 +145,60 @@ fun ImportNumbersScreen(
         if (state.value == null && (if (tab == "calls") book.canReadCalls() else book.canReadContacts())) {
             val list = if (tab == "calls") book.calls() else book.contacts()
             state.value = list
-            repo.leadsByNumbers(list.map { it.phone }.filter { it !in leads }.take(1000)).onSuccess { found ->
-                leads = leads + found.associateBy { it.phone }
+            // goes on when the other tab is opened meanwhile
+            scope.launch {
+                if (state === contacts) groups = book.groups(list)
+                for (part in list.map { it.phone }.filter { it !in leads }.chunked(1000)) {
+                    val found = repo.leadsByNumbers(part).getOrNull() ?: break
+                    leads = leads + found.associateBy { it.phone }
+                }
             }
         }
     }
     val dayStart = remember(zone) { LocalDate.now(zone).atStartOfDay(zone).toInstant().toEpochMilli() }
     val all = (if (tab == "calls") calls.value else contacts.value)
-    val shown = all?.let { PhoneNumbers.filter(it, query, filters, leads, dayStart) }
+    val inGroup = all?.let { PhoneNumbers.inGroup(it, group.takeIf { tab == "contacts" }) }
+    val shown = inGroup?.let { PhoneNumbers.filter(it, query, filters, leads, dayStart) }
+
+    fun save(options: JsonObject) {
+        scope.launch {
+            error = null
+            progress = 0
+            val rows = order.map { phone ->
+                val (name, intro) = picked[phone] ?: ("" to "")
+                buildJsonObject {
+                    put("phone", phone)
+                    put("name", name.trim())
+                    put("intro", intro.trim())
+                }
+            }
+            // the phonebook has its own access rule (D264), so one number from it makes the whole save a phonebook save
+            val fromCalls = calls.value.orEmpty().map { it.phone }.toSet()
+            val from = if (order.all { it in fromCalls }) "calls" else "contacts"
+            var sum = result
+            for (part in rows.chunked(SAVE_PART)) {
+                repo.saveNumbers(sum?.batchId, JsonArray(part), JsonObject(options + ("from" to JsonPrimitive(from))))
+                    .onSuccess { r -> sum = sum?.plus(r) ?: r }
+                    .onFailure { error = it.message }
+                if (error != null) break
+                progress = (progress ?: 0) + part.size
+            }
+            val done = sum
+            if (done != null) {
+                leads = leads + done.saved.associateBy { it.phone }
+                done.saved.forEach { picked.remove(it.phone) }
+                order = order.filter { it in picked }
+            }
+            progress = null
+            if (error == null) {
+                picked.clear()
+                order = emptyList()
+                saving = false
+            }
+            // after an error the sheet stays: saving again goes on with the same batch
+            result = done
+        }
+    }
 
     fun picks(): PickedNumbers = order.mapNotNull { phone ->
         val (name, intro) = picked[phone] ?: return@mapNotNull null
@@ -158,6 +227,9 @@ fun ImportNumbersScreen(
         },
         query = query,
         onQuery = { query = it },
+        groups = groups,
+        group = group,
+        onGroup = { group = it },
         filters = filters,
         onFilter = { f -> filters = if (f in filters) filters - f else filters + f },
         shown = shown,
@@ -173,13 +245,70 @@ fun ImportNumbersScreen(
                 order = order + e.phone
             }
         },
+        onAll = {
+            val free = shown.orEmpty().filter { it.phone !in leads }
+            if (free.all { it.phone in picked }) {
+                free.forEach { picked.remove(it.phone) }
+                order = order.filter { it in picked }
+            } else {
+                val more = free.filter { it.phone !in picked }
+                more.forEach { picked[it.phone] = it.name to "" }
+                order = order + more.map { it.phone }
+            }
+        },
         onEdit = { phone, name, intro -> picked[phone] = name to intro },
         onOpenLead = onOpenLead,
         onDrafts = { onDrafts(picks()) },
-        onMakeLeads = { onMakeLeads(picks()) },
+        onMakeLeads = {
+            if (order.size == 1) {
+                onMakeLeads(picks())
+            } else {
+                error = null
+                result = null
+                saving = true
+                scope.launch {
+                    if (lookups == null) {
+                        tagItems = repo.tags().getOrNull().orEmpty().filter { it.isActive }
+                        repo.lookups().onSuccess { lookups = it }.onFailure { error = it.message }
+                    }
+                }
+            }
+        },
         onBack = onBack
     )
+    if (saving) {
+        val choices = lookups?.let { l ->
+            SaveChoices(
+                courses = l.courses.filter { it.isActive }.map { FbOption(it.id, it.displayName()) },
+                sources = l.sources.filter { it.isActive }.map { FbOption(it.id, it.displayName()) },
+                tags = tagItems.map { FbOption(it.id, it.name) }
+            )
+        }
+        SaveNumbersSheet(order.size, choices, progress, error, onDismiss = { saving = false }, onSave = ::save)
+    } else {
+        result?.let { r ->
+            SavedNumbersDialog(
+                r,
+                onUndo = {
+                    result = null
+                    scope.launch {
+                        repo.undoImport(r.batchId)
+                            .onSuccess { u ->
+                                val back = r.saved.map { it.phone }.toSet()
+                                if (u.kept == 0) leads = leads.filterKeys { it !in back }
+                                Toast.makeText(context, context.getString(S.string.phn_undone, u.removed), Toast.LENGTH_LONG).show()
+                            }
+                            .onFailure { Toast.makeText(context, it.message, Toast.LENGTH_LONG).show() }
+                    }
+                },
+                onDismiss = { result = null }
+            )
+        }
+    }
 }
+
+/** Numbers saved in one call; the server takes 200. */
+private const val SAVE_PART = 100
 
 /** The Import numbers screen without its state, for the app and for screenshot tests. */
 @Composable
@@ -193,6 +322,10 @@ internal fun ImportNumbersBody(
     onSettings: () -> Unit,
     query: String,
     onQuery: (String) -> Unit,
+    groups: List<PhoneGroup> = emptyList(),
+    group: PhoneGroup? = null,
+    onGroup: (PhoneGroup?) -> Unit = {},
+    onAll: () -> Unit = {},
     filters: Set<PhoneNumbers.Filter>,
     onFilter: (PhoneNumbers.Filter) -> Unit,
     shown: List<PhoneEntry>?,
@@ -258,7 +391,7 @@ internal fun ImportNumbersBody(
                         AtSearchField(query, onQuery, stringResource(S.string.phn_search))
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             val options = buildList {
-                                add(PhoneNumbers.Filter.UNKNOWN to S.string.phn_f_unknown)
+                                add(PhoneNumbers.Filter.UNKNOWN to if (tab == "calls") S.string.phn_f_unknown else S.string.phn_f_new)
                                 if (tab == "calls") {
                                     add(PhoneNumbers.Filter.TODAY to S.string.phn_f_today)
                                     add(PhoneNumbers.Filter.WEEK to S.string.phn_f_week)
@@ -268,6 +401,24 @@ internal fun ImportNumbersBody(
                             options.forEach { (f, label) ->
                                 FilterPill(stringResource(label), f in filters, { onFilter(f) })
                             }
+                        }
+                        if (tab == "contacts" && groups.isNotEmpty()) {
+                            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilterPill(stringResource(S.string.phn_all_contacts), group == null, { onGroup(null) })
+                                groups.forEach { g ->
+                                    FilterPill("${g.name} · ${g.contactIds.size}", group == g, { onGroup(if (group == g) null else g) })
+                                }
+                            }
+                        }
+                        val free = shown.orEmpty().count { it.phone !in leads }
+                        if (free > 1) {
+                            val all = shown.orEmpty().all { it.phone in leads || it.phone in picked }
+                            AtButton(
+                                stringResource(if (all) S.string.phn_unmark_all else S.string.phn_mark_all, free),
+                                onAll,
+                                kind = ButtonKind.Tonal,
+                                compact = true
+                            )
                         }
                     }
                 }
@@ -297,7 +448,14 @@ internal fun ImportNumbersBody(
                     color = c.textMuted
                 )
                 BottomActionBar {
-                    AtButton(stringResource(S.string.phn_to_drafts), onDrafts, Modifier.weight(1f), kind = ButtonKind.Outline)
+                    AtButton(
+                        stringResource(S.string.phn_to_drafts),
+                        onDrafts,
+                        Modifier.weight(1f),
+                        kind = ButtonKind.Outline,
+                        // the phone keeps this many drafts; more would push the old ones out
+                        enabled = picked.size <= LeadDrafts.MAX
+                    )
                     AtButton(stringResource(S.string.phn_make_leads, picked.size), onMakeLeads, Modifier.weight(1.3f))
                 }
             }

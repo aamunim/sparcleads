@@ -7394,6 +7394,9 @@ isOneToOne: false
 "save_field":
 { Args: { "p_config"?: Json,"p_entity": string,"p_flags"?: Json,"p_id"?: string,"p_key": string,"p_label_bn": string,"p_label_en": string,"p_type": string }; Returns: string
                            },
+"save_numbers_as_leads":
+{ Args: { "p_batch_id": string,"p_options"?: Json,"p_rows": Json }; Returns: Json
+                           },
 "save_phone_call":
 { Args: { "p_called_at": string,"p_device_call_id": string,"p_device_id": string,"p_direction": string,"p_duration_sec": number,"p_lead_id": string,"p_notes": string,"p_outcome": string,"p_sim_label"?: string }; Returns: string
                            },

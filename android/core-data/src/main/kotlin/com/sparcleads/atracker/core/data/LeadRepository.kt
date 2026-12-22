@@ -191,6 +191,7 @@ import com.sparcleads.atracker.core.model.RuleRuns
 import com.sparcleads.atracker.core.model.RuleTestResult
 import com.sparcleads.atracker.core.model.RulesList
 import com.sparcleads.atracker.core.model.SameNumberLead
+import com.sparcleads.atracker.core.model.SavedNumbers
 import com.sparcleads.atracker.core.model.SavedReport
 import com.sparcleads.atracker.core.model.ScoreBandCounts
 import com.sparcleads.atracker.core.model.ScoreSettings
@@ -2878,6 +2879,16 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_options", options)
             put("p_rows", buildJsonArray { rows.forEach { r -> add(JsonObject(r.mapValues { JsonPrimitive(it.value) })) } })
             put("p_first_row", firstRow)
+        }
+    )
+
+    /** Up to 200 picked numbers at a time; the next parts name the batch of the first (D337). */
+    suspend fun saveNumbers(batchId: String?, rows: JsonArray, options: JsonObject): Result<SavedNumbers> = api.rpc(
+        "save_numbers_as_leads",
+        buildJsonObject {
+            put("p_batch_id", batchId)
+            put("p_rows", rows)
+            put("p_options", options)
         }
     )
 
