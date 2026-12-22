@@ -183,7 +183,7 @@ private fun kindLook(kind: String, urgent: Boolean): Pair<ImageVector, Tone> {
         "no_contact" -> AtIcons.Clock to c.warn
         "rule_notify", "rule_paused" -> AtIcons.Settings to c.warn
         "missed_call" -> AtIcons.PhoneMissed to c.danger
-        "visit" -> AtIcons.MapPin to c.teal
+        "visit", "event" -> AtIcons.MapPin to c.teal
         "outcome", "lead_admitted" -> AtIcons.CircleCheck to c.ok
         "admission_steps", "admission_to_check" -> AtIcons.ListChecks to c.info
         "lead_merged" -> AtIcons.GitMerge to c.sky

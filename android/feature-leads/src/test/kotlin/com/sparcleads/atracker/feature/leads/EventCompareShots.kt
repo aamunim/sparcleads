@@ -16,6 +16,10 @@ import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.sparcleads.atracker.core.model.EventCompare
 import com.sparcleads.atracker.core.model.EventCompareRow
+import com.sparcleads.atracker.core.model.EventFollow
+import com.sparcleads.atracker.core.model.EventFollowOptions
+import com.sparcleads.atracker.core.model.EventRow
+import com.sparcleads.atracker.core.model.EventSmsTemplate
 import com.sparcleads.atracker.core.ui.AppTheme
 import com.sparcleads.atracker.core.ui.At
 import java.time.ZoneId
@@ -55,6 +59,37 @@ class EventCompareShots {
             }
         }
         rule.onRoot().captureRoboImage("build/outputs/roborazzi/event-compare.png")
+    }
+
+    @Test
+    fun followUp() {
+        val templates = listOf(EventSmsTemplate("t1", "মেলার পর ধন্যবাদ", "প্রিয় {first_name}, আমাদের স্টলে আসার জন্য ধন্যবাদ।"))
+        val f = EventFollow("t1", "মেলার পর ধন্যবাদ", "10:00")
+        rule.setContent {
+            AppTheme {
+                Column(
+                    Modifier.fillMaxWidth().background(At.colors.background).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    EventTodayLine(
+                        EventRow(
+                            "1",
+                            "Dhaka Education Fair",
+                            "2027-01-15T04:00:00Z",
+                            "2027-01-15T11:00:00Z",
+                            "Bashundhara",
+                            true,
+                            "live",
+                            47
+                        ),
+                        ZoneId.of("Asia/Dhaka")
+                    ) {}
+                    EventFollowEdit(f, EventFollowOptions(true, templates)) {}
+                    EventFollowCard(f.copy(calls = 41, sent = 38, notSent = 3))
+                }
+            }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/event-follow.png")
     }
 
     @Test

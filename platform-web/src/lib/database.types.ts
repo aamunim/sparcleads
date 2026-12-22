@@ -1556,14 +1556,14 @@ isOneToOne: false
                   ]
                 },"events": {
                   Row: {
-                    "academic_year_id": string | null,"assign_mode": string,"campaign_id": string | null,"capture_fields": (string)[],"closed_at": string | null,"code": string,"cost": number,"cost_items": NonNullable<Json>,"course_ids": (string)[],"created_at": string,"created_by": string | null,"end_at": string,"id": string,"institution_id": string,"map_link": string | null,"name": string,"notes": string | null,"qr_enabled": boolean,"source_id": string | null,"start_at": string,"status": string,"updated_at": string,"venue": string | null
+                    "academic_year_id": string | null,"assign_mode": string,"campaign_id": string | null,"capture_fields": (string)[],"closed_at": string | null,"code": string,"cost": number,"cost_items": NonNullable<Json>,"course_ids": (string)[],"created_at": string,"created_by": string | null,"end_at": string,"follow_call_at": string | null,"follow_hot_today": boolean,"follow_sms": string | null,"id": string,"institution_id": string,"map_link": string | null,"name": string,"notes": string | null,"qr_enabled": boolean,"source_id": string | null,"start_at": string,"status": string,"updated_at": string,"venue": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "academic_year_id"?: string | null,"assign_mode"?: string,"campaign_id"?: string | null,"capture_fields"?: (string)[],"closed_at"?: string | null,"code": string,"cost"?: number,"cost_items"?: NonNullable<Json>,"course_ids"?: (string)[],"created_at"?: string,"created_by"?: string | null,"end_at": string,"id"?: string,"institution_id": string,"map_link"?: string | null,"name": string,"notes"?: string | null,"qr_enabled"?: boolean,"source_id"?: string | null,"start_at": string,"status"?: string,"updated_at"?: string,"venue"?: string | null
+                    "academic_year_id"?: string | null,"assign_mode"?: string,"campaign_id"?: string | null,"capture_fields"?: (string)[],"closed_at"?: string | null,"code": string,"cost"?: number,"cost_items"?: NonNullable<Json>,"course_ids"?: (string)[],"created_at"?: string,"created_by"?: string | null,"end_at": string,"follow_call_at"?: string | null,"follow_hot_today"?: boolean,"follow_sms"?: string | null,"id"?: string,"institution_id": string,"map_link"?: string | null,"name": string,"notes"?: string | null,"qr_enabled"?: boolean,"source_id"?: string | null,"start_at": string,"status"?: string,"updated_at"?: string,"venue"?: string | null
                   }
                   Update: {
-                    "academic_year_id"?: string | null,"assign_mode"?: string,"campaign_id"?: string | null,"capture_fields"?: (string)[],"closed_at"?: string | null,"code"?: string,"cost"?: number,"cost_items"?: NonNullable<Json>,"course_ids"?: (string)[],"created_at"?: string,"created_by"?: string | null,"end_at"?: string,"id"?: string,"institution_id"?: string,"map_link"?: string | null,"name"?: string,"notes"?: string | null,"qr_enabled"?: boolean,"source_id"?: string | null,"start_at"?: string,"status"?: string,"updated_at"?: string,"venue"?: string | null
+                    "academic_year_id"?: string | null,"assign_mode"?: string,"campaign_id"?: string | null,"capture_fields"?: (string)[],"closed_at"?: string | null,"code"?: string,"cost"?: number,"cost_items"?: NonNullable<Json>,"course_ids"?: (string)[],"created_at"?: string,"created_by"?: string | null,"end_at"?: string,"follow_call_at"?: string | null,"follow_hot_today"?: boolean,"follow_sms"?: string | null,"id"?: string,"institution_id"?: string,"map_link"?: string | null,"name"?: string,"notes"?: string | null,"qr_enabled"?: boolean,"source_id"?: string | null,"start_at"?: string,"status"?: string,"updated_at"?: string,"venue"?: string | null
                   }
                   Relationships: [
                     {
@@ -1577,6 +1577,12 @@ isOneToOne: false
       columns: ["campaign_id"]
 isOneToOne: false
       referencedRelation: "campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "events_follow_sms_fkey"
+      columns: ["follow_sms"]
+isOneToOne: false
+      referencedRelation: "message_templates"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "events_institution_id_fkey"
@@ -2534,14 +2540,14 @@ isOneToOne: false
                   ]
                 },"lead_events": {
                   Row: {
-                    "captured_at": string,"captured_by": string | null,"channel": string,"client_id": string | null,"event_id": string,"id": number,"institution_id": string,"is_new": boolean,"lead_id": string,"rating": string | null
+                    "captured_at": string,"captured_by": string | null,"channel": string,"client_id": string | null,"event_id": string,"follow_call": string | null,"follow_sms": string | null,"id": number,"institution_id": string,"is_new": boolean,"lead_id": string,"rating": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "captured_at"?: string,"captured_by"?: string | null,"channel": string,"client_id"?: string | null,"event_id": string,"id"?: never,"institution_id": string,"is_new": boolean,"lead_id": string,"rating"?: string | null
+                    "captured_at"?: string,"captured_by"?: string | null,"channel": string,"client_id"?: string | null,"event_id": string,"follow_call"?: string | null,"follow_sms"?: string | null,"id"?: never,"institution_id": string,"is_new": boolean,"lead_id": string,"rating"?: string | null
                   }
                   Update: {
-                    "captured_at"?: string,"captured_by"?: string | null,"channel"?: string,"client_id"?: string | null,"event_id"?: string,"id"?: never,"institution_id"?: string,"is_new"?: boolean,"lead_id"?: string,"rating"?: string | null
+                    "captured_at"?: string,"captured_by"?: string | null,"channel"?: string,"client_id"?: string | null,"event_id"?: string,"follow_call"?: string | null,"follow_sms"?: string | null,"id"?: never,"institution_id"?: string,"is_new"?: boolean,"lead_id"?: string,"rating"?: string | null
                   }
                   Relationships: [
                     {
@@ -4720,17 +4726,23 @@ isOneToOne: true
                   ]
                 },"sms_batches": {
                   Row: {
-                    "audience": string,"created_at": string,"created_by": string | null,"done_at": string | null,"filter_label": string | null,"group_key": string | null,"id": string,"institution_id": string,"message": string,"name": string | null,"provider_id": string | null,"rule_id": string | null,"scheduled_at": string | null,"sender_kind": string,"sender_ref": string | null,"sender_text": string,"status": string,"total": number
+                    "audience": string,"created_at": string,"created_by": string | null,"done_at": string | null,"event_id": string | null,"filter_label": string | null,"group_key": string | null,"id": string,"institution_id": string,"message": string,"name": string | null,"provider_id": string | null,"rule_id": string | null,"scheduled_at": string | null,"sender_kind": string,"sender_ref": string | null,"sender_text": string,"status": string,"total": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "audience": string,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"filter_label"?: string | null,"group_key"?: string | null,"id"?: string,"institution_id": string,"message": string,"name"?: string | null,"provider_id"?: string | null,"rule_id"?: string | null,"scheduled_at"?: string | null,"sender_kind": string,"sender_ref"?: string | null,"sender_text": string,"status"?: string,"total"?: number
+                    "audience": string,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"event_id"?: string | null,"filter_label"?: string | null,"group_key"?: string | null,"id"?: string,"institution_id": string,"message": string,"name"?: string | null,"provider_id"?: string | null,"rule_id"?: string | null,"scheduled_at"?: string | null,"sender_kind": string,"sender_ref"?: string | null,"sender_text": string,"status"?: string,"total"?: number
                   }
                   Update: {
-                    "audience"?: string,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"filter_label"?: string | null,"group_key"?: string | null,"id"?: string,"institution_id"?: string,"message"?: string,"name"?: string | null,"provider_id"?: string | null,"rule_id"?: string | null,"scheduled_at"?: string | null,"sender_kind"?: string,"sender_ref"?: string | null,"sender_text"?: string,"status"?: string,"total"?: number
+                    "audience"?: string,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"event_id"?: string | null,"filter_label"?: string | null,"group_key"?: string | null,"id"?: string,"institution_id"?: string,"message"?: string,"name"?: string | null,"provider_id"?: string | null,"rule_id"?: string | null,"scheduled_at"?: string | null,"sender_kind"?: string,"sender_ref"?: string | null,"sender_text"?: string,"status"?: string,"total"?: number
                   }
                   Relationships: [
                     {
+      foreignKeyName: "sms_batches_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "sms_batches_institution_id_fkey"
       columns: ["institution_id"]
 isOneToOne: false
@@ -6180,6 +6192,9 @@ isOneToOne: false
 "event_delete":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"event_follow_options":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "event_get":
 { Args: { "p_id": string }; Returns: Json
                            },
@@ -6203,6 +6218,9 @@ isOneToOne: false
                            },
 "events_list":
 { Args: { "p_tab"?: string }; Returns: Json
+                           },
+"events_today":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "export_cancel":
 { Args: { "p_job_id": string }; Returns: undefined

@@ -40,7 +40,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Messaging: email done in D314, D315 and D331; AI drafts and SMS sign-in in D313, the AI picking whom to SMS in D332.
 - Reports: Report Builder charts and export done in D195–D196, scheduled delivery in D197 and D311 (monthly, email), Excel and PDF with the email in D330. Still open: WhatsApp to staff.
 - Self-service page: downloads, QR and "Continue your application" (form and papers: D316; test and offer: D317; payment: D318, needs the institution's bKash merchant account).
-- Event mode: after-fair follow-up recipes, Home "Live event" card, morning notices (offline capture: D319; QR poster and compare: D320).
+- Event mode: speed-to-lead for event leads starts at capture, not at the call time (after-fair follow-up, Home card and morning notice: D334).
 - Technical: Hilt, AGP 9 / Gradle 9 (wait until closed testing ends).
 
 **Blocked (needs an outside service or the owner's choice)**
@@ -109,5 +109,4 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - D183: done (delivery reports in D312, sign-in by SMS in D313).
 - D190 (email): platform default sender, SPF/DKIM check. Opened/clicked done in D331. SMTP, files and bulk email done in D314, bounces and one-click unsubscribe in D315.
 - D202 (self-service): sending the link by an automation rule, the page in English (downloads, QR and "Continue your application" done in D333).
-- D203 (events): after-fair follow-up recipes, Home "Live event" card, morning notices.
 - App lock (1.26) is built in D247, fingerprint unlock in D263. The upload pipeline (2.48) was dropped in D254.

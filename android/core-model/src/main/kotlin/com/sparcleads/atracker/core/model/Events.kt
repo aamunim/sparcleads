@@ -62,7 +62,8 @@ data class EventDetail(
     val pool: Int = 0,
     @SerialName("can_manage") val canManage: Boolean = false,
     @SerialName("can_capture") val canCapture: Boolean = false,
-    val institution: EventInstitution? = null
+    val institution: EventInstitution? = null,
+    val follow: EventFollow? = null
 )
 
 /** The name and look for the printed poster (D320). */
@@ -74,6 +75,28 @@ data class EventInstitution(
     val accent: String? = null,
     @SerialName("logo_path") val logoPath: String? = null
 )
+
+/** What happens to the visitors after the event (§6.5.5, D334), and what became of it so far. */
+@Serializable
+data class EventFollow(
+    /** The shared SMS template; null = no SMS. */
+    val sms: String? = null,
+    @SerialName("sms_name") val smsName: String? = null,
+    /** "10:00" on the next working day; null = no call is set. */
+    @SerialName("call_at") val callAt: String? = null,
+    @SerialName("hot_today") val hotToday: Boolean = true,
+    val calls: Int = 0,
+    val sent: Int = 0,
+    @SerialName("not_sent") val notSent: Int = 0
+) {
+    val on get() = sms != null || callAt != null
+}
+
+@Serializable
+data class EventSmsTemplate(val id: String, val name: String = "", val body: String = "")
+
+@Serializable
+data class EventFollowOptions(val sms: Boolean = false, val templates: List<EventSmsTemplate> = emptyList())
 
 /** What the editor sends to `event_save`. */
 data class EventDraft(
@@ -88,7 +111,8 @@ data class EventDraft(
     val assignMode: String = "capturer",
     val cost: String = "",
     val notes: String = "",
-    val staff: List<String> = emptyList()
+    val staff: List<String> = emptyList(),
+    val follow: EventFollow = EventFollow(callAt = CALL_TIMES[1])
 ) {
     fun toJson(): JsonObject = buildJsonObject {
         put("name", name.trim())
@@ -102,10 +126,19 @@ data class EventDraft(
         put("assign_mode", assignMode)
         put("cost", cost.toDoubleOrNull() ?: 0.0)
         put("notes", notes.trim())
+        put(
+            "follow",
+            buildJsonObject {
+                put("sms", follow.sms)
+                put("call_at", follow.callAt)
+                put("hot_today", follow.hotToday)
+            }
+        )
         put("staff", buildJsonArray { staff.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
     }
 
     companion object {
+        val CALL_TIMES = listOf("09:00", "10:00", "11:00", "12:00", "15:00", "17:00")
         val FIELDS = listOf("course", "area", "education", "guardian_phone", "note", "rating")
 
         fun from(d: EventDetail) = EventDraft(
@@ -120,7 +153,8 @@ data class EventDraft(
             assignMode = d.assignMode,
             cost = if (d.cost == 0.0) "" else d.cost.toBigDecimal().stripTrailingZeros().toPlainString(),
             notes = d.notes.orEmpty(),
-            staff = d.staff.map { it.id }
+            staff = d.staff.map { it.id },
+            follow = d.follow ?: EventFollow()
         )
     }
 }

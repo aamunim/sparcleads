@@ -71,6 +71,7 @@ import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.NavTab
 import com.sparcleads.atracker.core.ui.TextButton
 import com.sparcleads.atracker.feature.leads.ChanceTodayCard
+import com.sparcleads.atracker.feature.leads.EventTodayCard
 import com.sparcleads.atracker.feature.leads.LeadsRoot
 import com.sparcleads.atracker.feature.leads.MyQuietHoursScreen
 import com.sparcleads.atracker.feature.leads.SettingsListsScreen
@@ -926,6 +927,7 @@ fun HomeScreen(
                     onActivity = { leadStart = "activity" },
                     onLeaderboard = { leadStart = "leaderboard" },
                     aiToday = {
+                        EventTodayCard(leads, zone) { leadStart = it }
                         SupervisorHomeCard(leads, onOpen = { leadStart = it }, onOpenLead = { leadStart = "lead/$it" })
                         ChanceTodayCard(leads, onOpen = { leadStart = "lead/$it" })
                     },

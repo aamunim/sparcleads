@@ -2,6 +2,8 @@ package com.sparcleads.atracker.core.model
 
 import java.time.ZoneId
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -29,5 +31,15 @@ class EventsTest {
         )
         assertEquals(1, r.byRating["hot"])
         assertTrue(r.costPerAdmission == null)
+    }
+
+    @Test
+    fun whatHappensAfterTheEventIsSent() {
+        val new = EventDraft(name = "Fair").toJson()["follow"]!!.jsonObject
+        assertEquals("10:00", new["call_at"]!!.jsonPrimitive.content)
+        assertEquals(JsonNull, new["sms"])
+        val old = EventDraft.from(EventDetail("1", "Fair", "", "", follow = null))
+        assertEquals(false, old.follow.on)
+        assertEquals(JsonNull, old.toJson()["follow"]!!.jsonObject["call_at"])
     }
 }
