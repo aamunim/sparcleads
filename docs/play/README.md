@@ -41,3 +41,7 @@ Admission Tracker দিয়ে স্কুল, কলেজ আর কোচ
 - Attach a short screen recording: More → Call log sync → disclosure → Allow → a call shows on the lead.
 
 If Play refuses the declaration, the fallback is a Play build without the permission (the spec's "Google Play policy" item for call log sync, option A).
+
+## Data safety: account deletion link
+
+Play Console → App content → **Data safety** → "Delete account URL": `https://<web domain>/delete-account` (D300). The privacy policy URL is `https://<web domain>/privacy`. Deploy `platform-web` and run db-deploy before entering them.

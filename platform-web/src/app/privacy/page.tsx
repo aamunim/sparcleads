@@ -60,7 +60,8 @@ export default function PrivacyPage() {
       <h2>Deleting your account</h2>
       <p>
         In the app: More → Delete my account. Your name, email, phone and sign-in are deleted. Work you did for an
-        institution (leads, calls, notes, payments) stays with it under &ldquo;Deleted user&rdquo;.
+        institution (leads, calls, notes, payments) stays with it under &ldquo;Deleted user&rdquo;. Without the app, or if
+        you can&apos;t sign in: <a href="/delete-account">delete your account on the web</a>.
       </p>
 
       <h2>Security</h2>
@@ -93,7 +94,8 @@ export default function PrivacyPage() {
         </p>
         <p>
           অ্যাকাউন্ট মুছতে: অ্যাপে আরও → আমার অ্যাকাউন্ট মুছুন। নাম, ইমেইল, ফোন ও সাইন-ইন মুছে যায়; প্রতিষ্ঠানের
-          কাজ (লিড, কল, নোট, পেমেন্ট) &ldquo;মুছে ফেলা ব্যবহারকারী&rdquo; নামে থেকে যায়।
+          কাজ (লিড, কল, নোট, পেমেন্ট) &ldquo;মুছে ফেলা ব্যবহারকারী&rdquo; নামে থেকে যায়। অ্যাপ ছাড়া বা সাইন-ইন করতে না পারলে:
+          <a href="/delete-account"> ওয়েব থেকে অ্যাকাউন্ট মুছুন</a>।
         </p>
         <p>প্রশ্ন থাকলে অ্যাপ থেকে লিখুন: আরও → সাপোর্টে লিখুন।</p>
       </div>

@@ -31,6 +31,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"account_deletion_requests": {
+                  Row: {
+                    "contact": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"id": string,"name": string,"note": string | null,"status": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contact": string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"name": string,"note"?: string | null,"status"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "contact"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"name"?: string,"note"?: string | null,"status"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"admission_counters": {
                   Row: {
                     "institution_id": string,"last_value": number,"scope": string
@@ -6463,6 +6477,12 @@ isOneToOne: false
 "plan_visit":
 { Args: { "p_at": string,"p_lead_id": string,"p_note"?: string }; Returns: Json
                            },
+"platform_account_deletion_decide":
+{ Args: { "p_delete": boolean,"p_id": string,"p_note"?: string }; Returns: undefined
+                           },
+"platform_account_deletions":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "platform_admin_remove":
 { Args: { "p_user": string }; Returns: undefined
                            },
@@ -6824,6 +6844,9 @@ isOneToOne: false
                            },
 "reports_team_view":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"request_account_deletion":
+{ Args: { "p_contact": string,"p_name": string,"p_note"?: string }; Returns: boolean
                            },
 "request_closing":
 { Args: { "p_name_confirm": string,"p_now"?: boolean }; Returns: Json
