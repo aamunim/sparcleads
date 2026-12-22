@@ -3710,7 +3710,6 @@
   "acc_password_short": "পাসওয়ার্ড",
   "acc_switch": "বদলান ⇄",
   "acc_no_name": "নাম নেই",
-  "acc_photo_later": "ছবি যোগ করা পরে আসবে · ভূমিকা আর টিম অ্যাডমিন ঠিক করেন",
   "acc_your_details": "আপনার তথ্য",
   "acc_full_name": "পুরো নাম",
   "acc_mobile": "মোবাইল নম্বর",
@@ -3724,7 +3723,6 @@
   "acc_saved": "সেভ হয়েছে",
   "acc_sign_in": "সাইন-ইন",
   "acc_email": "ইমেইল",
-  "acc_email_support": "বদলাতে সাপোর্টে লিখুন",
   "acc_change_password": "পাসওয়ার্ড বদলান",
   "acc_security": "নিরাপত্তা",
   "acc_security_sub": "আপনার অ্যাকাউন্ট",
@@ -5773,5 +5771,16 @@
   "su_open": "Play Store খুলুন",
   "su_later": "পরে",
   "mt_opt_export": "এক্সপোর্ট (CSV)",
-  "mt_opt_exporting": "এক্সপোর্ট হচ্ছে…"
+  "mt_opt_exporting": "এক্সপোর্ট হচ্ছে…",
+  "acc_photo_add": "ছবি যোগ করুন",
+  "acc_photo_change": "ছবি বদলান",
+  "acc_photo_remove": "সরান",
+  "acc_photo_bad": "ছবিটা পড়া গেল না।",
+  "acc_role_hint": "ভূমিকা আর টিম অ্যাডমিন ঠিক করেন",
+  "acc_email_change": "ইমেইল বদলান",
+  "acc_email_change_hint": "একটা কনফার্ম লিংক যাবে। লিংক না খোলা পর্যন্ত পুরোনো ইমেইল দিয়েই সাইন-ইন হবে।",
+  "acc_email_new": "নতুন ইমেইল",
+  "acc_email_password": "আপনার পাসওয়ার্ড",
+  "acc_email_send": "লিংক পাঠান",
+  "acc_email_pending": "%1$s ঠিকানায় কনফার্ম লিংক গেছে (পুরোনো ঠিকানাতেও যেতে পারে)। ততক্ষণ %2$s দিয়ে সাইন-ইন করবেন।"
 }

@@ -3710,7 +3710,6 @@
   "acc_password_short": "Password",
   "acc_switch": "Switch ⇄",
   "acc_no_name": "No name",
-  "acc_photo_later": "Photos come later · your role and team are set by an admin",
   "acc_your_details": "Your details",
   "acc_full_name": "Full name",
   "acc_mobile": "Mobile number",
@@ -3724,7 +3723,6 @@
   "acc_saved": "Saved",
   "acc_sign_in": "Sign-in",
   "acc_email": "Email",
-  "acc_email_support": "To change it, write to support",
   "acc_change_password": "Change password",
   "acc_security": "Security",
   "acc_security_sub": "Your account",
@@ -5773,5 +5771,16 @@
   "su_open": "Open Play Store",
   "su_later": "Later",
   "mt_opt_export": "Export (CSV)",
-  "mt_opt_exporting": "Exporting…"
+  "mt_opt_exporting": "Exporting…",
+  "acc_photo_add": "Add photo",
+  "acc_photo_change": "Change photo",
+  "acc_photo_remove": "Remove",
+  "acc_photo_bad": "This picture could not be read.",
+  "acc_role_hint": "Your role and team are set by an admin",
+  "acc_email_change": "Change email",
+  "acc_email_change_hint": "We send a confirm link. You keep signing in with the old email until you open it.",
+  "acc_email_new": "New email",
+  "acc_email_password": "Your password",
+  "acc_email_send": "Send link",
+  "acc_email_pending": "A confirm link went to %1$s (it may also ask at the old address). Until then you sign in with %2$s."
 }

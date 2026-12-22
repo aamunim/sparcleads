@@ -25,6 +25,13 @@ describe('account deletion page (D300)', () => {
     expect((f.mock.calls[1][1]?.headers as Record<string, string>).authorization).toBe('Bearer tok');
   });
 
+  it('removes the photo after deleting', async () => {
+    const f = answers(json(200, { access_token: 'tok', user: { id: 'u1' } }), json(200, { deleted: true }), json(200, {}));
+    expect(await deleteWithPassword(input, f)).toEqual({ ok: true });
+    expect(String(f.mock.calls[2][0])).toBe('https://db.test.invalid/storage/v1/object/avatars/u1/photo.jpg');
+    expect(f.mock.calls[2][1]?.method).toBe('DELETE');
+  });
+
   it('refuses a wrong password', async () => {
     expect(await deleteWithPassword(input, answers(json(400, {})))).toEqual({ ok: false, error: 'wrong' });
   });

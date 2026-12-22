@@ -31,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -112,6 +113,7 @@ fun HomeScreen(
     // "profile", "password", "security" or "delete" (More → account, §1.20)
     var accountOpen by rememberSaveable { mutableStateOf<String?>(null) }
     var myProfile by remember { mutableStateOf<com.sparcleads.atracker.core.model.MyProfile?>(null) }
+    var myPhoto by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
     var twoStepOn by remember { mutableStateOf<Boolean?>(null) }
     // More tools (D227, D265): "pushcheck", "quiet", "pushhealth", "whatsnew", "optouts", "forminbox" or "speed"
     var toolOpen by rememberSaveable { mutableStateOf<String?>(null) }
@@ -402,6 +404,14 @@ fun HomeScreen(
             security.profile().onSuccess { p ->
                 myProfile = p
                 p.listDesign?.let { ListDesignPrefs.save(context, it) }
+                val path = p.avatarUrl
+                if (path == null) {
+                    myPhoto = null
+                } else {
+                    security.photo(path).onSuccess { bytes ->
+                        myPhoto = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+                    }
+                }
             }
             security.verifiedAuthenticator().onSuccess { twoStepOn = it != null }
             leads.formHeldCount().onSuccess { formHeld = it }
@@ -819,6 +829,7 @@ fun HomeScreen(
                         canSeePlan = "*" in perms || "settings.manage" in perms || "billing.view" in perms,
                         isOwner = status.bootstrap.roleKey == "owner",
                         personName = myProfile?.fullName,
+                        photo = myPhoto,
                         email = myProfile?.email,
                         twoStepOn = twoStepOn,
                         version = BuildConfig.VERSION_NAME,

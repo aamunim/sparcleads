@@ -15,7 +15,9 @@ data class MyProfile(
     val phone: String? = null,
     @SerialName("whatsapp_number") val whatsappNumber: String? = null,
     /** "new" or "classic" (D227). */
-    @SerialName("list_design") val listDesign: String? = null
+    @SerialName("list_design") val listDesign: String? = null,
+    /** Path of my photo in the private `avatars` bucket; null when I have none (D301). */
+    @SerialName("avatar_url") val avatarUrl: String? = null
 )
 
 /** `my_security_status()` (§1.26 §3). */

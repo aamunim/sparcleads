@@ -1944,28 +1944,7 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun supportDownload(path: String): Result<ByteArray> = api.guard { storageCall("object/authenticated/feedback/$path", "GET") }
 
     private suspend fun storageCall(rest: String, method: String, body: ByteArray? = null, contentType: String? = null): ByteArray =
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            val token = api.supabase.auth.currentAccessTokenOrNull() ?: error("Sign in first.")
-            val conn = java.net.URL("${api.supabase.supabaseUrl.let { if (it.startsWith("http")) it else "https://$it" }}/storage/v1/$rest")
-                .openConnection() as java.net.HttpURLConnection
-            try {
-                conn.requestMethod = method
-                conn.connectTimeout = 20_000
-                conn.readTimeout = 30_000
-                conn.setRequestProperty("Authorization", "Bearer $token")
-                conn.setRequestProperty("apikey", api.supabase.supabaseKey)
-                if (body != null) {
-                    conn.doOutput = true
-                    conn.setRequestProperty("Content-Type", contentType ?: "application/octet-stream")
-                    conn.outputStream.use { it.write(body) }
-                }
-                val code = conn.responseCode
-                if (code !in 200..299) error("The file could not be sent ($code).")
-                conn.inputStream.use { it.readBytes() }
-            } finally {
-                conn.disconnect()
-            }
-        }
+        api.storage(rest, method, body, contentType)
 
     /** A crash saved on an earlier run (§8.1 crash reports). */
     suspend fun reportCrash(
