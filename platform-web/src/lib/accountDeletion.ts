@@ -73,7 +73,7 @@ export async function deleteWithPassword(i: SignInInput, fetcher: typeof fetch =
       cache: 'no-store',
     });
     if (!signIn.ok) return { ok: false, error: signIn.status === 429 ? 'busy' : signIn.status < 500 ? 'wrong' : 'network' };
-    const session = (await signIn.json()) as { access_token?: string; user?: { factors?: { status?: string }[] | null } };
+    const session = (await signIn.json()) as { access_token?: string; user?: { id?: string; factors?: { status?: string }[] | null } };
     if (!session.access_token) return { ok: false, error: 'network' };
     const headers = { ...rpcHeaders(), authorization: `Bearer ${session.access_token}` };
     const signOut = () => fetcher(`${base}/auth/v1/logout?scope=local`, { method: 'POST', headers, cache: 'no-store' }).catch(() => null);
@@ -88,7 +88,14 @@ export async function deleteWithPassword(i: SignInInput, fetcher: typeof fetch =
       cache: 'no-store',
     });
     const body = (await res.json().catch(() => null)) as { deleted?: boolean; code?: string; message?: string } | null;
-    if (res.ok && body?.deleted) return { ok: true };
+    if (res.ok && body?.deleted) {
+      // the photo goes too, while this token still works (D301); the account is gone either way
+      if (session.user?.id) {
+        await fetcher(`${base}/storage/v1/object/avatars/${session.user.id}/photo.jpg`, { method: 'DELETE', headers, cache: 'no-store' })
+          .catch(() => null);
+      }
+      return { ok: true };
+    }
     await signOut();
     // the server's own words, e.g. "You are the only Owner of …"
     if (body?.code === '55000' && body.message) return { ok: false, error: 'refused', message: body.message };

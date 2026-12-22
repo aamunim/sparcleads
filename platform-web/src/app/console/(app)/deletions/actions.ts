@@ -41,12 +41,17 @@ export async function decideAccountDeletion(form: FormData): Promise<void> {
   const remove = form.get('decision') === 'delete';
   let msg = remove ? 'The account is deleted.' : 'Request closed.';
   if (supabase) {
+    const id = String(form.get('request') ?? '');
+    // whose photo to remove after deleting (D301)
+    const { data: list } = await supabase.rpc('platform_account_deletions');
+    const user = ((list ?? []) as unknown as { id: string; user_id: string | null }[]).find((r) => r.id === id)?.user_id;
     const { error } = await supabase.rpc('platform_account_deletion_decide', {
-      p_id: String(form.get('request') ?? ''),
+      p_id: id,
       p_delete: remove,
       p_note: String(form.get('note') ?? '') || undefined,
     });
     if (error) msg = error.message;
+    else if (remove && user) await supabase.storage.from('avatars').remove([`${user}/photo.jpg`]);
   }
   redirect(`/console/deletions?msg=${encodeURIComponent(msg)}`);
 }

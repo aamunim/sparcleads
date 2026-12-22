@@ -82,6 +82,7 @@ data class MoreData(
     val isOwner: Boolean = false,
     /** My name and sign-in email for the profile card (§1.20 item 2); null while loading. */
     val personName: String? = null,
+    val photo: androidx.compose.ui.graphics.ImageBitmap? = null,
     val email: String? = null,
     /** Two-step sign-in is on; null while unknown (no pill then). */
     val twoStepOn: Boolean? = null,
@@ -128,7 +129,7 @@ private fun MoreBody(data: MoreData, onOpen: (String) -> Unit, banners: @Composa
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Avatar(AccountRules.initials(data.personName, data.email), 48)
+                Avatar(AccountRules.initials(data.personName, data.email), 48, data.photo)
                 Column(Modifier.weight(1f)) {
                     Text(
                         data.personName?.takeIf { it.isNotBlank() } ?: stringResource(S.string.acc_no_name),

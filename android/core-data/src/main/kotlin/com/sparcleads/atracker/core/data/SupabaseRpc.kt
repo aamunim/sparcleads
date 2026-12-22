@@ -1,8 +1,13 @@
 package com.sparcleads.atracker.core.data
 
 import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.exceptions.RestException
 import io.github.jan.supabase.postgrest.postgrest
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 
@@ -18,6 +23,37 @@ class SupabaseRpc(val supabase: SupabaseClient) {
     suspend fun rpcUnit(name: String, args: JsonObject = JsonObject(emptyMap())): Result<Unit> = guard {
         supabase.postgrest.rpc(name, args)
         Unit
+    }
+
+    /** A Storage REST call as the signed-in person; the bucket's policies decide. */
+    suspend fun storage(
+        rest: String,
+        method: String,
+        body: ByteArray? = null,
+        contentType: String? = null,
+        upsert: Boolean = false
+    ): ByteArray = withContext(Dispatchers.IO) {
+        val token = supabase.auth.currentAccessTokenOrNull() ?: error("Sign in first.")
+        val base = supabase.supabaseUrl.let { if (it.startsWith("http")) it else "https://$it" }
+        val conn = URL("$base/storage/v1/$rest").openConnection() as HttpURLConnection
+        try {
+            conn.requestMethod = method
+            conn.connectTimeout = 20_000
+            conn.readTimeout = 30_000
+            conn.setRequestProperty("Authorization", "Bearer $token")
+            conn.setRequestProperty("apikey", supabase.supabaseKey)
+            if (upsert) conn.setRequestProperty("x-upsert", "true")
+            if (body != null) {
+                conn.doOutput = true
+                conn.setRequestProperty("Content-Type", contentType ?: "application/octet-stream")
+                conn.outputStream.use { it.write(body) }
+            }
+            val code = conn.responseCode
+            if (code !in 200..299) error("The file could not be sent ($code).")
+            conn.inputStream.use { it.readBytes() }
+        } finally {
+            conn.disconnect()
+        }
     }
 
     suspend inline fun <T> guard(crossinline block: suspend () -> T): Result<T> = try {

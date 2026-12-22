@@ -95,6 +95,35 @@ class SecurityRepository(private val api: SupabaseRpc, private val devicePrefs: 
         }
     )
 
+    /** My photo's bytes; [path] is `profile().avatarUrl`. */
+    suspend fun photo(path: String): Result<ByteArray> = api.guard { api.storage("object/authenticated/avatars/$path", "GET") }
+
+    /** Uploads [jpeg] as my one photo (D301). */
+    suspend fun setPhoto(jpeg: ByteArray): Result<Unit> = api.guard {
+        api.storage("object/avatars/${photoPath()}", "POST", jpeg, "image/jpeg", upsert = true)
+        api.supabase.postgrest.rpc("set_my_photo", buildJsonObject { put("p_has", true) })
+        Unit
+    }
+
+    suspend fun removePhoto(): Result<Unit> = api.guard {
+        api.storage("object/avatars/${photoPath()}", "DELETE")
+        api.supabase.postgrest.rpc("set_my_photo", buildJsonObject { put("p_has", false) })
+        Unit
+    }
+
+    private fun photoPath(): String = "${api.supabase.auth.currentUserOrNull()?.id ?: error("Sign in first.")}/photo.jpg"
+
+    /** The address waiting for its confirm link, if an email change was asked for. */
+    suspend fun pendingEmail(): Result<String?> = api.guard {
+        api.supabase.auth.retrieveUserForCurrentSession(updateSession = true).newEmail?.takeIf { it.isNotBlank() }
+    }
+
+    /** Asks Auth to send the confirm link to [newEmail]; the sign-in email changes only after it. */
+    suspend fun changeEmail(newEmail: String): Result<Unit> = api.guard {
+        api.supabase.auth.updateUser { email = newEmail.trim() }
+        Unit
+    }
+
     /** True when [password] is my current one; checked on the server so this session stays as it is. */
     suspend fun checkPassword(password: String): Result<Boolean> = api.rpc(
         "check_my_password",
@@ -142,11 +171,14 @@ class SecurityRepository(private val api: SupabaseRpc, private val devicePrefs: 
     }
 
     /** Deletes my account after the server checks [password] (§1.10). */
-    suspend fun deleteAccount(password: String, reason: String): Result<DeleteResult> = api.rpc(
+    suspend fun deleteAccount(password: String, reason: String): Result<DeleteResult> = api.rpc<DeleteResult>(
         "delete_my_account",
         buildJsonObject {
             put("p_password", password)
             put("p_reason", reason.trim())
         }
-    )
+    ).onSuccess { r ->
+        // the photo goes too, while this session's token still works
+        if (r.deleted) api.guard { api.storage("object/avatars/${photoPath()}", "DELETE") }
+    }
 }

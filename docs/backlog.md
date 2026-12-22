@@ -30,7 +30,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Voice notes with transcription (2.44), Google Drive files (2.45), phone contact groups (2.47).
 - Alumni (6.1–6.2); web console for institutions (9.1).
 - [x] The signed-out account deletion page and the console screen for its requests (D300).
-- Profile photo, email change.
+- [x] Profile photo and email change (D301). Still open: colleagues' photos in lists, an admin changing someone's email.
 - [x] Opted-out CSV export and the Play update card (D298).
 - Speed check by role or member.
 
@@ -96,7 +96,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Students tab settings and phone contacts access done in D264.
 
 ### More tab rows missing (§1.20)
-- Profile page, change password, delete my account, privacy policy: done in D226. The signed-out deletion request and its console screen done in D300. Still open: profile photo, email change.
+- Profile page, change password, delete my account, privacy policy: done in D226. The signed-out deletion request and its console screen done in D300. Profile photo and email change done in D301.
 - Push health, notification check, speed check, list design (New / Classic), what's new, opted out list, form inbox: done in D227. Opted-out CSV export and the Play update card done in D298. Still open: speed check by role or member.
 - Security (2FA with an authenticator, devices, "not me") and the switcher on the profile card are done in D226; app lock and email/SMS second factors in D247.
 

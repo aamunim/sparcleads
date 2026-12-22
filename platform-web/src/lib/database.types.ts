@@ -5233,6 +5233,9 @@ isOneToOne: false
 "accept_invitation":
 { Args: { "p_code"?: string,"p_token"?: string }; Returns: Json
                            },
+"account_is_deleted":
+{ Args: { "p_user_id": string }; Returns: boolean
+                           },
 "active_call_locks":
 { Args: { "p_lead_ids": (string)[] }; Returns: Json
                            },
@@ -7018,6 +7021,9 @@ isOneToOne: false
                            },
 "set_my_muted_notifications":
 { Args: { "p_kinds": (string)[] }; Returns: undefined
+                           },
+"set_my_photo":
+{ Args: { "p_has": boolean }; Returns: string
                            },
 "set_my_quiet_hours":
 { Args: { "p_end": string,"p_start": string }; Returns: Json

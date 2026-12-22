@@ -53,6 +53,13 @@ class AccountShots {
         )
     }
 
+    @Test fun profileEmailPending() = shot("account-profile-email-pending") {
+        ProfileForm(
+            profile.copy(email = "rafid@example.com"), null, "মালিক", "গ্রিনফিল্ড কলেজ", "রাফিদ হাসান", "01300000123", "", false,
+            null, false, {}, {}, {}, {}, {}, {}, {}, {}, pendingEmail = "rafid.hasan@example.com"
+        )
+    }
+
     @Test fun password() = shot("account-password") {
         PasswordForm(
             "rafid@example.com", "xxxxxxxx", "Nodi-Pahar-2026", "Nodi-Pahar-2026",

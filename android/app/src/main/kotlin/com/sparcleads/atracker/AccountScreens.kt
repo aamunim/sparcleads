@@ -4,8 +4,16 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +45,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -76,8 +87,11 @@ import com.sparcleads.atracker.feature.auth.rememberPasswordProblem
 import com.sparcleads.atracker.feature.notifications.NoticeFormat
 import com.sparcleads.atracker.feature.notifications.NoticeTime
 import com.sparcleads.atracker.shared.BdMobile
+import java.io.ByteArrayOutputStream
 import java.time.Instant
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 // ---------------------------------------------------------------------------------------------
 // My profile (§1.9)
@@ -94,6 +108,17 @@ fun MyProfileScreen(
     onBack: () -> Unit
 ) {
     BackHandler(onBack = onBack)
+    val context = LocalContext.current
+    var photo by remember { mutableStateOf<ImageBitmap?>(null) }
+    var photoBusy by remember { mutableStateOf(false) }
+    var photoError by remember { mutableStateOf<String?>(null) }
+    var pendingEmail by remember { mutableStateOf<String?>(null) }
+    var emailOpen by remember { mutableStateOf(false) }
+    var newEmail by remember { mutableStateOf("") }
+    var emailPassword by remember { mutableStateOf("") }
+    var emailError by remember { mutableStateOf<String?>(null) }
+    val wrongPassword = stringResource(S.string.acc_password_wrong)
+    val badPicture = stringResource(S.string.acc_photo_bad)
     var loaded by remember { mutableStateOf<MyProfile?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
     var name by remember { mutableStateOf("") }
@@ -110,7 +135,58 @@ fun MyProfileScreen(
             name = p.fullName.orEmpty()
             phone = p.phone.orEmpty()
             whatsapp = p.whatsappNumber.orEmpty()
+            p.avatarUrl?.let { path -> security.photo(path).onSuccess { photo = decodePhoto(it) } }
         }.onFailure { loadError = it.message }
+        security.pendingEmail().onSuccess { pendingEmail = it }
+    }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        photoBusy = true
+        photoError = null
+        scope.launch {
+            val jpeg = squareJpeg(context, uri)
+            if (jpeg == null) {
+                photoError = badPicture
+            } else {
+                security.setPhoto(jpeg)
+                    .onSuccess { photo = decodePhoto(jpeg) }
+                    .onFailure { photoError = it.message }
+            }
+            photoBusy = false
+        }
+    }
+    if (emailOpen) {
+        EmailDialog(
+            newEmail = newEmail,
+            password = emailPassword,
+            busy = busy,
+            error = emailError,
+            onEmail = { newEmail = it.take(120) },
+            onPassword = { emailPassword = it },
+            onDismiss = { emailOpen = false },
+            onSend = {
+                busy = true
+                emailError = null
+                scope.launch {
+                    security.checkPassword(emailPassword)
+                        .onSuccess { ok ->
+                            if (ok) {
+                                security.changeEmail(newEmail)
+                                    .onSuccess {
+                                        pendingEmail = newEmail.trim()
+                                        emailOpen = false
+                                        emailPassword = ""
+                                    }
+                                    .onFailure { emailError = it.message }
+                            } else {
+                                emailError = wrongPassword
+                            }
+                        }
+                        .onFailure { emailError = it.message }
+                    busy = false
+                }
+            }
+        )
     }
     ProfileForm(
         profile = loaded,
@@ -157,7 +233,26 @@ fun MyProfileScreen(
         },
         onPassword = onPassword,
         onSecurity = onSecurity,
-        onBack = onBack
+        onBack = onBack,
+        photo = photo,
+        photoBusy = photoBusy,
+        photoError = photoError,
+        pendingEmail = pendingEmail,
+        onPickPhoto = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+        onRemovePhoto = {
+            photoBusy = true
+            photoError = null
+            scope.launch {
+                security.removePhoto().onSuccess { photo = null }.onFailure { photoError = it.message }
+                photoBusy = false
+            }
+        },
+        onChangeEmail = {
+            newEmail = ""
+            emailPassword = ""
+            emailError = null
+            emailOpen = true
+        }
     )
 }
 
@@ -180,7 +275,14 @@ internal fun ProfileForm(
     onSave: () -> Unit,
     onPassword: () -> Unit,
     onSecurity: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    photo: ImageBitmap? = null,
+    photoBusy: Boolean = false,
+    photoError: String? = null,
+    pendingEmail: String? = null,
+    onPickPhoto: () -> Unit = {},
+    onRemovePhoto: () -> Unit = {},
+    onChangeEmail: () -> Unit = {}
 ) {
     val c = At.colors
     val changed = profile != null &&
@@ -220,14 +322,23 @@ internal fun ProfileForm(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Avatar(AccountRules.initials(profile?.fullName ?: name, profile?.email), 72)
+                    Avatar(AccountRules.initials(profile?.fullName ?: name, profile?.email), 72, photo)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = onPickPhoto, enabled = profile != null && !photoBusy) {
+                            Text(stringResource(if (photo == null) S.string.acc_photo_add else S.string.acc_photo_change))
+                        }
+                        if (photo != null) {
+                            TextButton(onClick = onRemovePhoto, enabled = !photoBusy) { Text(stringResource(S.string.acc_photo_remove)) }
+                        }
+                    }
                     Text(name.ifBlank { stringResource(S.string.acc_no_name) }, style = At.type.title, color = c.text)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Pill(role, c.info)
                         Text(institution, style = At.type.bodySmall, color = c.textMuted)
                     }
+                    if (photoError != null) Text(photoError, style = At.type.caption, color = c.danger.fg, textAlign = TextAlign.Center)
                     Text(
-                        stringResource(S.string.acc_photo_later),
+                        stringResource(S.string.acc_role_hint),
                         style = At.type.caption,
                         color = c.textMuted,
                         textAlign = TextAlign.Center
@@ -283,6 +394,9 @@ internal fun ProfileForm(
                 }
                 if (error != null) Banner(error, c.danger, icon = AtIcons.TriangleAlert)
                 CapText(stringResource(S.string.acc_sign_in), Modifier.padding(start = 4.dp, top = 4.dp))
+                if (pendingEmail != null) {
+                    Banner(stringResource(S.string.acc_email_pending, pendingEmail, profile.email ?: "—"), c.info, icon = AtIcons.Mail)
+                }
                 RowGroup(
                     rows = listOf(
                         {
@@ -291,9 +405,7 @@ internal fun ProfileForm(
                                 subtitle = profile.email ?: "—",
                                 icon = AtIcons.Mail,
                                 tone = c.neutral,
-                                trailing = {
-                                    Text(stringResource(S.string.acc_email_support), style = At.type.caption, color = c.textMuted)
-                                }
+                                onClick = onChangeEmail
                             )
                         },
                         {
@@ -313,12 +425,99 @@ internal fun ProfileForm(
 }
 
 @Composable
-internal fun Avatar(initials: String, size: Int) {
+internal fun Avatar(initials: String, size: Int, photo: ImageBitmap? = null) {
     val c = At.colors
+    if (photo != null) {
+        Image(photo, contentDescription = null, Modifier.size(size.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+        return
+    }
     Box(Modifier.size(size.dp).clip(CircleShape).background(c.primary), contentAlignment = Alignment.Center) {
         Text(initials, style = At.type.heading.copy(fontSize = (size / 2.6).sp, fontWeight = FontWeight.Bold), color = c.onPrimary)
     }
 }
+
+@Composable
+private fun EmailDialog(
+    newEmail: String,
+    password: String,
+    busy: Boolean,
+    error: String?,
+    onEmail: (String) -> Unit,
+    onPassword: (String) -> Unit,
+    onDismiss: () -> Unit,
+    onSend: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(S.string.acc_email_change)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(S.string.acc_email_change_hint), style = At.type.bodySmall)
+                OutlinedTextField(
+                    value = newEmail,
+                    onValueChange = onEmail,
+                    label = { Text(stringResource(S.string.acc_email_new)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = onPassword,
+                    label = { Text(stringResource(S.string.acc_email_password)) },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (error != null) Text(error, style = At.type.bodySmall, color = At.colors.danger.fg)
+            }
+        },
+        confirmButton = {
+            val valid = newEmail.trim().matches(Regex("[^@\\s]+@[^@\\s]+\\.[^@\\s]+"))
+            TextButton(onClick = onSend, enabled = !busy && valid && password.isNotEmpty()) {
+                Text(stringResource(S.string.acc_email_send))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) } }
+    )
+}
+
+private fun decodePhoto(bytes: ByteArray): ImageBitmap? = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+
+/** The middle square of a picked picture as a JPEG of at most 512 px (§1.13). */
+private suspend fun squareJpeg(context: Context, uri: Uri): ByteArray? = withContext(Dispatchers.IO) {
+    runCatching {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        var sample = 1
+        while (minOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= PHOTO_PX) sample *= 2
+        val bmp = context.contentResolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
+        } ?: return@runCatching null
+        // camera pictures carry their turn in EXIF
+        val turn = context.contentResolver.openInputStream(uri)?.use {
+            ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+        }
+        val side = minOf(bmp.width, bmp.height)
+        val matrix = Matrix().apply {
+            val scale = minOf(1f, PHOTO_PX.toFloat() / side)
+            postScale(scale, scale)
+            when (turn) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> postRotate(90f)
+                ExifInterface.ORIENTATION_ROTATE_180 -> postRotate(180f)
+                ExifInterface.ORIENTATION_ROTATE_270 -> postRotate(270f)
+            }
+        }
+        val out = Bitmap.createBitmap(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, matrix, true)
+        ByteArrayOutputStream().use { s ->
+            out.compress(Bitmap.CompressFormat.JPEG, 80, s)
+            s.toByteArray()
+        }
+    }.getOrNull()
+}
+
+private const val PHOTO_PX = 512
 
 // ---------------------------------------------------------------------------------------------
 // Change password (§1.7 §1.7, §1.26 §7)
