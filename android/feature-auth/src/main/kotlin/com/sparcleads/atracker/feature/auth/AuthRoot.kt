@@ -7,6 +7,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -28,6 +31,8 @@ import com.sparcleads.atracker.core.ui.TextButton
 fun AuthRoot(
     vm: BootViewModel,
     onOpenStore: (androidPackage: String?) -> Unit,
+    /** Shown from the "no internet" screen, when there is something to do without internet (D319). */
+    offline: (@Composable (onClose: () -> Unit) -> Unit)? = null,
     active: @Composable (status: BootStatus.Active, onSwitch: () -> Unit, onSignOut: () -> Unit) -> Unit
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -49,7 +54,7 @@ fun AuthRoot(
         }
     }
     AppTheme(darkTheme = dark, accent = state.brand?.accentColor) {
-        AuthContent(vm, state, onOpenStore, active)
+        AuthContent(vm, state, onOpenStore, offline, active)
     }
 }
 
@@ -62,6 +67,7 @@ private fun AuthContent(
     vm: BootViewModel,
     state: BootUiState,
     onOpenStore: (androidPackage: String?) -> Unit,
+    offline: (@Composable (onClose: () -> Unit) -> Unit)?,
     active: @Composable (status: BootStatus.Active, onSwitch: () -> Unit, onSignOut: () -> Unit) -> Unit
 ) {
     if (state.notConfigured) {
@@ -79,6 +85,11 @@ private fun AuthContent(
         ChooseInstitutionScreen(state.memberships, status.bootstrap.institution.id, vm::choose, vm::closeSwitcher, vm::signOut)
         return
     }
+    var offlineOpen by remember { mutableStateOf(false) }
+    if (status is BootStatus.Error && offlineOpen && offline != null) {
+        offline { offlineOpen = false }
+        return
+    }
     when (status) {
         BootStatus.Loading -> LoadingScreen()
         is BootStatus.UpdateRequired -> MessageScreen(
@@ -92,6 +103,7 @@ private fun AuthContent(
             stringResource(S.string.boot_error_title),
             status.message?.takeIf { it.isNotBlank() } ?: stringResource(S.string.boot_error_default)
         ) {
+            if (offline != null) Button(onClick = { offlineOpen = true }) { Text(stringResource(S.string.ev_off_open)) }
             TextButton(onClick = vm::refresh) { Text(stringResource(S.string.common_retry)) }
             TextButton(onClick = vm::signOut) { Text(stringResource(S.string.auth_sign_out)) }
         }

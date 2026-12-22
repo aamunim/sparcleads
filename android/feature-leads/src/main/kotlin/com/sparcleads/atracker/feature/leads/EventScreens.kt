@@ -23,6 +23,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -44,7 +45,9 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import com.sparcleads.atracker.core.data.EventStore
 import com.sparcleads.atracker.core.data.LeadRepository
+import com.sparcleads.atracker.core.data.UserFacingException
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.CaptureResult
 import com.sparcleads.atracker.core.model.ClosePlan
@@ -52,6 +55,7 @@ import com.sparcleads.atracker.core.model.EventDetail
 import com.sparcleads.atracker.core.model.EventDraft
 import com.sparcleads.atracker.core.model.EventLeadRow
 import com.sparcleads.atracker.core.model.EventLink
+import com.sparcleads.atracker.core.model.EventOffline
 import com.sparcleads.atracker.core.model.EventReport
 import com.sparcleads.atracker.core.model.EventRow
 import com.sparcleads.atracker.core.model.EventsAccess
@@ -59,11 +63,13 @@ import com.sparcleads.atracker.core.model.HandoverPerson
 import com.sparcleads.atracker.core.model.LookupItem
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.PhoneHint
+import com.sparcleads.atracker.core.model.RecentCapture
 import com.sparcleads.atracker.core.model.WhatsAppLink
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtCard
 import com.sparcleads.atracker.core.ui.AtFab
 import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtSheet
 import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Banner
 import com.sparcleads.atracker.core.ui.Button
@@ -77,10 +83,16 @@ import com.sparcleads.atracker.core.ui.OutlinedTextField
 import com.sparcleads.atracker.core.ui.Segmented
 import com.sparcleads.atracker.core.ui.StatTile
 import com.sparcleads.atracker.core.ui.TextButton
+import java.time.Instant
 import java.time.LocalDate
+import java.time.OffsetDateTime
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -104,7 +116,17 @@ private fun stateLabel(state: String) = stringResource(
 // ---------------------------------------------------------------------------
 
 @Composable
-fun EventsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit, onNew: () -> Unit, onBack: () -> Unit) {
+fun EventsScreen(
+    repo: LeadRepository,
+    zone: ZoneId,
+    courses: List<LookupItem>,
+    onOpen: (String) -> Unit,
+    onNew: () -> Unit,
+    onBack: () -> Unit
+) {
+    val context = LocalContext.current
+    val store = remember { EventStore.get(context) }
+    val box by store.box.collectAsState()
     var access by remember { mutableStateOf<EventsAccess?>(null) }
     var tab by remember { mutableStateOf("all") }
     var rows by remember { mutableStateOf<List<EventRow>?>(null) }
@@ -114,7 +136,26 @@ fun EventsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit, o
     LaunchedEffect(Unit) { repo.eventsAccess().onSuccess { access = it } }
     LaunchedEffect(tab) {
         rows = null
-        repo.events(tab).onSuccess { rows = it }.onFailure { error = it.message }
+        error = null
+        repo.events(tab).onSuccess { rows = it }.onFailure {
+            if (it is UserFacingException || box.events.isEmpty()) {
+                error = it.message
+            } else {
+                rows = box.events.map { s -> savedRow(s.event) }
+                error = context.getString(S.string.ev_off_list)
+            }
+        }
+    }
+    // my live and coming events stay on the phone, for a stall without internet (D319)
+    LaunchedEffect(rows, courses) {
+        val soon = Instant.now().plus(2, ChronoUnit.DAYS)
+        rows.orEmpty().filter {
+            it.mine &&
+                (
+                    it.live ||
+                        (it.state == "planned" && runCatching { OffsetDateTime.parse(it.startAt).toInstant() < soon }.getOrDefault(false))
+                    )
+        }.take(5).forEach { r -> repo.event(r.id).onSuccess { keepEvent(store, it, courses) } }
     }
     Box(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
         Column(Modifier.fillMaxSize()) {
@@ -130,7 +171,15 @@ fun EventsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit, o
                 { tab = it },
                 Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )
-            error?.let { Banner(it, c.danger, Modifier.padding(16.dp), icon = AtIcons.TriangleAlert) }
+            error?.let { Banner(it, if (rows == null) c.danger else c.warn, Modifier.padding(16.dp), icon = AtIcons.TriangleAlert) }
+            if (box.waiting.isNotEmpty()) {
+                Banner(
+                    stringResource(S.string.ev_off_waiting_x, box.waiting.size),
+                    c.warn,
+                    Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    icon = AtIcons.Info
+                )
+            }
             val r = rows
             when {
                 r == null -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
@@ -347,6 +396,7 @@ fun EventScreen(
     repo: LeadRepository,
     id: String,
     zone: ZoneId,
+    courses: List<LookupItem>,
     resultsBase: String?,
     onEdit: () -> Unit,
     onCapture: () -> Unit,
@@ -354,6 +404,8 @@ fun EventScreen(
     onBack: () -> Unit
 ) {
     val bangla = LocalConfiguration.current.locales[0].language == "bn"
+    val context = LocalContext.current
+    val store = remember { EventStore.get(context) }
     var d by remember { mutableStateOf<EventDetail?>(null) }
     var report by remember { mutableStateOf<EventReport?>(null) }
     var leads by remember { mutableStateOf<List<EventLeadRow>>(emptyList()) }
@@ -366,7 +418,18 @@ fun EventScreen(
     val c = At.colors
     BackHandler(onBack = onBack)
     LaunchedEffect(id, reload) {
-        repo.event(id).onSuccess { d = it }.onFailure { error = it.message }
+        repo.event(id).onSuccess {
+            d = it
+            keepEvent(store, it, courses)
+        }.onFailure {
+            error = it.message
+            if (it !is UserFacingException) {
+                store.event(id)?.event?.let { s ->
+                    d = s.copy(canCapture = s.canCapture || EventOffline.live(s, Instant.now()), canManage = false)
+                    error = context.getString(S.string.ev_off_list)
+                }
+            }
+        }
         repo.eventReport(id).onSuccess { report = it }
         repo.eventLeads(id, 0).onSuccess { leads = it }
     }
@@ -580,9 +643,14 @@ internal fun QrDialog(url: String, title: String, onDismiss: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun EventCaptureScreen(repo: LeadRepository, id: String, lookups: Lookups, onOpenLead: (String) -> Unit, onBack: () -> Unit) {
+fun EventCaptureScreen(repo: LeadRepository, id: String, courses: List<LookupItem>, onOpenLead: (String) -> Unit, onBack: () -> Unit) {
     val bangla = LocalConfiguration.current.locales[0].language == "bn"
     val context = LocalContext.current
+    val store = remember { EventStore.get(context) }
+    val box by store.box.collectAsState()
+    val waiting = box.waiting.filter { it.eventId == id }
+    var savedHere by remember { mutableStateOf<String?>(null) }
+    var showWaiting by remember { mutableStateOf(false) }
     var e by remember { mutableStateOf<EventDetail?>(null) }
     var phone by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
@@ -604,19 +672,36 @@ fun EventCaptureScreen(repo: LeadRepository, id: String, lookups: Lookups, onOpe
     val c = At.colors
     BackHandler(onBack = onBack)
     LaunchedEffect(id, count) {
-        repo.event(id).onSuccess { d ->
+        fun show(d: EventDetail, from: List<LookupItem>) {
             e = d
             if (chosenCourses.isEmpty()) {
-                chosenCourses.addAll(lookups.courses.filter { it.isActive && (d.courseIds.isEmpty() || it.id in d.courseIds) })
+                chosenCourses.addAll(eventCourses(d, from))
                 if (chosenCourses.size == 1) course = chosenCourses[0].id
             }
-        }.onFailure { error = it.message }
+        }
+        val kept = store.event(id)
+        // the phone's copy first, so the form opens at once
+        if (e == null) kept?.let { show(it.event, it.courses) }
+        repo.event(id).onSuccess { d ->
+            show(d, courses)
+            keepEvent(store, d, courses)
+        }.onFailure { if (it is UserFacingException || kept == null) error = it.message }
+    }
+    // while leads wait on the phone, try to send them every half minute (a background job does it too)
+    LaunchedEffect(waiting.isEmpty()) {
+        if (waiting.isEmpty()) return@LaunchedEffect
+        while (store.box.value.waiting.any { it.eventId == id }) {
+            delay(30_000)
+            store.send(repo, store.owner?.userId)
+        }
+        count++
     }
     val valid = WhatsAppLink.digits(phone)?.let { d -> d.length == 13 && d.startsWith("8801") } == true
     LaunchedEffect(phone, valid) {
         hint = null
         if (valid) {
             delay(300)
+            // no internet: the server is asked when the lead is sent
             repo.eventPhoneHint(phone).onSuccess { hint = it }
         }
     }
@@ -624,6 +709,12 @@ fun EventCaptureScreen(repo: LeadRepository, id: String, lookups: Lookups, onOpe
         if (saved != null) {
             delay(5000)
             saved = null
+        }
+    }
+    LaunchedEffect(savedHere) {
+        if (savedHere != null) {
+            delay(5000)
+            savedHere = null
         }
     }
     fun clear() {
@@ -652,8 +743,37 @@ fun EventCaptureScreen(repo: LeadRepository, id: String, lookups: Lookups, onOpe
             put("again", again)
         }
         val number = phone
+        val clientId = EventStore.newId()
+        val event = e
+        val before = EventOffline.recent(waiting, id, phone, Instant.now())
+        if (before != null && !again) {
+            recent = CaptureResult(recent = RecentCapture())
+            busy = false
+            return
+        }
+        fun keepHere() {
+            runCatching { store.add(checkNotNull(event), body, clientId) }.onSuccess {
+                savedHere = name.ifBlank { phone }
+                clear()
+                if (call) dial(context, number)
+            }.onFailure { error = it.message }
+        }
         scope.launch {
-            repo.eventCapture(id, body).onSuccess { r ->
+            // leads are already waiting: there was no internet a moment ago, so do not make the visitor wait
+            if (waiting.any { it.error == null } && event != null) {
+                keepHere()
+                busy = false
+                return@launch
+            }
+            val answer = withTimeoutOrNull(SEND_WAIT_MS) {
+                repo.eventCapture(id, JsonObject(body + ("client_id" to JsonPrimitive(clientId))))
+            }
+            if (event != null && (answer == null || answer.exceptionOrNull()?.let { it !is UserFacingException } == true)) {
+                keepHere()
+                busy = false
+                return@launch
+            }
+            (answer ?: Result.failure(IllegalStateException(context.getString(S.string.boot_error_default)))).onSuccess { r ->
                 if (!r.ok && r.recent != null) {
                     recent = r
                 } else {
@@ -672,7 +792,7 @@ fun EventCaptureScreen(repo: LeadRepository, id: String, lookups: Lookups, onOpe
             e?.name ?: stringResource(S.string.ev_title),
             onBack = onBack,
             subtitle = e?.let {
-                stringResource(S.string.ev_live_counter_x, it.captured, it.mine)
+                stringResource(S.string.ev_live_counter_x, it.captured + waiting.size, it.mine + waiting.size)
             }
         )
         Column(
@@ -680,6 +800,16 @@ fun EventCaptureScreen(repo: LeadRepository, id: String, lookups: Lookups, onOpe
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
+            if (waiting.isNotEmpty()) {
+                Banner(
+                    stringResource(S.string.ev_off_waiting_x, waiting.size),
+                    c.warn,
+                    icon = AtIcons.Info,
+                    onAction = { showWaiting = true },
+                    action = stringResource(S.string.ev_off_see)
+                )
+            }
+            savedHere?.let { Banner(stringResource(S.string.ev_off_saved_x, it), c.ok, icon = AtIcons.Check) }
             saved?.let { s ->
                 Banner(
                     stringResource(if (s.isNew) S.string.ev_saved_x else S.string.ev_noted_x, s.name.orEmpty()),
@@ -793,10 +923,19 @@ fun EventCaptureScreen(repo: LeadRepository, id: String, lookups: Lookups, onOpe
             }
         }
     }
+    if (showWaiting) {
+        AtSheet(stringResource(S.string.ev_off_title), onDismiss = { showWaiting = false }) {
+            WaitingCaptures(
+                waiting,
+                onSend = { scope.launch { store.send(repo, store.owner?.userId) } },
+                onDelete = { store.remove(it) }
+            )
+        }
+    }
     recent?.let { r ->
         AlertDialog(
             onDismissRequest = { recent = null },
-            text = { Text(stringResource(S.string.ev_recent_x, r.recent?.by.orEmpty())) },
+            text = { Text(r.recent?.by?.let { stringResource(S.string.ev_recent_x, it) } ?: stringResource(S.string.ev_off_recent)) },
             confirmButton = {
                 TextButton(onClick = {
                     recent = null

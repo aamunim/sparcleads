@@ -12,11 +12,14 @@ import android.view.MotionEvent
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import com.sparcleads.atracker.core.data.DraftStore
+import com.sparcleads.atracker.core.data.EventStore
 import com.sparcleads.atracker.core.data.HomeCache
 import com.sparcleads.atracker.core.data.LocalePrefs
 import com.sparcleads.atracker.core.data.ThemePrefs
@@ -27,6 +30,7 @@ import com.sparcleads.atracker.feature.auth.BootViewModel
 import com.sparcleads.atracker.feature.auth.DARK_WINDOW
 import com.sparcleads.atracker.feature.auth.InviteLinks
 import com.sparcleads.atracker.feature.auth.LIGHT_WINDOW
+import com.sparcleads.atracker.feature.leads.OfflineCapture
 import io.github.jan.supabase.auth.handleDeeplinks
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -40,6 +44,8 @@ class MainActivity : FragmentActivity() {
             // call-log data and the lead directory never outlive the sign-in (§5.5)
             CallSyncWorker.cancel(this)
             container.callSync.clear()
+            // leads captured without internet stay, unreadable, until this person signs in again (D319)
+            runCatching { EventStore.get(this).signedOut() }
         }
     }
 
@@ -62,7 +68,22 @@ class MainActivity : FragmentActivity() {
         setContent {
             val openLead by pendingLead.collectAsState()
             val justCreated by boot.justCreated.collectAsState()
-            AuthRoot(vm = boot, onOpenStore = ::openStore) { status, onSwitch, onSignOut ->
+            // no internet at start-up: the events kept on the phone still open for capture (D319)
+            val events = remember { EventStore.get(this) }
+            val box by events.box.collectAsState()
+            val offline: (
+                @Composable (
+                    () -> Unit
+                ) -> Unit
+            )? = events.owner?.institutionId?.takeIf { box.events.isNotEmpty() }?.let { inst ->
+                { onClose ->
+                    AppLockGate(container.securityRepository, inst, onSignOut = {
+                        AppLockStore.clear(this)
+                        boot.signOut()
+                    }) { OfflineCapture(container.leadRepository, onClose) }
+                }
+            }
+            AuthRoot(vm = boot, onOpenStore = ::openStore, offline = offline) { status, onSwitch, onSignOut ->
                 val signOutHere = {
                     // drafts, the cache and the app lock PIN never outlive the session (§2.55 item 8, D247)
                     runCatching { DraftStore(this).clearAll() }

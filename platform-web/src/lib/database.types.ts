@@ -2534,14 +2534,14 @@ isOneToOne: false
                   ]
                 },"lead_events": {
                   Row: {
-                    "captured_at": string,"captured_by": string | null,"channel": string,"event_id": string,"id": number,"institution_id": string,"is_new": boolean,"lead_id": string,"rating": string | null
+                    "captured_at": string,"captured_by": string | null,"channel": string,"client_id": string | null,"event_id": string,"id": number,"institution_id": string,"is_new": boolean,"lead_id": string,"rating": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "captured_at"?: string,"captured_by"?: string | null,"channel": string,"event_id": string,"id"?: never,"institution_id": string,"is_new": boolean,"lead_id": string,"rating"?: string | null
+                    "captured_at"?: string,"captured_by"?: string | null,"channel": string,"client_id"?: string | null,"event_id": string,"id"?: never,"institution_id": string,"is_new": boolean,"lead_id": string,"rating"?: string | null
                   }
                   Update: {
-                    "captured_at"?: string,"captured_by"?: string | null,"channel"?: string,"event_id"?: string,"id"?: never,"institution_id"?: string,"is_new"?: boolean,"lead_id"?: string,"rating"?: string | null
+                    "captured_at"?: string,"captured_by"?: string | null,"channel"?: string,"client_id"?: string | null,"event_id"?: string,"id"?: never,"institution_id"?: string,"is_new"?: boolean,"lead_id"?: string,"rating"?: string | null
                   }
                   Relationships: [
                     {
