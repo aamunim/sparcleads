@@ -26,7 +26,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - [x] Part 8, public web: the opt-out page behind the STOP link (D294).
 
 **Spec features not built**
-- Pipeline and list view builders (2.30–2.35). Done: stage requirements and per-stage stale days (D303), course pipelines and moving leads off a stage (D305), saved views (D306), lead card designer (D307). List grouping and the board course picker (D308). Open: views and card design for the Students list.
+- Pipeline and list view builders (2.30–2.35). Done: stage requirements and per-stage stale days (D303), course pipelines and moving leads off a stage (D305), saved views (D306), lead card designer (D307). List grouping and the board course picker (D308), views and card design for the Students list (D309).
 - Voice notes with transcription (2.44), Google Drive files (2.45), phone contact groups (2.47).
 - Alumni (6.1–6.2); web console for institutions (9.1).
 - [x] The signed-out account deletion page and the console screen for its requests (D300).

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -96,7 +97,7 @@ internal fun rememberChoices(repo: LeadRepository): Pair<List<RoleChoice>, List<
 // --------------------------------------------------------------------------------- Students tab
 
 @Composable
-fun StudentsTabSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
+fun StudentsTabSettingsScreen(repo: LeadRepository, onCardDesign: () -> Unit, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val s = rememberSetting(repo, "students", StudentsTabConfig::from) { it.toJson() }
     val (roles, people) = rememberChoices(repo)
@@ -112,6 +113,7 @@ fun StudentsTabSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
         onChange = { s.edit(it) },
         onSave = s.save,
         onRetry = { s.tries++ },
+        onCardDesign = onCardDesign,
         onBack = onBack
     )
 }
@@ -129,6 +131,7 @@ fun StudentsTabSettingsBody(
     onChange: (StudentsTabConfig) -> Unit,
     onSave: () -> Unit,
     onRetry: () -> Unit,
+    onCardDesign: () -> Unit = {},
     onBack: () -> Unit
 ) {
     val c = At.colors
@@ -154,6 +157,16 @@ fun StudentsTabSettingsBody(
                             stringResource(if (cfg.enabled) S.string.acc_students_on_yes else S.string.acc_students_on_no),
                             cfg.enabled
                         ) { onChange(cfg.copy(enabled = it)) }
+                    }
+                )
+                RowGroup(
+                    rows = listOf {
+                        ListLine(
+                            title = stringResource(S.string.scd_title),
+                            sub = stringResource(S.string.scd_sub),
+                            leading = { Icon(AtIcons.SlidersHorizontal, null, tint = c.primary) },
+                            onClick = onCardDesign
+                        ) { Icon(AtIcons.ChevronRight, null, tint = c.textMuted) }
                     }
                 )
                 if (cfg.enabled) {

@@ -18,7 +18,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -28,12 +27,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadRepository
-import com.sparcleads.atracker.core.data.ListDesignPrefs
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.ListViews
+import com.sparcleads.atracker.core.model.LookupItem
+import com.sparcleads.atracker.core.model.StudentCardDesign
+import com.sparcleads.atracker.core.model.StudentPicks
 import com.sparcleads.atracker.core.model.StudentRow
 import com.sparcleads.atracker.core.model.StudentsSummary
 import com.sparcleads.atracker.core.model.WfBulk
@@ -43,12 +44,10 @@ import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtSearchField
 import com.sparcleads.atracker.core.ui.AtTopBar
-import com.sparcleads.atracker.core.ui.Avatar
 import com.sparcleads.atracker.core.ui.Banner
 import com.sparcleads.atracker.core.ui.ButtonKind
 import com.sparcleads.atracker.core.ui.EmptyState
 import com.sparcleads.atracker.core.ui.FilterPill
-import com.sparcleads.atracker.core.ui.ListLine
 import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.RowGroup
 import com.sparcleads.atracker.core.ui.StatTile
@@ -63,11 +62,24 @@ import kotlinx.coroutines.launch
  * Paper, fee and confirmation-step chips; on "Steps ready", the officer marks the ready step on all.
  */
 @Composable
-fun StudentsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit, onBack: () -> Unit, showBack: Boolean) {
+fun StudentsScreen(
+    repo: LeadRepository,
+    courses: List<LookupItem>,
+    zone: ZoneId,
+    onOpen: (String) -> Unit,
+    onCall: (String, String?) -> Unit,
+    onBack: () -> Unit,
+    showBack: Boolean
+) {
     val scope = rememberCoroutineScope()
     var query by rememberSaveable { mutableStateOf("") }
     var chip by rememberSaveable { mutableStateOf("all") }
     var sort by rememberSaveable { mutableStateOf("newest") }
+    var course by rememberSaveable { mutableStateOf<String?>(null) }
+    val picks = StudentPicks(chip, course, sort)
+    var views by remember { mutableStateOf(ListViews()) }
+    var viewsTick by remember { mutableIntStateOf(0) }
+    var design by remember { mutableStateOf(StudentCardDesign()) }
     var year by rememberSaveable { mutableStateOf<String?>(null) }
     var yearChosen by rememberSaveable { mutableStateOf(false) }
     var summary by remember { mutableStateOf<StudentsSummary?>(null) }
@@ -80,6 +92,10 @@ fun StudentsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit,
     var reload by remember { mutableIntStateOf(0) }
     if (showBack) BackHandler(onBack = onBack)
 
+    LaunchedEffect(viewsTick) { repo.studentViews().onSuccess { views = it } }
+    LaunchedEffect(Unit) {
+        repo.settings().onSuccess { all -> all["student_card_design"]?.let { (v, _) -> design = StudentCardDesign.from(v) } }
+    }
     LaunchedEffect(year, reload) {
         repo.studentsSummary(year).onSuccess { s ->
             summary = s
@@ -90,10 +106,10 @@ fun StudentsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit,
             }
         }.onFailure { error = it.message }
     }
-    LaunchedEffect(query, chip, sort, year, yearChosen, reload) {
+    LaunchedEffect(query, picks, year, yearChosen, reload) {
         if (!yearChosen) return@LaunchedEffect
         delay(if (query.isBlank()) 0 else 300)
-        repo.students(query.trim().ifEmpty { null }, chip, sort, year, 0).onSuccess {
+        repo.students(query.trim().ifEmpty { null }, picks, year, 0).onSuccess {
             rows = it.rows
             total = it.total
             steps = it.steps
@@ -120,6 +136,27 @@ fun StudentsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             AtSearchField(query, { query = it.take(60) }, stringResource(S.string.students_search))
+            StudentViewChips(
+                views,
+                picks,
+                onPick = { v ->
+                    // tapping the view that is showing goes back to the plain list
+                    val next = if (picks.shows(v)) StudentPicks() else picks.with(v)
+                    chip = next.chip
+                    course = next.courseId
+                    sort = next.sort
+                },
+                onSave = { edit ->
+                    scope.launch {
+                        repo.savedFilterSave(edit.id, edit.name.trim(), edit.filters, edit.shared, edit.roles, edit.sort, null, "students")
+                            .onSuccess { viewsTick++ }
+                            .onFailure { error = it.message }
+                    }
+                },
+                onDelete = { v ->
+                    scope.launch { repo.savedFilterDelete(v.id).onSuccess { viewsTick++ }.onFailure { error = it.message } }
+                }
+            )
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(
                     "all" to stringResource(S.string.students_chip_all),
@@ -172,6 +209,19 @@ fun StudentsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit,
                     }
                 }
             }
+            if (courses.size > 1) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(S.string.cd_f_course),
+                        style = At.type.bodySmall,
+                        color = c.textMuted,
+                        modifier = Modifier.weight(1f)
+                    )
+                    ChoiceButton("", courses.map { it.id to it.displayName() }, course, stringResource(S.string.board_all_courses)) {
+                        course = it
+                    }
+                }
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(S.string.students_sort), style = At.type.bodySmall, color = c.textMuted, modifier = Modifier.weight(1f))
                 ChoiceButton(
@@ -196,8 +246,16 @@ fun StudentsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit,
                     CircularProgressIndicator()
                 }
                 list.isNullOrEmpty() -> EmptyState(
-                    stringResource(if (query.isBlank() && chip == "all") S.string.students_none else S.string.students_none_match),
-                    body = if (query.isBlank() && chip == "all") stringResource(S.string.students_none_body) else null,
+                    stringResource(
+                        if (query.isBlank() && chip == "all" &&
+                            course == null
+                        ) {
+                            S.string.students_none
+                        } else {
+                            S.string.students_none_match
+                        }
+                    ),
+                    body = if (query.isBlank() && chip == "all" && course == null) stringResource(S.string.students_none_body) else null,
                     icon = AtIcons.GraduationCap
                 )
                 else -> {
@@ -225,7 +283,7 @@ fun StudentsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit,
                     }
                     RowGroup(
                         rows = list.map<StudentRow, @Composable () -> Unit> { s ->
-                            { StudentLine(s, zone) { onOpen(s.id) } }
+                            { StudentLine(s, design, zone, onCall = { onCall(s.id, s.phone) }) { onOpen(s.id) } }
                         }
                     )
                     if (list.size < total) {
@@ -234,7 +292,7 @@ fun StudentsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit,
                             {
                                 loadingMore = true
                                 scope.launch {
-                                    repo.students(query.trim().ifEmpty { null }, chip, sort, year, list.size).onSuccess { more ->
+                                    repo.students(query.trim().ifEmpty { null }, picks, year, list.size).onSuccess { more ->
                                         rows = list + more.rows.filter { r -> list.none { it.id == r.id } }
                                         total = more.total.coerceAtLeast(total)
                                     }.onFailure { error = it.message }
@@ -280,25 +338,5 @@ fun StudentsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit,
             },
             dismissButton = { TextButton(onClick = { bulk = null }) { Text(stringResource(S.string.common_cancel)) } }
         )
-    }
-}
-
-@Composable
-private fun StudentLine(s: StudentRow, zone: ZoneId, onClick: () -> Unit) {
-    val place =
-        listOfNotNull(s.course?.let { localName(it, s.courseBn) }, s.batch, s.section?.let { stringResource(S.string.students_sec, it) })
-    val sub = (place + listOfNotNull(LeadTime.day(s.admittedAt, zone)?.let { stringResource(S.string.students_admitted_on, it) }))
-        .joinToString(" · ")
-    // the classic list design (D227) leaves out the avatar so more rows fit
-    val classic = ListDesignPrefs.design(LocalContext.current).collectAsState().value == ListDesignPrefs.CLASSIC
-    ListLine(title = s.name, sub = sub, leading = if (classic) null else ({ Avatar(s.name, size = 40.dp) }), onClick = onClick) {
-        if (s.confirmedAt != null) {
-            Pill("✓", At.colors.ok)
-        } else if (s.wfNextReady) {
-            Pill(stringResource(S.string.wf_ready), At.colors.info)
-        }
-        s.feeDue?.takeIf { it > 0 }?.let { Pill(taka(it), At.colors.danger) }
-        if (s.papersMissing > 0) Pill("📄 " + s.papersMissing, At.colors.warn)
-        s.studentRef?.let { Pill(it, At.colors.info) }
     }
 }
