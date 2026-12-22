@@ -108,5 +108,5 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - D167: AI shares for admission contribution; its Excel export.
 - D183: done (delivery reports in D312, sign-in by SMS in D313).
 - D190 (email): platform default sender, SPF/DKIM check. Opened/clicked done in D331. SMTP, files and bulk email done in D314, bounces and one-click unsubscribe in D315.
-- D202 (self-service): sending the link by an automation rule, the page in English (downloads, QR and "Continue your application" done in D333).
+- D202 (self-service): sending the link by an automation rule (the page in English done in D353; downloads, QR and "Continue your application" done in D333).
 - App lock (1.26) is built in D247, fingerprint unlock in D263. The upload pipeline (2.48) was dropped in D254.

@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { usePageLang, useSay } from '@/components/PageLang';
 import { bnNumber, stepError } from '@/lib/selfService';
 import { bookSlot, cancelSlot } from './actions';
 
@@ -33,6 +34,8 @@ const link: React.CSSProperties = { border: 0, background: 'transparent', color:
 
 // The admission test: pick a time, see it, move it or give it back.
 export default function TestList({ token, tests }: { token: string; tests: TestView[] }) {
+  const w = useSay();
+  const lang = usePageLang();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [moving, setMoving] = useState<string | null>(null);
@@ -44,7 +47,7 @@ export default function TestList({ token, tests }: { token: string; tests: TestV
     const r = await go().catch(() => ({ ok: false, error: 'network' }));
     setBusy(false);
     if (r.ok) setMoving(null);
-    else setError({ key, text: stepError(r.error) });
+    else setError({ key, text: stepError(r.error, lang) });
     // the seats left may have changed either way
     router.refresh();
   }
@@ -62,10 +65,10 @@ export default function TestList({ token, tests }: { token: string; tests: TestV
               <div style={{ background: '#eef6f1', borderRadius: 8, padding: '10px 12px', margin: '6px 0' }}>
                 <div>✓ {b.when}</div>
                 {b.where && <div>📍 {b.where}</div>}
-                <div>প্রবেশপত্র নম্বর: {b.card}</div>
+                <div>{w('প্রবেশপত্র নম্বর', 'Admit card number')}: {b.card}</div>
                 {t.calendar && (
                   <a href={`data:text/calendar;charset=utf-8,${encodeURIComponent(t.calendar)}`} download="admission-test.ics">
-                    ক্যালেন্ডারে রাখুন
+                    {w('ক্যালেন্ডারে রাখুন', 'Add to calendar')}
                   </a>
                 )}
               </div>
@@ -88,19 +91,19 @@ export default function TestList({ token, tests }: { token: string; tests: TestV
                     {s.when}
                     {s.where && <small style={{ display: 'block' }}>{s.where}</small>}
                   </span>
-                  <span style={{ whiteSpace: 'nowrap' }}>{s.left === 0 ? 'আসন নেই' : `${bnNumber(s.left)}টি আসন`}</span>
+                  <span style={{ whiteSpace: 'nowrap' }}>{s.left === 0 ? w('আসন নেই', 'Full') : w(`${bnNumber(s.left)}টি আসন`, `${s.left} ${s.left === 1 ? 'seat' : 'seats'}`)}</span>
                 </button>
               ))}
-            {pick && slots.length === 0 && <p>এখন বেছে নেওয়ার মতো আর কোনো সময় নেই।</p>}
+            {pick && slots.length === 0 && <p>{w('এখন বেছে নেওয়ার মতো আর কোনো সময় নেই।', 'There is no other time to choose now.')}</p>}
             {b?.canChange && (
               <div style={{ display: 'flex', gap: 18 }}>
                 {moving === t.key ? (
                   <button type="button" style={link} disabled={busy} onClick={() => setMoving(null)}>
-                    থাক, বদলাব না
+                    {w('থাক, বদলাব না', 'Keep this time')}
                   </button>
                 ) : (
                   <button type="button" style={link} disabled={busy} onClick={() => setMoving(t.key)}>
-                    সময় বদলান
+                    {w('সময় বদলান', 'Change the time')}
                   </button>
                 )}
                 {b.canCancel && (
@@ -109,10 +112,10 @@ export default function TestList({ token, tests }: { token: string; tests: TestV
                     style={{ ...link, color: '#b42318' }}
                     disabled={busy}
                     onClick={() => {
-                      if (window.confirm('এই সময়টি বাতিল করবেন?')) void run(t.key, () => cancelSlot(token, t.key));
+                      if (window.confirm(w('এই সময়টি বাতিল করবেন?', 'Give up this time?'))) void run(t.key, () => cancelSlot(token, t.key));
                     }}
                   >
-                    বাতিল করুন
+                    {w('বাতিল করুন', 'Cancel it')}
                   </button>
                 )}
               </div>
