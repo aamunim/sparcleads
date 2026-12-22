@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-// Keeps the console session fresh (token refresh writes new cookies).
+// Keeps the session of the console and of the institutions' website fresh (token refresh writes new cookies).
 export async function middleware(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -21,4 +21,4 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ['/console/:path*'] };
+export const config = { matcher: ['/console/:path*', '/app/:path*'] };

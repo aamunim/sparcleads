@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { STATUS_LABEL, TOPIC_KIND, TOPIC_STATUS, PLAN_METERS } from './console';
 import { BN } from './consoleBn';
 import { ERRORS_BN } from './consoleErrorsBn';
+import { WEB_BN } from './webBn';
+import { CODE_ERROR, NEXT_CALLS, WEB_NAV } from './web';
 import { asLang, errorBn, makeT, translate } from './consoleText';
 import { INSTITUTION_TABS, INSTITUTION_VIEWS, NAV, attentionItems, greeting } from './consoleUi';
 
@@ -16,14 +18,15 @@ function files(dir: string): string[] {
 
 describe('the console in Bangla', () => {
   it('has every text that the pages ask for', () => {
-    const src = [...files('src/app/console'), ...files('src/components/console'), 'src/lib/consoleUi.ts'];
+    const src = [...files('src/app/console'), ...files('src/components/console'), 'src/lib/consoleUi.ts',
+      ...files('src/app/app'), ...files('src/components/web')];
     const missing = new Set<string>();
     let seen = 0;
     for (const f of src) {
       for (const m of readFileSync(f, 'utf8').matchAll(/(?<![\w.])tr?\('((?:[^'\\]|\\.)*)'/g)) {
         const key = m[1].replace(/\\(.)/g, '$1');
         seen += 1;
-        if (!(key in BN)) missing.add(key);
+        if (!(key in BN) && !(key in WEB_BN)) missing.add(key);
       }
     }
     expect(seen).toBeGreaterThan(600);
@@ -35,14 +38,16 @@ describe('the console in Bangla', () => {
       ...Object.values(STATUS_LABEL), ...Object.values(TOPIC_KIND), ...Object.values(TOPIC_STATUS), ...PLAN_METERS,
       ...INSTITUTION_TABS.map((x) => x.label), ...INSTITUTION_VIEWS.map((x) => x.label), ...NAV.flatMap((g) => [g.title, ...g.items.map((i) => i.label)]),
       greeting(),
+      ...Object.values(CODE_ERROR), ...NEXT_CALLS.map((x) => x.label), ...WEB_NAV.flatMap((g) => [g.title, ...g.items.map((i) => i.label)]),
     ];
-    expect(lists.filter((x) => !(x in BN))).toEqual([]);
+    expect(lists.filter((x) => !(x in BN) && !(x in WEB_BN))).toEqual([]);
+    expect(Object.keys(WEB_BN).filter((x) => x in BN)).toEqual([]);
   });
 
   it('keeps every value of a text', () => {
     const slots = (s: string) => [...s.matchAll(/\{\d\}/g)].map((m) => m[0]).sort().join();
     const plural = ['{0} day{1} of trial left', '{0} thing{1} need you today']; // Bangla has no plural "s"
-    expect(Object.entries(BN).filter(([en, bn]) => slots(en) !== slots(bn) && !plural.includes(en)).map(([en]) => en)).toEqual([]);
+    expect(Object.entries({ ...BN, ...WEB_BN }).filter(([en, bn]) => slots(en) !== slots(bn) && !plural.includes(en)).map(([en]) => en)).toEqual([]);
   });
 
   it('fills in values and falls back to English', () => {
@@ -76,7 +81,7 @@ describe('the console in Bangla', () => {
       if (!f.endsWith('.sql')) continue;
       for (const m of readFileSync(join(dir, f), 'utf8').matchAll(/^create (?:or replace )?function (?:public|private)\.(\w+)\([\s\S]*?\n\$\$;/gm)) defs.set(m[1], m[0]);
     }
-    const src = [...files('src/app/console'), ...files('src/components/console')].map((f) => readFileSync(f, 'utf8')).join('\n');
+    const src = [...files('src/app/console'), ...files('src/components/console'), ...files('src/app/app'), ...files('src/components/web'), 'src/lib/webSession.ts'].map((f) => readFileSync(f, 'utf8')).join('\n');
     const queue = [...new Set([...src.matchAll(/rpc\('(\w+)'/g)].map((m) => m[1]))].filter((n) => defs.has(n));
     expect(queue.length).toBeGreaterThan(60);
     const seen = new Set<string>();

@@ -123,4 +123,12 @@ export const ERRORS_BN: [en: string, bn: string][] = [
   ['Invalid login credentials', 'ইমেইল বা পাসওয়ার্ড ঠিক নয়।'],
   ['Invalid TOTP code entered', 'কোডটা ঠিক নয়। অ্যাপে নতুন কোড দেখে আবার লিখুন।'],
   ['Email not confirmed', 'ইমেইলটা এখনো নিশ্চিত করা হয়নি।'],
+  // the institutions' website (D338)
+  ['Not a member of this institution.', 'আপনি এই প্রতিষ্ঠানের সদস্য নন।'],
+  ['You are not a member of this institution.', 'আপনি এই প্রতিষ্ঠানের সদস্য নন।'],
+  ['{0} is suspended. Contact support.', '{0} এখন বন্ধ রাখা হয়েছে। সাপোর্টে যোগাযোগ করুন।'],
+  ['Your account is not active.', 'আপনার অ্যাকাউন্ট চালু নেই।'],
+  ['Too many tries. Wait 15 minutes and try again.', 'অনেকবার চেষ্টা হয়েছে। 15 মিনিট পরে আবার করুন।'],
+  ['Too many wrong codes. Wait 15 minutes and try again.', 'অনেকবার ভুল কোড দেওয়া হয়েছে। 15 মিনিট পরে আবার চেষ্টা করুন।'],
+  ['Choose email or SMS.', 'ইমেইল বা SMS বেছে নিন।'],
 ];
