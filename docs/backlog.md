@@ -37,7 +37,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 **Extras left for later**
 - Billing: SMS/AI from wallets, Nagad, SSLCommerz, refunds, auto-renewal, bKash IPN.
 - Lead sources: Facebook Lead Ads, Google Sheets.
-- Messaging: rest of email, SMS Center filters and delivery reports, AI SMS writing, OTP login by SMS.
+- Messaging: rest of email, AI SMS writing, OTP login by SMS.
 - Reports: Report Builder charts and export done in D195–D196, scheduled delivery in D197 and D311 (monthly, email). Still open: Excel/PDF attached to the email, WhatsApp to staff.
 - Self-service page: form completion, paper upload, test booking, offer acceptance, payment.
 - Event mode: offline capture, QR poster, event compare.
@@ -73,7 +73,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Billing: spend SMS/AI from wallets via `private.credit_use`; Nagad and SSLCommerz; gateway refunds; tokenised auto-renewal; bKash IPN; email staff on new support message; support voice notes and three-finger screenshot in the app.
 - Lead sources: Facebook Lead Ads, Google Sheets.
 - Console: Bangla/English switch, "credits low" attention item, links from dead webhooks / failed SMS to the institution.
-- Messaging: rest of email channel, SMS Center filters and delivery reports, AI SMS writing.
+- Messaging: rest of email channel, AI SMS writing; SMS Center filters and delivery reports done in D312.
 - Reports: Report Builder charts and export done in D195–D196, scheduled delivery in D197 and D311 (monthly, email). Still open: Excel/PDF attached to the email, WhatsApp to staff.
 - Other: rest of self-service, referral extras, rest of event mode, more AI extras.
 
@@ -106,7 +106,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - D120: grouped "N leads" lines in the change log (the merge-undo button done in D271).
 - D131: per-level academic years.
 - D167: AI shares for admission contribution; its Excel export.
-- D183: OTP login by SMS; SMS delivery reports.
+- D183: OTP login by SMS (SMS delivery reports done in D312).
 - D190 (email): SMTP, platform default sender, bulk email, attachments, SPF/DKIM check, bounce/complaint webhooks, the public unsubscribe page.
 - D202 (self-service): form completion, paper upload, test booking, offer acceptance, payment inside the page, downloads, QR, auto-send, "Continue your application".
 - D203 (events): offline capture queue, after-fair follow-up recipes, Home "Live event" card, morning notices, QR poster, event compare.

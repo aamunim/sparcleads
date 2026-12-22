@@ -2858,6 +2858,12 @@ class LeadRepository(private val api: SupabaseRpc) {
     /** Where SMS companies forward replies; the institution's token goes at the end. */
     fun smsInboundBase(): String = IntegrationText.apiUrl(api.supabase.supabaseUrl).removeSuffix("lead-api") + "sms-inbound/"
 
+    /** Where SMS companies report deliveries (D312); the same token, after /report. */
+    fun smsReportBase(): String = smsInboundBase() + "report/"
+
+    /** The reply link, made on first use; for people who manage messaging rules. */
+    suspend fun inboundLink(): Result<MessagingInbound> = api.rpc("inbound_link", buildJsonObject { put("p_channel", "sms") })
+
     /** A new reply link; the old one stops working at once. */
     suspend fun inboundLinkRotate(): Result<MessagingInbound> = api.rpc(
         "inbound_link",

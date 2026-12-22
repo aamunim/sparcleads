@@ -240,6 +240,8 @@ fun LeadFilterBody(
     onApplyView: (SavedFilter) -> Unit = {},
     onSave: (ViewEdit) -> Unit,
     onDeleteSaved: (SavedFilter) -> Unit,
+    /** The apply button: with the count, and while it is not known. */
+    applyText: Pair<Int, Int> = S.string.lfs_show_n to S.string.lfs_show,
     onBack: () -> Unit
 ) {
     BackHandler(onBack = onBack)
@@ -313,7 +315,7 @@ fun LeadFilterBody(
             BottomActionBar {
                 AtButton(stringResource(S.string.lfs_clear), { f = LeadFilters() }, kind = ButtonKind.Outline, enabled = !f.isEmpty)
                 AtButton(
-                    found?.let { stringResource(S.string.lfs_show_n, it) } ?: stringResource(S.string.lfs_show),
+                    found?.let { stringResource(applyText.first, it) } ?: stringResource(applyText.second),
                     { onApply(f) },
                     Modifier.weight(1f)
                 )

@@ -2034,14 +2034,14 @@ isOneToOne: false
                   ]
                 },"inbound_channels": {
                   Row: {
-                    "channel": string,"created_at": string,"institution_id": string,"last_received_at": string | null,"token": string
+                    "channel": string,"created_at": string,"institution_id": string,"last_received_at": string | null,"last_report_at": string | null,"token": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "channel": string,"created_at"?: string,"institution_id": string,"last_received_at"?: string | null,"token"?: string
+                    "channel": string,"created_at"?: string,"institution_id": string,"last_received_at"?: string | null,"last_report_at"?: string | null,"token"?: string
                   }
                   Update: {
-                    "channel"?: string,"created_at"?: string,"institution_id"?: string,"last_received_at"?: string | null,"token"?: string
+                    "channel"?: string,"created_at"?: string,"institution_id"?: string,"last_received_at"?: string | null,"last_report_at"?: string | null,"token"?: string
                   }
                   Relationships: [
                     {
@@ -4530,14 +4530,14 @@ isOneToOne: false
                   ]
                 },"sms_messages": {
                   Row: {
-                    "batch_id": string,"body": string,"created_at": string,"done_at": string | null,"error": string | null,"http_status": number | null,"id": number,"institution_id": string,"lead_id": string | null,"ledger_id": number | null,"name": string | null,"not_before": string | null,"parts": number,"phone": string,"request_id": number | null,"response": string | null,"sent_at": string | null,"status": string,"tries": number,"user_id": string | null
+                    "batch_id": string,"body": string,"created_at": string,"delivered_at": string | null,"delivery": string | null,"delivery_note": string | null,"done_at": string | null,"error": string | null,"http_status": number | null,"id": number,"institution_id": string,"lead_id": string | null,"ledger_id": number | null,"name": string | null,"not_before": string | null,"parts": number,"phone": string,"provider_ref": string | null,"request_id": number | null,"response": string | null,"sent_at": string | null,"status": string,"tries": number,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "batch_id": string,"body": string,"created_at"?: string,"done_at"?: string | null,"error"?: string | null,"http_status"?: number | null,"id"?: never,"institution_id": string,"lead_id"?: string | null,"ledger_id"?: number | null,"name"?: string | null,"not_before"?: string | null,"parts"?: number,"phone": string,"request_id"?: number | null,"response"?: string | null,"sent_at"?: string | null,"status"?: string,"tries"?: number,"user_id"?: string | null
+                    "batch_id": string,"body": string,"created_at"?: string,"delivered_at"?: string | null,"delivery"?: string | null,"delivery_note"?: string | null,"done_at"?: string | null,"error"?: string | null,"http_status"?: number | null,"id"?: never,"institution_id": string,"lead_id"?: string | null,"ledger_id"?: number | null,"name"?: string | null,"not_before"?: string | null,"parts"?: number,"phone": string,"provider_ref"?: string | null,"request_id"?: number | null,"response"?: string | null,"sent_at"?: string | null,"status"?: string,"tries"?: number,"user_id"?: string | null
                   }
                   Update: {
-                    "batch_id"?: string,"body"?: string,"created_at"?: string,"done_at"?: string | null,"error"?: string | null,"http_status"?: number | null,"id"?: never,"institution_id"?: string,"lead_id"?: string | null,"ledger_id"?: number | null,"name"?: string | null,"not_before"?: string | null,"parts"?: number,"phone"?: string,"request_id"?: number | null,"response"?: string | null,"sent_at"?: string | null,"status"?: string,"tries"?: number,"user_id"?: string | null
+                    "batch_id"?: string,"body"?: string,"created_at"?: string,"delivered_at"?: string | null,"delivery"?: string | null,"delivery_note"?: string | null,"done_at"?: string | null,"error"?: string | null,"http_status"?: number | null,"id"?: never,"institution_id"?: string,"lead_id"?: string | null,"ledger_id"?: number | null,"name"?: string | null,"not_before"?: string | null,"parts"?: number,"phone"?: string,"provider_ref"?: string | null,"request_id"?: number | null,"response"?: string | null,"sent_at"?: string | null,"status"?: string,"tries"?: number,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -7130,6 +7130,9 @@ isOneToOne: false
                            },
 "sms_check_now":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"sms_delivery_report":
+{ Args: { "p_phone"?: string,"p_ref": string,"p_status": string,"p_token": string }; Returns: boolean
                            },
 "sms_parts":
 { Args: { "p_text": string }; Returns: number

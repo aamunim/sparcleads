@@ -38,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.LeadFilters
 import com.sparcleads.atracker.core.model.MessageTemplate
 import com.sparcleads.atracker.core.model.SmsBadNumber
 import com.sparcleads.atracker.core.model.SmsBalance
@@ -92,6 +93,8 @@ fun SmsCenterScreen(
     var ids by remember { mutableStateOf(draft?.ids) }
     var q by remember { mutableStateOf("") }
     var mine by remember { mutableStateOf(false) }
+    var filters by remember { mutableStateOf(LeadFilters()) }
+    var filterOpen by remember { mutableStateOf(false) }
     var exclude by remember { mutableStateOf<Set<String>>(emptySet()) }
     var message by remember { mutableStateOf("") }
     var sender by remember { mutableStateOf<String?>(null) }
@@ -140,11 +143,12 @@ fun SmsCenterScreen(
         if (ids == null) {
             if (q.isNotBlank()) put("q", q.trim())
             if (mine) put("mine", true)
+            if (!filters.isEmpty) put("filter", filters.toJson())
         }
         if (exclude.isNotEmpty()) put("exclude", JsonArray(exclude.map { JsonPrimitive(it) }))
         if (message.isNotBlank()) put("message", message)
     }
-    LaunchedEffect(allowed, group, ids, q, mine, exclude, message) {
+    LaunchedEffect(allowed, group, ids, q, mine, filters, exclude, message) {
         if (allowed != true) return@LaunchedEffect
         counting = true
         delay(450)
@@ -156,6 +160,24 @@ fun SmsCenterScreen(
     }
 
     val groupLabel = groupName(group)
+    val filterText = filters.active().map { stringResource(filterLabel(it)) }.joinToString(", ")
+    if (filterOpen) {
+        SmsFilterSheet(
+            repo,
+            filters,
+            countFor = { f ->
+                val ask = JsonObject(request() + ("filter" to f.toJson()))
+                repo.smsPreview(ask).getOrNull()?.willGet
+            },
+            onApply = {
+                filters = it
+                exclude = emptySet()
+                filterOpen = false
+            },
+            onBack = { filterOpen = false }
+        )
+        return
+    }
     Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
         AtTopBar(stringResource(S.string.smsc_title), onBack = onBack) {
             balance?.let { b ->
@@ -197,6 +219,7 @@ fun SmsCenterScreen(
                         group = it
                         ids = null
                         q = ""
+                        filters = LeadFilters()
                         exclude = emptySet()
                         showNames = false
                     }
@@ -221,7 +244,20 @@ fun SmsCenterScreen(
                     singleLine = true,
                     leadingIcon = { Icon(AtIcons.Search, null) }
                 )
-                FilterPill(stringResource(S.string.smsc_mine), selected = mine, onClick = { mine = !mine })
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterPill(stringResource(S.string.smsc_mine), selected = mine, onClick = { mine = !mine })
+                    FilterPill(
+                        if (filters.isEmpty) {
+                            stringResource(S.string.smsc_filters)
+                        } else {
+                            stringResource(S.string.smsc_filters_n, filters.count)
+                        },
+                        selected = !filters.isEmpty,
+                        icon = AtIcons.SlidersHorizontal,
+                        onClick = { filterOpen = true }
+                    )
+                }
+                if (filterText.isNotEmpty()) Text(filterText, style = At.type.bodySmall, color = c.textMuted)
             }
             val p = preview
             if (p != null) {
@@ -464,7 +500,8 @@ fun SmsCenterScreen(
                             request().forEach { (k, v) -> put(k, v) }
                             put("sender", sender)
                             if (name.isNotBlank()) put("name", name.trim()) else draft?.label?.let { put("name", it) }
-                            draft?.label?.takeIf { ids != null }?.let { put("filter_label", it) }
+                            (draft?.label?.takeIf { ids != null } ?: filterText.takeIf { ids == null && it.isNotEmpty() })
+                                ?.let { put("filter_label", it.take(200)) }
                             schedule?.let { put("at", it.toString()) }
                         }
                         repo.smsSend(body).onSuccess {
@@ -506,6 +543,8 @@ private fun badWhy(why: String) = stringResource(
 private fun statusLabel(s: String) = stringResource(
     when (s) {
         "sent" -> S.string.smsc_st_sent
+        "delivered" -> S.string.smsc_st_delivered
+        "undelivered" -> S.string.smsc_st_undelivered
         "failed" -> S.string.smsc_st_failed
         "cancelled" -> S.string.smsc_st_stopped
         "sending" -> S.string.smsc_st_sending
@@ -567,6 +606,8 @@ private fun BatchCard(b: SmsBatch, zone: ZoneId, onClick: (() -> Unit)?) {
             Text(
                 buildString {
                     append("✅ ${b.sent}")
+                    if (b.delivered > 0) append("  📬 ${b.delivered}")
+                    if (b.undelivered > 0) append("  📭 ${b.undelivered}")
                     if (b.failed > 0) append("  ❌ ${b.failed}")
                     if (b.cancelled > 0) append("  ⏹ ${b.cancelled}")
                     if (b.waiting > 0) append("  ⏳ ${b.waiting}")
@@ -651,16 +692,20 @@ fun SmsBatchScreen(repo: LeadRepository, zone: ZoneId, id: String, onOpenLead: (
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(
+                listOfNotNull(
                     null to stringResource(S.string.smsc_all),
                     "sent" to statusLabel("sent") + " ${x.sent}",
+                    ("delivered" to statusLabel("delivered") + " ${x.delivered}").takeIf { x.delivered > 0 },
+                    ("undelivered" to statusLabel("undelivered") + " ${x.undelivered}").takeIf { x.undelivered > 0 },
                     "failed" to statusLabel("failed") + " ${x.failed}",
                     "waiting" to statusLabel("queued") + " ${x.waiting}",
                     "cancelled" to statusLabel("cancelled") + " ${x.cancelled}"
                 ).forEach { (k, label) -> FilterPill(label, selected = filter == k, onClick = { filter = k }) }
             }
             x.rows.forEach { r ->
-                val icon = when (r.status) {
+                val icon = when (r.delivery ?: r.status) {
+                    "delivered" -> "📬"
+                    "undelivered" -> "📭"
                     "sent" -> "✅"
                     "failed" -> "❌"
                     "cancelled" -> "⏹"
@@ -671,11 +716,11 @@ fun SmsBatchScreen(repo: LeadRepository, zone: ZoneId, id: String, onOpenLead: (
                     "$icon " + (r.name ?: r.phone),
                     listOfNotNull(
                         r.phone,
-                        statusLabel(r.status),
+                        statusLabel(r.delivery ?: r.status),
                         "${r.parts} SMS",
                         LeadTime.dayTime(r.notBefore ?: r.at, zone)
                     ).joinToString(" · ") +
-                        (r.error?.let { "\n$it" } ?: ""),
+                        ((r.error ?: r.deliveryNote?.takeIf { r.delivery == "undelivered" })?.let { "\n$it" } ?: ""),
                     onClick = leadId?.let { { onOpenLead(it) } }
                 )
             }

@@ -142,7 +142,10 @@ data class SmsRow(
     val parts: Int = 1,
     val error: String? = null,
     val at: String? = null,
-    @SerialName("not_before") val notBefore: String? = null
+    @SerialName("not_before") val notBefore: String? = null,
+    /** "delivered" or "undelivered" once the SMS company reported it. */
+    val delivery: String? = null,
+    @SerialName("delivery_note") val deliveryNote: String? = null
 )
 
 /** One send in the SMS history (§5.2 8.7). */
@@ -165,6 +168,9 @@ data class SmsBatch(
     val failed: Int = 0,
     val waiting: Int = 0,
     val cancelled: Int = 0,
+    /** Reported by the SMS company (D312); both 0 when it does not report. */
+    val delivered: Int = 0,
+    val undelivered: Int = 0,
     @SerialName("parts_sent") val partsSent: Int = 0,
     val rows: List<SmsRow> = emptyList()
 )
