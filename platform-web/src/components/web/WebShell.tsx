@@ -39,8 +39,8 @@ function useDeviceSession() {
 }
 
 // The frame of the institutions' website (D338), in the console's look.
-export function WebShell({ institution, person, email, more, students, signOut, children }: {
-  institution: string; person: string; email: string; more: boolean; students: boolean; signOut: () => Promise<void>; children: ReactNode;
+export function WebShell({ institution, person, email, more, allowed, signOut, children }: {
+  institution: string; person: string; email: string; more: boolean; allowed: { students: boolean; reports: boolean }; signOut: () => Promise<void>; children: ReactNode;
 }) {
   const t = useT();
   const path = usePathname();
@@ -60,7 +60,7 @@ export function WebShell({ institution, person, email, more, students, signOut, 
           {WEB_NAV.map((g) => (
             <div className="nav-group" key={g.title}>
               <h3>{t(g.title)}</h3>
-              {g.items.filter((i) => !i.only || students).map((i) => (
+              {g.items.filter((i) => !i.only || allowed[i.only]).map((i) => (
                 <Link key={i.href} href={i.href} className="nav-link" aria-current={current === i.href ? 'page' : undefined}>
                   <Icon name={i.icon} />{t(i.label)}
                 </Link>

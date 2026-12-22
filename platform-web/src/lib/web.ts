@@ -27,9 +27,9 @@ export function defaultInstitution(boot: Boot): string | null {
 
 export const inBangla = (m: Pick<Membership, 'name' | 'name_bn'>, lang: 'en' | 'bn') => (lang === 'bn' && m.name_bn?.trim()) || m.name;
 
-export const WEB_NAV: { title: string; items: { href: string; label: string; icon: IconName; only?: 'students' }[] }[] = [
+export const WEB_NAV: { title: string; items: { href: string; label: string; icon: IconName; only?: 'students' | 'reports' }[] }[] = [
   { title: 'Home', items: [{ href: '/app', label: 'Dashboard', icon: 'dashboard' }] },
-  { title: 'Work', items: [{ href: '/app/leads', label: 'Leads', icon: 'users' }, { href: '/app/students', label: 'Students', icon: 'book', only: 'students' }] },
+  { title: 'Work', items: [{ href: '/app/leads', label: 'Leads', icon: 'users' }, { href: '/app/students', label: 'Students', icon: 'book', only: 'students' }, { href: '/app/reports', label: 'Reports', icon: 'chart', only: 'reports' }] },
 ];
 
 /** The menu item of a path: the longest that starts it; "/app" only for itself. */

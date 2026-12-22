@@ -167,4 +167,7 @@ export const ERRORS_BN: [en: string, bn: string][] = [
   ['A note can be at most 2,000 characters.', 'নোট সর্বোচ্চ 2,000 অক্ষরের হতে পারে।'],
   ['{0} cannot see leads of these courses.', '{0} এই কোর্সগুলোর লিড দেখতে পান না।'],
   ['You can\'t see the Students tab.', 'স্টুডেন্ট পেজ দেখার অনুমতি আপনার নেই।'],
+  ['Reports are not open to you. Ask an admin (Settings → Reports).', 'রিপোর্ট আপনার জন্য খোলা নেই। অ্যাডমিনকে বলুন (সেটিংস → রিপোর্ট)।'],
+  ['Choose dates up to a year apart.', 'এক বছরের মধ্যে তারিখ বেছে নিন।'],
+  ['Choose up to 200 days.', 'সর্বোচ্চ 200 দিন বেছে নিন।'],
 ];
