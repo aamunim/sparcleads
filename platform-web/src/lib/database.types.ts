@@ -1579,6 +1579,12 @@ isOneToOne: false
       referencedRelation: "campaigns"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "events_follow_sms_fkey"
+      columns: ["follow_sms"]
+isOneToOne: false
+      referencedRelation: "message_templates"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "events_institution_id_fkey"
       columns: ["institution_id"]
 isOneToOne: false
@@ -4731,6 +4737,12 @@ isOneToOne: true
                   }
                   Relationships: [
                     {
+      foreignKeyName: "sms_batches_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "sms_batches_institution_id_fkey"
       columns: ["institution_id"]
 isOneToOne: false
