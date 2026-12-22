@@ -1782,14 +1782,14 @@ isOneToOne: false
                   ]
                 },"fee_payments": {
                   Row: {
-                    "amount": number,"college_receipt_no": string | null,"course_id": string | null,"created_at": string,"custom": NonNullable<Json>,"id": string,"institution_id": string,"kind": string,"lead_id": string,"method": string,"note": string | null,"paid_at": string,"receipt_no": string,"received_by": string | null,"txn_id": string | null,"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
+                    "amount": number,"college_receipt_no": string | null,"course_id": string | null,"created_at": string,"custom": NonNullable<Json>,"id": string,"institution_id": string,"kind": string,"lead_id": string,"method": string,"note": string | null,"paid_at": string,"receipt_no": string,"received_by": string | null,"request_id": string | null,"txn_id": string | null,"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"college_receipt_no"?: string | null,"course_id"?: string | null,"created_at"?: string,"custom"?: NonNullable<Json>,"id"?: string,"institution_id": string,"kind"?: string,"lead_id": string,"method": string,"note"?: string | null,"paid_at"?: string,"receipt_no": string,"received_by"?: string | null,"txn_id"?: string | null,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
+                    "amount": number,"college_receipt_no"?: string | null,"course_id"?: string | null,"created_at"?: string,"custom"?: NonNullable<Json>,"id"?: string,"institution_id": string,"kind"?: string,"lead_id": string,"method": string,"note"?: string | null,"paid_at"?: string,"receipt_no": string,"received_by"?: string | null,"request_id"?: string | null,"txn_id"?: string | null,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
                   }
                   Update: {
-                    "amount"?: number,"college_receipt_no"?: string | null,"course_id"?: string | null,"created_at"?: string,"custom"?: NonNullable<Json>,"id"?: string,"institution_id"?: string,"kind"?: string,"lead_id"?: string,"method"?: string,"note"?: string | null,"paid_at"?: string,"receipt_no"?: string,"received_by"?: string | null,"txn_id"?: string | null,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
+                    "amount"?: number,"college_receipt_no"?: string | null,"course_id"?: string | null,"created_at"?: string,"custom"?: NonNullable<Json>,"id"?: string,"institution_id"?: string,"kind"?: string,"lead_id"?: string,"method"?: string,"note"?: string | null,"paid_at"?: string,"receipt_no"?: string,"received_by"?: string | null,"request_id"?: string | null,"txn_id"?: string | null,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
                   }
                   Relationships: [
                     {

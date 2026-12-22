@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Pill } from '@/components/console/ui';
 import type { Lang, T } from '@/lib/consoleText';
@@ -6,6 +7,8 @@ import { taka } from '@/lib/consoleUi';
 import { hoursMinutes } from '@/lib/web';
 import { OUTCOME, RATING, waLink, when } from '@/lib/webLeads';
 import { choicesFor, itemName, type Lookups } from '@/lib/webLookups';
+import { canPay, type PayInfo } from '@/lib/webPay';
+import { ActForm } from './ActForm';
 import { LeadActs } from './LeadActs';
 import { PaperList, type Papers } from './PaperList';
 
@@ -23,9 +26,9 @@ type Pipeline = {
   lost: { at: string; note: string | null; reason: string | null; by: string | null } | null;
   admission: { admitted_at: string | null; cancelled_at: string | null; course: string | null; batch: string | null; section: string | null; student_ref: string | null } | null;
 };
-type Fee = {
-  enabled: boolean; can_use: boolean; paid: number; due: number | null;
-  negotiations: { id: string; course: string; course_bn: string | null; status: string; numbers: { full: number; discount: number; final: number } }[];
+type Fee = Omit<PayInfo, 'negotiations'> & {
+  can_use: boolean; can_void: boolean; paid: number; due: number | null;
+  negotiations: { id: string; course_id: string; paid: number; course: string; course_bn: string | null; status: string; numbers: { full: number; discount: number; final: number } }[];
   payments: { id: string; kind: string; receipt_no: string | null; amount: number; method: string; paid_at: string; received_by: string | null; voided_at: string | null }[];
 };
 export type LeadData = { papers: Papers | null; places: string[]; fee: Fee | null; got: Got; touches: Touch[]; pipeline: Pipeline | null; starred: boolean };
@@ -54,9 +57,11 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   return children ? <><dt>{label}</dt><dd>{children}</dd></> : null;
 }
 
-/** The fee and its receipts, read only and only for people who use fees. */
-function FeeList({ data, t, lang, at }: { data: Fee | null; t: T; lang: Lang; at: (iso: string) => string }) {
-  if (!data?.enabled || !data.can_use || (!data.negotiations.length && !data.payments.length)) return null;
+/** The fee and its receipts, for people who use fees; taking and voiding by who may (D346). */
+function FeeList({ data, lead, back, t, lang, at }: { data: Fee | null; lead: string; back: string; t: T; lang: Lang; at: (iso: string) => string }) {
+  if (!data?.enabled) return null;
+  const pay = canPay(data);
+  if (!pay && (!data.can_use || (!data.negotiations.length && !data.payments.length))) return null;
   return (
     <details>
       <summary>{Number(data.due) > 0 ? t('Fee: {0} paid, {1} due', taka(data.paid), taka(data.due)) : t('Fee: {0} paid', taka(data.paid))}</summary>
@@ -68,14 +73,25 @@ function FeeList({ data, t, lang, at }: { data: Fee | null; t: T; lang: Lang; at
           </Row>
         ))}
       </dl>
-      <ul className="list">
+      <ul className="list pays">
         {data.payments.map((x) => (
           <li key={x.id}>
-            <span className="grow">{x.receipt_no}<span className="muted" style={{ display: 'block' }}>{[at(x.paid_at), x.method, x.received_by].filter(Boolean).join(' · ')}</span></span>
+            <span className="grow"><Link href={`/app/receipt/${x.id}?lead=${lead}`}>{x.receipt_no}</Link><span className="muted" style={{ display: 'block' }}>{[at(x.paid_at), x.method, x.received_by].filter(Boolean).join(' · ')}</span></span>
             {x.voided_at ? <Pill>{t('Void')}</Pill> : <b>{x.kind === 'refund' ? '−' : ''}{taka(x.amount)}</b>}
+            {data.can_void && !x.voided_at && (
+              <details className="act">
+                <summary className="btn secondary small">{t('Make void')}</summary>
+                <ActForm back={back}>
+                  <input type="hidden" name="id" value={lead} /><input type="hidden" name="do" value="pay_void" /><input type="hidden" name="payment" value={x.id} />
+                  <label>{t('Why? The receipt stays, marked void.')}<input name="note" required maxLength={300} /></label>
+                  <button type="submit" className="danger">{t('Make void')}</button>
+                </ActForm>
+              </details>
+            )}
           </li>
         ))}
       </ul>
+      {pay && <Link className="btn small" href={`/app/leads/${lead}/pay`}>{t('Take a payment')}</Link>}
     </details>
   );
 }
@@ -130,7 +146,7 @@ export function LeadBody({ data, look, t, lang, back }: { data: LeadData; look: 
         <Row label={t('Added')}>{at(lead.created_at)}</Row>
       </dl>
       <PaperList key={`papers-${lead.id}`} lead={lead.id} data={data.papers} places={data.places} back={back} />
-      <FeeList data={data.fee} t={t} lang={lang} at={at} />
+      <FeeList key={`fee-${lead.id}`} data={data.fee} lead={lead.id} back={back} t={t} lang={lang} at={at} />
       <h3>{t('Last calls and notes')}</h3>
       {data.touches.length === 0 && <p className="muted">{t('No call or note yet.')}</p>}
       <ul className="timeline">

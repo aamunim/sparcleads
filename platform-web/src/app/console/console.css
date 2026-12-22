@@ -475,3 +475,22 @@
 .console .list.papers > li { flex-direction: column; align-items: stretch; gap: 8px; }
 .console .papers .row.between { flex-wrap: nowrap; align-items: flex-start; }
 .console .papers .sent { display: flex; flex-direction: column; gap: 6px; padding-left: 10px; border-left: 2px solid var(--c-line); overflow-wrap: anywhere; }
+
+/* Receipt (D346): paper white in the dark look too, and alone on the printed page */
+.console .receipt { max-width: 620px; margin-top: 16px; padding: 28px 32px; background: #fff; color: #111; border: 1px solid var(--c-line); border-radius: var(--c-radius); }
+.console .receipt header { text-align: center; border-bottom: 1px solid #999; padding-bottom: 12px; margin-bottom: 14px; }
+.console .receipt :is(h1, h2, p) { margin: 0; color: inherit; }
+.console .receipt h2 { font-size: 16px; margin-top: 8px; }
+.console .receipt :is(dt, footer) { color: #555; }
+.console .receipt dd { color: #111; }
+.console .receipt .sum { display: flex; justify-content: space-between; padding: 10px 0; margin: 12px 0; border-block: 1px solid #999; font-size: 18px; }
+.console .receipt .void { padding: 8px 12px; margin-bottom: 12px; border: 2px solid #b42318; color: #b42318; font-weight: 700; text-align: center; }
+.console .receipt .sums { grid-template-columns: 1fr auto; }
+.console .receipt footer { margin-top: 16px; text-align: center; font-size: 13px; }
+.console .list.pays > li { flex-wrap: wrap; }
+.console .list.pays .act[open] { flex-basis: 100%; }
+@media print {
+  .console .no-print { display: none !important; }
+  .console .receipt { border: 0; width: 100%; margin: 0 auto; padding: 0; }
+  .console .content, .console.shell, .console .shell { display: block; margin: 0; padding: 0; background: #fff; }
+}

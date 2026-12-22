@@ -121,6 +121,12 @@ export function problems(v: Values, r: Rules, defs: FieldDef[], has: { courses: 
   if (isRequired(r, 'guardian') && !v.guardian_name.trim() && !v.guardian_phone.trim()) p.guardian_name = 'Fill this in.';
   const need = { source: v.source_id, rating: v.rating, referred_by: v.referred_by, alt_phone: v.alt_phone, email: v.email, area: v.area, workplace: v.workplace, notes: v.notes };
   for (const [k, x] of Object.entries(need)) if (isRequired(r, k) && !x.trim()) p[k] = 'Fill this in.';
+  return { ...p, ...ownProblems(v, r, defs) };
+}
+
+/** What is wrong in the institution's own fields alone. */
+export function ownProblems(v: Values, r: Rules, defs: FieldDef[]): Record<string, string> {
+  const p: Record<string, string> = {};
   for (const f of ownFields(defs, r, v)) { const bad = ownProblem(f, v.custom[f.key] ?? ''); if (bad) p[`custom.${f.key}`] = bad; }
   return p;
 }

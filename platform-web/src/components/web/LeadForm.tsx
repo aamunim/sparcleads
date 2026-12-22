@@ -7,6 +7,7 @@ import { findSame, saveLead, type Same, type Saved } from '@/app/app/(in)/leads/
 import { useLang, useT } from '@/components/console/Lang';
 import { bdMobile } from '@/lib/publicForm';
 import { isHidden, isRequired, nextValues, ownFields, problems, sectionsOf, type FieldDef, type Rules, type Values } from '@/lib/webForm';
+import { Field, OwnInput, type Control } from './FormField';
 
 type Option = { id: string; name: string };
 type TextKey = { [K in keyof Values]: Values[K] extends string ? K : never }[keyof Values];
@@ -73,51 +74,13 @@ export function LeadForm({ start: first, rules, defs, courses, sources, branches
     });
   };
 
-  const field = (key: string, label: string, required: boolean, control: (a: { id: string; 'aria-invalid': boolean; 'aria-describedby'?: string }) => ReactNode, help?: string | null) => {
-    const id = `f-${key}`;
-    const p = bad[key];
-    return (
-      <div className="field" key={key}>
-        <label htmlFor={id}>{label}{required && <span className="need" title={t('Needed')}> *</span>}</label>
-        {control({ id, 'aria-invalid': !!p, 'aria-describedby': p || help ? `${id}-note` : undefined })}
-        {(p || help) && <span id={`${id}-note`} className={p ? 'error' : 'muted'}>{p ? t(p) : help}</span>}
-      </div>
-    );
-  };
+  const field = (key: string, label: string, required: boolean, control: (a: Control) => ReactNode) => (
+    <Field key={key} name={key} label={label} required={required} bad={bad[key]}>{control}</Field>
+  );
   const text = (key: TextKey, label: string, o: { type?: HTMLInputTypeAttribute; required?: boolean; hint?: string; max?: number } = {}) =>
     field(key, label, !!o.required, (a) => <input {...a} name={key} type={o.type ?? 'text'} value={v[key]} placeholder={o.hint} maxLength={o.max} autoComplete="off" onChange={(e) => put({ [key]: e.target.value })} />);
   const on = (k: string) => !isHidden(rules, k);
   const need = (k: string) => isRequired(rules, k);
-  const own = (key: string, x: string) => setV((s) => ({ ...s, custom: { ...s.custom, [key]: x } }));
-
-  const ownInput = (f: FieldDef & { required: boolean }) => {
-    const label = (lang === 'bn' ? f.label_bn : f.label_en) || f.label_en;
-    const help = (lang === 'bn' ? f.help_bn : f.help_en) || f.help_en || f.help_bn;
-    const x = v.custom[f.key] ?? '';
-    const options = (f.config.options ?? []).map((o) => ({ key: o.key, name: (lang === 'bn' ? o.label_bn : o.label_en) || o.label_en || o.key }));
-    return field(`custom.${f.key}`, label, f.required, (a) => {
-      switch (f.type) {
-        case 'long_text': return <textarea {...a} rows={3} value={x} onChange={(e) => own(f.key, e.target.value)} />;
-        case 'dropdown': case 'rating': case 'yes_no': return (
-          <select {...a} value={x} onChange={(e) => own(f.key, e.target.value)}>
-            <option value="">{t('Not chosen')}</option>
-            {f.type === 'yes_no' ? <><option value="true">{t('Yes')}</option><option value="false">{t('No')}</option></>
-              : f.type === 'rating' ? [1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{'★'.repeat(n)}</option>)
-                : options.map((o) => <option key={o.key} value={o.key}>{o.name}</option>)}
-          </select>
-        );
-        case 'multi_select': {
-          const chosen = x.split(',').filter(Boolean);
-          return (
-            <div id={a.id} role="group" aria-label={label} tabIndex={-1} aria-describedby={a['aria-describedby']} className="ticks" data-invalid={a['aria-invalid']}>
-              {options.map((o) => <label key={o.key} className="check"><input type="checkbox" checked={chosen.includes(o.key)} aria-invalid={a['aria-invalid']} onChange={(e) => own(f.key, options.map((y) => y.key).filter((k) => (k === o.key ? e.target.checked : chosen.includes(k))).join(','))} /> {o.name}</label>)}
-            </div>
-          );
-        }
-        default: return <input {...a} type={f.type === 'date' ? 'date' : f.type === 'phone' ? 'tel' : 'text'} inputMode={f.type === 'integer' ? 'numeric' : ['decimal', 'currency'].includes(f.type) ? 'decimal' : undefined} value={x} autoComplete="off" onChange={(e) => own(f.key, e.target.value)} />;
-      }
-    }, help);
-  };
 
   return (
     <form ref={box} className="lead-form" noValidate aria-busy={busy} onSubmit={(e) => { e.preventDefault(); save((e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'next'); }}>
@@ -184,7 +147,9 @@ export function LeadForm({ start: first, rules, defs, courses, sources, branches
       {sectionsOf(ownFields(defs, rules, v), rules).map((g, i) => (
         <section className="card" key={i}>
           <h2>{(g.title && ((lang === 'bn' ? g.title.title_bn : g.title.title_en) || g.title.title_en || g.title.title_bn)) || t('Own fields')}</h2>
-          <div className="fields">{g.fields.map(ownInput)}</div>
+          <div className="fields">{g.fields.map((f) => (
+            <OwnInput key={f.key} f={f} value={v.custom[f.key] ?? ''} bad={bad[`custom.${f.key}`]} onChange={(x) => setV((s) => ({ ...s, custom: { ...s.custom, [f.key]: x } }))} />
+          ))}</div>
         </section>
       ))}
       <div className="form-end">
