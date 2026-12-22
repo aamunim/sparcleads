@@ -6,6 +6,7 @@ import { BN } from './consoleBn';
 import { ERRORS_BN } from './consoleErrorsBn';
 import { WEB_BN } from './webBn';
 import { CODE_ERROR, NEXT_CALLS, WEB_NAV } from './web';
+import { CHIPS, COLUMNS, OUTCOME, RATING, SORTS } from './webLeads';
 import { asLang, errorBn, makeT, translate } from './consoleText';
 import { INSTITUTION_TABS, INSTITUTION_VIEWS, NAV, attentionItems, greeting } from './consoleUi';
 
@@ -39,6 +40,7 @@ describe('the console in Bangla', () => {
       ...INSTITUTION_TABS.map((x) => x.label), ...INSTITUTION_VIEWS.map((x) => x.label), ...NAV.flatMap((g) => [g.title, ...g.items.map((i) => i.label)]),
       greeting(),
       ...Object.values(CODE_ERROR), ...NEXT_CALLS.map((x) => x.label), ...WEB_NAV.flatMap((g) => [g.title, ...g.items.map((i) => i.label)]),
+      ...[...CHIPS, ...COLUMNS, ...SORTS, ...Object.values(RATING)].map((x) => x.label), ...Object.values(OUTCOME),
     ];
     expect(lists.filter((x) => !(x in BN) && !(x in WEB_BN))).toEqual([]);
     expect(Object.keys(WEB_BN).filter((x) => x in BN)).toEqual([]);
@@ -81,7 +83,7 @@ describe('the console in Bangla', () => {
       if (!f.endsWith('.sql')) continue;
       for (const m of readFileSync(join(dir, f), 'utf8').matchAll(/^create (?:or replace )?function (?:public|private)\.(\w+)\([\s\S]*?\n\$\$;/gm)) defs.set(m[1], m[0]);
     }
-    const src = [...files('src/app/console'), ...files('src/components/console'), ...files('src/app/app'), ...files('src/components/web'), 'src/lib/webSession.ts'].map((f) => readFileSync(f, 'utf8')).join('\n');
+    const src = [...files('src/app/console'), ...files('src/components/console'), ...files('src/app/app'), ...files('src/components/web'), 'src/lib/webSession.ts', 'src/lib/webLookups.ts'].map((f) => readFileSync(f, 'utf8')).join('\n');
     const queue = [...new Set([...src.matchAll(/rpc\('(\w+)'/g)].map((m) => m[1]))].filter((n) => defs.has(n));
     expect(queue.length).toBeGreaterThan(60);
     const seen = new Set<string>();
@@ -100,6 +102,14 @@ describe('the console in Bangla', () => {
       }
     }
     expect([...missing]).toEqual([]);
+  });
+
+  it('calls only functions that the database has', () => {
+    const types = readFileSync('src/lib/database.types.ts', 'utf8');
+    const src = [...files('src/app/app'), ...files('src/components/web'), 'src/lib/webSession.ts', 'src/lib/webLookups.ts'].map((f) => readFileSync(f, 'utf8')).join('\n');
+    const names = [...new Set([...src.matchAll(/rpc\('(\w+)'/g)].map((m) => m[1]))];
+    expect(names.length).toBeGreaterThan(15);
+    expect(names.filter((n) => !types.includes(`"${n}":`))).toEqual([]);
   });
 
   it('names the institutions behind an item', () => {
