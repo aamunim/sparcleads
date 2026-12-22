@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.EventStore
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
@@ -68,19 +69,31 @@ internal fun WaitingCaptures(rows: List<WaitingCapture>, onSend: () -> Unit, onD
             RowGroup(
                 rows = rows.map<_, @Composable () -> Unit> { w ->
                     {
-                        ListLine(
-                            title = w.name.ifBlank { w.phone },
-                            sub = listOfNotNull(
-                                w.phone.takeIf { w.name.isNotBlank() },
-                                LeadTime.dayTime(w.at, ZoneId.systemDefault()),
+                        Column {
+                            ListLine(
+                                title = w.name.ifBlank { w.phone },
+                                sub = listOfNotNull(
+                                    w.phone.takeIf { w.name.isNotBlank() },
+                                    LeadTime.dayTime(w.at, ZoneId.systemDefault())
+                                ).joinToString(" · ")
+                            ) {
+                                // the second tap deletes: this is the only copy
+                                IconAction(AtIcons.Trash2, stringResource(S.string.lead_delete), {
+                                    if (asking == w.clientId) onDelete(w.clientId) else asking = w.clientId
+                                })
+                            }
+                            // in full: the reason and the warning must not be cut off
+                            listOfNotNull(
                                 w.error?.let { e -> stringResource(S.string.ev_off_refused_x, e) },
                                 if (asking == w.clientId) stringResource(S.string.ev_off_delete_again) else null
-                            ).joinToString(" · ")
-                        ) {
-                            // the second tap deletes: this is the only copy
-                            IconAction(AtIcons.Trash2, stringResource(S.string.lead_delete), {
-                                if (asking == w.clientId) onDelete(w.clientId) else asking = w.clientId
-                            })
+                            ).forEach {
+                                Text(
+                                    it,
+                                    Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp),
+                                    style = At.type.bodySmall,
+                                    color = At.colors.danger.fg
+                                )
+                            }
                         }
                     }
                 }

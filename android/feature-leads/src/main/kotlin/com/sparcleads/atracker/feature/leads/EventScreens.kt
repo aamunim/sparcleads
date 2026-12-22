@@ -122,6 +122,7 @@ fun EventsScreen(
     courses: List<LookupItem>,
     onOpen: (String) -> Unit,
     onNew: () -> Unit,
+    onCompare: () -> Unit,
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
@@ -159,7 +160,11 @@ fun EventsScreen(
     }
     Box(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
         Column(Modifier.fillMaxSize()) {
-            AtTopBar(stringResource(S.string.ev_title), onBack = onBack)
+            AtTopBar(stringResource(S.string.ev_title), onBack = onBack) {
+                if (access?.report == true || access?.manage == true) {
+                    IconAction(AtIcons.ChartColumn, stringResource(S.string.ev_cmp_title), onClick = onCompare)
+                }
+            }
             Segmented(
                 listOf(
                     "all" to stringResource(S.string.ev_tab_all),
@@ -506,7 +511,29 @@ fun EventScreen(
             }
         }
         if (showQr) {
-            EventLink.url(resultsBase, e.code)?.let { url -> QrDialog(url, e.name) { showQr = false } }
+            EventLink.url(resultsBase, e.code)?.let { url ->
+                QrDialog(
+                    url,
+                    e.name,
+                    onPoster = { a5 ->
+                        showQr = false
+                        scope.launch {
+                            val i = e.institution
+                            val logo = i?.logoPath?.let { p -> repo.brandingLogo(i.id, p).getOrNull() }?.let(EventPoster::logo)
+                            val poster = PosterText(
+                                institution = i?.nameBn?.takeIf { it.isNotBlank() } ?: i?.name.orEmpty(),
+                                event = e.name,
+                                whereWhen = listOfNotNull(LeadTime.dayTime(e.startAt, zone), e.venue).joinToString(" · "),
+                                url = url,
+                                accent = i?.accent?.let { runCatching { android.graphics.Color.parseColor(it) }.getOrNull() },
+                                logo = logo
+                            )
+                            runCatching { DocumentPdf.share(context, EventPoster.write(context, poster, a5), e.name) }
+                                .onFailure { error = it.message }
+                        }
+                    }
+                ) { showQr = false }
+            }
                 ?: run { showQr = false }
         }
         closing?.let { p ->
@@ -603,7 +630,7 @@ private fun EventReportCard(r: EventReport, bangla: Boolean) {
 }
 
 @Composable
-internal fun QrDialog(url: String, title: String, onDismiss: () -> Unit) {
+internal fun QrDialog(url: String, title: String, onPoster: ((a5: Boolean) -> Unit)? = null, onDismiss: () -> Unit) {
     val matrix = remember(url) {
         QRCodeWriter().encode(
             url,
@@ -631,6 +658,13 @@ internal fun QrDialog(url: String, title: String, onDismiss: () -> Unit) {
                 }
                 Text(stringResource(S.string.ev_scan), style = At.type.body)
                 Text(url, style = At.type.bodySmall, color = At.colors.textMuted)
+                if (onPoster != null) {
+                    Text(stringResource(S.string.ev_poster), style = At.type.label)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { onPoster(false) }) { Text("A4") }
+                        OutlinedButton(onClick = { onPoster(true) }) { Text("A5") }
+                    }
+                }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(S.string.common_close)) } }

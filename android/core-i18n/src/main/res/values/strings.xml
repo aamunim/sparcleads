@@ -1948,6 +1948,13 @@
     <string name="ev_close">Close event</string>
     <string name="ev_close_body">Capture stops and unassigned leads are handed out:</string>
     <string name="ev_close_q">Close this event?</string>
+    <string name="ev_cmp_cpa">Cost per admission</string>
+    <string name="ev_cmp_cpl">Cost per lead</string>
+    <string name="ev_cmp_funnel_x">Contacted %1$d · Admitted %2$d</string>
+    <string name="ev_cmp_leads">Leads</string>
+    <string name="ev_cmp_low">The lowest cost is first. Events without a cost are last.</string>
+    <string name="ev_cmp_rate">Admitted of new</string>
+    <string name="ev_cmp_title">Compare events</string>
     <string name="ev_cold">Cold</string>
     <string name="ev_counts_x">%1$d leads · %2$d admitted</string>
     <string name="ev_delete">Delete event</string>
@@ -2000,6 +2007,7 @@
     <string name="ev_open_lead">Open</string>
     <string name="ev_plan_x">%1$s: %2$d leads</string>
     <string name="ev_pool">Unassigned</string>
+    <string name="ev_poster">Poster to print (PDF)</string>
     <string name="ev_r_by_course">By course</string>
     <string name="ev_r_by_hour">By hour</string>
     <string name="ev_r_by_staff">By staff</string>

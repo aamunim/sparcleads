@@ -61,7 +61,18 @@ data class EventDetail(
     val mine: Int = 0,
     val pool: Int = 0,
     @SerialName("can_manage") val canManage: Boolean = false,
-    @SerialName("can_capture") val canCapture: Boolean = false
+    @SerialName("can_capture") val canCapture: Boolean = false,
+    val institution: EventInstitution? = null
+)
+
+/** The name and look for the printed poster (D320). */
+@Serializable
+data class EventInstitution(
+    val id: String,
+    val name: String = "",
+    @SerialName("name_bn") val nameBn: String? = null,
+    val accent: String? = null,
+    @SerialName("logo_path") val logoPath: String? = null
 )
 
 /** What the editor sends to `event_save`. */
@@ -181,6 +192,48 @@ data class EventReport(
     @SerialName("cost_per_lead") val costPerLead: Double? = null,
     @SerialName("cost_per_admission") val costPerAdmission: Double? = null
 )
+
+/** One event of `events_compare` (D320). */
+@Serializable
+data class EventCompareRow(
+    val id: String,
+    val name: String,
+    @SerialName("start_at") val startAt: String,
+    val total: Int = 0,
+    val new: Int = 0,
+    @SerialName("met_again") val metAgain: Int = 0,
+    val qr: Int = 0,
+    val contacted: Int = 0,
+    val admitted: Int = 0,
+    val cost: Double = 0.0,
+    @SerialName("cost_per_lead") val costPerLead: Double? = null,
+    @SerialName("cost_per_admission") val costPerAdmission: Double? = null
+)
+
+@Serializable
+data class EventCompare(val years: List<Int> = emptyList(), val rows: List<EventCompareRow> = emptyList())
+
+/** What the events are put side by side by. */
+enum class EventMeasure(val lowIsGood: Boolean = false, val money: Boolean = false) {
+    LEADS,
+    ADMITTED,
+    RATE,
+    COST_PER_LEAD(lowIsGood = true, money = true),
+    COST_PER_ADMISSION(lowIsGood = true, money = true);
+
+    /** Null when there is nothing to divide by; such an event goes last. */
+    fun of(r: EventCompareRow): Double? = when (this) {
+        LEADS -> r.total.toDouble()
+        ADMITTED -> r.admitted.toDouble()
+        RATE -> if (r.new > 0) r.admitted * 100.0 / r.new else null
+        COST_PER_LEAD -> r.costPerLead?.takeIf { r.cost > 0 }
+        COST_PER_ADMISSION -> r.costPerAdmission?.takeIf { r.cost > 0 }
+    }
+
+    /** The best event first. */
+    fun sort(rows: List<EventCompareRow>): List<EventCompareRow> =
+        rows.sortedWith(compareBy(nullsLast<Double>()) { r -> of(r)?.let { if (lowIsGood) it else -it } })
+}
 
 object EventLink {
     /** https://<host>/i/<slug>/results/ → https://<host>/e/<code> */

@@ -1948,6 +1948,13 @@
     <string name="ev_close">ইভেন্ট বন্ধ করুন</string>
     <string name="ev_close_body">তথ্য নেওয়া বন্ধ হবে এবং দায়িত্বহীন লিড ভাগ হবে:</string>
     <string name="ev_close_q">ইভেন্টটি বন্ধ করবেন?</string>
+    <string name="ev_cmp_cpa">ভর্তিপ্রতি খরচ</string>
+    <string name="ev_cmp_cpl">লিডপ্রতি খরচ</string>
+    <string name="ev_cmp_funnel_x">যোগাযোগ %1$d · ভর্তি %2$d</string>
+    <string name="ev_cmp_leads">লিড</string>
+    <string name="ev_cmp_low">কম খরচের ইভেন্ট আগে। যেগুলোর খরচ লেখা নেই সেগুলো শেষে।</string>
+    <string name="ev_cmp_rate">নতুনদের মধ্যে ভর্তি</string>
+    <string name="ev_cmp_title">ইভেন্ট তুলনা</string>
     <string name="ev_cold">কম</string>
     <string name="ev_counts_x">%1$d লিড · %2$d ভর্তি</string>
     <string name="ev_delete">ইভেন্ট মুছুন</string>
@@ -2000,6 +2007,7 @@
     <string name="ev_open_lead">খুলুন</string>
     <string name="ev_plan_x">%1$s: %2$dটি লিড</string>
     <string name="ev_pool">দায়িত্বহীন</string>
+    <string name="ev_poster">ছাপার পোস্টার (PDF)</string>
     <string name="ev_r_by_course">কোর্স অনুযায়ী</string>
     <string name="ev_r_by_hour">ঘণ্টা অনুযায়ী</string>
     <string name="ev_r_by_staff">স্টাফ অনুযায়ী</string>
