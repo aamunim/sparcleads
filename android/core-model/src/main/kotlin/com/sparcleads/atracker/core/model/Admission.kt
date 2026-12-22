@@ -133,8 +133,13 @@ data class AcademicYear(
     val status: String = "open",
     @SerialName("is_current") val isCurrent: Boolean = false,
     val leads: Int = 0,
-    val admitted: Int = 0
-)
+    val admitted: Int = 0,
+    @SerialName("level_id") val levelId: String? = null,
+    val level: String? = null
+) {
+    /** "2027 · School" for a year of one level (D328), else its name. */
+    val label: String get() = listOfNotNull(name, level).joinToString(" · ")
+}
 
 /** One card of the Students tab (`students_list` rows, §3.4 2.3). */
 @Serializable

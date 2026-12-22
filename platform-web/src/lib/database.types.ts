@@ -6567,6 +6567,9 @@ isOneToOne: false
 "lead_waitlist":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
+"lead_year_options":
+{ Args: { "p_lead_id": string }; Returns: Json
+                           },
 "leaderboard":
 { Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
@@ -6584,6 +6587,9 @@ isOneToOne: false
                            },
 "leads_next_call_counts":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"level_courses_set":
+{ Args: { "p_course_ids": (string)[],"p_level_id": string }; Returns: number
                            },
 "list_views":
 { Args: { "p_list"?: string }; Returns: Json
@@ -7969,6 +7975,12 @@ isOneToOne: false
                            },
 "year_create_next":
 { Args: { "p": Json,"p_dry"?: boolean,"p_from": string }; Returns: Json
+                           },
+"year_level_move":
+{ Args: { "p_dry"?: boolean,"p_id": string }; Returns: Json
+                           },
+"year_levels":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "year_open":
 { Args: { "p_id": string,"p_make_current"?: boolean }; Returns: Json

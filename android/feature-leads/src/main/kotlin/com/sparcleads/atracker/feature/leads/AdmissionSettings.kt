@@ -36,6 +36,8 @@ import com.sparcleads.atracker.core.model.AdmissionBatch
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.SectionRef
 import com.sparcleads.atracker.core.model.StudentIdRule
+import com.sparcleads.atracker.core.model.YearLevel
+import com.sparcleads.atracker.core.model.YearLevels
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -643,7 +645,11 @@ fun AcademicYearsScreen(repo: LeadRepository, canClose: Boolean, onWaitlist: () 
     var nextFrom by remember { mutableStateOf<AcademicYear?>(null) }
     var closing by remember { mutableStateOf<AcademicYear?>(null) }
     var reopenAsked by remember { mutableStateOf(false) }
+    var levels by remember { mutableStateOf(YearLevels()) }
+    var pickLevel by remember { mutableStateOf<YearLevel?>(null) }
+    var moving by remember { mutableStateOf<AcademicYear?>(null) }
     LaunchedEffect(reload) {
+        repo.yearLevels().onSuccess { levels = it }
         repo.academicYears().onSuccess { years = it }.onFailure { error = it.message }
     }
     closing?.let { y ->
@@ -675,6 +681,7 @@ fun AcademicYearsScreen(repo: LeadRepository, canClose: Boolean, onWaitlist: () 
                                 sub = "${y.startDate} → ${y.endDate} · " + stringResource(S.string.years_counts, y.leads, y.admitted),
                                 onClick = { actions = y }
                             ) {
+                                y.level?.let { Pill(it, c.info) }
                                 if (y.isCurrent) Pill(stringResource(S.string.years_current), c.ok)
                                 if (y.status != "open") Pill(yearStatus(y.status), if (y.status == "planning") c.info else c.neutral)
                             }
@@ -682,6 +689,7 @@ fun AcademicYearsScreen(repo: LeadRepository, canClose: Boolean, onWaitlist: () 
                     }
                 )
             }
+            if (levels.useful) YearLevelList(levels, onOpen = { pickLevel = it })
             RowGroup(
                 rows = listOf<@Composable () -> Unit>({
                     ListLine(
@@ -722,8 +730,24 @@ fun AcademicYearsScreen(repo: LeadRepository, canClose: Boolean, onWaitlist: () 
                 actions = null
                 closing = y
             },
+            onMoveLevel = {
+                actions = null
+                moving = y
+            },
             onDismiss = { actions = null }
         )
+    }
+    pickLevel?.let { v ->
+        LevelClassesSheet(repo, levels, v, onDone = {
+            pickLevel = null
+            reload++
+        }, onDismiss = { pickLevel = null })
+    }
+    moving?.let { y ->
+        MoveLevelSheet(repo, y, onDone = {
+            moving = null
+            reload++
+        }, onDismiss = { moving = null })
     }
     nextFrom?.let { y ->
         NextYearSheet(repo, y, onDone = {
@@ -735,6 +759,7 @@ fun AcademicYearsScreen(repo: LeadRepository, canClose: Boolean, onWaitlist: () 
         YearSheet(
             year = editing,
             canClose = canClose,
+            levels = levels,
             save = { row ->
                 val was = editing
                 repo.saveAcademicYear(was?.id, row).map { id ->
@@ -771,6 +796,7 @@ private fun yearStatus(s: String) = stringResource(
 private fun YearSheet(
     year: AcademicYear?,
     canClose: Boolean,
+    levels: YearLevels,
     save: suspend (JsonObject) -> Result<Unit>,
     makeCurrent: suspend (String) -> Result<Unit>,
     onDone: () -> Unit,
@@ -784,6 +810,7 @@ private fun YearSheet(
     var opens by remember { mutableStateOf(year?.admissionOpens.orEmpty()) }
     var closes by remember { mutableStateOf(year?.admissionCloses.orEmpty()) }
     var status by remember { mutableStateOf(year?.status ?: "planning") }
+    var level by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val statuses = buildList {
@@ -816,6 +843,8 @@ private fun YearSheet(
                     put("admission_opens", opens.trim().ifEmpty { null })
                     put("admission_closes", closes.trim().ifEmpty { null })
                     put("status", status)
+                    // the level is chosen once, with the new year
+                    if (year == null) level?.let { put("level_id", it) }
                 }
                 scope.launch {
                     save(row).onSuccess { onDone() }.onFailure { error = it.message }
@@ -832,6 +861,7 @@ private fun YearSheet(
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
+        if (year == null && levels.useful) YearLevelPick(levels, level, onPick = { level = it })
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DateField(stringResource(S.string.years_start), start, Modifier.weight(1f)) { start = it }
             DateField(stringResource(S.string.years_end), end, Modifier.weight(1f)) { end = it }

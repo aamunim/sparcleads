@@ -274,6 +274,8 @@ import com.sparcleads.atracker.core.model.WfPreset
 import com.sparcleads.atracker.core.model.WhatsNewEntry
 import com.sparcleads.atracker.core.model.WorkflowCard
 import com.sparcleads.atracker.core.model.YearClosePreview
+import com.sparcleads.atracker.core.model.YearLevelMove
+import com.sparcleads.atracker.core.model.YearLevels
 import com.sparcleads.atracker.core.model.YearUndoResult
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.postgrest
@@ -804,6 +806,32 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p", row)
             put("p_dry", dry)
         }
+    )
+
+    /** The levels, the year each uses, and their classes (D328). */
+    suspend fun yearLevels(): Result<YearLevels> = api.rpc("year_levels")
+
+    suspend fun setLevelCourses(levelId: String, courseIds: Collection<String>): Result<Unit> = api.rpcUnit(
+        "level_courses_set",
+        buildJsonObject {
+            put("p_level_id", levelId)
+            put("p_course_ids", buildJsonArray { courseIds.forEach { add(JsonPrimitive(it)) } })
+        }
+    )
+
+    /** Moves (or with [dry] only counts) the level's open leads and empty batches from the shared year. */
+    suspend fun moveLevelYear(yearId: String, dry: Boolean): Result<YearLevelMove> = api.rpc(
+        "year_level_move",
+        buildJsonObject {
+            put("p_id", yearId)
+            put("p_dry", dry)
+        }
+    )
+
+    /** The open years this lead can move to: shared ones and those of its level. */
+    suspend fun leadYearOptions(leadId: String): Result<List<AcademicYear>> = api.rpc(
+        "lead_year_options",
+        buildJsonObject { put("p_lead_id", leadId) }
     )
 
     suspend fun yearOpen(id: String, makeCurrent: Boolean): Result<Unit> = api.rpcUnit(

@@ -99,10 +99,10 @@ fun StudentsScreen(
     LaunchedEffect(year, reload) {
         repo.studentsSummary(year).onSuccess { s ->
             summary = s
-            // the current year is the first choice
+            // the current year is the first choice; with a current year per level, all of them
             if (!yearChosen) {
                 yearChosen = true
-                s.years.firstOrNull { it.isCurrent }?.let { year = it.id }
+                s.years.singleOrNull { it.isCurrent }?.let { year = it.id }
             }
         }.onFailure { error = it.message }
     }

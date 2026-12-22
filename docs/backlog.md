@@ -41,7 +41,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Reports: Report Builder charts and export done in D195–D196, scheduled delivery in D197 and D311 (monthly, email). Still open: Excel/PDF attached to the email, WhatsApp to staff.
 - Self-service page: downloads, QR and "Continue your application" (form and papers: D316; test and offer: D317; payment: D318, needs the institution's bKash merchant account).
 - Event mode: after-fair follow-up recipes, Home "Live event" card, morning notices (offline capture: D319; QR poster and compare: D320).
-- Technical: Hilt, AGP 9 / Gradle 9; per-level academic years.
+- Technical: Hilt, AGP 9 / Gradle 9 (wait until closed testing ends).
 
 **Blocked (needs an outside service or the owner's choice)**
 - WhatsApp Cloud API (and WhatsApp sends from rules), Google Calendar sync, hotline and call-tracking numbers, captcha (pick a service), full offline work and sync.
@@ -104,7 +104,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - D23/D24: Hilt and the AGP 9 / Gradle 9 upgrade (libraries held below their latest versions).
 - D95: voice notes in hand over (waits for file uploads); branch rule in lead visibility.
 - D120: grouped "N leads" lines in the change log (the merge-undo button done in D271).
-- D131: per-level academic years.
+- D131: per-level academic years: done in D328.
 - D167: AI shares for admission contribution; its Excel export.
 - D183: done (delivery reports in D312, sign-in by SMS in D313).
 - D190 (email): platform default sender, SPF/DKIM check, opened/clicked. SMTP, files and bulk email done in D314, bounces and one-click unsubscribe in D315.

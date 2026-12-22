@@ -151,9 +151,10 @@ internal fun YearActionsSheet(
     onNext: () -> Unit,
     onOpenAdmission: () -> Unit,
     onClose: () -> Unit,
+    onMoveLevel: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AtSheet(title = year.name, subtitle = yearStatusLabel(year.status), onDismiss = onDismiss, buttons = {
+    AtSheet(title = year.label, subtitle = yearStatusLabel(year.status), onDismiss = onDismiss, buttons = {
         OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
     }) {
         RowGroup(
@@ -162,6 +163,9 @@ internal fun YearActionsSheet(
                 add { ListLine(stringResource(S.string.yw_next), stringResource(S.string.yw_next_sub), onClick = onNext) }
                 if (year.status == "planning") {
                     add { ListLine(stringResource(S.string.yw_open), stringResource(S.string.yw_open_sub), onClick = onOpenAdmission) }
+                }
+                if (year.levelId != null && year.status in listOf("planning", "open")) {
+                    add { ListLine(stringResource(S.string.ly_move), stringResource(S.string.ly_move_sub), onClick = onMoveLevel) }
                 }
                 if (canClose && year.status in listOf("open", "closed")) {
                     add {
@@ -214,7 +218,7 @@ internal fun NextYearSheet(repo: LeadRepository, from: AcademicYear, onDone: () 
     }
     AtSheet(
         title = stringResource(S.string.yw_next),
-        subtitle = stringResource(S.string.yw_next_from, from.name),
+        subtitle = stringResource(S.string.yw_next_from, from.label),
         onDismiss = onDismiss,
         buttons = {
             OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }

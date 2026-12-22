@@ -6172,5 +6172,22 @@
   "gs_c_next": "Next call",
   "gs_c_last": "Last contact",
   "gs_c_visit": "Visit",
-  "gs_c_score": "Score"
+  "gs_c_score": "Score",
+  "ly_title": "Years by level",
+  "ly_hint": "A level can have years of its own, for example a school from January and a college from July. A level without its own year uses the shared one.",
+  "ly_own": "Own year: %1$s",
+  "ly_shared": "Shared year: %1$s",
+  "ly_no_year": "No current year",
+  "ly_classes": "%1$d classes",
+  "ly_pick_title": "Classes of %1$s",
+  "ly_pick_hint": "Tick the classes and courses of this level. New leads of these classes join this level's year.",
+  "ly_pick_none": "No active classes yet",
+  "ly_other": "in %1$s",
+  "ly_for": "Which level is it for?",
+  "ly_all": "All levels",
+  "ly_move": "Move this level's open leads here",
+  "ly_move_sub": "From the shared current year",
+  "ly_move_count": "%1$d open leads and %2$d batches without students will move to this year. Admitted students stay in the year they are in.",
+  "ly_move_none": "There is nothing to move: no open lead or empty batch of this level is in the shared year.",
+  "ly_move_go": "Move"
 }
