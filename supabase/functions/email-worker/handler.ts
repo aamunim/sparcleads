@@ -4,6 +4,7 @@
 
 import { Buffer } from 'node:buffer';
 import MailComposer from 'npm:nodemailer@6.10.1/lib/mail-composer/index.js';
+import { pdf, type Table, xlsx } from './made.ts';
 import { type Connect, sendSmtp, SmtpError } from './smtp.ts';
 
 export type Env = {
@@ -19,7 +20,12 @@ export type Deps = {
   defer: (work: Promise<unknown>) => void;
 };
 
-type FileRef = { bucket: string; path: string; name: string; mime: string };
+type FileRef =
+  & { name: string; mime: string }
+  & (
+    | { bucket: string; path: string }
+    | { make: 'xlsx' | 'pdf'; table: Table }
+  );
 type Mail = {
   from: { name: string; address: string };
   to: string;
@@ -44,7 +50,7 @@ export type Job = {
     | null;
 };
 type Result = { status: number; content: string; error?: string };
-type Loaded = FileRef & { data: Uint8Array };
+type Loaded = { name: string; mime: string; data: Uint8Array };
 
 function sameSecret(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
@@ -69,14 +75,24 @@ async function rpc(deps: Deps, name: string, body: unknown): Promise<unknown> {
   return text ? JSON.parse(text) : null;
 }
 
-async function load(deps: Deps, f: FileRef): Promise<Loaded> {
+/** The file's bytes; null for one that could not be made (the email itself says the same in words, so it still goes). */
+async function load(deps: Deps, f: FileRef): Promise<Loaded | null> {
+  const { name, mime } = f;
+  if ('make' in f) {
+    try {
+      return { name, mime, data: f.make === 'pdf' ? await pdf(f.table) : xlsx(f.table) };
+    } catch (e) {
+      console.error('email-worker', f.make, e instanceof Error ? e.message : 'failed');
+      return null;
+    }
+  }
   const path = f.path.split('/').map(encodeURIComponent).join('/');
   const res = await deps.fetch(
     `${deps.env.SUPABASE_URL}/storage/v1/object/${f.bucket}/${path}`,
     { headers: auth(deps) },
   );
   if (!res.ok) throw new Error(`file ${res.status}`);
-  return { ...f, data: new Uint8Array(await res.arrayBuffer()) };
+  return { name, mime, data: new Uint8Array(await res.arrayBuffer()) };
 }
 
 /** The files in the shape each email service wants. */
@@ -131,7 +147,7 @@ export async function send(deps: Deps, j: Job): Promise<Result> {
   if (!r) return { status: 400, content: '', error: 'No email account in use.' };
   let files: Loaded[];
   try {
-    files = await Promise.all(j.files.map((f) => load(deps, f)));
+    files = (await Promise.all(j.files.map((f) => load(deps, f)))).filter((f) => f !== null);
   } catch {
     return { status: 400, content: '', error: 'An attached file could not be read.' };
   }

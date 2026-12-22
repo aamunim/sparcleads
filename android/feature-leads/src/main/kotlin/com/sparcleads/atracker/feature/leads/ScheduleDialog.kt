@@ -51,6 +51,7 @@ internal fun ScheduleDialog(repo: LeadRepository, reportId: String, reportName: 
     var weekday by remember { mutableIntStateOf(6) }
     var monthDay by remember { mutableIntStateOf(1) }
     var byEmail by remember { mutableStateOf(false) }
+    var files by remember { mutableStateOf<List<String>>(emptyList()) }
     var canEmail by remember { mutableStateOf(false) }
     var hour by remember { mutableIntStateOf(21) }
     var chosen by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -69,6 +70,7 @@ internal fun ScheduleDialog(repo: LeadRepository, reportId: String, reportName: 
         weekday = s?.weekday ?: 6
         monthDay = s?.monthDay ?: 1
         byEmail = s?.byEmail ?: false
+        files = s?.files ?: emptyList()
         hour = s?.hour ?: 21
         chosen = s?.recipients?.map { it.userId } ?: emptyList()
         adding = true
@@ -84,7 +86,7 @@ internal fun ScheduleDialog(repo: LeadRepository, reportId: String, reportName: 
                     if (l.isEmpty()) Text(stringResource(S.string.bld_schedule_none), color = c.textMuted)
                     l.forEach { s ->
                         val whenText = scheduleDay(s.frequency, s.weekday, s.monthDay, dayNames) + " · " + "%02d:00".format(s.hour) +
-                            (if (s.byEmail) " · " + stringResource(S.string.bld_schedule_mail_short) else "")
+                            (if (s.byEmail) " · " + scheduleMailText(s.files) else "")
                         ListLine(whenText, s.recipients.joinToString { it.name }, onClick = if (s.mine) ({ edit(s) }) else null) {
                             if (s.mine) {
                                 IconButton(onClick = {
@@ -130,7 +132,7 @@ internal fun ScheduleDialog(repo: LeadRepository, reportId: String, reportName: 
                     }
                     // while email is off, a schedule that had it can still be switched off
                     if (canEmail || byEmail) {
-                        ScheduleMail(byEmail) { byEmail = it }
+                        ScheduleMail(byEmail, files, onFiles = { files = it }) { byEmail = it }
                     }
                 }
             }
@@ -150,7 +152,8 @@ internal fun ScheduleDialog(repo: LeadRepository, reportId: String, reportName: 
                             monthDay.takeIf { frequency == "monthly" },
                             hour,
                             who,
-                            byEmail
+                            byEmail,
+                            files.takeIf { byEmail }.orEmpty()
                         )
                             .onSuccess {
                                 adding = false
@@ -193,13 +196,33 @@ internal fun MonthDays(day: Int, onPick: (Int) -> Unit) {
     }
 }
 
+private val scheduleFiles = listOf("xlsx" to S.string.bld_file_xlsx, "pdf" to S.string.bld_file_pdf)
+
+/** "email", or "email (Excel, PDF)". */
 @Composable
-internal fun ScheduleMail(on: Boolean, onChange: (Boolean) -> Unit) {
+internal fun scheduleMailText(files: List<String>): String {
+    val names = scheduleFiles.filter { it.first in files }.map { stringResource(it.second) }
+    return stringResource(S.string.bld_schedule_mail_short) + if (names.isEmpty()) "" else names.joinToString(", ", " (", ")")
+}
+
+/** The email copy (D311), and which files go with it (D330). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ScheduleMail(on: Boolean, files: List<String>, onFiles: (List<String>) -> Unit, onChange: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(S.string.bld_schedule_mail), style = At.type.body)
             Text(stringResource(S.string.bld_schedule_mail_hint), style = At.type.bodySmall, color = At.colors.textMuted)
         }
         Switch(checked = on, onCheckedChange = onChange)
+    }
+    if (on) {
+        CapText(stringResource(S.string.bld_schedule_files))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            scheduleFiles.forEach { (key, name) ->
+                val picked = key in files
+                FilterPill(stringResource(name), selected = picked, onClick = { onFiles(if (picked) files - key else files + key) })
+            }
+        }
     }
 }

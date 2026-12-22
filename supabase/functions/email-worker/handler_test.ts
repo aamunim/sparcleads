@@ -1,6 +1,8 @@
 import { assert, assertEquals } from 'jsr:@std/assert@1';
 import { compose, type Deps, handle, type Job, send, withFiles, work } from './handler.ts';
+import { column, pdf, type Table, xlsx } from './made.ts';
 import { dotStuff } from './smtp.ts';
+import { strFromU8, unzipSync } from 'npm:fflate@0.8.2';
 
 /** A pretend mail server: answers each line with the next of its replies. */
 function server(answers: string[]) {
@@ -171,4 +173,54 @@ Deno.test('only the database may wake it; dots are doubled', () => {
   assertEquals(handle(req('no'), deps()).status, 401);
   assertEquals(handle(req('s'), deps()).status, 202);
   assertEquals(dotStuff('a\n.b\n'), 'a\r\n..b\r\n');
+});
+
+const table: Table = {
+  title: 'কর্মী অনুযায়ী ভর্তি [২০২৬]',
+  sub: 'ভর্তি · 01/12/2026 – 22/12/2026',
+  head: ['ব্যক্তি', 'সংখ্যা', 'রেকর্ড'],
+  rows: [['রফিকুল ইসলাম', 12, 12], ['=HYPERLINK("x")<b>', 1234567.5, 3], ['—', null, 0]],
+  total: ['মোট', 15, 15],
+};
+
+Deno.test('a report as Excel: numbers as numbers, text never as a formula', () => {
+  const z = unzipSync(xlsx(table));
+  const sheet = strFromU8(z['xl/worksheets/sheet1.xml']);
+  assert(sheet.includes('<c r="B2"><v>12</v></c>'));
+  assert(sheet.includes('=HYPERLINK(&quot;x&quot;)&lt;b&gt;</t>') && !sheet.includes('<f>'));
+  assert(!sheet.includes('r="B4"'), 'nothing is an empty cell');
+  assert(sheet.includes('<c r="B5" s="1"><v>15</v></c>'), 'the total comes last');
+  assert(strFromU8(z['xl/workbook.xml']).includes('name="কর্মী অনুযায়ী ভর্তি  ২০২৬"'));
+  assertEquals([0, 25, 26, 701, 702].map(column), ['A', 'Z', 'AA', 'ZZ', 'AAA']);
+});
+
+Deno.test('a report as PDF, over several pages', async () => {
+  const many = Array.from({ length: 120 }, (_, i) => [`ব্যক্তি ${i}`, i, i]);
+  const text = new TextDecoder('latin1').decode(await pdf({ ...table, rows: many }));
+  assert(text.startsWith('%PDF-'));
+  const pages = text.match(/\/Type \/Page\b/g)?.length ?? 0;
+  assert(pages >= 4 && pages <= 6, `${pages} pages`);
+});
+
+Deno.test('a made file goes with the email; one that cannot be made does not stop it', async () => {
+  const bodies: { attachments?: { filename: string; content: string }[] }[] = [];
+  const d = deps({
+    fetch: ((_: string, init?: RequestInit) => {
+      bodies.push(JSON.parse(String(init?.body)));
+      return Promise.resolve(Response.json({ id: 'r1' }));
+    }) as typeof fetch,
+  });
+  const request = {
+    kind: 'resend' as const,
+    url: 'https://api.resend.com/emails',
+    headers: {},
+    body: { to: 'a' },
+  };
+  const file = { name: 'ভর্তি.xlsx', mime: 'x', make: 'xlsx' as const, table };
+  assertEquals((await send(d, { id: 3, files: [file], request })).status, 200);
+  assertEquals(bodies[0].attachments?.[0].filename, 'ভর্তি.xlsx');
+  assert(atob(bodies[0].attachments![0].content).startsWith('PK'));
+  const broken = { ...file, table: null as unknown as Table };
+  assertEquals((await send(d, { id: 4, files: [broken], request })).status, 200);
+  assertEquals(bodies[1], { to: 'a' } as never);
 });

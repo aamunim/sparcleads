@@ -224,6 +224,8 @@ data class ReportSchedule(
     val weekday: Int? = null,
     @SerialName("month_day") val monthDay: Int? = null,
     @SerialName("by_email") val byEmail: Boolean = false,
+    /** "xlsx" and "pdf": the files that go with the email. */
+    val files: List<String> = emptyList(),
     val hour: Int = 21,
     val active: Boolean = true,
     @SerialName("last_sent_at") val lastSentAt: String? = null,
