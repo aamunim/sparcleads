@@ -1,5 +1,6 @@
 import { customToSave, EMPTY, isHidden, isRequired, ownProblems, type FieldDef, type Rules } from './webForm';
 import { zonedIso } from './webActs';
+import { money } from './webFee';
 
 // Taking a payment on the website (D346): what the form shows, what is wrong, and the row for record_payment.
 
@@ -22,11 +23,7 @@ export function payCourses(x: PayInfo): PayCourse[] {
   return [...talks, ...x.courses.filter((c) => !talks.some((n) => n.id === c.id)).map((c) => ({ id: c.id, name: c.name, name_bn: c.name_bn, due: Number(c.total) }))];
 }
 
-/** "১২,৫০০" or "12500.50" as a number; null when it is not one. */
-export function money(s: string): number | null {
-  const v = s.replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d))).replace(/[,\s৳]/g, '');
-  return /^\d{1,9}(\.\d{1,2})?$/.test(v) ? Number(v) : null;
-}
+export { money };
 
 const own = (v: PayValues) => ({ ...EMPTY, custom: v.custom });
 
