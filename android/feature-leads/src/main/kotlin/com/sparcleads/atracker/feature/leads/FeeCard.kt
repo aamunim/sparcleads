@@ -2,6 +2,7 @@ package com.sparcleads.atracker.feature.leads
 
 import android.content.Context
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,11 +38,14 @@ import com.sparcleads.atracker.core.model.ConcessionOption
 import com.sparcleads.atracker.core.model.CustomFields
 import com.sparcleads.atracker.core.model.FeeDiscount
 import com.sparcleads.atracker.core.model.FeePayment
+import com.sparcleads.atracker.core.model.FeeRefundInfo
 import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.FormRules
 import com.sparcleads.atracker.core.model.LeadFee
 import com.sparcleads.atracker.core.model.Negotiation
 import com.sparcleads.atracker.core.model.NegotiationEvent
+import com.sparcleads.atracker.core.model.OnlineBack
+import com.sparcleads.atracker.core.model.OnlineRefund
 import com.sparcleads.atracker.core.model.Receipt
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
@@ -99,6 +103,9 @@ internal fun FeeCard(vm: LeadPageViewModel, state: LeadPageState, zone: ZoneId, 
     var sharing by remember { mutableStateOf<FeePayment?>(null) }
     var college by remember { mutableStateOf<FeePayment?>(null) }
     var answer by remember { mutableStateOf<String?>(null) }
+    var back by remember { mutableStateOf<FeeRefundInfo?>(null) }
+    var checking by remember { mutableStateOf<OnlineRefund?>(null) }
+    LaunchedEffect(f) { if (f.canVoid && f.payments.isNotEmpty()) vm.repository.feeRefundInfo(lead.id).onSuccess { back = it } }
     val open = f.stageKind == "open"
     val admitted = f.stageKind == "won"
     val busy = state.busy
@@ -234,7 +241,8 @@ internal fun FeeCard(vm: LeadPageViewModel, state: LeadPageState, zone: ZoneId, 
                 compact = true
             )
         }
-        if (!open && !admitted && f.paid > 0 && f.canVoid) {
+        back?.last?.takeIf { it.status != "done" }?.let { r -> OnlineRefundState(r) { checking = r } }
+        if (!open && !admitted && f.paid > 0 && f.canVoid && back?.last?.open != true) {
             AtButton(
                 stringResource(S.string.fee_refund_button),
                 { sheet = "refund" },
@@ -297,10 +305,14 @@ internal fun FeeCard(vm: LeadPageViewModel, state: LeadPageState, zone: ZoneId, 
             },
             onDismiss = { sheet = null }
         )
-        "refund" -> RefundSheet(f, busy, state.error, onSave = { row ->
+        "refund" -> RefundSheet(f, back?.online.orEmpty(), busy, state.error, onSave = { row ->
             vm.refund(row) { r ->
                 sheet = null
-                answer = if (r.pendingApproval) "approval" else "refunded:" + r.receiptNo.orEmpty()
+                answer = when {
+                    r.pendingApproval -> "approval"
+                    r.sending -> "sending"
+                    else -> "refunded:" + r.receiptNo.orEmpty()
+                }
             }
         }, onDismiss = { sheet = null })
         "final" -> FinalFeeSheet(n!!, busy, state.error, onSave = { final, reason ->
@@ -383,6 +395,16 @@ internal fun FeeCard(vm: LeadPageViewModel, state: LeadPageState, zone: ZoneId, 
             }
         )
     }
+    checking?.let { r ->
+        OnlineRefundCheck(r, onDismiss = { checking = null }) { went ->
+            checking = null
+            scope.launch {
+                vm.repository.feeRefundResolve(r.id, went)
+                    .onSuccess { vm.refresh() }
+                    .onFailure { e -> Toast.makeText(context, e.message, Toast.LENGTH_LONG).show() }
+            }
+        }
+    }
     answer?.let { a ->
         AlertDialog(
             onDismissRequest = { answer = null },
@@ -391,6 +413,7 @@ internal fun FeeCard(vm: LeadPageViewModel, state: LeadPageState, zone: ZoneId, 
                     when {
                         a == "approved" -> stringResource(S.string.fee_discount_given)
                         a == "approval" -> stringResource(S.string.appr_sent)
+                        a == "sending" -> stringResource(S.string.fref_sent)
                         a == "pending" -> stringResource(S.string.fee_discount_asked)
                         a.startsWith("paid:") -> stringResource(S.string.fee_paid_done, a.removePrefix("paid:"))
                         else -> stringResource(S.string.fee_refund_done, a.removePrefix("refunded:"))
@@ -797,6 +820,7 @@ private fun PaymentSheet(
 @Composable
 private fun RefundSheet(
     f: LeadFee,
+    online: List<OnlineBack>,
     busy: Boolean,
     error: String?,
     onSave: (kotlinx.serialization.json.JsonObject) -> Unit,
@@ -806,20 +830,23 @@ private fun RefundSheet(
     var method by remember { mutableStateOf<String?>(null) }
     var txn by remember { mutableStateOf("") }
     var reason by remember { mutableStateOf("") }
+    var way by remember { mutableStateOf<OnlineBack?>(null) }
     val v = parseTaka(amount)
+    val most = minOf(f.paid, way?.left ?: f.paid)
     AtSheet(
         title = stringResource(S.string.fee_refund_button),
         subtitle = stringResource(S.string.fee_paid_x, taka(f.paid)),
         onDismiss = onDismiss,
         buttons = {
             OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
-            Button(enabled = !busy && v != null && v > 0 && v <= f.paid && method != null && reason.isNotBlank(), onClick = {
+            Button(enabled = !busy && v != null && v > 0 && v <= most && (method != null || way != null) && reason.isNotBlank(), onClick = {
                 onSave(
                     buildJsonObject {
                         put("amount", v)
-                        put("method", method)
-                        put("txn_id", txn.trim().ifEmpty { null })
+                        put("method", way?.gateway ?: method)
+                        put("txn_id", txn.trim().ifEmpty { null }.takeIf { way == null })
                         put("reason", reason.trim())
+                        way?.let { put("online_payment", it.paymentId) }
                     }
                 )
             }) { Text(stringResource(S.string.fee_refund_button)) }
@@ -828,9 +855,23 @@ private fun RefundSheet(
         TakaField(amount, { amount = it }, stringResource(S.string.fee_amount))
         CapText(stringResource(S.string.fee_returned_by))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            f.methods.forEach { m -> FilterPill(m.name, selected = method == m.name, onClick = { method = m.name }) }
+            online.forEach { o ->
+                FilterPill(stringResource(S.string.fref_way, o.gateway, o.receiptNo), selected = way == o, onClick = {
+                    way = o
+                    method = null
+                    if (v == null || v > o.left) amount = o.left.roundToLong().toString()
+                })
+            }
+            f.methods.forEach { m ->
+                FilterPill(m.name, selected = method == m.name, onClick = {
+                    method = m.name
+                    way = null
+                })
+            }
         }
-        OutlinedTextField(
+        way?.let {
+            Text(stringResource(S.string.fref_way_d, it.gateway, taka(it.left)), style = At.type.bodySmall, color = At.colors.textMuted)
+        } ?: OutlinedTextField(
             value = txn,
             onValueChange = { txn = it.take(60) },
             label = { Text(stringResource(S.string.fee_txn)) },
