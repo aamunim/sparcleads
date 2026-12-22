@@ -533,7 +533,15 @@ fun LeadsRoot(
                 top == "messaging" && canConfigMessaging -> MessagingRulesScreen(repo, onBack = { pop() })
                 top == "boardsettings" && canConfigCalendar -> BoardSettingsScreen(repo, onBack = { pop() })
                 top == "visitsettings" && canConfigCalendar -> VisitSettingsScreen(repo, onBack = { pop() })
-                top == "leadcards" && canConfigCalendar -> LeadCardsSettingsScreen(repo, onBack = { pop() })
+                top == "leadcards" && canConfigCalendar -> LeadCardsSettingsScreen(
+                    repo,
+                    onCardDesign = { push("carddesign") },
+                    onBack = { pop() }
+                )
+                top == "carddesign" && canConfigCalendar -> LeadCardDesignScreen(repo, listState.lookups, zone, onBack = {
+                    list.refresh()
+                    pop()
+                })
                 top == "leadfilters" -> LeadFiltersSettingsScreen(repo, onBack = { pop() })
                 top == "feedbacksettings" && canConfigCalendar ->
                     ApplicantFeedbackSettingsScreen(repo, onOpenLead = { push("lead/$it") }, onBack = { pop() })

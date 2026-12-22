@@ -6,8 +6,11 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sparcleads.atracker.core.data.LeadQuery
 import com.sparcleads.atracker.core.data.LeadRepository
+import com.sparcleads.atracker.core.model.CardFacts
+import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.FilterField
 import com.sparcleads.atracker.core.model.FilterLists
+import com.sparcleads.atracker.core.model.LeadCardDesign
 import com.sparcleads.atracker.core.model.LeadCardsConfig
 import com.sparcleads.atracker.core.model.LeadFilters
 import com.sparcleads.atracker.core.model.LeadFiltersConfig
@@ -42,6 +45,10 @@ data class LeadsState(
     val savedFilters: List<SavedFilter> = emptyList(),
     val canShareFilters: Boolean = false,
     val viewRoles: List<com.sparcleads.atracker.core.model.ViewRole> = emptyList(),
+    /** Settings → Lead cards → Card design (D307), and what it needs beyond the rows, by lead id. */
+    val cardDesign: LeadCardDesign = LeadCardDesign(),
+    val cardFacts: Map<String, CardFacts> = emptyMap(),
+    val cardFields: List<FieldDef> = emptyList(),
     val me: String? = null,
     val filterError: String? = null,
     /** Next-call counts for the filter chips (D274). */
@@ -101,15 +108,6 @@ class LeadsViewModel(
         loadViews()
         viewModelScope.launch { repo.lookups().onSuccess { l -> _state.value = _state.value.copy(lookups = l) } }
         viewModelScope.launch { repo.aiChanceCanView().onSuccess { v -> _state.value = _state.value.copy(aiChance = v) } }
-        viewModelScope.launch {
-            repo.settings().onSuccess { all ->
-                all["lead_cards"]?.let { (v, _) ->
-                    val cards = LeadCardsConfig.from(v)
-                    _state.value = _state.value.copy(staleDays = cards.staleDays, papersFrom = cards.papersFrom)
-                }
-                all["lead_filters"]?.let { (v, _) -> _state.value = _state.value.copy(filterOrder = LeadFiltersConfig.from(v).fields) }
-            }
-        }
         refresh()
     }
 
@@ -240,6 +238,7 @@ class LeadsViewModel(
 
     fun refresh() {
         loadCounters()
+        loadSettings()
         load?.cancel()
         load = viewModelScope.launch { fetch(replace = true) }
     }
@@ -260,9 +259,42 @@ class LeadsViewModel(
                     total = page.total,
                     loading = false
                 )
+                loadCardFacts(page.rows)
                 loadLocks()
             }
             .onFailure { _state.value = _state.value.copy(loading = false, error = true) }
+    }
+
+    /** With every refresh, so a changed card design shows the next time the list loads (D307). */
+    private fun loadSettings() {
+        viewModelScope.launch {
+            repo.settings().onSuccess { all ->
+                all["lead_cards"]?.let { (v, _) ->
+                    val cards = LeadCardsConfig.from(v)
+                    _state.value = _state.value.copy(staleDays = cards.staleDays, papersFrom = cards.papersFrom)
+                }
+                all["lead_filters"]?.let { (v, _) -> _state.value = _state.value.copy(filterOrder = LeadFiltersConfig.from(v).fields) }
+                all["lead_card_design"]?.let { (v, _) ->
+                    val design = LeadCardDesign.from(v)
+                    if (design.usesFields) {
+                        repo.fieldsList().onSuccess { l -> _state.value = _state.value.copy(cardFields = l) }
+                    }
+                    val changed = design != _state.value.cardDesign
+                    _state.value = _state.value.copy(cardDesign = design)
+                    if (changed) loadCardFacts(_state.value.rows)
+                }
+            }
+        }
+    }
+
+    private suspend fun loadCardFacts(rows: List<LeadRow>) {
+        if (rows.isEmpty() || !_state.value.cardDesign.needsFacts) return
+        // 300 at most per call
+        rows.map { it.id }.chunked(300).forEach { ids ->
+            repo.leadCardFacts(ids).onSuccess { l ->
+                _state.value = _state.value.copy(cardFacts = _state.value.cardFacts + l.associateBy { it.leadId })
+            }
+        }
     }
 
     private suspend fun loadLocks() {

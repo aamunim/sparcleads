@@ -126,10 +126,18 @@ internal fun ActionTile(
 
 /** The long-press sheet: who the lead is, then Call, WhatsApp, SMS, Next call, Move stage, Star, Give to, Not Now; "Select several" under it. */
 @Composable
-internal fun LeadActionSheet(row: LeadRow, lookups: Lookups, zone: ZoneId, h: LeadActionHandlers, onDismiss: () -> Unit) {
+internal fun LeadActionSheet(
+    row: LeadRow,
+    lookups: Lookups,
+    zone: ZoneId,
+    h: LeadActionHandlers,
+    /** "next" opens it at the next-call times (the card's own button, D307). */
+    startMode: String = "main",
+    onDismiss: () -> Unit
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var mode by remember { mutableStateOf("main") }
+    var mode by remember { mutableStateOf(startMode) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     fun run(done: String, call: suspend () -> Result<Any?>) {
