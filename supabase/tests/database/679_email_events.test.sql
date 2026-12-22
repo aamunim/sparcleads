@@ -134,11 +134,11 @@ create function pg_temp.track(p_kind text) returns jsonb language plpgsql as $$
 declare r jsonb;
 begin
     -- another kind of account would get another address
-    perform set_config('session_replication_role', 'replica', true);
+    set local session_replication_role = replica;
     update public.email_providers set kind = p_kind where id = pg_temp.s('p1');
     r := private.email_request((select id from public.email_messages where provider_message_id = 'o1')) -> 'body';
     update public.email_providers set kind = 'resend' where id = pg_temp.s('p1');
-    perform set_config('session_replication_role', 'origin', true);
+    set local session_replication_role = origin;
     return r;
 end $$;
 select is(pg_temp.op('o1', 'opened', 'op1'), 0, 'nothing is counted while tracking is off');
