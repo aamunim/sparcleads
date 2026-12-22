@@ -190,14 +190,14 @@ isOneToOne: false
                   ]
                 },"admission_tests": {
                   Row: {
-                    "academic_year_id": string | null,"booking_open": boolean,"capacity": number | null,"card_prefix": string,"centre": string | null,"change_hours": number,"course_id": string,"created_at": string,"created_by": string | null,"held_at": string | null,"id": string,"institution_id": string,"name": string,"public_token": string | null,"rooms": NonNullable<Json>,"status": string,"tie_rule": string,"total_marks": number
+                    "academic_year_id": string | null,"booking_open": boolean,"capacity": number | null,"card_prefix": string,"centre": string | null,"change_hours": number,"course_id": string,"created_at": string,"created_by": string | null,"held_at": string | null,"id": string,"institution_id": string,"name": string,"public_token": string | null,"remind_sms": boolean,"rooms": NonNullable<Json>,"status": string,"tie_rule": string,"total_marks": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "academic_year_id"?: string | null,"booking_open"?: boolean,"capacity"?: number | null,"card_prefix"?: string,"centre"?: string | null,"change_hours"?: number,"course_id": string,"created_at"?: string,"created_by"?: string | null,"held_at"?: string | null,"id"?: string,"institution_id": string,"name": string,"public_token"?: string | null,"rooms"?: NonNullable<Json>,"status"?: string,"tie_rule"?: string,"total_marks"?: number
+                    "academic_year_id"?: string | null,"booking_open"?: boolean,"capacity"?: number | null,"card_prefix"?: string,"centre"?: string | null,"change_hours"?: number,"course_id": string,"created_at"?: string,"created_by"?: string | null,"held_at"?: string | null,"id"?: string,"institution_id": string,"name": string,"public_token"?: string | null,"remind_sms"?: boolean,"rooms"?: NonNullable<Json>,"status"?: string,"tie_rule"?: string,"total_marks"?: number
                   }
                   Update: {
-                    "academic_year_id"?: string | null,"booking_open"?: boolean,"capacity"?: number | null,"card_prefix"?: string,"centre"?: string | null,"change_hours"?: number,"course_id"?: string,"created_at"?: string,"created_by"?: string | null,"held_at"?: string | null,"id"?: string,"institution_id"?: string,"name"?: string,"public_token"?: string | null,"rooms"?: NonNullable<Json>,"status"?: string,"tie_rule"?: string,"total_marks"?: number
+                    "academic_year_id"?: string | null,"booking_open"?: boolean,"capacity"?: number | null,"card_prefix"?: string,"centre"?: string | null,"change_hours"?: number,"course_id"?: string,"created_at"?: string,"created_by"?: string | null,"held_at"?: string | null,"id"?: string,"institution_id"?: string,"name"?: string,"public_token"?: string | null,"remind_sms"?: boolean,"rooms"?: NonNullable<Json>,"status"?: string,"tie_rule"?: string,"total_marks"?: number
                   }
                   Relationships: [
                     {
@@ -5234,14 +5234,14 @@ isOneToOne: false
                   ]
                 },"test_marks": {
                   Row: {
-                    "absent": boolean,"admit_card_no": string,"entered_at": string | null,"entered_by": string | null,"id": string,"institution_id": string,"lead_id": string,"marks": number | null,"room": string | null,"self_booked": boolean,"slot_id": string | null,"test_id": string
+                    "absent": boolean,"admit_card_no": string,"entered_at": string | null,"entered_by": string | null,"id": string,"institution_id": string,"lead_id": string,"marks": number | null,"reminded_for": string | null,"room": string | null,"self_booked": boolean,"slot_id": string | null,"test_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "absent"?: boolean,"admit_card_no": string,"entered_at"?: string | null,"entered_by"?: string | null,"id"?: string,"institution_id": string,"lead_id": string,"marks"?: number | null,"room"?: string | null,"self_booked"?: boolean,"slot_id"?: string | null,"test_id": string
+                    "absent"?: boolean,"admit_card_no": string,"entered_at"?: string | null,"entered_by"?: string | null,"id"?: string,"institution_id": string,"lead_id": string,"marks"?: number | null,"reminded_for"?: string | null,"room"?: string | null,"self_booked"?: boolean,"slot_id"?: string | null,"test_id": string
                   }
                   Update: {
-                    "absent"?: boolean,"admit_card_no"?: string,"entered_at"?: string | null,"entered_by"?: string | null,"id"?: string,"institution_id"?: string,"lead_id"?: string,"marks"?: number | null,"room"?: string | null,"self_booked"?: boolean,"slot_id"?: string | null,"test_id"?: string
+                    "absent"?: boolean,"admit_card_no"?: string,"entered_at"?: string | null,"entered_by"?: string | null,"id"?: string,"institution_id"?: string,"lead_id"?: string,"marks"?: number | null,"reminded_for"?: string | null,"room"?: string | null,"self_booked"?: boolean,"slot_id"?: string | null,"test_id"?: string
                   }
                   Relationships: [
                     {
@@ -7912,6 +7912,9 @@ isOneToOne: false
                            },
 "test_marks_save":
 { Args: { "p_reason"?: string,"p_rows": Json,"p_test_id": string }; Returns: number
+                           },
+"test_reminder_set":
+{ Args: { "p_on": boolean,"p_test_id": string }; Returns: undefined
                            },
 "test_save":
 { Args: { "p": Json,"p_id": string }; Returns: string

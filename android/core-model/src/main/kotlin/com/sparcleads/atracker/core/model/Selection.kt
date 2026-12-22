@@ -252,6 +252,8 @@ data class AdmissionTest(
     val candidates: List<TestCandidate> = emptyList(),
     @SerialName("booking_open") val bookingOpen: Boolean = false,
     @SerialName("change_hours") val changeHours: Int = 24,
+    /** an SMS goes to the candidates the evening before (D360) */
+    @SerialName("remind_sms") val remindSms: Boolean = false,
     val slots: List<TestSlot> = emptyList()
 )
 

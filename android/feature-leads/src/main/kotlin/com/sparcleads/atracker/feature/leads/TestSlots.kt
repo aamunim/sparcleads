@@ -60,9 +60,9 @@ internal fun answerLabel(answer: String?): String? = when (answer) {
     else -> null
 }
 
-/** The times on the test screen, with how many seats are taken. */
+/** The times on the test screen, with how many seats are taken, and the SMS of the evening before. */
 @Composable
-internal fun TestSlotsBlock(t: AdmissionTest, zone: ZoneId, onEdit: (() -> Unit)?) {
+internal fun TestSlotsBlock(t: AdmissionTest, zone: ZoneId, onRemind: ((Boolean) -> Unit)? = null, onEdit: (() -> Unit)?) {
     val c = At.colors
     AtCard {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -90,6 +90,9 @@ internal fun TestSlotsBlock(t: AdmissionTest, zone: ZoneId, onEdit: (() -> Unit)
                 icon = AtIcons.Calendar,
                 compact = true
             )
+        }
+        if (onRemind != null) {
+            SwitchLine(stringResource(S.string.slot_remind), stringResource(S.string.slot_remind_hint), t.remindSms, onRemind)
         }
     }
 }

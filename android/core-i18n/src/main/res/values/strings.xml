@@ -5296,6 +5296,8 @@
     <string name="slot_none">No times yet. Add times with seats, and applicants can pick one from their link.</string>
     <string name="slot_open">Applicants can book</string>
     <string name="slot_place">Place (optional)</string>
+    <string name="slot_remind">Remind by SMS the day before</string>
+    <string name="slot_remind_hint">From 5 PM, to everyone who has a date, with the time, place and admit card number. Your SMS balance is used.</string>
     <string name="slot_taken">%1$d of %2$d seats taken</string>
     <string name="slot_time">Time</string>
     <string name="slot_title">Test times</string>
