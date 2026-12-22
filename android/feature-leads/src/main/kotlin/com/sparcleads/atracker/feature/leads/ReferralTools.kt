@@ -205,7 +205,7 @@ fun ReferrerImportScreen(repo: LeadRepository, lookups: Lookups, onBack: () -> U
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(S.string.ref_from_admitted_hint), style = At.type.bodySmall, color = c.textMuted)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        years.forEach { y -> FilterChip(selected = year == y.id, onClick = { year = y.id }, label = { Text(y.name) }) }
+                        years.forEach { y -> FilterChip(selected = year == y.id, onClick = { year = y.id }, label = { Text(y.label) }) }
                     }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilterChip(selected = yearCourse == null, onClick = { yearCourse = null }, label = {

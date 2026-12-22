@@ -60,7 +60,7 @@ internal fun LeadYearSheet(
             else -> FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 list.forEach { y ->
                     val tag = if (y.isCurrent) " · " + stringResource(S.string.yr_current) else ""
-                    FilterPill(y.name + tag, selected = pick == y.id, onClick = { pick = y.id })
+                    FilterPill(y.label + tag, selected = pick == y.id, onClick = { pick = y.id })
                 }
             }
         }
