@@ -23,7 +23,6 @@ import com.sparcleads.atracker.core.ui.AtSpace
 import com.sparcleads.atracker.core.ui.Banner
 import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.FilterPill
-import com.sparcleads.atracker.core.ui.Loading
 import com.sparcleads.atracker.core.ui.RowGroup
 
 /** Settings → Admissions → Applicant's page (§6.4.7, D333): what the applicant can do with the link. */
