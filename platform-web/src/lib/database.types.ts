@@ -4680,14 +4680,14 @@ isOneToOne: false
                   ]
                 },"sms_ai_jobs": {
                   Row: {
-                    "ask": NonNullable<Json>,"created_at": string,"done_at": string | null,"drafts": NonNullable<Json>,"error": string | null,"id": string,"institution_id": string,"started_at": string | null,"status": string,"tries": number,"user_id": string
+                    "ask": NonNullable<Json>,"created_at": string,"done_at": string | null,"drafts": NonNullable<Json>,"error": string | null,"id": string,"institution_id": string,"plan": NonNullable<Json>,"started_at": string | null,"status": string,"tries": number,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ask": NonNullable<Json>,"created_at"?: string,"done_at"?: string | null,"drafts"?: NonNullable<Json>,"error"?: string | null,"id"?: string,"institution_id": string,"started_at"?: string | null,"status"?: string,"tries"?: number,"user_id": string
+                    "ask": NonNullable<Json>,"created_at"?: string,"done_at"?: string | null,"drafts"?: NonNullable<Json>,"error"?: string | null,"id"?: string,"institution_id": string,"plan"?: NonNullable<Json>,"started_at"?: string | null,"status"?: string,"tries"?: number,"user_id": string
                   }
                   Update: {
-                    "ask"?: NonNullable<Json>,"created_at"?: string,"done_at"?: string | null,"drafts"?: NonNullable<Json>,"error"?: string | null,"id"?: string,"institution_id"?: string,"started_at"?: string | null,"status"?: string,"tries"?: number,"user_id"?: string
+                    "ask"?: NonNullable<Json>,"created_at"?: string,"done_at"?: string | null,"drafts"?: NonNullable<Json>,"error"?: string | null,"id"?: string,"institution_id"?: string,"plan"?: NonNullable<Json>,"started_at"?: string | null,"status"?: string,"tries"?: number,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -7576,6 +7576,15 @@ isOneToOne: false
                            },
 "sms_ai_claim":
 { Args: { "p_limit"?: number }; Returns: Json
+                           },
+"sms_ai_group_ids":
+{ Args: { "p_key": string,"p_skip"?: boolean }; Returns: (string)[]
+                           },
+"sms_ai_plan_ask":
+{ Args: { "p": Json }; Returns: string
+                           },
+"sms_ai_plan_save":
+{ Args: { "p_error"?: string,"p_id": string,"p_plan": Json }; Returns: undefined
                            },
 "sms_ai_result":
 { Args: { "p_id": string }; Returns: Json

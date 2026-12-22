@@ -1,6 +1,6 @@
 import { assert, assertEquals } from 'jsr:@std/assert@1';
 import type { Deps } from './core.ts';
-import { cleanDrafts, maxLetters, runSms, type SmsJob } from './sms.ts';
+import { cleanDrafts, cleanPlan, maxLetters, runSms, type SmsJob } from './sms.ts';
 
 const job: SmsJob = {
   id: 'j1',
@@ -32,7 +32,7 @@ function deps(answer: Response) {
     fetch: ((input: string | URL | Request, init?: RequestInit) => {
       const url = input instanceof Request ? input.url : String(input);
       if (url.includes('/rest/v1/rpc/')) {
-        if (url.endsWith('sms_ai_save')) saved.push(JSON.parse(String(init?.body)));
+        if (url.endsWith('_save')) saved.push(JSON.parse(String(init?.body)));
         return Promise.resolve(new Response('', { status: 200 }));
       }
       prompt = String(init?.body ?? '');
@@ -122,4 +122,55 @@ Deno.test("the platform's key: taken from the worker's secrets, and a refusal ne
     keys: { claude: 'platform' },
   });
   assertEquals(key, '');
+});
+
+Deno.test('a plan: only groups that were asked about, each once', () => {
+  const x = (key: string, message = 'Hi') => ({ key, why: 'w', message });
+  assertEquals(
+    cleanPlan({ suggestions: [x('hot'), x('hot', 'again'), x('nobody'), x('quiet_14', ' ')] }, [
+      'hot',
+      'quiet_14',
+    ]),
+    [x('hot')],
+  );
+  assertEquals(cleanPlan('no', ['hot']), []);
+});
+
+Deno.test('a plan is asked with group sizes and saved as suggestions', async () => {
+  const f = deps(Response.json({
+    id: 'm',
+    type: 'message',
+    role: 'assistant',
+    model: 'claude-sonnet-5-5',
+    content: [{
+      type: 'text',
+      text:
+        '{"suggestions": [{"key": "hot", "why": "Close to a yes", "message": "Hi {first_name}"}]}',
+    }],
+    stop_reason: 'end_turn',
+    stop_sequence: null,
+    usage: {
+      input_tokens: 1,
+      output_tokens: 1,
+      cache_read_input_tokens: 0,
+      cache_creation_input_tokens: 0,
+    },
+  }));
+  await runSms(f.d, {
+    ...job,
+    ask: {
+      mode: 'plan',
+      question: 'any',
+      language: 'bn',
+      groups: [{ key: 'hot', group: 'active', about: 'likely', count: 12, courses: ['B.Ed'] }],
+      institution: 'Test One',
+      courses: [],
+    },
+  });
+  assertEquals(f.saved[0].p_plan, [{
+    key: 'hot',
+    why: 'Close to a yes',
+    message: 'Hi {first_name}',
+  }]);
+  assert(f.prompt().includes('max_letters') && f.prompt().includes('12'));
 });

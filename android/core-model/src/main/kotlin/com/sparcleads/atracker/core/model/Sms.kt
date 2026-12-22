@@ -203,6 +203,23 @@ object SmsFields {
 
 /** AI drafts for the SMS Center (D313). [status]: pending, working, done or failed. */
 @Serializable
-data class SmsAiResult(val status: String = "pending", val drafts: List<String> = emptyList()) {
+data class SmsAiResult(
+    val status: String = "pending",
+    val drafts: List<String> = emptyList(),
+    /** "What should we SMS today?" (D332): the groups the AI picked, and the ones it left. */
+    val suggestions: List<SmsAiGroup> = emptyList(),
+    val others: List<SmsAiGroup> = emptyList()
+) {
     val waiting: Boolean get() = status == "pending" || status == "working"
 }
+
+/** A group of leads for an SMS today. [group] is active, not_now or admitted; [skipped] got an SMS lately. */
+@Serializable
+data class SmsAiGroup(
+    val key: String,
+    val group: String = "active",
+    val count: Int = 0,
+    val skipped: Int = 0,
+    val why: String = "",
+    val message: String = ""
+)
