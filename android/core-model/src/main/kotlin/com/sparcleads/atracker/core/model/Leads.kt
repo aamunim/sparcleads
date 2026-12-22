@@ -731,7 +731,10 @@ data class ChangeLine(
     @SerialName("lead_id") val leadId: String,
     val lead: String? = null,
     @SerialName("can_restore") val canRestore: Boolean = false,
-    val details: kotlinx.serialization.json.JsonObject? = null
+    val details: kotlinx.serialization.json.JsonObject? = null,
+    /** How many leads one save changed (D356); [leads] names the first 50 of them when there are two or more. */
+    val n: Int = 1,
+    val leads: List<ChangedLead>? = null
 ) {
     /** The merge a "merged" line records (`lead_merges.id`), or null. */
     val mergeId: String?
@@ -751,6 +754,10 @@ data class ChangeLine(
         }
     }
 }
+
+/** A lead on a line of the change log that stands for many. */
+@Serializable
+data class ChangedLead(val id: String, val name: String? = null)
 
 /** The change-log chips in screen order, with their timeline actions (§2.22). */
 enum class ChangeKind(val key: String) {

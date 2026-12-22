@@ -5542,6 +5542,9 @@ isOneToOne: false
 "activity_feed":
 { Args: { "p_before_at"?: string,"p_before_id"?: number,"p_from": string,"p_kinds"?: (string)[],"p_q"?: string,"p_to": string,"p_user"?: string }; Returns: Json
                            },
+"activity_groups":
+{ Args: { "p_before_at"?: string,"p_before_id"?: number,"p_from": string,"p_kinds"?: (string)[],"p_q"?: string,"p_to": string,"p_user"?: string }; Returns: Json
+                           },
 "activity_window":
 { Args: { "p_spec": Json,"p_tz": string }; Returns: {
               "hi": string,"lo": string
