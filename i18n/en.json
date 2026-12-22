@@ -5879,5 +5879,12 @@
   "mem_email_title": "Change the email of %1$s",
   "mem_email_body": "It changes at once, without a confirm link. From then on they sign in with the new email, and password reset mails go there. Check the spelling.",
   "mem_email_new": "New email",
-  "mem_email_now": "Change email now"
+  "mem_email_now": "Change email now",
+  "bld_monthly": "Every month",
+  "bld_month_last": "Last day of the month",
+  "bld_month_day_x": "Day %1$d of the month",
+  "bld_schedule_month_day": "Day of the month",
+  "bld_schedule_mail": "Also send by email",
+  "bld_schedule_mail_hint": "To the address each person signs in with. Someone who turned these notices off gets no email.",
+  "bld_schedule_mail_short": "email"
 }

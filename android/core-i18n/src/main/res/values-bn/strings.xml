@@ -951,6 +951,9 @@
     <string name="bld_many_note">%1$s-এ একাধিক পছন্দ থাকতে পারে, তাই একটি রেকর্ড একাধিক সারিতে গোনা হতে পারে। মোটে সেটি একবারই গোনা হয়।</string>
     <string name="bld_me">আমি</string>
     <string name="bld_measure">কী মাপবে</string>
+    <string name="bld_month_day_x">মাসের %1$d তারিখ</string>
+    <string name="bld_month_last">মাসের শেষ দিন</string>
+    <string name="bld_monthly">প্রতি মাসে</string>
     <string name="bld_no">না</string>
     <string name="bld_none">কিছু না</string>
     <string name="bld_other">অন্যান্য</string>
@@ -964,6 +967,10 @@
     <string name="bld_schedule">নির্ধারিত সময়ে পাঠাও</string>
     <string name="bld_schedule_add">সময় যোগ করো</string>
     <string name="bld_schedule_hour">কয়টায়</string>
+    <string name="bld_schedule_mail">ইমেইলেও পাঠান</string>
+    <string name="bld_schedule_mail_hint">যে ঠিকানায় সাইন ইন করেন সেখানে যাবে। যিনি এই নোটিশ বন্ধ রেখেছেন তিনি ইমেইল পাবেন না।</string>
+    <string name="bld_schedule_mail_short">ইমেইল</string>
+    <string name="bld_schedule_month_day">মাসের কত তারিখ</string>
     <string name="bld_schedule_none">এখনো নির্ধারিত নয়।</string>
     <string name="bld_schedule_note">প্রত্যেকে অ্যাপে যেমন দেখতেন তেমনই রিপোর্টটি নোটিশ হিসেবে পাবেন। ট্যাপ করলে রিপোর্ট খুলবে।</string>
     <string name="bld_schedule_to">কাকে পাঠাবে</string>

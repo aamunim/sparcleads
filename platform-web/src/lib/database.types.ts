@@ -4132,14 +4132,14 @@ isOneToOne: false
                   ]
                 },"report_schedules": {
                   Row: {
-                    "active": boolean,"created_at": string,"frequency": string,"hour": number,"id": string,"institution_id": string,"last_key": string | null,"last_sent_at": string | null,"owner_id": string,"recipients": (string)[],"report_id": string,"weekday": number | null
+                    "active": boolean,"by_email": boolean,"created_at": string,"frequency": string,"hour": number,"id": string,"institution_id": string,"last_key": string | null,"last_sent_at": string | null,"month_day": number | null,"owner_id": string,"recipients": (string)[],"report_id": string,"weekday": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"created_at"?: string,"frequency": string,"hour": number,"id"?: string,"institution_id": string,"last_key"?: string | null,"last_sent_at"?: string | null,"owner_id": string,"recipients": (string)[],"report_id": string,"weekday"?: number | null
+                    "active"?: boolean,"by_email"?: boolean,"created_at"?: string,"frequency": string,"hour": number,"id"?: string,"institution_id": string,"last_key"?: string | null,"last_sent_at"?: string | null,"month_day"?: number | null,"owner_id": string,"recipients": (string)[],"report_id": string,"weekday"?: number | null
                   }
                   Update: {
-                    "active"?: boolean,"created_at"?: string,"frequency"?: string,"hour"?: number,"id"?: string,"institution_id"?: string,"last_key"?: string | null,"last_sent_at"?: string | null,"owner_id"?: string,"recipients"?: (string)[],"report_id"?: string,"weekday"?: number | null
+                    "active"?: boolean,"by_email"?: boolean,"created_at"?: string,"frequency"?: string,"hour"?: number,"id"?: string,"institution_id"?: string,"last_key"?: string | null,"last_sent_at"?: string | null,"month_day"?: number | null,"owner_id"?: string,"recipients"?: (string)[],"report_id"?: string,"weekday"?: number | null
                   }
                   Relationships: [
                     {

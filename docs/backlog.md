@@ -38,7 +38,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Billing: SMS/AI from wallets, Nagad, SSLCommerz, refunds, auto-renewal, bKash IPN.
 - Lead sources: Facebook Lead Ads, Google Sheets.
 - Messaging: rest of email, SMS Center filters and delivery reports, AI SMS writing, OTP login by SMS.
-- Reports: Report Builder charts, export, scheduled delivery.
+- Reports: Report Builder charts and export done in D195–D196, scheduled delivery in D197 and D311 (monthly, email). Still open: Excel/PDF attached to the email, WhatsApp to staff.
 - Self-service page: form completion, paper upload, test booking, offer acceptance, payment.
 - Event mode: offline capture, QR poster, event compare.
 - Technical: Hilt, AGP 9 / Gradle 9; per-level academic years.
@@ -74,7 +74,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Lead sources: Facebook Lead Ads, Google Sheets.
 - Console: Bangla/English switch, "credits low" attention item, links from dead webhooks / failed SMS to the institution.
 - Messaging: rest of email channel, SMS Center filters and delivery reports, AI SMS writing.
-- Reports: Report Builder charts, export, scheduled delivery.
+- Reports: Report Builder charts and export done in D195–D196, scheduled delivery in D197 and D311 (monthly, email). Still open: Excel/PDF attached to the email, WhatsApp to staff.
 - Other: rest of self-service, referral extras, rest of event mode, more AI extras.
 
 ## 4. Owner tasks (not code)
