@@ -6274,5 +6274,9 @@
   "fref_st_done": "Given back",
   "fref_st_failed": "Refund failed",
   "fref_st_unknown": "Refund: look in the gateway's panel",
-  "fref_st_going": "Refund on its way"
+  "fref_st_going": "Refund on its way",
+  "gs_view": "Leads of a list view",
+  "gs_view_none": "No view",
+  "gs_view_on": "The sheet gets the leads this view shows in the Leads list. When the view changes, the sheet follows.",
+  "gs_view_hint": "Choose a view saved in the Leads list, or a stage and a source below."
 }

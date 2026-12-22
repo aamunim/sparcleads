@@ -2630,6 +2630,10 @@
     <string name="gs_sub">গুগল ফর্মের উত্তর থেকে লিড, আর লিডের তালিকা শিটে</string>
     <string name="gs_tab">ট্যাব</string>
     <string name="gs_title">গুগল শিট</string>
+    <string name="gs_view">তালিকার যে ভিউয়ের লিড</string>
+    <string name="gs_view_hint">লিড তালিকায় রাখা একটি ভিউ বেছে নিন, অথবা নিচে ধাপ ও সোর্স বাছুন।</string>
+    <string name="gs_view_none">ভিউ ছাড়া</string>
+    <string name="gs_view_on">লিড তালিকায় এই ভিউ যেসব লিড দেখায়, শিটে সেগুলোই যাবে। ভিউ বদলালে শিটও বদলাবে।</string>
     <string name="gs_waiting">%1$dটা সারিতে ফোন নম্বর নেই</string>
     <string name="gs_written">%1$dটা লিড লেখা হয়েছে</string>
     <string name="help_cat_admission">ভর্তি</string>

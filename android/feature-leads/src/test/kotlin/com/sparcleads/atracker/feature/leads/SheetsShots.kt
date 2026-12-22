@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.sparcleads.atracker.core.model.FbOption
 import com.sparcleads.atracker.core.model.SheetLink
 import com.sparcleads.atracker.core.model.SheetLinks
 import com.sparcleads.atracker.core.ui.AppTheme
@@ -60,6 +61,15 @@ class SheetsShots {
                         listOf("name", "stage"),
                         onToggle = {
                         }
+                    )
+                    SheetWhich(
+                        d.copy(views = listOf(FbOption("v1", "Hot, not called for 7 days"), FbOption("v2", "Overdue"))),
+                        view = "v1",
+                        stage = null,
+                        source = null,
+                        onView = {},
+                        onStage = {},
+                        onSource = {}
                     )
                 }
             }

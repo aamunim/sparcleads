@@ -36,7 +36,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 
 **Extras left for later**
 - Billing: charging the renewal automatically (needs a contract with bKash or SSLCommerz, D324), Nagad refunds through the gateway (needs Nagad's own refund document, D335).
-- Lead sources: a saved list view as the filter of a Google Sheet (Facebook Lead Ads done in D325, Google Sheets in D326; both need the platform's keys).
+- Lead sources: Facebook Lead Ads (D325) and Google Sheets (D326, D336) are done; both wait for the platform's keys.
 - Messaging: email done in D314, D315 and D331; AI drafts and SMS sign-in in D313, the AI picking whom to SMS in D332.
 - Reports: Report Builder charts and export done in D195–D196, scheduled delivery in D197 and D311 (monthly, email), Excel and PDF with the email in D330. Still open: WhatsApp to staff.
 - Self-service page: downloads, QR and "Continue your application" (form and papers: D316; test and offer: D317; payment: D318, needs the institution's bKash merchant account).
@@ -71,7 +71,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 
 ## 3. Earlier backlog
 - Billing: SMS and AI from wallets done in D321, delivery reports for the platform's SMS in D331; still open: email staff on new support message; support voice notes and three-finger screenshot in the app.
-- Lead sources: a saved list view as the filter of a Google Sheet (Facebook Lead Ads done in D325, Google Sheets in D326; both need the platform's keys).
+- Lead sources: Facebook Lead Ads (D325) and Google Sheets (D326, D336) are done; both wait for the platform's keys.
 - [x] Console: database errors in Bangla, institutions low on credit, whose webhooks and SMS failed (D329).
 - Messaging: email done in D314 and D315; SMS Center filters and delivery reports done in D312, AI drafts in D313.
 - Reports: Report Builder charts and export done in D195–D196, scheduled delivery in D197 and D311 (monthly, email), Excel and PDF with the email in D330. Still open: WhatsApp to staff.

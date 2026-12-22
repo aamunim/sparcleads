@@ -2630,6 +2630,10 @@
     <string name="gs_sub">Google Forms answers become leads; leads are written to a sheet</string>
     <string name="gs_tab">Tab</string>
     <string name="gs_title">Google Sheets</string>
+    <string name="gs_view">Leads of a list view</string>
+    <string name="gs_view_hint">Choose a view saved in the Leads list, or a stage and a source below.</string>
+    <string name="gs_view_none">No view</string>
+    <string name="gs_view_on">The sheet gets the leads this view shows in the Leads list. When the view changes, the sheet follows.</string>
     <string name="gs_waiting">%1$d rows without a phone number</string>
     <string name="gs_written">%1$d leads written</string>
     <string name="help_cat_admission">Admission</string>

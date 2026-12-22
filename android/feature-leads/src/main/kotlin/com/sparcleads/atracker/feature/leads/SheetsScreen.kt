@@ -203,6 +203,7 @@ private fun SheetEditor(k: SheetLink, d: SheetLinks, onDismiss: () -> Unit, onDo
     var course by remember(k.id) { mutableStateOf(k.courseId) }
     var source by remember(k.id) { mutableStateOf(if (k.isIn) k.sourceId else k.filters.sourceId) }
     var stage by remember(k.id) { mutableStateOf(k.filters.stageId) }
+    var view by remember(k.id) { mutableStateOf(k.filters.viewId) }
     var takeOld by remember(k.id) { mutableStateOf(!k.skipOld) }
     var columns by remember(k.id) { mutableStateOf(k.columns) }
     var every by remember(k.id) { mutableStateOf(k.every) }
@@ -217,8 +218,9 @@ private fun SheetEditor(k: SheetLink, d: SheetLinks, onDismiss: () -> Unit, onDo
             put("columns", buildJsonArray { columns.forEach { add(JsonPrimitive(it)) } })
             put("every", every)
             putJsonObject("filters") {
-                put("stage_id", stage)
-                put("source_id", source)
+                put("view_id", view)
+                put("stage_id", stage.takeIf { view == null })
+                put("source_id", source.takeIf { view == null })
             }
         }
     }
@@ -287,8 +289,7 @@ private fun SheetEditor(k: SheetLink, d: SheetLinks, onDismiss: () -> Unit, onDo
                         FilterPill(stringResource(S.string.gs_hour), selected = every == "hour", onClick = { every = "hour" })
                         FilterPill(stringResource(S.string.gs_day), selected = every == "day", onClick = { every = "day" })
                     }
-                    OptionPick(stringResource(S.string.gs_stage), stringResource(S.string.gs_all), d.stages, stage) { stage = it }
-                    OptionPick(stringResource(S.string.gs_source), stringResource(S.string.gs_all), d.sources, source) { source = it }
+                    SheetWhich(d, view, stage, source, onView = { view = it }, onStage = { stage = it }, onSource = { source = it })
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -298,6 +299,31 @@ private fun SheetEditor(k: SheetLink, d: SheetLinks, onDismiss: () -> Unit, onDo
             }
             Text(stringResource(S.string.gs_remove_hint), style = At.type.bodySmall, color = At.colors.textMuted)
         }
+    }
+}
+
+/** Which leads the sheet gets: a saved view of the Leads list, or a stage and a source (D336). */
+@Composable
+internal fun SheetWhich(
+    d: SheetLinks,
+    view: String?,
+    stage: String?,
+    source: String?,
+    onView: (String?) -> Unit,
+    onStage: (String?) -> Unit,
+    onSource: (String?) -> Unit
+) {
+    if (d.views.isNotEmpty()) {
+        OptionPick(stringResource(S.string.gs_view), stringResource(S.string.gs_view_none), d.views, view, onView)
+        Text(
+            stringResource(if (view != null) S.string.gs_view_on else S.string.gs_view_hint),
+            style = At.type.bodySmall,
+            color = At.colors.textMuted
+        )
+    }
+    if (view == null) {
+        OptionPick(stringResource(S.string.gs_stage), stringResource(S.string.gs_all), d.stages, stage, onStage)
+        OptionPick(stringResource(S.string.gs_source), stringResource(S.string.gs_all), d.sources, source, onSource)
     }
 }
 
