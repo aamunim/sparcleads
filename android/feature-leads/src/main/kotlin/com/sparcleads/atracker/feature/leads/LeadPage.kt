@@ -58,6 +58,7 @@ import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.RecentContact
 import com.sparcleads.atracker.core.model.SameNumberLead
 import com.sparcleads.atracker.core.model.Stage
+import com.sparcleads.atracker.core.model.StageCheck
 import com.sparcleads.atracker.core.ui.ActionCircle
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
@@ -198,10 +199,12 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
         }
     }
 
-    fun move(stage: Stage, note: String?, dueAt: String?, onDone: () -> Unit) {
+    suspend fun stageCheck(stage: Stage): Result<StageCheck> = repo.stageCheck(id, stage.id)
+
+    fun move(stage: Stage, note: String?, dueAt: String?, override: Boolean = false, onDone: () -> Unit) {
         val current = stage.id == _state.value.detail?.lead?.stageId
         act((if (current) S.string.pipe_updated else S.string.pipe_moved) to stage.name, onDone) {
-            repo.moveStage(id, stage.id, note?.ifBlank { null }, dueAt)
+            repo.moveStage(id, stage.id, note?.ifBlank { null }, dueAt, override)
         }
     }
 

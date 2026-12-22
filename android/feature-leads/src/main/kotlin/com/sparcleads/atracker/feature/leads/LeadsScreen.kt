@@ -624,7 +624,7 @@ private fun LeadCard(
             DotLine(stringResource(S.string.lcard_on_call, k.byName ?: "—", k.minutes), c.danger.fg)
         }
         val last = LeadTime.parse(row.lastContactedAt)
-        val stale = staleDaysFor(last, now, state.staleDays, open = !closed)
+        val stale = staleDaysFor(last, now, stage?.staleDays ?: state.staleDays, open = !closed)
         if (stale != null) DotLine(stringResource(S.string.lcard_stale, stale), c.warn.fg)
         row.activity?.let { h ->
             val af = state.query.filters.activity
@@ -747,7 +747,7 @@ private fun ClassicLeadRow(
             }
         }
         if (row.starred) Icon(AtIcons.Star, null, Modifier.size(16.dp), tint = c.warn.strong)
-        staleDaysFor(LeadTime.parse(row.lastContactedAt), now, state.staleDays, open = !closed)?.let { d ->
+        staleDaysFor(LeadTime.parse(row.lastContactedAt), now, stage?.staleDays ?: state.staleDays, open = !closed)?.let { d ->
             Text(stringResource(S.string.lcard_stale_short, d), style = At.type.bodySmall, color = c.warn.fg, maxLines = 1)
         }
         nextCallPill(row, group, zone, closed)?.let { (text, t) -> Pill(text, t) }

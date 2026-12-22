@@ -4,6 +4,7 @@ import com.sparcleads.atracker.shared.BdMobile
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 /** One card of the Leads tab (`leads_list` rows, spec §2.4). */
 @Serializable
@@ -136,6 +137,29 @@ data class DuplicateLead(
 )
 
 /** Rows of the lookup lists the form and cards need (§2.1.3). */
+
+/** One thing a stage asks for (§2.30): a paper (with [paperId]), a filled [field] or a campus visit. */
+@Serializable
+data class StageRequirement(val type: String, @SerialName("paper_id") val paperId: String? = null, val field: String? = null) {
+    fun toJson(): JsonObject = JsonObject(
+        listOfNotNull(
+            "type" to JsonPrimitive(type),
+            paperId?.let { "paper_id" to JsonPrimitive(it) },
+            field?.let { "field" to JsonPrimitive(it) }
+        ).toMap()
+    )
+
+    companion object {
+        /** The built-in lead fields a stage may ask for; own fields are "custom:<key>". */
+        val FIELDS = listOf("phone", "email", "area", "course")
+        const val MAX = 10
+    }
+}
+
+/** `stage_check`: what this lead still lacks for a stage, and whether I may move it anyway. */
+@Serializable
+data class StageCheck(val missing: List<String> = emptyList(), @SerialName("can_override") val canOverride: Boolean = false)
+
 @Serializable
 data class Stage(
     val id: String,
@@ -150,7 +174,11 @@ data class Stage(
     @SerialName("date_label") val dateLabel: String? = null,
     @SerialName("note_required") val noteRequired: Boolean = false,
     @SerialName("follow_up_days") val followUpDays: Int? = null,
-    @SerialName("course_ids") val courseIds: List<String>? = null
+    @SerialName("course_ids") val courseIds: List<String>? = null,
+    /** What the lead needs before entering this stage (D303). */
+    val requirements: List<StageRequirement> = emptyList(),
+    /** After this many days without contact a lead here is stale; null = the institution's setting. */
+    @SerialName("stale_days") val staleDays: Int? = null
 ) {
     val isOpen: Boolean get() = kind == "open"
 
@@ -544,6 +572,8 @@ data class ListItem(
     @SerialName("date_label") val dateLabel: String? = null,
     @SerialName("note_required") val noteRequired: Boolean = false,
     @SerialName("follow_up_days") val followUpDays: Int? = null,
+    val requirements: List<StageRequirement> = emptyList(),
+    @SerialName("stale_days") val staleDays: Int? = null,
     /** Campaigns (D240): where the leads come from, what it cost and when it ran. */
     @SerialName("source_id") val sourceId: String? = null,
     val cost: Double? = null,

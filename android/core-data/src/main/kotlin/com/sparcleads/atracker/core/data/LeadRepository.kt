@@ -202,6 +202,7 @@ import com.sparcleads.atracker.core.model.SmsSender
 import com.sparcleads.atracker.core.model.SmsTestResult
 import com.sparcleads.atracker.core.model.SmsTestSent
 import com.sparcleads.atracker.core.model.Stage
+import com.sparcleads.atracker.core.model.StageCheck
 import com.sparcleads.atracker.core.model.StructCopyResult
 import com.sparcleads.atracker.core.model.Structure
 import com.sparcleads.atracker.core.model.StudentRefPreview
@@ -450,15 +451,25 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     suspend fun pipeline(leadId: String): Result<LeadPipeline> = api.rpc("lead_pipeline", buildJsonObject { put("p_lead_id", leadId) })
 
-    suspend fun moveStage(leadId: String, stageId: String, note: String?, dueAt: String?): Result<MoveResult> = api.rpc(
-        "move_lead_stage",
+    suspend fun stageCheck(leadId: String, stageId: String): Result<StageCheck> = api.rpc(
+        "stage_check",
         buildJsonObject {
             put("p_lead_id", leadId)
             put("p_stage_id", stageId)
-            put("p_note", note)
-            put("p_due_at", dueAt)
         }
     )
+
+    suspend fun moveStage(leadId: String, stageId: String, note: String?, dueAt: String?, override: Boolean = false): Result<MoveResult> =
+        api.rpc(
+            "move_lead_stage",
+            buildJsonObject {
+                put("p_lead_id", leadId)
+                put("p_stage_id", stageId)
+                put("p_note", note)
+                put("p_due_at", dueAt)
+                if (override) put("p_override", true)
+            }
+        )
 
     suspend fun markLost(
         leadId: String,

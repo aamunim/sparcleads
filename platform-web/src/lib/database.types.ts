@@ -3617,14 +3617,14 @@ isOneToOne: false
                   ]
                 },"pipeline_stages": {
                   Row: {
-                    "ask_date": boolean,"color": string | null,"counts_as_interested": boolean,"counts_as_ready": boolean,"course_ids": (string)[] | null,"date_label": string | null,"follow_up_days": number | null,"id": string,"institution_id": string,"is_active": boolean,"is_system": boolean,"key": string,"kind": string,"name": string,"name_bn": string | null,"note_required": boolean,"sort_order": number,"updated_at": string
+                    "ask_date": boolean,"color": string | null,"counts_as_interested": boolean,"counts_as_ready": boolean,"course_ids": (string)[] | null,"date_label": string | null,"follow_up_days": number | null,"id": string,"institution_id": string,"is_active": boolean,"is_system": boolean,"key": string,"kind": string,"name": string,"name_bn": string | null,"note_required": boolean,"requirements": Json,"sort_order": number,"stale_days": number | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ask_date"?: boolean,"color"?: string | null,"counts_as_interested": boolean,"counts_as_ready": boolean,"course_ids"?: (string)[] | null,"date_label"?: string | null,"follow_up_days"?: number | null,"id"?: string,"institution_id": string,"is_active"?: boolean,"is_system"?: boolean,"key": string,"kind"?: string,"name": string,"name_bn"?: string | null,"note_required"?: boolean,"sort_order"?: number,"updated_at"?: string
+                    "ask_date"?: boolean,"color"?: string | null,"counts_as_interested": boolean,"counts_as_ready": boolean,"course_ids"?: (string)[] | null,"date_label"?: string | null,"follow_up_days"?: number | null,"id"?: string,"institution_id": string,"is_active"?: boolean,"is_system"?: boolean,"key": string,"kind"?: string,"name": string,"name_bn"?: string | null,"note_required"?: boolean,"requirements"?: Json,"sort_order"?: number,"stale_days"?: number | null,"updated_at"?: string
                   }
                   Update: {
-                    "ask_date"?: boolean,"color"?: string | null,"counts_as_interested"?: boolean,"counts_as_ready"?: boolean,"course_ids"?: (string)[] | null,"date_label"?: string | null,"follow_up_days"?: number | null,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"is_system"?: boolean,"key"?: string,"kind"?: string,"name"?: string,"name_bn"?: string | null,"note_required"?: boolean,"sort_order"?: number,"updated_at"?: string
+                    "ask_date"?: boolean,"color"?: string | null,"counts_as_interested"?: boolean,"counts_as_ready"?: boolean,"course_ids"?: (string)[] | null,"date_label"?: string | null,"follow_up_days"?: number | null,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"is_system"?: boolean,"key"?: string,"kind"?: string,"name"?: string,"name_bn"?: string | null,"note_required"?: boolean,"requirements"?: Json,"sort_order"?: number,"stale_days"?: number | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -6336,7 +6336,7 @@ isOneToOne: false
 { Args: { "p_key": string }; Returns: boolean
                            },
 "move_lead_stage":
-{ Args: { "p_due_at"?: string,"p_lead_id": string,"p_note"?: string,"p_stage_id": string }; Returns: Json
+{ Args: { "p_due_at"?: string,"p_lead_id": string,"p_note"?: string,"p_override"?: boolean,"p_stage_id": string }; Returns: Json
                            },
 "my_announcements":
 { Args: { "p_app_version"?: string }; Returns: Json
@@ -7152,6 +7152,9 @@ isOneToOne: false
                            },
 "staff_sms_status":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"stage_check":
+{ Args: { "p_lead_id": string,"p_stage_id": string }; Returns: Json
                            },
 "star_lead":
 { Args: { "p_lead_id": string,"p_on": boolean }; Returns: undefined

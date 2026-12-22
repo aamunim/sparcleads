@@ -200,6 +200,7 @@
     <string name="act_rating">Rating changed</string>
     <string name="act_received">Received</string>
     <string name="act_reopened">Reopened</string>
+    <string name="act_requirements_skipped">Moved without what the stage needs</string>
     <string name="act_restored">Restored</string>
     <string name="act_rule_applied">⚙️ Automation rule</string>
     <string name="act_saved">Saved.</string>
@@ -5048,6 +5049,18 @@
     <string name="st_staff_many_yes">A member can be limited to several branches.</string>
     <string name="st_taken">%1$s admitted</string>
     <string name="st_title">Structure</string>
+    <string name="stage_missing">Still needed: %1$s</string>
+    <string name="stage_move_anyway">Move anyway (write why)</string>
+    <string name="stage_need_area">Area</string>
+    <string name="stage_need_course">Course</string>
+    <string name="stage_need_email">Email</string>
+    <string name="stage_need_phone">Phone number</string>
+    <string name="stage_need_visit">Campus visit</string>
+    <string name="stage_needs">Needed before a lead enters</string>
+    <string name="stage_needs_count">%1$d needed first</string>
+    <string name="stage_stale">Stale without contact after</string>
+    <string name="stage_stale_default">As usual</string>
+    <string name="stage_stale_mark">Stale after %1$d days</string>
     <string name="stsec_codes">%1$d codes left</string>
     <string name="stsec_devices">%1$d devices here</string>
     <string name="stsec_due">Two-step due</string>
