@@ -53,6 +53,7 @@ import com.sparcleads.atracker.core.model.CaptureResult
 import com.sparcleads.atracker.core.model.ClosePlan
 import com.sparcleads.atracker.core.model.EventDetail
 import com.sparcleads.atracker.core.model.EventDraft
+import com.sparcleads.atracker.core.model.EventFollowOptions
 import com.sparcleads.atracker.core.model.EventLeadRow
 import com.sparcleads.atracker.core.model.EventLink
 import com.sparcleads.atracker.core.model.EventOffline
@@ -233,12 +234,14 @@ fun EventEditScreen(repo: LeadRepository, id: String?, lookups: Lookups, zone: Z
     var end by remember { mutableStateOf("") }
     var people by remember { mutableStateOf<List<HandoverPerson>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
+    var options by remember { mutableStateOf<EventFollowOptions?>(null) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val c = At.colors
     BackHandler(onBack = onBack)
     LaunchedEffect(id) {
         repo.handoverPeople().onSuccess { people = it }
+        repo.eventFollowOptions().onSuccess { options = it }
         if (id == null) {
             val today = LocalDate.now(zone)
             start = "$today 10:00"
@@ -344,6 +347,7 @@ fun EventEditScreen(repo: LeadRepository, id: String?, lookups: Lookups, zone: Z
                     draft = d.copy(assignMode = k)
                 }, label = { Text(stringResource(label)) })
             }
+            EventFollowEdit(d.follow, options) { draft = d.copy(follow = it) }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(S.string.ev_f_qr), Modifier.weight(1f), style = At.type.body, color = c.text)
                 Switch(checked = d.qrEnabled, onCheckedChange = { draft = d.copy(qrEnabled = it) })
@@ -489,6 +493,7 @@ fun EventScreen(
                     }, modifier = Modifier.weight(1f)) { Text(stringResource(S.string.ev_close)) }
                 }
             }
+            e.follow?.takeIf { it.on }?.let { EventFollowCard(it) }
             report?.let { r -> EventReportCard(r, bangla) }
             if (leads.isNotEmpty()) {
                 CapText(stringResource(S.string.ev_leads))

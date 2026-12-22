@@ -74,6 +74,7 @@ import com.sparcleads.atracker.core.model.EmailPreview
 import com.sparcleads.atracker.core.model.EmailState
 import com.sparcleads.atracker.core.model.EventCompare
 import com.sparcleads.atracker.core.model.EventDetail
+import com.sparcleads.atracker.core.model.EventFollowOptions
 import com.sparcleads.atracker.core.model.EventLeadRow
 import com.sparcleads.atracker.core.model.EventReport
 import com.sparcleads.atracker.core.model.EventRow
@@ -3965,6 +3966,10 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun selfFormReopen(leadId: String): Result<Unit> = api.rpcUnit("self_form_reopen", buildJsonObject { put("p_lead", leadId) })
 
     suspend fun selfSessionsEnd(leadId: String): Result<Int> = api.rpc("self_sessions_end", buildJsonObject { put("p_lead", leadId) })
+
+    suspend fun eventsToday(): Result<List<EventRow>> = api.rpc("events_today")
+
+    suspend fun eventFollowOptions(): Result<EventFollowOptions> = api.rpc("event_follow_options")
 
     suspend fun eventsAccess(): Result<EventsAccess> = api.rpc("events_access")
 

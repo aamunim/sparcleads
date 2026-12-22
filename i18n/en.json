@@ -6239,5 +6239,22 @@
   "ssc_days": "%1$d days",
   "ssc_code": "Ask for the code before showing anything",
   "ssc_code_d": "Off: name, course and steps show without a code",
-  "ssc_keep": "Keep the link working after Not Now"
+  "ssc_keep": "Keep the link working after Not Now",
+  "evf_title": "After the event",
+  "evf_call": "Set the next call for every visitor",
+  "evf_call_d": "On the next working day, at this time. A lead that already has a next call keeps it.",
+  "evf_hot": "Call hot leads the same evening",
+  "evf_hot_d": "One hour after the event, up to 9 PM",
+  "evf_sms": "Thank-you SMS, two hours after the event",
+  "evf_sms_none": "No SMS",
+  "evf_sms_off": "SMS is off for this institution, so nothing will be sent.",
+  "evf_no_template": "Make a shared SMS template first.",
+  "evf_calls_done": "Next call set for %1$d leads",
+  "evf_calls_plan": "Every visitor gets a call on the next working day at %1$s",
+  "evf_sent": "SMS made for %1$d leads",
+  "evf_sms_plan": "SMS: %1$s",
+  "evf_not_sent": "%1$d did not get one (opted out, no number, or the message limit)",
+  "evf_live": "Event now",
+  "evf_today": "Event today",
+  "evf_leads": "%1$d leads"
 }
