@@ -69,7 +69,7 @@ declare
     inst uuid := public.current_institution_id();
     s public.pipeline_stages;
     t public.pipeline_stages;
-    courses uuid[];
+    kept uuid[];
     moving uuid[];
 begin
     if inst is null or not public.can_write() or not public.has_permission('settings.manage') then
@@ -86,9 +86,9 @@ begin
         if not exists (select 1 from public.courses where id = p_course_id and institution_id = inst) then
             raise exception 'Unknown reference.' using errcode = '22023';
         end if;
-        courses := array(select c from unnest(coalesce(s.course_ids,
+        kept := array(select c from unnest(coalesce(s.course_ids,
             array(select id from public.courses where institution_id = inst))) c where c <> p_course_id);
-        if cardinality(courses) = 0 then
+        if cardinality(kept) = 0 then
             raise exception 'No other course uses "%". Switch the stage off instead.', s.name using errcode = '22023';
         end if;
     end if;
@@ -114,7 +114,7 @@ begin
     if p_course_id is null then
         update public.pipeline_stages set is_active = false, updated_at = now() where id = s.id;
     else
-        update public.pipeline_stages set course_ids = courses, updated_at = now() where id = s.id;
+        update public.pipeline_stages set course_ids = kept, updated_at = now() where id = s.id;
     end if;
     perform private.config_version(inst, 'lookups', 'pipeline_stages:' || s.id, null,
         jsonb_build_object('retired_course', p_course_id, 'moved_to', t.id, 'moved', cardinality(moving)));
@@ -134,7 +134,7 @@ as $$
 declare
     inst uuid := public.current_institution_id();
     s public.pipeline_stages;
-    courses uuid[];
+    kept uuid[];
 begin
     if inst is null or not public.can_write() or not public.has_permission('settings.manage') then
         raise exception 'You don''t have permission to change lists.' using errcode = '42501';
@@ -146,12 +146,12 @@ begin
     if s.course_ids is null or p_course_id = any (s.course_ids) then
         return;
     end if;
-    courses := s.course_ids || p_course_id;
-    if not exists (select 1 from public.courses where institution_id = inst and id <> all (courses)) then
-        courses := null;
+    kept := s.course_ids || p_course_id;
+    if not exists (select 1 from public.courses where institution_id = inst and id <> all (kept)) then
+        kept := null;
     end if;
-    update public.pipeline_stages set course_ids = courses, updated_at = now() where id = s.id;
-    perform private.config_version(inst, 'lookups', 'pipeline_stages:' || s.id, null, jsonb_build_object('course_ids', courses));
+    update public.pipeline_stages set course_ids = kept, updated_at = now() where id = s.id;
+    perform private.config_version(inst, 'lookups', 'pipeline_stages:' || s.id, null, jsonb_build_object('course_ids', kept));
 end
 $$;
 revoke execute on function public.stage_use(uuid, uuid) from public, anon;
