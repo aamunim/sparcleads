@@ -50,6 +50,7 @@ class TestSlotsShots {
             "Science test",
             courseId = "c",
             bookingOpen = true,
+            remindSms = true,
             slots = listOf(
                 TestSlot("1", "2027-01-15T04:00:00Z", "মূল ক্যাম্পাস", 40, 40),
                 TestSlot("2", "2027-01-16T04:00:00Z", null, 40, 12)
@@ -61,7 +62,7 @@ class TestSlotsShots {
                     Modifier.fillMaxWidth().background(At.colors.background).padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    TestSlotsBlock(test, zone) {}
+                    TestSlotsBlock(test, zone, onRemind = {}) {}
                     AtCard {
                         LeadTestLine(
                             LeadTest(

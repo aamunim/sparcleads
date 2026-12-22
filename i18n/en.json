@@ -6375,5 +6375,7 @@
   "act_double_call": "Called although someone had just called",
   "act_call_lock_override": "Called while someone else was calling",
   "act_re_enquiry": "Asked again",
-  "act_api": "From another program"
+  "act_api": "From another program",
+  "slot_remind": "Remind by SMS the day before",
+  "slot_remind_hint": "From 5 PM, to everyone who has a date, with the time, place and admit card number. Your SMS balance is used."
 }

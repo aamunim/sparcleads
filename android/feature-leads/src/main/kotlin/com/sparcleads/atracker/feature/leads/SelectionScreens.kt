@@ -1010,6 +1010,14 @@ fun TestScreen(
             busy = false
         }
     }
+
+    // no reload here: it would throw away marks that are typed but not saved
+    fun remind(on: Boolean) {
+        error = null
+        scope.launch {
+            repo.setTestReminder(id, on).onSuccess { test = test?.copy(remindSms = on) }.onFailure { error = it.message }
+        }
+    }
     val c = At.colors
     val t = test
     ScreenFrame(
@@ -1087,7 +1095,13 @@ fun TestScreen(
                 }
             }
             if (t.slots.isNotEmpty() || t.canManage && t.status == "draft") {
-                TestSlotsBlock(t, zone, onEdit = if (t.canManage && t.status == "draft") ({ slotsOpen = true }) else null)
+                val open = t.canManage && t.status == "draft"
+                TestSlotsBlock(
+                    t,
+                    zone,
+                    onRemind = if (open) ::remind else null,
+                    onEdit = if (open) ({ slotsOpen = true }) else null
+                )
             }
             if (t.status == "draft") Text(stringResource(S.string.sel_test_add_hint), style = At.type.bodySmall, color = c.textMuted)
             if (t.candidates.isEmpty()) {
