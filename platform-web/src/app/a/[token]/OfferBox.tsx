@@ -9,7 +9,7 @@ import { answerOffer } from './actions';
 const box: React.CSSProperties = { display: 'block', width: '100%', padding: 10, fontSize: 16, boxSizing: 'border-box' };
 
 // Accept the offer with the full name typed, or decline it with a reason. Either is final here.
-export default function OfferBox({ token }: { token: string }) {
+export default function OfferBox({ token, terms }: { token: string; terms: boolean }) {
   const w = useSay();
   const lang = usePageLang();
   const router = useRouter();
@@ -45,7 +45,11 @@ export default function OfferBox({ token }: { token: string }) {
       {accept && (
         <label style={{ display: 'flex', flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
           <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-          <span>{w('আমি ভর্তির প্রস্তাবটি পড়েছি এবং নিচ্ছি।', 'I have read the admission offer and accept it.')}</span>
+          <span>
+            {terms
+              ? w('আমি ভর্তির প্রস্তাব ও শর্ত পড়েছি এবং মেনে নিচ্ছি।', 'I have read the admission offer and its conditions, and accept them.')
+              : w('আমি ভর্তির প্রস্তাবটি পড়েছি এবং নিচ্ছি।', 'I have read the admission offer and accept it.')}
+          </span>
         </label>
       )}
       {error && (

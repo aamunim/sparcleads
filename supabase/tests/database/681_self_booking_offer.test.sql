@@ -1,7 +1,7 @@
 -- The applicant books a time for the admission test and answers the offer (§6.4.4 4-5, D317).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(41);
+select plan(52);
 
 insert into auth.users (id, email) values
     ('a0000000-0000-4000-8000-00000000000a', 'asha@test.invalid'),
@@ -123,6 +123,22 @@ set local role anon;
 select set_config('request.jwt.claims', '', true);
 select is(pg_temp.info(1) #>> '{offer,can_answer}', 'true', 'the offer can be answered');
 select is(public.self_info((select v from t where name = 'tok1'), null) #>> '{offer,can_answer}', 'false', 'not before the code');
+-- the letter and the conditions (D365)
+select ok(pg_temp.info(1) #> '{offer,letter}' is null and pg_temp.info(1) #> '{offer,terms}' is null, 'no letter and no conditions until the institution sets them');
+select is(public.self_document((select v from t where name = 'tok1'), 'session-secret-l1', 'offer'), null, 'and the letter cannot be opened');
+set local role authenticated;
+select pg_temp.as_user('a');
+select lives_ok($$ select public.set_setting('self_service', '{"expiry_days": 30, "offer_letter": true, "offer_terms_bn": "ফি ফেরত নেই", "offer_terms_en": " "}', 0) $$, 'an admin turns the letter on and writes the conditions');
+set local role anon;
+select set_config('request.jwt.claims', '', true);
+select is(pg_temp.info(1) #>> '{offer,letter}', 'true', 'a selected applicant can open the letter');
+select is(pg_temp.info(1) #> '{offer,terms}', '{"bn": "ফি ফেরত নেই"}', 'and sees the conditions that were written');
+select ok(x #> '{offer,letter}' is null and x #> '{offer,terms}' is null, 'neither before the code')
+from public.self_info((select v from t where name = 'tok1'), null) x;
+select is(public.self_document((select v from t where name = 'tok1'), null, 'offer'), null, 'nor the letter itself');
+insert into t select 'letter', public.self_document((select v from t where name = 'tok1'), 'session-secret-l1', 'offer') ->> 'number';
+select ok((select v from t where name = 'letter') <> '', 'opening it makes a numbered letter');
+select is(public.self_document((select v from t where name = 'tok1'), 'session-secret-l1', 'offer') ->> 'number', (select v from t where name = 'letter'), 'the same one the next time');
 select is(pg_temp.answer(1, true, 'x'), 'name', 'accepting needs the full name');
 select is(pg_temp.answer(2, false, ' '), 'reason', 'declining needs a reason');
 select is(pg_temp.answer(1, true, 'Afsana Akter'), 'ok', 'the applicant accepts');
@@ -133,6 +149,11 @@ reset role;
 select is((select s.kind || '/' || r.name from public.leads l join public.pipeline_stages s on s.id = l.stage_id join public.lost_reasons r on r.id = l.lost_reason_id
            where l.id = pg_temp.s('l2')), 'lost/Declined offer', 'declining moves the lead to Not Now');
 select is((select typed_name from public.offer_answers where lead_id = pg_temp.s('l1')), 'Afsana Akter', 'the typed name is kept');
+select is((select terms ->> 'bn' from public.offer_answers where lead_id = pg_temp.s('l1')), 'ফি ফেরত নেই', 'with the conditions as they were');
+select ok(private.self_offer_letter(l, 'selected', 'accepted', now() - interval '1 day') and not private.self_offer_letter(l, 'selected', 'declined', null)
+    and not private.self_offer_letter(l, 'selected', null, now() - interval '1 day') and not private.self_offer_letter(l, 'waitlist', null, null)
+    and not private.self_offer_letter(l, null, null, null), 'the letter stays after accepting, and is not for a late, declined or waiting applicant')
+from public.leads l where l.id = pg_temp.s('l1');
 select is((select count(*)::int from public.notifications where user_id = 'c0000000-0000-4000-8000-00000000000c' and kind = 'self_service' and data ->> 'lead_id' = pg_temp.s('l1')::text
            and (title like '%offer%' or title like '%প্রস্তাব%')), 1, 'the counsellor hears about it');
 select is((select count(*)::int from public.notifications where user_id = 'b0000000-0000-4000-8000-00000000000b' and kind = 'self_service'), 2, 'and the Team Lead');

@@ -101,12 +101,13 @@ class TeamSettingsShots {
         rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/team-notifications.png")
     }
 
+    @Config(qualifiers = "bn-w390dp-h2200dp-xhdpi")
     @Test
     fun applicantPage() {
         rule.setContent {
             AppTheme {
                 SelfServiceSettingsBody(
-                    cfg = SelfServiceConfig(),
+                    cfg = SelfServiceConfig(offerLetter = true, termsBn = "ভর্তি ফি ফেরতযোগ্য নয়।\nমূল সনদ ভর্তির দিন আনতে হবে।"),
                     changed = true,
                     loadError = null,
                     error = null,

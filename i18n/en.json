@@ -6388,5 +6388,11 @@
   "af_test_cap": "After an admission test",
   "fbr_skip_email_off": "Email off or not set up",
   "fbr_skip_no_email": "No email address",
-  "fbr_skip_bounced": "Emails to this address come back"
+  "fbr_skip_bounced": "Emails to this address come back",
+  "ssc_offer_cap": "The admission offer",
+  "ssc_letter": "Let them open the offer letter",
+  "ssc_letter_d": "A selected applicant gets it without the office issuing it first",
+  "ssc_terms_bn": "Conditions (Bangla)",
+  "ssc_terms_en": "Conditions (English)",
+  "ssc_terms_d": "Shown above the accept button. The text they accepted is kept with their answer. Leave it empty to show none."
 }

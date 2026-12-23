@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 
 // The applicant self-service link (§6.4, 6-C).
@@ -60,6 +61,9 @@ data class SelfServiceConfig(
     val form: Boolean = true,
     val papers: Boolean = true,
     val offer: Boolean = true,
+    val offerLetter: Boolean = false,
+    val termsBn: String = "",
+    val termsEn: String = "",
     val payment: Boolean = true,
     val continueOn: Boolean = true,
     val continueSms: Boolean = false,
@@ -73,6 +77,9 @@ data class SelfServiceConfig(
             "form_on" to JsonPrimitive(form),
             "papers_on" to JsonPrimitive(papers),
             "offer_on" to JsonPrimitive(offer),
+            "offer_letter" to JsonPrimitive(offerLetter),
+            "offer_terms_bn" to JsonPrimitive(termsBn.trim().take(TERMS_MAX)),
+            "offer_terms_en" to JsonPrimitive(termsEn.trim().take(TERMS_MAX)),
             "payment_on" to JsonPrimitive(payment),
             "continue_on" to JsonPrimitive(continueOn),
             "continue_sms" to JsonPrimitive(continueSms)
@@ -81,9 +88,12 @@ data class SelfServiceConfig(
 
     companion object {
         val DAYS = 7..90
+        const val TERMS_MAX = 3000
 
         fun from(o: JsonObject): SelfServiceConfig {
             fun on(k: String, d: Boolean) = (o[k] as? JsonPrimitive)?.booleanOrNull ?: d
+
+            fun text(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull.orEmpty()
             return SelfServiceConfig(
                 expiryDays = (o["expiry_days"] as? JsonPrimitive)?.intOrNull ?: 30,
                 codeForAll = on("require_otp_all", false),
@@ -91,6 +101,9 @@ data class SelfServiceConfig(
                 form = on("form_on", true),
                 papers = on("papers_on", true),
                 offer = on("offer_on", true),
+                offerLetter = on("offer_letter", false),
+                termsBn = text("offer_terms_bn"),
+                termsEn = text("offer_terms_en"),
                 payment = on("payment_on", true),
                 continueOn = on("continue_on", true),
                 continueSms = on("continue_sms", false),

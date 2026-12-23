@@ -28,7 +28,8 @@ export type SelfDocument = {
   };
 };
 
-export const DOC_KEY = /^[0-9a-f]{20}$/;
+/** "offer" is the offer letter, made when a selected applicant opens it (D365). */
+export const DOC_KEY = /^([0-9a-f]{20}|offer)$/;
 
 /** Null: not there, or this browser is not unlocked. undefined: no connection. */
 export async function fetchSelfDocument(
