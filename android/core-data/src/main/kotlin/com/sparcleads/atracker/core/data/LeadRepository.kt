@@ -70,6 +70,7 @@ import com.sparcleads.atracker.core.model.DuplicatePair
 import com.sparcleads.atracker.core.model.EmailAdmin
 import com.sparcleads.atracker.core.model.EmailBatch
 import com.sparcleads.atracker.core.model.EmailBulkSent
+import com.sparcleads.atracker.core.model.EmailDomain
 import com.sparcleads.atracker.core.model.EmailPreview
 import com.sparcleads.atracker.core.model.EmailState
 import com.sparcleads.atracker.core.model.EventCompare
@@ -2355,6 +2356,12 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     /** Where an email service reports deliveries and bounces to; the account's own token goes at the end (D315). */
     fun emailHookBase(): String = smsInboundBase().replace("/sms-inbound/", "/email-events/")
+
+    /** Reads the public DNS records of the account's domain (D367); `EmailDomain.error` says why it could not. */
+    suspend fun emailDomain(id: String): Result<EmailDomain> = api.guard {
+        val raw = api.function("email-domain", buildJsonObject { put("id", id) }, asPerson = true)
+        api.json.decodeFromString<EmailDomain>(raw.ifBlank { "{\"error\": \"server\"}" })
+    }
 
     suspend fun emailUnsuppress(email: String): Result<Unit> = api.rpcUnit("email_unsuppress", buildJsonObject { put("p_email", email) })
 

@@ -13,6 +13,8 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.sparcleads.atracker.core.model.EmailBatch
+import com.sparcleads.atracker.core.model.EmailDomain
+import com.sparcleads.atracker.core.model.EmailDomainCheck
 import com.sparcleads.atracker.core.model.EmailFile
 import com.sparcleads.atracker.core.model.EmailFiles
 import com.sparcleads.atracker.core.model.EmailPreview
@@ -95,6 +97,26 @@ class EmailShots {
             EmailAccountForm("smtp", "Test One", "office@example.org", host = "smtp.example.org", user = "office@example.org"),
             savedHint = "••••"
         ) {}
+    }
+
+    @Test
+    @Config(qualifiers = "bn-w390dp-h1700dp-xhdpi")
+    fun domain() = shot("email-domain") {
+        val good = listOf("spf" to "send.example.org", "dkim" to "resend._domainkey.example.org", "dmarc" to "_dmarc.example.org")
+        EmailDomainBlock("resend", EmailDomain("example.org", checks = good.map { (k, h) -> EmailDomainCheck(k, "ok", h) }))
+        EmailDomainBlock("resend", EmailDomain("example.org", checks = good.map { (k, h) -> EmailDomainCheck(k, "missing", h) }))
+        EmailDomainBlock(
+            "smtp",
+            EmailDomain(
+                "example.org",
+                checks = listOf(
+                    EmailDomainCheck("spf", "double", "example.org"),
+                    EmailDomainCheck("dkim", "unknown", "…._domainkey.example.org")
+                )
+            )
+        )
+        EmailDomainBlock("sendgrid", EmailDomain("gmail.com", mailbox = true))
+        EmailDomainBlock("resend", EmailDomain(error = "dns"))
     }
 
     @Test

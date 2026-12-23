@@ -107,6 +107,6 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - D131: per-level academic years: done in D328.
 - D167: done (AI shares in D206, the Excel file in D357).
 - D183: done (delivery reports in D312, sign-in by SMS in D313).
-- D190 (email): platform default sender, SPF/DKIM check. Opened/clicked done in D331. SMTP, files and bulk email done in D314, bounces and one-click unsubscribe in D315.
+- D190 (email): platform default sender, daily SPF/DKIM check (checked on request in D367). Opened/clicked done in D331. SMTP, files and bulk email done in D314, bounces and one-click unsubscribe in D315.
 - D202 (self-service): done (sending the link by an automation rule in D355; the page in English in D353; downloads, QR and "Continue your application" done in D333; offer letter and conditions in D365).
 - App lock (1.26) is built in D247, fingerprint unlock in D263. The upload pipeline (2.48) was dropped in D254.

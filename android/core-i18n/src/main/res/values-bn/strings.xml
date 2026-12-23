@@ -2026,6 +2026,24 @@
     <string name="emc_stopped">%1$d জন ইমেইল চান না বা ঠিকানা কাজ করে না</string>
     <string name="emc_stopped_n">%1$d টি ইমেইল থামানো হয়েছে।</string>
     <string name="emc_title">ইমেইল সেন্টার</string>
+    <string name="emd_check">ডোমেইন যাচাই</string>
+    <string name="emd_dmarc_d">থাকলে ভালো: একটি TXT রেকর্ড, মান v=DMARC1; p=none</string>
+    <string name="emd_double">দুটি রেকর্ড</string>
+    <string name="emd_double_d">দুটি SPF রেকর্ড থাকলে কোনোটাই কাজ করে না। ডোমেইন যেখানে কেনা, সেখানে দুটিকে একটিতে মেলান।</string>
+    <string name="emd_failed">ডোমেইনের রেকর্ড পড়া গেল না। এক মিনিট পর আবার চেষ্টা করুন।</string>
+    <string name="emd_mailbox">%1$s একটি মেইল কোম্পানির নিজের ডোমেইন। আপনার কিছু সেট করতে হবে না।</string>
+    <string name="emd_mailbox_bad">%1$s-এর নামে অন্য কেউ ইমেইল পাঠাতে পারে না, তাই %2$s দিয়ে গেলে ইমেইল ফেরত আসবে বা স্প্যামে যাবে। নিজের ডোমেইনের ঠিকানা দিন।</string>
+    <string name="emd_missing">নেই</string>
+    <string name="emd_missing_d">%1$s → Domains থেকে মানটি কপি করে ডোমেইন যেখানে কেনা সেখানে যোগ করুন। দেখাতে এক দিন লাগতে পারে।</string>
+    <string name="emd_missing_smtp">মেইল সার্ভার যে কোম্পানির, তাদের কাছ থেকে SPF-এর মান নিন, আর ডোমেইন যেখানে কেনা সেখানে যোগ করুন।</string>
+    <string name="emd_ok">আছে</string>
+    <string name="emd_reading">ডোমেইনের রেকর্ড দেখা হচ্ছে…</string>
+    <string name="emd_ready">%1$s ঠিকমতো সেট করা আছে। এখান থেকে যাওয়া ইমেইল বিশ্বাসযোগ্য।</string>
+    <string name="emd_unknown">এখান থেকে বোঝা যায় না</string>
+    <string name="emd_unknown_d">%1$s-এ দেখুন ডোমেইনটি verified দেখাচ্ছে কি না।</string>
+    <string name="emd_unknown_smtp">প্রচলিত নামে পাওয়া যায়নি। মেইল সার্ভার যে কোম্পানির, তাদের জিজ্ঞেস করুন DKIM চালু আছে কি না।</string>
+    <string name="emd_unknown_spf">এটা সাধারণত %1$s নিজেই সামলায়।</string>
+    <string name="emd_why">%1$s ডোমেইনে এই রেকর্ডগুলো না থাকলে ইমেইল প্রায়ই স্প্যামে যায়।</string>
     <string name="emh_hint">এই ঠিকানাটি ইমেইল সার্ভিসের webhook সেটিংসে দিন (delivery, bounce, spam complaint)। যে ঠিকানায় ইমেইল পৌঁছায় না, সেখানে নিজে থেকেই পাঠানো বন্ধ হবে।</string>
     <string name="emh_hint_key">এই ঠিকানাটি ইমেইল সার্ভিসের webhook সেটিংসে দিন (delivered, bounced, spam), তারপর তাদের signing key এখানে রাখুন। যে ঠিকানায় ইমেইল পৌঁছায় না, সেখানে নিজে থেকেই পাঠানো বন্ধ হবে।</string>
     <string name="emh_key">Signing key</string>
