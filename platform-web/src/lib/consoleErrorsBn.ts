@@ -304,5 +304,6 @@ export const ERRORS_BN: [en: string, bn: string][] = [
   ['Pick at least one person you may see.', 'অন্তত একজন বেছে নিন, যাঁর কাজ আপনি দেখতে পারেন।'],
   ['Up to 200 people in one report.', 'একটা রিপোর্টে সর্বোচ্চ ২০০ জন।'],
   ['Only admins and Team Leads can see team activity. (Settings → Team activity)', 'টিমের কাজ শুধু অ্যাডমিন আর টিম লিডার দেখতে পারেন। (সেটিংস → টিমের কাজ)'],
+  ['The website address is a domain name, like app.example.org.', 'ওয়েবসাইটের ঠিকানা একটা ডোমেইন নাম, যেমন app.example.org।'],
   ['You may not compare people.', 'তুলনা করার অনুমতি আপনার নেই।'],
 ];

@@ -1,3 +1,4 @@
+import { headers } from 'next/headers';
 import { DAY_SETTINGS, dhakaTime } from '@/lib/console';
 import { serverSupabase } from '@/lib/supabase/server';
 import { Card, ErrorNote, PageHeader } from '@/components/console/ui';
@@ -50,6 +51,8 @@ export default async function SettingsPage() {
   const sms = (k: string) => (typeof ps?.sms[k] === 'string' ? (ps.sms[k] as string) : '');
   const b: Billing = v.billing ?? {};
   const n = (k: string) => (typeof v[k] === 'number' ? (v[k] as number) : '');
+  const host = typeof v.web_host === 'string' ? v.web_host : '';
+  const here = (await headers()).get('host') ?? '';
   const when = (k: string) => (s.updated[k] ? t('changed {0} by {1}', dhakaTime(s.updated[k].at), s.updated[k].by ?? '—') : '');
   return (
     <main>
@@ -165,6 +168,11 @@ export default async function SettingsPage() {
       <form action={saveSettings} className="stack">
         <input type="hidden" name="group" value="app" />
         <fieldset disabled={!s.can_app}>
+          {!host && <p className="banner">{t('The website address is not set. Until it is, no SMS or email can carry a link: applicant pages, feedback, STOP and unsubscribe.')}</p>}
+          <label>{t('Website address')}
+            <input name="web_host" maxLength={200} defaultValue={host} placeholder={here} />
+            <span className="muted">{t('The links in SMS and emails start with it. This page is open at {0}.', here)} {when('web_host')}</span>
+          </label>
           <label className="check"><input type="checkbox" name="self_serve_signup" defaultChecked={v.self_serve_signup === true} /> {t('People can create an institution themselves')}</label>
           <label>{t('Institutions one person may create')}<input name="max_institutions_per_person" type="number" min={1} max={100} defaultValue={n('max_institutions_per_person')} /></label>
           <label>{t('Oldest app version allowed (version code)')}<input name="min_supported_version_code" type="number" min={1} defaultValue={n('min_supported_version_code')} /></label>
