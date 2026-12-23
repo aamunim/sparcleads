@@ -18,7 +18,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Settings → Applicant feedback (D241): the last 30 days, then when and how to ask. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "bn-w390dp-h2000dp-xhdpi")
+@Config(sdk = [34], qualifiers = "bn-w390dp-h2600dp-xhdpi")
 class ApplicantFeedbackShots {
     @get:Rule val rule = createComposeRule()
 
@@ -44,6 +44,17 @@ class ApplicantFeedbackShots {
             }
         }
         rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/settings-applicant-feedback.png")
+    }
+
+    @Test
+    fun feedbackAfterTestByEmail() {
+        val c = cfg.copy(askAfter = listOf("visit", "test"), channel = ApplicantFeedbackConfig.EMAIL_SMS)
+        rule.setContent {
+            AppTheme {
+                ApplicantFeedbackBody(info.copy(value = c.toJson()), c, false, null, null, false, false, {}, {}, {}, {}, {})
+            }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/settings-applicant-feedback-test.png")
     }
 
     @Test

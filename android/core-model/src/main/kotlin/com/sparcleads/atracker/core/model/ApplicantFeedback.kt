@@ -16,10 +16,15 @@ data class ApplicantFeedbackConfig(
     val enabled: Boolean = false,
     val askAfter: List<String> = listOf("visit", "counselling"),
     val delay: String = "3h",
+    val channel: String = SMS,
     val messageEn: String = DEFAULT_MESSAGE_EN,
     val messageBn: String = DEFAULT_MESSAGE_BN,
     val questionEn: String = DEFAULT_QUESTION_EN,
     val questionBn: String = DEFAULT_QUESTION_BN,
+    val testMessageEn: String = DEFAULT_TEST_MESSAGE_EN,
+    val testMessageBn: String = DEFAULT_TEST_MESSAGE_BN,
+    val testQuestionEn: String = DEFAULT_TEST_QUESTION_EN,
+    val testQuestionBn: String = DEFAULT_TEST_QUESTION_BN,
     val askComment: Boolean = true,
     val lowAlert: Int = 2,
     val capDays: Int = 30
@@ -27,15 +32,25 @@ data class ApplicantFeedbackConfig(
     enum class Problem { NO_LINK, MESSAGE_LONG, QUESTION_EMPTY, QUESTION_LONG, NO_ASK }
 
     val afterVisit get() = VISIT in askAfter
+    val afterTest get() = TEST in askAfter
+    val bySms get() = channel != EMAIL
+    val byEmail get() = channel != SMS
 
-    fun withVisit(on: Boolean) = copy(askAfter = if (on) (askAfter + VISIT).distinct() else askAfter - VISIT)
+    fun withVisit(on: Boolean) = withKind(VISIT, on)
+
+    fun withTest(on: Boolean) = withKind(TEST, on)
+
+    private fun withKind(kind: String, on: Boolean) = copy(askAfter = if (on) (askAfter + kind).distinct() else askAfter - kind)
+
+    private val messages get() = listOf(messageEn, messageBn, testMessageEn, testMessageBn)
+    private val questions get() = listOf(questionEn, questionBn, testQuestionEn, testQuestionBn)
 
     /** The first thing that stops a save, checked as the server checks it. */
     fun problem(): Problem? = when {
-        LINK !in messageEn || LINK !in messageBn -> Problem.NO_LINK
-        messageEn.length > MESSAGE_MAX || messageBn.length > MESSAGE_MAX -> Problem.MESSAGE_LONG
-        questionEn.isBlank() || questionBn.isBlank() -> Problem.QUESTION_EMPTY
-        questionEn.length > QUESTION_MAX || questionBn.length > QUESTION_MAX -> Problem.QUESTION_LONG
+        messages.any { LINK !in it } -> Problem.NO_LINK
+        messages.any { it.length > MESSAGE_MAX } -> Problem.MESSAGE_LONG
+        questions.any { it.isBlank() } -> Problem.QUESTION_EMPTY
+        questions.any { it.length > QUESTION_MAX } -> Problem.QUESTION_LONG
         enabled && askAfter.isEmpty() -> Problem.NO_ASK
         else -> null
     }
@@ -45,11 +60,15 @@ data class ApplicantFeedbackConfig(
             "enabled" to JsonPrimitive(enabled),
             "ask_after" to JsonArray(askAfter.map { JsonPrimitive(it) }),
             "delay" to JsonPrimitive(delay),
-            "channel" to JsonPrimitive("sms"),
+            "channel" to JsonPrimitive(channel),
             "message_en" to JsonPrimitive(messageEn.trim()),
             "message_bn" to JsonPrimitive(messageBn.trim()),
             "question_en" to JsonPrimitive(questionEn.trim()),
             "question_bn" to JsonPrimitive(questionBn.trim()),
+            "test_message_en" to JsonPrimitive(testMessageEn.trim()),
+            "test_message_bn" to JsonPrimitive(testMessageBn.trim()),
+            "test_question_en" to JsonPrimitive(testQuestionEn.trim()),
+            "test_question_bn" to JsonPrimitive(testQuestionBn.trim()),
             "ask_comment" to JsonPrimitive(askComment),
             "low_alert" to JsonPrimitive(lowAlert),
             "cap_days" to JsonPrimitive(capDays)
@@ -59,6 +78,13 @@ data class ApplicantFeedbackConfig(
     companion object {
         const val LINK = "{feedback_link}"
         const val VISIT = "visit"
+        const val TEST = "test"
+        const val SMS = "sms"
+        const val EMAIL = "email"
+
+        /** By email, or by SMS to a lead without a working email address. */
+        const val EMAIL_SMS = "email_sms"
+        val CHANNELS = listOf(SMS, EMAIL, EMAIL_SMS)
         const val MESSAGE_MAX = 300
         const val QUESTION_MAX = 120
         val KINDS = listOf("visit", "counselling", "tour", "test")
@@ -70,6 +96,13 @@ data class ApplicantFeedbackConfig(
         const val DEFAULT_QUESTION_EN = "How was your visit to {institution_name}?"
         const val DEFAULT_QUESTION_BN = "{institution_name}-এ আপনার ভিজিট কেমন ছিল?"
 
+        const val DEFAULT_TEST_MESSAGE_EN =
+            "Thank you for sitting the admission test at {institution_name}. Please tell us how it went: {feedback_link}"
+        const val DEFAULT_TEST_MESSAGE_BN =
+            "{institution_name}-এর ভর্তি পরীক্ষায় অংশ নেওয়ার জন্য ধন্যবাদ। আপনার অভিজ্ঞতা জানান: {feedback_link}"
+        const val DEFAULT_TEST_QUESTION_EN = "How was the admission test at {institution_name}?"
+        const val DEFAULT_TEST_QUESTION_BN = "{institution_name}-এর ভর্তি পরীক্ষার ব্যবস্থা কেমন ছিল?"
+
         private fun JsonObject.text(key: String) = (this[key] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
 
         fun from(o: JsonObject): ApplicantFeedbackConfig {
@@ -79,10 +112,15 @@ data class ApplicantFeedbackConfig(
                 askAfter = (o["ask_after"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
                     ?.filter { it in KINDS }?.distinct() ?: d.askAfter,
                 delay = o.text("delay")?.takeIf { it in DELAYS } ?: d.delay,
+                channel = o.text("channel")?.takeIf { it in CHANNELS } ?: d.channel,
                 messageEn = o.text("message_en") ?: d.messageEn,
                 messageBn = o.text("message_bn") ?: d.messageBn,
                 questionEn = o.text("question_en") ?: d.questionEn,
                 questionBn = o.text("question_bn") ?: d.questionBn,
+                testMessageEn = o.text("test_message_en") ?: d.testMessageEn,
+                testMessageBn = o.text("test_message_bn") ?: d.testMessageBn,
+                testQuestionEn = o.text("test_question_en") ?: d.testQuestionEn,
+                testQuestionBn = o.text("test_question_bn") ?: d.testQuestionBn,
                 askComment = (o["ask_comment"] as? JsonPrimitive)?.booleanOrNull ?: d.askComment,
                 lowAlert = (o["low_alert"] as? JsonPrimitive)?.intOrNull?.takeIf { it in LOW_ALERTS } ?: d.lowAlert,
                 capDays = (o["cap_days"] as? JsonPrimitive)?.intOrNull?.takeIf { it in 1..365 } ?: d.capDays
@@ -118,6 +156,7 @@ data class ApplicantFeedbackInfo(
     val version: Int = 0,
     @SerialName("can_edit") val canEdit: Boolean = false,
     @SerialName("sms_ready") val smsReady: Boolean = false,
+    @SerialName("email_ready") val emailReady: Boolean = false,
     @SerialName("link_ready") val linkReady: Boolean = false,
     val summary: FeedbackSummary = FeedbackSummary(),
     val latest: List<FeedbackAnswer> = emptyList()

@@ -428,17 +428,23 @@ isOneToOne: false
                   ]
                 },"applicant_feedback_requests": {
                   Row: {
-                    "channel": string | null,"comment": string | null,"contact_ok": boolean | null,"created_at": string,"deliver_after": string,"expires_at": string | null,"host_user_id": string | null,"id": string,"institution_id": string,"kind": string,"lang": string | null,"lead_id": string,"message_id": number | null,"opened_at": string | null,"rating": number | null,"sent_at": string | null,"skip_reason": string | null,"source_id": string,"status": string,"submitted_at": string | null,"token_hash": string | null
+                    "channel": string | null,"comment": string | null,"contact_ok": boolean | null,"created_at": string,"deliver_after": string,"email_id": number | null,"expires_at": string | null,"host_user_id": string | null,"id": string,"institution_id": string,"kind": string,"lang": string | null,"lead_id": string,"message_id": number | null,"opened_at": string | null,"rating": number | null,"sent_at": string | null,"skip_reason": string | null,"source_id": string,"status": string,"submitted_at": string | null,"token_hash": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "channel"?: string | null,"comment"?: string | null,"contact_ok"?: boolean | null,"created_at"?: string,"deliver_after": string,"expires_at"?: string | null,"host_user_id"?: string | null,"id"?: string,"institution_id": string,"kind": string,"lang"?: string | null,"lead_id": string,"message_id"?: number | null,"opened_at"?: string | null,"rating"?: number | null,"sent_at"?: string | null,"skip_reason"?: string | null,"source_id": string,"status"?: string,"submitted_at"?: string | null,"token_hash"?: string | null
+                    "channel"?: string | null,"comment"?: string | null,"contact_ok"?: boolean | null,"created_at"?: string,"deliver_after": string,"email_id"?: number | null,"expires_at"?: string | null,"host_user_id"?: string | null,"id"?: string,"institution_id": string,"kind": string,"lang"?: string | null,"lead_id": string,"message_id"?: number | null,"opened_at"?: string | null,"rating"?: number | null,"sent_at"?: string | null,"skip_reason"?: string | null,"source_id": string,"status"?: string,"submitted_at"?: string | null,"token_hash"?: string | null
                   }
                   Update: {
-                    "channel"?: string | null,"comment"?: string | null,"contact_ok"?: boolean | null,"created_at"?: string,"deliver_after"?: string,"expires_at"?: string | null,"host_user_id"?: string | null,"id"?: string,"institution_id"?: string,"kind"?: string,"lang"?: string | null,"lead_id"?: string,"message_id"?: number | null,"opened_at"?: string | null,"rating"?: number | null,"sent_at"?: string | null,"skip_reason"?: string | null,"source_id"?: string,"status"?: string,"submitted_at"?: string | null,"token_hash"?: string | null
+                    "channel"?: string | null,"comment"?: string | null,"contact_ok"?: boolean | null,"created_at"?: string,"deliver_after"?: string,"email_id"?: number | null,"expires_at"?: string | null,"host_user_id"?: string | null,"id"?: string,"institution_id"?: string,"kind"?: string,"lang"?: string | null,"lead_id"?: string,"message_id"?: number | null,"opened_at"?: string | null,"rating"?: number | null,"sent_at"?: string | null,"skip_reason"?: string | null,"source_id"?: string,"status"?: string,"submitted_at"?: string | null,"token_hash"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "applicant_feedback_requests_email_id_fkey"
+      columns: ["email_id"]
+isOneToOne: false
+      referencedRelation: "email_messages"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "applicant_feedback_requests_institution_id_fkey"
       columns: ["institution_id"]
 isOneToOne: false

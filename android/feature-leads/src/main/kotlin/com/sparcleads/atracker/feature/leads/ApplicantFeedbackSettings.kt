@@ -70,6 +70,12 @@ private fun delayLabel(d: String) = when (d) {
     else -> S.string.af_delay_3h
 }
 
+private fun channelLabel(v: String) = when (v) {
+    ApplicantFeedbackConfig.EMAIL -> S.string.af_ch_email
+    ApplicantFeedbackConfig.EMAIL_SMS -> S.string.af_ch_email_sms
+    else -> S.string.af_ch_sms
+}
+
 private fun lowLabel(v: Int) = when (v) {
     2 -> S.string.af_low_2
     1 -> S.string.af_low_1
@@ -191,7 +197,8 @@ fun ApplicantFeedbackBody(
             if (cfg == null && loadError == null) Loading()
             if (cfg != null && info != null) {
                 if (error != null) Banner(error, c.danger, icon = AtIcons.TriangleAlert)
-                if (!info.smsReady) Banner(stringResource(S.string.af_sms_off), c.warn, icon = AtIcons.TriangleAlert)
+                if (cfg.bySms && !info.smsReady) Banner(stringResource(S.string.af_sms_off), c.warn, icon = AtIcons.TriangleAlert)
+                if (cfg.byEmail && !info.emailReady) Banner(stringResource(S.string.af_email_off), c.warn, icon = AtIcons.TriangleAlert)
                 if (!info.linkReady) Banner(stringResource(S.string.af_link_off), c.warn, icon = AtIcons.TriangleAlert)
 
                 SummaryCard(info.summary, info.latest, onOpenLead)
@@ -208,11 +215,22 @@ fun ApplicantFeedbackBody(
 
                 CapText(stringResource(S.string.af_when_cap))
                 RowGroup(
-                    rows = listOf {
-                        SwitchLine(stringResource(S.string.af_after_visit), stringResource(S.string.af_after_visit_sub), cfg.afterVisit) {
-                            if (canEdit) onChange(cfg.withVisit(it))
+                    rows = listOf(
+                        {
+                            SwitchLine(
+                                stringResource(S.string.af_after_visit),
+                                stringResource(S.string.af_after_visit_sub),
+                                cfg.afterVisit
+                            ) {
+                                if (canEdit) onChange(cfg.withVisit(it))
+                            }
+                        },
+                        {
+                            SwitchLine(stringResource(S.string.af_after_test), stringResource(S.string.af_after_test_sub), cfg.afterTest) {
+                                if (canEdit) onChange(cfg.withTest(it))
+                            }
                         }
-                    }
+                    )
                 )
                 Text(stringResource(S.string.af_after_note), style = At.type.bodySmall, color = c.textMuted)
 
@@ -220,6 +238,13 @@ fun ApplicantFeedbackBody(
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ApplicantFeedbackConfig.DELAYS.forEach { d ->
                         FilterPill(stringResource(delayLabel(d)), cfg.delay == d, { if (canEdit) onChange(cfg.copy(delay = d)) })
+                    }
+                }
+
+                CapText(stringResource(S.string.af_channel_cap))
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ApplicantFeedbackConfig.CHANNELS.forEach { v ->
+                        FilterPill(stringResource(channelLabel(v)), cfg.channel == v, { if (canEdit) onChange(cfg.copy(channel = v)) })
                     }
                 }
 
@@ -238,6 +263,21 @@ fun ApplicantFeedbackBody(
                 }
                 TextBox(stringResource(S.string.af_question_en), cfg.questionEn, ApplicantFeedbackConfig.QUESTION_MAX, canEdit, 1) {
                     onChange(cfg.copy(questionEn = it))
+                }
+                if (cfg.afterTest) {
+                    CapText(stringResource(S.string.af_test_cap))
+                    TextBox(stringResource(S.string.af_message_bn), cfg.testMessageBn, ApplicantFeedbackConfig.MESSAGE_MAX, canEdit, 3) {
+                        onChange(cfg.copy(testMessageBn = it))
+                    }
+                    TextBox(stringResource(S.string.af_message_en), cfg.testMessageEn, ApplicantFeedbackConfig.MESSAGE_MAX, canEdit, 3) {
+                        onChange(cfg.copy(testMessageEn = it))
+                    }
+                    TextBox(stringResource(S.string.af_question_bn), cfg.testQuestionBn, ApplicantFeedbackConfig.QUESTION_MAX, canEdit, 1) {
+                        onChange(cfg.copy(testQuestionBn = it))
+                    }
+                    TextBox(stringResource(S.string.af_question_en), cfg.testQuestionEn, ApplicantFeedbackConfig.QUESTION_MAX, canEdit, 1) {
+                        onChange(cfg.copy(testQuestionEn = it))
+                    }
                 }
                 RowGroup(
                     rows = listOf {
