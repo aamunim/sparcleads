@@ -59,6 +59,20 @@ export default async function SelfServicePage({ params }: Props) {
   if (!info.active) return <Inactive />;
   const college = info.short_name || info.institution;
   const tasks = todo(info, lang);
+  const termsText = (lang === 'en' ? info.offer?.terms?.en || info.offer?.terms?.bn : info.offer?.terms?.bn || info.offer?.terms?.en) ?? '';
+  const letter = info.offer?.letter && (
+    <p>
+      <a href={`/a/${token}/doc/offer`}>{w('ভর্তির প্রস্তাবপত্র দেখুন ›', 'See the offer letter ›')}</a>
+    </p>
+  );
+  const terms = termsText && (
+    <details open={!info.offer?.answer} style={{ margin: '12px 0' }}>
+      <summary style={{ fontWeight: 600, padding: '6px 0' }}>{w('ভর্তির শর্ত', 'Conditions of admission')}</summary>
+      <div style={{ whiteSpace: 'pre-line', lineHeight: 1.6, maxHeight: 320, overflowY: 'auto', border: '1px solid #8886', borderRadius: 8, padding: 12 }}>
+        {termsText}
+      </div>
+    </details>
+  );
   return (
     <main lang={lang} style={{ maxWidth: 520 }}><PageLangProvider lang={lang}>
       <header style={{ background: '#1f6f4a', color: '#fff', padding: '6px 16px', margin: '-8px -8px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -131,7 +145,15 @@ export default async function SelfServicePage({ params }: Props) {
                       {info.offer.discount != null && w(` (ছাড় ${taka(info.offer.discount)})`, ` (discount ${taka(info.offer.discount)})`)}
                     </p>
                   )}
-                  {info.offer.can_answer && <OfferBox token={token} />}
+                  {letter}
+                  {terms}
+                  {info.offer.can_answer && <OfferBox token={token} terms={!!termsText} />}
+                </>
+              )}
+              {info.offer.answer === 'accepted' && (
+                <>
+                  {letter}
+                  {terms}
                 </>
               )}
             </section>

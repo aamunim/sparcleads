@@ -37,4 +37,13 @@ class SelfServiceTest {
         assertEquals(JsonPrimitive(50), out["otp_per_day"])
         assertEquals(JsonPrimitive(90), out["expiry_days"])
     }
+
+    @Test
+    fun `the offer letter is off and the conditions are kept`() {
+        val c = SelfServiceConfig.from(JsonObject(mapOf("offer_terms_bn" to JsonPrimitive("ফি ফেরত নেই"))))
+        assertEquals(false, c.offerLetter)
+        assertEquals("ফি ফেরত নেই", c.termsBn)
+        assertEquals(c.copy(rest = JsonObject(emptyMap())), SelfServiceConfig.from(c.toJson()).copy(rest = JsonObject(emptyMap())))
+        assertEquals(JsonPrimitive("x".repeat(3000)), c.copy(termsEn = "x".repeat(3100)).toJson()["offer_terms_en"])
+    }
 }

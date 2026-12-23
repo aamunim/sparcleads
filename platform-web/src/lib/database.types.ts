@@ -3660,14 +3660,14 @@ isOneToOne: false
                   ]
                 },"offer_answers": {
                   Row: {
-                    "answer": string,"answered_at": string,"id": string,"institution_id": string,"lead_id": string,"merit_list_id": string | null,"phone_used": string | null,"reason": string | null,"test_id": string,"typed_name": string | null,"user_agent": string | null
+                    "answer": string,"answered_at": string,"id": string,"institution_id": string,"lead_id": string,"merit_list_id": string | null,"phone_used": string | null,"reason": string | null,"terms": Json | null,"test_id": string,"typed_name": string | null,"user_agent": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "answer": string,"answered_at"?: string,"id"?: string,"institution_id": string,"lead_id": string,"merit_list_id"?: string | null,"phone_used"?: string | null,"reason"?: string | null,"test_id": string,"typed_name"?: string | null,"user_agent"?: string | null
+                    "answer": string,"answered_at"?: string,"id"?: string,"institution_id": string,"lead_id": string,"merit_list_id"?: string | null,"phone_used"?: string | null,"reason"?: string | null,"terms"?: Json | null,"test_id": string,"typed_name"?: string | null,"user_agent"?: string | null
                   }
                   Update: {
-                    "answer"?: string,"answered_at"?: string,"id"?: string,"institution_id"?: string,"lead_id"?: string,"merit_list_id"?: string | null,"phone_used"?: string | null,"reason"?: string | null,"test_id"?: string,"typed_name"?: string | null,"user_agent"?: string | null
+                    "answer"?: string,"answered_at"?: string,"id"?: string,"institution_id"?: string,"lead_id"?: string,"merit_list_id"?: string | null,"phone_used"?: string | null,"reason"?: string | null,"terms"?: Json | null,"test_id"?: string,"typed_name"?: string | null,"user_agent"?: string | null
                   }
                   Relationships: [
                     {

@@ -57,6 +57,10 @@ export type SelfOffer = {
   answer?: 'accepted' | 'declined' | null;
   can_answer?: boolean | null;
   late?: boolean | null;
+  /** The offer letter can be opened at /a/<token>/doc/offer (D365). */
+  letter?: boolean | null;
+  /** The institution's conditions, in the languages it wrote. */
+  terms?: { bn?: string; en?: string } | null;
   test?: string | null;
   fee?: number | null;
   discount?: number | null;

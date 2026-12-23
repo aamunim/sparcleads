@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -23,6 +24,7 @@ import com.sparcleads.atracker.core.ui.AtSpace
 import com.sparcleads.atracker.core.ui.Banner
 import com.sparcleads.atracker.core.ui.CapText
 import com.sparcleads.atracker.core.ui.FilterPill
+import com.sparcleads.atracker.core.ui.OutlinedTextField
 import com.sparcleads.atracker.core.ui.RowGroup
 
 /** Settings → Admissions → Applicant's page (§6.4.7, D333): what the applicant can do with the link. */
@@ -92,6 +94,17 @@ internal fun SelfServiceSettingsBody(
                     }
                 )
             )
+            CapText(stringResource(S.string.ssc_offer_cap))
+            RowGroup(
+                rows = listOf {
+                    SwitchLine(stringResource(S.string.ssc_letter), stringResource(S.string.ssc_letter_d), cfg.offerLetter) {
+                        onChange(cfg.copy(offerLetter = it))
+                    }
+                }
+            )
+            TermsBox(stringResource(S.string.ssc_terms_bn), cfg.termsBn) { onChange(cfg.copy(termsBn = it)) }
+            TermsBox(stringResource(S.string.ssc_terms_en), cfg.termsEn) { onChange(cfg.copy(termsEn = it)) }
+            Text(stringResource(S.string.ssc_terms_d), style = At.type.bodySmall, color = c.textMuted)
             CapText(stringResource(S.string.ssc_web))
             RowGroup(
                 rows = listOfNotNull<@Composable () -> Unit>(
@@ -137,4 +150,16 @@ internal fun SelfServiceSettingsBody(
             )
         }
     }
+}
+
+@Composable
+private fun TermsBox(label: String, value: String, onChange: (String) -> Unit) {
+    OutlinedTextField(
+        value,
+        { onChange(it.take(SelfServiceConfig.TERMS_MAX)) },
+        Modifier.fillMaxWidth(),
+        label = { Text(label) },
+        minLines = 3,
+        maxLines = 10
+    )
 }
