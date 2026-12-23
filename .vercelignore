@@ -1,0 +1,8 @@
+# The website needs only platform-web
+/android
+/supabase
+/docs
+/i18n
+/config-packs
+/scripts
+/.github
