@@ -61,6 +61,8 @@ export const WEB_BN: Record<string, string> = {
   'Next call': 'পরের কল',
   'No name': 'নাম নেই',
   'Next calls': 'পরের কল',
+  'Met at the event': 'ইভেন্টে দেখা হয়েছে',
+  'An event you cannot see': 'যে ইভেন্ট আপনি দেখতে পান না',
   'Late': 'দেরি হয়েছে',
   'Today': 'আজ',
   'Tomorrow': 'আগামীকাল',

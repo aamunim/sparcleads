@@ -306,4 +306,5 @@ export const ERRORS_BN: [en: string, bn: string][] = [
   ['Only admins and Team Leads can see team activity. (Settings → Team activity)', 'টিমের কাজ শুধু অ্যাডমিন আর টিম লিডার দেখতে পারেন। (সেটিংস → টিমের কাজ)'],
   ['The website address is a domain name, like app.example.org.', 'ওয়েবসাইটের ঠিকানা একটা ডোমেইন নাম, যেমন app.example.org।'],
   ['You may not compare people.', 'তুলনা করার অনুমতি আপনার নেই।'],
+  ['You cannot see events.', 'ইভেন্ট দেখার অনুমতি আপনার নেই।'],
 ];

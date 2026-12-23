@@ -1043,6 +1043,8 @@
     <string name="bld_d_weekday">Day of week</string>
     <string name="bld_daily">Every day</string>
     <string name="bld_empty">Nothing in this period.</string>
+    <string name="bld_event">Met at the event</string>
+    <string name="bld_event_hidden">An event you cannot see</string>
     <string name="bld_file_pdf">PDF</string>
     <string name="bld_file_xlsx">Excel</string>
     <string name="bld_filters">Filters</string>

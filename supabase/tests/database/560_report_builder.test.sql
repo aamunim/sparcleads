@@ -1,7 +1,7 @@
 -- The Report Builder (§4.7): sources, grouping, measures, previous year, visibility, money and saving.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(20);
 
 insert into auth.users (id, email) values
     ('a0000000-0000-4000-8000-00000000000a', 'asha@test.invalid'),
@@ -93,6 +93,28 @@ select throws_ok($$ select pg_temp.b('{"source": "leads", "group_by": ["stage", 
 select pg_temp.as_user('d');
 select is((pg_temp.b('{"source": "leads"}') -> 'total' ->> 'n')::int, 0, 'a counsellor counts only leads they may see');
 select throws_ok($$ select pg_temp.b('{"source": "payments", "measure": "sum"}') $$, '42501', null, 'money needs the money right');
+
+-- the event filter (D366): everybody met at the event, the first time or later
+reset role;
+insert into public.events (id, institution_id, name, start_at, end_at, code) values
+    ('e0000000-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'Fair', now(), now(), 'ABCDEFGH'),
+    ('e0000000-0000-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111', 'Open day', now(), now(), 'ABCDEFGJ');
+insert into public.lead_events (institution_id, lead_id, event_id, channel, is_new) values
+    ('11111111-1111-4111-8111-111111111111', pg_temp.s('l1'), 'e0000000-0000-4000-8000-000000000001', 'staff', true),
+    ('11111111-1111-4111-8111-111111111111', pg_temp.s('l1'), 'e0000000-0000-4000-8000-000000000002', 'qr', false),
+    ('11111111-1111-4111-8111-111111111111', pg_temp.s('l3'), 'e0000000-0000-4000-8000-000000000001', 'staff', false);
+set local role authenticated;
+select pg_temp.as_user('a');
+create function pg_temp.at(p text, e jsonb) returns integer language sql as $$
+    select (pg_temp.b(jsonb_build_object('source', p, 'filters', jsonb_build_object('event_ids', e))) -> 'total' ->> 'n')::int $$;
+select is(pg_temp.at('leads', '["e0000000-0000-4000-8000-000000000001"]'), 2, 'the leads met at the event');
+select is(pg_temp.at('leads', '["e0000000-0000-4000-8000-000000000001", "e0000000-0000-4000-8000-000000000002"]'), 2, 'somebody met at two events counts once');
+select is(pg_temp.at('calls', '["e0000000-0000-4000-8000-000000000002"]'), 2, 'the calls to them');
+select is(pg_temp.at('leads', '["e0000000-0000-4000-8000-00000000000f"]'), 0, 'a deleted event matches nobody');
+select is(pg_temp.at('leads', '[]'), (pg_temp.b('{"source": "leads"}') -> 'total' ->> 'n')::int, 'no event picked is no filter');
+select pg_temp.as_user('d');
+select is(pg_temp.at('leads', '["e0000000-0000-4000-8000-000000000001"]'), 0, 'and it shows nobody more than they may see');
+select pg_temp.as_user('a');
 
 -- saving: a builder report is listed with its kind; compare saves cannot change it
 select pg_temp.as_user('a');

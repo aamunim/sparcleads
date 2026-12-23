@@ -66,10 +66,12 @@ data class BuilderConfig(
     val branchIds: List<String> = emptyList(),
     val departmentIds: List<String> = emptyList(),
     val stageIds: List<String> = emptyList(),
+    /** Leads met at one of these events (D366). */
+    val eventIds: List<String> = emptyList(),
     /** Own-field filters (D269): `field:<record>.<key>` → the picked option keys, or "true" / "false". */
     val fieldFilters: Map<String, List<String>> = emptyMap()
 ) {
-    val filterCount get() = courseIds.size + sourceIds.size + branchIds.size + departmentIds.size + stageIds.size +
+    val filterCount get() = courseIds.size + sourceIds.size + branchIds.size + departmentIds.size + stageIds.size + eventIds.size +
         fieldFilters.values.sumOf { it.size }
 
     /** Picks or unpicks [value] of the own field [dim]; a field with nothing picked is dropped. */
@@ -96,6 +98,7 @@ data class BuilderConfig(
         arr("branch_ids", branchIds)
         arr("department_ids", departmentIds)
         arr("stage_ids", stageIds)
+        arr("event_ids", eventIds)
         val own = fieldFilters.filterValues { it.isNotEmpty() }
         if (own.isNotEmpty()) {
             put("fields", JsonObject(own.mapValues { (_, v) -> JsonArray(v.map { JsonPrimitive(it) }) }))
@@ -139,6 +142,7 @@ data class BuilderConfig(
                 branchIds = strings(f?.get("branch_ids")),
                 departmentIds = strings(f?.get("department_ids")),
                 stageIds = strings(f?.get("stage_ids")),
+                eventIds = strings(f?.get("event_ids")),
                 fieldFilters = (f?.get("fields") as? JsonObject)
                     ?.mapValues { (_, v) -> strings(v) }
                     ?.filterValues { it.isNotEmpty() }

@@ -21,9 +21,10 @@ export default async function Builder({ searchParams }: { searchParams: Promise<
   const crumbs = <Link href="/app/reports">{t('Reports')}</Link>;
   if (!state.reports) return <main><PageHeader crumbs={crumbs} title={t('Report builder')} /><Card><Empty title={t('Reports are not open for you')} hint={t('An admin decides who sees them: Settings → Reports in the app.')} /></Card></main>;
   const may = (p: string) => supabase.rpc('has_permission', { p_perm: p });
-  const [saved, fields, structure, look, manage, pays, shares] = await Promise.all([
+  const [saved, fields, structure, look, manage, pays, shares, events] = await Promise.all([
     supabase.rpc('saved_reports_list'), supabase.rpc('builder_fields'), supabase.rpc('structure_get'), lookups(state.member.institution_id),
     may('settings.manage'), may('payments.manage'), may('reports.share'),
+    supabase.rpc('events_list', { p_tab: 'all' }), // an error when events are off or not for this person: then there is no such filter
   ]);
   const reports = ((saved.data ?? []) as unknown as Saved[]).filter((r) => r.kind === 'builder');
   const report = typeof q.report === 'string' && isId(q.report) ? reports.find((r) => r.id === q.report) ?? null : null;
@@ -35,9 +36,11 @@ export default async function Builder({ searchParams }: { searchParams: Promise<
   const r = data as unknown as Result | null;
   const items = (list: { id: string; name: string; name_bn?: string | null; is_active: boolean }[], on?: string[]) => list.filter((x) => x.is_active || on?.includes(x.id)).map((x) => ({ id: x.id, name: itemName(x, lang) }));
   const plain = (list: Structure['branches'] | undefined, on?: string[]) => (list ?? []).filter((x) => x.active || on?.includes(x.id)).map((x) => ({ id: x.id, name: x.name }));
+  const met = ((events.data ?? []) as unknown as { id: string; name: string; start_at: string }[]).toSorted((a, b) => b.start_at.localeCompare(a.start_at)).map((e) => ({ id: e.id, name: e.name }));
   const lists: Lists = {
     course_ids: items(look.courses, c.filters.course_ids), source_ids: items(look.sources, c.filters.source_ids), stage_ids: items(look.stages, c.filters.stage_ids),
     branch_ids: plain(s?.branches, c.filters.branch_ids), department_ids: departments ? plain(s?.departments, c.filters.department_ids) : [],
+    event_ids: [...met, ...(c.filters.event_ids ?? []).filter((id) => !met.some((e) => e.id === id)).map((id) => ({ id, name: t('An event you cannot see') }))],
   };
   return (
     <main className="wide">

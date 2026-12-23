@@ -91,4 +91,16 @@ class BuilderConfigTest {
         assertEquals(listOf("d1"), back.departmentIds)
         assertEquals(1, back.filterCount)
     }
+
+    // D366: the event filter is saved, counted and kept for every source
+    @Test
+    fun eventFilter() {
+        val c = BuilderConfig(eventIds = listOf("e1", "e2"))
+        val back = BuilderConfig.fromJson(c.toJson())
+        assertEquals(listOf("e1", "e2"), back.eventIds)
+        assertEquals(2, back.filterCount)
+        assertEquals(listOf("e1", "e2"), c.withSource("calls").eventIds)
+        val sent = c.request("2026-12-01", "2026-12-05")["filters"] as kotlinx.serialization.json.JsonObject
+        assertEquals(2, (sent["event_ids"] as JsonArray).size)
+    }
 }
