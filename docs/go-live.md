@@ -198,7 +198,7 @@ update public.platform_config set value = 'true' where key = 'self_serve_signup'
 ধাপ:
 1. vercel.com-এ **Add New → Project** খুলুন, এই রিপো বেছে নিন।
    - Root Directory: `platform-web`।
-   - **Settings → Git**-এ `main`-এর স্বয়ংক্রিয় ডিপ্লয় বন্ধ রাখুন, কারণ ডিপ্লয় হয় GitHub Actions থেকে।
+   - Vercel-এর নিজের Git ডিপ্লয় `platform-web/vercel.json`-এ বন্ধ, কারণ ডিপ্লয় হয় GitHub Actions থেকে। খোলা থাকলে প্রতিটা push দিনের ১০০টা ডিপ্লয়ের (ফ্রি প্ল্যান) একটা খরচ করে।
 2. Vercel → **Settings → Environment Variables**-এ যোগ করুন:
    - `NEXT_PUBLIC_SUPABASE_URL`;
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`।
