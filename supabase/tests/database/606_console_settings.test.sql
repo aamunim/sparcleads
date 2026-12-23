@@ -1,7 +1,7 @@
 -- Console settings, the institutions list, notes and status history, and support unread (§8.4, §8.5.10, 8-G).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(24);
 
 insert into auth.users (id, email) values
     ('a0000000-0000-4000-8000-00000000000a', 'asha@test.invalid'),
@@ -45,6 +45,16 @@ select throws_ok($$select public.platform_settings_save('{"nonsense": 1}', 'What
 select throws_ok($$select public.platform_settings_save('{"trial_days": 10}', '')$$, '22023', null, 'A reason is needed');
 select pg_temp.as_user('e');
 select is(public.platform_settings_save('{"min_supported_version_code": 5}', 'Force update'), 1, 'The engineer changes app settings');
+select throws_ok($$select public.platform_settings_save('{"web_host": "not a domain"}', 'Website is live')$$, '22023',
+    'The website address is a domain name, like app.example.org.', 'The website address is a domain name');
+select is(public.platform_settings_save('{"web_host": " https://App.Example.test/console "}', 'Website is live'), 1, 'The website address is saved');
+reset role;
+select is((select value from private.platform_config where key = 'web_host'), 'app.example.test', 'cleaned, where links are made from');
+set local role authenticated;
+select public.platform_settings_save('{"web_host": ""}', 'Website is off');
+reset role;
+select is((select count(*)::int from private.platform_config where key = 'web_host'), 0, 'and an empty one takes it away');
+set local role authenticated;
 
 -- list
 select pg_temp.as_user('b');

@@ -253,6 +253,8 @@ export function settingsFromForm(get: (k: string) => string | null, group: 'bill
     if (get('proration')) out.proration = get('proration');
     if (get('duplicate_payment')) out.duplicate_payment = get('duplicate_payment');
   } else {
+    const host = get('web_host');
+    if (host !== null) out.web_host = host.trim();
     out.self_serve_signup = get('self_serve_signup') === 'on';
     for (const k of ['max_institutions_per_person', 'min_supported_version_code', 'min_push_version_code']) {
       const v = num(k);

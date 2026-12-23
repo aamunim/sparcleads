@@ -353,6 +353,10 @@ export const BN: Record<string, string> = {
   'Save platform SMS and AI': 'প্ল্যাটফর্মের SMS ও AI সেভ করুন',
   'App': 'অ্যাপ',
   'People can create an institution themselves': 'মানুষ নিজেই প্রতিষ্ঠান তৈরি করতে পারে',
+  'Website address': 'ওয়েবসাইটের ঠিকানা',
+  'The links in SMS and emails start with it. This page is open at {0}.': 'SMS ও ইমেইলের লিংক এই ঠিকানা দিয়ে শুরু হয়। এই পাতাটা খোলা আছে {0} ঠিকানায়।',
+  'The website address is not set. Until it is, no SMS or email can carry a link: applicant pages, feedback, STOP and unsubscribe.':
+    'ওয়েবসাইটের ঠিকানা বসানো নেই। না বসানো পর্যন্ত কোনো SMS বা ইমেইলে লিংক যাবে না: আবেদনকারীর পাতা, মতামত, STOP আর আনসাবস্ক্রাইব।',
   'Institutions one person may create': 'একজন কয়টা প্রতিষ্ঠান তৈরি করতে পারে',
   'Oldest app version allowed (version code)': 'সবচেয়ে পুরনো যে অ্যাপ ভার্সন চলবে (version code)',
   'Oldest app version that gets push (version code)': 'সবচেয়ে পুরনো যে ভার্সন পুশ পাবে (version code)',

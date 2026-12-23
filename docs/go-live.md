@@ -209,6 +209,8 @@ update public.platform_config set value = 'true' where key = 'self_serve_signup'
 4. **Actions → platform-web-deploy → Run workflow** → target: `production`।
 5. Supabase-এ ঠিকানাগুলো যোগ করুন: ধাপ ১.৫-এর **Site URL** আর **Redirect URLs**-এ ওয়েবের ঠিকানা বসান।
 
+6. **কনসোল → সেটিংস → অ্যাপ → ওয়েবসাইটের ঠিকানা**-য় ডোমেইনটা লিখে সেভ করুন (যেমন `app.example.org`)। SMS ও ইমেইলের সব লিংক এখান থেকে তৈরি হয়; না দিলে কোনো লিংক যাবে না।
+
 ## ১০. চালু হয়েছে কি না যাচাই (smoke test)
 
 - [ ] **লগইন:** অ্যাপে লগইন করে প্রতিষ্ঠানে ঢুকতে পারছেন।

@@ -130,6 +130,11 @@ describe('settingsFromForm', () => {
     expect(s.proration).toBe('none');
     expect(s.self_serve_signup).toBeUndefined();
   });
+  it('sends the website address with the app group', () => {
+    const f: Record<string, string> = { web_host: ' app.example.test ' };
+    expect(settingsFromForm((k) => f[k] ?? null, 'app').web_host).toBe('app.example.test');
+    expect(settingsFromForm(() => null, 'app')).not.toHaveProperty('web_host');
+  });
 });
 
 describe('restore and gateway log (D285)', () => {
