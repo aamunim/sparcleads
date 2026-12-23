@@ -14,14 +14,15 @@ export default function PrivacyPage() {
   return (
     <main>
       <h1>Privacy policy</h1>
-      <p className="muted">Admission Tracker · last updated 22 December 2026</p>
+      <p className="muted">Admission Tracker · last updated 23 December 2026</p>
 
       <h2>Who we are</h2>
       <p>
-        Admission Tracker is an app{PUBLISHER ? ` by ${PUBLISHER}` : ''} used by schools, colleges, coaching centres and
+        Admission Tracker is an app and website{PUBLISHER ? ` by ${PUBLISHER}` : ''} used by schools, colleges, coaching centres and
         other institutions to follow up people who ask about admission. Accounts are for the institution&apos;s staff,
         who are invited by the institution. The app is not for children. Each institution decides what it records about
-        its applicants; we run the service for it.
+        its applicants; we run the service for it. This policy covers the app, the website for staff and the pages an
+        applicant opens.
       </p>
 
       <h2>What we keep about staff</h2>
@@ -61,16 +62,62 @@ export default function PrivacyPage() {
         </li>
       </ul>
       <p>
-        Pictures are taken only from the ones you choose. Fingerprint or face unlock is checked by your phone; we never
+        Pictures and files are taken only from the ones you choose; a file you add to an email is kept with that email. Fingerprint or face unlock is checked by your phone; we never
         receive it. The app does not read your location or SMS.
       </p>
 
       <h2>Applicants and guardians</h2>
       <p>
         An institution records applicants and their guardians: names, phone numbers, email, area, studies, notes, call
-        results, admissions and fee payments. It may also collect them through its own forms. This information belongs
-        to the institution. Ask that institution to see, correct or delete it. Messages to applicants are sent only by
-        the institution, and people who ask to stop get no more messages.
+        results, tests, admissions and fee payments. This information belongs to the institution. Ask that institution to
+        see, correct or delete it. It comes from:
+      </p>
+      <ul>
+        <li>the institution&apos;s staff, and people who refer an applicant;</li>
+        <li>the institution&apos;s admission form on our website;</li>
+        <li>
+          only if the institution connects them: a form you filled in on Facebook, a Google Sheet (for example the answers
+          to a Google Form), or the institution&apos;s own website or software.
+        </li>
+      </ul>
+
+      <h2>The applicant&apos;s own pages</h2>
+      <p>
+        An institution can send an applicant a private link. Anyone who has the link can see the first name, course and
+        steps, unless the institution asks for a code first; the rest opens only with a code sent to the applicant&apos;s
+        phone. There the applicant can fill in the form, send photos or PDFs of papers, book a test, accept or decline an
+        offer, pay and open receipts. Do not share the link.
+      </p>
+      <ul>
+        <li>We keep what you write and send, and give it to the institution.</li>
+        <li>
+          We keep when the link was opened, which number the code went to and the kind of browser. With an accepted offer we
+          keep the name you typed, the time and the conditions you accepted.
+        </li>
+        <li>
+          If the institution asks for feedback after a visit or a test, your answer goes to the institution. You do not have
+          to answer.
+        </li>
+        <li>
+          When you pay online, you pay on the page of the payment company (bKash, Nagad or SSLCommerz). We never see your
+          PIN, password or card number; we keep the amount, the time and the payment&apos;s reference.
+        </li>
+      </ul>
+
+      <h2>Messages to applicants</h2>
+      <p>
+        Messages are sent by the institution, by SMS, WhatsApp or email. We keep what was sent and whether it arrived, and
+        replies to an SMS for up to 90 days. If the institution turns it on, we also see whether an email sent to many
+        people was opened or a link in it was pressed. You can stop messages: use the link in the message, reply with a stop
+        word where replies are possible, or tell the institution. We keep your number or address on the stop list, so that
+        nothing more is sent.
+      </p>
+
+      <h2>Cookies</h2>
+      <p>
+        The website uses only what it needs to work: to keep staff signed in, to keep an applicant&apos;s page open for a day
+        after the code, and to remember the language, colours and columns you chose. Your browser also keeps your email if
+        you tick &ldquo;remember&rdquo; at sign-in. There are no advertising or tracking cookies.
       </p>
 
       <h2>Who can see it</h2>
@@ -81,16 +128,32 @@ export default function PrivacyPage() {
 
       <h2>Companies that process it for us</h2>
       <p>
-        Hosting of the database, files and website; Google Firebase for notifications; and, only if the institution
-        turns them on, the SMS and email companies it chooses, payment services, and AI services (Anthropic or Google)
-        that help with summaries and suggestions. Phone numbers and email addresses are hidden from the AI services.
-        They may use the data only to do this work. We do not sell data and do not use it for advertising.
+        Always: hosting of the database and files (Supabase) and of the website (Vercel), and Google Firebase for
+        notifications. Only if the institution turns them on:
+      </p>
+      <ul>
+        <li>the SMS and email companies it chooses;</li>
+        <li>payment companies: bKash, Nagad or SSLCommerz;</li>
+        <li>
+          AI services (Anthropic or Google) that help with summaries and suggestions. Phone numbers and email addresses are
+          hidden from them;
+        </li>
+        <li>
+          places the institution sends its own data to: a Google Sheet or its own software. What happens there is the
+          institution&apos;s responsibility.
+        </li>
+      </ul>
+      <p>
+        The companies that work for us may use the data only to do this work. We do not sell data and do not use it for
+        advertising. Some of these companies keep data outside Bangladesh.
       </p>
 
       <h2>How long we keep it</h2>
       <p>
         While the institution uses the service. When an institution closes its account it can download its data, and the
-        data is then deleted on the schedule shown to it.
+        data is then deleted on the schedule shown to it. Some things go sooner: a form sent on the website that did not
+        become an applicant after 30 days, codes sent by SMS after 7 days, and the record of a browser that opened an
+        applicant&apos;s page 90 days after it ends.
       </p>
 
       <h2>Deleting your account</h2>
@@ -102,7 +165,7 @@ export default function PrivacyPage() {
 
       <h2>Security</h2>
       <p>
-        Data travels encrypted. You can turn on two-step sign-in and see and sign out the phones you are signed in on
+        Data travels encrypted. You can turn on two-step sign-in and see and sign out the phones and browsers you are signed in on
         (More → Security).
       </p>
 
@@ -121,7 +184,7 @@ export default function PrivacyPage() {
       <h1 lang="bn">গোপনীয়তা নীতি</h1>
       <div lang="bn">
         <p>
-          Admission Tracker স্কুল, কলেজ, কোচিং ও অন্যান্য প্রতিষ্ঠান ভর্তি-আগ্রহীদের ফলো-আপে ব্যবহার করে। অ্যাকাউন্ট শুধু
+          Admission Tracker অ্যাপ ও ওয়েবসাইট স্কুল, কলেজ, কোচিং ও অন্যান্য প্রতিষ্ঠান ভর্তি-আগ্রহীদের ফলো-আপে ব্যবহার করে। অ্যাকাউন্ট শুধু
           প্রতিষ্ঠানের আমন্ত্রিত কর্মীদের; অ্যাপটি শিশুদের জন্য নয়। আবেদনকারীদের তথ্য সংশ্লিষ্ট প্রতিষ্ঠানের; আমরা তাদের
           হয়ে সেবাটি চালাই।
         </p>
@@ -145,15 +208,49 @@ export default function PrivacyPage() {
             <strong>ফোন ও নোটিফিকেশন:</strong> Call চাপলে কল করতে, আর লিড, কল ও হস্তান্তরের খবর দিতে।
           </li>
         </ul>
-        <p>অ্যাপ আপনার অবস্থান (location) বা SMS পড়ে না। আঙুলের ছাপ বা মুখ ফোনেই যাচাই হয়, আমরা পাই না।</p>
         <p>
-          তথ্য দেখতে পান আপনার প্রতিষ্ঠানের লোক, ভূমিকা অনুযায়ী। সাপোর্ট টিম শুধু প্রতিষ্ঠানের অনুমতিতে দেখে, আর তা লগে
-          থাকে। আমাদের হয়ে কাজ করে: হোস্টিং, নোটিফিকেশনের জন্য Google Firebase, আর প্রতিষ্ঠান চালু করলে তাদের বাছাই করা
-          SMS ও ইমেইল কোম্পানি, পেমেন্ট সেবা ও AI সেবা (Anthropic বা Google; ফোন নম্বর ও ইমেইল লুকিয়ে)। আমরা তথ্য বিক্রি
-          করি না, বিজ্ঞাপনে ব্যবহার করি না।
+          ছবি ও ফাইল শুধু আপনি যেগুলো বেছে নেন সেগুলোই নেওয়া হয়। অ্যাপ আপনার অবস্থান (location) বা SMS পড়ে না। আঙুলের ছাপ বা
+          মুখ ফোনেই যাচাই হয়, আমরা পাই না।
         </p>
         <p>
-          প্রতিষ্ঠান যতদিন সেবা ব্যবহার করে ততদিন তথ্য থাকে; অ্যাকাউন্ট বন্ধ করলে জানানো সময়সূচি অনুযায়ী মুছে যায়।
+          <strong>আবেদনকারী ও অভিভাবক:</strong> প্রতিষ্ঠান তাদের নাম, ফোন নম্বর, ইমেইল, এলাকা, পড়াশোনা, নোট, কলের ফলাফল,
+          পরীক্ষা, ভর্তি ও ফি-র তথ্য রাখে। এগুলো আসে প্রতিষ্ঠানের কর্মী ও রেফারকারীর কাছ থেকে, আমাদের ওয়েবসাইটে প্রতিষ্ঠানের
+          ভর্তি ফর্ম থেকে, আর প্রতিষ্ঠান যুক্ত করলে Facebook-এর ফর্ম, Google Sheet বা তাদের নিজের ওয়েবসাইট থেকে। তথ্য দেখতে,
+          ঠিক করতে বা মুছতে সেই প্রতিষ্ঠানকে বলুন।
+        </p>
+        <p>
+          <strong>আবেদনকারীর নিজের পাতা:</strong> প্রতিষ্ঠান একটি ব্যক্তিগত লিংক পাঠাতে পারে। লিংক যার কাছে আছে সে প্রথম নাম,
+          কোর্স আর ধাপ দেখতে পারে (প্রতিষ্ঠান আগেই কোড চাইলে তাও নয়); বাকিটা খোলে শুধু মোবাইলে পাঠানো কোড দিলে। তাই লিংকটি
+          কাউকে দেবেন না। সেখানে যা লেখেন ও পাঠান (ফর্ম, কাগজের ছবি বা PDF, পরীক্ষার সময়, প্রস্তাবের উত্তর, মতামত) তা প্রতিষ্ঠান
+          পায়। আমরা আরও রাখি লিংক কখন খোলা হয়েছে, কোড কোন নম্বরে গেছে আর কী ধরনের ব্রাউজার; প্রস্তাব নিলে আপনার লেখা নাম, সময়
+          আর মেনে নেওয়া শর্ত। মতামত দেওয়া বাধ্যতামূলক নয়।
+        </p>
+        <p>
+          <strong>অনলাইনে পরিশোধ:</strong> টাকা দেন পেমেন্ট কোম্পানির পাতায় (bKash, Nagad বা SSLCommerz)। আপনার পিন, পাসওয়ার্ড বা
+          কার্ড নম্বর আমরা দেখি না; রাখি শুধু টাকার অঙ্ক, সময় আর লেনদেনের নম্বর।
+        </p>
+        <p>
+          <strong>মেসেজ:</strong> SMS, WhatsApp ও ইমেইল পাঠায় প্রতিষ্ঠান। কী পাঠানো হয়েছে আর পৌঁছেছে কি না তা রাখা হয়; SMS-এর উত্তর
+          থাকে সর্বোচ্চ ৯০ দিন। প্রতিষ্ঠান চালু করলে অনেকের কাছে একসাথে পাঠানো ইমেইল খোলা হয়েছে কি না বা লিংকে চাপ পড়েছে কি না
+          তাও দেখা যায়। মেসেজ বন্ধ করতে মেসেজের লিংকে চাপুন, উত্তর দেওয়ার সুযোগ থাকলে বন্ধের শব্দ লিখে পাঠান, বা প্রতিষ্ঠানকে
+          বলুন। আর যেন কিছু না যায়, সেজন্য আপনার নম্বর বা ইমেইল বন্ধের তালিকায় রাখা হয়।
+        </p>
+        <p>
+          <strong>কুকি:</strong> ওয়েবসাইট শুধু কাজের জন্য দরকারি কুকি রাখে: কর্মীর সাইন-ইন, কোড দেওয়ার পর এক দিন আবেদনকারীর পাতা
+          খোলা রাখা, আর বেছে নেওয়া ভাষা, রঙ ও কলাম। সাইন-ইনের সময় টিক দিলে ব্রাউজার আপনার ইমেইল মনে রাখে। বিজ্ঞাপন বা নজরদারির
+          কোনো কুকি নেই।
+        </p>
+        <p>
+          তথ্য দেখতে পান আপনার প্রতিষ্ঠানের লোক, ভূমিকা অনুযায়ী। সাপোর্ট টিম শুধু প্রতিষ্ঠানের অনুমতিতে দেখে, আর তা লগে
+          থাকে। আমাদের হয়ে কাজ করে: ডাটাবেস ও ফাইলের হোস্টিং (Supabase), ওয়েবসাইটের হোস্টিং (Vercel), নোটিফিকেশনের জন্য Google
+          Firebase, আর প্রতিষ্ঠান চালু করলে তাদের বাছাই করা SMS ও ইমেইল কোম্পানি, পেমেন্ট কোম্পানি (bKash, Nagad, SSLCommerz) আর
+          AI সেবা (Anthropic বা Google; ফোন নম্বর ও ইমেইল লুকিয়ে)। প্রতিষ্ঠান চাইলে নিজের তথ্য Google Sheet বা নিজের সফটওয়্যারেও পাঠাতে পারে; সেখানকার দায়িত্ব প্রতিষ্ঠানের। এসব
+          কোম্পানির কেউ কেউ তথ্য বাংলাদেশের বাইরে রাখে। আমরা তথ্য বিক্রি করি না, বিজ্ঞাপনে ব্যবহার করি না।
+        </p>
+        <p>
+          প্রতিষ্ঠান যতদিন সেবা ব্যবহার করে ততদিন তথ্য থাকে; অ্যাকাউন্ট বন্ধ করলে জানানো সময়সূচি অনুযায়ী মুছে যায়। কিছু জিনিস আগেই
+          মোছে: ওয়েবসাইটের যে ফর্ম থেকে আবেদনকারী তৈরি হয়নি ৩০ দিন পর, SMS-এ পাঠানো কোড ৭ দিন পর, আর যে ব্রাউজারে আবেদনকারীর পাতা
+          খোলা হয়েছিল তার রেকর্ড মেয়াদ শেষের ৯০ দিন পর।
         </p>
         <p>
           অ্যাকাউন্ট মুছতে: অ্যাপে আরও → আমার অ্যাকাউন্ট মুছুন। নাম, ইমেইল, ফোন, ছবি ও সাইন-ইন মুছে যায়; প্রতিষ্ঠানের কাজ
