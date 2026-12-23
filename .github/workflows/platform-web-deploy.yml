@@ -55,7 +55,11 @@ jobs:
         run: |
           args=(--yes)
           [ "$PROD" = true ] && args+=(--prod)
-          url=$(npx --yes vercel@latest deploy "${args[@]}" --token="$VERCEL_TOKEN")
+          url=$(npx --yes vercel@latest deploy "${args[@]}" --token="$VERCEL_TOKEN" 2> deploy.log) || { cat deploy.log; exit 1; }
+          cat deploy.log
+          # a deployment's own address asks for a Vercel sign-in; people use the public one it is aliased to
+          public=$(grep -oP 'Aliased\s+\Khttps://\S+' deploy.log | tail -1 || true)
+          url=${public:-$url}
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Deployed: $url" >> "$GITHUB_STEP_SUMMARY"
       - name: Smoke test
@@ -63,8 +67,8 @@ jobs:
         env:
           URL: ${{ steps.deploy.outputs.url }}
         run: |
-          for path in / /i/test-institution; do
+          for path in / /app/login /i/test-institution/apply; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "$URL$path")
             echo "$path → $code"
-            [ "$code" = "200" ] || [ "$code" = "401" ] || { echo "::error::$path returned $code"; exit 1; }
+            [ "$code" = "200" ] || { [ "$PROD" != true ] && [[ "$code" =~ ^(302|401)$ ]]; } || { echo "::error::$path returned $code"; exit 1; }
           done
