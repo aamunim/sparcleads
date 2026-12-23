@@ -2026,6 +2026,24 @@
     <string name="emc_stopped">%1$d want no email, or it bounced</string>
     <string name="emc_stopped_n">Stopped %1$d emails.</string>
     <string name="emc_title">Email Center</string>
+    <string name="emd_check">Check the domain</string>
+    <string name="emd_dmarc_d">Good to have: a TXT record with v=DMARC1; p=none</string>
+    <string name="emd_double">Two records</string>
+    <string name="emd_double_d">Two SPF records cancel each other. Join them into one where the domain was bought.</string>
+    <string name="emd_failed">The domain\'s records could not be read. Try again in a minute.</string>
+    <string name="emd_mailbox">%1$s is a mailbox company\'s own domain. There is nothing to set up.</string>
+    <string name="emd_mailbox_bad">Nobody but its owner may send as %1$s, so emails through %2$s will be refused or go to spam. Use an address on your own domain.</string>
+    <string name="emd_missing">Not found</string>
+    <string name="emd_missing_d">Copy the value from %1$s → Domains and add it where the domain was bought. It can take a day to show.</string>
+    <string name="emd_missing_smtp">Ask the company that runs your mail server for the SPF value, and add it where the domain was bought.</string>
+    <string name="emd_ok">Found</string>
+    <string name="emd_reading">Reading the domain\'s records…</string>
+    <string name="emd_ready">%1$s is set up. Emails from it are trusted.</string>
+    <string name="emd_unknown">Cannot be told from here</string>
+    <string name="emd_unknown_d">See in %1$s whether the domain is shown as verified.</string>
+    <string name="emd_unknown_smtp">Not under the usual names. Ask the company that runs your mail server whether DKIM is on.</string>
+    <string name="emd_unknown_spf">%1$s usually takes care of this itself.</string>
+    <string name="emd_why">Without these records on %1$s, emails often land in spam.</string>
     <string name="emh_hint">Copy this address into the webhook settings of the email service (delivery, bounce, spam complaint). Addresses that bounce stop getting emails by themselves.</string>
     <string name="emh_hint_key">Copy this address into the webhook settings of the email service (delivered, bounced, spam), then save its signing key here. Addresses that bounce stop getting emails by themselves.</string>
     <string name="emh_key">Signing key</string>

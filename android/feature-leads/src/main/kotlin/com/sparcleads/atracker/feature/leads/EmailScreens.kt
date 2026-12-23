@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.EmailAdmin
+import com.sparcleads.atracker.core.model.EmailDomain
+import com.sparcleads.atracker.core.model.EmailDomainCheck
 import com.sparcleads.atracker.core.model.EmailFile
 import com.sparcleads.atracker.core.model.EmailProvider
 import com.sparcleads.atracker.core.model.Lead
@@ -93,6 +95,9 @@ fun EmailSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
     var confirm by remember { mutableStateOf<Pair<String, suspend () -> Result<Unit>>?>(null) }
     var testing by remember { mutableStateOf(false) }
     var keyFor by remember { mutableStateOf<EmailProvider?>(null) }
+    // the answer for one account at a time; null while it is asked
+    var domainOf by remember { mutableStateOf<String?>(null) }
+    var domain by remember { mutableStateOf<EmailDomain?>(null) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     BackHandler(onBack = onBack)
@@ -217,7 +222,16 @@ fun EmailSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
                             FilterPill(stringResource(S.string.sms_delete), selected = false, icon = AtIcons.Trash2, onClick = {
                                 ask(deleteQ) { repo.emailProviderDelete(p.id) }
                             })
+                            FilterPill(stringResource(S.string.emd_check), selected = domainOf == p.id, icon = AtIcons.Search, onClick = {
+                                domainOf = p.id
+                                domain = null
+                                scope.launch {
+                                    val r = repo.emailDomain(p.id).getOrElse { EmailDomain(error = it.message ?: "server") }
+                                    if (domainOf == p.id) domain = r
+                                }
+                            })
                         }
+                        if (domainOf == p.id) EmailDomainBlock(p.kind, domain)
                     }
                 }
             }
@@ -357,6 +371,57 @@ internal fun EmailHookCard(p: EmailProvider, onCopy: () -> Unit, onKey: () -> Un
                 if (signs) FilterPill(stringResource(S.string.emh_key), selected = p.hookSigned, icon = AtIcons.Pencil, onClick = onKey)
             }
         }
+    }
+}
+
+/** What the sender's domain says to the world (D367): SPF, DKIM and DMARC, each with the name to look at. */
+@Composable
+internal fun EmailDomainBlock(kind: String, d: EmailDomain?) {
+    val c = At.colors
+    HorizontalDivider(color = c.divider)
+    when {
+        d == null -> Text(stringResource(S.string.emd_reading), style = At.type.bodySmall, color = c.textMuted)
+        d.error == "dns" || d.error == "server" -> Banner(stringResource(S.string.emd_failed), c.warn, icon = AtIcons.TriangleAlert)
+        d.error != null -> Banner(d.error.orEmpty(), c.danger, icon = AtIcons.TriangleAlert)
+        d.mailbox && kind == "smtp" -> Text(stringResource(S.string.emd_mailbox, d.domain), style = At.type.bodySmall, color = c.textMuted)
+        d.mailbox -> Banner(stringResource(S.string.emd_mailbox_bad, d.domain, emailKindName(kind)), c.danger, icon = AtIcons.TriangleAlert)
+        else -> {
+            if (d.ready) {
+                Banner(stringResource(S.string.emd_ready, d.domain), c.ok, icon = AtIcons.Check)
+            } else {
+                Text(stringResource(S.string.emd_why, d.domain), style = At.type.bodySmall, color = c.textMuted)
+            }
+            d.checks.forEach { EmailDomainLine(kind, it) }
+        }
+    }
+}
+
+@Composable
+private fun EmailDomainLine(kind: String, k: EmailDomainCheck) {
+    val c = At.colors
+    val (word, tone) = when (k.state) {
+        "ok" -> S.string.emd_ok to c.ok
+        "missing" -> S.string.emd_missing to if (k.key == "dmarc") c.warn else c.danger
+        "double" -> S.string.emd_double to c.danger
+        else -> S.string.emd_unknown to c.warn
+    }
+    val hint = when {
+        k.state == "ok" -> null
+        k.state == "double" -> stringResource(S.string.emd_double_d)
+        k.key == "dmarc" -> stringResource(S.string.emd_dmarc_d)
+        k.state == "missing" && kind == "smtp" -> stringResource(S.string.emd_missing_smtp)
+        k.state == "missing" -> stringResource(S.string.emd_missing_d, emailKindName(kind))
+        kind == "smtp" -> stringResource(S.string.emd_unknown_smtp)
+        k.key == "spf" -> stringResource(S.string.emd_unknown_spf, emailKindName(kind))
+        else -> stringResource(S.string.emd_unknown_d, emailKindName(kind))
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(k.key.uppercase(), style = At.type.label, color = c.text)
+            Pill(stringResource(word), tone)
+        }
+        Text(k.host, style = At.type.caption, color = c.textMuted)
+        if (hint != null) Text(hint, style = At.type.bodySmall, color = c.text)
     }
 }
 

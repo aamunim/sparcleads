@@ -25,8 +25,12 @@ class SupabaseRpc(val supabase: SupabaseClient) {
         Unit
     }
 
-    /** POSTs JSON to a public Edge Function (nobody needs to be signed in) and gives back its JSON, errors too. */
-    suspend fun function(name: String, body: JsonObject): String = withContext(Dispatchers.IO) {
+    /**
+     * POSTs JSON to an Edge Function and gives back its JSON, errors too. Nobody needs to be signed in for a public one;
+     * [asPerson] sends the signed-in person's token along.
+     */
+    suspend fun function(name: String, body: JsonObject, asPerson: Boolean = false): String = withContext(Dispatchers.IO) {
+        val token = if (asPerson) supabase.auth.currentAccessTokenOrNull() ?: error("Sign in first.") else null
         val base = supabase.supabaseUrl.let { if (it.startsWith("http")) it else "https://$it" }
         val conn = URL("$base/functions/v1/$name").openConnection() as HttpURLConnection
         try {
@@ -34,6 +38,7 @@ class SupabaseRpc(val supabase: SupabaseClient) {
             conn.connectTimeout = 20_000
             conn.readTimeout = 30_000
             conn.setRequestProperty("apikey", supabase.supabaseKey)
+            token?.let { conn.setRequestProperty("Authorization", "Bearer $it") }
             conn.setRequestProperty("Content-Type", "application/json")
             conn.doOutput = true
             conn.outputStream.use { it.write(body.toString().toByteArray()) }

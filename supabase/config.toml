@@ -105,3 +105,7 @@ verify_jwt = false
 # The applicant page's server sends papers here; self_upload_begin() checks the link and the session (D316)
 [functions.self-upload]
 verify_jwt = false
+
+# Settings → Email in the app; email_admin_get() checks the person's own token (D367).
+[functions.email-domain]
+verify_jwt = false

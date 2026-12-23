@@ -24,6 +24,23 @@ data class EmailProvider(
     @SerialName("last_event_at") val lastEventAt: String? = null
 )
 
+/** What `email-domain` found in the sender's domain (D367). `error`: "dns", "server" or the reason in words. */
+@Serializable
+data class EmailDomain(
+    val domain: String = "",
+    /** The address is of a mailbox company (gmail.com …), whose records nobody else can set. */
+    val mailbox: Boolean = false,
+    val checks: List<EmailDomainCheck> = emptyList(),
+    val error: String? = null
+) {
+    /** SPF and DKIM decide whether an email is trusted; DMARC only says what to do with the rest. */
+    val ready: Boolean get() = checks.filter { it.key != "dmarc" }.let { l -> l.isNotEmpty() && l.all { it.state == "ok" } }
+}
+
+/** [key] spf, dkim or dmarc; [state] ok, missing, unknown (cannot be told from outside) or double (two SPF records). */
+@Serializable
+data class EmailDomainCheck(val key: String, val state: String = "unknown", val host: String = "", val found: String? = null)
+
 /** An address that bounced or complained, so emails to it stop (§5.6.8). */
 @Serializable
 data class EmailSuppressed(val email: String, val reason: String = "manual", val until: String? = null, val at: String? = null)
