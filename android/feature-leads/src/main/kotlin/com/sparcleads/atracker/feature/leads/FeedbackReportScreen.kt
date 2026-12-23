@@ -87,6 +87,9 @@ private fun fbSkipLabel(r: String) = when (r) {
     "no_number" -> S.string.fbr_skip_no_number
     "no_link" -> S.string.fbr_skip_no_link
     "sms_off" -> S.string.fbr_skip_sms_off
+    "email_off" -> S.string.fbr_skip_email_off
+    "no_email" -> S.string.fbr_skip_no_email
+    "bounced" -> S.string.fbr_skip_bounced
     "opted_out" -> S.string.fbr_skip_opted_out
     else -> S.string.fbr_skip_other
 }

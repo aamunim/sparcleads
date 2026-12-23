@@ -49,6 +49,18 @@ class ApplicantFeedbackTest {
     }
 
     @Test
+    fun afterATestAndByEmail() {
+        val c = ApplicantFeedbackConfig().withTest(true).copy(channel = ApplicantFeedbackConfig.EMAIL_SMS)
+        assertTrue(c.afterTest && c.afterVisit && c.bySms && c.byEmail)
+        assertEquals(c, ApplicantFeedbackConfig.from(c.toJson()))
+        assertFalse(c.copy(channel = ApplicantFeedbackConfig.EMAIL).bySms)
+        assertFalse(ApplicantFeedbackConfig().byEmail)
+        assertEquals("sms", ApplicantFeedbackConfig.from(JsonObject(mapOf("channel" to JsonPrimitive("fax")))).channel)
+        assertEquals(ApplicantFeedbackConfig.Problem.NO_LINK, c.copy(testMessageEn = "Thanks").problem())
+        assertEquals(ApplicantFeedbackConfig.Problem.QUESTION_EMPTY, c.copy(testQuestionBn = "").problem())
+    }
+
+    @Test
     fun problems() {
         val c = ApplicantFeedbackConfig()
         assertNull(c.problem())
