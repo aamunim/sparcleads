@@ -57,8 +57,8 @@ export function builderPeriod(key: string, today: string): { from: string; to: s
   }
 }
 
-export type Filters = { course_ids?: string[]; source_ids?: string[]; branch_ids?: string[]; department_ids?: string[]; stage_ids?: string[]; fields?: Record<string, string[]> };
-export const FILTER_KEYS = ['course_ids', 'source_ids', 'branch_ids', 'department_ids', 'stage_ids'] as const;
+export type Filters = { course_ids?: string[]; source_ids?: string[]; branch_ids?: string[]; department_ids?: string[]; stage_ids?: string[]; event_ids?: string[]; fields?: Record<string, string[]> };
+export const FILTER_KEYS = ['course_ids', 'source_ids', 'branch_ids', 'department_ids', 'stage_ids', 'event_ids'] as const;
 export type Config = { source: Source; measure: string; group_by: string[]; period: string; prev_year: boolean; chart: string; filters: Filters };
 
 const texts = (x: unknown): string[] => (Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string') : []);

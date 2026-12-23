@@ -25,7 +25,7 @@ export function BuilderForm({ first, report, own, lists, departments, money, sha
   const count = filterCount(c.filters);
   const group = (i: 0 | 1, d: string) => put({ group_by: (i ? [d1, d] : d ? [d, d === d2 ? '' : d2] : []).filter(Boolean) });
   const pick = (list: string[] | undefined, id: string) => (list?.includes(id) ? list.filter((x) => x !== id) : [...(list ?? []), id]);
-  const names: Record<(typeof FILTER_KEYS)[number], string> = { course_ids: t('Course'), source_ids: t('Source'), branch_ids: t('Branch'), department_ids: t('Department'), stage_ids: t('Stage') };
+  const names: Record<(typeof FILTER_KEYS)[number], string> = { course_ids: t('Course'), source_ids: t('Source'), branch_ids: t('Branch'), department_ids: t('Department'), stage_ids: t('Stage'), event_ids: t('Met at the event') };
   const ticks = (title: string, items: { id: string; name: string }[], on: string[] | undefined, flip: (id: string) => void) => items.length > 0 && (
     <fieldset key={title}><legend>{title}</legend><div className="ticks">{items.map((x) => <label key={x.id} className="check"><input type="checkbox" checked={!!on?.includes(x.id)} onChange={() => flip(x.id)} /> {x.name}</label>)}</div></fieldset>
   );

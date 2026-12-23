@@ -145,6 +145,8 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, openReportId: String? = nu
     var branches by remember { mutableStateOf<List<LookupItem>>(emptyList()) }
     // departments (D296), only when the structure has them switched on
     var departments by remember { mutableStateOf<List<LookupItem>>(emptyList()) }
+    // events the person may see (D366); none when events are off
+    var events by remember { mutableStateOf<List<LookupItem>>(emptyList()) }
     var result by remember { mutableStateOf<BuilderResult?>(null) }
     var running by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -163,6 +165,7 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, openReportId: String? = nu
         repo.builderFields().onSuccess { fields = it }
         repo.lookups().onSuccess { lookups = it }
         repo.branches().onSuccess { branches = it.filter { b -> b.isActive } }
+        repo.events("all").onSuccess { l -> events = l.sortedByDescending { it.startAt }.map { LookupItem(it.id, it.name) } }
         repo.structure().onSuccess { st ->
             departments = if (st.settings.useDepartments) {
                 st.departments.filter { it.active }.map { d ->
@@ -327,6 +330,12 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, openReportId: String? = nu
                         l?.stages.orEmpty().filter { it.isActive }.map { LookupItem(it.id, it.name, it.nameBn) },
                         cfg.stageIds
                     ) { cfg = cfg.copy(stageIds = it) }
+                    val hidden = stringResource(S.string.bld_event_hidden)
+                    FilterSection(
+                        stringResource(S.string.bld_event),
+                        events + cfg.eventIds.filter { id -> events.none { it.id == id } }.map { LookupItem(it, hidden) },
+                        cfg.eventIds
+                    ) { cfg = cfg.copy(eventIds = it) }
                     // own choice, many-choice and yes/no fields that fit the source (D269)
                     val own = fields.filter { BuilderSpec.fieldFits(it.dim, cfg.source) }
                     if (own.isNotEmpty()) {

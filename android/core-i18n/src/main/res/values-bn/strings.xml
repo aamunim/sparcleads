@@ -1043,6 +1043,8 @@
     <string name="bld_d_weekday">সপ্তাহের দিন</string>
     <string name="bld_daily">প্রতিদিন</string>
     <string name="bld_empty">এই সময়ে কিছু নেই।</string>
+    <string name="bld_event">ইভেন্টে দেখা হয়েছে</string>
+    <string name="bld_event_hidden">যে ইভেন্ট আপনি দেখতে পান না</string>
     <string name="bld_file_pdf">PDF</string>
     <string name="bld_file_xlsx">Excel</string>
     <string name="bld_filters">ফিল্টার</string>

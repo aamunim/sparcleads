@@ -42,4 +42,10 @@ describe('the report builder', () => {
     expect([g.rows, g.cols, g.at.has('b|')]).toEqual([['a', 'b'], ['x', ''], false]);
     expect(gridOf([row('a', 'x'), row('a', 'y')], 1)).toBeNull();
   });
+
+  it('keeps the event filter for every source', () => {
+    const c = configFrom({ source: 'calls', filters: { event_ids: ['e1', 'e2'] } });
+    expect(c.filters.event_ids).toEqual(['e1', 'e2']);
+    expect(filterCount(c.filters)).toBe(2);
+  });
 });

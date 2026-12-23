@@ -6394,5 +6394,7 @@
   "ssc_letter_d": "A selected applicant gets it without the office issuing it first",
   "ssc_terms_bn": "Conditions (Bangla)",
   "ssc_terms_en": "Conditions (English)",
-  "ssc_terms_d": "Shown above the accept button. The text they accepted is kept with their answer. Leave it empty to show none."
+  "ssc_terms_d": "Shown above the accept button. The text they accepted is kept with their answer. Leave it empty to show none.",
+  "bld_event": "Met at the event",
+  "bld_event_hidden": "An event you cannot see"
 }
