@@ -3663,6 +3663,7 @@
     <string name="lf_f_lead_type">লিডের ধরন</string>
     <string name="lf_f_next_call">পরের কল</string>
     <string name="lf_f_not_now_reason">এখন না-এর কারণ</string>
+    <string name="lf_f_own_fields">নিজেদের ফিল্ড</string>
     <string name="lf_f_papers">কাগজপত্র</string>
     <string name="lf_f_rating">রেটিং</string>
     <string name="lf_f_source">উৎস</string>
@@ -3804,6 +3805,12 @@
     <string name="lfs_nc_tomorrow">আগামীকাল</string>
     <string name="lfs_nc_week">পরের ৭ দিন</string>
     <string name="lfs_nobody">কাউকে দেওয়া হয়নি</string>
+    <string name="lfs_own_empty">খালি</string>
+    <string name="lfs_own_filled">লেখা আছে</string>
+    <string name="lfs_own_max">সর্বোচ্চ</string>
+    <string name="lfs_own_min">কমপক্ষে</string>
+    <string name="lfs_own_no">না</string>
+    <string name="lfs_own_yes">হ্যাঁ</string>
     <string name="lfs_p_all">✓ সব জমা হয়েছে</string>
     <string name="lfs_p_missing">কিছু বাকি</string>
     <string name="lfs_p_no_place">কোথায় রাখা লেখা নেই</string>

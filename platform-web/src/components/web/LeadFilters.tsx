@@ -3,24 +3,25 @@
 import { useState } from 'react';
 import { Icon } from '@/components/console/Icon';
 import { useT } from '@/components/console/Lang';
-import { daysOf, moreInUse, type MoreFilter } from '@/lib/webLeadFilters';
+import { amountsOf, daysOf, moreInUse, OWN_FILTER, ownPicks, type Offered } from '@/lib/webLeadFilters';
 import { COLS_COOKIE, COLUMNS, hrefWith, OWN, SORTS, type Query } from '@/lib/webLeads';
 import { useGo } from './useGo';
 
 type Option = { id: string; name: string };
 
-/** One of the other filters. Those about a day also take two dates, used once both are given. */
-function MorePick({ f, value, options, go }: { f: MoreFilter; value: string; options: Option[]; go: (change: Query) => void }) {
+/** One of the other filters. Those about a day also take two dates, used once both are given; those about a number, one side or both. */
+function MorePick({ f, value, go }: { f: Offered; value: string; go: (change: Query) => void }) {
   const t = useT();
-  const days = daysOf(value);
+  const days = f.days ? daysOf(value) : null;
+  const amounts = f.amounts ? amountsOf(value) : null;
   const [open, setOpen] = useState(false);
-  const [from, setFrom] = useState(days?.from ?? '');
-  const [to, setTo] = useState(days?.to ?? '');
-  const own = !!days || open;
+  const [from, setFrom] = useState(days?.from ?? amounts?.min?.toString() ?? '');
+  const [to, setTo] = useState(days?.to ?? amounts?.max?.toString() ?? '');
+  const own = !!days || !!amounts || open;
   const use = (a: string, b: string) => { if (a && b) go({ [f.key]: `${a}..${b}` }); };
   return (
     <div className="stack">
-      <label>{t(f.label)}
+      <label>{f.label}
         <select
           value={own ? 'days' : value}
           onChange={(e) => {
@@ -29,11 +30,30 @@ function MorePick({ f, value, options, go }: { f: MoreFilter; value: string; opt
           }}
         >
           <option value="">{t('Any')}</option>
-          {options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+          {f.options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+          {f.amounts && <option value="days">{t('Between two numbers')}</option>}
           {f.days && <option value="days">{t('Choose dates')}</option>}
         </select>
       </label>
-      {own && (
+      {own && f.amounts && (
+        <span
+          className="row"
+          onBlur={(e) => {
+            if (e.currentTarget.contains(e.relatedTarget)) return;
+            const v = from || to ? `${from}..${to}` : '';
+            if (v !== value) go({ [f.key]: v });
+          }}
+        >
+          {([['Least', from, setFrom], ['Most', to, setTo]] as const).map(([label, side, set]) => (
+            <input
+              key={label} type="number" step="any" style={{ width: '7rem' }} aria-label={t(label)} placeholder={t(label)} value={side}
+              onChange={(e) => set(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+            />
+          ))}
+        </span>
+      )}
+      {own && f.days && (
         <span className="row">
           <input type="date" aria-label={t('From')} value={from} onChange={(e) => { setFrom(e.target.value); use(e.target.value, to); }} />
           <input type="date" aria-label={t('To')} value={to} onChange={(e) => { setTo(e.target.value); use(from, e.target.value); }} />
@@ -48,7 +68,7 @@ export function LeadFilters({ q, stages, sources, courses, people, columns: save
   q: Query; stages: Option[]; sources: Option[]; courses: Option[]; people: Option[]; columns: string[]; sort: string;
   /** Switched off by an admin in Settings → Lead filters. */
   off: string[];
-  more: { f: MoreFilter; options: Option[] }[];
+  more: Offered[];
   /** The institution's own fields, as columns. */
   own: Option[];
 }) {
@@ -62,10 +82,15 @@ export function LeadFilters({ q, stages, sources, courses, people, columns: save
     </select>
   );
   const all: Option[] = [...COLUMNS.map((c) => ({ id: c.key, name: t(c.label) })), ...own.map((x) => ({ id: OWN + x.id, name: x.name }))];
-  const used = moreInUse(q);
-  const said = (f: MoreFilter) => {
-    const d = daysOf(q[f.key]);
-    return d ? `${d.from} – ${d.to}` : more.find((x) => x.f.key === f.key)?.options.find((o) => o.id === q[f.key])?.name ?? '';
+  const inUse = [...moreInUse(q).map((f) => f.key), ...Object.keys(ownPicks(q) ?? {}).map((k) => OWN_FILTER + k)];
+  const used = more.filter((f) => inUse.includes(f.key));
+  const said = (f: Offered) => {
+    const v = q[f.key];
+    const d = f.days ? daysOf(v) : null;
+    if (d) return `${d.from} – ${d.to}`;
+    const n = f.amounts ? amountsOf(v) : null;
+    if (n) return n.max === undefined ? t('{0} or more', n.min!) : n.min === undefined ? t('{0} or less', n.max) : `${n.min} – ${n.max}`;
+    return f.options.find((o) => o.id === v)?.name ?? v ?? '';
   };
   return (
     <div className="filters" aria-busy={busy}>
@@ -115,13 +140,13 @@ export function LeadFilters({ q, stages, sources, courses, people, columns: save
         <details className="more-filters">
           <summary className="btn secondary">{used.length ? t('More filters ({0})', used.length) : t('More filters')}</summary>
           <div className="card">
-            {more.map(({ f, options }) => <MorePick key={`${f.key}:${q[f.key] ?? ''}`} f={f} value={q[f.key] ?? ''} options={options} go={go} />)}
+            {more.map((f) => <MorePick key={`${f.key}:${q[f.key] ?? ''}`} f={f} value={q[f.key] ?? ''} go={go} />)}
           </div>
         </details>
       )}
       {used.map((f) => (
-        <button key={f.key} type="button" className="chip on" aria-label={t('Take off: {0}', t(f.label))} onClick={() => go({ [f.key]: '' })}>
-          {t(f.label)}: {said(f)} <Icon name="close" size={14} />
+        <button key={f.key} type="button" className="chip on" aria-label={t('Take off: {0}', f.label)} onClick={() => go({ [f.key]: '' })}>
+          {f.label}: {said(f)} <Icon name="close" size={14} />
         </button>
       ))}
     </div>

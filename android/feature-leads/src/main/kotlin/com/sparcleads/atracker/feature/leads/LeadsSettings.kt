@@ -681,6 +681,7 @@ internal fun filterLabel(key: String) = when (key) {
     "fee" -> S.string.lf_f_fee
     "batch" -> S.string.lf_f_batch
     "not_now_reason" -> S.string.lf_f_not_now_reason
+    "own_fields" -> S.string.lf_f_own_fields
     else -> S.string.lf_f_contact_by
 }
 

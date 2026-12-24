@@ -11,7 +11,7 @@ import { LeadKeys } from '@/components/web/LeadKeys';
 import { LeadPanel } from '@/components/web/LeadPanel';
 import { serverSupabase } from '@/lib/supabase/server';
 import { ownShown } from '@/lib/webForm';
-import { moreOffered, type ListKey } from '@/lib/webLeadFilters';
+import { moreOffered, OWN_FILTER, ownFilter, type ListKey, type Offered } from '@/lib/webLeadFilters';
 import { CHIPS, COLS_COOKIE, COLUMNS, columnsFrom, filtered, hrefWith, isId, listParams, moreColumns, OUTCOME, OWN, pageOf, PAGE_SIZE, RATING, waLink, when, type Query } from '@/lib/webLeads';
 import { choicesFor, itemName, leadViews, lookups, tableLists } from '@/lib/webLookups';
 import { getWebLang, getWebT, webState } from '@/lib/webSession';
@@ -110,7 +110,9 @@ export default async function WebLeads({ searchParams }: { searchParams: Promise
   ];
   const byKey: Record<ListKey, { id: string; name: string; name_bn?: string | null; is_active: boolean }[]> = { ...lists, tags: look.tags, reasons: look.reasons };
   const more = moreOffered(lists.settings, q, (k) => byKey[k].some((x) => x.is_active)).filter((f) => f.key !== 'ai' || lists.ai)
-    .map((f) => ({ f, options: f.list ? options(byKey[f.list], q[f.key]) : f.choices!.map(([id, name]) => ({ id, name: t(name) })) }));
+    .map((f) => ({ f, options: f.list ? options(byKey[f.list], q[f.key]) : f.choices!.map(([id, name]) => ({ id, name: t(name) })) }))
+    .map(({ f, options }): Offered => ({ key: f.key, label: t(f.label), days: f.days, options }));
+  const ownOffered = lists.fields.filter((f) => !lists.settings.off.has('own_fields') || q[OWN_FILTER + f.key]).map((f) => ownFilter(f, lang, t));
   return (
     <main className="wide full">
       <PageHeader title={view ? view.name : t('Leads')} subtitle={t('{0} leads', total.toLocaleString('en-IN'))} actions={(may || mayExport) && (
@@ -133,7 +135,7 @@ export default async function WebLeads({ searchParams }: { searchParams: Promise
         q={q} columns={columns} sort={String(p.sort)}
         stages={options(look.stages, q.stage)} sources={options(look.sources, q.source)} courses={options(look.courses, q.course)}
         people={look.people.map((x) => ({ id: x.user_id, name: x.name }))}
-        off={[...lists.settings.off]} more={more} own={own}
+        off={[...lists.settings.off]} more={[...more, ...ownOffered]} own={own}
       />
       {q.view && !view && <p role="alert" className="error">{t('This view is gone, or no longer shared with you.')}</p>}
       {error && <p role="alert" className="error">{t(error.message)}</p>}

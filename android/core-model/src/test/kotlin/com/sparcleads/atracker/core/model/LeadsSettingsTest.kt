@@ -56,7 +56,7 @@ class LeadsSettingsTest {
                 """{"fields": [{"key": "stage", "enabled": false}, {"key": "nope", "enabled": true}, {"key": "stage", "enabled": true}]}"""
             ).jsonObject
         )
-        assertEquals(22, f.fields.size)
+        assertEquals(23, f.fields.size)
         assertEquals(FilterField("stage", false), f.fields[0])
         assertEquals("next_call", f.fields[1].key)
         assertEquals(false, f.fields.first { it.key == "campaign" }.enabled)

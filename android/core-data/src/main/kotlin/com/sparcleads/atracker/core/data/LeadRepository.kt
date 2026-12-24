@@ -360,7 +360,8 @@ class LeadRepository(private val api: SupabaseRpc) {
             people = handoverPeople().getOrDefault(emptyList()),
             batches = db.from("batches").select { order("sort_order", Order.ASCENDING) }.decodeList<BatchChoice>().filter { it.isActive },
             branches = structureForFilters?.branches?.filter { it.active }.orEmpty(),
-            departments = structureForFilters?.takeIf { it.settings.useDepartments }?.departments?.filter { it.active }.orEmpty()
+            departments = structureForFilters?.takeIf { it.settings.useDepartments }?.departments?.filter { it.active }.orEmpty(),
+            ownFields = fieldsList().getOrDefault(emptyList()).filter { !it.archived }
         )
     }
 

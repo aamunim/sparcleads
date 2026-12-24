@@ -1,5 +1,5 @@
 import type { Tone } from './consoleUi';
-import { MORE, MORE_KEYS, moreInUse, moreValue } from './webLeadFilters';
+import { MORE, MORE_KEYS, moreInUse, moreValue, OWN_FILTER, ownPicks } from './webLeadFilters';
 
 // The leads table of the institutions' website (D339): the address decides what it shows, so every view can be linked and reloaded.
 
@@ -106,6 +106,8 @@ export function listParams(q: Query, me: string, view: View | null = null): Reco
     const v = moreValue(f, q[f.key]);
     if (v !== undefined) p[f.arg] = v;
   }
+  const own = ownPicks(q);
+  if (own) p.fields = { ...(p.fields as object | undefined), ...own };
   if (SORTS.some((s) => s.key === q.sort)) p.sort = q.sort;
   p.sort ??= 'next_call';
   const text = q.q?.trim();
@@ -125,12 +127,12 @@ export function hrefWith(q: Query, change: Query): string {
   const next: Query = { ...q, ...change };
   if (!('page' in change) && Object.keys(change).some((k) => k !== 'lead')) delete next.page;
   const s = new URLSearchParams();
-  for (const k of KEEP) if (next[k]) s.set(k, next[k]!);
+  for (const k of [...KEEP.slice(0, -3), ...Object.keys(next).filter((x) => x.startsWith(OWN_FILTER)).sort(), ...KEEP.slice(-3)]) if (next[k]) s.set(k, next[k]!);
   const text = s.toString();
   return text ? `/app/leads?${text}` : '/app/leads';
 }
 
-export const filtered = (q: Query) => ['q', 'view', 'stage', 'rating', 'source', 'course', 'who'].some((k) => q[k]) || !!(q.chip && q.chip !== 'open') || moreInUse(q).length > 0;
+export const filtered = (q: Query) => ['q', 'view', 'stage', 'rating', 'source', 'course', 'who'].some((k) => q[k]) || !!(q.chip && q.chip !== 'open') || moreInUse(q).length > 0 || !!ownPicks(q);
 
 /** The number for a WhatsApp link: "01711…" and "+88017…" both become "88017…". */
 export function waLink(number: string | null | undefined): string | null {

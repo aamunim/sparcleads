@@ -6571,5 +6571,12 @@
   "shot_send": "Send to support",
   "shot_sending": "Sending…",
   "shot_sent": "Sent. The answer comes in Contact developer.",
-  "shot_no_text": "Picture of a page"
+  "shot_no_text": "Picture of a page",
+  "lf_f_own_fields": "Your own fields",
+  "lfs_own_yes": "Yes",
+  "lfs_own_no": "No",
+  "lfs_own_min": "At least",
+  "lfs_own_max": "At most",
+  "lfs_own_filled": "Filled in",
+  "lfs_own_empty": "Left empty"
 }

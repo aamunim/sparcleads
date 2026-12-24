@@ -6571,5 +6571,12 @@
   "shot_send": "সাপোর্টে পাঠান",
   "shot_sending": "পাঠানো হচ্ছে…",
   "shot_sent": "পাঠানো হয়েছে। উত্তর আসবে \"ডেভেলপারের সাথে যোগাযোগ\" পাতায়।",
-  "shot_no_text": "একটি পাতার ছবি"
+  "shot_no_text": "একটি পাতার ছবি",
+  "lf_f_own_fields": "নিজেদের ফিল্ড",
+  "lfs_own_yes": "হ্যাঁ",
+  "lfs_own_no": "না",
+  "lfs_own_min": "কমপক্ষে",
+  "lfs_own_max": "সর্বোচ্চ",
+  "lfs_own_filled": "লেখা আছে",
+  "lfs_own_empty": "খালি"
 }
