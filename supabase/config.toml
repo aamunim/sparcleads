@@ -79,6 +79,10 @@ verify_jwt = false
 [functions.facebook-leads]
 verify_jwt = false
 
+# Google's sign-in opens and comes back in the browser; the worker is woken with the shared secret header (D371).
+[functions.drive]
+verify_jwt = false
+
 # Woken by private.sheets_kick() (cron google-sheets and right after a change) with the shared secret header.
 [functions.google-sheets]
 verify_jwt = false
