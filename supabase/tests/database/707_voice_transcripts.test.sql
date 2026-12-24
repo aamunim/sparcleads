@@ -41,7 +41,8 @@ select pg_temp.due();
 select public.media_worker_done(pg_temp.v(2), 'বাবার সাথে কথা বলে জানাবে', '[{"s": 0.4, "e": 2.1, "t": "বাবার সাথে কথা বলে জানাবে"}]', 91);
 select is(pg_temp.status(2), 'done', 'the text arrived');
 select is(private.plan_usage('11111111-1111-4111-8111-111111111111', 'voice_month'), 2, 'two minutes are counted');
-select is(public.lead_voice_notes('1ead0000-0000-4000-8000-000000000001') #>> '{notes,0,segments,0,t}', 'বাবার সাথে কথা বলে জানাবে', 'the page gets the lines');
+-- by id: both notes of this test have the same time
+select is((select n #>> '{segments,0,t}' from jsonb_array_elements(public.lead_voice_notes('1ead0000-0000-4000-8000-000000000001') -> 'notes') n where n ->> 'id' = pg_temp.v(2)::text), 'বাবার সাথে কথা বলে জানাবে', 'the page gets the lines');
 select ok((public.lead_voice_notes('1ead0000-0000-4000-8000-000000000001') ->> 'transcripts')::boolean, 'and knows transcripts work');
 select is(public.leads_list('{"q": "বাবার সাথে", "notes_too": true}') #>> '{rows,0,name}', 'Rahim', 'searching notes finds what was said');
 select is(jsonb_array_length(public.leads_list('{"q": "বাবার সাথে"}') -> 'rows'), 0, 'only with "Notes too"');
