@@ -11,6 +11,13 @@ export type Env = {
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
   PUSH_SEND_SECRET?: string;
+  // the platform's own sender (D380): an API key of Resend, SendGrid or Postmark, or a mail server
+  PLATFORM_EMAIL_FROM?: string;
+  PLATFORM_EMAIL_API_KEY?: string;
+  PLATFORM_SMTP_HOST?: string;
+  PLATFORM_SMTP_PORT?: string;
+  PLATFORM_SMTP_USER?: string;
+  PLATFORM_SMTP_PASSWORD?: string;
 };
 export type Deps = {
   env: Env;
@@ -190,6 +197,88 @@ export async function send(deps: Deps, j: Job): Promise<Result> {
   }
 }
 
+type PlatformMail = { id: number; to: string; subject: string; text: string };
+
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** An email from the platform itself, in the shape of the service whose key is set; null while none is set. */
+export function platformRequest(env: Env, m: PlatformMail): Job['request'] {
+  const [, name, address] = /^\s*(?:"?([^"<>]*?)"?\s*<)?([^\s<>"@]+@[^\s<>"@]+)>?\s*$/
+    .exec(env.PLATFORM_EMAIL_FROM ?? '') ?? [];
+  if (!address) return null;
+  const from = { name: name || 'sparcleads', address };
+  const html = `<div style="white-space:pre-wrap;font-family:sans-serif">${
+    escapeHtml(m.text).replace(/https:\/\/[^\s<]+/g, (u) => `<a href="${u}">${u}</a>`)
+  }</div>`;
+  if (env.PLATFORM_SMTP_HOST && env.PLATFORM_SMTP_USER && env.PLATFORM_SMTP_PASSWORD) {
+    return {
+      kind: 'smtp',
+      host: env.PLATFORM_SMTP_HOST,
+      port: Number(env.PLATFORM_SMTP_PORT) || 465,
+      user: env.PLATFORM_SMTP_USER,
+      password: env.PLATFORM_SMTP_PASSWORD,
+      mail: { from, to: m.to, subject: m.subject, text: m.text, html },
+    };
+  }
+  const key = env.PLATFORM_EMAIL_API_KEY;
+  if (!key) return null;
+  const json = { 'content-type': 'application/json' };
+  const full = `${from.name} <${from.address}>`;
+  if (key.startsWith('re_')) {
+    return {
+      kind: 'resend',
+      url: 'https://api.resend.com/emails',
+      headers: { ...json, authorization: `Bearer ${key}` },
+      body: { from: full, to: [m.to], subject: m.subject, text: m.text, html },
+    };
+  }
+  if (key.startsWith('SG.')) {
+    return {
+      kind: 'sendgrid',
+      url: 'https://api.sendgrid.com/v3/mail/send',
+      headers: { ...json, authorization: `Bearer ${key}` },
+      body: {
+        personalizations: [{ to: [{ email: m.to }] }],
+        from: { email: from.address, name: from.name },
+        subject: m.subject,
+        content: [{ type: 'text/plain', value: m.text }, { type: 'text/html', value: html }],
+      },
+    };
+  }
+  return {
+    kind: 'postmark',
+    url: 'https://api.postmarkapp.com/email',
+    headers: { ...json, accept: 'application/json', 'x-postmark-server-token': key },
+    body: {
+      From: full,
+      To: m.to,
+      Subject: m.subject,
+      TextBody: m.text,
+      HtmlBody: html,
+      MessageStream: 'outbound',
+    },
+  };
+}
+
+/** Sends what waits for the platform's staff. */
+export async function platformWork(deps: Deps): Promise<number> {
+  const mails = (await rpc(deps, 'platform_mail_claim', { p_limit: 10 })) as PlatformMail[];
+  await Promise.all(mails.map(async (m) => {
+    const request = platformRequest(deps.env, m);
+    const r: Result = request
+      ? await send(deps, { id: m.id, files: [], request })
+      : { status: 400, content: '', error: 'not_set_up' };
+    const ok = r.status >= 200 && r.status < 300;
+    await rpc(deps, 'platform_mail_done', {
+      p_id: m.id,
+      p_error: ok ? null : r.error ?? `${r.status} ${r.content}`.trim(),
+      p_retry: r.status === 429 || r.status >= 500,
+    }).catch((e) => console.error('email-worker', e instanceof Error ? e.message : 'failed'));
+  }));
+  return mails.length;
+}
+
 const RUN_MS = 60_000;
 
 export async function work(deps: Deps): Promise<number> {
@@ -222,8 +311,7 @@ export function handle(req: Request, deps: Deps): Response {
   if (!deps.env.SUPABASE_URL || !deps.env.SUPABASE_SERVICE_ROLE_KEY) {
     return new Response('not configured', { status: 500 });
   }
-  deps.defer(
-    work(deps).catch((e) => console.error('email-worker', e instanceof Error ? e.message : '')),
-  );
+  const say = (e: unknown) => console.error('email-worker', e instanceof Error ? e.message : '');
+  deps.defer(Promise.all([work(deps).catch(say), platformWork(deps).catch(say)]));
   return new Response('working', { status: 202 });
 }

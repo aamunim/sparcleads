@@ -117,6 +117,8 @@ class EmailShots {
         )
         EmailDomainBlock("sendgrid", EmailDomain("gmail.com", mailbox = true))
         EmailDomainBlock("resend", EmailDomain(error = "dns"))
+        val p = EmailProvider(id = "p", fromAddress = "admission@example.org", isActive = true)
+        EmailDomainWarning(p.copy(domainChecks = listOf(EmailDomainCheck("spf", "missing"), EmailDomainCheck("dkim", "missing"))))
     }
 
     @Test

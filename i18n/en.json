@@ -6556,5 +6556,6 @@
   "lfile_err_only_image": "Only a picture can be added for this paper.",
   "lfile_err_only_pdf": "Only a PDF can be added for this paper.",
   "lfile_err_pdf_big": "The PDF is bigger than this paper allows.",
-  "lfile_still_big": "Added, but the picture is still bigger than this paper allows: %s."
+  "lfile_still_big": "Added, but the picture is still bigger than this paper allows: %s.",
+  "emd_daily": "Emails from %1$s may go to spam: %2$s was not found in the daily check. Tap Check the domain."
 }

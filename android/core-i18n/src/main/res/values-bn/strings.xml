@@ -2057,6 +2057,7 @@
     <string name="emc_stopped_n">%1$d টি ইমেইল থামানো হয়েছে।</string>
     <string name="emc_title">ইমেইল সেন্টার</string>
     <string name="emd_check">ডোমেইন যাচাই</string>
+    <string name="emd_daily">%1$s থেকে পাঠানো ইমেইল স্প্যামে যেতে পারে: প্রতিদিনের পরীক্ষায় %2$s পাওয়া যায়নি। \"ডোমেইন যাচাই\" চাপুন।</string>
     <string name="emd_dmarc_d">থাকলে ভালো: একটি TXT রেকর্ড, মান v=DMARC1; p=none</string>
     <string name="emd_double">দুটি রেকর্ড</string>
     <string name="emd_double_d">দুটি SPF রেকর্ড থাকলে কোনোটাই কাজ করে না। ডোমেইন যেখানে কেনা, সেখানে দুটিকে একটিতে মেলান।</string>

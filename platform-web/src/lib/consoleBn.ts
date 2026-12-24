@@ -836,4 +836,10 @@ export const BN: Record<string, string> = {
   '{0} low on credit': '{0} ক্রেডিট কম',
   '{0} with none left, so their SMS or AI waits': '{0}টির ক্রেডিট একেবারে শেষ, তাই SMS বা AI থেমে আছে',
   'They use the platform’s SMS or AI': 'এরা প্ল্যাটফর্মের SMS বা AI ব্যবহার করে',
+  'New messages are also emailed to {0}.': 'নতুন মেসেজ এলে {0} ঠিকানায় ইমেইলও যায়।',
+  'You get no email about new messages.': 'নতুন মেসেজের জন্য আপনি ইমেইল পান না।',
+  'The last one was not sent: the platform has no email sender yet (PLATFORM_EMAIL_FROM and its key).': 'শেষ ইমেইলটি যায়নি: প্ল্যাটফর্মের ইমেইল পাঠানোর ব্যবস্থা এখনো বসানো হয়নি (PLATFORM_EMAIL_FROM আর তার কী)।',
+  'The last one was not sent: {0}': 'শেষ ইমেইলটি যায়নি: {0}',
+  'Stop these emails': 'এই ইমেইল বন্ধ করুন',
+  'Email me': 'আমাকে ইমেইল করুন',
 };
