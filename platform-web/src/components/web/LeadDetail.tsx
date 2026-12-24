@@ -10,9 +10,12 @@ import { canTalk } from '@/lib/webFee';
 import { ownShown, type FieldDef } from '@/lib/webForm';
 import { choicesFor, itemName, type Lookups } from '@/lib/webLookups';
 import { canPay, type PayInfo } from '@/lib/webPay';
+import type { LeadFiles, Voice } from '@/lib/webMedia';
 import { ActForm } from './ActForm';
+import { FileList } from './FileList';
 import { LeadActs } from './LeadActs';
 import { PaperList, type Papers } from './PaperList';
+import { VoiceList } from './VoiceList';
 
 type Lead = {
   custom?: Record<string, unknown> | null;
@@ -35,7 +38,7 @@ type Fee = Omit<PayInfo, 'negotiations'> & {
   payments: { id: string; kind: string; receipt_no: string | null; amount: number; method: string; paid_at: string; received_by: string | null; voided_at: string | null }[];
 };
 type Own = { title: 'lead' | 'student'; defs: FieldDef[]; values: Record<string, unknown> };
-export type LeadData = { papers: Papers | null; places: string[]; fee: Fee | null; got: Got; touches: Touch[]; pipeline: Pipeline | null; starred: boolean; canAdmit: boolean; canCancel: boolean; own: Own[] };
+export type LeadData = { voice: Voice[]; files: LeadFiles | null; papers: Papers | null; places: string[]; fee: Fee | null; got: Got; touches: Touch[]; pipeline: Pipeline | null; starred: boolean; canAdmit: boolean; canCancel: boolean; own: Own[] };
 
 /** One lead with its newest calls, notes and stages. A merged lead gives the one it went into. */
 export async function readLead(id: string): Promise<LeadData | { error: string }> {
@@ -44,11 +47,12 @@ export async function readLead(id: string): Promise<LeadData | { error: string }
   if (error) return { error: error.message };
   const got = data as unknown as Got;
   if (got.redirect) return got.redirect === id ? { error: 'This lead no longer exists.' } : readLead(got.redirect);
-  const [touches, pipeline, star, papers, fee, places, admit, cancel] = await Promise.all([
+  const [touches, pipeline, star, papers, fee, places, admit, cancel, voice, files] = await Promise.all([
     supabase.rpc('lead_touches', { p_lead_id: id, p_limit: 10 }), supabase.rpc('lead_pipeline', { p_lead_id: id }),
     supabase.from('lead_stars').select('lead_id').eq('lead_id', id).limit(1), // row security: only my own stars
     supabase.rpc('lead_papers', { p_lead_id: id }), supabase.rpc('lead_fee', { p_lead_id: id }), supabase.rpc('paper_place_suggestions'),
     supabase.rpc('can_mark_admitted'), supabase.rpc('can_cancel_admission'),
+    supabase.rpc('lead_voice_notes', { p_lead: id }), supabase.rpc('lead_files_list', { p_lead: id }),
     supabase.rpc('touch_lead', { p_lead_id: id }), // counts as opened, as in the app
   ]);
   // the institution's own fields (D229), and the student's own once admitted (D258)
@@ -61,6 +65,7 @@ export async function readLead(id: string): Promise<LeadData | { error: string }
     { title: 'student', defs: (studentDefs?.data ?? []) as unknown as FieldDef[], values: (studentGot?.data as unknown as { values: Record<string, unknown> | null } | null)?.values ?? {} },
   ];
   return {
+    voice: (voice.data as unknown as { notes?: Voice[] } | null)?.notes ?? [], files: files.data as unknown as LeadFiles | null,
     own, got, touches: (touches.data ?? []) as unknown as Touch[], pipeline: pipeline.data as unknown as Pipeline | null,
     starred: !!star.data?.length, canAdmit: admit.data === true, canCancel: cancel.data === true,
     papers: papers.data as unknown as Papers | null, places: (places.data ?? []) as unknown as string[], fee: fee.data as unknown as Fee | null,
@@ -194,6 +199,8 @@ export function LeadBody({ data, look, t, lang, back }: { data: LeadData; look: 
         <details key={o.title}><summary>{t('Student details')}</summary><dl className="kv"><OwnRows own={o} t={t} lang={lang} /></dl></details>
       ))}
       <PaperList key={`papers-${lead.id}`} lead={lead.id} data={data.papers} places={data.places} back={back} />
+      <FileList key={`files-${lead.id}`} data={data.files} timeZone={look.timeZone} t={t} lang={lang} />
+      <VoiceList key={`voice-${lead.id}`} notes={data.voice} timeZone={look.timeZone} />
       <FeeList key={`fee-${lead.id}`} data={data.fee} lead={lead.id} back={back} t={t} lang={lang} at={at} />
       <h3>{t('Last calls and notes')}</h3>
       {data.touches.length === 0 && <p className="muted">{t('No call or note yet.')}</p>}
