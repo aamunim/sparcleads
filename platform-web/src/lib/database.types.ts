@@ -8006,7 +8006,7 @@ isOneToOne: false
 { Args: { "p_id": string,"p_restore"?: boolean }; Returns: undefined
                            },
 "voice_notes_link":
-{ Args: { "p_call": string,"p_ids": string[] }; Returns: number
+{ Args: { "p_call": string,"p_ids": (string)[] }; Returns: number
                            },
 "void_payment":
 { Args: { "p_id": string,"p_reason": string }; Returns: undefined
