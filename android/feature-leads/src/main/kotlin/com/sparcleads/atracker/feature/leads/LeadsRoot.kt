@@ -30,6 +30,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sparcleads.atracker.core.data.CrashReporter
 import com.sparcleads.atracker.core.data.DraftStore
 import com.sparcleads.atracker.core.data.EventStore
+import com.sparcleads.atracker.core.data.FileStore
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.data.VoiceStore
 import com.sparcleads.atracker.core.i18n.R as S
@@ -106,6 +107,10 @@ fun LeadsRoot(
             VoiceStore.get(context).run {
                 load()
                 send(repo, it)
+            }
+            FileStore.get(context).run {
+                load()
+                if (waiting.value.isNotEmpty()) wakeUp()
             }
         }
     }

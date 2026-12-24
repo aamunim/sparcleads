@@ -145,3 +145,29 @@ object FilePlan {
         else -> "${maxOf(1, bytes / 1024)} KB"
     }
 }
+
+/** A file on the phone that the server does not have yet (D375). */
+@Serializable
+data class WaitingFile(
+    /** Made on the phone; the server keeps an id once, however often it is sent. */
+    val id: String,
+    val leadId: String,
+    /** `<institution>/<lead>/files`. */
+    val folder: String,
+    val name: String,
+    val mime: String,
+    val extension: String,
+    val sizeBytes: Long,
+    val paperId: String? = null,
+    val at: String,
+    /** The server's answer when it did not accept the file. */
+    val error: String? = null
+) {
+    val path: String get() = "$folder/$id.$extension"
+}
+
+/** What waits for this lead, newest first; a file that just arrived shows once, from the server. */
+fun waitingFor(waiting: List<WaitingFile>, sent: List<LeadFile>, leadId: String): List<WaitingFile> {
+    val known = sent.map { it.id }.toSet()
+    return waiting.filter { it.leadId == leadId && it.id !in known }.sortedByDescending { it.at }
+}

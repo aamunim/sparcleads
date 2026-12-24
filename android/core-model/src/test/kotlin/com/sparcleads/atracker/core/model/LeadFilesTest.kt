@@ -37,4 +37,18 @@ class LeadFilesTest {
         assertEquals("users", c.copy(who = WhoAccess("users")).problem())
         assertEquals(c, FilesConfig.from(c.toJson()))
     }
+
+    @Test
+    fun `a file that just arrived is not listed twice`() {
+        fun w(id: String, lead: String, at: String) = WaitingFile(id, lead, "i/l/files", "a", "image/jpeg", "jpg", 1, null, at)
+        val waiting =
+            listOf(
+                w("1", "l", "2026-12-24T01:00:00Z"),
+                w("2", "l", "2026-12-24T02:00:00Z"),
+                w("3", "l", "2026-12-24T03:00:00Z"),
+                w("4", "x", "2026-12-24T04:00:00Z")
+            )
+        assertEquals(listOf("3", "1"), waitingFor(waiting, listOf(LeadFile("2", "a")), "l").map { it.id })
+        assertEquals("i/l/files/1.jpg", waiting.first().path)
+    }
 }
