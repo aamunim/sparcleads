@@ -2680,6 +2680,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"lead_media": {
+                  Row: {
+                    "call_id": string | null,"context": string,"created_at": string,"deleted_at": string | null,"deleted_by": string | null,"duration_sec": number,"id": string,"institution_id": string,"kind": string,"lead_id": string,"merged_from": string | null,"mime": string,"size_bytes": number,"storage_path": string,"uploaded_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "call_id"?: string | null,"context"?: string,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"duration_sec": number,"id": string,"institution_id": string,"kind"?: string,"lead_id": string,"merged_from"?: string | null,"mime"?: string,"size_bytes": number,"storage_path": string,"uploaded_by"?: string | null
+                  }
+                  Update: {
+                    "call_id"?: string | null,"context"?: string,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"duration_sec"?: number,"id"?: string,"institution_id"?: string,"kind"?: string,"lead_id"?: string,"merged_from"?: string | null,"mime"?: string,"size_bytes"?: number,"storage_path"?: string,"uploaded_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_media_call_id_fkey"
+      columns: ["call_id"]
+isOneToOne: false
+      referencedRelation: "call_logs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_media_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_media_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"lead_merges": {
                   Row: {
                     "id": string,"institution_id": string,"main_after": NonNullable<Json>,"main_before": NonNullable<Json>,"main_lead_id": string,"merged_at": string,"merged_by": string | null,"moved": NonNullable<Json>,"other_ids": (string)[],"undone_at": string | null,"undone_by": string | null
@@ -6561,6 +6593,12 @@ isOneToOne: false
 "lead_guardians":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
+"lead_media_add_ok":
+{ Args: { "p_name": string }; Returns: boolean
+                           },
+"lead_media_file_ok":
+{ Args: { "p_name": string }; Returns: boolean
+                           },
 "lead_papers":
 { Args: { "p_lead_id": string }; Returns: Json
                            },
@@ -6602,6 +6640,9 @@ isOneToOne: false
                            },
 "lead_visits_of":
 { Args: { "p_lead_id": string }; Returns: Json
+                           },
+"lead_voice_notes":
+{ Args: { "p_lead": string }; Returns: Json
                            },
 "lead_wa_summary":
 { Args: { "p_lead": string }; Returns: Json
@@ -7957,6 +7998,15 @@ isOneToOne: false
                            },
 "verify_document":
 { Args: { "p_token": string }; Returns: Json
+                           },
+"voice_note_add":
+{ Args: { "p_call"?: string,"p_context": string,"p_duration": number,"p_id": string,"p_lead": string,"p_recorded_at"?: string,"p_size": number }; Returns: Json
+                           },
+"voice_note_delete":
+{ Args: { "p_id": string,"p_restore"?: boolean }; Returns: undefined
+                           },
+"voice_notes_link":
+{ Args: { "p_call": string,"p_ids": (string)[] }; Returns: number
                            },
 "void_payment":
 { Args: { "p_id": string,"p_reason": string }; Returns: undefined

@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +31,7 @@ import com.sparcleads.atracker.core.data.CrashReporter
 import com.sparcleads.atracker.core.data.DraftStore
 import com.sparcleads.atracker.core.data.EventStore
 import com.sparcleads.atracker.core.data.LeadRepository
+import com.sparcleads.atracker.core.data.VoiceStore
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.DupLead
 import com.sparcleads.atracker.core.model.LeadDraft
@@ -43,7 +45,7 @@ import kotlinx.coroutines.launch
 /**
  * The leads area: list → lead page → add / edit (§2.4, §2.8, §2.10), and hand overs (§2.16).
  * A small back stack of "list", "lead/<id>", "leaddial/<id>", "edit/<id>", "edit/new",
- * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "automation", "scoring", "sla", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "collection", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "importnums/<calls|contacts>", "deleted", "changes", "activity", "person/<id>", "activitysettings", "reports", "reportsettings", "contribution", "contrib/<id>", "contribperson/<id>", "scorecard", "leaderboard", "creditsettings", "templatereport", "compare", "smssettings", "sms", "smshistory", "smsbatch/<id>", "synchealth", "emailsettings", "messaging", "boardsettings", "visitsettings", "leadcards", "leadfilters", "feedbacksettings", "feedbackreport", "teams", "builder", "builder/<report id>", "referrers", "referrer/<id>[?thank=<lead>]", "referrals", "referrerstop", "referrerimport", "referrerdups", "referralsettings", "events", "event/<id>", "eventedit/<id|new>", "eventcapture/<id>", "eventcompare", "aisettings", "supervisor[?tab=<tab>]", "supsettings", "supchat", "supchat/<id|new>[?q=<question>]", "support", "confighistory", "plan", "supportaccess", "integrations", "facebook", "sheets", "doublecall", "calllock", "notifsettings", "roles", "webaccess", "studentstab", "contactsaccess", "staffsms", "onlinepay", "selfservice" and "structure" entries, kept across rotation.
+ * "give/<id>", "handover/<id>", "handovers", "visits", "import", "export", "bank", "assignment", "automation", "scoring", "sla", "calendar", "admission", "years", "papers", "fees", "workflow", "waitlist", "selection", "lottery/<id>", "test/<id>", "discounts", "approvals", "approvalflows", "numbers", "documents", "concessions", "collection", "students", "notnow", "notnowsettings", "drafts", "draft/<id>", "importnums/<calls|contacts>", "deleted", "changes", "activity", "person/<id>", "activitysettings", "reports", "reportsettings", "contribution", "contrib/<id>", "contribperson/<id>", "scorecard", "leaderboard", "creditsettings", "templatereport", "compare", "smssettings", "sms", "smshistory", "smsbatch/<id>", "synchealth", "emailsettings", "messaging", "boardsettings", "visitsettings", "leadcards", "leadfilters", "feedbacksettings", "feedbackreport", "teams", "builder", "builder/<report id>", "referrers", "referrer/<id>[?thank=<lead>]", "referrals", "referrerstop", "referrerimport", "referrerdups", "referralsettings", "events", "event/<id>", "eventedit/<id|new>", "eventcapture/<id>", "eventcompare", "aisettings", "supervisor[?tab=<tab>]", "supsettings", "supchat", "supchat/<id|new>[?q=<question>]", "support", "confighistory", "plan", "supportaccess", "integrations", "facebook", "sheets", "doublecall", "calllock", "notifsettings", "roles", "webaccess", "studentstab", "contactsaccess", "staffsms", "onlinepay", "selfservice", "voicenotes" and "structure" entries, kept across rotation.
  */
 @Composable
 fun LeadsRoot(
@@ -101,8 +103,14 @@ fun LeadsRoot(
             val events = EventStore.get(context)
             events.open(it, institutionId)
             events.send(repo, it)
+            VoiceStore.get(context).run {
+                load()
+                send(repo, it)
+            }
         }
     }
+    // voice notes on the lead page and in the call sheet (D369)
+    val voice = rememberVoiceDesk(repo, "$institutionId-$me")
     var undoDraft by remember { mutableStateOf<LeadDraft?>(null) }
     // a number picked on Import numbers for the Add lead form under it (D224)
     var formPick by remember { mutableStateOf<LeadDraft?>(null) }
@@ -372,6 +380,7 @@ fun LeadsRoot(
                 top == "studentcard" && canConfigCalendar -> StudentCardDesignScreen(repo, zone, onBack = { pop() })
                 top == "contactsaccess" && canConfigCalendar -> ContactsAccessSettingsScreen(repo, onBack = { pop() })
                 top == "staffsms" && canConfigCalendar -> StaffSmsSettingsScreen(repo, onBack = { pop() })
+                top == "voicenotes" && canConfigCalendar -> VoiceSettingsScreen(repo, onBack = { pop() })
                 top == "selfservice" && canConfigCalendar -> SelfServiceSettingsScreen(repo, onBack = { pop() })
                 top == "onlinepay" && canConfigCalendar -> OnlinePayScreen(repo, zone, onBack = { pop() })
                 top == "structure" && canConfigCalendar -> StructureScreen(repo, onBack = { pop() })
@@ -649,45 +658,49 @@ fun LeadsRoot(
                     val id = top.substringAfter("/").substringBefore("?")
                     val starred = listState.rows.firstOrNull { it.id == id }?.starred ?: false
                     val page: LeadPageViewModel = viewModel(key = "lead-$id", factory = LeadPageViewModel.factory(repo, id, starred))
-                    LeadPageScreen(
-                        vm = page,
-                        lookups = listState.lookups,
-                        zone = zone,
-                        onEdit = { push("edit/$id") },
-                        onOpenLead = { push("lead/$it") },
-                        verifyBase = resultsBase?.let { it.substringBefore("/i/") + "/v/" },
-                        onMerge = if (canMerge) {
-                            { group ->
-                                mergeLeads = group
-                                push("merge")
+                    CompositionLocalProvider(LocalVoice provides voice) {
+                        LeadPageScreen(
+                            vm = page,
+                            lookups = listState.lookups,
+                            zone = zone,
+                            onEdit = { push("edit/$id") },
+                            onOpenLead = { push("lead/$it") },
+                            verifyBase = resultsBase?.let { it.substringBefore("/i/") + "/v/" },
+                            onMerge = if (canMerge) {
+                                { group ->
+                                    mergeLeads = group
+                                    push("merge")
+                                }
+                            } else {
+                                null
+                            },
+                            onGiveTo = if (canHandOver) {
+                                { name ->
+                                    giveName = name
+                                    push("give/$id")
+                                }
+                            } else {
+                                null
+                            },
+                            canBank = canBank,
+                            autoDial = top.startsWith("leaddial/"),
+                            startNotNow = top.endsWith("?notnow"),
+                            handovers = { leadId -> LeadHandoverCard(repo, leadId, zone, onOpen = { push("handover/$it") }) },
+                            referrer = { leadId ->
+                                LeadReferrerLine(repo, leadId, onOpenReferrer = { push("referrer/$it") })
+                                SelfServiceCard(repo, leadId, zone, SelfLink.base(resultsBase))
+                            },
+                            contact = { l, leading ->
+                                ContactBar(repo, l, zone, "$institutionId:${me.orEmpty()}", onLogged = {
+                                    page.refresh()
+                                }, leading = leading)
+                            },
+                            onBack = {
+                                list.refresh()
+                                pop()
                             }
-                        } else {
-                            null
-                        },
-                        onGiveTo = if (canHandOver) {
-                            { name ->
-                                giveName = name
-                                push("give/$id")
-                            }
-                        } else {
-                            null
-                        },
-                        canBank = canBank,
-                        autoDial = top.startsWith("leaddial/"),
-                        startNotNow = top.endsWith("?notnow"),
-                        handovers = { leadId -> LeadHandoverCard(repo, leadId, zone, onOpen = { push("handover/$it") }) },
-                        referrer = { leadId ->
-                            LeadReferrerLine(repo, leadId, onOpenReferrer = { push("referrer/$it") })
-                            SelfServiceCard(repo, leadId, zone, SelfLink.base(resultsBase))
-                        },
-                        contact = { l, leading ->
-                            ContactBar(repo, l, zone, "$institutionId:${me.orEmpty()}", onLogged = { page.refresh() }, leading = leading)
-                        },
-                        onBack = {
-                            list.refresh()
-                            pop()
-                        }
-                    )
+                        )
+                    }
                 }
                 top == "drafts" -> DraftsScreen(
                     hook = draftHook,
@@ -801,16 +814,18 @@ fun LeadsRoot(
                 }
             }
         }
-        QuickCallHost(
-            quickCall,
-            listState.lookups,
-            zone,
-            onOpenLead = { push("lead/$it") },
-            onSaved = {
-                list.refresh()
-                boardTick++
-            }
-        )
+        CompositionLocalProvider(LocalVoice provides voice) {
+            QuickCallHost(
+                quickCall,
+                listState.lookups,
+                zone,
+                onOpenLead = { push("lead/$it") },
+                onSaved = {
+                    list.refresh()
+                    boardTick++
+                }
+            )
+        }
         // the tab bar shows only on the list itself (the Leads tab of Home)
         if (bottomBar != null && stack.size == 1 && (top == "list" || top == "students")) bottomBar()
     }

@@ -1126,6 +1126,48 @@ class LeadRepository(private val api: SupabaseRpc) {
         }
     )
 
+    // Voice notes (§2.44, D369)
+
+    suspend fun voiceNotes(leadId: String): Result<com.sparcleads.atracker.core.model.LeadVoiceNotes> =
+        api.rpc("lead_voice_notes", buildJsonObject { put("p_lead", leadId) })
+
+    /** The audio first; [voiceAdd] then puts it on the lead. */
+    suspend fun voiceUpload(path: String, bytes: ByteArray): Result<Unit> = api.guard {
+        storageCall("object/lead-media/$path", "POST", bytes, "audio/mp4")
+        Unit
+    }
+
+    suspend fun voiceAdd(v: com.sparcleads.atracker.core.model.WaitingVoice, size: Int): Result<Unit> = api.rpcUnit(
+        "voice_note_add",
+        buildJsonObject {
+            put("p_id", v.id)
+            put("p_lead", v.leadId)
+            put("p_context", v.context)
+            put("p_duration", v.durationSec)
+            put("p_size", size)
+            put("p_recorded_at", v.at)
+            put("p_call", v.callId)
+        }
+    )
+
+    suspend fun voiceLink(ids: Set<String>, callId: String): Result<Unit> = api.rpcUnit(
+        "voice_notes_link",
+        buildJsonObject {
+            put("p_ids", kotlinx.serialization.json.JsonArray(ids.map { kotlinx.serialization.json.JsonPrimitive(it) }))
+            put("p_call", callId)
+        }
+    )
+
+    suspend fun voiceDelete(id: String, restore: Boolean = false): Result<Unit> = api.rpcUnit(
+        "voice_note_delete",
+        buildJsonObject {
+            put("p_id", id)
+            put("p_restore", restore)
+        }
+    )
+
+    suspend fun voiceFile(path: String): Result<ByteArray> = api.guard { storageCall("object/authenticated/lead-media/$path", "GET") }
+
     suspend fun addCallNote(callId: String, note: String): Result<Unit> = api.rpcUnit(
         "add_call_note",
         buildJsonObject {

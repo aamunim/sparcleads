@@ -27,6 +27,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.data.PendingCallStore
+import com.sparcleads.atracker.core.data.VoiceStore
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.Lead
@@ -140,7 +141,8 @@ class QuickCallViewModel(private val repo: LeadRepository) : ViewModel() {
         _state.value = _state.value.copy(busy = true, error = null)
         viewModelScope.launch {
             repo.logCall(id, call.outcome, call.note.ifBlank { null }, call.durationSec, call.direction, call.channel, call.media)
-                .mapCatching {
+                .mapCatching { callId ->
+                    VoiceStore.existing()?.callSaved(repo, id, callId)
                     when {
                         call.noMoreCalls -> repo.cancelFollowUp(id).getOrThrow()
                         call.nextAt != null -> repo.scheduleFollowUp(id, call.nextAt, call.note.ifBlank { null }).getOrThrow()
@@ -294,7 +296,8 @@ internal fun QuickCallHost(vm: QuickCallViewModel, lookups: Lookups, zone: ZoneI
                 vm.closeSheet()
                 onOpenLead(lead.id)
             },
-            error = state.error
+            error = state.error,
+            leadId = lead.id
         )
     }
 

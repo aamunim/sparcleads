@@ -52,6 +52,7 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.CallEntry
 import com.sparcleads.atracker.core.model.CallFormat
 import com.sparcleads.atracker.core.model.Lookups
+import com.sparcleads.atracker.core.model.VoiceNotes
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -154,6 +155,9 @@ internal fun CallsCard(
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(AtSpace.inCard), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val c = state.calls
+                val desk = LocalVoice.current
+                val voice = if (desk != null) rememberVoiceRows(desk, lead.id, c) else emptyList()
+                val entries = VoiceNotes.timeline(c.calls, voice)
                 ExpandHeader(
                     stringResource(S.string.lead_timeline),
                     stringResource(S.string.lp_calls_sub, c.calls.size) +
@@ -164,7 +168,7 @@ internal fun CallsCard(
                         } else {
                             ""
                         },
-                    expanded || c.calls.size <= 3,
+                    expanded || entries.size <= 3,
                     { expanded = !expanded }
                 )
                 openError?.let { Banner(it, col.danger, icon = AtIcons.TriangleAlert) }
@@ -176,6 +180,10 @@ internal fun CallsCard(
                         action = stringResource(S.string.calls_undo),
                         onAction = vm::undo
                     )
+                }
+                if (desk != null) {
+                    VoiceNotices(desk, lead.id)
+                    if (lead.deletedAt == null) VoiceNoteButton(lead.id, "note", inSheet = false)
                 }
                 if (c.stats.calls > 0) {
                     Text(
@@ -189,9 +197,11 @@ internal fun CallsCard(
                         ).background(col.surfaceMuted).padding(horizontal = 12.dp, vertical = 8.dp)
                     )
                 }
-                val shown = if (expanded) c.calls else c.calls.take(3)
-                shown.forEachIndexed { i, call ->
+                val shown = if (expanded) entries else entries.take(3)
+                shown.forEachIndexed { i, (call, own) ->
                     if (i > 0) HorizontalDivider(color = col.divider)
+                    if (own != null && desk != null) VoiceEntry(desk, lead.id, own, zone, title = true)
+                    if (call == null) return@forEachIndexed
                     TimelineRow(
                         call,
                         zone,
@@ -203,8 +213,13 @@ internal fun CallsCard(
                             null
                         }
                     )
+                    if (desk != null) {
+                        voice.filter { it.callId == call.id }.forEach { v ->
+                            Box(Modifier.padding(start = 46.dp)) { VoiceEntry(desk, lead.id, v, zone, title = false) }
+                        }
+                    }
                 }
-                if (c.calls.size > 3) {
+                if (entries.size > 3) {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         LinkText(stringResource(if (expanded) S.string.lp_view_less else S.string.lp_view_more), { expanded = !expanded })
                     }
@@ -313,7 +328,8 @@ internal fun CallsCard(
             zone = zone,
             busy = state.busy,
             onSave = { draft -> vm.saveCall(draft) { sheet = null } },
-            onSkip = { sheet = null }
+            onSkip = { sheet = null },
+            leadId = lead.id
         )
     }
 
@@ -391,9 +407,13 @@ internal fun CallResultSheet(
     onSkip: () -> Unit,
     /** From the Leads list (D281): a way to the lead page instead of writing the result here. */
     onOpenLead: (() -> Unit)? = null,
-    error: String? = null
+    error: String? = null,
+    /** For voice notes about this call (D369). */
+    leadId: String? = null
 ) {
     val col = At.colors
+    val desk = LocalVoice.current
+    LaunchedEffect(leadId) { if (leadId != null) desk?.store?.newCall(leadId) }
     val whatsapp = channel == "whatsapp"
     var outcome by remember { mutableStateOf<String?>(null) }
     var media by remember { mutableStateOf<String?>(null) }
@@ -428,6 +448,8 @@ internal fun CallResultSheet(
         }
         val o = chosen ?: return
         if (problem != null) return
+        // still recording: it is saved with the call
+        desk?.keep()
         val direction = if (incoming) {
             if (o == "connected" || o == "message") "incoming" else "missed"
         } else {
@@ -576,6 +598,7 @@ internal fun CallResultSheet(
                     shape = AtShape.control,
                     modifier = Modifier.fillMaxWidth()
                 )
+                VoiceNoteButton(leadId, if (whatsapp) "whatsapp" else "call")
             }
             (problem ?: error)?.let { Text(it, color = col.danger.fg, style = At.type.bodySmall) }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 4.dp)) {

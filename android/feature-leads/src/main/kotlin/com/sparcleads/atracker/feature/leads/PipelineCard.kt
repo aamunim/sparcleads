@@ -215,7 +215,11 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
         LaunchedEffect(s.id) {
             if (s.id != current.id && s.requirements.isNotEmpty()) vm.stageCheck(s).onSuccess { check = it }
         }
-        MoveStageDialog(s, isCurrent = s.id == current.id, zone, busy = state.busy, check = check, onMove = { note, due, override ->
+        MoveStageDialog(lead.id, s, isCurrent = s.id == current.id, zone, busy = state.busy, check = check, onMove = {
+                note,
+                due,
+                override
+            ->
             vm.move(s, note, due, override) {
                 moveTo =
                     null
@@ -223,7 +227,7 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
         }, onDismiss = { moveTo = null })
     }
     if (lostOpen) {
-        LostDialog(lookups, lead.courseIds, zone, state.busy, loadCompetitors = { vm.competitors() }, onSave = { c ->
+        LostDialog(lead.id, lookups, lead.courseIds, zone, state.busy, loadCompetitors = { vm.competitors() }, onSave = { c ->
             vm.markLost(c) { lostOpen = false }
         }, onDismiss = {
             lostOpen =
@@ -288,7 +292,7 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
         )
     }
     if (reopenOpen) {
-        ReopenDialog(lookups.openStagesFor(lead.pipelineCourseId), state.busy, onSave = { st, n ->
+        ReopenDialog(lead.id, lookups.openStagesFor(lead.pipelineCourseId), state.busy, onSave = { st, n ->
             vm.reopen(st, n) { reopenOpen = false }
         }, onDismiss = {
             reopenOpen =
@@ -301,6 +305,7 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MoveStageDialog(
+    leadId: String,
     stage: Stage,
     isCurrent: Boolean,
     zone: ZoneId,
@@ -382,6 +387,7 @@ private fun MoveStageDialog(
             minLines = 2,
             modifier = Modifier.fillMaxWidth()
         )
+        VoiceNoteButton(leadId, "stage")
         problem?.let { Text(it, color = At.colors.danger.fg) }
     }
     if (picking) {
@@ -409,6 +415,7 @@ data class LostChoice(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LostDialog(
+    leadId: String,
     lookups: Lookups,
     courseIds: List<String>,
     zone: ZoneId,
@@ -530,6 +537,7 @@ private fun LostDialog(
             minLines = 2,
             modifier = Modifier.fillMaxWidth()
         )
+        VoiceNoteButton(leadId, "lost")
         CapText(stringResource(S.string.lost_try_again))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             FilterChip(selected = revive == null, onClick = { revive = null }, label = { Text(stringResource(S.string.lost_no)) })
@@ -549,7 +557,7 @@ private fun LostDialog(
 
 /** ReopenSheet (§2.25 A1.6): back to an open stage, Interested first. */
 @Composable
-private fun ReopenDialog(stages: List<Stage>, busy: Boolean, onSave: (String?, String?) -> Unit, onDismiss: () -> Unit) {
+private fun ReopenDialog(leadId: String, stages: List<Stage>, busy: Boolean, onSave: (String?, String?) -> Unit, onDismiss: () -> Unit) {
     var target by remember { mutableStateOf(stages.firstOrNull { it.key == "interested" }?.id ?: stages.firstOrNull()?.id) }
     var note by remember { mutableStateOf("") }
     AtSheet(
@@ -575,6 +583,7 @@ private fun ReopenDialog(stages: List<Stage>, busy: Boolean, onSave: (String?, S
             placeholder = { Text(stringResource(S.string.reopen_note_hint)) },
             modifier = Modifier.fillMaxWidth()
         )
+        VoiceNoteButton(leadId, "reopen")
         Text(stringResource(S.string.reopen_hint), style = MaterialTheme.typography.bodySmall)
     }
 }
