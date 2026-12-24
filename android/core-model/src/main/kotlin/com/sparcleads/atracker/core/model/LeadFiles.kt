@@ -130,7 +130,7 @@ object FilePlan {
     fun zipNames(items: List<ZipItem>): List<String> {
         val used = mutableSetOf<String>()
         return items.map { i ->
-            val clean = i.name.replace(Regex("[/\\\\:*?\"<>|\\p{Cntrl}]+"), " ").trim().trimStart('.').ifBlank { "file" }
+            val clean = i.name.replace(Regex("[/\\\\:*?\"<>|\\p{Cntrl}]+"), " ").trimStart('.', ' ').trimEnd().ifBlank { "file" }
             val ext = clean.substringAfterLast('.', "").takeIf { it.isNotEmpty() && it.length <= 5 }?.let { ".$it" }.orEmpty()
             val stem = clean.removeSuffix(ext)
             var n = 1
