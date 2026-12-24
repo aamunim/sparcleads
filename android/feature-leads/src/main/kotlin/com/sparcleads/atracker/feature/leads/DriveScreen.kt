@@ -30,6 +30,9 @@ import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.DriveLink
+import com.sparcleads.atracker.core.model.FilesConfig
+import com.sparcleads.atracker.core.model.MemberRow
+import com.sparcleads.atracker.core.model.RoleChoice
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -65,6 +68,8 @@ fun DriveScreen(repo: LeadRepository, zone: ZoneId, onBack: () -> Unit) {
     var asking by rememberSaveable { mutableStateOf(false) }
     var code by rememberSaveable { mutableStateOf("") }
     var removing by remember { mutableStateOf(false) }
+    val s = rememberSetting(repo, "files", FilesConfig::from) { it.toJson() }
+    val (roles, people) = rememberChoices(repo)
     val wrong = stringResource(S.string.fb_code_wrong)
     val noBrowser = stringResource(S.string.fb_no_browser)
     LaunchedEffect(reload) {
@@ -86,7 +91,17 @@ fun DriveScreen(repo: LeadRepository, zone: ZoneId, onBack: () -> Unit) {
             busy = false
         }
     }
-    AtScreen(stringResource(S.string.drv_title), onBack = onBack, subtitle = stringResource(S.string.drv_sub)) {
+    val cfg = s.draft
+    AtScreen(
+        stringResource(S.string.drv_title),
+        onBack = onBack,
+        subtitle = stringResource(S.string.drv_sub),
+        bottomBar = if (cfg != null && data?.connected == true) {
+            { SettingsSaveBar(s.saved, whoProblem(cfg.problem()), cfg != s.loaded && !s.busy, s.save) }
+        } else {
+            null
+        }
+    ) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(AtSpace.screen),
             verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
@@ -139,6 +154,11 @@ fun DriveScreen(repo: LeadRepository, zone: ZoneId, onBack: () -> Unit) {
                 onTest = { act { repo.driveDo("test") } },
                 onRemove = { removing = true }
             )
+            if (d.connected) {
+                s.loadError?.let { LoadFailed(it) { s.tries++ } }
+                s.error?.let { Banner(it, At.colors.danger, icon = AtIcons.TriangleAlert) }
+                s.draft?.let { FilesSettings(it, roles, people) { x -> s.edit(x) } }
+            }
         }
     }
     if (removing) {
@@ -219,4 +239,19 @@ internal fun DriveBody(
         enabled = enabled && d.state != "removing"
     )
     Text(stringResource(S.string.drv_hint), style = At.type.bodySmall, color = c.textMuted)
+}
+
+/** Files on leads: on or off, and who sees the files that others added (D372). */
+@Composable
+internal fun FilesSettings(cfg: FilesConfig, roles: List<RoleChoice>, people: List<MemberRow>, onChange: (FilesConfig) -> Unit) {
+    RowGroup(
+        rows = listOf {
+            SwitchLine(stringResource(S.string.drv_files), stringResource(S.string.drv_files_d), cfg.on) { onChange(cfg.copy(on = it)) }
+        }
+    )
+    if (cfg.on) {
+        CapText(stringResource(S.string.drv_who))
+        WhoAccessPicker(cfg.who, roles, people) { onChange(cfg.copy(who = it)) }
+        Text(stringResource(S.string.drv_who_d), style = At.type.bodySmall, color = At.colors.textMuted)
+    }
 }

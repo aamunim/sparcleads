@@ -1,5 +1,5 @@
 import { assert, assertEquals } from 'jsr:@std/assert@1';
-import { type Env, handle, runDrive } from './handler.ts';
+import { driveName, type Env, handle, runDrive } from './handler.ts';
 import { SCOPE } from './google.ts';
 
 const env: Env = {
@@ -144,4 +144,127 @@ Deno.test('only the database wakes the worker', async () => {
   const n = net({});
   const res = await handle(new Request('https://f.test/drive/work', { method: 'POST' }), n.deps);
   assertEquals(res.status, 401);
+});
+
+const STORE = 'https://db.test/storage/v1/object/lead-media/';
+const UP = 'https://www.googleapis.com/upload/drive/v3/files';
+const one = {
+  id: 'f1',
+  path: 'i/l/files/f1.jpg',
+  name: 'IMG_1.jpg',
+  mime: 'image/jpeg',
+  size: 3,
+  again: false,
+  paper: 'SSC marksheet',
+  lead: 'l1',
+  lead_name: 'Rima – 1111',
+  lead_folder: null,
+  papers_folder: null,
+};
+const batch = { ...work, do: 'files' as const, folder: 'root', files: [one], bin: [] as string[] };
+const sent = (calls: Call[], name: string) =>
+  calls.filter((c) => c.url === rpc(name)).map((c) => JSON.parse(c.body));
+
+Deno.test('a paper goes into the folder Papers of its lead, under its own name', async () => {
+  const n = net({
+    [TOKEN]: { access_token: 'short' },
+    [FILES]: { id: 'made' },
+    [STORE]: new Response('abc'),
+    [UP]: new Response('{}', { headers: { location: 'https://up.test/1' } }),
+    'https://up.test/1': { id: 'g1' },
+    [rpc('drive_file_done')]: null,
+    [rpc('drive_done')]: null,
+  });
+  await runDrive(n.deps, { ...batch, files: [one, { ...one, id: 'f2' }] });
+  const made = n.calls.filter((c) => c.method === 'POST' && c.url.startsWith(FILES)).map((c) =>
+    JSON.parse(c.body)
+  );
+  assertEquals(made.map((m) => m.name), ['Rima – 1111', 'Papers']);
+  assertEquals(made.map((m) => m.parents[0]), ['root', 'made']);
+  assertEquals(
+    JSON.parse(n.calls.find((c) => c.url.startsWith(UP))!.body).name,
+    'SSC marksheet.jpg',
+  );
+  assertEquals(sent(n.calls, 'drive_file_done').map((x) => x.p_file), ['g1', 'g1']);
+  assertEquals(driveName({ name: 'a.b.pdf', paper: null }), 'a.b.pdf');
+});
+
+Deno.test('a file that got there on an earlier try is not sent twice', async () => {
+  const n = net({
+    [TOKEN]: { access_token: 'short' },
+    [`${FILES}?q=`]: { files: [{ id: 'old' }] },
+    [rpc('drive_file_done')]: null,
+    [rpc('drive_done')]: null,
+  });
+  await runDrive(n.deps, { ...batch, files: [{ ...one, again: true }] });
+  assertEquals(sent(n.calls, 'drive_file_done')[0].p_file, 'old');
+});
+
+Deno.test('a full Drive stops the round; the other files wait', async () => {
+  const n = net({
+    [TOKEN]: { access_token: 'short' },
+    [STORE]: new Response('abc'),
+    [UP]: new Response(
+      '{"error": {"message": "no space", "errors": [{"reason": "storageQuotaExceeded"}]}}',
+      { status: 403 },
+    ),
+    [rpc('drive_file_done')]: null,
+    [rpc('drive_done')]: null,
+  });
+  const there = { ...one, lead_folder: 'a', papers_folder: 'b' };
+  await runDrive(n.deps, { ...batch, files: [there, { ...there, id: 'f2' }] });
+  assertEquals(sent(n.calls, 'drive_file_done').map((x) => x.p_problem), ['full', 'full']);
+  assertEquals(n.calls.filter((c) => c.url.startsWith(UP)).length, 1);
+  assertEquals(sent(n.calls, 'drive_done')[0].p_problem, 'full');
+});
+
+Deno.test('removed files go into the bin of Drive; one that is gone already counts too', async () => {
+  const n = net({
+    [TOKEN]: { access_token: 'short' },
+    [`${FILES}/x`]: {},
+    [`${FILES}/y`]: new Response('{}', { status: 404 }),
+    [rpc('drive_trashed')]: null,
+    [rpc('drive_done')]: null,
+  });
+  await runDrive(n.deps, { ...batch, files: [], bin: ['x', 'y'] });
+  assertEquals(sent(n.calls, 'drive_trashed')[0].p_files, ['x', 'y']);
+});
+
+const ID = 'f0000000-0000-4000-8000-000000000001';
+const open = (deps: Parameters<typeof handle>[1]) =>
+  handle(
+    new Request(`https://f.test/drive/file?id=${ID}`, {
+      headers: { authorization: 'Bearer person' },
+    }),
+    deps,
+  );
+
+Deno.test('a file opens only when the database says this person may', async () => {
+  const no = net({ [rpc('lead_file_open')]: new Response('{"code": "P0002"}', { status: 400 }) });
+  assertEquals((await open(no.deps)).status, 404);
+  assertEquals(no.calls.length, 1);
+  const yes = net({
+    [rpc('lead_file_open')]: { id: ID, mime: 'image/jpeg' },
+    [rpc('drive_file_where')]: { path: null, file: 'g1', tenant: 'i1', token: 'long' },
+    [TOKEN]: { access_token: 'short' },
+    [`${FILES}/g1`]: new Response('abc'),
+  });
+  const res = await open(yes.deps);
+  assertEquals([res.headers.get('content-type'), await res.text()], ['image/jpeg', 'abc']);
+});
+
+Deno.test('opening notices a permission that was taken back', async () => {
+  const n = net({
+    [rpc('lead_file_open')]: { id: ID, mime: 'image/jpeg' },
+    [rpc('drive_file_where')]: { path: null, file: 'g1', tenant: 'i1', token: 'long' },
+    [TOKEN]: new Response('{"error": "invalid_grant"}', { status: 400 }),
+    [rpc('drive_done')]: null,
+  });
+  assertEquals((await open(n.deps)).status, 409);
+  assertEquals(sent(n.calls, 'drive_done')[0], {
+    p_id: 'i1',
+    p_do: 'files',
+    p_error: 'Google: invalid_grant',
+    p_problem: 'auth',
+  });
 });

@@ -593,6 +593,10 @@
       "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Fx {tag}', '01300000952', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.self_forms (institution_id, lead_id) select '{inst}', l.id from l",
       "readable_by_member": false
     },
+    "lead_files": {
+      "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Lf {tag}', '01300000954', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_files (id, institution_id, lead_id, name, mime, size_bytes, storage_path) select gen_random_uuid(), '{inst}', l.id, 'x.jpg', 'image/jpeg', 10, '{inst}/{tag}/files/' || gen_random_uuid() from l",
+      "readable_by_member": false
+    },
     "lead_media": {
       "insert": "with l as (insert into public.leads (institution_id, name, phone, stage_id) values ('{inst}', 'Vn {tag}', '01300000953', (select id from public.pipeline_stages where institution_id = '{inst}' and key = 'new')) returning id) insert into public.lead_media (id, institution_id, lead_id, storage_path, size_bytes, duration_sec) select gen_random_uuid(), '{inst}', l.id, '{inst}/{tag}/' || gen_random_uuid(), 10, 5 from l",
       "readable_by_member": false

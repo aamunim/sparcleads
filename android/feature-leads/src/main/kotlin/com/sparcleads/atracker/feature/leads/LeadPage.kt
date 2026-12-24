@@ -777,6 +777,7 @@ fun LeadPageScreen(
                     if (show(LeadTab.ADMISSION)) {
                         VisitCard(vm, state, lookups, zone)
                         PapersCard(vm, state, lookups, zone)
+                        LeadFilesCard(vm.repository, vm.viewModelScope, lead.id, zone) { vm.refresh() }
                         FeeCard(vm, state, zone, verifyBase)
                         if (lead.deletedAt == null) {
                             LeadDocumentsCard(
