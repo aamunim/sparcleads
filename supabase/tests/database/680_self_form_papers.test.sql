@@ -1,7 +1,7 @@
 -- The applicant fills in the form and sends papers; staff check them (§6.4.4, D316).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(36);
+select plan(40);
 
 insert into auth.users (id, email) values
     ('a0000000-0000-4000-8000-00000000000a', 'asha@test.invalid'),
@@ -111,6 +111,19 @@ create function pg_temp.up(p text, m text, n integer) returns jsonb language sql
 select is(pg_temp.up('p0', 'application/zip', 10) ->> 'error', 'type', 'Only pictures and PDF');
 select is(pg_temp.up('p0', 'image/jpeg', 9000000) ->> 'error', 'size', '... up to 4 MB');
 select is(pg_temp.up('nope', 'image/jpeg', 10) ->> 'error', 'paper', '... for a paper on the list');
+reset role;
+update public.admission_papers set upload_accept = 'image', img_max_kb = 100;
+set local role service_role;
+select is(pg_temp.up('p0', 'application/pdf', 10) ->> 'error', 'only_image', 'A paper''s own rule: only a picture');
+reset role;
+update public.admission_papers set upload_accept = 'pdf', pdf_max_kb = 100;
+select is(public.self_info(pg_temp.tok(), pg_temp.sess()) -> 'papers' -> 0 -> 'rule', '{"accept": "pdf", "img_kb": 100, "pdf_kb": 100}'::jsonb, '... the page knows it');
+set local role service_role;
+select is(pg_temp.up('p0', 'image/jpeg', 10) ->> 'error', 'only_pdf', '... only a PDF');
+select is(pg_temp.up('p0', 'application/pdf', 200000) ->> 'error', 'pdf_big', '... and not too big');
+reset role;
+update public.admission_papers set upload_accept = 'any', img_max_kb = null, pdf_max_kb = null;
+set local role service_role;
 insert into t select 'f1', pg_temp.up('p0', 'image/jpeg', 10) ->> 'id';
 select public.self_upload_done((select v::uuid from t where name = 'f1'), true);
 insert into t select 'f2', pg_temp.up('p0', 'application/pdf', 10) ->> 'id';

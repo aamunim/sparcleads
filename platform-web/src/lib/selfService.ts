@@ -6,6 +6,7 @@ import { customValues, rpcHeaders, rpcUrl, type CustomRaw, type PublicField } fr
 
 type Pair = [bn: string, en: string];
 export type SelfStep = { name: string; name_bn?: string | null; state: 'done' | 'current' | 'todo' };
+export type PaperRule = { accept?: 'image' | 'pdf'; width?: number; height?: number; img_kb?: number; pdf_kb?: number };
 export type SelfPaper = {
   name: string;
   name_bn?: string | null;
@@ -13,6 +14,8 @@ export type SelfPaper = {
   state: 'received' | 'not_needed' | 'missing' | 'optional' | 'waiting' | 'rejected';
   /** Present when this browser may send the paper (D316). */
   key?: string | null;
+  /** What the institution takes for this paper (D378). */
+  rule?: PaperRule | null;
   /** Why the office sent it back. */
   reason?: string | null;
   /** Files sent and not checked yet. */
@@ -255,6 +258,9 @@ const FILE_ERRORS: Record<string, Pair> = {
   closed: FORM_ERRORS.closed,
   type: ['শুধু ছবি (JPG, PNG, WebP) বা PDF পাঠানো যায়।', 'Only photos (JPG, PNG, WebP) or PDF can be sent.'],
   size: ['ফাইলটি বড়। ৪ MB-এর ছোট ফাইল দিন।', 'The file is too big. Give one smaller than 4 MB.'],
+  only_image: ['এই কাগজের জন্য শুধু ছবি পাঠানো যায়।', 'Only a photo can be sent for this paper.'],
+  only_pdf: ['এই কাগজের জন্য শুধু PDF পাঠানো যায়।', 'Only a PDF can be sent for this paper.'],
+  pdf_big: ['PDF-টি এই কাগজের সীমার চেয়ে বড়।', 'The PDF is bigger than this paper allows.'],
   paper: ['এই কাগজটি আর তালিকায় নেই। পাতাটি রিফ্রেশ করুন।', 'This paper is no longer on the list. Refresh the page.'],
   done: ['এই কাগজটি আগেই জমা হয়েছে।', 'This paper is already in.'],
   paper_full: ['একটি কাগজের জন্য একবারে ৩টি ফাইল পাঠানো যায়।', 'Up to 3 files can be sent for one paper.'],
@@ -270,6 +276,47 @@ export function fileError(e: string | null | undefined, lang: PageLang = 'bn'): 
 export function fitWithin(w: number, h: number, max = 1600): [number, number] {
   const k = Math.min(1, max / Math.max(w, h));
   return [Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))];
+}
+
+/** The size of the finished picture and where the photo goes on it: a fixed size gets white edges, nothing is cut off. */
+export function placePicture(w: number, h: number, rule?: PaperRule | null) {
+  if (!rule?.width || !rule.height) {
+    const [cw, ch] = fitWithin(w, h);
+    return { width: cw, height: ch, x: 0, y: 0, w: cw, h: ch };
+  }
+  const k = Math.min(rule.width / w, rule.height / h);
+  const pw = Math.max(1, Math.round(w * k));
+  const ph = Math.max(1, Math.round(h * k));
+  return { width: rule.width, height: rule.height, x: Math.floor((rule.width - pw) / 2), y: Math.floor((rule.height - ph) / 2), w: pw, h: ph };
+}
+
+/** JPEG qualities to try, best first, until the picture is under the paper's limit. */
+export const QUALITY_STEPS = [0.9, 0.82, 0.74, 0.66, 0.58, 0.5, 0.42, 0.35];
+
+/** Why a file cannot go up for this paper, before it is sent. */
+export function ruleProblem(type: string, size: number, rule?: PaperRule | null): string | undefined {
+  const pdf = type === 'application/pdf';
+  if (rule?.accept === 'image' && pdf) return 'only_image';
+  if (rule?.accept === 'pdf' && !pdf) return 'only_pdf';
+  return pdf && rule?.pdf_kb && size > rule.pdf_kb * 1024 ? 'pdf_big' : undefined;
+}
+
+export function acceptFor(rule?: PaperRule | null): string {
+  const pictures = 'image/jpeg,image/png,image/webp';
+  return rule?.accept === 'image' ? pictures : rule?.accept === 'pdf' ? 'application/pdf' : `${pictures},application/pdf`;
+}
+
+/** "Only PDF · PDF at most 500 KB"; empty without anything the applicant has to know. */
+export function ruleText(rule: PaperRule | null | undefined, lang: PageLang = 'bn'): string {
+  const w = say(lang);
+  const n = (v: number) => (lang === 'bn' ? bnNumber(v) : String(v));
+  return [
+    rule?.accept === 'image' && w('শুধু ছবি', 'Only a photo'),
+    rule?.accept === 'pdf' && w('শুধু PDF', 'Only a PDF'),
+    rule?.pdf_kb && rule.accept !== 'image' && w(`PDF সর্বোচ্চ ${n(rule.pdf_kb)} KB`, `PDF at most ${n(rule.pdf_kb)} KB`),
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 // ---------------------------------------------------------------------------

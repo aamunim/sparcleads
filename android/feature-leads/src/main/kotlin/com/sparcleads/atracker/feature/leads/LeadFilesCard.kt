@@ -114,17 +114,21 @@ internal fun LeadFilesCard(repo: LeadRepository, scope: CoroutineScope, leadId: 
     fun keep(uris: List<Pair<Uri, String?>>) {
         val folder = files?.folder ?: "" // the server gives it again below when the card was closed in between
         val paper = paperId
+        val known = files?.papers
         note = null
         scope.launch {
             var kept = 0
             var bad: FilesNote? = null
-            val to = folder.ifEmpty { repo.leadFiles(leadId).getOrNull()?.folder.orEmpty() }
+            val again = if (folder.isEmpty()) repo.leadFiles(leadId).getOrNull() else null
+            val to = folder.ifEmpty { again?.folder.orEmpty() }
+            val rule = (known ?: again?.papers).orEmpty().firstOrNull { it.id == paper }?.rule
             uris.forEachIndexed { i, (uri, hint) ->
                 busy = FilesNote(S.string.lfile_preparing, "${i + 1}/${uris.size}")
                 runCatching {
                     check(to.isNotEmpty())
-                    val ready = prepareFile(context, uri, hint).toUpload()
-                    withContext(Dispatchers.IO) { store.add(leadId, to, ready, paper) }
+                    val ready = prepareFile(context, uri, hint, rule)
+                    withContext(Dispatchers.IO) { store.add(leadId, to, ready.toUpload(), paper) }
+                    if (ready.tooBig) bad = FilesNote(S.string.lfile_still_big, FilePlan.sizeText(ready.bytes.size.toLong()))
                 }.onSuccess { kept++ }.onFailure { e ->
                     bad = FilesNote(if (e is PrepError) prepText(e.key) else S.string.lfile_not_kept, bad = true)
                 }
@@ -225,7 +229,13 @@ internal fun LeadFilesCard(repo: LeadRepository, scope: CoroutineScope, leadId: 
                 }.onFailure { note = FilesNote(S.string.lfile_no_camera, bad = true) }
             }, onPick = {
                 adding = false
-                picker.launch(arrayOf("image/*", "application/pdf", "audio/*"))
+                picker.launch(
+                    when (f.papers.firstOrNull { it.id == paperId }?.rule?.accept) {
+                        "image" -> arrayOf("image/*")
+                        "pdf" -> arrayOf("application/pdf")
+                        else -> arrayOf("image/*", "application/pdf", "audio/*")
+                    }
+                )
             })
         }
     }
@@ -263,6 +273,9 @@ private fun PreparedFile.toUpload() = LeadRepository.FileUpload(name, mime, exte
 private fun prepText(key: String) = when (key) {
     "type" -> S.string.lfile_err_type
     "big" -> S.string.lfile_err_big
+    "only_image" -> S.string.lfile_err_only_image
+    "only_pdf" -> S.string.lfile_err_only_pdf
+    "pdf_big" -> S.string.lfile_err_pdf_big
     else -> S.string.lfile_err_unreadable
 }
 
@@ -455,6 +468,7 @@ private fun WaitingRow(w: WaitingFile, files: LeadFiles, sending: Boolean, onOpe
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AddFileBody(papers: List<FilePaper>, paperId: String?, onPaper: (String?) -> Unit, onCamera: () -> Unit, onPick: () -> Unit) {
+    val rule = papers.firstOrNull { it.id == paperId }?.rule
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (papers.isNotEmpty()) {
             CapText(stringResource(S.string.lfile_for_paper))
@@ -464,6 +478,19 @@ internal fun AddFileBody(papers: List<FilePaper>, paperId: String?, onPaper: (St
                     FilterPill(if (p.hasFile) "$name ✓" else name, selected = paperId == p.id, onClick = { onPaper(p.id) })
                 }
                 FilterPill(stringResource(S.string.lfile_other_file), selected = paperId == null, onClick = { onPaper(null) })
+            }
+            rule?.let { r ->
+                val said = listOfNotNull(
+                    when (r.accept) {
+                        "image" -> stringResource(S.string.rp_accept_image)
+                        "pdf" -> stringResource(S.string.rp_accept_pdf)
+                        else -> null
+                    },
+                    r.size?.let { (w, h) -> stringResource(S.string.lfile_rule_size, "$w×$h") },
+                    r.imgKb?.let { stringResource(S.string.lfile_rule_img, it.toString()) },
+                    r.pdfKb?.let { stringResource(S.string.lfile_rule_pdf, it.toString()) }
+                )
+                Text(said.joinToString(" · "), style = At.type.bodySmall, color = At.colors.textMuted)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -24,6 +24,34 @@ class LeadFilesTest {
     }
 
     @Test
+    fun `a paper with an exact size gets the whole photo in the middle`() {
+        assertEquals(listOf(37, 0, 225, 300), FilePlan.place(3000, 4000, 300 to 300))
+        assertEquals(listOf(0, 0, 300, 400), FilePlan.place(30, 40, 300 to 400))
+    }
+
+    @Test
+    fun `a rule says what it takes`() {
+        assertEquals("only_image", PaperRule(accept = "image").refuses("pdf"))
+        assertEquals("only_pdf", PaperRule(accept = "pdf").refuses("audio"))
+        assertNull(PaperRule(imgKb = 100).refuses("audio"))
+        assertNull(PaperRule(width = 300).size)
+    }
+
+    @Test
+    fun `a rule is saved only when it makes sense`() {
+        assertNull(PaperRuleDraft().problem())
+        assertEquals("pair", PaperRuleDraft(width = "300").problem())
+        assertEquals("size", PaperRuleDraft(width = "300", height = "9000").problem())
+        assertEquals("kb", PaperRuleDraft(imgKb = "1").problem())
+        assertEquals("kb", PaperRuleDraft(pdfKb = "x").problem())
+        // the picture's fields are hidden and forgotten when only a PDF is taken
+        val pdf = PaperRuleDraft("pdf", width = "300", imgKb = "1", pdfKb = "500")
+        assertNull(pdf.problem())
+        assertEquals("null", pdf.row()["img_width"].toString())
+        assertEquals("500", pdf.row()["pdf_max_kb"].toString())
+    }
+
+    @Test
     fun `every name in the ZIP is there once and stays in its folder`() {
         val items = listOf("a.jpg", "A.jpg", "../x.pdf").map { ZipItem("1", name = it, folder = "Papers") }
         assertEquals(listOf("Papers/a.jpg", "Papers/A (2).jpg", "Papers/x.pdf"), FilePlan.zipNames(items))

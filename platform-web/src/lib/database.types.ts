@@ -118,14 +118,14 @@ isOneToOne: true
                   ]
                 },"admission_papers": {
                   Row: {
-                    "course_ids": (string)[],"created_at": string,"description": string | null,"id": string,"institution_id": string,"is_active": boolean,"is_required": boolean,"name": string,"name_bn": string | null,"sort_order": number,"updated_at": string
+                    "course_ids": (string)[],"created_at": string,"description": string | null,"id": string,"img_height": number | null,"img_max_kb": number | null,"img_width": number | null,"institution_id": string,"is_active": boolean,"is_required": boolean,"name": string,"name_bn": string | null,"pdf_max_kb": number | null,"sort_order": number,"updated_at": string,"upload_accept": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "course_ids"?: (string)[],"created_at"?: string,"description"?: string | null,"id"?: string,"institution_id": string,"is_active"?: boolean,"is_required"?: boolean,"name": string,"name_bn"?: string | null,"sort_order"?: number,"updated_at"?: string
+                    "course_ids"?: (string)[],"created_at"?: string,"description"?: string | null,"id"?: string,"img_height"?: number | null,"img_max_kb"?: number | null,"img_width"?: number | null,"institution_id": string,"is_active"?: boolean,"is_required"?: boolean,"name": string,"name_bn"?: string | null,"pdf_max_kb"?: number | null,"sort_order"?: number,"updated_at"?: string,"upload_accept"?: string
                   }
                   Update: {
-                    "course_ids"?: (string)[],"created_at"?: string,"description"?: string | null,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"is_required"?: boolean,"name"?: string,"name_bn"?: string | null,"sort_order"?: number,"updated_at"?: string
+                    "course_ids"?: (string)[],"created_at"?: string,"description"?: string | null,"id"?: string,"img_height"?: number | null,"img_max_kb"?: number | null,"img_width"?: number | null,"institution_id"?: string,"is_active"?: boolean,"is_required"?: boolean,"name"?: string,"name_bn"?: string | null,"pdf_max_kb"?: number | null,"sort_order"?: number,"updated_at"?: string,"upload_accept"?: string
                   }
                   Relationships: [
                     {
