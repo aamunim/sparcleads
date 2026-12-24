@@ -6672,7 +6672,7 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "leads_said":
-{ Args: { "p_words": string }; Returns: (string)[]
+{ Args: { "p_words": string }; Returns: string[]
                            },
 "level_courses_set":
 { Args: { "p_course_ids": (string)[],"p_level_id": string }; Returns: number
