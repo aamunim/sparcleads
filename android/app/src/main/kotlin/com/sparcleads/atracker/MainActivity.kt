@@ -23,6 +23,7 @@ import com.sparcleads.atracker.core.data.EventStore
 import com.sparcleads.atracker.core.data.HomeCache
 import com.sparcleads.atracker.core.data.LocalePrefs
 import com.sparcleads.atracker.core.data.ThemePrefs
+import com.sparcleads.atracker.core.data.VoiceStore
 import com.sparcleads.atracker.core.model.BootStatus
 import com.sparcleads.atracker.core.model.NoticeRoute
 import com.sparcleads.atracker.feature.auth.AuthRoot
@@ -46,6 +47,8 @@ class MainActivity : FragmentActivity() {
             container.callSync.clear()
             // leads captured without internet stay, unreadable, until this person signs in again (D319)
             runCatching { EventStore.get(this).signedOut() }
+            // voice notes that were not sent stay too; the audio kept for playing goes (D369)
+            runCatching { VoiceStore.get(this).signedOut() }
         }
     }
 

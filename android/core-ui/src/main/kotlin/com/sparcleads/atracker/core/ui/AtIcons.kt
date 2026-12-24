@@ -294,6 +294,11 @@ object AtIcons {
             "m6 6 12 12"
         )
     }
+    val Play: ImageVector by lazy { icon("Play", "M6 3L20 12L6 21Z") }
+    val Pause: ImageVector by lazy { icon("Pause", "M6 4h4v16H6Z", "M14 4h4v16h-4Z") }
+    val Square: ImageVector by lazy {
+        icon("Square", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z")
+    }
     val Mic: ImageVector by lazy {
         icon(
             "Mic",

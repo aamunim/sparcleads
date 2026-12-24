@@ -46,6 +46,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sparcleads.atracker.core.data.LeadRepository
+import com.sparcleads.atracker.core.data.VoiceStore
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.DupLead
@@ -440,7 +441,8 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
         val lead = d.lead ?: return
         act(S.string.call_saved to "", onDone) {
             repo.logCall(id, call.outcome, call.note.ifBlank { null }, call.durationSec, call.direction, call.channel, call.media)
-                .mapCatching {
+                .mapCatching { callId ->
+                    VoiceStore.existing()?.callSaved(repo, id, callId)
                     when {
                         call.noMoreCalls -> repo.cancelFollowUp(id).getOrThrow()
                         call.nextAt != null -> repo.scheduleFollowUp(id, call.nextAt, call.note.ifBlank { null }).getOrThrow()

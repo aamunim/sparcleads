@@ -84,7 +84,9 @@ internal fun VisitCard(vm: LeadPageViewModel, state: LeadPageState, lookups: Loo
         }, onDismiss = { planOpen = false })
     }
     finish?.let { result ->
-        FinishVisitDialog(result, state.busy, onSave = { note -> vm.finishVisit(result, note) { finish = null } }, onDismiss = {
+        FinishVisitDialog(state.detail?.lead?.id, result, state.busy, onSave = { note ->
+            vm.finishVisit(result, note) { finish = null }
+        }, onDismiss = {
             finish =
                 null
         })
@@ -269,7 +271,7 @@ private fun PlanVisitDialog(zone: ZoneId, current: String?, busy: Boolean, onSav
 
 /** Visited / didn't come sheet: a note, Save. */
 @Composable
-private fun FinishVisitDialog(result: String, busy: Boolean, onSave: (String?) -> Unit, onDismiss: () -> Unit) {
+private fun FinishVisitDialog(leadId: String?, result: String, busy: Boolean, onSave: (String?) -> Unit, onDismiss: () -> Unit) {
     var note by remember { mutableStateOf("") }
     AtSheet(
         title = stringResource(if (result == "visited") S.string.visit_visited else S.string.visit_missed),
@@ -288,6 +290,7 @@ private fun FinishVisitDialog(result: String, busy: Boolean, onSave: (String?) -
             },
             modifier = Modifier.fillMaxWidth()
         )
+        VoiceNoteButton(leadId, "visit")
     }
 }
 
