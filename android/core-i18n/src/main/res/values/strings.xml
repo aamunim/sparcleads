@@ -5389,6 +5389,19 @@
     <string name="share_sent_to">Sent to %1$s on WhatsApp</string>
     <string name="share_title">Share on WhatsApp · %1$s</string>
     <string name="share_what">What to send</string>
+    <string name="shot_cut">Crop</string>
+    <string name="shot_cut_d">Draw around the part to keep.</string>
+    <string name="shot_hide">Cover</string>
+    <string name="shot_hide_d">Draw over the part to cover with your finger.</string>
+    <string name="shot_no_text">Picture of a page</string>
+    <string name="shot_send">Send to support</string>
+    <string name="shot_sending">Sending…</string>
+    <string name="shot_sent">Sent. The answer comes in Contact developer.</string>
+    <string name="shot_tip">Something wrong on a page? Tap that page with three fingers at once to send its picture.</string>
+    <string name="shot_title">Picture for support</string>
+    <string name="shot_undo">Undo</string>
+    <string name="shot_warning">This picture may show applicants\' details. The support team will see it. Cover what they need not see.</string>
+    <string name="shot_what">What is wrong? (optional)</string>
     <string name="sid_first">First number</string>
     <string name="sid_kind_inherit">Wider rule</string>
     <string name="sid_kind_pattern">Own pattern</string>
@@ -6059,6 +6072,7 @@
     <string name="support_tap_remove">Tap a picture to remove it</string>
     <string name="support_team">Support</string>
     <string name="support_title">Contact developer</string>
+    <string name="support_voice_add">Add to message</string>
     <string name="switcher_read_only">Read-only</string>
     <string name="switcher_suspended">Suspended</string>
     <string name="switcher_switch">Switch institution</string>

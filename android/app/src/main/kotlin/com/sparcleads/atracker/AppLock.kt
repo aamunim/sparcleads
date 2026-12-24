@@ -25,6 +25,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -68,6 +69,10 @@ import kotlinx.coroutines.launch
  */
 internal object AppLockStore {
     private const val PREFS = "app_lock"
+
+    /** The PIN screen covers the app now. */
+    var hidden = false
+
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     fun hasPin(context: Context) = prefs(context).getString("hash", null) != null
@@ -153,6 +158,7 @@ fun AppLockGate(security: SecurityRepository, institutionId: String, onSignOut: 
     }
     // the app stays underneath the PIN screen, so unlocking returns to the same page (D276)
     val hidden = locked && hasPin && policy.allowed
+    SideEffect { AppLockStore.hidden = hidden }
     Box(Modifier.fillMaxSize()) {
         // screen readers must not reach the app while it is locked
         Box(Modifier.fillMaxSize().then(if (hidden) Modifier.clearAndSetSemantics {} else Modifier)) { content() }

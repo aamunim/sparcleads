@@ -6557,5 +6557,19 @@
   "lfile_err_only_pdf": "Only a PDF can be added for this paper.",
   "lfile_err_pdf_big": "The PDF is bigger than this paper allows.",
   "lfile_still_big": "Added, but the picture is still bigger than this paper allows: %s.",
-  "emd_daily": "Emails from %1$s may go to spam: %2$s was not found in the daily check. Tap Check the domain."
+  "emd_daily": "Emails from %1$s may go to spam: %2$s was not found in the daily check. Tap Check the domain.",
+  "support_voice_add": "Add to message",
+  "shot_tip": "Something wrong on a page? Tap that page with three fingers at once to send its picture.",
+  "shot_title": "Picture for support",
+  "shot_warning": "This picture may show applicants' details. The support team will see it. Cover what they need not see.",
+  "shot_hide": "Cover",
+  "shot_hide_d": "Draw over the part to cover with your finger.",
+  "shot_cut": "Crop",
+  "shot_cut_d": "Draw around the part to keep.",
+  "shot_undo": "Undo",
+  "shot_what": "What is wrong? (optional)",
+  "shot_send": "Send to support",
+  "shot_sending": "Sending…",
+  "shot_sent": "Sent. The answer comes in Contact developer.",
+  "shot_no_text": "Picture of a page"
 }

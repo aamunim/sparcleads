@@ -1,8 +1,10 @@
 package com.sparcleads.atracker.feature.leads
 
+import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -32,9 +34,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -61,6 +65,7 @@ import com.sparcleads.atracker.core.model.SupportFile
 import com.sparcleads.atracker.core.model.SupportMsg
 import com.sparcleads.atracker.core.model.SupportText
 import com.sparcleads.atracker.core.model.SupportTopic
+import com.sparcleads.atracker.core.model.VoiceNotes
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtCard
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -68,7 +73,9 @@ import com.sparcleads.atracker.core.ui.AtShape
 import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.Banner
 import com.sparcleads.atracker.core.ui.CapText
+import com.sparcleads.atracker.core.ui.CircleIconButton
 import com.sparcleads.atracker.core.ui.FilterPill
+import com.sparcleads.atracker.core.ui.IconAction
 import com.sparcleads.atracker.core.ui.OutlinedButton
 import com.sparcleads.atracker.core.ui.OutlinedTextField
 import com.sparcleads.atracker.core.ui.Pill
@@ -101,6 +108,21 @@ fun SupportChatScreen(repo: LeadRepository, appVersion: String, lastScreen: Stri
     val context = LocalContext.current
     val scroll = rememberScrollState()
     val zone = remember { ZoneId.systemDefault() }
+    val desk = LocalVoice.current
+    var voice by remember { mutableStateOf<SupportVoice?>(null) }
+    val recording = desk?.draft?.takeIf { it.leadId == VoiceDesk.SUPPORT }
+    var refused by remember { mutableStateOf(false) }
+    val askMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        refused = !ok
+        if (ok) desk?.start(VoiceDesk.SUPPORT, VoiceDesk.SUPPORT, SupportText.VOICE_MINUTES)
+    }
+    // leaving the chat throws an unfinished recording away, as it does with typed text
+    DisposableEffect(desk) {
+        onDispose {
+            if (desk?.draft?.leadId == VoiceDesk.SUPPORT) desk.discard()
+            desk?.stopPlaying()
+        }
+    }
     BackHandler(onBack = onBack)
 
     // read now, then every 10 seconds while the chat is open
@@ -126,7 +148,11 @@ fun SupportChatScreen(repo: LeadRepository, appVersion: String, lastScreen: Stri
     }
     fun send() {
         val body = text.trim()
-        if (sending || (body.isEmpty() && pictures.isEmpty()) || (topicKind != null && body.isEmpty())) return
+        if (sending || recording != null || (body.isEmpty() && pictures.isEmpty() && voice == null) ||
+            (topicKind != null && body.isEmpty())
+        ) {
+            return
+        }
         sending = true
         error = null
         scope.launch {
@@ -138,6 +164,14 @@ fun SupportChatScreen(repo: LeadRepository, appVersion: String, lastScreen: Stri
                     return@launch
                 }
                 files.add(SupportFile(path, "image"))
+            }
+            voice?.let { v ->
+                val path = repo.supportUpload(v.bytes, "m4a", "audio/mp4").onFailure { error = it.message }.getOrNull()
+                if (path == null) {
+                    sending = false
+                    return@launch
+                }
+                files.add(SupportFile(path, "voice"))
             }
             val info = if (topicKind != null) {
                 mapOf(
@@ -154,6 +188,7 @@ fun SupportChatScreen(repo: LeadRepository, appVersion: String, lastScreen: Stri
                 topicKind = null
                 replyTo = null
                 pictures.clear()
+                voice = null
                 tick++
             }.onFailure { error = it.message }
             sending = false
@@ -171,6 +206,7 @@ fun SupportChatScreen(repo: LeadRepository, appVersion: String, lastScreen: Stri
             if (ch != null && ch.messages.isEmpty()) {
                 Banner(stringResource(S.string.support_intro), c.info, icon = AtIcons.MessageCircle)
             }
+            Text(stringResource(S.string.shot_tip), style = At.type.bodySmall, color = c.textMuted)
             val open = ch?.topics?.filter { it.open }.orEmpty()
             if (open.isNotEmpty()) {
                 CapText(stringResource(S.string.support_open_topics))
@@ -208,7 +244,7 @@ fun SupportChatScreen(repo: LeadRepository, appVersion: String, lastScreen: Stri
             chat?.message(replyTo)?.let { r ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "↩ " + r.body.ifBlank { "📷" }.take(60),
+                        "↩ " + r.shortText().take(60),
                         style = At.type.bodySmall,
                         color = c.textMuted,
                         modifier = Modifier.weight(1f)
@@ -232,7 +268,33 @@ fun SupportChatScreen(repo: LeadRepository, appVersion: String, lastScreen: Stri
                     Text(stringResource(S.string.support_tap_remove), style = At.type.label, color = c.textMuted)
                 }
             }
+            if (recording != null && desk != null) {
+                VoiceRecorderPanel(
+                    recording,
+                    desk.playing?.takeIf { it.id == recording.id },
+                    onPause = desk::pause,
+                    onResume = desk::resume,
+                    onStop = desk::stop,
+                    onPlay = { desk.toggle(recording.id, null) },
+                    onDiscard = desk::discard,
+                    onSave = { voice = desk.take() },
+                    saveText = S.string.support_voice_add
+                )
+            }
+            voice?.let { v -> VoiceChip(v.seconds) { voice = null } }
+            if (refused) Text(stringResource(S.string.voice_need_mic), style = At.type.bodySmall, color = c.danger.fg)
+            desk?.problem?.let { Text(stringResource(it), style = At.type.bodySmall, color = c.danger.fg) }
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (desk != null && recording == null && voice == null) {
+                    IconAction(AtIcons.Mic, stringResource(S.string.voice_note), {
+                        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                            refused = false
+                            desk.start(VoiceDesk.SUPPORT, VoiceDesk.SUPPORT, SupportText.VOICE_MINUTES)
+                        } else {
+                            askMic.launch(Manifest.permission.RECORD_AUDIO)
+                        }
+                    })
+                }
                 TextButton(
                     onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                     enabled = pictures.size < 3 && !sending
@@ -246,9 +308,13 @@ fun SupportChatScreen(repo: LeadRepository, appVersion: String, lastScreen: Stri
                     maxLines = 5,
                     modifier = Modifier.weight(1f)
                 )
-                TextButton(onClick = {
-                    send()
-                }, enabled = !sending && (text.isNotBlank() || (pictures.isNotEmpty() && topicKind == null))) {
+                TextButton(
+                    onClick = {
+                        send()
+                    },
+                    enabled = !sending && recording == null &&
+                        (text.isNotBlank() || ((pictures.isNotEmpty() || voice != null) && topicKind == null))
+                ) {
                     Text("➤")
                 }
             }
@@ -334,7 +400,7 @@ private fun Message(
                     Text("🗂️", style = At.type.label)
                 }
                 chat.message(m.replyTo)?.let { r ->
-                    Text("↩ " + r.body.ifBlank { "📷" }.take(80), style = At.type.bodySmall, color = c.textMuted)
+                    Text("↩ " + r.shortText().take(80), style = At.type.bodySmall, color = c.textMuted)
                 }
                 if (m.body.isNotBlank()) Text(m.body, style = At.type.body, color = c.text)
                 if (m.files.isNotEmpty()) {
@@ -342,6 +408,7 @@ private fun Message(
                         m.files.filter { it.type == "image" }.forEach { f -> Picture(f.path, images, repo) }
                     }
                 }
+                m.files.filter { it.type == "voice" }.forEach { SupportVoiceLine(it.path) }
                 if (m.kind == "topic" && topic != null && m.mine) {
                     if (topic.open) {
                         OutlinedButton(onClick = { onStatus(topic.id, "done") }) { Text("✅ " + stringResource(S.string.support_mark_done)) }
@@ -370,6 +437,48 @@ private fun Message(
                 color = c.textMuted
             )
         }
+    }
+}
+
+/** The recording that goes with the next message. */
+@Composable
+internal fun VoiceChip(seconds: Int, onRemove: () -> Unit) {
+    val c = At.colors
+    Row(
+        Modifier.clip(AtShape.tile).background(c.info.bg).padding(start = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Icon(AtIcons.Mic, null, Modifier.size(18.dp), tint = c.info.fg)
+        Text(stringResource(S.string.voice_note) + " · " + VoiceNotes.clock(seconds), style = At.type.body, color = c.text)
+        IconAction(AtIcons.Trash2, stringResource(S.string.voice_discard), onRemove, tint = c.danger.fg)
+    }
+}
+
+/** A voice note in a message: play and pause, and how far it is. */
+@Composable
+internal fun SupportVoiceLine(path: String) {
+    val c = At.colors
+    val desk = LocalVoice.current
+    val p = desk?.playing?.takeIf { it.id == path }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        CircleIconButton(
+            if (p?.playing == true) AtIcons.Pause else AtIcons.Play,
+            stringResource(if (p?.playing == true) S.string.voice_pause else S.string.voice_play),
+            { desk?.toggle(path, path, support = true) },
+            container = c.info.bg,
+            tint = c.info.fg,
+            size = 40.dp
+        )
+        Text(
+            when {
+                p == null -> stringResource(S.string.voice_note)
+                p.loading -> stringResource(S.string.voice_loading)
+                else -> VoiceNotes.clock(p.positionMs / 1000) + " / " + VoiceNotes.clock(p.durationMs / 1000)
+            },
+            style = At.type.body,
+            color = c.text
+        )
     }
 }
 

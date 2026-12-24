@@ -159,12 +159,18 @@ class VoiceStore private constructor(context: Context) {
     }
 
     /** The audio to play: from the phone when it is here, else from the server. */
-    suspend fun file(repo: LeadRepository, id: String, path: String?): Result<File> {
+    suspend fun file(repo: LeadRepository, id: String, path: String?): Result<File> = file(id, path) { repo.voiceFile(it) }
+
+    /** A voice note of the support chat (D381); [path] is where it lies in the `feedback` bucket. */
+    suspend fun supportFile(repo: LeadRepository, path: String): Result<File> =
+        file("support-" + path.substringAfterLast('/').substringBeforeLast('.'), path) { repo.supportDownload(it) }
+
+    private suspend fun file(id: String, path: String?, get: suspend (String) -> Result<ByteArray>): Result<File> {
         audio(id)?.takeIf { it.exists() }?.let { return Result.success(it) }
         val kept = File(played, "$id.m4a")
         if (kept.exists()) return Result.success(kept)
         if (path == null) return Result.failure(IllegalStateException("The recording is not on this phone."))
-        return repo.voiceFile(path).mapCatching { bytes ->
+        return get(path).mapCatching { bytes ->
             withContext(Dispatchers.IO) {
                 val all = played.listFiles().orEmpty().sortedBy { it.lastModified() }
                 var over = all.sumOf { it.length() } + bytes.size - KEEP_BYTES

@@ -5389,6 +5389,19 @@
     <string name="share_sent_to">হোয়াটসঅ্যাপে %1$s-কে পাঠানো হয়েছে</string>
     <string name="share_title">হোয়াটসঅ্যাপে শেয়ার · %1$s</string>
     <string name="share_what">কী পাঠাবেন</string>
+    <string name="shot_cut">কেটে রাখুন</string>
+    <string name="shot_cut_d">যে অংশ রাখবেন তার ওপর আঙুল টানুন।</string>
+    <string name="shot_hide">ঢেকে দিন</string>
+    <string name="shot_hide_d">যে অংশ ঢাকবেন তার ওপর আঙুল টানুন।</string>
+    <string name="shot_no_text">একটি পাতার ছবি</string>
+    <string name="shot_send">সাপোর্টে পাঠান</string>
+    <string name="shot_sending">পাঠানো হচ্ছে…</string>
+    <string name="shot_sent">পাঠানো হয়েছে। উত্তর আসবে \"ডেভেলপারের সাথে যোগাযোগ\" পাতায়।</string>
+    <string name="shot_tip">কোনো পাতায় সমস্যা? সেই পাতায় একসাথে তিন আঙুলে ট্যাপ করলে তার ছবি পাঠাতে পারবেন।</string>
+    <string name="shot_title">সাপোর্টের জন্য ছবি</string>
+    <string name="shot_undo">আগেরটা ফেরান</string>
+    <string name="shot_warning">এই ছবিতে আবেদনকারীর তথ্য থাকতে পারে। সাপোর্ট টিম ছবিটি দেখবে। যা দেখার দরকার নেই তা ঢেকে দিন।</string>
+    <string name="shot_what">কী সমস্যা? (না লিখলেও চলবে)</string>
     <string name="sid_first">প্রথম নম্বর</string>
     <string name="sid_kind_inherit">উপরের নিয়ম</string>
     <string name="sid_kind_pattern">নিজস্ব প্যাটার্ন</string>
@@ -6059,6 +6072,7 @@
     <string name="support_tap_remove">ছবি সরাতে ট্যাপ করুন</string>
     <string name="support_team">সাপোর্ট</string>
     <string name="support_title">ডেভেলপারের সাথে যোগাযোগ</string>
+    <string name="support_voice_add">মেসেজে যোগ করুন</string>
     <string name="switcher_read_only">শুধু দেখা যাবে</string>
     <string name="switcher_suspended">স্থগিত</string>
     <string name="switcher_switch">প্রতিষ্ঠান বদলান</string>

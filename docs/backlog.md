@@ -70,7 +70,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Web console for institutions (9.1): sign-in and dashboard done in D338, leads table in D339, changes to leads in D340, students table in D341, reports in D342, adding and editing a lead in D343, renamed words and light or dark in D344, papers in D345, payments and receipts in D346, leads as a CSV file in D347, admission in D348, fee talk and discounts in D349, own fields on the lead panel in D350, report builder in D351, comparing people in D352, more filters and columns for the leads table in D379 (still open: filtering by an own field).
 
 ## 3. Earlier backlog
-- Billing: SMS and AI from wallets done in D321, delivery reports for the platform's SMS in D331; email to support staff done in D380; still open: support voice notes and three-finger screenshot in the app.
+- Billing: SMS and AI from wallets done in D321, delivery reports for the platform's SMS in D331; email to support staff done in D380, voice notes and the three-finger picture in the support chat in D381.
 - Lead sources: Facebook Lead Ads (D325) and Google Sheets (D326, D336) are done; both wait for the platform's keys.
 - [x] Console: database errors in Bangla, institutions low on credit, whose webhooks and SMS failed (D329).
 - Messaging: email done in D314 and D315; SMS Center filters and delivery reports done in D312, AI drafts in D313.

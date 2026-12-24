@@ -166,7 +166,8 @@ internal fun VoiceRecorderPanel(
     onStop: () -> Unit,
     onPlay: () -> Unit,
     onDiscard: () -> Unit,
-    onSave: () -> Unit
+    onSave: () -> Unit,
+    saveText: Int = S.string.common_save
 ) {
     val c = At.colors
     val live = draft.phase == VoicePhase.Recording
@@ -219,7 +220,7 @@ internal fun VoiceRecorderPanel(
             if (draft.phase != VoicePhase.Review) {
                 CircleIconButton(AtIcons.Square, stringResource(S.string.voice_stop), onStop, container = c.surface)
             }
-            AtButton(stringResource(S.string.common_save), onSave, Modifier.weight(1f), icon = AtIcons.Check)
+            AtButton(stringResource(saveText), onSave, Modifier.weight(1f), icon = AtIcons.Check)
         }
     }
 }

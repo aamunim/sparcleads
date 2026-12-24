@@ -49,6 +49,9 @@ data class VoiceDraft(
     val full: Boolean = false
 )
 
+/** A recording for the support chat, not sent yet. */
+class SupportVoice(val bytes: ByteArray, val seconds: Int)
+
 /** What plays now. */
 data class VoicePlaying(
     val id: String,
@@ -98,6 +101,7 @@ class VoiceDesk(context: Context, private val repo: LeadRepository) : ViewModel(
     private var focus: AudioFocusRequest? = null
     private var recordedAt: String = ""
     private var startAt = 0
+    private var limit = 10
 
     init {
         store.load()
@@ -119,8 +123,9 @@ class VoiceDesk(context: Context, private val repo: LeadRepository) : ViewModel(
 
     private fun file(id: String) = File(store.drafts, "$id.m4a")
 
+    /** [minutes] is the longest length; without it the institution's own. */
     @Suppress("DEPRECATION")
-    fun start(leadId: String, context: String) {
+    fun start(leadId: String, context: String, minutes: Int = maxMinutes) {
         problem = null
         keep()
         stopPlaying()
@@ -150,6 +155,7 @@ class VoiceDesk(context: Context, private val repo: LeadRepository) : ViewModel(
         recorder = r
         recordedAt = Instant.now().toString()
         before = 0
+        limit = minutes
         startedAt = SystemClock.elapsedRealtime()
         draft = VoiceDraft(id, leadId, context, VoicePhase.Recording)
         takeFocus()
@@ -166,7 +172,7 @@ class VoiceDesk(context: Context, private val repo: LeadRepository) : ViewModel(
                 val d = draft?.takeIf { it.phase == VoicePhase.Recording } ?: break
                 val level = runCatching { recorder?.maxAmplitude ?: 0 }.getOrDefault(0) / 32_767f
                 draft = d.copy(seconds = (elapsed() / 1000).toInt(), levels = (d.levels + level).takeLast(BARS))
-                if (elapsed() >= maxMinutes * 60_000L) {
+                if (elapsed() >= limit * 60_000L) {
                     stop()
                     draft = draft?.copy(full = true)
                 }
@@ -225,9 +231,20 @@ class VoiceDesk(context: Context, private val repo: LeadRepository) : ViewModel(
         draft = null
     }
 
+    /** Ends a recording for the support chat and hands it over; null when it was too short. It never goes into the leads' queue. */
+    fun take(): SupportVoice? {
+        stop()
+        val d = draft?.takeIf { it.leadId == SUPPORT } ?: return null
+        val bytes = runCatching { file(d.id).readBytes() }.getOrNull()
+        discard()
+        if (bytes == null) problem = S.string.voice_not_saved
+        return bytes?.let { SupportVoice(it, d.seconds) }
+    }
+
     /** Saves what was recorded so far into the queue. Nothing happens when there is no recording. */
     fun keep() {
         if (draft == null) return
+        if (draft?.leadId == SUPPORT) return discard()
         stop()
         val d = draft ?: return
         if (playing?.id == d.id) stopPlaying()
@@ -254,7 +271,7 @@ class VoiceDesk(context: Context, private val repo: LeadRepository) : ViewModel(
     // ------------------------------------------------------------------------------------- playing
 
     /** Plays, pauses or goes on with a recording; [path] is where the server keeps it. */
-    fun toggle(id: String, path: String?) {
+    fun toggle(id: String, path: String?, support: Boolean = false) {
         problem = null
         val now = playing
         val p = player
@@ -275,7 +292,11 @@ class VoiceDesk(context: Context, private val repo: LeadRepository) : ViewModel(
         startAt = from
         playing = VoicePlaying(id, speed = speed)
         playJob = viewModelScope.launch {
-            val source = if (draft?.id == id) Result.success(file(id)) else store.file(repo, id, path)
+            val source = when {
+                draft?.id == id -> Result.success(file(id))
+                support && path != null -> store.supportFile(repo, path)
+                else -> store.file(repo, id, path)
+            }
             val next = source.mapCatching { f ->
                 withContext(Dispatchers.IO) {
                     MediaPlayer().apply {
@@ -404,6 +425,9 @@ class VoiceDesk(context: Context, private val repo: LeadRepository) : ViewModel(
     companion object {
         private const val TICK = 100L
         const val BARS = 32
+
+        /** In place of a lead: the recording is for the support chat. */
+        const val SUPPORT = "support"
         private val SPEECH: AudioAttributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_MEDIA)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)

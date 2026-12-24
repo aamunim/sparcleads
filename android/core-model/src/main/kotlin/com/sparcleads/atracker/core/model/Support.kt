@@ -23,7 +23,10 @@ data class SupportMsg(
     val reactions: Map<String, List<String>> = emptyMap(),
     val deleted: Boolean = false,
     @SerialName("created_at") val createdAt: String? = null
-)
+) {
+    /** For a quote: the words, else a sign for what was sent. */
+    fun shortText(): String = body.ifBlank { if (files.any { it.type == "voice" }) "🎙" else "📷" }
+}
 
 @Serializable
 data class SupportTopic(
@@ -59,6 +62,9 @@ data class SupportChat(
 }
 
 object SupportText {
+    /** The longest voice note in the support chat. */
+    const val VOICE_MINUTES = 3
+
     fun instant(iso: String?): java.time.Instant? = iso?.let { runCatching { java.time.OffsetDateTime.parse(it).toInstant() }.getOrNull() }
 
     val REACTIONS = listOf("👍", "❤️", "😂", "😮", "😢", "🙏")
