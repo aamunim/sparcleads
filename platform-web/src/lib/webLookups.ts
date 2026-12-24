@@ -1,6 +1,8 @@
 import { cache } from 'react';
 import { serverSupabase } from './supabase/server';
 import type { Lang } from './consoleText';
+import { filterSettings } from './webLeadFilters';
+import type { FieldDef } from './webForm';
 import type { View } from './webLeads';
 
 // The names behind the ids of a lead (D339), read once per request.
@@ -35,6 +37,27 @@ export const lookups = cache(async (institution: string): Promise<Lookups> => {
     people: (people.data ?? []) as unknown as Person[], timeZone: tz,
   };
 });
+
+/** The lists only the leads table needs: for its other filters and columns, with what an admin switched off (D379). */
+export async function tableLists() {
+  const supabase = (await serverSupabase())!;
+  const [campaigns, types, branches, departments, batches, settings, fields, ai] = await Promise.all([
+    supabase.from('campaigns').select('id, name, is_active').order('sort_order'),
+    supabase.from('lead_types').select('id, name, is_active').order('sort_order'),
+    supabase.from('branches').select('id, name, is_active').order('name'),
+    supabase.from('departments').select('id, name, is_active').order('sort_order'),
+    supabase.from('batches').select('id, name, is_active').order('sort_order'),
+    supabase.rpc('lead_filter_settings'),
+    supabase.rpc('fields_list', { p_entity: 'lead' }),
+    supabase.rpc('ai_chance_can_view'),
+  ]);
+  return {
+    campaigns: (campaigns.data ?? []) as Item[], types: (types.data ?? []) as Item[], branches: (branches.data ?? []) as Item[],
+    departments: (departments.data ?? []) as Item[], batches: (batches.data ?? []) as Item[],
+    settings: filterSettings((settings.data as unknown as { value?: unknown } | null)?.value),
+    fields: ((fields.data ?? []) as unknown as FieldDef[]).filter((f) => !f.archived), ai: ai.data === true,
+  };
+}
 
 export async function leadViews(): Promise<View[]> {
   const supabase = (await serverSupabase())!;

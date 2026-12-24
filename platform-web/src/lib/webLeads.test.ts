@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { columnsFrom, filtered, hrefWith, listParams, pageOf, waLink, when, type View } from './webLeads';
+import { daysOf, filterSettings, moreOffered } from './webLeadFilters';
+import { columnsFrom, filtered, hrefWith, listParams, moreColumns, pageOf, waLink, when, type View } from './webLeads';
 
 const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
 const view: View = { id: id(9), name: 'Quiet', sort: 'score', chip: true, filters: { last_contacted: '7', stage_ids: [id(1)], limit: 5000, q: 'x' } };
@@ -25,6 +26,31 @@ describe('what the list is asked for', () => {
   });
 });
 
+describe('the other filters (D379)', () => {
+  it('asks the server in its own words', () => {
+    expect(listParams({ tag: id(3), added: '7d', touched: 'no_7d', papers: 'missing', ai: 'hot', visit: '2026-12-10..2026-12-01', act: 'no_answer_3' }, 'me')).toMatchObject({
+      tag_ids: [id(3)], added: '7d', last_contacted: 'no_7d', papers: 'missing', ai_levels: ['hot'], visit: { from: '2026-12-01', to: '2026-12-10' },
+      activity: { kind: 'call', outcome: 'no_answer', min: 3 },
+    });
+    expect(listParams({ chip: 'late', next: 'tomorrow' }, 'me').next_call).toBe('tomorrow');
+  });
+  it('drops what is not a choice', () => {
+    expect(listParams({ tag: 'x', added: 'soon', fee: '2026-12-01..2026-12-02', act: 'constructor', admitted: '2026-02-30..2026-03-01' }, 'me')).toEqual({ sort: 'next_call', limit: 50, offset: 0 });
+    expect([daysOf('2026-12-01'), daysOf('2026-12-01..'), daysOf('2026-12-01..2026-12-02..2026-12-03'), daysOf(undefined)]).toEqual([null, null, null, null]);
+  });
+  it('stays in the address and counts as filtered', () => {
+    expect(hrefWith({ tag: id(3), page: '2' }, { added: '7d' })).toBe(`/app/leads?tag=${id(3)}&added=7d`);
+    expect([filtered({ added: '7d' }), filtered({ added: 'soon' })]).toEqual([true, false]);
+  });
+  it('offers what the institution switched on, in its order, and what is in use', () => {
+    const s = filterSettings({ fields: [{ key: 'papers', enabled: true }, { key: 'added', enabled: true }, { key: 'fee', enabled: false }, { key: 'tags', enabled: true }] });
+    const keys = (q = {}) => moreOffered(s, q, (l) => l !== 'tags').map((f) => f.key);
+    expect(keys().slice(0, 2)).toEqual(['papers', 'added']);
+    expect([keys().includes('fee'), keys({ fee: 'paid' }).includes('fee'), keys().includes('tag')]).toEqual([false, true, false]);
+    expect(moreOffered(filterSettings(undefined), {}, () => true)).toHaveLength(17);
+  });
+});
+
 describe('addresses', () => {
   it('changes a part and goes back to page 1', () => {
     expect(hrefWith({ chip: 'mine', page: '4' }, { stage: id(1) })).toBe(`/app/leads?chip=mine&stage=${id(1)}`);
@@ -41,6 +67,11 @@ describe('cells', () => {
     expect(columnsFrom(undefined)).toEqual(['phone', 'stage', 'rating', 'course', 'who', 'next', 'touch']);
     expect(columnsFrom('added.phone.nope')).toEqual(['phone', 'added']);
     expect(columnsFrom('')).toEqual([]);
+    expect(columnsFrom('own_gpa.own_gone.phone', ['hostel', 'gpa'])).toEqual(['phone', 'own_gpa']);
+  });
+  it('reads more only for the columns that need it', () => {
+    expect(moreColumns(['phone', 'papers'])).toBeNull();
+    expect(moreColumns(['area', 'tags', 'own_gpa'])).toBe('id, lead_tags(tag_id), area, custom');
   });
   it('makes a WhatsApp link', () => {
     expect([waLink('01300000001'), waLink('+8801300000001'), waLink('+971 50 000 0000'), waLink(''), waLink(null)]).toEqual([

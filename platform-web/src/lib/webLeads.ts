@@ -1,4 +1,5 @@
 import type { Tone } from './consoleUi';
+import { MORE, MORE_KEYS, moreInUse, moreValue } from './webLeadFilters';
 
 // The leads table of the institutions' website (D339): the address decides what it shows, so every view can be linked and reloaded.
 
@@ -26,7 +27,8 @@ export const SORTS: { key: string; label: string }[] = [
   { key: 'score', label: 'Highest score first' },
 ];
 
-export const COLUMNS: { key: string; label: string; on: boolean; sort?: string }[] = [
+/** `more`: what has to be read besides the list for this column. */
+export const COLUMNS: { key: string; label: string; on: boolean; sort?: string; more?: string }[] = [
   { key: 'phone', label: 'Phone', on: true },
   { key: 'stage', label: 'Stage', on: true },
   { key: 'rating', label: 'Interest', on: true },
@@ -38,12 +40,33 @@ export const COLUMNS: { key: string; label: string; on: boolean; sort?: string }
   { key: 'score', label: 'Score', on: false, sort: 'score' },
   { key: 'chance', label: 'AI chance', on: false },
   { key: 'added', label: 'Added', on: false, sort: 'newest' },
+  { key: 'since', label: 'Days in stage', on: false },
+  { key: 'papers', label: 'Papers', on: false },
+  { key: 'tags', label: 'Tags', on: false, more: 'lead_tags(tag_id)' },
+  { key: 'area', label: 'Area', on: false, more: 'area' },
+  { key: 'guardian', label: 'Guardian', on: false, more: 'guardian_name, guardian_phone' },
+  { key: 'whatsapp', label: 'WhatsApp', on: false },
+  { key: 'email', label: 'Email', on: false, more: 'email' },
+  { key: 'campaign', label: 'Campaign', on: false, more: 'campaign_id' },
+  { key: 'type', label: 'Lead type', on: false, more: 'lead_type_id' },
+  { key: 'branch', label: 'Branch', on: false, more: 'branch_id' },
+  { key: 'referred', label: 'Referred by', on: false, more: 'referred_by' },
+  { key: 'admitted', label: 'Admitted', on: false },
 ];
+/** The institution's own fields (D229) are columns too: "own_" and the field's key. */
+export const OWN = 'own_';
 export const COLS_COOKIE = 'web_lead_cols';
 
-/** The chosen columns, in the table's order; the first choice of a person is ours. */
-export function columnsFrom(cookie: string | undefined): string[] {
-  const all = COLUMNS.map((c) => c.key);
+/** What to read of the leads themselves for these columns; null when the list has it all. */
+export function moreColumns(columns: string[]): string | null {
+  const want = COLUMNS.filter((c) => c.more && columns.includes(c.key)).map((c) => c.more!);
+  if (columns.some((c) => c.startsWith(OWN))) want.push('custom');
+  return want.length ? ['id', ...want].join(', ') : null;
+}
+
+/** The chosen columns, in the table's order; the first choice of a person is ours. `own` are the keys of the institution's own fields. */
+export function columnsFrom(cookie: string | undefined, own: string[] = []): string[] {
+  const all = [...COLUMNS.map((c) => c.key), ...own.map((k) => OWN + k)];
   if (cookie === undefined) return COLUMNS.filter((c) => c.on).map((c) => c.key);
   const want = cookie.split('.');
   return all.filter((k) => want.includes(k));
@@ -79,6 +102,10 @@ export function listParams(q: Query, me: string, view: View | null = null): Reco
   one('course_ids', q.course, isId(q.course));
   one('assigned_to', q.who, isId(q.who) || q.who === 'none');
   one('ratings', q.rating, !!q.rating && (q.rating in RATING || q.rating === 'none'));
+  for (const f of MORE) {
+    const v = moreValue(f, q[f.key]);
+    if (v !== undefined) p[f.arg] = v;
+  }
   if (SORTS.some((s) => s.key === q.sort)) p.sort = q.sort;
   p.sort ??= 'next_call';
   const text = q.q?.trim();
@@ -91,7 +118,7 @@ export function listParams(q: Query, me: string, view: View | null = null): Reco
   return p;
 }
 
-const KEEP = ['q', 'notes', 'view', 'chip', 'stage', 'rating', 'source', 'course', 'who', 'sort', 'page', 'lead'];
+const KEEP = ['q', 'notes', 'view', 'chip', 'stage', 'rating', 'source', 'course', 'who', ...MORE_KEYS, 'sort', 'page', 'lead'];
 
 /** The same page with some parts changed; an empty value drops one. Anything but the open lead goes back to page 1. */
 export function hrefWith(q: Query, change: Query): string {
@@ -103,7 +130,7 @@ export function hrefWith(q: Query, change: Query): string {
   return text ? `/app/leads?${text}` : '/app/leads';
 }
 
-export const filtered = (q: Query) => ['q', 'view', 'stage', 'rating', 'source', 'course', 'who'].some((k) => q[k]) || !!(q.chip && q.chip !== 'open');
+export const filtered = (q: Query) => ['q', 'view', 'stage', 'rating', 'source', 'course', 'who'].some((k) => q[k]) || !!(q.chip && q.chip !== 'open') || moreInUse(q).length > 0;
 
 /** The number for a WhatsApp link: "01711…" and "+88017…" both become "88017…". */
 export function waLink(number: string | null | undefined): string | null {
