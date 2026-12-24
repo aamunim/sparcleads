@@ -707,7 +707,7 @@ fun LeadPageScreen(
                         step = if (stage?.kind == "open" && stepAt >= 0) stepAt + 1 else null,
                         steps = steps.size,
                         chips = listOfNotNull(lead.rating?.takeIf { it != "hot" }?.let { stringResource(ratingText(it)) }) +
-                            customChips(state.fields, lead.custom)
+                            customChips(state.fields, lead.ownValues(state.fields, lead.custom, zone))
                     )
                     LeadHero(
                         hero,
@@ -762,7 +762,7 @@ fun LeadPageScreen(
                     if (show(LeadTab.CALLS) && lead.deletedAt == null) WaSummaryCard(vm.repository, lead.id, zone)
                     if (show(LeadTab.INFO)) {
                         GuardiansCard(vm, state, onOpenLead)
-                        StudentFieldsCard(vm, state)
+                        StudentFieldsCard(vm, state, zone)
                         if (lead.deletedAt == null) referrer(lead.id)
                     }
                     if (show(LeadTab.ADMISSION)) {
@@ -795,7 +795,12 @@ fun LeadPageScreen(
                         WorkflowCard(vm, state, zone)
                     }
                     if (show(LeadTab.INFO) && state.fields.isNotEmpty()) {
-                        CustomFieldsCard(state.fields, lead.custom, d.canEdit && lead.deletedAt == null, onFill = onEdit)
+                        CustomFieldsCard(
+                            state.fields,
+                            lead.ownValues(state.fields, lead.custom, zone),
+                            d.canEdit && lead.deletedAt == null,
+                            onFill = onEdit
+                        )
                     }
                     if (show(LeadTab.INFO)) {
                         Card(Modifier.fillMaxWidth()) {

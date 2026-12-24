@@ -15,20 +15,23 @@ import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtSheet
 import com.sparcleads.atracker.core.ui.Button
 import com.sparcleads.atracker.core.ui.OutlinedButton
+import java.time.ZoneId
 import kotlinx.serialization.json.JsonObject
 
 // Own fields of students, guardians and payments on the lead page (D258).
 
 /** "Student information" after admission: the student's own values, with Fill / change. */
 @Composable
-internal fun StudentFieldsCard(vm: LeadPageViewModel, state: LeadPageState) {
+internal fun StudentFieldsCard(vm: LeadPageViewModel, state: LeadPageState, zone: ZoneId) {
     val admitted = state.pipeline.admission?.let { it.admittedAt != null && it.cancelledAt == null } == true
     val student = state.student ?: return
     val defs = state.recordDefs("student")
     if (!admitted || defs.none { !it.archived }) return
     var editing by remember { mutableStateOf(false) }
     val canEdit = student.canEdit && state.detail?.lead?.deletedAt == null
-    CustomFieldsCard(defs, student.values, canEdit, title = stringResource(S.string.rf_student_title)) { editing = true }
+    val lead = state.detail?.lead
+    val shown = lead?.ownValues(defs, student.values, zone) ?: student.values
+    CustomFieldsCard(defs, shown, canEdit, title = stringResource(S.string.rf_student_title)) { editing = true }
     if (canEdit && student.values.isNotEmpty()) {
         com.sparcleads.atracker.core.ui.TextButton(onClick = { editing = true }) { Text(stringResource(S.string.rf_student_edit)) }
     }

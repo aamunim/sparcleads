@@ -661,7 +661,7 @@ internal fun LeadCard(
                     add(Triple(stringResource(scoreBandLabel(band)) + (row.score?.let { " · $it%" } ?: ""), c.ai, null))
                 }
             }
-            state.cardDesign.badges.filter { it.shows(row, state.cardFacts[row.id], stageDays(row, now)) }.forEach {
+            state.cardDesign.badges.filter { it.shows(row, state.factsOf(row, zone), stageDays(row, now)) }.forEach {
                 add(Triple(it.text, badgeTone(it.color), null))
             }
             if (closed) add(Triple(stringResource(S.string.lead_closed), c.neutral, null))

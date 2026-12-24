@@ -210,11 +210,14 @@ export function ownShown(f: FieldDef, value: unknown, lang: 'en' | 'bn', t: (s: 
   };
   const text = Array.isArray(value) ? value.map(option).join(', ') : String(value).trim();
   if (!text) return null;
-  switch (f.type) {
+  // a calculated value shows as the kind it gives; numbers without a long tail
+  const type = f.type === 'formula' ? { money: 'currency', date: 'date', yes_no: 'yes_no', number: 'number' }[String(f.config.result_type)] : f.type;
+  switch (type) {
+    case 'number': return { text: String(Math.round(Number(value) * 100) / 100) };
     case 'yes_no': return { text: t(text === 'true' ? 'Yes' : 'No') };
     case 'dropdown': case 'multi_select': return { text: Array.isArray(value) ? text : option(value) };
     case 'rating': { const n = Math.min(5, Math.max(0, Math.round(Number(value) || 0))); return n ? { text: '★'.repeat(n) } : null; }
-    case 'currency': return { text: `৳${Number(value).toLocaleString('en-IN')}` };
+    case 'currency': return { text: `৳${Number(value).toLocaleString('en-IN', { maximumFractionDigits: 2 })}` };
     case 'date': {
       const d = new Date(`${text.slice(0, 10)}T00:00:00Z`);
       return { text: Number.isNaN(d.getTime()) ? text : new Intl.DateTimeFormat(lang === 'bn' ? 'bn-BD-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(d) };

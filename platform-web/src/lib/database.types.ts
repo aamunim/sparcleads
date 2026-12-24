@@ -2604,17 +2604,23 @@ isOneToOne: false
                   ]
                 },"lead_files": {
                   Row: {
-                    "created_at": string,"deleted_at": string | null,"deleted_by": string | null,"drive_account": string | null,"drive_file_id": string | null,"error": string | null,"id": string,"institution_id": string,"lead_id": string,"merged_from": string | null,"mime": string,"name": string,"next_at": string,"paper_id": string | null,"size_bytes": number,"storage_path": string | null,"tries": number,"uploaded_by": string | null
+                    "created_at": string,"deleted_at": string | null,"deleted_by": string | null,"drive_account": string | null,"drive_file_id": string | null,"error": string | null,"field_id": string | null,"id": string,"institution_id": string,"lead_id": string,"merged_from": string | null,"mime": string,"name": string,"next_at": string,"paper_id": string | null,"size_bytes": number,"storage_path": string | null,"tries": number,"uploaded_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"drive_account"?: string | null,"drive_file_id"?: string | null,"error"?: string | null,"id": string,"institution_id": string,"lead_id": string,"merged_from"?: string | null,"mime": string,"name": string,"next_at"?: string,"paper_id"?: string | null,"size_bytes": number,"storage_path"?: string | null,"tries"?: number,"uploaded_by"?: string | null
+                    "created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"drive_account"?: string | null,"drive_file_id"?: string | null,"error"?: string | null,"field_id"?: string | null,"id": string,"institution_id": string,"lead_id": string,"merged_from"?: string | null,"mime": string,"name": string,"next_at"?: string,"paper_id"?: string | null,"size_bytes": number,"storage_path"?: string | null,"tries"?: number,"uploaded_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"drive_account"?: string | null,"drive_file_id"?: string | null,"error"?: string | null,"id"?: string,"institution_id"?: string,"lead_id"?: string,"merged_from"?: string | null,"mime"?: string,"name"?: string,"next_at"?: string,"paper_id"?: string | null,"size_bytes"?: number,"storage_path"?: string | null,"tries"?: number,"uploaded_by"?: string | null
+                    "created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"drive_account"?: string | null,"drive_file_id"?: string | null,"error"?: string | null,"field_id"?: string | null,"id"?: string,"institution_id"?: string,"lead_id"?: string,"merged_from"?: string | null,"mime"?: string,"name"?: string,"next_at"?: string,"paper_id"?: string | null,"size_bytes"?: number,"storage_path"?: string | null,"tries"?: number,"uploaded_by"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "lead_files_field_id_fkey"
+      columns: ["field_id"]
+isOneToOne: false
+      referencedRelation: "custom_field_defs"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "lead_files_institution_id_fkey"
       columns: ["institution_id"]
 isOneToOne: false

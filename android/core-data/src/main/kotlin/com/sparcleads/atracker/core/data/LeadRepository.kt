@@ -361,7 +361,7 @@ class LeadRepository(private val api: SupabaseRpc) {
             batches = db.from("batches").select { order("sort_order", Order.ASCENDING) }.decodeList<BatchChoice>().filter { it.isActive },
             branches = structureForFilters?.branches?.filter { it.active }.orEmpty(),
             departments = structureForFilters?.takeIf { it.settings.useDepartments }?.departments?.filter { it.active }.orEmpty(),
-            ownFields = fieldsList().getOrDefault(emptyList()).filter { !it.archived }
+            ownFields = fieldsList().getOrDefault(emptyList()).filter { !it.archived && it.editable }
         )
     }
 
@@ -3549,7 +3549,8 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun fieldsList(entity: String = "lead"): Result<List<FieldDef>> =
         api.rpc("fields_list", buildJsonObject { put("p_entity", entity) })
 
-    suspend fun saveField(entity: String, d: FieldDraft): Result<String> = api.rpc(
+    /** [fields] are the record's own fields: a formula is saved with the ones it reads. */
+    suspend fun saveField(entity: String, d: FieldDraft, fields: List<FieldDef>): Result<String> = api.rpc(
         "save_field",
         buildJsonObject {
             put("p_entity", entity)
@@ -3557,7 +3558,7 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_type", d.type)
             put("p_label_en", d.labelEn.trim())
             put("p_label_bn", d.labelBn.trim())
-            put("p_config", d.config())
+            put("p_config", d.config(fields))
             put("p_flags", d.flags())
             put("p_id", d.id)
         }

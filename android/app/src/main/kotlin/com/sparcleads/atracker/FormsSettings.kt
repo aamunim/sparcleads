@@ -77,6 +77,9 @@ private fun typeName(type: String): Int = when (type) {
     "phone" -> S.string.ff_t_phone
     "email" -> S.string.ff_t_email
     "url" -> S.string.ff_t_url
+    "file" -> S.string.ff_t_file
+    "photo" -> S.string.ff_t_photo
+    "formula" -> S.string.ff_t_formula
     else -> S.string.ff_t_other
 }
 
@@ -94,6 +97,9 @@ private fun typeMark(type: String): String = when (type) {
     "phone" -> "☎"
     "email" -> "@"
     "url" -> "↗"
+    "file" -> "▤"
+    "photo" -> "▣"
+    "formula" -> "ƒ"
     else -> "•"
 }
 
@@ -128,6 +134,8 @@ fun FieldsScreen(leads: LeadRepository, onBack: () -> Unit) {
         FieldEditBody(
             draft = draft,
             original = original,
+            entity = entity,
+            fields = rows.orEmpty(),
             busy = busy,
             error = editError,
             onChange = { editing = it },
@@ -144,7 +152,7 @@ fun FieldsScreen(leads: LeadRepository, onBack: () -> Unit) {
                 busy = true
                 editError = null
                 scope.launch {
-                    leads.saveField(entity, d).onSuccess {
+                    leads.saveField(entity, d, all).onSuccess {
                         back()
                         tries++
                     }.onFailure { editError = it.message }
@@ -322,6 +330,8 @@ private fun FieldRow(f: FieldDef, bangla: Boolean, first: Boolean, last: Boolean
 internal fun FieldEditBody(
     draft: FieldDraft,
     original: FieldDef?,
+    entity: String = "lead",
+    fields: List<FieldDef> = emptyList(),
     busy: Boolean,
     error: String?,
     onChange: (FieldDraft) -> Unit,
@@ -332,7 +342,7 @@ internal fun FieldEditBody(
 ) {
     val c = At.colors
     val isNew = draft.id == null
-    val problem = draft.problem()
+    val problem = draft.problem(fields)
     var confirmDelete by remember { mutableStateOf(false) }
     AtScreen(
         stringResource(if (isNew) S.string.ff_field_new else S.string.ff_field_edit),
@@ -353,7 +363,7 @@ internal fun FieldEditBody(
             CapText(stringResource(S.string.ff_type))
             if (isNew) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CustomFields.APP_TYPES.forEach { t ->
+                    CustomFields.kindsFor(entity).forEach { t ->
                         FilterPill(
                             typeMark(t) + "  " + stringResource(typeName(t)),
                             draft.type == t,
@@ -423,29 +433,44 @@ internal fun FieldEditBody(
                     }
                 }
             }
-            RowGroup(
-                rows = listOf(
-                    {
-                        SetSwitchLine(stringResource(S.string.ff_required), stringResource(S.string.ff_required_sub), draft.required) {
-                            onChange(draft.copy(required = it))
-                        }
-                    },
-                    {
-                        SetSwitchLine(stringResource(S.string.ff_on_card), stringResource(S.string.ff_on_card_sub), draft.showOnCard) {
-                            onChange(draft.copy(showOnCard = it))
-                        }
-                    },
-                    {
-                        SetSwitchLine(
-                            stringResource(S.string.ff_searchable),
-                            stringResource(S.string.ff_searchable_sub),
-                            draft.searchable
+            if (draft.type in CustomFields.FILE_TYPES) {
+                Banner(
+                    stringResource(
+                        if (draft.type ==
+                            "photo"
                         ) {
-                            onChange(draft.copy(searchable = it))
+                            S.string.ff_photo_note
+                        } else {
+                            S.string.ff_file_note
                         }
-                    }
+                    ),
+                    c.info,
+                    icon = AtIcons.Info
                 )
-            )
+            }
+            if (draft.type == "formula") FormulaEditor(draft, fields, onChange)
+            // a file comes after the lead is saved and a calculation fills itself, so neither can be needed or searched
+            val typed = draft.type in CustomFields.APP_TYPES
+            val needed: @Composable () -> Unit = {
+                SetSwitchLine(stringResource(S.string.ff_required), stringResource(S.string.ff_required_sub), draft.required) {
+                    onChange(draft.copy(required = it))
+                }
+            }
+            val onCard: @Composable () -> Unit = {
+                SetSwitchLine(stringResource(S.string.ff_on_card), stringResource(S.string.ff_on_card_sub), draft.showOnCard) {
+                    onChange(draft.copy(showOnCard = it))
+                }
+            }
+            val search: @Composable () -> Unit = {
+                SetSwitchLine(stringResource(S.string.ff_searchable), stringResource(S.string.ff_searchable_sub), draft.searchable) {
+                    onChange(draft.copy(searchable = it))
+                }
+            }
+            if (typed) {
+                RowGroup(rows = listOf(needed, onCard, search))
+            } else if (draft.type == "formula") {
+                RowGroup(rows = listOf(onCard))
+            }
             SetField(
                 stringResource(S.string.ff_help_bn),
                 draft.helpBn,

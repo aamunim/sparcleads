@@ -13,7 +13,9 @@ import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.FieldMode
 import com.sparcleads.atracker.core.model.FormRules
 import com.sparcleads.atracker.core.model.FormSection
+import com.sparcleads.atracker.core.model.FormulaFields
 import com.sparcleads.atracker.core.ui.AppTheme
+import java.time.ZoneId
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -60,11 +62,20 @@ class CustomFieldShots {
             )
         ),
         FieldDef("6", "birth_date", "date", "Date of birth", "জন্মতারিখ"),
-        FieldDef("7", "father_job", "text", "Father's work", "বাবার পেশা", config = cfg("""{"required":true}"""))
+        FieldDef("7", "father_job", "text", "Father's work", "বাবার পেশা", config = cfg("""{"required":true}""")),
+        FieldDef(
+            "8",
+            "form_fee",
+            "formula",
+            "Form fee",
+            "আবেদন ফি",
+            config = cfg("""{"expression":"if(ssc_gpa >= 4 and hostel, 500, 800)","result_type":"money"}""")
+        )
     )
 
     @Test fun card() {
-        val custom = cfg("""{"ssc_gpa":4.83,"ssc_year":2026,"blood_group":"b_pos","hostel":true,"subjects":["physics","math"]}""")
+        val stored = cfg("""{"ssc_gpa":4.83,"ssc_year":2026,"blood_group":"b_pos","hostel":true,"subjects":["physics","math"]}""")
+        val custom = FormulaFields.fill(fields, stored, FormulaFields.Facts("Rafi", null, 70), ZoneId.of("Asia/Dhaka"))
         rule.setContent {
             AppTheme {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -86,7 +97,7 @@ class CustomFieldShots {
         rule.setContent {
             AppTheme {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    CustomFieldInputs(fields, values, mapOf("father_job" to "required")) { _, _ -> }
+                    CustomFieldInputs(fields.filter { it.editable }, values, mapOf("father_job" to "required")) { _, _ -> }
                 }
             }
         }

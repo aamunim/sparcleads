@@ -171,6 +171,7 @@ export const ERRORS_BN: [en: string, bn: string][] = [
   ['Choose dates up to a year apart.', 'এক বছরের মধ্যে তারিখ বেছে নিন।'],
   ['Choose up to 200 days.', 'সর্বোচ্চ 200 দিন বেছে নিন।'],
   ['You cannot change this lead.', 'এই লিড বদলানোর অনুমতি আপনার নেই।'],
+  ['{0}: add it on the Files card of the lead.', '{0}: লিডের ফাইল কার্ড থেকে যোগ করুন।'],
   ['Unknown field: {0}', 'অচেনা ঘর: {0}'],
   ['Admitted and Not Now are set from the lead page.', 'ভর্তি আর এখন না লিডের পেজ থেকে করতে হয়।'],
   ['Unknown tag.', 'ট্যাগটা পাওয়া যায়নি।'],
