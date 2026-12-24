@@ -27,7 +27,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 
 **Spec features not built**
 - Pipeline and list view builders (2.30–2.35). Done: stage requirements and per-stage stale days (D303), course pipelines and moving leads off a stage (D305), saved views (D306), lead card designer (D307). List grouping and the board course picker (D308), views and card design for the Students list (D309).
-- Voice notes (2.44): done in D369, D370 and D374 (website); still open: transcripts for the AI features, notes in fee, admission and hand over sheets. Google Drive files (2.45): done in D371, D372, D374 (website) and D375; still open: paper upload rules. Phone contact groups (2.47): done in D337.
+- Voice notes (2.44): done in D369, D370, D374 (website) and D377. Google Drive files (2.45): done in D371, D372, D374 (website) and D375; still open: paper upload rules. Phone contact groups (2.47): done in D337.
 - Web console for institutions (9.1): sign-in and dashboard done in D338, leads table in D339, changes to leads in D340, students table in D341, reports in D342, adding and editing a lead in D343, renamed words and light or dark in D344, papers in D345, payments and receipts in D346, leads as a CSV file in D347, admission in D348, fee talk and discounts in D349, own fields on the lead panel in D350, report builder in D351, comparing people in D352.
 - [x] The signed-out account deletion page and the console screen for its requests (D300).
 - [x] Profile photo and email change (D301). Colleagues' photos in lists and an admin changing a member's email (D310).
@@ -64,7 +64,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 
 ## 2. Spec features not built
 - Builders: pipeline and list views (spec 2.30–2.35). Automation rules, scoring rules and SLA are done (D231, D232).
-- Voice notes (2.44): done in D369, D370 and D374 (website); still open: transcripts for the AI features, notes in fee, admission and hand over sheets. Google Drive files (2.45): done in D371, D372, D374 (website) and D375; still open: paper upload rules. Phone contact groups (2.47): done in D337.
+- Voice notes (2.44): done in D369, D370, D374 (website) and D377. Google Drive files (2.45): done in D371, D372, D374 (website) and D375; still open: paper upload rules. Phone contact groups (2.47): done in D337.
 - Full offline field work (2.56), Google Calendar sync (2.57), call-tracking numbers (2.58).
 - ~~Alumni (6.1–6.2)~~: the referrer part is built; the rest is out of scope by the product boundary (D337).
 - Web console for institutions (9.1): sign-in and dashboard done in D338, leads table in D339, changes to leads in D340, students table in D341, reports in D342, adding and editing a lead in D343, renamed words and light or dark in D344, papers in D345, payments and receipts in D346, leads as a CSV file in D347, admission in D348, fee talk and discounts in D349, own fields on the lead panel in D350, report builder in D351, comparing people in D352.

@@ -171,7 +171,7 @@ internal fun PapersCard(vm: LeadPageViewModel, state: LeadPageState, lookups: Lo
         }, onDismiss = { rejecting = null })
     }
     detail?.let { paper ->
-        PaperSheet(paper, zone, state.busy, onSave = { row ->
+        PaperSheet(lead.id, paper, zone, state.busy, onSave = { row ->
             vm.setPaper(paper.id, row) { r ->
                 detail = null
                 onResult(r)
@@ -245,6 +245,7 @@ private fun paperLine(p: LeadPaper, zone: ZoneId): String? {
 /** Paper details: status, original or photocopy, kept elsewhere, note, handed back. */
 @Composable
 private fun PaperSheet(
+    leadId: String,
     p: LeadPaper,
     zone: ZoneId,
     busy: Boolean,
@@ -308,6 +309,7 @@ private fun PaperSheet(
             },
             modifier = Modifier.fillMaxWidth()
         )
+        VoiceNoteButton(leadId, "papers")
         if (p.status == "received" && p.copyType == "original") {
             AtCard(color = At.colors.surfaceMuted, border = null) {
                 CapText(stringResource(S.string.papers_original))

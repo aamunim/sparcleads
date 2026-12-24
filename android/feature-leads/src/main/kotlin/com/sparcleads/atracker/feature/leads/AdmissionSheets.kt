@@ -75,6 +75,7 @@ data class AdmitChoice(
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 internal fun AdmitSheet(
+    leadId: String,
     leadName: String,
     zone: ZoneId,
     busy: Boolean,
@@ -358,6 +359,7 @@ internal fun AdmitSheet(
                 modifier = Modifier.fillMaxWidth()
             )
         }
+        VoiceNoteButton(leadId, "admission")
         if (shownFields.isNotEmpty()) {
             RecordFieldInputs(
                 rules,
@@ -468,6 +470,7 @@ internal fun AdmissionBlock(a: AdmissionInfo, zone: ZoneId) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CancelAdmissionSheet(
+    leadId: String,
     leadName: String,
     place: String,
     busy: Boolean,
@@ -516,6 +519,7 @@ internal fun CancelAdmissionSheet(
             minLines = 2,
             modifier = Modifier.fillMaxWidth()
         )
+        VoiceNoteButton(leadId, "cancel")
         Banner(stringResource(S.string.cancel_hint), At.colors.warn, icon = AtIcons.Info)
         (problem ?: error)?.let { Text(it, color = At.colors.danger.fg) }
     }

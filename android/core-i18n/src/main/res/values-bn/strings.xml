@@ -6302,8 +6302,17 @@
     <string name="visits_today_late">%1$dটি দেরি</string>
     <string name="voice_again">আবার চেষ্টা করুন</string>
     <string name="voice_cannot_play">রেকর্ডটি চালানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</string>
+    <string name="voice_ctx_admission">ভর্তি</string>
     <string name="voice_ctx_call">কল</string>
+    <string name="voice_ctx_cancel">ভর্তি বাতিল</string>
+    <string name="voice_ctx_discount">ছাড়</string>
+    <string name="voice_ctx_fee">ফি</string>
+    <string name="voice_ctx_follow_up">পরের কল</string>
+    <string name="voice_ctx_handover">হস্তান্তর</string>
     <string name="voice_ctx_lost">এখন নয়</string>
+    <string name="voice_ctx_papers">কাগজ</string>
+    <string name="voice_ctx_payment">টাকা জমা</string>
+    <string name="voice_ctx_refund">টাকা ফেরত</string>
     <string name="voice_ctx_reopen">আবার চালু</string>
     <string name="voice_ctx_stage">ধাপ বদল</string>
     <string name="voice_ctx_visit">ক্যাম্পাস ভিজিট</string>

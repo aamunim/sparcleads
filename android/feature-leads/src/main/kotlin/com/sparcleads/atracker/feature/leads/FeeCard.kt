@@ -270,13 +270,13 @@ internal fun FeeCard(vm: LeadPageViewModel, state: LeadPageState, zone: ZoneId, 
     }
 
     when (sheet) {
-        "said" -> SaidSheet(busy, state.error, onSave = { kind, amount, note ->
+        "said" -> SaidSheet(lead.id, busy, state.error, onSave = { kind, amount, note ->
             vm.negotiationEvent(n!!.id, kind, amount, note) { sheet = null }
         }, onDismiss = { sheet = null })
         "discount" -> {
             var concessions by remember { mutableStateOf<List<ConcessionOption>>(emptyList()) }
             LaunchedEffect(n!!.id) { vm.repository.concessionsFor(n.id).onSuccess { concessions = it } }
-            DiscountSheet(f, n, concessions, busy, state.error, onSave = { row ->
+            DiscountSheet(lead.id, f, n, concessions, busy, state.error, onSave = { row ->
                 vm.requestDiscount(n.id, row) { r ->
                     sheet = null
                     answer = if (r.approvalRequestId != null) "approval" else r.status
@@ -289,6 +289,7 @@ internal fun FeeCard(vm: LeadPageViewModel, state: LeadPageState, zone: ZoneId, 
             }, onDismiss = { sheet = null })
         }
         "pay" -> PaymentSheet(
+            lead.id,
             f,
             (n!!.numbers.final - n.paid).coerceAtLeast(
                 0.0
@@ -305,7 +306,7 @@ internal fun FeeCard(vm: LeadPageViewModel, state: LeadPageState, zone: ZoneId, 
             },
             onDismiss = { sheet = null }
         )
-        "refund" -> RefundSheet(f, back?.online.orEmpty(), busy, state.error, onSave = { row ->
+        "refund" -> RefundSheet(lead.id, f, back?.online.orEmpty(), busy, state.error, onSave = { row ->
             vm.refund(row) { r ->
                 sheet = null
                 answer = when {
@@ -315,7 +316,7 @@ internal fun FeeCard(vm: LeadPageViewModel, state: LeadPageState, zone: ZoneId, 
                 }
             }
         }, onDismiss = { sheet = null })
-        "final" -> FinalFeeSheet(n!!, busy, state.error, onSave = { final, reason ->
+        "final" -> FinalFeeSheet(lead.id, n!!, busy, state.error, onSave = { final, reason ->
             vm.setFinalFee(final, reason) { sheet = null }
         }, onDismiss = { sheet = null })
         "apply" -> AlertDialog(
@@ -542,7 +543,7 @@ private fun PaymentLine(
 /** "💬 What was said": quoted / lead asked / we offered / note. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SaidSheet(busy: Boolean, error: String?, onSave: (String, Double?, String?) -> Unit, onDismiss: () -> Unit) {
+private fun SaidSheet(leadId: String, busy: Boolean, error: String?, onSave: (String, Double?, String?) -> Unit, onDismiss: () -> Unit) {
     var kind by remember { mutableStateOf("quoted") }
     var amount by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
@@ -574,6 +575,7 @@ private fun SaidSheet(busy: Boolean, error: String?, onSave: (String, Double?, S
             placeholder = { Text(stringResource(S.string.fee_said_note_hint)) },
             modifier = Modifier.fillMaxWidth()
         )
+        VoiceNoteButton(leadId, "fee")
         error?.let { Text(it, color = At.colors.danger.fg) }
     }
 }
@@ -594,6 +596,7 @@ private fun TakaField(value: String, onChange: (String) -> Unit, label: String) 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DiscountSheet(
+    leadId: String,
     f: LeadFee,
     n: Negotiation,
     concessions: List<ConcessionOption>,
@@ -649,6 +652,7 @@ private fun DiscountSheet(
                 label = { Text(stringResource(S.string.move_note_optional)) },
                 modifier = Modifier.fillMaxWidth()
             )
+            VoiceNoteButton(leadId, "discount")
             error?.let { Text(it, color = At.colors.danger.fg) }
             return@AtSheet
         }
@@ -689,6 +693,7 @@ private fun DiscountSheet(
                 color = if (within) At.colors.ok.fg else At.colors.warn.fg
             )
         }
+        VoiceNoteButton(leadId, "discount")
         error?.let { Text(it, color = At.colors.danger.fg) }
     }
 }
@@ -697,6 +702,7 @@ private fun DiscountSheet(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PaymentSheet(
+    leadId: String,
     f: LeadFee,
     due: Double,
     busy: Boolean,
@@ -807,6 +813,7 @@ private fun PaymentSheet(
                 modifier = Modifier.fillMaxWidth()
             )
         }
+        VoiceNoteButton(leadId, "payment")
         if (shownFields.isNotEmpty()) {
             RecordFieldInputs(rules, shownFields, raw, fieldProblems.filterValues { it != "required" }) { k, v -> raw = raw + (k to v) }
         }
@@ -819,6 +826,7 @@ private fun PaymentSheet(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RefundSheet(
+    leadId: String,
     f: LeadFee,
     online: List<OnlineBack>,
     busy: Boolean,
@@ -885,13 +893,21 @@ private fun RefundSheet(
             placeholder = { Text(stringResource(S.string.fee_refund_hint)) },
             modifier = Modifier.fillMaxWidth()
         )
+        VoiceNoteButton(leadId, "refund")
         error?.let { Text(it, color = At.colors.danger.fg) }
     }
 }
 
 /** "💰 Change fee" for an admitted student (§3.9 7.6): discount ↔ final fee. */
 @Composable
-private fun FinalFeeSheet(n: Negotiation, busy: Boolean, error: String?, onSave: (Double, String) -> Unit, onDismiss: () -> Unit) {
+private fun FinalFeeSheet(
+    leadId: String,
+    n: Negotiation,
+    busy: Boolean,
+    error: String?,
+    onSave: (Double, String) -> Unit,
+    onDismiss: () -> Unit
+) {
     val full = n.numbers.full
     var final by remember { mutableStateOf(n.numbers.final.roundToLong().toString()) }
     var reason by remember { mutableStateOf("") }
@@ -934,6 +950,7 @@ private fun FinalFeeSheet(n: Negotiation, busy: Boolean, error: String?, onSave:
             placeholder = { Text(stringResource(S.string.fee_change_hint)) },
             modifier = Modifier.fillMaxWidth()
         )
+        VoiceNoteButton(leadId, "discount")
         error?.let { Text(it, color = At.colors.danger.fg) }
     }
 }

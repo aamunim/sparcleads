@@ -6302,8 +6302,17 @@
     <string name="visits_today_late">%1$d late</string>
     <string name="voice_again">Try again</string>
     <string name="voice_cannot_play">The recording could not be played. Check the internet and try again.</string>
+    <string name="voice_ctx_admission">Admission</string>
     <string name="voice_ctx_call">Call</string>
+    <string name="voice_ctx_cancel">Admission cancelled</string>
+    <string name="voice_ctx_discount">Discount</string>
+    <string name="voice_ctx_fee">Fee</string>
+    <string name="voice_ctx_follow_up">Next call</string>
+    <string name="voice_ctx_handover">Hand over</string>
     <string name="voice_ctx_lost">Not now</string>
+    <string name="voice_ctx_papers">Papers</string>
+    <string name="voice_ctx_payment">Payment</string>
+    <string name="voice_ctx_refund">Refund</string>
     <string name="voice_ctx_reopen">Reopened</string>
     <string name="voice_ctx_stage">Stage change</string>
     <string name="voice_ctx_visit">Campus visit</string>

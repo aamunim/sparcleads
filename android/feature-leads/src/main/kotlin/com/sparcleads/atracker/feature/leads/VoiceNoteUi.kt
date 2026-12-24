@@ -354,6 +354,15 @@ private fun voiceContext(context: String): Int? = when (context) {
     "stage" -> S.string.voice_ctx_stage
     "lost" -> S.string.voice_ctx_lost
     "reopen" -> S.string.voice_ctx_reopen
+    "follow_up" -> S.string.voice_ctx_follow_up
+    "fee" -> S.string.voice_ctx_fee
+    "payment" -> S.string.voice_ctx_payment
+    "discount" -> S.string.voice_ctx_discount
+    "refund" -> S.string.voice_ctx_refund
+    "admission" -> S.string.voice_ctx_admission
+    "cancel" -> S.string.voice_ctx_cancel
+    "papers" -> S.string.voice_ctx_papers
+    "handover" -> S.string.voice_ctx_handover
     else -> null
 }
 

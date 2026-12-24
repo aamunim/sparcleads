@@ -6528,5 +6528,14 @@
   "lfile_sending": "পাঠানো হচ্ছে…",
   "lfile_queue_wait": "এই ফোনে অপেক্ষায়",
   "lfile_refused": "পাঠানো যায়নি: %s",
-  "lfile_delete_waiting": "\"%s\" শুধু এই ফোনে আছে, আর ফিরিয়ে আনা যাবে না।"
+  "lfile_delete_waiting": "\"%s\" শুধু এই ফোনে আছে, আর ফিরিয়ে আনা যাবে না।",
+  "voice_ctx_follow_up": "পরের কল",
+  "voice_ctx_fee": "ফি",
+  "voice_ctx_payment": "টাকা জমা",
+  "voice_ctx_discount": "ছাড়",
+  "voice_ctx_refund": "টাকা ফেরত",
+  "voice_ctx_admission": "ভর্তি",
+  "voice_ctx_cancel": "ভর্তি বাতিল",
+  "voice_ctx_papers": "কাগজ",
+  "voice_ctx_handover": "হস্তান্তর"
 }
