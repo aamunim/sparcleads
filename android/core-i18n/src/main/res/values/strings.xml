@@ -4480,6 +4480,7 @@
     <string name="plan_m_members">Members</string>
     <string name="plan_m_open_leads">Open leads</string>
     <string name="plan_m_sms">SMS this month</string>
+    <string name="plan_m_voice">Transcript minutes this month</string>
     <string name="plan_none">No plan yet</string>
     <string name="plan_price_month">৳%1$s a month</string>
     <string name="plan_price_year">৳%1$s a year</string>
@@ -6189,6 +6190,7 @@
     <string name="vcs_on">Voice notes on leads</string>
     <string name="vcs_on_d">Off: nobody can record. Voice notes that are already there stay.</string>
     <string name="vcs_sub">Say a note instead of typing it</string>
+    <string name="vcs_text">To also get the words written under each voice note, turn on \"Voice-note transcription\" in the modules. The audio is then sent to ElevenLabs, which turns speech into text.</string>
     <string name="vcs_title">Voice notes</string>
     <string name="vcs_who">Everyone who can see the lead can listen. Only the person who recorded it, or an admin, can delete it.</string>
     <string name="view_edit">Edit view</string>
@@ -6264,6 +6266,12 @@
     <string name="voice_review">Listen, then save or throw it away.</string>
     <string name="voice_saved">Saved · %1$s</string>
     <string name="voice_stop">Stop</string>
+    <string name="voice_text_all">Show all of the text</string>
+    <string name="voice_text_empty">No words were heard.</string>
+    <string name="voice_text_failed">The text could not be made.</string>
+    <string name="voice_text_limit">No text: this month\'s transcript minutes are used up.</string>
+    <string name="voice_text_pending">Writing the text…</string>
+    <string name="voice_text_write">Write the text</string>
     <string name="voice_too_short">That was too short to save.</string>
     <string name="voice_uploading">Uploading. It goes up by itself when there is internet.</string>
     <string name="wa_30_days">30 days</string>

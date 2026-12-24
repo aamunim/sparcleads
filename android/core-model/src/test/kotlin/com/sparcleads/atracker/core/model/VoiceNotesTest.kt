@@ -53,6 +53,12 @@ class VoiceNotesTest {
     }
 
     @Test
+    fun theLineThatIsSaid() {
+        val lines = listOf(VoiceSegment(0.4, 1.8, "a"), VoiceSegment(2.0, 2.4, "b"))
+        assertEquals(listOf(-1, 0, 0, 1), listOf(0, 400, 1900, 9000).map { VoiceNotes.line(lines, it) })
+    }
+
+    @Test
     fun settings() {
         val cfg = VoiceConfig.from(Json.parseToJsonElement("""{"on": false, "max_minutes": 30, "x": 1}""").jsonObject)
         assertEquals(VoiceConfig(false, 30, cfg.rest), cfg)

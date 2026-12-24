@@ -6456,5 +6456,13 @@
   "vcs_on_d": "Off: nobody can record. Voice notes that are already there stay.",
   "vcs_longest": "Longest recording",
   "vcs_minutes": "%1$d minutes",
-  "vcs_who": "Everyone who can see the lead can listen. Only the person who recorded it, or an admin, can delete it."
+  "vcs_who": "Everyone who can see the lead can listen. Only the person who recorded it, or an admin, can delete it.",
+  "voice_text_pending": "Writing the text…",
+  "voice_text_empty": "No words were heard.",
+  "voice_text_limit": "No text: this month's transcript minutes are used up.",
+  "voice_text_failed": "The text could not be made.",
+  "voice_text_write": "Write the text",
+  "voice_text_all": "Show all of the text",
+  "vcs_text": "To also get the words written under each voice note, turn on \"Voice-note transcription\" in the modules. The audio is then sent to ElevenLabs, which turns speech into text.",
+  "plan_m_voice": "Transcript minutes this month"
 }

@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.sparcleads.atracker.core.model.VoiceConfig
 import com.sparcleads.atracker.core.model.VoiceRow
+import com.sparcleads.atracker.core.model.VoiceSegment
 import com.sparcleads.atracker.core.ui.AppTheme
 import com.sparcleads.atracker.core.ui.At
 import java.time.ZoneId
@@ -74,6 +75,30 @@ class VoiceNoteShots {
             }
         }
         rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/voice-rows.png")
+    }
+
+    @Test
+    fun transcripts() {
+        val lines = listOf(
+            VoiceSegment(0.4, 3.0, "বাবার সাথে কথা হয়েছে, শুক্রবার আসবেন।"),
+            VoiceSegment(12.0, 16.0, "বেতন নিয়ে একটু চিন্তায় আছেন।"),
+            VoiceSegment(17.5, 20.0, "Science নিতে চায়।"),
+            VoiceSegment(24.0, 30.0, "ভাইও এখানে পড়ে।"),
+            VoiceSegment(33.0, 36.0, "রবিবার আবার কল দিতে হবে।")
+        )
+        val row = VoiceRow("a", "call", null, 38, "2027-03-01T05:10:00Z", "Asha Rahman", "p", true, transcript = "done", segments = lines)
+        rule.setContent {
+            AppTheme {
+                Column(Modifier.background(At.colors.surface).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    VoiceLine(row, zone, null, true, {}, {}, {}, {}, {}, true)
+                    VoiceLine(row, zone, VoicePlaying("a", true, false, 25_000, 38_000), true, {}, {}, {}, {}, {}, true)
+                    listOf("pending", "failed", "limit", "off").forEach {
+                        VoiceLine(row.copy(transcript = it, segments = emptyList()), zone, null, true, {}, {}, {}, {}, {}, true)
+                    }
+                }
+            }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/feature-leads/voice-transcripts.png")
     }
 
     @Test

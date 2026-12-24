@@ -1166,6 +1166,9 @@ class LeadRepository(private val api: SupabaseRpc) {
         }
     )
 
+    /** Asks once more for the text of a voice note (D370). */
+    suspend fun voiceTranscript(id: String): Result<Unit> = api.rpcUnit("voice_transcript_retry", buildJsonObject { put("p_id", id) })
+
     suspend fun voiceFile(path: String): Result<ByteArray> = api.guard { storageCall("object/authenticated/lead-media/$path", "GET") }
 
     suspend fun addCallNote(callId: String, note: String): Result<Unit> = api.rpcUnit(

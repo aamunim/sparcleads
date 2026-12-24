@@ -43,7 +43,7 @@ type Credits = {
 
 type Invoice = { id: string; number: string; kind: string; period: string; total: number; status: string; plan: string | null; due_at: string | null; paid_at: string | null; created_at: string; page_path: string };
 
-const METER_LABEL: Record<string, string> = { members: 'Staff users', open_leads: 'Open leads', branches: 'Branches', levels: 'Levels', sms_month: 'SMS this month' };
+const METER_LABEL: Record<string, string> = { members: 'Staff users', open_leads: 'Open leads', branches: 'Branches', levels: 'Levels', sms_month: 'SMS this month', voice_month: 'Transcript minutes this month' };
 const day = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 
 function Tab({ value }: { value: InstitutionTab }) {
