@@ -51,7 +51,7 @@ internal fun OwnFieldPicks(
                 modifier,
                 label = { Text(stringResource(label), maxLines = 1) },
                 singleLine = true,
-                shape = AtShape.button,
+                shape = AtShape.control,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
             )
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
