@@ -2602,6 +2602,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"lead_files": {
+                  Row: {
+                    "created_at": string,"deleted_at": string | null,"deleted_by": string | null,"drive_account": string | null,"drive_file_id": string | null,"error": string | null,"id": string,"institution_id": string,"lead_id": string,"merged_from": string | null,"mime": string,"name": string,"next_at": string,"paper_id": string | null,"size_bytes": number,"storage_path": string | null,"tries": number,"uploaded_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"drive_account"?: string | null,"drive_file_id"?: string | null,"error"?: string | null,"id": string,"institution_id": string,"lead_id": string,"merged_from"?: string | null,"mime": string,"name": string,"next_at"?: string,"paper_id"?: string | null,"size_bytes": number,"storage_path"?: string | null,"tries"?: number,"uploaded_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"drive_account"?: string | null,"drive_file_id"?: string | null,"error"?: string | null,"id"?: string,"institution_id"?: string,"lead_id"?: string,"merged_from"?: string | null,"mime"?: string,"name"?: string,"next_at"?: string,"paper_id"?: string | null,"size_bytes"?: number,"storage_path"?: string | null,"tries"?: number,"uploaded_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_files_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institutions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_files_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_files_paper_id_fkey"
+      columns: ["paper_id"]
+isOneToOne: false
+      referencedRelation: "admission_papers"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"lead_guardians": {
                   Row: {
                     "created_at": string,"created_by": string | null,"custom": NonNullable<Json>,"id": string,"institution_id": string,"is_primary": boolean,"lead_id": string,"name": string | null,"nid": string | null,"occupation": string | null,"phone": string | null,"relation": string | null,"sort_order": number,"updated_at": string,"whatsapp": string | null
@@ -6182,8 +6214,17 @@ isOneToOne: false
 "drive_done":
 { Args: { "p_do": string,"p_email"?: string,"p_error"?: string,"p_folder"?: string,"p_id": string,"p_problem"?: string }; Returns: undefined
                            },
+"drive_file_done":
+{ Args: { "p_error"?: string,"p_file"?: string,"p_folders"?: Json,"p_id": string,"p_problem"?: string }; Returns: undefined
+                           },
+"drive_file_where":
+{ Args: { "p_id": string }; Returns: Json
+                           },
 "drive_get":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"drive_trashed":
+{ Args: { "p_files": (string)[],"p_id": string }; Returns: undefined
                            },
 "due_follow_ups":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_scope"?: string }; Returns: Json
@@ -6604,6 +6645,21 @@ isOneToOne: false
                            },
 "lead_fee":
 { Args: { "p_lead_id": string }; Returns: Json
+                           },
+"lead_file_add":
+{ Args: { "p_ext": string,"p_id": string,"p_lead": string,"p_mime": string,"p_name": string,"p_paper"?: string,"p_size": number }; Returns: Json
+                           },
+"lead_file_delete":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"lead_file_open":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"lead_files_list":
+{ Args: { "p_lead": string }; Returns: Json
+                           },
+"lead_files_zip":
+{ Args: { "p_lead": string }; Returns: Json
                            },
 "lead_filter_settings":
 { Args: Record<PropertyKey, never>; Returns: Json

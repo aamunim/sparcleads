@@ -11,7 +11,13 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.DriveLink
+import com.sparcleads.atracker.core.model.FilePaper
+import com.sparcleads.atracker.core.model.FilesConfig
+import com.sparcleads.atracker.core.model.LeadFile
+import com.sparcleads.atracker.core.model.LeadFiles
+import com.sparcleads.atracker.core.model.RoleChoice
 import com.sparcleads.atracker.core.ui.AppTheme
 import com.sparcleads.atracker.core.ui.At
 import java.time.ZoneId
@@ -64,5 +70,61 @@ class DriveShots {
             }
         }
         rule.onRoot().captureRoboImage("build/outputs/roborazzi/drive.png")
+    }
+
+    private fun file(id: String, mime: String, paper: String? = null, state: String = "saved") = LeadFile(
+        id,
+        "Scan $id",
+        mime,
+        420_000,
+        paper = paper,
+        at = "2026-12-22T05:00:00Z",
+        by = "Asha",
+        state = state,
+        canDelete = state != "elsewhere"
+    )
+
+    @Test
+    fun leadFiles() {
+        val files = LeadFiles(
+            on = true,
+            canAdd = true,
+            files = listOf(
+                file("1", "image/jpeg", "SSC marksheet", "waiting"),
+                file("2", "application/pdf"),
+                file("3", "audio/mpeg", state = "failed"),
+                file("4", "image/jpeg", state = "elsewhere"),
+                file("5", "image/jpeg")
+            )
+        )
+        val zone = ZoneId.of("Asia/Dhaka")
+        rule.setContent {
+            AppTheme {
+                Column(
+                    Modifier.fillMaxWidth().background(At.colors.background).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    LeadFilesBody(files, zone, null, FilesNote(S.string.lfile_added_ticked, "2"), {}, {}, {}, {})
+                    LeadFilesBody(LeadFiles(on = true, drive = "broken", canAdd = true), zone, null, null, {}, {}, {}, {})
+                    AddFileBody(listOf(FilePaper("a", "SSC marksheet", hasFile = true), FilePaper("b", "Photo")), "b", {}, {}, {})
+                }
+            }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/lead-files.png")
+    }
+
+    @Test
+    fun filesSettings() {
+        rule.setContent {
+            AppTheme {
+                Column(
+                    Modifier.fillMaxWidth().background(At.colors.background).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    FilesSettings(FilesConfig(), listOf(RoleChoice("team_leader", "Team leader")), emptyList()) {}
+                }
+            }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/files-settings.png")
     }
 }

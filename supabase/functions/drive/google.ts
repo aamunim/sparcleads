@@ -163,3 +163,81 @@ export async function makeFolder(
   if (!id) throw new GoogleError('Google made no folder.');
   return id;
 }
+
+/** The file that an earlier try already brought there, by the number we gave it. */
+export async function findOurs(
+  fetcher: typeof fetch,
+  access: string,
+  key: string,
+): Promise<string | null> {
+  const q = `appProperties has { key='lead_file' and value='${key}' } and trashed = false`;
+  const res = await ask(
+    fetcher,
+    `${API}/files?${new URLSearchParams({ q, fields: 'files(id)' })}`,
+    {
+      headers: bearer(access),
+    },
+  );
+  const b = await res.json() as { files?: { id: string }[] };
+  return b.files?.[0]?.id ?? null;
+}
+
+/** A resumable upload in one go: the body is passed on as it comes and is never whole in memory. */
+export async function upload(
+  fetcher: typeof fetch,
+  access: string,
+  f: { key: string; name: string; mime: string; size: number; parent: string },
+  body: ReadableStream<Uint8Array>,
+): Promise<string> {
+  const start = await ask(
+    fetcher,
+    'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id',
+    {
+      method: 'POST',
+      headers: {
+        ...bearer(access),
+        'content-type': 'application/json; charset=UTF-8',
+        'x-upload-content-type': f.mime,
+        'x-upload-content-length': String(f.size),
+      },
+      body: JSON.stringify({
+        name: f.name,
+        parents: [f.parent],
+        appProperties: { lead_file: f.key },
+      }),
+    },
+  );
+  await start.body?.cancel();
+  const to = start.headers.get('location');
+  if (!to) throw new GoogleError('Google gave no address for the upload.');
+  const res = await ask(fetcher, to, {
+    method: 'PUT',
+    headers: { 'content-type': f.mime },
+    body,
+    signal: AbortSignal.timeout(120_000),
+  });
+  const id = String((await res.json() as Body).id ?? '');
+  if (!id) throw new GoogleError('Google kept no file.');
+  return id;
+}
+
+export async function bin(fetcher: typeof fetch, access: string, id: string): Promise<void> {
+  try {
+    const res = await ask(fetcher, `${API}/files/${encodeURIComponent(id)}?fields=id`, {
+      method: 'PATCH',
+      headers: { ...bearer(access), 'content-type': 'application/json' },
+      body: '{"trashed": true}',
+    });
+    await res.body?.cancel();
+  } catch (e) {
+    if (e instanceof GoogleError && e.problem === 'gone') return;
+    throw e;
+  }
+}
+
+export function read(fetcher: typeof fetch, access: string, id: string): Promise<Response> {
+  return ask(fetcher, `${API}/files/${encodeURIComponent(id)}?alt=media`, {
+    headers: bearer(access),
+    signal: AbortSignal.timeout(120_000),
+  });
+}

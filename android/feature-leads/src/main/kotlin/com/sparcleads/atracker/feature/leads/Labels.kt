@@ -86,6 +86,9 @@ internal fun activityLabel(action: String) = when (action) {
     "voice_added" -> S.string.act_voice_added
     "voice_deleted" -> S.string.act_voice_deleted
     "voice_restored" -> S.string.act_voice_restored
+    "file_added" -> S.string.act_file_added
+    "file_deleted" -> S.string.act_file_deleted
+    "files_downloaded" -> S.string.act_files_downloaded
     "tag_added" -> S.string.act_tag_added
     "tag_removed" -> S.string.act_tag_removed
     "requirements_skipped" -> S.string.act_requirements_skipped

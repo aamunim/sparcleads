@@ -117,6 +117,8 @@ import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadDocuments
 import com.sparcleads.atracker.core.model.LeadEmails
 import com.sparcleads.atracker.core.model.LeadFee
+import com.sparcleads.atracker.core.model.LeadFileAdded
+import com.sparcleads.atracker.core.model.LeadFiles
 import com.sparcleads.atracker.core.model.LeadFilterSettings
 import com.sparcleads.atracker.core.model.LeadFilters
 import com.sparcleads.atracker.core.model.LeadGroup
@@ -131,6 +133,7 @@ import com.sparcleads.atracker.core.model.LeadSelection
 import com.sparcleads.atracker.core.model.LeadSms
 import com.sparcleads.atracker.core.model.LeadSort
 import com.sparcleads.atracker.core.model.LeadVisits
+import com.sparcleads.atracker.core.model.LeadZip
 import com.sparcleads.atracker.core.model.Leaderboard
 import com.sparcleads.atracker.core.model.ListItem
 import com.sparcleads.atracker.core.model.ListViews
@@ -1985,6 +1988,36 @@ class LeadRepository(private val api: SupabaseRpc) {
         val base = api.supabase.supabaseUrl.trimEnd('/')
         return (if (base.startsWith("http")) base else "https://$base") + "/functions/v1/" + path
     }
+
+    // Files on a lead (D372)
+    suspend fun leadFiles(leadId: String): Result<LeadFiles> = api.rpc("lead_files_list", buildJsonObject { put("p_lead", leadId) })
+
+    class FileUpload(val name: String, val mime: String, val extension: String, val bytes: ByteArray)
+
+    /** The file first, into [folder]; then the server puts it on the lead and moves it to Google Drive by itself. */
+    suspend fun leadFileSend(leadId: String, folder: String, f: FileUpload, paperId: String?): Result<LeadFileAdded> {
+        val id = java.util.UUID.randomUUID().toString()
+        api.guard { storageCall("object/lead-media/$folder/$id.${f.extension}", "POST", f.bytes, f.mime) }
+            .onFailure { return Result.failure(it) }
+        return api.rpc(
+            "lead_file_add",
+            buildJsonObject {
+                put("p_id", id)
+                put("p_lead", folder.split('/').getOrElse(1) { leadId })
+                put("p_name", f.name)
+                put("p_mime", f.mime)
+                put("p_size", f.bytes.size)
+                put("p_ext", f.extension)
+                put("p_paper", paperId)
+            }
+        )
+    }
+
+    suspend fun leadFileBytes(id: String): Result<ByteArray> = api.guard { api.functionFile("drive/file?id=$id") }
+
+    suspend fun leadFileDelete(id: String): Result<Unit> = api.rpcUnit("lead_file_delete", buildJsonObject { put("p_id", id) })
+
+    suspend fun leadFilesZip(leadId: String): Result<LeadZip> = api.rpc("lead_files_zip", buildJsonObject { put("p_lead", leadId) })
 
     // The institution's own Google Drive (D371)
     suspend fun drive(): Result<DriveLink> = api.rpc("drive_get", buildJsonObject {})

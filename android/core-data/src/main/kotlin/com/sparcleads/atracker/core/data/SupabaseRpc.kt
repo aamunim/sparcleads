@@ -49,6 +49,25 @@ class SupabaseRpc(val supabase: SupabaseClient) {
         }
     }
 
+    /** Reads a file from an Edge Function as the signed-in person; its answer is the error when it says no. */
+    suspend fun functionFile(path: String): ByteArray = withContext(Dispatchers.IO) {
+        val token = supabase.auth.currentAccessTokenOrNull() ?: error("Sign in first.")
+        val base = supabase.supabaseUrl.let { if (it.startsWith("http")) it else "https://$it" }
+        val conn = URL("$base/functions/v1/$path").openConnection() as HttpURLConnection
+        try {
+            conn.connectTimeout = 20_000
+            conn.readTimeout = 60_000
+            conn.setRequestProperty("Authorization", "Bearer $token")
+            conn.setRequestProperty("apikey", supabase.supabaseKey)
+            if (conn.responseCode !in 200..299) {
+                error(conn.errorStream?.use { it.readBytes().decodeToString() }.orEmpty().take(200).ifBlank { "(${conn.responseCode})" })
+            }
+            conn.inputStream.use { it.readBytes() }
+        } finally {
+            conn.disconnect()
+        }
+    }
+
     /** A Storage REST call as the signed-in person; the bucket's policies decide. */
     suspend fun storage(
         rest: String,
