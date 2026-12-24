@@ -120,6 +120,8 @@ data class WaUnsure(
     val id: String,
     val at: String,
     val source: String? = null,
+    /** Whose; only on Home's list (D386). */
+    val lead: String? = null,
     val template: String? = null,
     @SerialName("with_text") val withText: Boolean = false,
     val estimated: Boolean = false
@@ -128,3 +130,36 @@ data class WaUnsure(
 /** Today's opens on a Leads card ("📲 Today ×3 (✓2)"). */
 @Serializable
 data class WaToday(val opens: Int = 0, val sent: Int = 0)
+
+/** Opens in numbers (D386): the whole, or one person, day, place or template ([key], [name]) of a [WaOpensReport]. */
+@Serializable
+data class WaCounts(
+    val key: String = "",
+    val name: String? = null,
+    val opens: Int = 0,
+    val sent: Int = 0,
+    val called: Int = 0,
+    val estimated: Int = 0,
+    val unknown: Int = 0,
+    val replied: Int = 0
+) {
+    /** How many of the opens became a message or a call, in percent. */
+    val donePct: Int get() = if (opens == 0) 0 else (sent + called) * 100 / opens
+
+    /** Replies out of the opens that reached the lead, probably sent ones too; null when there are none. */
+    val replyPct: Int? get() = (sent + called + estimated).takeIf { it > 0 }?.let { (replied * 100 / it).coerceAtMost(100) }
+}
+
+/** `wa_opens_report`: a period's opens, added up and by person, day, place and template. */
+@Serializable
+data class WaOpensReport(
+    val total: WaCounts = WaCounts(),
+    val people: List<WaCounts> = emptyList(),
+    val days: List<WaCounts> = emptyList(),
+    val sources: List<WaCounts> = emptyList(),
+    val templates: List<WaCounts> = emptyList()
+)
+
+/** `my_wa_today`: Home's card, my opens today and mine of the last 7 days still "not sure". */
+@Serializable
+data class WaMine(val total: WaCounts = WaCounts(), val unsure: List<WaUnsure> = emptyList())

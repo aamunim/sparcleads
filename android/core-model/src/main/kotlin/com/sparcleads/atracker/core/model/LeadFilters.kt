@@ -1,9 +1,11 @@
 package com.sparcleads.atracker.core.model
 
+import com.sparcleads.atracker.shared.BdMobile
 import java.time.LocalDate
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -34,6 +36,8 @@ data class LeadFilters(
     val batchIds: List<String> = emptyList(),
     val activity: ActivityFilter? = null,
     val fee: String? = null,
+    /** The institution's own fields (D382), by their key. */
+    val fields: Map<String, OwnPick> = emptyMap(),
     /** Only leads in their stage at least this many days (D297); the board's own count, not a filter chip. */
     val stuckDays: Int? = null
 ) {
@@ -66,6 +70,7 @@ data class LeadFilters(
         if (visit != null) add("visit")
         if (fee != null) add("fee")
         if (batchIds.isNotEmpty()) add("batch")
+        if (fields.values.any { !it.isEmpty }) add("own_fields")
     }
 
     /** Clears one group (by its `lead_filters` key). */
@@ -92,6 +97,7 @@ data class LeadFilters(
         "papers" -> copy(papers = null)
         "visit" -> copy(visit = null)
         "batch" -> copy(batchIds = emptyList())
+        "own_fields" -> copy(fields = emptyMap())
         else -> this
     }
 
@@ -124,6 +130,9 @@ data class LeadFilters(
             list("batch_ids", batchIds)
             activity?.let { put("activity", it.toJson()) }
             fee?.let { put("fee", JsonPrimitive(it)) }
+            fields.mapNotNull { (k, v) ->
+                v.toJson()?.let { k to it }
+            }.toMap().takeIf { it.isNotEmpty() }?.let { put("fields", JsonObject(it)) }
         }
     )
 
@@ -132,7 +141,7 @@ data class LeadFilters(
         val SUPPORTED = setOf(
             "next_call", "rating", "ai_chance", "stage", "tags", "assigned_to", "source", "branch", "department", "course", "campaign",
             "lead_type", "added", "last_contacted", "contact_by", "admitted", "not_now_reason", "papers", "visit", "batch",
-            "activity", "fee"
+            "activity", "fee", "own_fields"
         )
         val NEXT_CALL = listOf("overdue", "today", "tomorrow", "week", "not_set")
         val RATINGS = listOf("hot", "warm", "cold", "none")
@@ -174,12 +183,58 @@ data class LeadFilters(
                 visit = one("visit", VISIT),
                 batchIds = list("batch_ids"),
                 activity = (o["activity"] as? JsonObject)?.let { ActivityFilter.from(it) },
-                fee = one("fee", FEE)
+                fee = one("fee", FEE),
+                fields = (o["fields"] as? JsonObject).orEmpty().mapNotNull { (k, v) -> OwnPick.from(v)?.let { k to it } }.toMap()
             )
         }
 
         /** Adds or removes one value of a list filter. */
         fun toggle(list: List<String>, v: String) = if (v in list) list - v else list + v
+    }
+}
+
+/**
+ * What is picked for one own field (D382): some of its choices ([values], also [FILLED] and [EMPTY]), a number from
+ * [min] to [max] as typed, or a range of [days].
+ */
+data class OwnPick(val values: List<String> = emptyList(), val min: String = "", val max: String = "", val days: String? = null) {
+    val isEmpty: Boolean get() = toJson() == null
+
+    fun toJson(): JsonElement? = when {
+        values.isNotEmpty() -> JsonArray(values.map { JsonPrimitive(it) })
+        days != null -> DayRange.json(days)
+        else -> buildMap<String, JsonElement> {
+            number(min)?.let { put("min", JsonPrimitive(it)) }
+            number(max)?.let { put("max", JsonPrimitive(it)) }
+        }.takeIf { it.isNotEmpty() }?.let { JsonObject(it) }
+    }
+
+    companion object {
+        const val FILLED = "*"
+        const val EMPTY = "-"
+        val NUMBERS = setOf("integer", "decimal", "currency")
+        val DAYS = setOf("date", "datetime")
+
+        private fun number(s: String) = BdMobile.toAsciiDigits(s.trim()).takeIf {
+            Regex("-?\\d{1,12}(\\.\\d{1,4})?").matches(it)
+        }?.toBigDecimal()
+
+        /** The choices of a field to pick from, besides filled in and left empty. */
+        fun choices(f: FieldDef): List<String> = when (f.type) {
+            "yes_no" -> listOf("true", "false")
+            "rating" -> listOf("5", "4", "3", "2", "1")
+            in CustomFields.CHOICE_TYPES -> f.options.map { it.key }
+            else -> emptyList()
+        }
+
+        fun from(e: JsonElement): OwnPick? = when (e) {
+            is JsonArray -> OwnPick(values = e.mapNotNull { (it as? JsonPrimitive)?.contentOrNull })
+            is JsonObject -> {
+                fun side(k: String) = (e[k] as? JsonPrimitive)?.takeIf { !it.isString }?.contentOrNull.orEmpty()
+                DayRange.from(e)?.let { OwnPick(days = it) } ?: OwnPick(min = side("min"), max = side("max"))
+            }
+            else -> null
+        }?.takeIf { !it.isEmpty }
     }
 }
 
@@ -352,7 +407,9 @@ data class FilterLists(
     val batches: List<BatchChoice> = emptyList(),
     /** Open branches and departments for the Branch and Department filters (D289); empty hides them. */
     val branches: List<StructBranch> = emptyList(),
-    val departments: List<Department> = emptyList()
+    val departments: List<Department> = emptyList(),
+    /** The institution's own fields in use (D382); empty hides their filter. */
+    val ownFields: List<FieldDef> = emptyList()
 )
 
 /** An open batch, for the Batch filter ("course · batch"). */

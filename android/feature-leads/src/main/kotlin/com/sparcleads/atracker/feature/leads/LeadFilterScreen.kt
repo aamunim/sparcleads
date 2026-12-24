@@ -212,6 +212,7 @@ internal fun picks(key: String, f: LeadFilters): Int = when (key) {
     "activity" -> if (f.activity != null) 1 else 0
     "fee" -> if (f.fee != null) 1 else 0
     "contact_by" -> if (f.contactBy != null) 1 else 0
+    "own_fields" -> f.fields.values.count { !it.isEmpty }
     else -> 0
 }
 
@@ -548,6 +549,13 @@ fun LeadFilterBody(
                         key,
                         single(LeadFilters.FEE.map { it to stringResource(feeLabel(it)) }, f.fee) { f = f.copy(fee = it) }
                     )
+                    "own_fields" -> if (lists.ownFields.isNotEmpty()) {
+                        fold(key) {
+                            OwnFieldPicks(lists.ownFields, f.fields, pickLabel, { v, set ->
+                                picking = v to set
+                            }) { f = f.copy(fields = it) }
+                        }
+                    }
                     "contact_by" -> section(
                         key,
                         single(LeadFilters.CONTACT_BY.map { it to stringResource(contactLabel(it)) }, f.contactBy) {

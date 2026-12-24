@@ -103,6 +103,46 @@ class FormsShots {
         )
     }
 
+    private fun making(name: String, draft: FieldDraft) = shot(name) {
+        FieldEditBody(
+            draft,
+            null,
+            fields = fields,
+            busy = false,
+            error = null,
+            onChange = {},
+            onSave = {},
+            onArchive = {},
+            onDelete = {},
+            onBack = {}
+        )
+    }
+
+    @Config(qualifiers = "bn-w390dp-h2300dp-xhdpi")
+    @Test
+    fun formula() = making(
+        "ff-field-formula",
+        FieldDraft(
+            type = "formula",
+            labelBn = "আবেদন ফি",
+            labelEn = "Form fee",
+            expression = "if(ssc_gpa >= 4 and hostel, 500, 800)",
+            money = true,
+            showOnCard = true
+        )
+    )
+
+    @Config(qualifiers = "bn-w390dp-h2300dp-xhdpi")
+    @Test
+    fun formulaWrong() = making(
+        "ff-field-formula-wrong",
+        FieldDraft(type = "formula", labelBn = "মেধা স্কোর", labelEn = "Merit", expression = "ssc_gpa * 10 + test_marks")
+    )
+
+    @Config(qualifiers = "bn-w390dp-h1500dp-xhdpi")
+    @Test
+    fun photo() = making("ff-field-photo", FieldDraft(type = "photo", labelBn = "শিক্ষার্থীর ছবি", labelEn = "Student's photo"))
+
     @Test fun blocks() = shot("ff-blocks") {
         BlockListBody(
             BlockList(

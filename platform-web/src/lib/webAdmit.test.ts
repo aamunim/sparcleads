@@ -36,6 +36,11 @@ describe('marking admitted', () => {
     expect(p({}, { id_mode: 'manual', kept_ref: '26-001' })).toEqual({});
     expect(p({}, {}, [blood])).toEqual({ 'custom.blood': 'Fill this in.' });
   });
+  it('asks an own field for the chosen class only', () => {
+    const r = rulesFrom({ sections: [{ fields: [{ key: 'blood', show_if: { key: 'course', values: ['c1'] } }] }] });
+    expect(admitProblems(v(), info, batches, r, [blood])).toEqual({ 'custom.blood': 'Fill this in.' });
+    expect(admitProblems(v({ course_id: 'c2' }), info, batches, r, [blood])).toEqual({});
+  });
   it('makes the call, keeping values the form does not ask', () => {
     expect(admitArgs('l', v({ batch_id: 's', section_id: 's1', admitted_at: '2026-12-22T10:00', student_ref: ' 26-9 ', custom: { blood: 'B+' } }), info, batches, none, [blood], { old: 1 }, 'Asia/Dhaka')).toEqual({
       p_lead_id: 'l', p_course_id: 'c1', p_batch_id: 's', p_section_id: 's1', p_admitted_at: '2026-12-22T04:00:00.000Z', p_student_ref: '26-9', p_note: null, p_custom: { old: 1, blood: 'B+' },

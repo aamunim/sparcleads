@@ -14,13 +14,15 @@ import kotlinx.serialization.json.jsonPrimitive
 /** How a form treats one field (D230). */
 enum class FieldMode { SHOW, REQUIRED, HIDDEN }
 
-/** "Show only when [key] is one of [values]" (D255); [key] is `rating`, `course` (D361) or an own choice / yes-no field. */
+/** What is picked in a form's built-in fields that a condition can use, by field key: `rating`, `course`, … */
+typealias Picked = Map<String, Collection<String>>
+
+/** "Show only when [key] is one of [values]" (D255); [key] is one of [FormRules.DRIVERS] or an own choice / yes-no field. */
 data class FieldCondition(val key: String, val values: List<String>) {
     /** Holds for these typed values ([raw] as the form keeps them; several choices joined with ","). */
-    fun holds(raw: Map<String, String>, rating: String? = null, courses: Collection<String> = emptyList()): Boolean {
-        if (key == "course") return courses.any { it in values }
-        val v = if (key == "rating") rating.orEmpty() else raw[key].orEmpty()
-        return v.split(',').map { it.trim() }.any { it.isNotEmpty() && it in values }
+    fun holds(raw: Map<String, String>, picked: Picked = emptyMap()): Boolean {
+        picked[key]?.let { p -> return p.any { it in values } }
+        return raw[key].orEmpty().split(',').map { it.trim() }.any { it.isNotEmpty() && it in values }
     }
 
     fun toJson(): JsonObject = JsonObject(mapOf("key" to JsonPrimitive(key), "values" to JsonArray(values.map { JsonPrimitive(it) })))
@@ -49,8 +51,7 @@ data class FormRules(
     fun required(key: String) = mode(key) == FieldMode.REQUIRED
 
     /** Whether [key]'s condition (if any) holds for these values. */
-    fun shows(key: String, raw: Map<String, String>, rating: String? = null, courses: Collection<String> = emptyList()): Boolean =
-        conditions[key]?.holds(raw, rating, courses) ?: true
+    fun shows(key: String, raw: Map<String, String>, picked: Picked = emptyMap()): Boolean = conditions[key]?.holds(raw, picked) ?: true
 
     /** Custom fields this form shows, in the layout's order; a field the layout requires reads as required. */
     fun apply(defs: List<FieldDef>): List<FieldDef> {
@@ -69,12 +70,8 @@ data class FormRules(
     }
 
     /** The fields of [apply] whose conditions hold for these values (D255). */
-    fun visible(
-        defs: List<FieldDef>,
-        raw: Map<String, String>,
-        rating: String? = null,
-        courses: Collection<String> = emptyList()
-    ): List<FieldDef> = apply(defs).filter { shows(it.key, raw, rating, courses) }
+    fun visible(defs: List<FieldDef>, raw: Map<String, String>, picked: Picked = emptyMap()): List<FieldDef> =
+        apply(defs).filter { shows(it.key, raw, picked) }
 
     /** [fields] split into their sections, in order; the first group has no section. Empty groups are left out. */
     fun grouped(fields: List<FieldDef>): List<Pair<FormSection?, List<FieldDef>>> {
@@ -95,14 +92,14 @@ data class FormRules(
      * A record's own values to save (D259): the shown fields from [raw] over [base]; answers a condition now
      * hides stay as they were in [base], or go when the layout clears hidden answers.
      */
-    fun recordValues(defs: List<FieldDef>, raw: Map<String, String>, base: JsonObject): JsonObject {
-        val kept = if (clearHidden) JsonObject(base.filterKeys { shows(it, raw) }) else base
-        return CustomFields.merge(visible(defs, raw), raw, kept)
+    fun recordValues(defs: List<FieldDef>, raw: Map<String, String>, base: JsonObject, picked: Picked = emptyMap()): JsonObject {
+        val kept = if (clearHidden) JsonObject(base.filterKeys { shows(it, raw, picked) }) else base
+        return CustomFields.merge(visible(defs, raw, picked), raw, kept)
     }
 
     /** Raw values with the answers of fields a condition hides removed, when the layout says so. */
-    fun cleared(raw: Map<String, String>, rating: String? = null, courses: Collection<String> = emptyList()): Map<String, String> =
-        if (!clearHidden) raw else raw.filterKeys { shows(it, raw, rating, courses) }
+    fun cleared(raw: Map<String, String>, picked: Picked = emptyMap()): Map<String, String> =
+        if (!clearHidden) raw else raw.filterKeys { shows(it, raw, picked) }
 
     /**
      * Built-in fields the form requires that [form] leaves empty, for the "fill these" line. Branch and department
@@ -172,6 +169,19 @@ data class FormRules(
 
         /** Built-in fields of the public apply form, in the page's order. */
         val PUBLIC_BUILTINS = listOf("name", "phone", "branch", "course", "education", "call_time", "area", "note")
+
+        /**
+         * Built-in fields a condition can use, by form (D255, D361, D384), the same as the server's. The department is not one:
+         * it only narrows the classes and is not kept on the lead. Nor is a guardian's relation, which can be typed freely.
+         */
+        val DRIVERS = mapOf(
+            "add_lead" to listOf("rating", "course", "source", "branch"),
+            "edit_lead" to listOf("rating", "course", "source", "branch"),
+            "admission" to listOf("course"),
+            "payment" to listOf("method"),
+            "public_apply" to listOf("course", "branch"),
+            "public_refer" to listOf("course")
+        )
 
         /** Own field kinds a condition can use (D255). */
         val CONDITION_TYPES = setOf("dropdown", "multi_select", "yes_no")

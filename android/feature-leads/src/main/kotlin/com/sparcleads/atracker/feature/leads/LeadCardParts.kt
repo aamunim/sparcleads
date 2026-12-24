@@ -11,7 +11,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.CardFacts
 import com.sparcleads.atracker.core.model.CustomFields
+import com.sparcleads.atracker.core.model.FormulaFields
 import com.sparcleads.atracker.core.model.LeadCardDesign
 import com.sparcleads.atracker.core.model.LeadRow
 import com.sparcleads.atracker.core.ui.At
@@ -44,10 +46,15 @@ internal fun badgeTone(color: String): Tone {
     }
 }
 
+/** What `lead_card_facts` gave for this lead, with the calculated fields worked out (D383). */
+internal fun LeadsState.factsOf(row: LeadRow, zone: ZoneId): CardFacts? = cardFacts[row.id]?.let { f ->
+    f.copy(custom = FormulaFields.fill(cardFields, f.custom, FormulaFields.Facts(row.name, row.createdAt, row.score), zone))
+}
+
 /** The facts under the name, in the design's order; a fact the lead has no value for is left out. */
 @Composable
 internal fun cardFactTexts(row: LeadRow, state: LeadsState, now: Instant, zone: ZoneId): List<String> {
-    val extra = state.cardFacts[row.id]
+    val extra = state.factsOf(row, zone)
     val bn = localName("en", "bn") == "bn"
     return state.cardDesign.facts.mapNotNull { key ->
         when (key) {

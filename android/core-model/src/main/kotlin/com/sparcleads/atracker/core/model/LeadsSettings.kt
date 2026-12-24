@@ -160,7 +160,7 @@ data class LeadFiltersConfig(val fields: List<FilterField> = DEFAULT) {
         val KEYS = listOf(
             "next_call", "activity", "rating", "ai_chance", "stage", "tags", "assigned_to", "source", "branch", "department", "course",
             "campaign", "lead_type", "added", "last_contacted", "admitted", "papers", "visit", "fee", "batch",
-            "not_now_reason", "contact_by"
+            "not_now_reason", "contact_by", "own_fields"
         )
         val DEFAULT = KEYS.map { FilterField(it, it !in OFF_BY_DEFAULT) }
 

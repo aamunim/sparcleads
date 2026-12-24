@@ -9,13 +9,17 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.sparcleads.atracker.core.model.WaCounts
 import com.sparcleads.atracker.core.model.WaDay
+import com.sparcleads.atracker.core.model.WaMine
 import com.sparcleads.atracker.core.model.WaOpen
 import com.sparcleads.atracker.core.model.WaOpenSummary
+import com.sparcleads.atracker.core.model.WaOpensReport
 import com.sparcleads.atracker.core.model.WaTemplateRef
 import com.sparcleads.atracker.core.model.WaUnsure
 import com.sparcleads.atracker.core.ui.AppTheme
 import com.sparcleads.atracker.core.ui.At
+import com.sparcleads.atracker.core.ui.SectionCard
 import java.time.LocalDate
 import java.time.ZoneId
 import org.junit.Rule
@@ -99,5 +103,42 @@ class WaOpensShots {
             zone,
             null
         ) { _, _ -> }
+    }
+
+    private val mine = WaCounts(opens = 7, sent = 3, called = 1, estimated = 1, unknown = 2, replied = 2)
+
+    @Test
+    fun homeCard() = shot("wa-home-card") {
+        Column(Modifier.padding(16.dp)) {
+            WaHomeBody(WaMine(mine, listOf(WaUnsure("o1", at(0, 15), lead = "রাহিম উদ্দিন"))), onFix = {}, onReport = {})
+        }
+    }
+
+    @Test
+    fun report() = shot("wa-report") {
+        Column(Modifier.padding(16.dp)) {
+            SectionCard("WhatsApp") {
+                WaReportBody(
+                    WaOpensReport(
+                        total = WaCounts(opens = 24, sent = 11, called = 4, estimated = 3, unknown = 6, replied = 8),
+                        people = listOf(
+                            WaCounts("u1", "করিম", opens = 17, sent = 9, called = 2),
+                            WaCounts("u2", "সুমি", opens = 7, sent = 2, called = 2)
+                        ),
+                        days = listOf(
+                            WaCounts(today.toString(), opens = 14, sent = 8, called = 1),
+                            WaCounts(today.minusDays(1).toString(), opens = 10, sent = 3, called = 3)
+                        ),
+                        sources = listOf(
+                            WaCounts("lead_page", opens = 15, sent = 7),
+                            WaCounts("template", opens = 9, sent = 4, called = 4)
+                        ),
+                        templates = listOf(WaCounts("t1", "ফি-এর তথ্য", opens = 9, sent = 4, estimated = 3, replied = 5))
+                    ),
+                    zone,
+                    people = true
+                )
+            }
+        }
     }
 }

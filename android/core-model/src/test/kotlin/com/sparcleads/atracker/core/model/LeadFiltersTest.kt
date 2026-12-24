@@ -48,6 +48,29 @@ class LeadFiltersTest {
     }
 
     @Test
+    fun ownFieldsRoundTrip() {
+        val f = LeadFilters(
+            fields = mapOf(
+                "blood" to OwnPick(values = listOf("a_pos", OwnPick.EMPTY)),
+                "gpa" to OwnPick(min = "4.5"),
+                "born" to OwnPick(days = "2026-12-01..2026-12-10")
+            )
+        )
+        assertEquals(listOf("own_fields"), f.active())
+        assertEquals(
+            Json.parseToJsonElement(
+                """{"fields": {"blood": ["a_pos", "-"], "gpa": {"min": 4.5}, "born": {"from": "2026-12-01", "to": "2026-12-10"}}}"""
+            ),
+            f.toJson()
+        )
+        assertEquals(f, LeadFilters.from(f.toJson()))
+        assertEquals(LeadFilters(), f.without("own_fields"))
+        // Bangla digits count, half a number is no pick
+        assertEquals("{\"min\":5}", OwnPick(min = "৫", max = "-").toJson().toString())
+        assertEquals(true, LeadFilters(fields = mapOf("gpa" to OwnPick(max = "."))).isEmpty)
+    }
+
+    @Test
     fun activityAndFeeRoundTrip() {
         val f = LeadFilters(
             activity = ActivityFilter("call", outcome = "no_answer", whenSel = "7d", by = "u1", min = 3, not = true),

@@ -32,7 +32,6 @@ select throws_ok($$ select public.publish_form('add_lead', null, pg_temp.layout(
     '22023', 'Pick a course of your institution.', 'not a name');
 select throws_ok($$ select public.publish_form('add_lead', null, pg_temp.layout('c0a00000-0000-4000-8000-000000000001', '{"hidden": true}'), 1) $$,
     '22023', null, 'the course must be shown');
-select throws_ok($$ select public.publish_form('public_apply', null, pg_temp.layout('c0a00000-0000-4000-8000-000000000001'), 0) $$,
-    '22023', null, 'the public form does not know it');
+select is(public.publish_form('public_apply', null, pg_temp.layout('c0a00000-0000-4000-8000-000000000001'), 0), 1, 'the online form too (D384)');
 select * from finish();
 rollback;

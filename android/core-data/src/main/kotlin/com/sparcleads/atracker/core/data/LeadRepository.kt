@@ -270,8 +270,10 @@ import com.sparcleads.atracker.core.model.UndoResult
 import com.sparcleads.atracker.core.model.UpdateResult
 import com.sparcleads.atracker.core.model.VisitResult
 import com.sparcleads.atracker.core.model.WaLog
+import com.sparcleads.atracker.core.model.WaMine
 import com.sparcleads.atracker.core.model.WaOpen
 import com.sparcleads.atracker.core.model.WaOpenSummary
+import com.sparcleads.atracker.core.model.WaOpensReport
 import com.sparcleads.atracker.core.model.WaReport
 import com.sparcleads.atracker.core.model.WaitingFile
 import com.sparcleads.atracker.core.model.WaitlistEntry
@@ -360,7 +362,8 @@ class LeadRepository(private val api: SupabaseRpc) {
             people = handoverPeople().getOrDefault(emptyList()),
             batches = db.from("batches").select { order("sort_order", Order.ASCENDING) }.decodeList<BatchChoice>().filter { it.isActive },
             branches = structureForFilters?.branches?.filter { it.active }.orEmpty(),
-            departments = structureForFilters?.takeIf { it.settings.useDepartments }?.departments?.filter { it.active }.orEmpty()
+            departments = structureForFilters?.takeIf { it.settings.useDepartments }?.departments?.filter { it.active }.orEmpty(),
+            ownFields = fieldsList().getOrDefault(emptyList()).filter { !it.archived && it.editable }
         )
     }
 
@@ -3548,7 +3551,8 @@ class LeadRepository(private val api: SupabaseRpc) {
     suspend fun fieldsList(entity: String = "lead"): Result<List<FieldDef>> =
         api.rpc("fields_list", buildJsonObject { put("p_entity", entity) })
 
-    suspend fun saveField(entity: String, d: FieldDraft): Result<String> = api.rpc(
+    /** [fields] are the record's own fields: a formula is saved with the ones it reads. */
+    suspend fun saveField(entity: String, d: FieldDraft, fields: List<FieldDef>): Result<String> = api.rpc(
         "save_field",
         buildJsonObject {
             put("p_entity", entity)
@@ -3556,7 +3560,7 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_type", d.type)
             put("p_label_en", d.labelEn.trim())
             put("p_label_bn", d.labelBn.trim())
-            put("p_config", d.config())
+            put("p_config", d.config(fields))
             put("p_flags", d.flags())
             put("p_id", d.id)
         }
@@ -3895,6 +3899,18 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_returned_at", returnedAt?.let { java.time.Instant.ofEpochMilli(it).toString() })
         }
     )
+
+    /** Opens in numbers (D386): everybody's I may see, or one person's. */
+    suspend fun waReport(from: String, to: String, user: String? = null): Result<WaOpensReport> = api.rpc(
+        "wa_opens_report",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_user", user)
+        }
+    )
+
+    suspend fun myWaToday(): Result<WaMine> = api.rpc("my_wa_today")
 
     suspend fun leadWaSummary(leadId: String): Result<WaOpenSummary> = api.rpc("lead_wa_summary", buildJsonObject { put("p_lead", leadId) })
 

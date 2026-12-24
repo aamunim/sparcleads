@@ -7,6 +7,7 @@ import { taka } from '@/lib/consoleUi';
 import { hoursMinutes } from '@/lib/web';
 import { OUTCOME, RATING, waLink, when } from '@/lib/webLeads';
 import { canTalk } from '@/lib/webFee';
+import { withFormulas } from '@/lib/formula';
 import { ownShown, type FieldDef } from '@/lib/webForm';
 import { choicesFor, itemName, type Lookups } from '@/lib/webLookups';
 import { canPay, type PayInfo } from '@/lib/webPay';
@@ -135,6 +136,7 @@ function FeeList({ data, lead, back, t, lang, at }: { data: Fee | null; lead: st
 export function LeadBody({ data, look, t, lang, back }: { data: LeadData; look: Lookups; t: T; lang: Lang; back: string }) {
   const { lead, courses, tags } = data.got;
   const p = data.pipeline;
+  const own = data.own.map((o) => ({ ...o, values: withFormulas(o.defs, o.values, lead, look.timeZone) }));
   const at = (iso: string | null) => when(iso, lang, look.timeZone);
   const name = (list: { id: string; name: string; name_bn?: string | null; is_active: boolean }[], id: string | null) => itemName(list.find((x) => x.id === id), lang);
   const numbers = [...new Set([lead.phone, lead.alt_phone, ...(lead.extra_phones ?? [])].filter((x): x is string => !!x))];
@@ -191,11 +193,11 @@ export function LeadBody({ data, look, t, lang, back }: { data: LeadData; look: 
         </Row>
         <Row label={t('Area')}>{lead.area}</Row>
         <Row label={t('Source')}>{name(look.sources, lead.source_id)}</Row>
-        {data.own.filter((o) => o.title === 'lead').map((o) => <OwnRows key={o.title} own={o} t={t} lang={lang} />)}
+        {own.filter((o) => o.title === 'lead').map((o) => <OwnRows key={o.title} own={o} t={t} lang={lang} />)}
         <Row label={t('Score')}>{lead.score}</Row>
         <Row label={t('Added')}>{at(lead.created_at)}</Row>
       </dl>
-      {data.own.filter((o) => o.title === 'student' && o.defs.some((f) => ownShown(f, o.values[f.key], lang, t))).map((o) => (
+      {own.filter((o) => o.title === 'student' && o.defs.some((f) => ownShown(f, o.values[f.key], lang, t))).map((o) => (
         <details key={o.title}><summary>{t('Student details')}</summary><dl className="kv"><OwnRows own={o} t={t} lang={lang} /></dl></details>
       ))}
       <PaperList key={`papers-${lead.id}`} lead={lead.id} data={data.papers} places={data.places} back={back} />

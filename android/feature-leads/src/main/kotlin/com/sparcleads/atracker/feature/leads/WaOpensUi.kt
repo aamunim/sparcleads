@@ -150,7 +150,7 @@ private val dayFmt = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)
 private val timeFmt = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)
 
 @Composable
-private fun dayLabel(day: String, zone: ZoneId): String {
+internal fun waDayLabel(day: String, zone: ZoneId): String {
     val d = runCatching { LocalDate.parse(day) }.getOrNull() ?: return day
     val today = LocalDate.now(zone)
     return when (d) {
@@ -204,7 +204,7 @@ private fun WaDayLine(x: WaDay, zone: ZoneId) {
     val times = listOfNotNull(LeadTime.parse(x.firstAt), LeadTime.parse(x.lastAt)).map { it.atZone(zone).format(timeFmt) }.distinct()
     Column {
         Text(
-            dayLabel(x.day, zone) + (x.userName?.let { " · $it" } ?: ""),
+            waDayLabel(x.day, zone) + (x.userName?.let { " · $it" } ?: ""),
             style = At.type.bodySmall,
             color = c.textBody
         )
@@ -220,7 +220,7 @@ private fun WaDayLine(x: WaDay, zone: ZoneId) {
 /** The opens still "not sure": each can be marked sent, called or nothing. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun WaFixSheet(repo: LeadRepository, list: List<WaUnsure>, zone: ZoneId, onDismiss: () -> Unit, onChanged: () -> Unit) {
+internal fun WaFixSheet(repo: LeadRepository, list: List<WaUnsure>, zone: ZoneId, onDismiss: () -> Unit, onChanged: () -> Unit) {
     val scope = rememberCoroutineScope()
     var done by remember { mutableStateOf(setOf<String>()) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -251,7 +251,7 @@ internal fun WaFixBody(list: List<WaUnsure>, zone: ZoneId, error: String?, onSet
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val at = LeadTime.parse(u.at)?.atZone(zone)
                 Text(
-                    listOfNotNull(at?.format(dayFmt), at?.format(timeFmt), u.template?.let { "📝 $it" }).joinToString(" · ") +
+                    listOfNotNull(u.lead, at?.format(dayFmt), at?.format(timeFmt), u.template?.let { "📝 $it" }).joinToString(" · ") +
                         if (u.estimated) " · ≈" else "",
                     style = At.type.bodySmall,
                     color = c.textBody

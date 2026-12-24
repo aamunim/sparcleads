@@ -6,8 +6,8 @@ import { useRef, useState, useTransition } from 'react';
 import { takePayment } from '@/app/app/(in)/leads/payActions';
 import { useLang, useT } from '@/components/console/Lang';
 import { taka } from '@/lib/consoleUi';
-import { EMPTY, isHidden, isRequired, ownFields, type FieldDef, type Rules } from '@/lib/webForm';
-import { payCourses, payProblems, type PayInfo, type PayValues } from '@/lib/webPay';
+import { isHidden, isRequired, ownFields, type FieldDef, type Rules } from '@/lib/webForm';
+import { own, payCourses, payProblems, type PayInfo, type PayValues } from '@/lib/webPay';
 import { Field, OwnInput, unmark } from './FormField';
 
 /** Takes a payment and goes to its receipt. */
@@ -76,7 +76,7 @@ export function PayForm({ lead, info, rules, defs }: { lead: string; info: PayIn
           {!isHidden(rules, 'note') && (
             <Field name="note" label={t('Note')} required={isRequired(rules, 'note')} bad={bad.note}>{(a) => <input {...a} autoComplete="off" maxLength={500} value={v.note} onChange={(e) => put({ note: e.target.value })} />}</Field>
           )}
-          {ownFields(defs, rules, { ...EMPTY, custom: v.custom }).map((f) => (
+          {ownFields(defs, rules, own(v)).map((f) => (
             <OwnInput key={f.key} f={f} value={v.custom[f.key] ?? ''} bad={bad[`custom.${f.key}`]} onChange={(x) => setV((s) => ({ ...s, custom: { ...s.custom, [f.key]: x } }))} />
           ))}
         </div>

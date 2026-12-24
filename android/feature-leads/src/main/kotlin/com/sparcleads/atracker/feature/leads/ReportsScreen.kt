@@ -191,7 +191,10 @@ fun ReportsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit, 
                     userName = name
                     tab = "overview"
                 }
-                "calls" -> CallsTab(r, heat, k)
+                "calls" -> {
+                    CallsTab(r, heat, k)
+                    WaReportSection(repo, from.toString(), to.toString(), user, zone)
+                }
                 else -> OverviewTab(r, trend, k, onOpen)
             }
         }

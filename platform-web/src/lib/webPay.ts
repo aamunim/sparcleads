@@ -25,7 +25,7 @@ export function payCourses(x: PayInfo): PayCourse[] {
 
 export { money };
 
-const own = (v: PayValues) => ({ ...EMPTY, custom: v.custom });
+export const own = (v: PayValues) => ({ ...EMPTY, custom: v.custom, method: v.method });
 
 export function payProblems(v: PayValues, x: PayInfo, r: Rules, defs: FieldDef[]): Record<string, string> {
   const p: Record<string, string> = {};

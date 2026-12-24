@@ -48,4 +48,12 @@ class WaOpensTest {
         )
         assertEquals("replied", back?.outcome)
     }
+
+    @Test fun countsInPercent() {
+        val x = WaCounts(opens = 7, sent = 3, called = 1, estimated = 1, unknown = 2, replied = 2)
+        assertEquals(57, x.donePct)
+        assertEquals(40, x.replyPct)
+        assertEquals(0, WaCounts().donePct)
+        assertEquals(null, WaCounts(opens = 2, unknown = 2).replyPct)
+    }
 }

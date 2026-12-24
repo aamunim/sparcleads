@@ -30,6 +30,8 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.CustomFields
 import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.FormSection
+import com.sparcleads.atracker.core.model.FormulaFields
+import com.sparcleads.atracker.core.model.Lead
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtCard
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -40,6 +42,7 @@ import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.serialization.json.JsonObject
 
@@ -197,6 +200,10 @@ private fun DateInput(value: String, error: Boolean, onPick: (String) -> Unit) {
     }
 }
 
+/** [custom] of the lead or its student, with the calculated fields worked out (D383). */
+internal fun Lead.ownValues(defs: List<FieldDef>, custom: JsonObject, zone: ZoneId): JsonObject =
+    FormulaFields.fill(defs, custom, FormulaFields.Facts(name, createdAt, score), zone)
+
 /** "More information" on the lead page (D229): filled fields, and how many are still empty. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -242,7 +249,7 @@ internal fun customChips(fields: List<FieldDef>, custom: JsonObject): List<Strin
     val no = stringResource(S.string.cf_no)
     return fields.filter { it.showOnCard && !it.archived }.mapNotNull { f ->
         val v = CustomFields.display(f, custom[f.key], bn, yes, no) ?: return@mapNotNull null
-        when (f.type) {
+        when (f.shownType) {
             "yes_no" -> if (v == yes) f.label(bn) else null
             else -> "${f.label(bn)}: $v"
         }

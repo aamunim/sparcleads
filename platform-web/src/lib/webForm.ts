@@ -21,12 +21,14 @@ export type Values = {
   branch_id: string; source_id: string; rating: string; referred_by: string; alt_phone: string; alt_phone_intro: string; email: string; area: string;
   workplace: string; guardian_name: string; guardian_phone: string; guardian_phone_intro: string; guardian_relation: string; notes: string;
   custom: Record<string, string>;
+  /** How a payment was made: only the payment form fills it, for the conditions of its own fields (D384). */
+  method: string;
 };
 
 export const EMPTY: Values = {
   name: '', phone: '', phone_intro: '', whatsapp_same: true, whatsapp_number: '', whatsapp_username: '', courses: [], branch_id: '', source_id: '', rating: '',
   referred_by: '', alt_phone: '', alt_phone_intro: '', email: '', area: '', workplace: '', guardian_name: '', guardian_phone: '', guardian_phone_intro: '',
-  guardian_relation: '', notes: '', custom: {},
+  guardian_relation: '', notes: '', custom: {}, method: '',
 };
 
 const TYPES = ['text', 'long_text', 'integer', 'decimal', 'currency', 'date', 'yes_no', 'dropdown', 'multi_select', 'rating', 'phone', 'email', 'url'];
@@ -58,7 +60,9 @@ function holds(r: Rules, key: string, v: Values): boolean {
   const c = r.when[key];
   if (!c) return true;
   if (c.key === 'course') return v.courses.some((id) => c.values.includes(id));
-  return (c.key === 'rating' ? v.rating : v.custom[c.key] ?? '').split(',').some((x) => c.values.includes(x.trim()) && x.trim() !== '');
+  if (c.key === 'method' && v.method) return c.values.includes(v.method); // a name, which may hold a comma
+  const picked: Record<string, string> = { rating: v.rating, source: v.source_id, branch: v.branch_id };
+  return (picked[c.key] ?? v.custom[c.key] ?? '').split(',').some((x) => c.values.includes(x.trim()) && x.trim() !== '');
 }
 
 const canFill = (f: FieldDef) => !f.archived && TYPES.includes(f.type);
@@ -210,11 +214,14 @@ export function ownShown(f: FieldDef, value: unknown, lang: 'en' | 'bn', t: (s: 
   };
   const text = Array.isArray(value) ? value.map(option).join(', ') : String(value).trim();
   if (!text) return null;
-  switch (f.type) {
+  // a calculated value shows as the kind it gives; numbers without a long tail
+  const type = f.type === 'formula' ? { money: 'currency', date: 'date', yes_no: 'yes_no', number: 'number' }[String(f.config.result_type)] : f.type;
+  switch (type) {
+    case 'number': return { text: String(Math.round(Number(value) * 100) / 100) };
     case 'yes_no': return { text: t(text === 'true' ? 'Yes' : 'No') };
     case 'dropdown': case 'multi_select': return { text: Array.isArray(value) ? text : option(value) };
     case 'rating': { const n = Math.min(5, Math.max(0, Math.round(Number(value) || 0))); return n ? { text: '★'.repeat(n) } : null; }
-    case 'currency': return { text: `৳${Number(value).toLocaleString('en-IN')}` };
+    case 'currency': return { text: `৳${Number(value).toLocaleString('en-IN', { maximumFractionDigits: 2 })}` };
     case 'date': {
       const d = new Date(`${text.slice(0, 10)}T00:00:00Z`);
       return { text: Number.isNaN(d.getTime()) ? text : new Intl.DateTimeFormat(lang === 'bn' ? 'bn-BD-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(d) };

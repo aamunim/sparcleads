@@ -49,7 +49,23 @@ data class FieldDef(
         FieldOption(k, m["label_en"]?.jsonPrimitive?.contentOrNull ?: k, m["label_bn"]?.jsonPrimitive?.contentOrNull ?: k)
     }
 
-    /** The app can fill this kind of field (files, pictures, signatures, formulas and links to records come later). */
+    /** A calculated field's formula (D383). */
+    val expression: String get() = (config["expression"] as? JsonPrimitive)?.contentOrNull.orEmpty()
+
+    /** The kind its value shows as: what a calculated field gives, else its own kind. */
+    val shownType: String get() = if (type != "formula") {
+        type
+    } else {
+        when ((config["result_type"] as? JsonPrimitive)?.contentOrNull) {
+            "money" -> "currency"
+            "yes_no" -> "yes_no"
+            "date" -> "date"
+            "text" -> "text"
+            else -> "decimal"
+        }
+    }
+
+    /** People fill this kind of field in the app's forms; files come on the Files card, and formulas fill themselves. */
     val editable: Boolean get() = type in CustomFields.APP_TYPES
 }
 
@@ -67,13 +83,17 @@ data class FieldDraft(
     val showOnCard: Boolean = false,
     val searchable: Boolean = false,
     val sort: Int = 0,
+    /** The formula of a calculated field, and whether its number is money. */
+    val expression: String = "",
+    val money: Boolean = false,
     /** The stored config, kept so keys the app does not edit survive a save. */
     val baseConfig: JsonObject = JsonObject(emptyMap())
 ) {
-    fun config(): JsonObject {
+    /** [fields] are the record's own fields, which a formula may read. */
+    fun config(fields: List<FieldDef> = emptyList()): JsonObject {
         val m = baseConfig.toMutableMap()
         m.remove("required")
-        if (required) m["required"] = JsonPrimitive(true)
+        if (required && type in CustomFields.APP_TYPES) m["required"] = JsonPrimitive(true)
         if (type in CustomFields.CHOICE_TYPES) {
             m["options"] = JsonArray(
                 options.map {
@@ -89,25 +109,32 @@ data class FieldDraft(
         } else {
             m.remove("options")
         }
+        if (type == "formula") {
+            val gives = FormulaFields.result(expression, FormulaFields.types(fields, key)) ?: "number"
+            m["expression"] = JsonPrimitive(expression.trim())
+            m["result_type"] = JsonPrimitive(if (gives == "number" && money) "money" else gives)
+            m["deps"] = JsonArray(FormulaFields.deps(expression).map { JsonPrimitive(it) })
+        }
         return JsonObject(m)
     }
 
     fun flags(): JsonObject = JsonObject(
         buildMap {
-            put("show_on_card", JsonPrimitive(showOnCard))
-            put("searchable", JsonPrimitive(searchable))
+            put("show_on_card", JsonPrimitive(showOnCard && type !in CustomFields.FILE_TYPES))
+            put("searchable", JsonPrimitive(searchable && type in CustomFields.APP_TYPES))
             put("sort", JsonPrimitive(sort))
             if (helpEn.isNotBlank()) put("help_en", JsonPrimitive(helpEn.trim()))
             if (helpBn.isNotBlank()) put("help_bn", JsonPrimitive(helpBn.trim()))
         }
     )
 
-    /** The first problem: "label", "options", "option_label" or "duplicate_option"; null when it can be saved. */
-    fun problem(): String? = when {
+    /** The first problem: "label", "options", "option_label", "duplicate_option" or "formula"; null when it can be saved. */
+    fun problem(fields: List<FieldDef> = emptyList()): String? = when {
         labelEn.isBlank() || labelBn.isBlank() || labelEn.trim().length > 60 || labelBn.trim().length > 60 -> "label"
         type in CustomFields.CHOICE_TYPES && options.isEmpty() -> "options"
         type in CustomFields.CHOICE_TYPES && options.any { it.labelEn.isBlank() || it.labelBn.isBlank() } -> "option_label"
         options.map { it.key }.toSet().size != options.size -> "duplicate_option"
+        type == "formula" && FormulaFields.problem(expression, fields, key.ifEmpty { null }) != null -> "formula"
         else -> null
     }
 
@@ -125,6 +152,8 @@ data class FieldDraft(
             showOnCard = f.showOnCard,
             searchable = f.searchable,
             sort = f.sort,
+            expression = f.expression,
+            money = f.shownType == "currency",
             baseConfig = f.config
         )
     }
@@ -136,6 +165,11 @@ object CustomFields {
         "text", "long_text", "integer", "decimal", "currency", "date", "yes_no", "dropdown", "multi_select", "rating",
         "phone", "email", "url"
     )
+    val FILE_TYPES = setOf("file", "photo")
+
+    /** The kinds that can be made for a record; files and calculations are for leads and students. */
+    fun kindsFor(entity: String): List<String> =
+        if (entity == "lead" || entity == "student") APP_TYPES + listOf("file", "photo", "formula") else APP_TYPES
     val CHOICE_TYPES = setOf("dropdown", "multi_select")
     private val NUMBER_TYPES = setOf("integer", "decimal", "currency", "rating")
     private val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
@@ -231,7 +265,11 @@ object CustomFields {
     /** A stored value as the lead page shows it; null when there is none. */
     fun display(f: FieldDef, value: JsonElement?, bangla: Boolean, yes: String, no: String): String? {
         if (value == null || value is JsonNull) return null
-        return when (f.type) {
+        if (f.type == "formula" && (f.shownType == "decimal" || f.shownType == "currency")) {
+            val n = (value as? JsonPrimitive)?.contentOrNull?.let { FormulaFields.number(it) } ?: return null
+            return if (f.shownType == "currency") "৳$n" else n
+        }
+        return when (f.shownType) {
             "yes_no" -> if (value.jsonPrimitive.booleanOrNull == true) yes else no
             "dropdown" -> value.jsonPrimitive.contentOrNull?.let { k -> f.options.firstOrNull { it.key == k }?.label(bangla) ?: k }
             "multi_select" -> runCatching { value.jsonArray }.getOrNull()?.mapNotNull { e ->

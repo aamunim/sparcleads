@@ -24,6 +24,11 @@ describe('taking a payment', () => {
     expect(canPay({ ...info, can_take: false })).toBe(false);
     expect(canPay({ ...info, courses: [], negotiations: [] })).toBe(false);
   });
+  it('asks an own field for the chosen way to pay only', () => {
+    const r = rulesFrom({ sections: [{ fields: [{ key: 'slip', show_if: { key: 'method', values: ['Cash', 'Bank, main'] } }] }] });
+    expect(payProblems(v({}), info, r, [slip])).toEqual({ 'custom.slip': 'Fill this in.' });
+    expect(payProblems(v({ method: 'bKash', txn_id: 'T1' }), info, r, [slip])).toEqual({});
+  });
   it('says what is wrong', () => {
     expect(payProblems(v({}), info, none, [])).toEqual({});
     expect(payProblems(v({ amount: '10001' }), info, none, [])).toEqual({ amount: 'This is more than what is due.' });

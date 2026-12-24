@@ -244,7 +244,7 @@ private fun CardPreview(design: LeadCardDesign, fields: List<FieldDef>, lookups:
     )
 }
 
-private fun sampleValue(f: FieldDef): JsonElement = when (f.type) {
+private fun sampleValue(f: FieldDef): JsonElement = when (f.shownType) {
     "yes_no" -> JsonPrimitive(true)
     "integer", "decimal", "currency", "rating" -> JsonPrimitive(4)
     "dropdown" -> JsonPrimitive(f.options.firstOrNull()?.key ?: "…")
@@ -287,7 +287,7 @@ private fun conditionValues(on: String, lookups: Lookups, fields: List<FieldDef>
     "stage_days" -> LeadCardDesign.STAGE_DAYS.map { it to stringResource(S.string.cd_days_least, it.toInt()) }
     "not_called" -> emptyList()
     else -> fields.firstOrNull { LeadCardDesign.FIELD + it.key == on }?.let { f ->
-        if (f.type == "yes_no") {
+        if (f.shownType == "yes_no") {
             listOf("true" to stringResource(S.string.cf_yes), "false" to stringResource(S.string.cf_no))
         } else {
             f.options.map { it.key to localName(it.labelEn, it.labelBn) }
@@ -310,7 +310,7 @@ internal fun BadgeEditor(lookups: Lookups, fields: List<FieldDef>, onAdd: (CardB
     var color by remember { mutableStateOf("red") }
     var text by remember { mutableStateOf("") }
     // only fields with a fixed set of answers can be a condition
-    val usable = fields.filter { it.type in listOf("yes_no", "dropdown", "multi_select") }
+    val usable = fields.filter { it.shownType in listOf("yes_no", "dropdown", "multi_select") }
     val values = conditionValues(on, lookups, fields)
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(S.string.cd_when), style = At.type.label, color = c.textMuted)

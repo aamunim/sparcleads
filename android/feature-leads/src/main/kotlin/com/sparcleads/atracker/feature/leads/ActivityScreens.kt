@@ -396,6 +396,7 @@ fun PersonActivityScreen(repo: LeadRepository, userId: String, zone: ZoneId, onC
                 ) {
                     Text(stringResource(S.string.act_templates_x, w.templates), style = At.type.bodySmall, color = c.textMuted)
                 }
+                WaPersonOpens(repo, userId, from.toString(), to.toString(), zone)
             }
             Section(stringResource(S.string.act_next_calls)) {
                 val f = d.followUps

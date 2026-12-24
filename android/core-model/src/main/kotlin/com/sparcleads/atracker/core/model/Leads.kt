@@ -285,6 +285,14 @@ data class LeadForm(
     val branchId: String? = null,
     val departmentId: String? = null
 ) {
+    /** What the conditions of own fields can look at (D384). */
+    val picked: Picked get() = mapOf(
+        "rating" to listOfNotNull(rating),
+        "course" to courseIds,
+        "source" to listOfNotNull(sourceId),
+        "branch" to listOfNotNull(branchId)
+    )
+
     enum class Problem {
         NAME_MISSING,
         NAME_TOO_LONG,

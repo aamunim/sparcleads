@@ -15,6 +15,9 @@ type Chat = {
   person: { phone: string | null; email: string | null; info: Record<string, string> | null; institutions: { name: string; role: string }[] } | null;
 };
 
+// What a message without words is.
+const mark = (m: Msg) => (m.files.some((f) => f.type === 'voice') ? '🎙' : '📷');
+
 // One person's chat (§8.1): read it, answer (a reply to a topic joins it), and set each topic's status.
 export default async function SupportChat({ params, searchParams }: { params: Promise<{ user: string }>; searchParams: Promise<{ reply?: string }> }) {
   const tr = await getT();
@@ -70,9 +73,12 @@ export default async function SupportChat({ params, searchParams }: { params: Pr
           return (
             <div key={m.id} className={m.from_support ? 'msg mine' : 'msg'}>
               {m.kind === 'topic' && t && <p><strong>{tr(TOPIC_KIND[t.kind] ?? '')}</strong> · {tr(TOPIC_STATUS[t.status] ?? '')}</p>}
-              {quoted && <p className="muted">↩ {quoted.body.slice(0, 80) || '📷'}</p>}
+              {quoted && <p className="muted">↩ {quoted.body.slice(0, 80) || mark(quoted)}</p>}
               {m.deleted ? <p className="muted">{tr('Message deleted')}</p> : <p>{m.body}</p>}
-              {m.files.filter((f) => urls[f.path]).map((f) => (
+              {m.files.filter((f) => urls[f.path] && f.type === 'voice').map((f) => (
+                <audio key={f.path} src={urls[f.path]} controls preload="none" />
+              ))}
+              {m.files.filter((f) => urls[f.path] && f.type !== 'voice').map((f) => (
                 // eslint-disable-next-line @next/next/no-img-element
                 <a key={f.path} href={urls[f.path]} target="_blank" rel="noreferrer"><img src={urls[f.path]} alt="" width={160} /></a>
               ))}
@@ -88,7 +94,7 @@ export default async function SupportChat({ params, searchParams }: { params: Pr
         <input type="hidden" name="chat_user" value={user} />
         {replying && (
           <p className="muted">
-            {tr('Replying to:')} {replying.body.slice(0, 80) || '📷'} <Link href={`/console/support/${user}`}>✕</Link>
+            {tr('Replying to:')} {replying.body.slice(0, 80) || mark(replying)} <Link href={`/console/support/${user}`}>✕</Link>
             <input type="hidden" name="reply_to" value={replying.id} />
           </p>
         )}

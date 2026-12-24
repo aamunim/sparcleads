@@ -413,15 +413,17 @@ fun LeadsRoot(
                 top == "drive" && canConfigCalendar -> DriveScreen(repo, zone, onBack = { pop() })
                 top == "plan" -> PlanScreen(repo, zone, resultsBase?.substringBefore("/i/"), onBack = { pop() })
                 top == "supportaccess" -> SupportAccessScreen(repo, zone, onBack = { pop() })
-                top == "support" -> SupportChatScreen(
-                    repo,
-                    appVersion = remember {
-                        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
-                            ?: "?"
-                    },
-                    lastScreen = CrashReporter.screen,
-                    onBack = { pop() }
-                )
+                top == "support" -> CompositionLocalProvider(LocalVoice provides voice) {
+                    SupportChatScreen(
+                        repo,
+                        appVersion = remember {
+                            runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
+                                ?: "?"
+                        },
+                        lastScreen = CrashReporter.screen,
+                        onBack = { pop() }
+                    )
+                }
                 top == "supchat" -> SupervisorChatListScreen(repo, onOpenChat = { push("supchat/$it") }, onBack = { pop() })
                 top.startsWith("supchat/") -> SupervisorChatScreen(
                     repo,

@@ -76,6 +76,7 @@ import com.sparcleads.atracker.feature.leads.LeadsRoot
 import com.sparcleads.atracker.feature.leads.MyQuietHoursScreen
 import com.sparcleads.atracker.feature.leads.SettingsListsScreen
 import com.sparcleads.atracker.feature.leads.SupervisorHomeCard
+import com.sparcleads.atracker.feature.leads.WaHomeCard
 import com.sparcleads.atracker.feature.leads.WhatsAppReturn
 import com.sparcleads.atracker.feature.notifications.InboxScreen
 import com.sparcleads.atracker.feature.notifications.InboxViewModel
@@ -930,6 +931,7 @@ fun HomeScreen(
                         EventTodayCard(leads, zone) { leadStart = it }
                         SupervisorHomeCard(leads, onOpen = { leadStart = it }, onOpenLead = { leadStart = "lead/$it" })
                         ChanceTodayCard(leads, onOpen = { leadStart = "lead/$it" })
+                        WaHomeCard(leads, zone, onReport = { leadStart = "reports" })
                     },
                     banners = banners
                 )

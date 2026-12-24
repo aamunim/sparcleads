@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysOf, filterSettings, moreOffered } from './webLeadFilters';
+import { daysOf, filterSettings, moreOffered, ownFilter } from './webLeadFilters';
 import { columnsFrom, filtered, hrefWith, listParams, moreColumns, pageOf, waLink, when, type View } from './webLeads';
 
 const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
@@ -48,6 +48,31 @@ describe('the other filters (D379)', () => {
     expect(keys().slice(0, 2)).toEqual(['papers', 'added']);
     expect([keys().includes('fee'), keys({ fee: 'paid' }).includes('fee'), keys().includes('tag')]).toEqual([false, true, false]);
     expect(moreOffered(filterSettings(undefined), {}, () => true)).toHaveLength(17);
+  });
+});
+
+describe('own fields as filters (D382)', () => {
+  it('reads each kind of pick from the address', () => {
+    expect(listParams({ f_blood: 'a_pos', f_gpa: '5..4', f_born: '2026-12-10..2026-12-01', f_note: '*', f_fee: '..5000' }, 'me').fields).toEqual({
+      blood: ['a_pos'], gpa: { min: 4, max: 5 }, born: { from: '2026-12-01', to: '2026-12-10' }, note: ['*'], fee: { max: 5000 },
+    });
+  });
+  it('drops what is no pick, and keeps the picks of a view for other fields', () => {
+    expect(listParams({ f_blood: 'a b', f_gpa: '..', f_x: '1', f_born: '4..x', f_: 'a' }, 'me').fields).toBeUndefined();
+    const view = { id: id(1), name: 'v', filters: { fields: { blood: ['b_pos'], hostel: ['true'] } }, sort: null, chip: true };
+    expect(listParams({ f_blood: 'a_pos' }, 'me', view).fields).toEqual({ blood: ['a_pos'], hostel: ['true'] });
+    expect(listParams({}, 'me', view).fields).toEqual({ blood: ['b_pos'], hostel: ['true'] });
+  });
+  it('stays in the address, counts as filtered and goes away', () => {
+    expect(hrefWith({ f_gpa: '4..', sort: 'name', page: '3' }, { f_blood: 'a_pos' })).toBe('/app/leads?f_blood=a_pos&f_gpa=4..&sort=name');
+    expect(hrefWith({ f_gpa: '4..' }, { f_gpa: '' })).toBe('/app/leads');
+    expect([filtered({ f_gpa: '4..' }), filtered({ f_gpa: '..' })]).toEqual([true, false]);
+  });
+  it('offers the choices of a field and whether it is filled in', () => {
+    const f = (type: string, options?: object[]) => ownFilter({ key: 'x1', type, label_en: 'X', label_bn: 'এক্স', config: options ? { options } : {} } as never, 'bn', (s) => s);
+    expect(f('dropdown', [{ key: 'a', label_en: 'A', label_bn: 'ক' }])).toMatchObject({ key: 'f_x1', label: 'এক্স', options: [{ id: 'a', name: 'ক' }, { id: '*' }, { id: '-' }] });
+    expect([f('yes_no').options.length, f('rating').options.length, f('text').options.length]).toEqual([4, 7, 2]);
+    expect([f('date').days, f('currency').amounts, f('text').amounts]).toEqual([true, true, false]);
   });
 });
 

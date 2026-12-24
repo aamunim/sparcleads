@@ -10,8 +10,9 @@ import { LeadFilters } from '@/components/web/LeadFilters';
 import { LeadKeys } from '@/components/web/LeadKeys';
 import { LeadPanel } from '@/components/web/LeadPanel';
 import { serverSupabase } from '@/lib/supabase/server';
+import { withFormulas } from '@/lib/formula';
 import { ownShown } from '@/lib/webForm';
-import { moreOffered, type ListKey } from '@/lib/webLeadFilters';
+import { moreOffered, OWN_FILTER, ownFilter, type ListKey, type Offered } from '@/lib/webLeadFilters';
 import { CHIPS, COLS_COOKIE, COLUMNS, columnsFrom, filtered, hrefWith, isId, listParams, moreColumns, OUTCOME, OWN, pageOf, PAGE_SIZE, RATING, waLink, when, type Query } from '@/lib/webLeads';
 import { choicesFor, itemName, leadViews, lookups, tableLists } from '@/lib/webLookups';
 import { getWebLang, getWebT, webState } from '@/lib/webSession';
@@ -51,13 +52,16 @@ export default async function WebLeads({ searchParams }: { searchParams: Promise
   const columns = columnsFrom((await cookies()).get(COLS_COOKIE)?.value, lists.fields.map((f) => f.key));
   const wanted = rows.length ? moreColumns(columns) : null;
   const extra = new Map<string, More>();
+  const now = new Date();
   if (wanted) {
     const got = await supabase.from('leads').select(wanted as '*').in('id', rows.map((l) => l.id));
-    for (const x of (got.data ?? []) as unknown as More[]) extra.set(x.id, x);
+    for (const x of (got.data ?? []) as unknown as More[]) {
+      const l = rows.find((y) => y.id === x.id);
+      extra.set(x.id, x.custom === undefined || !l ? x : { ...x, custom: withFormulas(lists.fields, x.custom, l, look.timeZone, now) });
+    }
   }
   const page = pageOf(q);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const now = new Date();
   const at = (iso: string | null) => when(iso, lang, look.timeZone, now);
   const options = (list: { id: string; name: string; name_bn?: string | null; is_active: boolean }[], keep?: string) =>
     list.filter((x) => x.is_active || x.id === keep).map((x) => ({ id: x.id, name: itemName(x, lang) }));
@@ -103,14 +107,16 @@ export default async function WebLeads({ searchParams }: { searchParams: Promise
     return v && (v.href ? <a href={v.href} {...(f.type === 'url' && { target: '_blank', rel: 'noreferrer' })}>{v.text}</a> : v.text);
   };
   const choices = choicesFor(look, null, lang);
-  const own = lists.fields.map((f) => ({ id: f.key, name: (lang === 'bn' && f.label_bn) || f.label_en }));
+  const own = lists.fields.filter((f) => f.type !== 'file' && f.type !== 'photo').map((f) => ({ id: f.key, name: (lang === 'bn' && f.label_bn) || f.label_en }));
   const shown: { key: string; label: string; sort?: string }[] = [
     ...COLUMNS.filter((c) => columns.includes(c.key)).map((c) => ({ ...c, label: t(c.label) })),
     ...own.map((f) => ({ key: OWN + f.id, label: f.name })).filter((c) => columns.includes(c.key)),
   ];
   const byKey: Record<ListKey, { id: string; name: string; name_bn?: string | null; is_active: boolean }[]> = { ...lists, tags: look.tags, reasons: look.reasons };
   const more = moreOffered(lists.settings, q, (k) => byKey[k].some((x) => x.is_active)).filter((f) => f.key !== 'ai' || lists.ai)
-    .map((f) => ({ f, options: f.list ? options(byKey[f.list], q[f.key]) : f.choices!.map(([id, name]) => ({ id, name: t(name) })) }));
+    .map((f) => ({ f, options: f.list ? options(byKey[f.list], q[f.key]) : f.choices!.map(([id, name]) => ({ id, name: t(name) })) }))
+    .map(({ f, options }): Offered => ({ key: f.key, label: t(f.label), days: f.days, options }));
+  const ownOffered = lists.fields.filter((f) => !['file', 'photo', 'formula'].includes(f.type)).filter((f) => !lists.settings.off.has('own_fields') || q[OWN_FILTER + f.key]).map((f) => ownFilter(f, lang, t));
   return (
     <main className="wide full">
       <PageHeader title={view ? view.name : t('Leads')} subtitle={t('{0} leads', total.toLocaleString('en-IN'))} actions={(may || mayExport) && (
@@ -133,7 +139,7 @@ export default async function WebLeads({ searchParams }: { searchParams: Promise
         q={q} columns={columns} sort={String(p.sort)}
         stages={options(look.stages, q.stage)} sources={options(look.sources, q.source)} courses={options(look.courses, q.course)}
         people={look.people.map((x) => ({ id: x.user_id, name: x.name }))}
-        off={[...lists.settings.off]} more={more} own={own}
+        off={[...lists.settings.off]} more={[...more, ...ownOffered]} own={own}
       />
       {q.view && !view && <p role="alert" className="error">{t('This view is gone, or no longer shared with you.')}</p>}
       {error && <p role="alert" className="error">{t(error.message)}</p>}

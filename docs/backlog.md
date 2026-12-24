@@ -52,7 +52,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 ## 1. Server built, no screen (app / console)
 - Institution structure (branch → department → class → section): server done in D287, Settings → Structure screens in D288; add lead, lead filters and member area in D289; admission by branch and the branch pick on the public apply page in D290; the type step when creating an institution (with the matching structure) in D291; branch and department in the form layouts and the department pick at admission in D293. seat limit per section in D295; department in the Report Builder in D296.
 - Institution type & preset: done in D225 (Settings → Type & levels, Home card, four new packs, stages added by packs). Key fields, templates and draft rules inside packs: done in D286. The type step when creating an institution: done in D291. Still open: checking each pack against two real institutions (§0.13.9).
-- Form builder (`get_form`). Custom field builder for leads: done in D229 (other records, file/photo/formula kinds still open). Terminology editor and module on/off: done in D228.
+- Form builder (`get_form`). Custom field builder for leads: done in D229 (other records: D258; file, photo and formula kinds: D383; signature and link kinds still open). Terminology editor and module on/off: done in D228.
 - Data export (`export_start`): done in D244 (Settings → Institution → Data & closing). Unmerge (`unmerge_lead`) done in D271; bulk mark lost was dropped from the server.
 - Consent card and the apply form's agreement text done in D275; the public opt-out page in D294. Block list: done in D229.
 - Help, tours, practice mode: done in D245 (tour anchors not highlighted; practice records beyond sample leads later); practice progress in Members and reset for everyone in D275. What's new: done in D227.
@@ -70,7 +70,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 - Web console for institutions (9.1): sign-in and dashboard done in D338, leads table in D339, changes to leads in D340, students table in D341, reports in D342, adding and editing a lead in D343, renamed words and light or dark in D344, papers in D345, payments and receipts in D346, leads as a CSV file in D347, admission in D348, fee talk and discounts in D349, own fields on the lead panel in D350, report builder in D351, comparing people in D352, more filters and columns for the leads table in D379 (still open: filtering by an own field).
 
 ## 3. Earlier backlog
-- Billing: SMS and AI from wallets done in D321, delivery reports for the platform's SMS in D331; email to support staff done in D380; still open: support voice notes and three-finger screenshot in the app.
+- Billing: SMS and AI from wallets done in D321, delivery reports for the platform's SMS in D331; email to support staff done in D380, voice notes and the three-finger picture in the support chat in D381.
 - Lead sources: Facebook Lead Ads (D325) and Google Sheets (D326, D336) are done; both wait for the platform's keys.
 - [x] Console: database errors in Bangla, institutions low on credit, whose webhooks and SMS failed (D329).
 - Messaging: email done in D314 and D315; SMS Center filters and delivery reports done in D312, AI drafts in D313.
@@ -88,10 +88,10 @@ The owner paused this list to correct the existing screens first. Pick up from h
 
 ### Settings tiles the spec asks for that the app does not have (§2.28)
 - Institution: profile, branches, branding, terminology, modules and security policy done in D228. Data export & closing done in D244, help & tours in D245, the app using renamed words in D246, the rest of the security policy in D247, fingerprint unlock for the app lock in D263.
-- Forms & fields: custom lead fields and blocked numbers & words done in D229; form layouts (Add / Edit lead, online admission form) and public form protection and texts done in D230. Conditional fields (`show_if`) and sections of own fields done in D255 (by the course in the lead forms: D361; other built-in fields later). Phone codes on public forms done in D256. Admission / Guardian / Payment forms (built-in fields) done in D257, and their own fields (student, guardian, payment) in D258, their sections and conditions in D259; own fields in the lead CSV export in D260. The payments export with own payment fields in D261. Own choice and yes/no fields as Report Builder groupings in D262; filters by them and many-choice fields in D269. Still open: captcha (the test-mark form has no optional fields, so it needs no settings).
+- Forms & fields: custom lead fields and blocked numbers & words done in D229; form layouts (Add / Edit lead, online admission form) and public form protection and texts done in D230. Conditional fields (`show_if`) and sections of own fields done in D255 (by the course in the lead forms: D361; source, branch, admission course and payment method: D384). Phone codes on public forms done in D256. Admission / Guardian / Payment forms (built-in fields) done in D257, and their own fields (student, guardian, payment) in D258, their sections and conditions in D259; own fields in the lead CSV export in D260. The payments export with own payment fields in D261. Own choice and yes/no fields as Report Builder groupings in D262; filters by them and many-choice fields in D269. Still open: captcha (the test-mark form has no optional fields, so it needs no settings).
 - Rules: scoring and Reminders & SLA done in D231, automation rules in D232 (fee plans and payment methods were already in Settings → Fees). Rule Wait / Branch steps and AND/OR conditions done in D266. Staff SMS alerts done in D267. Still open: WhatsApp rule sends (needs a server-side WhatsApp send). Per-person quiet hours done in D265.
 - Communication: section with SMS, Email and Messaging rules (consent, stop words, sending hours, limits, STOP link) done in D233. The batch total counting the STOP link done in D268. Still open: calendar sync, hotline & tracking numbers, WhatsApp / email provider pages.
-- Leads: pipeline board and campus visit settings done in D234; lead cards and lead filters settings done in D235. Campaigns list done in D240. Applicant feedback (visit → SMS → public page, settings with 30-day summary) done in D241; its Reports page done in D243; after an admission test and by email done in D363; WhatsApp later. WhatsApp opens (return sheet, lead page card, card line, Activity filter row) done in D242; its Home/person cards and report section later. Still open: offline & sync.
+- Leads: pipeline board and campus visit settings done in D234; lead cards and lead filters settings done in D235. Campaigns list done in D240. Applicant feedback (visit → SMS → public page, settings with 30-day summary) done in D241; its Reports page done in D243; after an admission test and by email done in D363; WhatsApp later. WhatsApp opens (return sheet, lead page card, card line, Activity filter row) done in D242; its Home and person cards and report section in D386 (Excel and the website's Reports later). Still open: offline & sync.
 - Team: double-call warning, call lock and notification settings done in D248 (quiet hours stay in Reminders & SLA). Roles editor done in D249, web access setting in D250 (the institution website itself is still a later add-on).
 - Students tab settings and phone contacts access done in D264.
 
@@ -102,7 +102,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 
 ### Left "for later" in decisions
 - D23/D24: Hilt and the AGP 9 / Gradle 9 upgrade (libraries held below their latest versions).
-- D95: voice notes in hand over; branch rule in lead visibility.
+- D95: voice notes in hand over done in D377; branch rule in lead visibility in D385.
 - D120: done (grouped "N leads" lines in D356, the merge-undo button in D271).
 - D131: per-level academic years: done in D328.
 - D167: done (AI shares in D206, the Excel file in D357).

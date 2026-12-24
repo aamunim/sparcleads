@@ -315,6 +315,8 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
   // two or more branches (D290): a branch narrows the classes, a class of one branch picks its branch
   const branches = info.branches ?? [];
   const shownCourses = coursesIn(info, f.branch_id);
+  // an own field can show for a course or a branch (D384)
+  const picked = { ...cv, course: f.course_id, branch: f.branch_id };
   const pickBranch = (b: string) =>
     setF((o) => {
       const keep = coursesIn(info, b).some((c) => c.id === o.course_id);
@@ -334,8 +336,8 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
       setError(say(bad));
       return;
     }
-    if (missingCustom(custom, cv)) return setError(say("required"));
-    const values = customValues(custom, cv);
+    if (missingCustom(custom, picked)) return setError(say("required"));
+    const values = customValues(custom, picked);
     if (!values) return setError(say("number"));
     setBusy(true);
     setError(null);
@@ -630,7 +632,7 @@ export default function AdmissionForm({ slug, info, refCode }: Props) {
               />
             </div>
           )}
-          {fieldGroups(custom, cv, lang === "en").map(([title, group], gi) => (
+          {fieldGroups(custom, picked, lang === "en").map(([title, group], gi) => (
             <div key={gi} style={{ display: "contents" }}>
               {title && (
                 <h3 style={{ margin: "12px 0 0", fontSize: 16 }}>{title}</h3>

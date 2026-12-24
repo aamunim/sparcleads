@@ -20,7 +20,7 @@ export function admitCourses(x: AdmitInfo): AdmitInfo['courses'] {
   return x.courses.map((c, i) => ({ c, i })).sort((a, b) => near(a.c) - near(b.c) || a.i - b.i).map(({ c }) => c);
 }
 
-const own = (v: AdmitValues) => ({ ...EMPTY, custom: v.custom });
+export const own = (v: AdmitValues) => ({ ...EMPTY, custom: v.custom, courses: v.course_id ? [v.course_id] : [] });
 
 export function admitProblems(v: AdmitValues, x: AdmitInfo, batches: Batch[], r: Rules, defs: FieldDef[]): Record<string, string> {
   const p: Record<string, string> = {};

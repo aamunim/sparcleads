@@ -3,16 +3,22 @@ package com.sparcleads.atracker
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
+import android.view.PixelCopy
+import android.view.ViewConfiguration
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -27,18 +33,23 @@ import com.sparcleads.atracker.core.data.ThemePrefs
 import com.sparcleads.atracker.core.data.VoiceStore
 import com.sparcleads.atracker.core.model.BootStatus
 import com.sparcleads.atracker.core.model.NoticeRoute
+import com.sparcleads.atracker.core.model.ThreeFingerTap
 import com.sparcleads.atracker.feature.auth.AuthRoot
 import com.sparcleads.atracker.feature.auth.BootViewModel
 import com.sparcleads.atracker.feature.auth.DARK_WINDOW
 import com.sparcleads.atracker.feature.auth.InviteLinks
 import com.sparcleads.atracker.feature.auth.LIGHT_WINDOW
 import com.sparcleads.atracker.feature.leads.OfflineCapture
+import com.sparcleads.atracker.feature.leads.ScreenReport
 import io.github.jan.supabase.auth.handleDeeplinks
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : FragmentActivity() {
     private val container get() = (application as AdmissionTrackerApp).container
     private val pendingLead = MutableStateFlow<String?>(null)
+    private val shot = MutableStateFlow<Bitmap?>(null)
+    private var signedIn = false
+    private val threeFingers by lazy { ThreeFingerTap(ViewConfiguration.get(this).scaledTouchSlop * 3f) }
 
     private val boot: BootViewModel by viewModels {
         BootViewModel.factory(container.tenantRepository, container.securityRepository, installedVersionCode()) {
@@ -100,6 +111,13 @@ class MainActivity : FragmentActivity() {
                 AppLockGate(container.securityRepository, status.bootstrap.institution.id, onSignOut = signOutHere) {
                     WithTerms(status.bootstrap.institution.id, container.leadRepository) {
                         WithStaffPhotos(status.bootstrap.institution.id, container.securityRepository) {
+                            DisposableEffect(Unit) {
+                                signedIn = true
+                                onDispose {
+                                    signedIn = false
+                                    shot.value = null
+                                }
+                            }
                             HomeScreen(
                                 status = status,
                                 notifications = container.notificationRepository,
@@ -122,6 +140,9 @@ class MainActivity : FragmentActivity() {
                                     recreate()
                                 }
                             )
+                            // three fingers: the picture of the page, on top of it (D381)
+                            val picture by shot.collectAsState()
+                            picture?.let { ScreenReport(container.leadRepository, it) { shot.value = null } }
                         }
                     }
                 }
@@ -138,7 +159,45 @@ class MainActivity : FragmentActivity() {
     // every touch keeps the app-time session alive (§4.1 4.2)
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) TouchClock.touch()
-        return super.dispatchTouchEvent(ev)
+        val kind = when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> ThreeFingerTap.Kind.Down
+            MotionEvent.ACTION_POINTER_DOWN -> ThreeFingerTap.Kind.MoreDown
+            MotionEvent.ACTION_MOVE -> ThreeFingerTap.Kind.Move
+            MotionEvent.ACTION_POINTER_UP -> ThreeFingerTap.Kind.LessDown
+            MotionEvent.ACTION_UP -> ThreeFingerTap.Kind.Up
+            MotionEvent.ACTION_CANCEL -> ThreeFingerTap.Kind.Cancel
+            else -> null
+        }
+        if (kind == null || !signedIn || AppLockStore.hidden || shot.value != null) return super.dispatchTouchEvent(ev)
+        return when (threeFingers.step(kind, ev.eventTime, List(ev.pointerCount) { ev.getX(it) to ev.getY(it) })) {
+            ThreeFingerTap.Step.Pass -> super.dispatchTouchEvent(ev)
+            ThreeFingerTap.Step.Swallow -> true
+            ThreeFingerTap.Step.TakeOver -> {
+                val cancel = MotionEvent.obtain(ev).apply { action = MotionEvent.ACTION_CANCEL }
+                super.dispatchTouchEvent(cancel)
+                cancel.recycle()
+                true
+            }
+            ThreeFingerTap.Step.Tap -> {
+                takeShot()
+                true
+            }
+        }
+    }
+
+    /** The page as it is on the screen, at most 1600 px high, for ScreenReport. */
+    private fun takeShot() {
+        val view = window.decorView
+        if (view.width == 0 || view.height == 0) return
+        val scale = minOf(1f, 1600f / maxOf(view.width, view.height))
+        val picture =
+            Bitmap.createBitmap((view.width * scale).toInt(), (view.height * scale).toInt(), Bitmap.Config.ARGB_8888)
+        // throws when the window has no surface just now
+        runCatching {
+            PixelCopy.request(window, picture, { result ->
+                if (result == PixelCopy.SUCCESS && signedIn && !AppLockStore.hidden) shot.value = picture
+            }, Handler(Looper.getMainLooper()))
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

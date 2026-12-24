@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { admit, batchesOf, nextRef } from '@/app/app/(in)/leads/admitActions';
 import { useLang, useT } from '@/components/console/Lang';
-import { admitCourses, admitProblems, canChoose, type AdmitInfo, type AdmitValues, type Batch } from '@/lib/webAdmit';
-import { EMPTY, isHidden, isRequired, ownFields, type FieldDef, type Rules } from '@/lib/webForm';
+import { admitCourses, admitProblems, canChoose, own as ownPart, type AdmitInfo, type AdmitValues, type Batch } from '@/lib/webAdmit';
+import { isHidden, isRequired, ownFields, type FieldDef, type Rules } from '@/lib/webForm';
 import { Field, OwnInput, unmark } from './FormField';
 
 export function AdmitForm({ lead, info, rules, defs, own, first, missing }: {
@@ -114,7 +114,7 @@ export function AdmitForm({ lead, info, rules, defs, own, first, missing }: {
           {!isHidden(rules, 'note') && (
             <Field name="note" label={t('Note')} required={isRequired(rules, 'note')} bad={bad.note}>{(a) => <input {...a} autoComplete="off" maxLength={1000} value={v.note} onChange={(e) => put({ note: e.target.value })} />}</Field>
           )}
-          {ownFields(defs, rules, { ...EMPTY, custom: v.custom }).map((f) => (
+          {ownFields(defs, rules, ownPart(v)).map((f) => (
             <OwnInput key={f.key} f={f} value={v.custom[f.key] ?? ''} bad={bad[`custom.${f.key}`]} onChange={(x) => setV((s) => ({ ...s, custom: { ...s.custom, [f.key]: x } }))} />
           ))}
         </div>
