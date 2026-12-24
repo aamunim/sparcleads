@@ -17,15 +17,55 @@ enum class FieldMode { SHOW, REQUIRED, HIDDEN }
 /** What is picked in a form's built-in fields that a condition can use, by field key: `rating`, `course`, … */
 typealias Picked = Map<String, Collection<String>>
 
-/** "Show only when [key] is one of [values]" (D255); [key] is one of [FormRules.DRIVERS] or an own choice / yes-no field. */
-data class FieldCondition(val key: String, val values: List<String>) {
+/**
+ * "Show only when [key] is one of [values]" (D255); [key] is one of [FormRules.DRIVERS] or an own choice / yes-no field.
+ * [more] adds other fields (D388): all of them must hold, or with [any] one is enough.
+ */
+data class FieldCondition(
+    val key: String,
+    val values: List<String>,
+    val more: List<FieldCondition> = emptyList(),
+    val any: Boolean = false
+) {
+    /** This one and the others, each on its own. */
+    val parts: List<FieldCondition> get() = listOf(FieldCondition(key, values)) + more
+
     /** Holds for these typed values ([raw] as the form keeps them; several choices joined with ","). */
-    fun holds(raw: Map<String, String>, picked: Picked = emptyMap()): Boolean {
+    fun holds(raw: Map<String, String>, picked: Picked = emptyMap()): Boolean =
+        if (any) parts.any { it.partHolds(raw, picked) } else parts.all { it.partHolds(raw, picked) }
+
+    private fun partHolds(raw: Map<String, String>, picked: Picked): Boolean {
         picked[key]?.let { p -> return p.any { it in values } }
         return raw[key].orEmpty().split(',').map { it.trim() }.any { it.isNotEmpty() && it in values }
     }
 
-    fun toJson(): JsonObject = JsonObject(mapOf("key" to JsonPrimitive(key), "values" to JsonArray(values.map { JsonPrimitive(it) })))
+    /** The condition left when [field] cannot be used any more, or null when nothing is. */
+    fun without(field: String): FieldCondition? = of(parts.filter { it.key != field }, any)
+
+    fun toJson(): JsonObject {
+        val own = mapOf("key" to JsonPrimitive(key), "values" to JsonArray(values.map { JsonPrimitive(it) }))
+        if (more.isEmpty()) return JsonObject(own)
+        return JsonObject(own + mapOf("match" to JsonPrimitive(if (any) "any" else "all"), "more" to JsonArray(more.map { it.toJson() })))
+    }
+
+    companion object {
+        /** As many as the server takes for one field. */
+        const val MAX = 5
+
+        fun of(parts: List<FieldCondition>, any: Boolean): FieldCondition? =
+            parts.firstOrNull()?.let { FieldCondition(it.key, it.values, parts.drop(1), any && parts.size > 1) }
+
+        fun from(o: JsonObject): FieldCondition? {
+            fun part(c: JsonObject): FieldCondition? {
+                val key = (c["key"] as? JsonPrimitive)?.contentOrNull ?: return null
+                val values = (c["values"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+                return if (values.isEmpty()) null else FieldCondition(key, values)
+            }
+            val first = part(o) ?: return null
+            val more = (o["more"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.let(::part) }
+            return of(listOf(first) + more, (o["match"] as? JsonPrimitive)?.contentOrNull == "any")
+        }
+    }
 }
 
 /** A titled group of own fields that starts at one field (D255); the first, untitled group holds the rest. */
@@ -199,11 +239,7 @@ data class FormRules(
                         f["required"]?.jsonPrimitive?.booleanOrNull == true -> FieldMode.REQUIRED
                         else -> FieldMode.SHOW
                     }
-                    (f["show_if"] as? JsonObject)?.let { c ->
-                        val ck = c["key"]?.jsonPrimitive?.contentOrNull
-                        val vs = (c["values"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
-                        if (ck != null && vs.isNotEmpty()) conditions[key] = FieldCondition(ck, vs)
-                    }
+                    (f["show_if"] as? JsonObject)?.let(FieldCondition::from)?.let { conditions[key] = it }
                     if (i > 0 && j == 0) {
                         sections[key] = FormSection(
                             s["title_bn"]?.jsonPrimitive?.contentOrNull.orEmpty(),

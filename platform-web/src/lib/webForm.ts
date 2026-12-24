@@ -10,9 +10,11 @@ export type FieldDef = {
   config: { required?: boolean; options?: Option[] } & Json; sort: number; archived: boolean;
 };
 type Mode = 'hidden' | 'required' | 'show';
+/** One field and the values it may have; `more` (D388) adds others, all of which must hold, or any of them. */
+type Condition = { key: string; values: string[]; any?: boolean; more?: { key: string; values: string[] }[] };
 type Section = { title_en: string; title_bn: string };
 export type Rules = {
-  modes: Record<string, Mode>; order: string[]; when: Record<string, { key: string; values: string[] }>; sections: Record<string, Section>; clearHidden: boolean;
+  modes: Record<string, Mode>; order: string[]; when: Record<string, Condition>; sections: Record<string, Section>; clearHidden: boolean;
 };
 
 /** Everything typed, as text; several choices joined with a comma. */
@@ -36,6 +38,13 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const list = (v: unknown): Json[] => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
 const digits = (s: string) => s.replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
 
+function conditionFrom(x: unknown): Condition | null {
+  const part = (c: Json | undefined) => (c && typeof c.key === 'string' && Array.isArray(c.values) && c.values.length ? { key: c.key, values: c.values.map(String) } : null);
+  const first = part(x as Json | undefined);
+  const more = list((x as Json | undefined)?.more).map(part).filter((p) => p !== null);
+  return first && more.length ? { ...first, any: (x as Json).match === 'any', more } : first;
+}
+
 export function rulesFrom(layout: unknown): Rules {
   const r: Rules = { modes: {}, order: [], when: {}, sections: {}, clearHidden: false };
   const l = (layout && typeof layout === 'object' ? layout : {}) as Json;
@@ -45,8 +54,8 @@ export function rulesFrom(layout: unknown): Rules {
     if (!key) return;
     r.modes[key] = f.hidden === true ? 'hidden' : f.required === true ? 'required' : 'show';
     r.order.push(key);
-    const c = f.show_if as Json | undefined;
-    if (c && typeof c.key === 'string' && Array.isArray(c.values) && c.values.length) r.when[key] = { key: c.key, values: c.values.map(String) };
+    const c = conditionFrom(f.show_if);
+    if (c) r.when[key] = c;
     if (i > 0 && j === 0) r.sections[key] = { title_en: String(s.title_en ?? ''), title_bn: String(s.title_bn ?? '') };
   }));
   return r;
@@ -59,6 +68,11 @@ export const isRequired = (r: Rules, key: string) => mode(r, key) === 'required'
 function holds(r: Rules, key: string, v: Values): boolean {
   const c = r.when[key];
   if (!c) return true;
+  const parts = [c, ...(c.more ?? [])];
+  return c.any ? parts.some((p) => partHolds(p, v)) : parts.every((p) => partHolds(p, v));
+}
+
+function partHolds(c: { key: string; values: string[] }, v: Values): boolean {
   if (c.key === 'course') return v.courses.some((id) => c.values.includes(id));
   if (c.key === 'method' && v.method) return c.values.includes(v.method); // a name, which may hold a comma
   const picked: Record<string, string> = { rating: v.rating, source: v.source_id, branch: v.branch_id };

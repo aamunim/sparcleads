@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { change, heatHours, niceMax, percent, periodOf, reportsHref, todayIn, trendFrom } from './webReports';
+import { change, heatHours, niceMax, percent, periodOf, reportsHref, todayIn, trendFrom, waCsv } from './webReports';
 
 const id = '00000000-0000-4000-8000-000000000001';
 
@@ -48,5 +48,16 @@ describe('the address', () => {
     expect(reportsHref({ from: '2026-02-01', to: '2026-02-28', person: id }, { period: 'week' })).toBe(`/app/reports?period=week&person=${id}`);
     expect(reportsHref({ period: 'week' }, { period: '' })).toBe('/app/reports');
     expect(reportsHref({ person: 'x' }, {})).toBe('/app/reports');
+  });
+});
+
+describe('the WhatsApp table', () => {
+  it('has the total first, then every group with its numbers', () => {
+    const n = (key: string, opens: number, name?: string) => ({ key, name, opens, sent: 2, called: 1, estimated: 0, unknown: 1, replied: 1 });
+    const rows = waCsv({ total: n('', 5), people: [n('u', 5, 'Karim')], days: [n('2026-12-24', 5)], sources: [n('board', 4), n('new_place', 1)], templates: [] }, (s) => s);
+    expect(rows.map((r) => r.slice(0, 3))).toEqual([
+      ['Part', 'Name', 'Opened'], ['Total', '', 5], ['Person', 'Karim', 5], ['Day', '2026-12-24', 5], ['Opened from', 'Board', 4], ['Opened from', 'Other', 1],
+    ]);
+    expect(new Set(rows.map((r) => r.length))).toEqual(new Set([8]));
   });
 });

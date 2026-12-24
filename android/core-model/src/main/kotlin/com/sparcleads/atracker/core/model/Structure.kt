@@ -85,8 +85,17 @@ data class Structure(
     val branches: List<StructBranch> = emptyList(),
     val departments: List<Department> = emptyList(),
     val classes: List<StructClass> = emptyList(),
-    val sections: List<StructSection> = emptyList()
+    val sections: List<StructSection> = emptyList(),
+    /** The branches the signed-in member works in; null when there is no limit (D389). */
+    val mine: List<String>? = null
 ) {
+    /** Whether something of this branch is offered to the member; what has no branch is for everybody. */
+    fun worksIn(branchId: String?): Boolean = mine == null || branchId == null || branchId in mine
+
+    /** Whether a form offers this class: it fits the picks and is not of a branch the member does not work in. */
+    fun offers(courseId: String, branchId: String?, departmentId: String?): Boolean =
+        worksIn(branchOf(courseId)) && allows(courseId, branchId, departmentId)
+
     fun departmentsIn(branchId: String?): List<Department> = departments.filter { it.branchId == branchId }
 
     /** Classes placed right in the branch: no department, or (with departments off) all of them. */

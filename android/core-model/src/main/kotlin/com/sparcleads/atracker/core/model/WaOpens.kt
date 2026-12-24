@@ -158,7 +158,21 @@ data class WaOpensReport(
     val days: List<WaCounts> = emptyList(),
     val sources: List<WaCounts> = emptyList(),
     val templates: List<WaCounts> = emptyList()
-)
+) {
+    /**
+     * The table to share (D387): the total, then a line for each person, day, place and template.
+     * [parts] names the five kinds of line in that order, [source] the places.
+     */
+    fun table(parts: List<String>, source: (String) -> String): List<List<Any?>> {
+        fun line(part: Int, name: String, x: WaCounts): List<Any?> =
+            listOf(parts[part], name, x.opens, x.sent, x.called, x.estimated, x.unknown, x.replied)
+        return listOf(line(0, "", total)) +
+            people.map { line(1, it.name.orEmpty(), it) } +
+            days.map { line(2, it.key, it) } +
+            sources.map { line(3, source(it.key), it) } +
+            templates.map { line(4, it.name.orEmpty(), it) }
+    }
+}
 
 /** `my_wa_today`: Home's card, my opens today and mine of the last 7 days still "not sure". */
 @Serializable

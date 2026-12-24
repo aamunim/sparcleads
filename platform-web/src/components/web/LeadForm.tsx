@@ -13,8 +13,8 @@ type Option = { id: string; name: string };
 type TextKey = { [K in keyof Values]: Values[K] extends string ? K : never }[keyof Values];
 
 /** Add or edit a lead; the institution's layout decides what is shown and needed. */
-export function LeadForm({ start: first, rules, defs, courses, sources, branches, edit }: {
-  start: Values; rules: Rules; defs: FieldDef[]; courses: Option[]; sources: Option[]; branches: Option[];
+export function LeadForm({ start: first, rules, defs, courses, sources, branches, asksBranch, edit }: {
+  start: Values; rules: Rules; defs: FieldDef[]; courses: Option[]; sources: Option[]; branches: Option[]; asksBranch: boolean;
   edit?: { id: string; version: number; sourceFixed: boolean };
 }) {
   const t = useT();
@@ -29,7 +29,7 @@ export function LeadForm({ start: first, rules, defs, courses, sources, branches
   const [busy, go] = useTransition();
   const request = useRef('');
   const box = useRef<HTMLFormElement>(null);
-  const has = { courses: courses.length > 0, branches: branches.length > 1 };
+  const has = { courses: courses.length > 0, branches: asksBranch };
   const put = (change: Partial<Values>) => setV((x) => ({ ...x, ...change }));
 
   // Who already has this number: asked half a second after the typing stops.

@@ -11,7 +11,7 @@ type Item = { id: string; name: string; name_bn?: string | null; is_active: bool
 export type Person = { user_id: string; name: string; is_me: boolean };
 type Stage = Item & { kind: string; note_required: boolean; ask_date: boolean; date_label: string | null; course_ids: string[] | null };
 export type LostReason = Item & { parent_id: string | null; asks_competitor: boolean; note_required: boolean; course_ids: string[] | null };
-export type Lookups = { stages: Stage[]; reasons: LostReason[]; sources: Item[]; courses: Item[]; tags: Item[]; people: Person[]; timeZone: string };
+export type Lookups = { stages: Stage[]; reasons: LostReason[]; sources: Item[]; courses: (Item & { branch_id: string | null })[]; tags: Item[]; people: Person[]; timeZone: string };
 
 export const itemName = (x: Item | undefined, lang: Lang) => (x ? (lang === 'bn' && x.name_bn?.trim()) || x.name : '');
 
@@ -21,13 +21,21 @@ export const timeZone = cache(async (institution: string): Promise<string> => {
   return data?.time_zone || 'Asia/Dhaka';
 });
 
+/** The branches the signed-in member works in; null when there is no limit (D389). */
+export const myBranches = cache(async (): Promise<string[] | null> => {
+  const { data } = await (await serverSupabase())!.rpc('my_branches');
+  return (data as string[] | null) ?? null;
+});
+/** Whether something of this branch is offered; what has no branch is for everybody. */
+export const worksIn = (mine: string[] | null, branch: string | null | undefined): boolean => !mine || !branch || mine.includes(branch);
+
 export const lookups = cache(async (institution: string): Promise<Lookups> => {
   const supabase = (await serverSupabase())!;
   const [stages, reasons, sources, courses, tags, people, tz] = await Promise.all([
     supabase.from('pipeline_stages').select('id, name, name_bn, is_active, kind, note_required, ask_date, date_label, course_ids').order('sort_order'),
     supabase.from('lost_reasons').select('id, name, name_bn, is_active, parent_id, asks_competitor, note_required, course_ids').order('sort_order'),
     supabase.from('lead_sources').select('id, name, name_bn, is_active').order('sort_order'),
-    supabase.from('courses').select('id, name, name_bn, is_active').order('sort_order'),
+    supabase.from('courses').select('id, name, name_bn, is_active, branch_id').order('sort_order'),
     supabase.from('tags').select('id, name, is_active').order('sort_order'),
     supabase.rpc('handover_people'),
     timeZone(institution),
@@ -41,19 +49,20 @@ export const lookups = cache(async (institution: string): Promise<Lookups> => {
 /** The lists only the leads table needs: for its other filters and columns, with what an admin switched off (D379). */
 export async function tableLists() {
   const supabase = (await serverSupabase())!;
-  const [campaigns, types, branches, departments, batches, settings, fields, ai] = await Promise.all([
+  const [campaigns, types, branches, departments, batches, settings, fields, ai, mine] = await Promise.all([
     supabase.from('campaigns').select('id, name, is_active').order('sort_order'),
     supabase.from('lead_types').select('id, name, is_active').order('sort_order'),
     supabase.from('branches').select('id, name, is_active').order('name'),
-    supabase.from('departments').select('id, name, is_active').order('sort_order'),
+    supabase.from('departments').select('id, name, is_active, branch_id').order('sort_order'),
     supabase.from('batches').select('id, name, is_active').order('sort_order'),
     supabase.rpc('lead_filter_settings'),
     supabase.rpc('fields_list', { p_entity: 'lead' }),
     supabase.rpc('ai_chance_can_view'),
+    myBranches(),
   ]);
   return {
-    campaigns: (campaigns.data ?? []) as Item[], types: (types.data ?? []) as Item[], branches: (branches.data ?? []) as Item[],
-    departments: (departments.data ?? []) as Item[], batches: (batches.data ?? []) as Item[],
+    campaigns: (campaigns.data ?? []) as Item[], types: (types.data ?? []) as Item[], branches: (branches.data ?? []).map((x) => ({ ...x, is_active: x.is_active && worksIn(mine, x.id) })) as Item[], // still named, not offered
+    departments: (departments.data ?? []).map((x) => ({ ...x, is_active: x.is_active && worksIn(mine, x.branch_id) })) as Item[], batches: (batches.data ?? []) as Item[],
     settings: filterSettings((settings.data as unknown as { value?: unknown } | null)?.value),
     fields: ((fields.data ?? []) as unknown as FieldDef[]).filter((f) => !f.archived), ai: ai.data === true,
   };

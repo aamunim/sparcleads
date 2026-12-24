@@ -168,7 +168,7 @@ fun BuilderScreen(repo: LeadRepository, zone: ZoneId, openReportId: String? = nu
         repo.events("all").onSuccess { l -> events = l.sortedByDescending { it.startAt }.map { LookupItem(it.id, it.name) } }
         repo.structure().onSuccess { st ->
             departments = if (st.settings.useDepartments) {
-                st.departments.filter { it.active }.map { d ->
+                st.departments.filter { it.active && st.worksIn(it.branchId) }.map { d ->
                     LookupItem(
                         d.id,
                         d.branchId?.let { b -> st.branches.firstOrNull { it.id == b }?.name }?.let { "${d.name} · $it" } ?: d.name

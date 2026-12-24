@@ -6913,6 +6913,9 @@ isOneToOne: false
 "my_announcements":
 { Args: { "p_app_version"?: string }; Returns: Json
                            },
+"my_branches":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
 "my_feature_flags":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },

@@ -37,7 +37,7 @@ export async function saveLead(input: { values: unknown; request: string; anyway
   const v = readValues(input.values);
   const [form, look] = await Promise.all([leadForm(!!edit), lookups(state.member.institution_id)]);
   if (form.error) return { error: t(form.error) };
-  const bad = problems(v, form.rules, form.defs, { courses: look.courses.some((c) => c.is_active), branches: form.branches.length > 1 });
+  const bad = problems(v, form.rules, form.defs, { courses: look.courses.some((c) => c.is_active), branches: form.asksBranch });
   if (Object.keys(bad).length) return { error: t('Some fields need a look.'), fields: bad };
   const row: Record<string, unknown> = toRow(v, !!edit);
   if (!edit) {

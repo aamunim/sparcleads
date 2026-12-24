@@ -201,7 +201,7 @@ class FormLayoutShots {
     @Test fun conditionSheet() = shot("fl-condition") {
         ConditionSheet(
             field = defs[0],
-            current = FieldCondition("blood_group", listOf("a")),
+            current = FieldCondition("blood_group", listOf("a"), listOf(FieldCondition("source", listOf("fair")))),
             controllers = listOf(
                 Controller("rating", "রেটিং", listOf("hot" to "গরম", "warm" to "উষ্ণ", "cold" to "ঠান্ডা")),
                 Controller("source", "সোর্স", listOf("fair" to "মেলা", "fb" to "Facebook")),

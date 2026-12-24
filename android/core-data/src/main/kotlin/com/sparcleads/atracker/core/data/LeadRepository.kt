@@ -361,8 +361,9 @@ class LeadRepository(private val api: SupabaseRpc) {
             }.decodeList<LookupItem>().filter { it.isActive },
             people = handoverPeople().getOrDefault(emptyList()),
             batches = db.from("batches").select { order("sort_order", Order.ASCENDING) }.decodeList<BatchChoice>().filter { it.isActive },
-            branches = structureForFilters?.branches?.filter { it.active }.orEmpty(),
-            departments = structureForFilters?.takeIf { it.settings.useDepartments }?.departments?.filter { it.active }.orEmpty(),
+            branches = structureForFilters?.let { s -> s.branches.filter { it.active && s.worksIn(it.id) } }.orEmpty(),
+            departments = structureForFilters?.takeIf { it.settings.useDepartments }
+                ?.let { s -> s.departments.filter { it.active && s.worksIn(it.branchId) } }.orEmpty(),
             ownFields = fieldsList().getOrDefault(emptyList()).filter { !it.archived && it.editable }
         )
     }
@@ -2548,9 +2549,11 @@ class LeadRepository(private val api: SupabaseRpc) {
         }
     )
 
-    /** The institution's branches (for report filters). */
-    suspend fun branches(): Result<List<LookupItem>> = api.guard {
-        api.supabase.postgrest.from("branches").select { order("name", Order.ASCENDING) }.decodeList<LookupItem>()
+    /** The branches to filter a report by: a member of some branches gets those only (D389). */
+    suspend fun branches(): Result<List<LookupItem>> = structure().map { s ->
+        s.branches.filter {
+            s.worksIn(it.id)
+        }.map { LookupItem(id = it.id, name = it.name, isActive = it.active) }.sortedBy { it.name.lowercase() }
     }
 
     suspend fun savedReports(): Result<List<SavedReport>> = api.rpc("saved_reports_list", buildJsonObject {})

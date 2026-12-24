@@ -21,6 +21,25 @@ export type Report = {
   lost_reasons: (Named & { count: number })[]; lost_from: (Named & { count: number })[];
 };
 
+export type WaCount = { key?: string; name?: string | null; opens: number; sent: number; called: number; estimated: number; unknown: number; replied: number };
+/** `wa_opens_report` (D386): how often WhatsApp was opened for a lead, and what came of it. */
+export type WaReport = { total: WaCount; people: WaCount[]; days: WaCount[]; sources: WaCount[]; templates: WaCount[] };
+
+export const WA_SOURCES: Record<string, string> = { lead_page: 'Lead page', lead_list: 'Leads list', board: 'Board', template: 'Template', other: 'Other' };
+
+/** The table to download: one line for each person, day, place and template, the total first (D387). */
+export function waCsv(r: WaReport, t: (s: string) => string): unknown[][] {
+  const line = (part: string, name: string, x: WaCount) => [part, name, x.opens, x.sent, x.called, x.estimated, x.unknown, x.replied];
+  return [
+    ['Part', 'Name', 'Opened', 'Sent', 'Called', 'Probably sent', 'Not sure', 'Replied'].map(t),
+    line(t('Total'), '', r.total),
+    ...r.people.map((x) => line(t('Person'), x.name ?? '', x)),
+    ...r.days.map((x) => line(t('Day'), x.key ?? '', x)),
+    ...r.sources.map((x) => line(t('Opened from'), t(WA_SOURCES[x.key ?? ''] ?? 'Other'), x)),
+    ...r.templates.map((x) => line(t('Template'), x.name ?? '', x)),
+  ];
+}
+
 export const PERIODS = [
   { key: 'week', label: 'This week' }, { key: 'month', label: 'This month' }, { key: 'last_month', label: 'Last month' },
   { key: '30', label: 'Last 30 days' }, { key: 'year', label: 'This year' },

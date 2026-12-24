@@ -56,4 +56,24 @@ class WaOpensTest {
         assertEquals(0, WaCounts().donePct)
         assertEquals(null, WaCounts(opens = 2, unknown = 2).replyPct)
     }
+
+    @Test fun oneTableToShare() {
+        val report = WaOpensReport(
+            total = WaCounts(opens = 5, sent = 2),
+            people = listOf(WaCounts("u", "Karim", opens = 5, sent = 2)),
+            days = listOf(WaCounts("2026-12-24", opens = 5, sent = 2)),
+            sources = listOf(WaCounts("board", opens = 5, sent = 2))
+        )
+        val rows = report.table(listOf("Total", "Person", "Day", "From", "Template")) { if (it == "board") "Board" else it }
+        assertEquals(
+            listOf(
+                listOf("Total", "", 5, 2),
+                listOf("Person", "Karim", 5, 2),
+                listOf("Day", "2026-12-24", 5, 2),
+                listOf("From", "Board", 5, 2)
+            ),
+            rows.map { it.take(4) }
+        )
+        assertEquals(setOf(8), rows.map { it.size }.toSet())
+    }
 }

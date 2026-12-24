@@ -117,6 +117,25 @@ class FormLayoutsTest {
         assertEquals(raw, back.copy(clearHidden = false).cleared(raw))
     }
 
+    @Test fun severalConditions() {
+        val both = FieldCondition("hostel", listOf("true"), listOf(FieldCondition("rating", listOf("hot"))))
+        val either = both.copy(any = true)
+        val hot = mapOf("rating" to listOf("hot"))
+        val cold = mapOf("rating" to listOf("cold"))
+        val yes = mapOf("hostel" to "true")
+        assertEquals(listOf(true, false, false), listOf(both.holds(yes, hot), both.holds(yes, cold), both.holds(emptyMap(), hot)))
+        assertEquals(
+            listOf(true, true, false),
+            listOf(either.holds(yes, cold), either.holds(emptyMap(), hot), either.holds(emptyMap(), cold))
+        )
+        // there and back; one alone is written as before
+        listOf(both, either).forEach { assertEquals(it, FieldCondition.from(it.toJson())) }
+        assertEquals(setOf("key", "values"), FieldCondition("a", listOf("x")).toJson().keys)
+        // a field that goes away leaves the rest
+        assertEquals(FieldCondition("rating", listOf("hot")), either.without("hostel"))
+        assertNull(FieldCondition("rating", listOf("hot")).without("rating"))
+    }
+
     @Test fun hiddenFieldDropsItsCondition() {
         val rules = FormRules(
             mapOf("ssc_gpa" to FieldMode.HIDDEN),
