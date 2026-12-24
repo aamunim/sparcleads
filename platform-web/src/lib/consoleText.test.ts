@@ -6,6 +6,7 @@ import { BN } from './consoleBn';
 import { ERRORS_BN } from './consoleErrorsBn';
 import { WEB_BN } from './webBn';
 import { CODE_ERROR, NEXT_CALLS, WEB_NAV } from './web';
+import { MORE } from './webLeadFilters';
 import { CHIPS, COLUMNS, OUTCOME, RATING, SORTS } from './webLeads';
 import { BUILDER_PERIODS, dims, measures, SOURCES, STATUS } from './webBuilder';
 import { DEEDS, METRICS, SPANS_B } from './webCompare';
@@ -46,7 +47,7 @@ describe('the console in Bangla', () => {
       ...INSTITUTION_TABS.map((x) => x.label), ...INSTITUTION_VIEWS.map((x) => x.label), ...NAV.flatMap((g) => [g.title, ...g.items.map((i) => i.label)]),
       greeting(),
       ...Object.values(CODE_ERROR), ...NEXT_CALLS.map((x) => x.label), ...WEB_NAV.flatMap((g) => [g.title, ...g.items.map((i) => i.label)]),
-      ...[...PERIODS, ...WEEK, ...STUDENT_CHIPS, ...STUDENT_SORTS, ...CHIPS, ...COLUMNS, ...SORTS, ...Object.values(RATING)].map((x) => x.label), ...Object.values(OUTCOME),
+      ...[...PERIODS, ...WEEK, ...STUDENT_CHIPS, ...STUDENT_SORTS, ...CHIPS, ...COLUMNS, ...MORE, ...SORTS, ...Object.values(RATING)].map((x) => x.label), ...MORE.flatMap((f) => (f.choices ?? []).map((c) => c[1])), ...Object.values(OUTCOME),
       ...Object.values({ ...METRICS, ...SPANS_B, ...DEEDS }), 'Per day', 'Per working day',
       ...SOURCES.flatMap((x) => [x.label, ...measures(x.key).map((m) => m.label), ...dims(x.key, [], true, false).map((d) => d.label)]), ...BUILDER_PERIODS.map((x) => x.label), ...Object.values(STATUS),
     ];
