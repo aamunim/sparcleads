@@ -273,6 +273,7 @@ import com.sparcleads.atracker.core.model.WaLog
 import com.sparcleads.atracker.core.model.WaOpen
 import com.sparcleads.atracker.core.model.WaOpenSummary
 import com.sparcleads.atracker.core.model.WaReport
+import com.sparcleads.atracker.core.model.WaitingFile
 import com.sparcleads.atracker.core.model.WaitlistEntry
 import com.sparcleads.atracker.core.model.WaitlistPage
 import com.sparcleads.atracker.core.model.WebAccessInfo
@@ -1994,24 +1995,24 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     class FileUpload(val name: String, val mime: String, val extension: String, val bytes: ByteArray)
 
-    /** The file first, into [folder]; then the server puts it on the lead and moves it to Google Drive by itself. */
-    suspend fun leadFileSend(leadId: String, folder: String, f: FileUpload, paperId: String?): Result<LeadFileAdded> {
-        val id = java.util.UUID.randomUUID().toString()
-        api.guard { storageCall("object/lead-media/$folder/$id.${f.extension}", "POST", f.bytes, f.mime) }
-            .onFailure { return Result.failure(it) }
-        return api.rpc(
-            "lead_file_add",
-            buildJsonObject {
-                put("p_id", id)
-                put("p_lead", folder.split('/').getOrElse(1) { leadId })
-                put("p_name", f.name)
-                put("p_mime", f.mime)
-                put("p_size", f.bytes.size)
-                put("p_ext", f.extension)
-                put("p_paper", paperId)
-            }
-        )
+    /** The file first; [leadFileAdd] then puts it on the lead, and the server moves it to Google Drive by itself. */
+    suspend fun leadFileUpload(w: WaitingFile, bytes: ByteArray): Result<Unit> = api.guard {
+        storageCall("object/lead-media/${w.path}", "POST", bytes, w.mime)
+        Unit
     }
+
+    suspend fun leadFileAdd(w: WaitingFile): Result<LeadFileAdded> = api.rpc(
+        "lead_file_add",
+        buildJsonObject {
+            put("p_id", w.id)
+            put("p_lead", w.folder.split('/').getOrElse(1) { w.leadId })
+            put("p_name", w.name)
+            put("p_mime", w.mime)
+            put("p_size", w.sizeBytes)
+            put("p_ext", w.extension)
+            put("p_paper", w.paperId)
+        }
+    )
 
     suspend fun leadFileBytes(id: String): Result<ByteArray> = api.guard { api.functionFile("drive/file?id=$id") }
 

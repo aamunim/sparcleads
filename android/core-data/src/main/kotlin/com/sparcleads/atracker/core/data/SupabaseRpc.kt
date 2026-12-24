@@ -89,6 +89,8 @@ class SupabaseRpc(val supabase: SupabaseClient) {
             if (body != null) {
                 conn.doOutput = true
                 conn.setRequestProperty("Content-Type", contentType ?: "application/octet-stream")
+                // otherwise the whole file is copied in memory first
+                conn.setFixedLengthStreamingMode(body.size)
                 conn.outputStream.use { it.write(body) }
             }
             val code = conn.responseCode

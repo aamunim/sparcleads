@@ -20,6 +20,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import com.sparcleads.atracker.core.data.DraftStore
 import com.sparcleads.atracker.core.data.EventStore
+import com.sparcleads.atracker.core.data.FileStore
 import com.sparcleads.atracker.core.data.HomeCache
 import com.sparcleads.atracker.core.data.LocalePrefs
 import com.sparcleads.atracker.core.data.ThemePrefs
@@ -49,6 +50,8 @@ class MainActivity : FragmentActivity() {
             runCatching { EventStore.get(this).signedOut() }
             // voice notes that were not sent stay too; the audio kept for playing goes (D369)
             runCatching { VoiceStore.get(this).signedOut() }
+            // files for leads that were not sent stay as well, unread, until this person signs in again (D375)
+            runCatching { FileStore.get(this).load() }
         }
     }
 

@@ -18,6 +18,7 @@ import com.sparcleads.atracker.core.model.FilesConfig
 import com.sparcleads.atracker.core.model.LeadFile
 import com.sparcleads.atracker.core.model.LeadFiles
 import com.sparcleads.atracker.core.model.RoleChoice
+import com.sparcleads.atracker.core.model.WaitingFile
 import com.sparcleads.atracker.core.ui.AppTheme
 import com.sparcleads.atracker.core.ui.At
 import java.time.ZoneId
@@ -84,6 +85,9 @@ class DriveShots {
         canDelete = state != "elsewhere"
     )
 
+    private fun waiting(id: String, paperId: String? = null, error: String? = null) =
+        WaitingFile(id, "l", "i/l/files", "Scan $id", "image/jpeg", "jpg", 420_000, paperId, "2026-12-22T05:00:00Z", error)
+
     @Test
     fun leadFiles() {
         val files = LeadFiles(
@@ -104,7 +108,22 @@ class DriveShots {
                     Modifier.fillMaxWidth().background(At.colors.background).padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    LeadFilesBody(files, zone, null, FilesNote(S.string.lfile_added_ticked, "2"), {}, {}, {}, {})
+                    LeadFilesBody(
+                        files.copy(papers = listOf(FilePaper("b", "Photo"))),
+                        zone,
+                        null,
+                        FilesNote(S.string.lfile_queued, "3"),
+                        {},
+                        {},
+                        {},
+                        {},
+                        waiting = listOf(
+                            waiting("7", paperId = "b"),
+                            waiting("8"),
+                            waiting("9", error = "This lead was deleted.")
+                        ),
+                        current = "7"
+                    )
                     LeadFilesBody(LeadFiles(on = true, drive = "broken", canAdd = true), zone, null, null, {}, {}, {}, {})
                     AddFileBody(listOf(FilePaper("a", "SSC marksheet", hasFile = true), FilePaper("b", "Photo")), "b", {}, {}, {})
                 }

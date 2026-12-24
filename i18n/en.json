@@ -6493,10 +6493,7 @@
   "lfile_other_file": "Something else",
   "lfile_camera": "Take a photo",
   "lfile_pick": "Choose files",
-  "lfile_uploading": "Sending %s…",
   "lfile_opening": "Opening…",
-  "lfile_added": "Files added: %s",
-  "lfile_added_ticked": "Files added: %s. The paper is ticked as received.",
   "lfile_failed": "It did not work. %s",
   "lfile_no_camera": "No camera app was found on this phone.",
   "lfile_no_app": "No app on this phone can open this file.",
@@ -6523,5 +6520,13 @@
   "drv_files": "Files on leads",
   "drv_files_d": "Shows the Files card on the lead page",
   "drv_who": "Who sees everyone's files",
-  "drv_who_d": "Everyone else sees only the files they added themselves. Files open only through the app, never with a Drive link."
+  "drv_who_d": "Everyone else sees only the files they added themselves. Files open only through the app, never with a Drive link.",
+  "lfile_preparing": "Getting ready %s…",
+  "lfile_queued": "Files saved on this phone: %s. They are sent by themselves when there is internet, also when the app is closed.",
+  "lfile_not_kept": "The file could not be saved on the phone. Is there enough free space?",
+  "lfile_ticked": "The paper is ticked as received.",
+  "lfile_sending": "Sending…",
+  "lfile_queue_wait": "Waits on this phone",
+  "lfile_refused": "Not sent: %s",
+  "lfile_delete_waiting": "\"%s\" is only on this phone and cannot be brought back."
 }
