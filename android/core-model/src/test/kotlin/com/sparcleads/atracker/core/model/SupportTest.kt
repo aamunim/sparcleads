@@ -62,5 +62,6 @@ class SupportTest {
     @Test
     fun feedbackNoticeOpensTheChat() {
         assertEquals("support", NoticeRoute.destination(json.parseToJsonElement("""{"route": "/feedback"}""").jsonObject))
+        assertEquals("emailsettings", NoticeRoute.destination(json.parseToJsonElement("""{"route": "/email"}""").jsonObject))
     }
 }

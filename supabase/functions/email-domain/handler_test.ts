@@ -110,3 +110,35 @@ Deno.test('no token, no right, no such account, no DNS', async () => {
   assertEquals(await run(Response.json({ providers: [] })), [404, 'Email account not found.']);
   assertEquals(await run(account()), [502, 'dns']);
 });
+
+Deno.test('the daily round: only with the secret; a domain that cannot be read is left alone', async () => {
+  const saved: { p_id: string; p_checks: { key: string; state: string }[] }[] = [];
+  const fetcher = ((input: string, init?: RequestInit) => {
+    const url = String(input);
+    if (url.endsWith('email_domain_due')) {
+      return Promise.resolve(Response.json([
+        { id: 'a', kind: 'smtp', from_address: 'office@school.org' },
+        { id: 'b', kind: 'smtp', from_address: 'office@broken.org' },
+      ]));
+    }
+    if (url.endsWith('email_domain_result')) {
+      saved.push(JSON.parse(String(init?.body)));
+      return Promise.resolve(Response.json(0));
+    }
+    if (url.includes('broken.org')) return Promise.resolve(new Response('', { status: 500 }));
+    return Promise.resolve(Response.json({ Status: 3 }));
+  }) as typeof fetch;
+  const run = async (secret: string) => {
+    const req = new Request('https://x/', {
+      method: 'POST',
+      headers: { 'x-email-secret': secret },
+    });
+    const full = { ...env, SUPABASE_SERVICE_ROLE_KEY: 'k', PUSH_SEND_SECRET: 's' };
+    return (await handle(req, { env: full, fetch: fetcher })).status;
+  };
+  assertEquals(await run('no'), 401);
+  assertEquals(saved.length, 0);
+  assertEquals(await run('s'), 202);
+  assertEquals(saved.map((r) => r.p_id), ['a']);
+  assertEquals(saved[0].p_checks[0].state, 'missing');
+});

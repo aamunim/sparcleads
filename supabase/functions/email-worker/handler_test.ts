@@ -1,5 +1,15 @@
 import { assert, assertEquals } from 'jsr:@std/assert@1';
-import { compose, type Deps, handle, type Job, send, withFiles, work } from './handler.ts';
+import {
+  compose,
+  type Deps,
+  handle,
+  type Job,
+  platformRequest,
+  platformWork,
+  send,
+  withFiles,
+  work,
+} from './handler.ts';
 import { column, pdf, type Table, xlsx } from './made.ts';
 import { dotStuff } from './smtp.ts';
 import { strFromU8, unzipSync } from 'npm:fflate@0.8.2';
@@ -223,4 +233,47 @@ Deno.test('a made file goes with the email; one that cannot be made does not sto
   const broken = { ...file, table: null as unknown as Table };
   assertEquals((await send(d, { id: 4, files: [broken], request })).status, 200);
   assertEquals(bodies[1], { to: 'a' } as never);
+});
+
+const note = { id: 7, to: 'staff@example.org', subject: 'New', text: 'a <b>\nhttps://x.test/c/1' };
+const from = { PLATFORM_EMAIL_FROM: 'Sparc Leads <hello@example.org>' };
+
+Deno.test("the platform's own email takes the shape of the service whose key is set", () => {
+  const kind = (env: Deps['env']) => platformRequest(env, note)?.kind ?? null;
+  assertEquals(kind({}), null);
+  assertEquals(kind(from), null);
+  assertEquals(kind({ PLATFORM_EMAIL_API_KEY: 're_1' }), null, 'a From address is needed');
+  assertEquals(kind({ ...from, PLATFORM_EMAIL_API_KEY: 're_1' }), 'resend');
+  assertEquals(kind({ ...from, PLATFORM_EMAIL_API_KEY: 'SG.1' }), 'sendgrid');
+  assertEquals(kind({ ...from, PLATFORM_EMAIL_API_KEY: '1-2' }), 'postmark');
+  const smtp = { PLATFORM_SMTP_HOST: 'h', PLATFORM_SMTP_USER: 'u', PLATFORM_SMTP_PASSWORD: 'p' };
+  assertEquals(kind({ ...from, ...smtp, PLATFORM_EMAIL_API_KEY: 're_1' }), 'smtp');
+  const r = platformRequest({ ...from, PLATFORM_EMAIL_API_KEY: 're_1' }, note);
+  const body = (r as { body: Record<string, string> }).body;
+  assertEquals(body.from, 'Sparc Leads <hello@example.org>');
+  assert(body.html.includes('a &lt;b&gt;') && body.html.includes('<a href="https://x.test/c/1">'));
+});
+
+Deno.test('without a key it says so once; a busy service is tried again', async () => {
+  const run = async (env: Deps['env'], status: number) => {
+    const done: Record<string, unknown>[] = [];
+    const d = deps({
+      fetch: ((url: string, init?: RequestInit) => {
+        if (url.endsWith('platform_mail_claim')) return Promise.resolve(Response.json([note]));
+        if (url.endsWith('platform_mail_done')) {
+          done.push(JSON.parse(String(init?.body)));
+          return Promise.resolve(new Response(null, { status: 204 }));
+        }
+        return Promise.resolve(new Response('x', { status }));
+      }) as typeof fetch,
+    });
+    d.env = { ...d.env, ...env };
+    await platformWork(d);
+    return done[0];
+  };
+  const key = { ...from, PLATFORM_EMAIL_API_KEY: 're_1' };
+  assertEquals(await run({}, 200), { p_id: 7, p_error: 'not_set_up', p_retry: false });
+  assertEquals(await run(key, 200), { p_id: 7, p_error: null, p_retry: false });
+  assertEquals(await run(key, 503), { p_id: 7, p_error: '503 x', p_retry: true });
+  assertEquals(await run(key, 422), { p_id: 7, p_error: '422 x', p_retry: false });
 });

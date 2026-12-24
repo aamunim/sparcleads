@@ -231,7 +231,7 @@ fun EmailSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
                                 }
                             })
                         }
-                        if (domainOf == p.id) EmailDomainBlock(p.kind, domain)
+                        if (domainOf == p.id) EmailDomainBlock(p.kind, domain) else EmailDomainWarning(p)
                     }
                 }
             }
@@ -372,6 +372,18 @@ internal fun EmailHookCard(p: EmailProvider, onCopy: () -> Unit, onKey: () -> Un
             }
         }
     }
+}
+
+/** The daily look found SPF or DKIM missing (D380). Nothing is said while all is well. */
+@Composable
+internal fun EmailDomainWarning(p: EmailProvider) {
+    val gone = p.domainMissing
+    if (!p.isActive || gone.isEmpty()) return
+    Banner(
+        stringResource(S.string.emd_daily, p.fromAddress.substringAfter('@'), gone.joinToString(", ")),
+        At.colors.warn,
+        icon = AtIcons.TriangleAlert
+    )
 }
 
 /** What the sender's domain says to the world (D367): SPF, DKIM and DMARC, each with the name to look at. */

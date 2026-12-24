@@ -21,8 +21,15 @@ data class EmailProvider(
     /** The secret end of the address this service reports deliveries and bounces to (D315). */
     @SerialName("hook_token") val hookToken: String? = null,
     @SerialName("hook_signed") val hookSigned: Boolean = false,
-    @SerialName("last_event_at") val lastEventAt: String? = null
-)
+    @SerialName("last_event_at") val lastEventAt: String? = null,
+    /** What the daily look at the sender's domain found (D380); null before the first one. */
+    @SerialName("domain_checks") val domainChecks: List<EmailDomainCheck>? = null,
+    @SerialName("domain_checked_at") val domainCheckedAt: String? = null
+) {
+    /** Which of SPF and DKIM were not there; one that cannot be told from outside is not counted. */
+    val domainMissing: List<String>
+        get() = domainChecks.orEmpty().filter { it.key != "dmarc" && it.state in setOf("missing", "double") }.map { it.key.uppercase() }
+}
 
 /** What `email-domain` found in the sender's domain (D367). `error`: "dns", "server" or the reason in words. */
 @Serializable

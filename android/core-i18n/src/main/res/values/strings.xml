@@ -2057,6 +2057,7 @@
     <string name="emc_stopped_n">Stopped %1$d emails.</string>
     <string name="emc_title">Email Center</string>
     <string name="emd_check">Check the domain</string>
+    <string name="emd_daily">Emails from %1$s may go to spam: %2$s was not found in the daily check. Tap Check the domain.</string>
     <string name="emd_dmarc_d">Good to have: a TXT record with v=DMARC1; p=none</string>
     <string name="emd_double">Two records</string>
     <string name="emd_double_d">Two SPF records cancel each other. Join them into one where the domain was bought.</string>

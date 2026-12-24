@@ -33,3 +33,10 @@ export async function solveCrash(form: FormData): Promise<void> {
   }
   revalidatePath('/console/crashes');
 }
+
+/** My own switch: an email when someone writes to support (D380). */
+export async function setSupportMail(form: FormData): Promise<void> {
+  const supabase = await serverSupabase();
+  if (supabase) await supabase.rpc('support_mail_set', { p_on: form.get('on') === 'true' });
+  revalidatePath('/console/support');
+}

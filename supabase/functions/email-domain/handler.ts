@@ -2,9 +2,20 @@
 // person's own token; email_admin_get() decides whether they may, and gives the account. The public DNS records of
 // the sender's domain are then read over HTTPS, and the answer says which of SPF, DKIM and DMARC are there.
 // Nothing is stored or changed. A name nobody can guess (a DKIM selector) is "unknown", never "missing".
+// Once a day the database wakes it with the shared secret (D380): then the domains of all senders in use are read
+// and email_domain_result() keeps what was found and tells the admins when a record is gone.
 
-export type Env = { SUPABASE_URL?: string; SUPABASE_ANON_KEY?: string };
-export type Deps = { env: Env; fetch: typeof fetch };
+export type Env = {
+  SUPABASE_URL?: string;
+  SUPABASE_ANON_KEY?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
+  PUSH_SEND_SECRET?: string;
+};
+export type Deps = {
+  env: Env;
+  fetch: typeof fetch;
+  defer?: (work: Promise<unknown>) => void;
+};
 export type State = 'ok' | 'missing' | 'unknown' | 'double';
 export type Check = { key: 'spf' | 'dkim' | 'dmarc'; state: State; host: string; found?: string };
 type Txt = (name: string) => Promise<string[]>;
@@ -114,8 +125,66 @@ export async function check(kind: string, domain: string, txt: Txt) {
   };
 }
 
+function sameSecret(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+/** Reads the domain of every sender whose turn it is. One that cannot be read now is left for the next round. */
+export async function daily(deps: Deps): Promise<number> {
+  const key = deps.env.SUPABASE_SERVICE_ROLE_KEY!;
+  const rpc = async (name: string, body: unknown) => {
+    const res = await deps.fetch(`${deps.env.SUPABASE_URL}/rest/v1/rpc/${name}`, {
+      method: 'POST',
+      headers: { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error(`${name} failed: ${res.status}`);
+    return await res.json();
+  };
+  const due = await rpc('email_domain_due', { p_limit: 200 }) as {
+    id: string;
+    kind: string;
+    from_address: string;
+  }[];
+  const txt = reader(deps.fetch);
+  let read = 0;
+  for (let i = 0; i < due.length; i += 5) {
+    await Promise.all(
+      due.slice(i, i + 5).map(async (p) => {
+        try {
+          const domain = domainOf(p.from_address);
+          const found = domain ? (await check(p.kind, domain, txt)).checks : [];
+          await rpc('email_domain_result', {
+            p_id: p.id,
+            p_from_address: p.from_address,
+            p_checks: found,
+          });
+          read++;
+        } catch (e) {
+          console.error('email-domain', e instanceof Error ? e.message : 'failed');
+        }
+      }),
+    );
+  }
+  return read;
+}
+
 export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (req.method !== 'POST') return reply(405, { error: 'Use POST.' });
+  const given = req.headers.get('x-email-secret');
+  if (given !== null) {
+    const secret = deps.env.PUSH_SEND_SECRET ?? '';
+    if (!secret || !sameSecret(given, secret)) return reply(401, { error: 'unauthorized' });
+    const work = daily(deps).catch((e) =>
+      console.error('email-domain', e instanceof Error ? e.message : 'failed')
+    );
+    if (deps.defer) deps.defer(work);
+    else await work;
+    return reply(202, { ok: true });
+  }
   const auth = req.headers.get('authorization') ?? '';
   if (!/^bearer .{20,}/i.test(auth)) return reply(401, { error: 'Sign in first.' });
   const body = await req.json().catch(() => null) as { id?: unknown } | null;

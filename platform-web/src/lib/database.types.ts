@@ -1496,14 +1496,14 @@ isOneToOne: false
                   ]
                 },"email_providers": {
                   Row: {
-                    "created_at": string,"from_address": string,"from_name": string,"id": string,"institution_id": string,"is_active": boolean,"key_hint": string | null,"kind": string,"reply_to": string | null,"smtp_host": string | null,"smtp_port": number | null,"smtp_user": string | null,"updated_at": string
+                    "created_at": string,"domain_checked_at": string | null,"domain_checks": Json | null,"from_address": string,"from_name": string,"id": string,"institution_id": string,"is_active": boolean,"key_hint": string | null,"kind": string,"reply_to": string | null,"smtp_host": string | null,"smtp_port": number | null,"smtp_user": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"from_address": string,"from_name": string,"id"?: string,"institution_id": string,"is_active"?: boolean,"key_hint"?: string | null,"kind": string,"reply_to"?: string | null,"smtp_host"?: string | null,"smtp_port"?: number | null,"smtp_user"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"domain_checked_at"?: string | null,"domain_checks"?: Json | null,"from_address": string,"from_name": string,"id"?: string,"institution_id": string,"is_active"?: boolean,"key_hint"?: string | null,"kind": string,"reply_to"?: string | null,"smtp_host"?: string | null,"smtp_port"?: number | null,"smtp_user"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"from_address"?: string,"from_name"?: string,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"key_hint"?: string | null,"kind"?: string,"reply_to"?: string | null,"smtp_host"?: string | null,"smtp_port"?: number | null,"smtp_user"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"domain_checked_at"?: string | null,"domain_checks"?: Json | null,"from_address"?: string,"from_name"?: string,"id"?: string,"institution_id"?: string,"is_active"?: boolean,"key_hint"?: string | null,"kind"?: string,"reply_to"?: string | null,"smtp_host"?: string | null,"smtp_port"?: number | null,"smtp_user"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -3948,14 +3948,14 @@ isOneToOne: false
                   ]
                 },"platform_admins": {
                   Row: {
-                    "created_at": string,"full_name": string | null,"role": string,"user_id": string
+                    "created_at": string,"full_name": string | null,"role": string,"support_email": boolean,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"full_name"?: string | null,"role"?: string,"user_id": string
+                    "created_at"?: string,"full_name"?: string | null,"role"?: string,"support_email"?: boolean,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"full_name"?: string | null,"role"?: string,"user_id"?: string
+                    "created_at"?: string,"full_name"?: string | null,"role"?: string,"support_email"?: boolean,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -6247,6 +6247,12 @@ isOneToOne: false
 "email_can_send":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"email_domain_due":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
+"email_domain_result":
+{ Args: { "p_checks": Json,"p_from_address": string,"p_id": string }; Returns: number
+                           },
 "email_events_in":
 { Args: { "p_events": Json,"p_token": string }; Returns: number
                            },
@@ -7221,6 +7227,12 @@ isOneToOne: false
               "account_owner_email": string,"active_members": number,"created_at": string,"id": string,"name": string,"pending_invites": number,"slug": string,"status": string
             }[]
                            },
+"platform_mail_claim":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
+"platform_mail_done":
+{ Args: { "p_error"?: string,"p_id": number,"p_retry"?: boolean }; Returns: undefined
+                           },
 "platform_note_add":
 { Args: { "p_body": string,"p_institution": string }; Returns: string
                            },
@@ -8000,6 +8012,12 @@ isOneToOne: false
                            },
 "support_grants_list":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"support_mail_get":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"support_mail_set":
+{ Args: { "p_on": boolean }; Returns: undefined
                            },
 "switch_institution":
 { Args: { "p_institution_id": string }; Returns: Json
