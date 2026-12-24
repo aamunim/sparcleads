@@ -270,6 +270,7 @@ import com.sparcleads.atracker.core.model.UndoResult
 import com.sparcleads.atracker.core.model.UpdateResult
 import com.sparcleads.atracker.core.model.VisitResult
 import com.sparcleads.atracker.core.model.WaLog
+import com.sparcleads.atracker.core.model.WaMine
 import com.sparcleads.atracker.core.model.WaOpen
 import com.sparcleads.atracker.core.model.WaOpenSummary
 import com.sparcleads.atracker.core.model.WaReport
@@ -3897,6 +3898,18 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_returned_at", returnedAt?.let { java.time.Instant.ofEpochMilli(it).toString() })
         }
     )
+
+    /** Opens in numbers (D386): everybody's I may see, or one person's. */
+    suspend fun waReport(from: String, to: String, user: String? = null): Result<WaReport> = api.rpc(
+        "wa_opens_report",
+        buildJsonObject {
+            put("p_from", from)
+            put("p_to", to)
+            put("p_user", user)
+        }
+    )
+
+    suspend fun myWaToday(): Result<WaMine> = api.rpc("my_wa_today")
 
     suspend fun leadWaSummary(leadId: String): Result<WaOpenSummary> = api.rpc("lead_wa_summary", buildJsonObject { put("p_lead", leadId) })
 
