@@ -10,7 +10,7 @@ import {
   type Compare, type CompareResult, type CompareRow, type CompareTrend, type View,
 } from '@/lib/webCompare';
 import { isId } from '@/lib/webLeads';
-import { itemName, lookups } from '@/lib/webLookups';
+import { itemName, lookups, myBranches, worksIn } from '@/lib/webLookups';
 import { todayIn } from '@/lib/webReports';
 import { getWebLang, getWebT, webState } from '@/lib/webSession';
 
@@ -37,10 +37,10 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   const look = await lookups(state.member.institution_id);
   const today = todayIn(look.timeZone);
   const may = (p: string) => supabase.rpc('has_permission', { p_perm: p });
-  const [saved, team, teams, branches, money, manage, shares] = await Promise.all([
+  const [saved, team, teams, branches, money, manage, shares, mine] = await Promise.all([
     supabase.rpc('saved_reports_list'), supabase.rpc('team_activity', { p_from: today, p_to: today }), supabase.rpc('teams_list'),
     supabase.from('branches').select('id,name,is_active').eq('institution_id', state.member.institution_id).order('name'),
-    supabase.rpc('compare_money'), may('settings.manage'), may('reports.share'),
+    supabase.rpc('compare_money'), may('settings.manage'), may('reports.share'), myBranches(),
   ]);
   const reports = ((saved.data ?? []) as unknown as Saved[]).filter((r) => r.kind === 'compare');
   const id = one('report');
@@ -69,7 +69,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
       <CompareForm
         key={JSON.stringify([c, report])} first={c} report={report} people={people}
         teams={((teams.data as unknown as { teams: { id: string; name: string }[] } | null)?.teams ?? []).map((x) => ({ id: x.id, name: x.name }))}
-        lists={{ course_ids: items(look.courses, c.filters.course_ids), source_ids: items(look.sources, c.filters.source_ids), branch_ids: items(branches.data ?? [], c.filters.branch_ids) }}
+        lists={{ course_ids: items(look.courses, c.filters.course_ids), source_ids: items(look.sources, c.filters.source_ids), branch_ids: items((branches.data ?? []).map((b) => ({ ...b, is_active: b.is_active && worksIn(mine, b.id) })), c.filters.branch_ids) }}
         money={money.data === true} share={manage.data === true || shares.data === true}
       />
       {!chosen(c) && <p className="muted">{t('Tick the people or groups to compare. One person can be compared with their own earlier time.')}</p>}

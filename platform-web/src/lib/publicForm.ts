@@ -49,6 +49,8 @@ export type PublicFieldOption = {
   label_en?: string;
 };
 
+type FieldTest = { key: string; values: string[] };
+
 export type PublicField = {
   key: string;
   type: string;
@@ -57,8 +59,8 @@ export type PublicField = {
   help_bn?: string | null;
   options?: PublicFieldOption[];
   required?: boolean;
-  /** Shown only when another own field holds one of these values (D255). */
-  show_if?: { key: string; values: string[] } | null;
+  /** Shown only when another own field holds one of these values (D255); `more` adds others, all or any of them (D388). */
+  show_if?: (FieldTest & { match?: string; more?: FieldTest[] }) | null;
   /** The titled section the field starts or belongs to (D255); absent for the first section. */
   section?: number | null;
   section_bn?: string | null;
@@ -87,6 +89,11 @@ const NUMBER_TYPES = new Set(["integer", "decimal", "currency", "rating"]);
 export function fieldShows(f: PublicField, raw: CustomRaw): boolean {
   const c = f.show_if;
   if (!c) return true;
+  const parts = [c, ...(c.more ?? [])];
+  return c.match === "any" ? parts.some((p) => testHolds(p, raw)) : parts.every((p) => testHolds(p, raw));
+}
+
+function testHolds(c: FieldTest, raw: CustomRaw): boolean {
   const v = raw[c.key];
   const picked =
     v === undefined

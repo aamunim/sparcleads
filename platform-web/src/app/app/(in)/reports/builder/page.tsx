@@ -5,12 +5,12 @@ import { CsvButton } from '@/components/web/CsvButton';
 import { serverSupabase } from '@/lib/supabase/server';
 import { builderHref, builderPeriod, configFrom, dims, gridOf, keyName, measures, readConfig, show, TIME_DIMS, type OwnDim, type Result, type Row } from '@/lib/webBuilder';
 import { isId } from '@/lib/webLeads';
-import { itemName, lookups } from '@/lib/webLookups';
+import { itemName, lookups, worksIn } from '@/lib/webLookups';
 import { todayIn } from '@/lib/webReports';
 import { getWebLang, getWebT, webState } from '@/lib/webSession';
 
 type Saved = { id: string; name: string; kind: string; config: unknown; shared: boolean; mine: boolean };
-type Structure = { settings: { use_departments?: boolean } | null; branches: { id: string; name: string; active: boolean }[]; departments: { id: string; name: string; active: boolean }[] };
+type Structure = { settings: { use_departments?: boolean } | null; branches: { id: string; name: string; active: boolean }[]; departments: { id: string; name: string; active: boolean; branch_id: string | null }[]; mine?: string[] | null };
 
 // The Report Builder (§9.1, §4.7): the app's own, with the same saved reports.
 export default async function Builder({ searchParams }: { searchParams: Promise<{ c?: string | string[]; report?: string | string[] }> }) {
@@ -35,7 +35,8 @@ export default async function Builder({ searchParams }: { searchParams: Promise<
   const { data, error } = await supabase.rpc('builder_report', { p: { ...c, ...builderPeriod(c.period, todayIn(look.timeZone)) } as never });
   const r = data as unknown as Result | null;
   const items = (list: { id: string; name: string; name_bn?: string | null; is_active: boolean }[], on?: string[]) => list.filter((x) => x.is_active || on?.includes(x.id)).map((x) => ({ id: x.id, name: itemName(x, lang) }));
-  const plain = (list: Structure['branches'] | undefined, on?: string[]) => (list ?? []).filter((x) => x.active || on?.includes(x.id)).map((x) => ({ id: x.id, name: x.name }));
+  const branchOf = (x: { id: string; branch_id?: string | null }) => ('branch_id' in x ? x.branch_id : x.id);
+  const plain = (list: Structure['branches'] | undefined, on?: string[]) => (list ?? []).filter((x) => (x.active && worksIn(s?.mine ?? null, branchOf(x))) || on?.includes(x.id)).map((x) => ({ id: x.id, name: x.name }));
   const met = ((events.data ?? []) as unknown as { id: string; name: string; start_at: string }[]).toSorted((a, b) => b.start_at.localeCompare(a.start_at)).map((e) => ({ id: e.id, name: e.name }));
   const lists: Lists = {
     course_ids: items(look.courses, c.filters.course_ids), source_ids: items(look.sources, c.filters.source_ids), stage_ids: items(look.stages, c.filters.stage_ids),

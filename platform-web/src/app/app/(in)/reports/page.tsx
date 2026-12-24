@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Card, Empty, Kpi, PageHeader } from '@/components/console/ui';
+import { CsvButton } from '@/components/web/CsvButton';
 import { ReportFilters } from '@/components/web/ReportFilters';
 import { TrendChart } from '@/components/web/TrendChart';
 import { taka } from '@/lib/consoleUi';
@@ -8,7 +9,7 @@ import { serverSupabase } from '@/lib/supabase/server';
 import { hoursMinutes } from '@/lib/web';
 import { isId, type Query } from '@/lib/webLeads';
 import { itemName, lookups } from '@/lib/webLookups';
-import { change, heatHours, percent, periodOf, PERIODS, reportsHref, todayIn, trendFrom, WEEK, type HeatCell, type Report, type Trend } from '@/lib/webReports';
+import { change, heatHours, percent, periodOf, PERIODS, reportsHref, todayIn, trendFrom, WEEK, type HeatCell, type Report, type Trend, type WaCount, type WaReport, WA_SOURCES, waCsv } from '@/lib/webReports';
 import { getWebLang, getWebT, webState } from '@/lib/webSession';
 
 type Cfg = { can_see: boolean; team: boolean; money: boolean; parts: Record<string, boolean> };
@@ -44,15 +45,17 @@ export default async function WebReports({ searchParams }: { searchParams: Promi
   const course = isId(q.course) ? q.course : null;
   const part = (k: string) => cfg.parts[k] !== false;
   // Day by day and the hours are not kept per course, so they step aside when one is chosen.
-  const [{ data: rep, error }, trendGot, heatGot] = await Promise.all([
+  const [{ data: rep, error }, trendGot, heatGot, waGot] = await Promise.all([
     supabase.rpc('lead_report', { p_from: from, p_to: to, p_user: person as never, p_course: course as never }),
     course ? null : supabase.rpc('dashboard_trend', { p_from: trendFrom(from, to), p_to: to, p_user: person as never }),
     course || !part('heatmap') ? null : supabase.rpc('call_heatmap', { p_from: from, p_to: to, p_user: person as never }),
+    course ? null : supabase.rpc('wa_opens_report', { p_from: from, p_to: to, p_user: person as never }),
   ]);
   const r = rep as unknown as Report | null;
   const trend = (trendGot?.data ?? null) as unknown as Trend | null;
   const heat = (heatGot?.data ?? []) as unknown as HeatCell[];
-  const problem = error ?? trendGot?.error ?? heatGot?.error;
+  const wa = (waGot?.data ?? null) as unknown as WaReport | null;
+  const problem = error ?? trendGot?.error ?? heatGot?.error ?? waGot?.error;
   const day = (iso: string) => new Intl.DateTimeFormat(lang === 'bn' ? 'bn-BD-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
   const named = (x: { name: string; name_bn?: string | null }) => (lang === 'bn' && x.name_bn) || (x.name === '—' ? x.name : ['No source', 'No reason', 'Web form'].includes(x.name) ? t(x.name) : x.name);
   const time = (sec: number) => { const [h, m] = hoursMinutes(sec); return h ? t('{0} h {1} min', h, m) : t('{0} min', m); };
@@ -66,6 +69,7 @@ export default async function WebReports({ searchParams }: { searchParams: Promi
   };
   const pct = (a: number, b: number) => { const p = percent(a, b); return p === null ? '—' : `${p}%`; };
   const s = r?.summary;
+  const waBar = (x: WaCount, name: string) => ({ name, value: x.opens, extra: t('{0} done', x.sent + x.called) });
   const none = <p className="muted">{t('Nothing in this time.')}</p>;
   const hours = heatHours(heat);
   const cell = new Map(heat.map((h) => [`${h.dow}-${h.hour}`, h]));
@@ -110,7 +114,7 @@ export default async function WebReports({ searchParams }: { searchParams: Promi
               </details>
             </Card>
           )}
-          {course && <p className="muted">{t('Day by day and the best time to call are not counted per course.')}</p>}
+          {course && <p className="muted">{t('Day by day, the best time to call and WhatsApp are not counted per course.')}</p>}
           <div className="pair">
             {part('summary') && (
               <Card title={t('Of the leads added in this time')}>
@@ -163,6 +167,27 @@ export default async function WebReports({ searchParams }: { searchParams: Promi
                   </tbody>
                 </table>
               </div>
+            </Card>
+          )}
+          {wa && (
+            <Card title={t('WhatsApp opened')} actions={wa.total.opens > 0 && <CsvButton rows={waCsv(wa, t)} name={`whatsapp-${from}-${to}.csv`} />}>
+              {wa.total.opens === 0 ? none : (
+                <>
+                  <div className="kpis">
+                    <Kpi label={t('Opened')} value={wa.total.opens} sub={t('{0} not sure', wa.total.unknown)} />
+                    <Kpi label={t('Sent')} value={wa.total.sent} sub={t('{0} more probably sent', wa.total.estimated)} />
+                    <Kpi label={t('Called')} value={wa.total.called} />
+                    <Kpi label={t('Replied')} value={wa.total.replied} />
+                  </div>
+                  <div className="pair">
+                    {!person && wa.people.length > 1 && <div><h3>{t('Who opened it')}</h3><Bars rows={wa.people.map((x) => waBar(x, x.name ?? ''))} /></div>}
+                    {wa.days.length > 1 && <div><h3>{t('Day by day')}</h3><Bars rows={wa.days.slice(0, 14).map((x) => waBar(x, day(x.key!)))} /></div>}
+                    <div><h3>{t('Opened from')}</h3><Bars rows={wa.sources.map((x) => waBar(x, t(WA_SOURCES[x.key ?? ''] ?? 'Other')))} /></div>
+                    {wa.templates.length > 0 && <div><h3>{t('Template')}</h3><Bars rows={wa.templates.slice(0, 10).map((x) => waBar(x, x.name ?? ''))} /></div>}
+                  </div>
+                  <p className="muted">{t('Done is a message sent or a call made, as the person said. A reply within 7 days counts for the last time WhatsApp was opened before it.')}</p>
+                </>
+              )}
             </Card>
           )}
           {!course && part('heatmap') && (

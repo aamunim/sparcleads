@@ -305,7 +305,7 @@ fun LeadEditScreen(
                         if (st != null) LeadPlacePicks(st, form, rules, missing) { picked -> vm.edit { picked } }
                         val courses = state.lookups.courses.filter {
                             (it.isActive || it.id in form.courseIds) &&
-                                (st == null || it.id in form.courseIds || st.allows(it.id, form.branchId, form.departmentId))
+                                (st == null || it.id in form.courseIds || st.offers(it.id, form.branchId, form.departmentId))
                         }
                         if (courses.isNotEmpty() && !rules.hidden("course")) {
                             CapText(stringResource(S.string.lead_courses) + if (rules.required("course")) " *" else "")
@@ -323,7 +323,7 @@ fun LeadEditScreen(
                                         {
                                             vm.edit { f ->
                                                 f.copy(
-                                                    branchId = f.branchId ?: st?.branchOf(course.id),
+                                                    branchId = f.branchId ?: st?.branchOf(course.id)?.takeIf(st::worksIn),
                                                     courseIds = if (course.id in
                                                         f.courseIds
                                                     ) {

@@ -189,6 +189,14 @@ describe("conditions and sections (D255)", () => {
     expect(fieldShows(cf[1], { class: "c10" })).toBe(true);
     expect(fieldShows(cf[1], {})).toBe(false);
     expect(fieldShows(cf[0], {})).toBe(true);
+    const two = (match?: string): PublicField => ({
+      ...cf[1],
+      show_if: { key: "class", values: ["c9"], match, more: [{ key: "hostel", values: ["true"] }] },
+    });
+    expect(fieldShows(two(), { class: "c9" })).toBe(false);
+    expect(fieldShows(two("all"), { class: "c9", hostel: true })).toBe(true);
+    expect(fieldShows(two("any"), { class: "c6", hostel: true })).toBe(true);
+    expect(fieldShows(two("any"), { class: "c6" })).toBe(false);
   });
 
   it("does not ask for or send a hidden field", () => {

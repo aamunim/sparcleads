@@ -237,14 +237,20 @@ internal data class FormDraft(
     val sections: Map<String, FormSection> = emptyMap(),
     val clearHidden: Boolean = false
 ) {
-    /** Sets [key]'s mode; hiding a field also drops the conditions that use it and its own. */
+    /** Sets [key]'s mode; hiding a field also drops its own condition and takes it out of the others'. */
     fun withMode(key: String, m: FieldMode): FormDraft = copy(
         modes = modes + (key to m),
-        conditions = if (m == FieldMode.HIDDEN) conditions.filter { (k, c) -> k != key && c.key != key } else conditions
+        conditions = if (m ==
+            FieldMode.HIDDEN
+        ) {
+            (conditions - key).mapNotNull { (k, c) -> c.without(key)?.let { k to it } }.toMap()
+        } else {
+            conditions
+        }
     )
 
     /** Fields whose condition uses [key]. */
-    fun dependents(key: String): List<String> = conditions.filterValues { it.key == key }.keys.toList()
+    fun dependents(key: String): List<String> = conditions.filterValues { c -> c.parts.any { it.key == key } }.keys.toList()
 }
 
 internal fun formDraftOf(s: FormSettings, defs: List<FieldDef>): FormDraft {
@@ -757,7 +763,7 @@ private fun conditionControllers(
             )
         } else {
             // one that is switched off stays while a condition uses it, so saving again does not lose it
-            val used = d.conditions[self]?.takeIf { it.key == key }?.values.orEmpty()
+            val used = d.conditions[self]?.parts?.firstOrNull { it.key == key }?.values.orEmpty()
             choices[key].orEmpty().filter { it.isActive || it.id in used }.map { it.id to it.label(bangla) }
         }
         if (options.isNotEmpty()) out += Controller(key, builtinLabel(formKey, key)?.let { stringResource(it) } ?: key, options)
@@ -784,6 +790,23 @@ private fun conditionText(
     choices: Map<String, List<LookupItem>>,
     bangla: Boolean
 ): String {
+    val parts = cond.parts.map { conditionPart(it, formKey, byKey, choices, bangla) }
+    var line = stringResource(S.string.fl_cond_line, parts[0].first, parts[0].second)
+    parts.drop(1).forEach { (name, values) ->
+        line = stringResource(if (cond.any) S.string.fl_cond_line_or else S.string.fl_cond_line_and, line, name, values)
+    }
+    return line
+}
+
+/** The field and the answers of one condition, in words. */
+@Composable
+private fun conditionPart(
+    cond: FieldCondition,
+    formKey: String,
+    byKey: Map<String, FieldDef>,
+    choices: Map<String, List<LookupItem>>,
+    bangla: Boolean
+): Pair<String, String> {
     val f = byKey[cond.key]
     val builtIn = cond.key in FormRules.DRIVERS[formKey].orEmpty()
     val name = if (builtIn) {
@@ -807,8 +830,11 @@ private fun conditionText(
             else -> opts[v] ?: v
         }
     }
-    return stringResource(S.string.fl_cond_line, name, values.joinToString(", "))
+    return name to values.joinToString(", ")
 }
+
+/** One line of the condition editor: a field, or none picked yet, and the answers ticked. */
+private data class ConditionPick(val key: String? = null, val values: Set<String> = emptySet())
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -821,9 +847,22 @@ internal fun ConditionSheet(
     onDismiss: () -> Unit
 ) {
     val c = At.colors
-    var key by remember { mutableStateOf(current?.key ?: controllers.firstOrNull()?.key) }
-    var values by remember { mutableStateOf(current?.values?.toSet().orEmpty()) }
-    val ctl = controllers.firstOrNull { it.key == key }
+    var picks by remember {
+        mutableStateOf(
+            current?.parts?.map {
+                ConditionPick(it.key, it.values.toSet())
+            } ?: listOf(ConditionPick(controllers.firstOrNull()?.key))
+        )
+    }
+    var any by remember { mutableStateOf(current?.any ?: false) }
+    // the answers in the order of the field's list; null while a line is not finished
+    val parts = picks.map { p ->
+        val options = controllers.firstOrNull { it.key == p.key }?.options.orEmpty().map { it.first }.filter { it in p.values }
+        if (p.key == null || options.isEmpty()) null else FieldCondition(p.key, options)
+    }
+    fun change(i: Int, p: ConditionPick) {
+        picks = picks.toMutableList().also { it[i] = p }
+    }
     AtSheet(
         stringResource(S.string.fl_cond_title, field.label(bangla)),
         onDismiss = onDismiss,
@@ -831,8 +870,8 @@ internal fun ConditionSheet(
             if (current != null) AtButton(stringResource(S.string.fl_cond_remove), { onSave(null) }, kind = ButtonKind.Outline)
             AtButton(
                 stringResource(S.string.fl_cond_save),
-                { onSave(FieldCondition(key!!, ctl!!.options.map { it.first }.filter { it in values })) },
-                enabled = ctl != null && values.any { v -> ctl.options.any { it.first == v } }
+                { onSave(FieldCondition.of(parts.filterNotNull(), any)) },
+                enabled = parts.none { it == null }
             )
         }
     ) {
@@ -840,26 +879,51 @@ internal fun ConditionSheet(
             Text(stringResource(S.string.fl_cond_none), style = At.type.bodySmall, color = c.textMuted)
             return@AtSheet
         }
-        Text(stringResource(S.string.fl_cond_when), style = At.type.label, color = c.text)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            controllers.forEach { o ->
-                FilterPill(o.label, key == o.key, {
-                    if (key != o.key) {
-                        key = o.key
-                        values = emptySet()
-                    }
-                })
-            }
+        if (picks.size > 1) {
+            Segmented(
+                listOf("all" to stringResource(S.string.fl_cond_all), "any" to stringResource(S.string.fl_cond_any)),
+                if (any) "any" else "all",
+                { any = it == "any" }
+            )
         }
-        if (ctl != null) {
-            Text(stringResource(S.string.fl_cond_is), style = At.type.label, color = c.text)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ctl.options.forEach { (v, label) ->
-                    FilterPill(label, v in values, { values = if (v in values) values - v else values + v })
+        picks.forEachIndexed { i, p ->
+            val ctl = controllers.firstOrNull { it.key == p.key }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    if (i == 0) {
+                        stringResource(S.string.fl_cond_when)
+                    } else {
+                        stringResource(if (any) S.string.fl_cond_or_when else S.string.fl_cond_and_when)
+                    },
+                    style = At.type.label,
+                    color = c.text,
+                    modifier = Modifier.weight(1f)
+                )
+                if (picks.size > 1) {
+                    IconButton(onClick = { picks = picks.filterIndexed { j, _ -> j != i } }) {
+                        Icon(AtIcons.Trash2, stringResource(S.string.fl_cond_drop), tint = c.textMuted)
+                    }
                 }
             }
-            Text(stringResource(S.string.fl_cond_note), style = At.type.caption, color = c.textMuted)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // a field is used once
+                controllers.filter { o -> o.key == p.key || picks.none { it.key == o.key } }.forEach { o ->
+                    FilterPill(o.label, p.key == o.key, { if (p.key != o.key) change(i, ConditionPick(o.key)) })
+                }
+            }
+            if (ctl != null) {
+                Text(stringResource(S.string.fl_cond_is), style = At.type.label, color = c.text)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ctl.options.forEach { (v, label) ->
+                        FilterPill(label, v in p.values, { change(i, p.copy(values = if (v in p.values) p.values - v else p.values + v)) })
+                    }
+                }
+            }
         }
+        if (parts.none { it == null } && picks.size < minOf(FieldCondition.MAX, controllers.size)) {
+            TextButton(onClick = { picks = picks + ConditionPick() }) { Text(stringResource(S.string.fl_cond_more)) }
+        }
+        Text(stringResource(S.string.fl_cond_note), style = At.type.caption, color = c.textMuted)
     }
 }
 

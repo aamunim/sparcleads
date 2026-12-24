@@ -16,9 +16,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadRepository
@@ -36,6 +38,7 @@ import com.sparcleads.atracker.core.ui.SectionCard
 import com.sparcleads.atracker.core.ui.StatTile
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.ZoneId
+import kotlinx.coroutines.launch
 
 // WhatsApp opens in numbers (§2.41 6.6–6.7, D386): Home, a person's page and Reports → Calls.
 
@@ -74,7 +77,41 @@ internal fun WaHomeBody(d: WaMine, onFix: () -> Unit, onReport: () -> Unit) {
 internal fun WaReportSection(repo: LeadRepository, from: String, to: String, user: String?, zone: ZoneId) {
     val (data, error) = rememberWaReport(repo, from, to, user)
     error?.let { Banner(it, At.colors.danger, icon = AtIcons.TriangleAlert) }
-    data?.let { d -> SectionCard(stringResource(S.string.wao_rep_title)) { WaReportBody(d, zone, people = user == null) } }
+    val d = data ?: return
+    var exporting by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    if (exporting) {
+        val table = waTable(d, from, to)
+        ExportDialog(onDismiss = { exporting = false }) { format ->
+            exporting = false
+            scope.launch { ReportExport.share(context, table, "whatsapp-$from-$to", format) }
+        }
+    }
+    SectionCard(
+        stringResource(S.string.wao_rep_title),
+        action = if (d.total.opens > 0) stringResource(S.string.rpx_title) else null,
+        onAction = { exporting = true }
+    ) { WaReportBody(d, zone, people = user == null) }
+}
+
+/** The numbers as one table for Excel, PDF or CSV (D387). */
+@Composable
+private fun waTable(d: WaOpensReport, from: String, to: String): ReportTable {
+    val places = d.sources.associate { it.key to stringResource(waSource(it.key)) }
+    val parts = listOf(S.string.wao_x_total, S.string.wao_x_person, S.string.wao_x_day, S.string.wao_x_place, S.string.wao_x_template)
+        .map { stringResource(it) }
+    val header = listOf(
+        S.string.wao_x_part,
+        S.string.wao_x_name,
+        S.string.wao_t_opens,
+        S.string.wao_t_sent,
+        S.string.wao_t_called,
+        S.string.wao_t_estimated,
+        S.string.wao_t_unsure,
+        S.string.wao_t_replied
+    ).map { stringResource(it) }
+    return ReportTable(stringResource(S.string.wao_rep_title), "$from – $to", header, d.table(parts) { places[it] ?: it })
 }
 
 /** Team activity → a person: the same numbers inside their WhatsApp section. */

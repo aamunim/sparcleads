@@ -51,7 +51,7 @@ internal fun LeadPlacePicks(
     if (s.asksBranch && !rules.hidden("branch")) {
         CapText(stringResource(S.string.lead_branch) + star("branch"))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            s.branches.filter { it.active || it.id == form.branchId }.forEach { b ->
+            s.branches.filter { it.active && s.worksIn(it.id) || it.id == form.branchId }.forEach { b ->
                 val on = form.branchId == b.id
                 FilterPill(b.name, on, { onChange(form.withBranch(s, if (on) null else b.id)) }, icon = if (on) AtIcons.Check else null)
             }
@@ -60,7 +60,8 @@ internal fun LeadPlacePicks(
     }
     if (s.asksDepartment && !rules.hidden("department")) {
         val shown = s.departments.filter { d ->
-            (d.active || d.id == form.departmentId) && (form.branchId == null || d.branchId == null || d.branchId == form.branchId)
+            (d.active && s.worksIn(d.branchId) || d.id == form.departmentId) &&
+                (form.branchId == null || d.branchId == null || d.branchId == form.branchId)
         }
         if (shown.isNotEmpty()) {
             CapText(stringResource(S.string.lead_department) + star("department"))

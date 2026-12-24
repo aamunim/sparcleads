@@ -129,6 +129,18 @@ class StructureTest {
     }
 
     @Test
+    fun aMemberIsOfferedTheirOwnBranches() {
+        val mirpur = s.copy(mine = listOf("b1"))
+        assertEquals(listOf(true, false, true), listOf("b1", "b2", null).map(mirpur::worksIn))
+        assertTrue(s.worksIn("b2"))
+        assertTrue(mirpur.offers("c1", null, null))
+        assertTrue(mirpur.offers("c3", "b1", null))
+        assertFalse(s.copy(mine = listOf("b2")).offers("c1", null, null))
+        // the institution still has two, so a needed branch stays needed
+        assertTrue(mirpur.asksBranch)
+    }
+
+    @Test
     fun filtersAndTheFormCarryTheBranch() {
         val f = LeadFilters(branchIds = listOf("b1"), departmentIds = listOf("d1"))
         assertEquals(listOf("branch", "department"), f.active())
