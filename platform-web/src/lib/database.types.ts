@@ -2682,14 +2682,14 @@ isOneToOne: false
                   ]
                 },"lead_media": {
                   Row: {
-                    "call_id": string | null,"context": string,"created_at": string,"deleted_at": string | null,"deleted_by": string | null,"duration_sec": number,"id": string,"institution_id": string,"kind": string,"lead_id": string,"merged_from": string | null,"mime": string,"size_bytes": number,"storage_path": string,"uploaded_by": string | null
+                    "call_id": string | null,"context": string,"created_at": string,"deleted_at": string | null,"deleted_by": string | null,"duration_sec": number,"id": string,"institution_id": string,"kind": string,"lead_id": string,"merged_from": string | null,"mime": string,"segments": Json | null,"size_bytes": number,"storage_path": string,"transcript": string | null,"transcript_error": string | null,"transcript_next": string | null,"transcript_status": string,"transcript_tries": number,"uploaded_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "call_id"?: string | null,"context"?: string,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"duration_sec": number,"id": string,"institution_id": string,"kind"?: string,"lead_id": string,"merged_from"?: string | null,"mime"?: string,"size_bytes": number,"storage_path": string,"uploaded_by"?: string | null
+                    "call_id"?: string | null,"context"?: string,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"duration_sec": number,"id": string,"institution_id": string,"kind"?: string,"lead_id": string,"merged_from"?: string | null,"mime"?: string,"segments"?: Json | null,"size_bytes": number,"storage_path": string,"transcript"?: string | null,"transcript_error"?: string | null,"transcript_next"?: string | null,"transcript_status"?: string,"transcript_tries"?: number,"uploaded_by"?: string | null
                   }
                   Update: {
-                    "call_id"?: string | null,"context"?: string,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"duration_sec"?: number,"id"?: string,"institution_id"?: string,"kind"?: string,"lead_id"?: string,"merged_from"?: string | null,"mime"?: string,"size_bytes"?: number,"storage_path"?: string,"uploaded_by"?: string | null
+                    "call_id"?: string | null,"context"?: string,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"duration_sec"?: number,"id"?: string,"institution_id"?: string,"kind"?: string,"lead_id"?: string,"merged_from"?: string | null,"mime"?: string,"segments"?: Json | null,"size_bytes"?: number,"storage_path"?: string,"transcript"?: string | null,"transcript_error"?: string | null,"transcript_next"?: string | null,"transcript_status"?: string,"transcript_tries"?: number,"uploaded_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -6671,6 +6671,9 @@ isOneToOne: false
 "leads_next_call_counts":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"leads_said":
+{ Args: { "p_words": string }; Returns: string[]
+                           },
 "level_courses_set":
 { Args: { "p_course_ids": (string)[],"p_level_id": string }; Returns: number
                            },
@@ -6754,6 +6757,15 @@ isOneToOne: false
                            },
 "mark_tour_seen":
 { Args: { "p_key": string,"p_version": number }; Returns: undefined
+                           },
+"media_worker_claim":
+{ Args: { "p_has_key": boolean }; Returns: Json
+                           },
+"media_worker_done":
+{ Args: { "p_again"?: boolean,"p_error"?: string,"p_id": string,"p_seconds"?: number,"p_segments"?: Json,"p_text": string }; Returns: undefined
+                           },
+"media_worker_trashed":
+{ Args: { "p_paths": (string)[] }; Returns: undefined
                            },
 "member_scope_save":
 { Args: { "p_branch_ids": (string)[],"p_department_ids": (string)[],"p_user_id": string }; Returns: Json
@@ -8007,6 +8019,9 @@ isOneToOne: false
                            },
 "voice_notes_link":
 { Args: { "p_call": string,"p_ids": (string)[] }; Returns: number
+                           },
+"voice_transcript_retry":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "void_payment":
 { Args: { "p_id": string,"p_reason": string }; Returns: undefined

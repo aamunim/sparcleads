@@ -433,6 +433,7 @@ private fun meterName(meter: String): String = when (meter) {
     "open_leads" -> stringResource(S.string.plan_m_open_leads)
     "branches" -> stringResource(S.string.plan_m_branches)
     "levels" -> stringResource(S.string.plan_m_levels)
+    "voice_month" -> stringResource(S.string.plan_m_voice)
     "sms_month" -> stringResource(S.string.plan_m_sms)
     else -> meter
 }

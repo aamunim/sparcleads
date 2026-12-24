@@ -109,3 +109,7 @@ verify_jwt = false
 # Settings → Email in the app; email_admin_get() checks the person's own token (D367).
 [functions.email-domain]
 verify_jwt = false
+
+# Woken by private.media_kick() (cron media-worker and right after a voice note arrives) with the shared secret header (D370).
+[functions.media-worker]
+verify_jwt = false

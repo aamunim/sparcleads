@@ -96,6 +96,7 @@ internal fun VoiceSettingsBody(
                     }
                 }
             }
+            Text(stringResource(S.string.vcs_text), style = At.type.bodySmall, color = At.colors.textMuted)
             Text(stringResource(S.string.vcs_who), style = At.type.bodySmall, color = At.colors.textMuted)
         }
     }

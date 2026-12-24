@@ -76,7 +76,7 @@ export function dhakaTime(iso: string | null | undefined): string {
 }
 
 /** The plan meters the database knows (private.plan_meters, §8.2 item 4). */
-export const PLAN_METERS = ['members', 'open_leads', 'branches', 'levels', 'sms_month'] as const;
+export const PLAN_METERS = ['members', 'open_leads', 'branches', 'levels', 'sms_month', 'voice_month'] as const;
 
 /** Plan form fields max_<meter> and mode_<meter> to the limits object; an empty max means no limit. */
 export function planLimitsFromForm(

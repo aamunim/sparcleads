@@ -11,6 +11,12 @@ import kotlinx.serialization.json.intOrNull
 
 // Voice notes on a lead (§2.44, D369).
 
+/** One line of a transcript: from [s] to [e], in seconds. */
+@Serializable
+data class VoiceSegment(val s: Double = 0.0, val e: Double = 0.0, val t: String = "") {
+    val fromMs: Int get() = (s * 1000).toInt()
+}
+
 @Serializable
 data class VoiceNote(
     val id: String,
@@ -21,6 +27,9 @@ data class VoiceNote(
     @SerialName("size_bytes") val sizeBytes: Int = 0,
     val at: String,
     val by: String? = null,
+    /** off, pending, done, failed or limit (D370). */
+    val transcript: String = "off",
+    val segments: List<VoiceSegment> = emptyList(),
     @SerialName("can_delete") val canDelete: Boolean = false
 )
 
@@ -29,6 +38,8 @@ data class VoiceNote(
 data class LeadVoiceNotes(
     @SerialName("can_record") val canRecord: Boolean = false,
     @SerialName("max_minutes") val maxMinutes: Int = 10,
+    /** New voice notes get a transcript here. */
+    val transcripts: Boolean = false,
     val notes: List<VoiceNote> = emptyList()
 )
 
@@ -61,7 +72,9 @@ data class VoiceRow(
     val path: String?,
     val canDelete: Boolean,
     val waiting: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val transcript: String = "off",
+    val segments: List<VoiceSegment> = emptyList()
 )
 
 object VoiceNotes {
@@ -77,13 +90,29 @@ object VoiceNotes {
     private fun time(iso: String): Instant = runCatching { OffsetDateTime.parse(iso).toInstant() }
         .recoverCatching { Instant.parse(iso) }.getOrDefault(Instant.EPOCH)
 
+    /** The transcript line that is said at [ms]; -1 before the first one. */
+    fun line(segments: List<VoiceSegment>, ms: Int): Int = segments.indexOfLast { it.fromMs <= ms }
+
     /** What the lead page lists, newest first. A recording that just arrived shows once, from the server. */
     fun rows(sent: List<VoiceNote>, waiting: List<WaitingVoice>, leadId: String): List<VoiceRow> {
         val known = sent.map { it.id }.toSet()
         val here = waiting.filter { it.leadId == leadId && it.id !in known }.map {
             VoiceRow(it.id, it.context, it.callId, it.durationSec, it.at, null, null, canDelete = true, waiting = true, error = it.error)
         }
-        val there = sent.map { VoiceRow(it.id, it.context, it.callId, it.durationSec, it.at, it.by, it.path, it.canDelete) }
+        val there = sent.map {
+            VoiceRow(
+                it.id,
+                it.context,
+                it.callId,
+                it.durationSec,
+                it.at,
+                it.by,
+                it.path,
+                it.canDelete,
+                transcript = it.transcript,
+                segments = it.segments
+            )
+        }
         return (here + there).sortedByDescending { time(it.at) }
     }
 

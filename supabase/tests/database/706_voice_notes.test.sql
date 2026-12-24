@@ -38,7 +38,7 @@ grant all on k to authenticated;
 
 set local role authenticated;
 select pg_temp.me('b');
-select is(public.lead_voice_notes(pg_temp.lead(1)) - 'folder', '{"can_record": true, "max_minutes": 10, "notes": []}'::jsonb, 'on from the start, 10 minutes');
+select is(public.lead_voice_notes(pg_temp.lead(1)) - 'folder' - 'transcripts', '{"can_record": true, "max_minutes": 10, "notes": []}'::jsonb, 'on from the start, 10 minutes');
 select ok(public.lead_media_add_ok(pg_temp.path(1, 1)), 'the lead''s person may upload');
 select ok(not public.lead_media_add_ok(replace(pg_temp.path(1, 1), '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222')), 'not into another institution');
 select ok(not public.lead_media_add_ok(replace(pg_temp.path(1, 1), '.m4a', '.exe')), 'only a recording');

@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,8 +31,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -52,6 +55,7 @@ import com.sparcleads.atracker.core.ui.FilterPill
 import com.sparcleads.atracker.core.ui.IconAction
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.ZoneId
+import kotlinx.coroutines.delay
 
 /** The recorder and player of the leads area; recording and playing pause when the app leaves the screen. */
 @Composable
@@ -72,6 +76,16 @@ internal fun rememberVoiceRows(desk: VoiceDesk, leadId: String, reload: Any?): L
     val waiting by desk.store.waiting.collectAsState()
     val sent by desk.store.sent.collectAsState()
     LaunchedEffect(leadId, sent, reload) { desk.load(leadId) }
+    // the text of a new voice note comes within a minute or two
+    val writing = desk.leads[leadId]?.let { l -> l.transcripts && l.notes.any { it.transcript == "pending" } } == true
+    LaunchedEffect(leadId, writing) {
+        if (writing) {
+            repeat(10) {
+                delay(15_000)
+                desk.load(leadId)
+            }
+        }
+    }
     return VoiceNotes.rows(desk.leads[leadId]?.notes.orEmpty(), waiting, leadId)
 }
 
@@ -221,7 +235,11 @@ internal fun VoiceLine(
     onSeek: (Int) -> Unit,
     onFaster: () -> Unit,
     onDelete: (() -> Unit)?,
-    onAgain: () -> Unit
+    onAgain: () -> Unit,
+    /** The institution gets transcripts, so a missing one is explained. */
+    transcripts: Boolean = false,
+    onLine: (Int) -> Unit = {},
+    onWrite: () -> Unit = {}
 ) {
     val c = At.colors
     val length = playing?.durationMs?.takeIf { it > 0 } ?: (row.durationSec * 1000)
@@ -274,11 +292,58 @@ internal fun VoiceLine(
                     Icon(AtIcons.Clock, null, Modifier.size(14.dp), tint = c.warn.fg)
                     Text(stringResource(S.string.voice_uploading), style = At.type.bodySmall, color = c.warn.fg)
                 }
+                else -> Transcript(row, playing, transcripts, onLine, onWrite)
             }
         }
         if (onDelete != null) IconAction(AtIcons.Trash2, stringResource(S.string.voice_delete), onDelete, tint = c.textMuted)
     }
 }
+
+/** What was said, line by line with its time; a tap plays from there and the line being said is marked. */
+@Composable
+private fun Transcript(row: VoiceRow, playing: VoicePlaying?, on: Boolean, onLine: (Int) -> Unit, onWrite: () -> Unit) {
+    val c = At.colors
+    var all by remember(row.id) { mutableStateOf(false) }
+    if (row.segments.isNotEmpty()) {
+        val now = if (playing != null && !playing.loading) VoiceNotes.line(row.segments, playing.positionMs) else -1
+        // the marked line is always among the lines that show
+        val shown = if (all || row.segments.size <= LINES + 1 || now >= LINES) row.segments else row.segments.take(LINES)
+        shown.forEachIndexed { i, line ->
+            Row(
+                Modifier.fillMaxWidth().clip(AtShape.control).background(if (i == now) c.info.bg else Color.Transparent)
+                    .clickable(role = Role.Button) { onLine(line.fromMs) }.padding(horizontal = 6.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    VoiceNotes.clock(line.fromMs / 1000),
+                    style = At.type.caption.copy(lineHeight = At.type.bodySmall.lineHeight),
+                    color = c.textMuted
+                )
+                Text(line.t, style = At.type.bodySmall, color = if (i == now) c.info.fg else c.textBody)
+            }
+        }
+        if (row.segments.size > shown.size || all) {
+            TextButton(onClick = { all = !all }) { Text(stringResource(if (all) S.string.lp_view_less else S.string.voice_text_all)) }
+        }
+        return
+    }
+    if (!on) return
+    when (row.transcript) {
+        "pending" -> Text(stringResource(S.string.voice_text_pending), style = At.type.bodySmall, color = c.textMuted)
+        "done" -> Text(stringResource(S.string.voice_text_empty), style = At.type.bodySmall, color = c.textMuted)
+        "limit" -> Text(stringResource(S.string.voice_text_limit), style = At.type.bodySmall, color = c.textMuted)
+        else -> Row(verticalAlignment = Alignment.CenterVertically) {
+            if (row.transcript == "failed") {
+                Text(stringResource(S.string.voice_text_failed), Modifier.weight(1f), style = At.type.bodySmall, color = c.textMuted)
+            }
+            TextButton(onClick = onWrite) {
+                Text(stringResource(if (row.transcript == "failed") S.string.voice_again else S.string.voice_text_write))
+            }
+        }
+    }
+}
+
+private const val LINES = 3
 
 private fun speedText(speed: Float) = (if (speed % 1f == 0f) speed.toInt().toString() else speed.toString()) + "×"
 
@@ -309,7 +374,10 @@ internal fun VoiceEntry(desk: VoiceDesk, leadId: String, row: VoiceRow, zone: Zo
         } else {
             null
         },
-        onAgain = { desk.store.again(row.id) }
+        onAgain = { desk.store.again(row.id) },
+        transcripts = desk.leads[leadId]?.transcripts == true,
+        onLine = { desk.playFrom(row.id, row.path, it) },
+        onWrite = { desk.writeText(leadId, row.id) }
     )
     if (asking) {
         AlertDialog(

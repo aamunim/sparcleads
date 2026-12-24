@@ -97,6 +97,7 @@ class VoiceDesk(context: Context, private val repo: LeadRepository) : ViewModel(
     private var before = 0L
     private var focus: AudioFocusRequest? = null
     private var recordedAt: String = ""
+    private var startAt = 0
 
     init {
         store.load()
@@ -269,7 +270,9 @@ class VoiceDesk(context: Context, private val repo: LeadRepository) : ViewModel(
         if (now?.id == id && now.loading) return
         if (draft?.phase == VoicePhase.Recording) pause()
         val speed = now?.speed ?: 1f
+        val from = startAt
         stopPlaying()
+        startAt = from
         playing = VoicePlaying(id, speed = speed)
         playJob = viewModelScope.launch {
             val source = if (draft?.id == id) Result.success(file(id)) else store.file(repo, id, path)
@@ -296,7 +299,22 @@ class VoiceDesk(context: Context, private val repo: LeadRepository) : ViewModel(
                 playing = playing?.copy(playing = false, positionMs = 0)
                 it.seekTo(0)
             }
-            run(next, state.copy(loading = false, durationMs = next.duration))
+            if (startAt > 0) next.seekTo(startAt)
+            run(next, state.copy(loading = false, durationMs = next.duration, positionMs = startAt))
+            startAt = 0
+        }
+    }
+
+    /** Plays from a line of the transcript. */
+    fun playFrom(id: String, path: String?, ms: Int) {
+        val s = playing
+        val p = player
+        if (s?.id == id && p != null) {
+            seek(ms)
+            if (!s.playing) run(p, s.copy(positionMs = ms))
+        } else {
+            startAt = ms
+            toggle(id, path)
         }
     }
 
@@ -332,6 +350,7 @@ class VoiceDesk(context: Context, private val repo: LeadRepository) : ViewModel(
         player?.release()
         player = null
         playing = null
+        startAt = 0
     }
 
     // ------------------------------------------------------------------------------------ the rows
@@ -347,6 +366,12 @@ class VoiceDesk(context: Context, private val repo: LeadRepository) : ViewModel(
                 deleted = leadId to row.id
                 load(leadId)
             }.onFailure { problem = S.string.voice_not_deleted }
+        }
+    }
+
+    fun writeText(leadId: String, id: String) {
+        viewModelScope.launch {
+            repo.voiceTranscript(id).onSuccess { load(leadId) }.onFailure { problem = S.string.voice_not_deleted }
         }
     }
 
