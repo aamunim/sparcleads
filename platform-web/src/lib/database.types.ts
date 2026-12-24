@@ -6728,7 +6728,7 @@ isOneToOne: false
 { Args: { "p_lead_id": string,"p_limit"?: number }; Returns: Json
                            },
 "lead_visible":
-{ Args: { "p_assigned_to": string,"p_banked_at": string,"p_course_ids": (string)[],"p_created_by": string,"p_deleted_at": string,"p_institution_id": string,"p_merged_into": string }; Returns: boolean
+{ Args: { "p_assigned_to": string,"p_banked_at": string,"p_branch_id": string,"p_course_ids": (string)[],"p_created_by": string,"p_deleted_at": string,"p_institution_id": string,"p_merged_into": string }; Returns: boolean
                            },
 "lead_visits_of":
 { Args: { "p_lead_id": string }; Returns: Json
@@ -6994,6 +6994,9 @@ isOneToOne: false
 "my_unread_counts":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"my_wa_today":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "no_contact_counts":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -7056,6 +7059,9 @@ isOneToOne: false
                            },
 "otp_login_start":
 { Args: { "p_ip": string,"p_phone": string }; Returns: Json
+                           },
+"own_fields_match":
+{ Args: { "p_custom": Json,"p_picks": Json }; Returns: boolean
                            },
 "paper_file_ok":
 { Args: { "p_name": string }; Returns: boolean
@@ -8129,6 +8135,9 @@ isOneToOne: false
                            },
 "void_payment":
 { Args: { "p_id": string,"p_reason": string }; Returns: undefined
+                           },
+"wa_opens_report":
+{ Args: { "p_from": string,"p_to": string,"p_user"?: string }; Returns: Json
                            },
 "waitlist_add":
 { Args: { "p_batch_id"?: string,"p_course_id": string,"p_lead_id": string,"p_note"?: string }; Returns: Json

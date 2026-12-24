@@ -273,6 +273,7 @@ import com.sparcleads.atracker.core.model.WaLog
 import com.sparcleads.atracker.core.model.WaMine
 import com.sparcleads.atracker.core.model.WaOpen
 import com.sparcleads.atracker.core.model.WaOpenSummary
+import com.sparcleads.atracker.core.model.WaOpensReport
 import com.sparcleads.atracker.core.model.WaReport
 import com.sparcleads.atracker.core.model.WaitingFile
 import com.sparcleads.atracker.core.model.WaitlistEntry
@@ -3900,7 +3901,7 @@ class LeadRepository(private val api: SupabaseRpc) {
     )
 
     /** Opens in numbers (D386): everybody's I may see, or one person's. */
-    suspend fun waReport(from: String, to: String, user: String? = null): Result<WaReport> = api.rpc(
+    suspend fun waReport(from: String, to: String, user: String? = null): Result<WaOpensReport> = api.rpc(
         "wa_opens_report",
         buildJsonObject {
             put("p_from", from)

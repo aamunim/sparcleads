@@ -26,7 +26,7 @@ import com.sparcleads.atracker.core.data.WaOpens
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.WaCounts
 import com.sparcleads.atracker.core.model.WaMine
-import com.sparcleads.atracker.core.model.WaReport
+import com.sparcleads.atracker.core.model.WaOpensReport
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtIcons
 import com.sparcleads.atracker.core.ui.AtShape
@@ -87,8 +87,8 @@ internal fun WaPersonOpens(repo: LeadRepository, userId: String, from: String, t
 }
 
 @Composable
-private fun rememberWaReport(repo: LeadRepository, from: String, to: String, user: String?): Pair<WaReport?, String?> {
-    var state by remember(from, to, user) { mutableStateOf<Pair<WaReport?, String?>>(null to null) }
+private fun rememberWaReport(repo: LeadRepository, from: String, to: String, user: String?): Pair<WaOpensReport?, String?> {
+    var state by remember(from, to, user) { mutableStateOf<Pair<WaOpensReport?, String?>>(null to null) }
     LaunchedEffect(from, to, user) {
         repo.waReport(from, to, user).onSuccess { state = it to null }.onFailure { state = null to it.message }
     }
@@ -96,7 +96,7 @@ private fun rememberWaReport(repo: LeadRepository, from: String, to: String, use
 }
 
 @Composable
-internal fun WaReportBody(d: WaReport, zone: ZoneId, people: Boolean) {
+internal fun WaReportBody(d: WaOpensReport, zone: ZoneId, people: Boolean) {
     val c = At.colors
     val t = d.total
     if (t.opens == 0) {

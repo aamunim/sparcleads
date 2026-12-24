@@ -14,7 +14,7 @@ import com.sparcleads.atracker.core.model.WaDay
 import com.sparcleads.atracker.core.model.WaMine
 import com.sparcleads.atracker.core.model.WaOpen
 import com.sparcleads.atracker.core.model.WaOpenSummary
-import com.sparcleads.atracker.core.model.WaReport
+import com.sparcleads.atracker.core.model.WaOpensReport
 import com.sparcleads.atracker.core.model.WaTemplateRef
 import com.sparcleads.atracker.core.model.WaUnsure
 import com.sparcleads.atracker.core.ui.AppTheme
@@ -119,7 +119,7 @@ class WaOpensShots {
         Column(Modifier.padding(16.dp)) {
             SectionCard("WhatsApp") {
                 WaReportBody(
-                    WaReport(
+                    WaOpensReport(
                         total = WaCounts(opens = 24, sent = 11, called = 4, estimated = 3, unknown = 6, replied = 8),
                         people = listOf(
                             WaCounts("u1", "করিম", opens = 17, sent = 9, called = 2),

@@ -131,7 +131,7 @@ data class WaUnsure(
 @Serializable
 data class WaToday(val opens: Int = 0, val sent: Int = 0)
 
-/** Opens in numbers (D386): the whole, or one person, day, place or template ([key], [name]) of a [WaReport]. */
+/** Opens in numbers (D386): the whole, or one person, day, place or template ([key], [name]) of a [WaOpensReport]. */
 @Serializable
 data class WaCounts(
     val key: String = "",
@@ -152,7 +152,7 @@ data class WaCounts(
 
 /** `wa_opens_report`: a period's opens, added up and by person, day, place and template. */
 @Serializable
-data class WaReport(
+data class WaOpensReport(
     val total: WaCounts = WaCounts(),
     val people: List<WaCounts> = emptyList(),
     val days: List<WaCounts> = emptyList(),
