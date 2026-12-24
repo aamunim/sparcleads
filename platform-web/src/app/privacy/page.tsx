@@ -14,7 +14,7 @@ export default function PrivacyPage() {
   return (
     <main>
       <h1>Privacy policy</h1>
-      <p className="muted">Admission Tracker · last updated 23 December 2026</p>
+      <p className="muted">Admission Tracker · last updated 24 December 2026</p>
 
       <h2>Who we are</h2>
       <p>
@@ -60,16 +60,23 @@ export default function PrivacyPage() {
         <li>
           <strong>Notifications:</strong> to tell you about leads, calls and hand overs.
         </li>
+        <li>
+          <strong>Microphone:</strong> only while you record a voice note yourself. It stops when you leave the app or a
+          call comes in. The recording waits on your phone until it has been sent, and is then removed from it. Phone
+          calls are never recorded.
+        </li>
       </ul>
       <p>
-        Pictures and files are taken only from the ones you choose; a file you add to an email is kept with that email. Fingerprint or face unlock is checked by your phone; we never
+        Pictures and files are taken only from the ones you choose; a file you add to an email is kept with that email, and a
+        photo is taken with your phone&apos;s own camera app. Fingerprint or face unlock is checked by your phone; we never
         receive it. The app does not read your location or SMS.
       </p>
 
       <h2>Applicants and guardians</h2>
       <p>
         An institution records applicants and their guardians: names, phone numbers, email, area, studies, notes, call
-        results, tests, admissions and fee payments. This information belongs to the institution. Ask that institution to
+        results, tests, admissions and fee payments. Staff can also keep a spoken note about an applicant, its written
+        text, and photos, PDFs or audio files, such as papers. This information belongs to the institution. Ask that institution to
         see, correct or delete it. It comes from:
       </p>
       <ul>
@@ -78,6 +85,36 @@ export default function PrivacyPage() {
         <li>
           only if the institution connects them: a form you filled in on Facebook, a Google Sheet (for example the answers
           to a Google Form), or the institution&apos;s own website or software.
+        </li>
+      </ul>
+
+      <h2>Voice notes and files</h2>
+      <ul>
+        <li>
+          Staff who can see the applicant can play a voice note. A deleted voice note can be brought back for 30 days, then
+          its audio is removed.
+        </li>
+        <li>
+          Only if the institution turns on transcripts, the audio is sent to ElevenLabs, which turns speech into text. The
+          text is kept with the voice note.
+        </li>
+        <li>
+          Files on an applicant can be added only when the institution has connected its own Google Drive. A file passes
+          through our server and is then kept in that Drive, in a folder with the applicant&apos;s name and the last four
+          digits of the phone number, or the student ID. The institution decides who else can open that Drive.
+        </li>
+        <li>
+          In that Google account we can see and change only the folders and files this service made itself. We use this
+          access only to save, show and remove these files, and keep the account&apos;s email address and the permission
+          until the institution disconnects. We do not use it for advertising or to train AI, and our support staff open these files only
+          with the institution&apos;s permission. Our use of
+          information received from Google follows the{' '}
+          <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
+          including the Limited Use requirements.
+        </li>
+        <li>
+          A removed file goes to the bin of that Drive, where Google keeps it for up to 30 days. After disconnecting, files
+          stay in the institution&apos;s Drive.
         </li>
       </ul>
 
@@ -138,6 +175,8 @@ export default function PrivacyPage() {
           AI services (Anthropic or Google) that help with summaries and suggestions. Phone numbers and email addresses are
           hidden from them;
         </li>
+        <li>ElevenLabs, for the written text of voice notes. It gets the audio as it was spoken;</li>
+        <li>the institution&apos;s own Google Drive, for files on applicants;</li>
         <li>
           places the institution sends its own data to: a Google Sheet or its own software. What happens there is the
           institution&apos;s responsibility.
@@ -152,7 +191,7 @@ export default function PrivacyPage() {
       <p>
         While the institution uses the service. When an institution closes its account it can download its data, and the
         data is then deleted on the schedule shown to it. Some things go sooner: a form sent on the website that did not
-        become an applicant after 30 days, codes sent by SMS after 7 days, and the record of a browser that opened an
+        become an applicant after 30 days, a deleted voice note after 30 days, codes sent by SMS after 7 days, and the record of a browser that opened an
         applicant&apos;s page 90 days after it ends.
       </p>
 
@@ -207,9 +246,13 @@ export default function PrivacyPage() {
           <li>
             <strong>ফোন ও নোটিফিকেশন:</strong> Call চাপলে কল করতে, আর লিড, কল ও হস্তান্তরের খবর দিতে।
           </li>
+          <li>
+            <strong>মাইক্রোফোন:</strong> শুধু আপনি নিজে ভয়েস নোট রেকর্ড করার সময়। অ্যাপ থেকে বের হলে বা কল এলে রেকর্ড থেমে যায়।
+            পাঠানো না হওয়া পর্যন্ত রেকর্ড ফোনে থাকে, তারপর ফোন থেকে মুছে যায়। ফোনের কল কখনো রেকর্ড হয় না।
+          </li>
         </ul>
         <p>
-          ছবি ও ফাইল শুধু আপনি যেগুলো বেছে নেন সেগুলোই নেওয়া হয়। অ্যাপ আপনার অবস্থান (location) বা SMS পড়ে না। আঙুলের ছাপ বা
+          ছবি ও ফাইল শুধু আপনি যেগুলো বেছে নেন সেগুলোই নেওয়া হয়; নতুন ছবি তোলা হয় ফোনের নিজের ক্যামেরা অ্যাপে। অ্যাপ আপনার অবস্থান (location) বা SMS পড়ে না। আঙুলের ছাপ বা
           মুখ ফোনেই যাচাই হয়, আমরা পাই না।
         </p>
         <p>
@@ -217,6 +260,20 @@ export default function PrivacyPage() {
           পরীক্ষা, ভর্তি ও ফি-র তথ্য রাখে। এগুলো আসে প্রতিষ্ঠানের কর্মী ও রেফারকারীর কাছ থেকে, আমাদের ওয়েবসাইটে প্রতিষ্ঠানের
           ভর্তি ফর্ম থেকে, আর প্রতিষ্ঠান যুক্ত করলে Facebook-এর ফর্ম, Google Sheet বা তাদের নিজের ওয়েবসাইট থেকে। তথ্য দেখতে,
           ঠিক করতে বা মুছতে সেই প্রতিষ্ঠানকে বলুন।
+        </p>
+        <p>
+          <strong>ভয়েস নোট ও ফাইল:</strong> কর্মীরা আবেদনকারী সম্পর্কে মুখে বলা নোট, তার লেখা রূপ, আর কাগজের ছবি, PDF বা অডিও রাখতে
+          পারে। আবেদনকারীকে যে কর্মী দেখতে পায় সে ভয়েস নোট শুনতে পারে; মুছলে ৩০ দিন পর্যন্ত ফেরানো যায়, তারপর অডিও মুছে যায়। প্রতিষ্ঠান
+          &ldquo;ভয়েস নোট লেখা&rdquo; চালু করলেই কেবল অডিও ElevenLabs-এ যায়, তারা কথাকে লেখা বানায়।
+        </p>
+        <p>
+          <strong>গুগল ড্রাইভ:</strong> প্রতিষ্ঠান নিজের Google Drive যুক্ত করলেই কেবল আবেদনকারীর ফাইল রাখা যায়। ফাইল আমাদের সার্ভার হয়ে
+          সেই ড্রাইভে থাকে, আবেদনকারীর নাম ও ফোন নম্বরের শেষ চার সংখ্যা (বা শিক্ষার্থী আইডি) লেখা ফোল্ডারে। সেই ড্রাইভ আর কে খুলতে পারবে তা
+          প্রতিষ্ঠান ঠিক করে। ঐ Google অ্যাকাউন্টে আমরা শুধু এই সেবার বানানো ফোল্ডার ও ফাইল দেখতে ও বদলাতে পারি, আর তা করি শুধু ফাইল রাখতে,
+          দেখাতে ও সরাতে। বিজ্ঞাপনে বা AI শেখাতে এগুলো ব্যবহার করি না, আর আমাদের সাপোর্ট টিম ফাইল খোলে শুধু প্রতিষ্ঠানের অনুমতিতে। অ্যাকাউন্টের ইমেইল আর অনুমতি রাখা হয়
+          বিচ্ছিন্ন করা পর্যন্ত। Google থেকে পাওয়া তথ্য আমরা{' '}
+          <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>{' '}
+          (Limited Use-সহ) মেনে ব্যবহার করি। সরানো ফাইল ড্রাইভের ট্র্যাশে সর্বোচ্চ ৩০ দিন থাকে। বিচ্ছিন্ন করলে ফাইল প্রতিষ্ঠানের ড্রাইভেই থেকে যায়।
         </p>
         <p>
           <strong>আবেদনকারীর নিজের পাতা:</strong> প্রতিষ্ঠান একটি ব্যক্তিগত লিংক পাঠাতে পারে। লিংক যার কাছে আছে সে প্রথম নাম,
@@ -244,12 +301,12 @@ export default function PrivacyPage() {
           তথ্য দেখতে পান আপনার প্রতিষ্ঠানের লোক, ভূমিকা অনুযায়ী। সাপোর্ট টিম শুধু প্রতিষ্ঠানের অনুমতিতে দেখে, আর তা লগে
           থাকে। আমাদের হয়ে কাজ করে: ডাটাবেস ও ফাইলের হোস্টিং (Supabase), ওয়েবসাইটের হোস্টিং (Vercel), নোটিফিকেশনের জন্য Google
           Firebase, আর প্রতিষ্ঠান চালু করলে তাদের বাছাই করা SMS ও ইমেইল কোম্পানি, পেমেন্ট কোম্পানি (bKash, Nagad, SSLCommerz) আর
-          AI সেবা (Anthropic বা Google; ফোন নম্বর ও ইমেইল লুকিয়ে)। প্রতিষ্ঠান চাইলে নিজের তথ্য Google Sheet বা নিজের সফটওয়্যারেও পাঠাতে পারে; সেখানকার দায়িত্ব প্রতিষ্ঠানের। এসব
+          AI সেবা (Anthropic বা Google; ফোন নম্বর ও ইমেইল লুকিয়ে), ভয়েস নোটের লেখার জন্য ElevenLabs (যা বলা হয়েছে হুবহু সেই অডিও পায়) আর প্রতিষ্ঠানের নিজের Google Drive। প্রতিষ্ঠান চাইলে নিজের তথ্য Google Sheet বা নিজের সফটওয়্যারেও পাঠাতে পারে; সেখানকার দায়িত্ব প্রতিষ্ঠানের। এসব
           কোম্পানির কেউ কেউ তথ্য বাংলাদেশের বাইরে রাখে। আমরা তথ্য বিক্রি করি না, বিজ্ঞাপনে ব্যবহার করি না।
         </p>
         <p>
           প্রতিষ্ঠান যতদিন সেবা ব্যবহার করে ততদিন তথ্য থাকে; অ্যাকাউন্ট বন্ধ করলে জানানো সময়সূচি অনুযায়ী মুছে যায়। কিছু জিনিস আগেই
-          মোছে: ওয়েবসাইটের যে ফর্ম থেকে আবেদনকারী তৈরি হয়নি ৩০ দিন পর, SMS-এ পাঠানো কোড ৭ দিন পর, আর যে ব্রাউজারে আবেদনকারীর পাতা
+          মোছে: ওয়েবসাইটের যে ফর্ম থেকে আবেদনকারী তৈরি হয়নি ৩০ দিন পর, মুছে দেওয়া ভয়েস নোট ৩০ দিন পর, SMS-এ পাঠানো কোড ৭ দিন পর, আর যে ব্রাউজারে আবেদনকারীর পাতা
           খোলা হয়েছিল তার রেকর্ড মেয়াদ শেষের ৯০ দিন পর।
         </p>
         <p>
