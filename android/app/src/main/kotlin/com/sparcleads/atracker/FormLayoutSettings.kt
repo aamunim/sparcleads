@@ -63,6 +63,7 @@ import com.sparcleads.atracker.core.ui.Segmented
 import com.sparcleads.atracker.core.ui.TextButton
 import com.sparcleads.atracker.feature.leads.LeadFieldLabels
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -73,7 +74,6 @@ import kotlinx.serialization.json.jsonPrimitive
 
 private val APP_FORMS = listOf("add_lead", "edit_lead")
 private val WEB_FORMS = listOf("public_apply", "public_refer")
-private val LEAD_FORMS = listOf("add_lead", "edit_lead")
 
 /** The form on the applicant's own page (D316): only fields, no junk protection or texts. */
 private const val SELF_FORM = "self_form"
@@ -293,7 +293,7 @@ internal fun FormDraft.toLayout(s: FormSettings): JsonObject {
 fun FormEditScreen(leads: LeadRepository, formKey: String, onBack: () -> Unit) {
     var settings by remember { mutableStateOf<FormSettings?>(null) }
     var defs by remember { mutableStateOf<List<FieldDef>>(emptyList()) }
-    var courses by remember { mutableStateOf<List<LookupItem>>(emptyList()) }
+    var choices by remember { mutableStateOf<Map<String, List<LookupItem>>>(emptyMap()) }
     var loaded by remember { mutableStateOf<FormDraft?>(null) }
     var draft by remember { mutableStateOf<FormDraft?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -309,7 +309,7 @@ fun FormEditScreen(leads: LeadRepository, formKey: String, onBack: () -> Unit) {
             else -> "lead"
         }
         val f = leads.fieldsList(entity).getOrNull().orEmpty()
-        if (formKey in LEAD_FORMS) courses = leads.lookups().getOrNull()?.courses.orEmpty()
+        choices = conditionChoices(leads, formKey)
         leads.formSettings(formKey).onSuccess { s ->
             defs = f
             settings = s
@@ -364,7 +364,7 @@ fun FormEditScreen(leads: LeadRepository, formKey: String, onBack: () -> Unit) {
         } else {
             null
         },
-        courses = courses
+        choices = choices
     )
 }
 
@@ -387,7 +387,8 @@ internal fun FormEditBody(
     onBack: () -> Unit,
     startTab: String? = null,
     consent: (@Composable () -> Unit)? = null,
-    courses: List<LookupItem> = emptyList()
+    /** What a condition can pick in the form's built-in fields (D384), by field key. */
+    choices: Map<String, List<LookupItem>> = emptyMap()
 ) {
     val c = At.colors
     val isPublic = formKey in WEB_FORMS
@@ -451,7 +452,7 @@ internal fun FormEditBody(
             if (error != null) Banner(error, c.danger, icon = AtIcons.TriangleAlert)
             if (tabs.size > 1) Segmented(tabs, tab, { tab = it })
             when (tab) {
-                "fields" -> FieldsTab(formKey, settings, defs, draft, courses, onChange)
+                "fields" -> FieldsTab(formKey, settings, defs, draft, choices, onChange)
                 "protect" -> ProtectTab(settings, draft, problem, test, onChange, onTest)
                 else -> TextsTab(draft, onChange, consent)
             }
@@ -467,7 +468,7 @@ private fun FieldsTab(
     s: FormSettings,
     defs: List<FieldDef>,
     d: FormDraft,
-    courses: List<LookupItem>,
+    choices: Map<String, List<LookupItem>>,
     onChange: (FormDraft) -> Unit
 ) {
     val c = At.colors
@@ -555,7 +556,7 @@ private fun FieldsTab(
                             extra = {
                                 if (mode != FieldMode.HIDDEN) {
                                     FieldExtras(
-                                        condition = cond?.let { conditionText(it, byKey, courses, bangla) },
+                                        condition = cond?.let { conditionText(it, formKey, byKey, choices, bangla) },
                                         controls = d.dependents(f.key).isNotEmpty(),
                                         sectionStart = f.key in d.sections,
                                         onCondition = { conditionFor = f.key },
@@ -591,7 +592,7 @@ private fun FieldsTab(
             ConditionSheet(
                 field = f,
                 current = d.conditions[key],
-                controllers = conditionControllers(formKey, key, d, custom, courses),
+                controllers = conditionControllers(formKey, key, d, custom, choices),
                 bangla = bangla,
                 onSave = { cond ->
                     onChange(d.copy(conditions = if (cond == null) d.conditions - key else d.conditions + (key to cond)))
@@ -708,7 +709,31 @@ private fun FieldExtras(condition: String?, controls: Boolean, sectionStart: Boo
     if (controls) Text(stringResource(S.string.fl_cond_controls), style = At.type.caption, color = c.textMuted)
 }
 
-/** A field a condition can use: rating on the lead forms, or a shown own choice / yes-no field without a condition. */
+/** What a condition can pick in the built-in fields of [formKey], by field key (D384); branches only when there are two or more. */
+private suspend fun conditionChoices(leads: LeadRepository, formKey: String): Map<String, List<LookupItem>> {
+    val drivers = FormRules.DRIVERS[formKey].orEmpty()
+    val out = mutableMapOf<String, List<LookupItem>>()
+    if ("course" in drivers || "source" in drivers) {
+        leads.lookups().onSuccess {
+            out["course"] = it.courses
+            out["source"] = it.sources
+        }
+    }
+    if ("branch" in drivers) {
+        leads.structure().onSuccess { s ->
+            if (s.asksBranch) out["branch"] = s.branches.map { LookupItem(id = it.id, name = it.name, isActive = it.active) }
+        }
+    }
+    if ("method" in drivers) {
+        val pay = leads.settings().getOrNull()?.get("fees")?.first?.get("payments") as? JsonObject
+        out["method"] = (pay?.get("methods") as? JsonArray).orEmpty()
+            .mapNotNull { m -> ((m as? JsonObject)?.get("name") as? JsonPrimitive)?.contentOrNull }
+            .map { LookupItem(id = it, name = it) }
+    }
+    return out.filterKeys { it in drivers }
+}
+
+/** A field a condition can use: a built-in one of [FormRules.DRIVERS], or a shown own choice / yes-no field without a condition. */
 internal data class Controller(val key: String, val label: String, val options: List<Pair<String, String>>)
 
 @Composable
@@ -717,28 +742,25 @@ private fun conditionControllers(
     self: String,
     d: FormDraft,
     custom: List<FieldDef>,
-    courses: List<LookupItem>
+    choices: Map<String, List<LookupItem>>
 ): List<Controller> {
     val bangla = java.util.Locale.getDefault().language == "bn"
     val yes = stringResource(S.string.cf_yes)
     val no = stringResource(S.string.cf_no)
     val out = mutableListOf<Controller>()
-    if (formKey in LEAD_FORMS && d.modes["rating"] != FieldMode.HIDDEN) {
-        out += Controller(
-            "rating",
-            stringResource(S.string.lead_rating),
+    FormRules.DRIVERS[formKey].orEmpty().filter { d.modes[it] != FieldMode.HIDDEN }.forEach { key ->
+        val options = if (key == "rating") {
             listOf(
                 "hot" to stringResource(S.string.rating_hot),
                 "warm" to stringResource(S.string.rating_warm),
                 "cold" to stringResource(S.string.rating_cold)
             )
-        )
-    }
-    // a course switched off stays while a condition uses it, so saving again does not lose it
-    val used = d.conditions[self]?.takeIf { it.key == "course" }?.values.orEmpty()
-    val choices = courses.filter { it.isActive || it.id in used }
-    if (formKey in LEAD_FORMS && choices.isNotEmpty() && d.modes["course"] != FieldMode.HIDDEN) {
-        out += Controller("course", stringResource(S.string.lead_courses), choices.map { it.id to it.label(bangla) })
+        } else {
+            // one that is switched off stays while a condition uses it, so saving again does not lose it
+            val used = d.conditions[self]?.takeIf { it.key == key }?.values.orEmpty()
+            choices[key].orEmpty().filter { it.isActive || it.id in used }.map { it.id to it.label(bangla) }
+        }
+        if (options.isNotEmpty()) out += Controller(key, builtinLabel(formKey, key)?.let { stringResource(it) } ?: key, options)
     }
     custom.filter {
         it.key != self && it.type in FormRules.CONDITION_TYPES && d.modes[it.key] != FieldMode.HIDDEN && it.key !in d.conditions
@@ -755,12 +777,19 @@ private fun conditionControllers(
 private fun LookupItem.label(bangla: Boolean) = if (bangla) nameBn?.takeIf { it.isNotBlank() } ?: name else name
 
 @Composable
-private fun conditionText(cond: FieldCondition, byKey: Map<String, FieldDef>, courses: List<LookupItem>, bangla: Boolean): String {
+private fun conditionText(
+    cond: FieldCondition,
+    formKey: String,
+    byKey: Map<String, FieldDef>,
+    choices: Map<String, List<LookupItem>>,
+    bangla: Boolean
+): String {
     val f = byKey[cond.key]
-    val name = when (cond.key) {
-        "rating" -> stringResource(S.string.lead_rating)
-        "course" -> stringResource(S.string.lead_courses)
-        else -> f?.label(bangla) ?: cond.key
+    val builtIn = cond.key in FormRules.DRIVERS[formKey].orEmpty()
+    val name = if (builtIn) {
+        builtinLabel(formKey, cond.key)?.let { stringResource(it) } ?: cond.key
+    } else {
+        f?.label(bangla) ?: cond.key
     }
     val yes = stringResource(S.string.cf_yes)
     val no = stringResource(S.string.cf_no)
@@ -772,8 +801,8 @@ private fun conditionText(cond: FieldCondition, byKey: Map<String, FieldDef>, co
     val opts = f?.options?.associate { it.key to it.label(bangla) }.orEmpty()
     val values = cond.values.map { v ->
         when {
-            cond.key == "rating" -> ratings[v] ?: v
-            cond.key == "course" -> courses.firstOrNull { it.id == v }?.label(bangla) ?: "—"
+            builtIn && cond.key == "rating" -> ratings[v] ?: v
+            builtIn -> choices[cond.key].orEmpty().firstOrNull { it.id == v }?.label(bangla) ?: "—"
             f?.type == "yes_no" -> if (v == "true") yes else no
             else -> opts[v] ?: v
         }

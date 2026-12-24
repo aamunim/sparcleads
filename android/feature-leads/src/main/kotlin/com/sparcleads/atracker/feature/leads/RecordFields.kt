@@ -40,6 +40,7 @@ internal fun StudentFieldsCard(vm: LeadPageViewModel, state: LeadPageState, zone
             rules = state.rules("admission"),
             defs = defs,
             values = student.values,
+            course = state.pipeline.admission?.courseId,
             busy = state.busy,
             error = state.error,
             onSave = { custom -> vm.saveStudentFields(custom) { editing = false } },
@@ -53,20 +54,22 @@ internal fun StudentFieldsSheet(
     rules: FormRules,
     defs: List<FieldDef>,
     values: JsonObject,
+    course: String?,
     busy: Boolean,
     error: String?,
     onSave: (JsonObject) -> Unit,
     onDismiss: () -> Unit
 ) {
     var raw by remember { mutableStateOf(CustomFields.toRaw(values)) }
-    val fields = rules.visible(defs, raw)
+    val picked = mapOf("course" to listOfNotNull(course))
+    val fields = rules.visible(defs, raw, picked)
     val problems = fields.mapNotNull { f -> CustomFields.problem(f, raw[f.key])?.let { f.key to it } }.toMap()
     AtSheet(
         title = stringResource(S.string.rf_student_title),
         onDismiss = onDismiss,
         buttons = {
             OutlinedButton(onClick = onDismiss) { Text(stringResource(S.string.common_cancel)) }
-            Button(enabled = !busy && problems.isEmpty(), onClick = { onSave(rules.recordValues(defs, raw, values)) }) {
+            Button(enabled = !busy && problems.isEmpty(), onClick = { onSave(rules.recordValues(defs, raw, values, picked)) }) {
                 Text(stringResource(S.string.common_save))
             }
         }

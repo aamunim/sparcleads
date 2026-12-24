@@ -2535,7 +2535,7 @@
     <string name="fl_cond_controls">অন্য ফিল্ড এই ফিল্ডের উত্তর দেখে দেখায়।</string>
     <string name="fl_cond_is">…এগুলোর যেকোনোটা</string>
     <string name="fl_cond_line">দেখাবে যখন %1$s: %2$s</string>
-    <string name="fl_cond_none">বেছে নেওয়ার মতো ফিল্ড নেই। শর্তে রেটিং, কোর্স, অথবা দেখানো এমন নিজের বাছাই বা হ্যাঁ/না ফিল্ড লাগে যার নিজের কোনো শর্ত নেই।</string>
+    <string name="fl_cond_none">বেছে নেওয়ার মতো ফিল্ড নেই। শর্তে এই ফর্মে দেখানো ফিল্ড লাগে: লিডের রেটিং, কোর্স, সোর্স বা শাখা, ভর্তির কোর্স, পেমেন্টের মাধ্যম, অথবা নিজের বাছাই বা হ্যাঁ/না ফিল্ড যার নিজের কোনো শর্ত নেই।</string>
     <string name="fl_cond_note">তার আগে ফিল্ডটা ফর্মে লুকানো থাকবে আর দরকারি হলেও যাচাই হবে না।</string>
     <string name="fl_cond_remove">শর্ত মুছুন</string>
     <string name="fl_cond_save">রাখুন</string>

@@ -24,6 +24,8 @@ describe('the layout', () => {
     expect(sectionsOf(ownFields(defs, r, v({ custom: { hostel: 'true' } })), r).map((g) => [g.title?.title_en ?? null, g.fields.map((f) => f.key)])).toEqual([[null, ['b', 'c']], ['School', ['a', 'hostel']]]);
   });
   it('shows a field for a course only', () => {
+    const by = (key: string, x: Partial<Values>) => ownFields([def('a', 'text')], rulesFrom({ sections: [{ fields: [{ key: 'a', show_if: { key, values: ['p'] } }] }] }), v(x)).length;
+    expect([by('source', { source_id: 'p' }), by('source', {}), by('branch', { branch_id: 'p' }), by('branch', { branch_id: 'q', custom: { branch: 'p' } })]).toEqual([1, 0, 1, 0]);
     const c = rulesFrom({ sections: [{ fields: [{ key: 'a', required: true, show_if: { key: 'course', values: ['sci', 'math'] } }] }] });
     const keys = (courses: string[]) => ownFields([def('a', 'text')], c, v({ courses })).map((f) => f.key);
     expect([keys([]), keys(['com']), keys(['com', 'sci'])]).toEqual([[], [], ['a']]);

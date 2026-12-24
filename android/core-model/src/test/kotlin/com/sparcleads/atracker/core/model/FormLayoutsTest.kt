@@ -1,5 +1,6 @@
 package com.sparcleads.atracker.core.model
 
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -79,17 +80,34 @@ class FormLayoutsTest {
         assertTrue(back.clearHidden)
 
         // hostel not yes and rating cold: both conditional fields stay hidden
-        assertEquals(listOf("hostel"), back.visible(defs, mapOf("hostel" to "false"), "cold").map { it.key })
-        assertEquals(listOf("hostel", "ssc_gpa", "birth_date"), back.visible(defs, mapOf("hostel" to "true"), "hot").map { it.key })
+        assertEquals(listOf("hostel"), back.visible(defs, mapOf("hostel" to "false"), mapOf("rating" to listOf("cold"))).map { it.key })
+        assertEquals(
+            listOf("hostel", "ssc_gpa", "birth_date"),
+            back.visible(defs, mapOf("hostel" to "true"), mapOf("rating" to listOf("hot"))).map {
+                it.key
+            }
+        )
         // several choices count when one of them is picked
         assertTrue(FieldCondition("x", listOf("b")).holds(mapOf("x" to "a,b")))
         // the chosen courses, not an own field that happens to be called "course" (D361)
         val science = FieldCondition("course", listOf("sci"))
-        assertTrue(science.holds(emptyMap(), null, listOf("com", "sci")))
-        assertFalse(science.holds(mapOf("course" to "sci"), null, listOf("com")))
+        assertTrue(science.holds(emptyMap(), mapOf("course" to listOf("com", "sci"))))
+        assertFalse(science.holds(mapOf("course" to "sci"), mapOf("course" to listOf("com"))))
         assertFalse(science.holds(emptyMap()))
 
-        val groups = back.grouped(back.visible(defs, mapOf("hostel" to "true"), "warm"))
+        // the source and the branch of the lead too (D384)
+        val fair = FieldCondition("source", listOf("fair"))
+        assertTrue(fair.holds(emptyMap(), LeadForm(sourceId = "fair").picked))
+        assertFalse(fair.holds(emptyMap(), LeadForm().picked))
+        assertTrue(FieldCondition("branch", listOf("m")).holds(emptyMap(), LeadForm(branchId = "m").picked))
+        // a payment's slip number for the bank only; a hidden answer goes when the form clears them
+        val pay = FormRules(conditions = mapOf("ssc_gpa" to FieldCondition("method", listOf("Bank"))), clearHidden = true)
+        val none = JsonObject(emptyMap())
+        val slip = mapOf("ssc_gpa" to "4.5")
+        assertEquals(setOf("ssc_gpa"), pay.recordValues(defs, slip, none, mapOf("method" to listOf("Bank"))).keys)
+        assertEquals(emptySet<String>(), pay.recordValues(defs, slip, none, mapOf("method" to listOf("Cash"))).keys)
+
+        val groups = back.grouped(back.visible(defs, mapOf("hostel" to "true"), mapOf("rating" to listOf("warm"))))
         assertEquals(listOf(null, "পড়াশোনা"), groups.map { it.first?.titleBn })
         assertEquals(listOf(listOf("hostel"), listOf("ssc_gpa", "birth_date")), groups.map { g -> g.second.map { it.key } })
 

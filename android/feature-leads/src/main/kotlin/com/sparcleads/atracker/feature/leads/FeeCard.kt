@@ -713,11 +713,12 @@ private fun PaymentSheet(
     onDismiss: () -> Unit
 ) {
     var amount by remember { mutableStateOf("") }
+    var method by remember { mutableStateOf<String?>(null) }
     // own payment fields (D258), with their sections and conditions (D259)
     var raw by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
-    val shownFields = rules.visible(fields, raw)
+    val picked = mapOf("method" to listOfNotNull(method))
+    val shownFields = rules.visible(fields, raw, picked)
     val fieldProblems = shownFields.mapNotNull { f -> CustomFields.problem(f, raw[f.key])?.let { f.key to it } }.toMap()
-    var method by remember { mutableStateOf<String?>(null) }
     var txn by remember { mutableStateOf("") }
     var college by remember { mutableStateOf("") }
     var daysBack by remember { mutableIntStateOf(0) }
@@ -750,7 +751,7 @@ private fun PaymentSheet(
                         put("note", note.trim().ifEmpty { null })
                         if (daysBack > 0) put("paid_at", Instant.now().minus(daysBack.toLong(), ChronoUnit.DAYS).toString())
                         if (rules.apply(fields).isNotEmpty()) {
-                            put("custom", rules.recordValues(fields, raw, kotlinx.serialization.json.JsonObject(emptyMap())))
+                            put("custom", rules.recordValues(fields, raw, kotlinx.serialization.json.JsonObject(emptyMap()), picked))
                         }
                     }
                 )

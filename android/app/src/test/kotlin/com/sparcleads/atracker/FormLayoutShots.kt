@@ -180,7 +180,8 @@ class FormLayoutShots {
                 modes = it.modes + ("birth_date" to FieldMode.SHOW),
                 conditions = mapOf(
                     "ssc_gpa" to FieldCondition("hostel", listOf("true")),
-                    "birth_date" to FieldCondition("course", listOf("sci", "com"))
+                    "birth_date" to FieldCondition("course", listOf("sci", "com")),
+                    "blood_group" to FieldCondition("source", listOf("fair"))
                 ),
                 sections = mapOf("blood_group" to FormSection("স্বাস্থ্য ও থাকা", "Health and stay", collapsed = true)),
                 clearHidden = true
@@ -190,7 +191,10 @@ class FormLayoutShots {
             "add_lead", leadSettings, defs, draft,
             changed = true, busy = false, saved = false, error = null, test = null,
             onChange = {}, onReset = {}, onTest = {}, onPublish = {}, onRetry = {}, onBack = {},
-            courses = listOf(LookupItem("sci", "Science", "বিজ্ঞান"), LookupItem("com", "Commerce", "ব্যবসায় শিক্ষা"))
+            choices = mapOf(
+                "course" to listOf(LookupItem("sci", "Science", "বিজ্ঞান"), LookupItem("com", "Commerce", "ব্যবসায় শিক্ষা")),
+                "source" to listOf(LookupItem("fair", "Fair", "মেলা"))
+            )
         )
     }
 
@@ -200,6 +204,8 @@ class FormLayoutShots {
             current = FieldCondition("blood_group", listOf("a")),
             controllers = listOf(
                 Controller("rating", "রেটিং", listOf("hot" to "গরম", "warm" to "উষ্ণ", "cold" to "ঠান্ডা")),
+                Controller("source", "সোর্স", listOf("fair" to "মেলা", "fb" to "Facebook")),
+                Controller("branch", "শাখা", listOf("m" to "মিরপুর", "u" to "উত্তরা")),
                 Controller("blood_group", "রক্তের গ্রুপ", listOf("a" to "A+", "b" to "B+", "o" to "O+")),
                 Controller("hostel", "হোস্টেল লাগবে", listOf("true" to "হ্যাঁ", "false" to "না"))
             ),

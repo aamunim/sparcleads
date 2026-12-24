@@ -2535,7 +2535,7 @@
     <string name="fl_cond_controls">Other fields show by this field\'s answer.</string>
     <string name="fl_cond_is">…is one of these</string>
     <string name="fl_cond_line">Shows when %1$s is %2$s</string>
-    <string name="fl_cond_none">No field to choose from. A condition needs the rating, the course, or a shown choice or yes/no field of your own that has no condition itself.</string>
+    <string name="fl_cond_none">No field to choose from. A condition uses a field that is shown on this form: rating, course, source or branch of a lead, the course at admission, how a payment was made, or your own choice or yes/no field that has no condition itself.</string>
     <string name="fl_cond_note">Until then the field is hidden on the form and is not checked, even if it is required.</string>
     <string name="fl_cond_remove">Remove condition</string>
     <string name="fl_cond_save">Save</string>

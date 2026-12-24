@@ -21,12 +21,14 @@ export type Values = {
   branch_id: string; source_id: string; rating: string; referred_by: string; alt_phone: string; alt_phone_intro: string; email: string; area: string;
   workplace: string; guardian_name: string; guardian_phone: string; guardian_phone_intro: string; guardian_relation: string; notes: string;
   custom: Record<string, string>;
+  /** How a payment was made: only the payment form fills it, for the conditions of its own fields (D384). */
+  method: string;
 };
 
 export const EMPTY: Values = {
   name: '', phone: '', phone_intro: '', whatsapp_same: true, whatsapp_number: '', whatsapp_username: '', courses: [], branch_id: '', source_id: '', rating: '',
   referred_by: '', alt_phone: '', alt_phone_intro: '', email: '', area: '', workplace: '', guardian_name: '', guardian_phone: '', guardian_phone_intro: '',
-  guardian_relation: '', notes: '', custom: {},
+  guardian_relation: '', notes: '', custom: {}, method: '',
 };
 
 const TYPES = ['text', 'long_text', 'integer', 'decimal', 'currency', 'date', 'yes_no', 'dropdown', 'multi_select', 'rating', 'phone', 'email', 'url'];
@@ -58,7 +60,9 @@ function holds(r: Rules, key: string, v: Values): boolean {
   const c = r.when[key];
   if (!c) return true;
   if (c.key === 'course') return v.courses.some((id) => c.values.includes(id));
-  return (c.key === 'rating' ? v.rating : v.custom[c.key] ?? '').split(',').some((x) => c.values.includes(x.trim()) && x.trim() !== '');
+  if (c.key === 'method' && v.method) return c.values.includes(v.method); // a name, which may hold a comma
+  const picked: Record<string, string> = { rating: v.rating, source: v.source_id, branch: v.branch_id };
+  return (picked[c.key] ?? v.custom[c.key] ?? '').split(',').some((x) => c.values.includes(x.trim()) && x.trim() !== '');
 }
 
 const canFill = (f: FieldDef) => !f.archived && TYPES.includes(f.type);

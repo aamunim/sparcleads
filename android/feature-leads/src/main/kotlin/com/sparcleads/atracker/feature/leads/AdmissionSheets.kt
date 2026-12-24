@@ -108,7 +108,8 @@ internal fun AdmitSheet(
     var problem by remember { mutableStateOf<String?>(null) }
     // the student's own fields the Admission form shows (D258), with their conditions (D259)
     var raw by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
-    val shownFields = rules.visible(studentFields, raw)
+    val picked = mapOf("course" to listOfNotNull(course))
+    val shownFields = rules.visible(studentFields, raw, picked)
     var tried by remember { mutableStateOf(false) }
     val fieldProblems = shownFields.mapNotNull { f -> CustomFields.problem(f, raw[f.key])?.let { f.key to it } }.toMap()
 
@@ -172,7 +173,7 @@ internal fun AdmitSheet(
                 tried = true
                 if (problem == null) {
                     val at = if (day == today) null else day.atTime(LocalTime.NOON).atZone(zone).toInstant().toString()
-                    val custom = if (shownFields.isEmpty()) null else rules.recordValues(studentFields, raw, JsonObject(emptyMap()))
+                    val custom = if (shownFields.isEmpty()) null else rules.recordValues(studentFields, raw, JsonObject(emptyMap()), picked)
                     onSave(AdmitChoice(course!!, batch, section, at, typedRef, note.trim().ifEmpty { null }, custom))
                 }
             }) { Text(stringResource(S.string.admit_button)) }

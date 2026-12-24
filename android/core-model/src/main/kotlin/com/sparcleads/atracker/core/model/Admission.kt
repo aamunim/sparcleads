@@ -13,6 +13,7 @@ data class AdmissionInfo(
     @SerialName("admitted_at") val admittedAt: String? = null,
     val by: String? = null,
     val course: String? = null,
+    @SerialName("course_id") val courseId: String? = null,
     val batch: String? = null,
     val section: String? = null,
     @SerialName("student_ref") val studentRef: String? = null,
