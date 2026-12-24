@@ -5750,7 +5750,7 @@
   "mem_area_branches": "Branches (pick one or more)",
   "mem_area_branch_one": "Branch (one only; Settings → Structure)",
   "mem_area_depts": "Departments",
-  "mem_area_result": "Sees only leads of the classes in these places (and leads with no class that they added).",
+  "mem_area_result": "Sees only leads of the classes in these places (and leads with no class that they added). With branches picked, a lead of another branch stays hidden even when it is theirs; a lead with no branch shows.",
   "mem_area_none_picked": "Nothing picked: saving keeps the whole institution.",
   "admit_all_branches": "Every branch",
   "ityp_skip": "Skip for now",
@@ -6605,5 +6605,6 @@
   "ff_fx_err_function": "There is no function \"%1$s\".",
   "ff_fx_err_loop": "The formula reads itself: %1$s",
   "ff_fx_err_kind": "The kinds don't fit, e.g. a text with a number.",
-  "ff_fx_err_syntax": "The formula is not complete yet. Check the brackets and quotes."
+  "ff_fx_err_syntax": "The formula is not complete yet. Check the brackets and quotes.",
+  "ho_skip_branch": "cannot see this branch"
 }

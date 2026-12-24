@@ -2885,6 +2885,7 @@
     <string name="ho_row_to">to %1$s</string>
     <string name="ho_seen_at">Seen %1$s</string>
     <string name="ho_skip_already">already theirs</string>
+    <string name="ho_skip_branch">cannot see this branch</string>
     <string name="ho_skip_courses">cannot see these courses</string>
     <string name="ho_skip_not_found">not found</string>
     <string name="ho_skipped">%1$d skipped: %2$s</string>
@@ -3964,7 +3965,7 @@
     <string name="mem_area_branches">Branches (pick one or more)</string>
     <string name="mem_area_depts">Departments</string>
     <string name="mem_area_none_picked">Nothing picked: saving keeps the whole institution.</string>
-    <string name="mem_area_result">Sees only leads of the classes in these places (and leads with no class that they added).</string>
+    <string name="mem_area_result">Sees only leads of the classes in these places (and leads with no class that they added). With branches picked, a lead of another branch stays hidden even when it is theirs; a lead with no branch shows.</string>
     <string name="mem_area_some">Specific area</string>
     <string name="mem_email">Sign-in email</string>
     <string name="mem_email_body">It changes at once, without a confirm link. From then on they sign in with the new email, and password reset mails go there. Check the spelling.</string>

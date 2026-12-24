@@ -102,7 +102,7 @@ The owner paused this list to correct the existing screens first. Pick up from h
 
 ### Left "for later" in decisions
 - D23/D24: Hilt and the AGP 9 / Gradle 9 upgrade (libraries held below their latest versions).
-- D95: voice notes in hand over; branch rule in lead visibility.
+- D95: voice notes in hand over done in D377; branch rule in lead visibility in D385.
 - D120: done (grouped "N leads" lines in D356, the merge-undo button in D271).
 - D131: per-level academic years: done in D328.
 - D167: done (AI shares in D206, the Excel file in D357).

@@ -38,7 +38,7 @@ select throws_ok($$ select public.voice_note_add(pg_temp.v(3), pg_temp.lead(1), 
 -- given away: what was recorded for it still arrives
 select is((public.hand_over_leads(array[pg_temp.lead(1)], 'a0000000-0000-4000-8000-00000000000c') ->> 'done')::int, 1, 'the lead is given to Chitra');
 reset role;
-select is((select public.lead_visible(institution_id, assigned_to, created_by, course_ids, deleted_at, merged_into, banked_at) from public.leads
+select is((select public.lead_visible(institution_id, assigned_to, created_by, course_ids, deleted_at, merged_into, banked_at, branch_id) from public.leads
            where id = pg_temp.lead(1)), false, 'Babul no longer sees it');
 set local role authenticated;
 select ok(public.lead_media_add_ok(pg_temp.path(1, 4)), 'Babul may still upload');

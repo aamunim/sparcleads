@@ -280,6 +280,7 @@ fun GiveToScreen(repo: LeadRepository, leadIds: List<String>, leadName: String, 
 private fun skipReason(reason: String) = when (reason) {
     "already_theirs" -> S.string.ho_skip_already
     "courses" -> S.string.ho_skip_courses
+    "branch" -> S.string.ho_skip_branch
     else -> S.string.ho_skip_not_found
 }
 
