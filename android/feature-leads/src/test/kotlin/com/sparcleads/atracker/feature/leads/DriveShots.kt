@@ -17,6 +17,8 @@ import com.sparcleads.atracker.core.model.FilePaper
 import com.sparcleads.atracker.core.model.FilesConfig
 import com.sparcleads.atracker.core.model.LeadFile
 import com.sparcleads.atracker.core.model.LeadFiles
+import com.sparcleads.atracker.core.model.PaperRule
+import com.sparcleads.atracker.core.model.PaperRuleDraft
 import com.sparcleads.atracker.core.model.RoleChoice
 import com.sparcleads.atracker.core.model.WaitingFile
 import com.sparcleads.atracker.core.ui.AppTheme
@@ -125,7 +127,17 @@ class DriveShots {
                         current = "7"
                     )
                     LeadFilesBody(LeadFiles(on = true, drive = "broken", canAdd = true), zone, null, null, {}, {}, {}, {})
-                    AddFileBody(listOf(FilePaper("a", "SSC marksheet", hasFile = true), FilePaper("b", "Photo")), "b", {}, {}, {})
+                    AddFileBody(
+                        listOf(
+                            FilePaper("a", "SSC marksheet", hasFile = true),
+                            FilePaper("b", "Photo", rule = PaperRule("image", 300, 350, 100))
+                        ),
+                        "b",
+                        {
+                        },
+                        {},
+                        {}
+                    )
                 }
             }
         }
@@ -145,5 +157,21 @@ class DriveShots {
             }
         }
         rule.onRoot().captureRoboImage("build/outputs/roborazzi/files-settings.png")
+    }
+
+    @Test
+    fun paperUploadRule() {
+        rule.setContent {
+            AppTheme {
+                Column(
+                    Modifier.fillMaxWidth().background(At.colors.background).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                ) {
+                    PaperUploadFields(PaperRuleDraft("any", "300", "350", "100")) {}
+                    PaperUploadFields(PaperRuleDraft("pdf", pdfKb = "500")) {}
+                }
+            }
+        }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/paper-upload-rule.png")
     }
 }

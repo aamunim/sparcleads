@@ -12,6 +12,10 @@ import {
   fetchSelf,
   fileError,
   fitWithin,
+  placePicture,
+  ruleProblem,
+  ruleText,
+  acceptFor,
   formError,
   formPayload,
   paperState,
@@ -97,6 +101,23 @@ describe('the form and the papers (D316)', () => {
     expect(fitWithin(800, 600)).toEqual([800, 600]);
     expect(fileError('type')).toContain('PDF');
     expect(formError('nope')).toBe(formError('network'));
+  });
+});
+
+describe('the rule of a paper (D378)', () => {
+  it('puts the whole photo on a picture of the exact size', () => {
+    expect(placePicture(3000, 4000, { width: 300, height: 300 })).toEqual({ width: 300, height: 300, x: 37, y: 0, w: 225, h: 300 });
+    expect(placePicture(4000, 3000, { img_kb: 100 })).toEqual({ width: 1600, height: 1200, x: 0, y: 0, w: 1600, h: 1200 });
+  });
+  it('says what is wrong before the file goes up', () => {
+    expect(ruleProblem('application/pdf', 10, { accept: 'image' })).toBe('only_image');
+    expect(ruleProblem('image/png', 10, { accept: 'pdf' })).toBe('only_pdf');
+    expect(ruleProblem('application/pdf', 600_000, { pdf_kb: 500 })).toBe('pdf_big');
+    expect(ruleProblem('image/png', 9_000_000, { img_kb: 100 })).toBeUndefined();
+    expect(ruleProblem('application/pdf', 10, null)).toBeUndefined();
+    expect(ruleText({ accept: 'pdf', pdf_kb: 500 })).toBe('শুধু PDF · PDF সর্বোচ্চ ৫০০ KB');
+    expect(ruleText({ width: 300, height: 300 }, 'en')).toBe('');
+    expect(acceptFor({ accept: 'pdf' })).toBe('application/pdf');
   });
 });
 

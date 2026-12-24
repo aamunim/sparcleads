@@ -29,8 +29,78 @@ data class FilePaper(
     val id: String,
     val name: String,
     @SerialName("name_bn") val nameBn: String? = null,
-    @SerialName("has_file") val hasFile: Boolean = false
+    @SerialName("has_file") val hasFile: Boolean = false,
+    val rule: PaperRule? = null
 )
+
+/** What an institution takes for one paper (§2.48, D378); null is no rule of its own. */
+@Serializable
+data class PaperRule(
+    /** image, pdf, or null for both. */
+    val accept: String? = null,
+    val width: Int? = null,
+    val height: Int? = null,
+    @SerialName("img_kb") val imgKb: Int? = null,
+    @SerialName("pdf_kb") val pdfKb: Int? = null
+) {
+    /** The exact size of the picture, when there is one. */
+    val size: Pair<Int, Int>? get() = if (width != null && height != null) width to height else null
+
+    /** only_image or only_pdf when this [kind] (image, pdf or audio) is not taken. */
+    fun refuses(kind: String): String? = when (accept) {
+        "image" -> if (kind == "image") null else "only_image"
+        "pdf" -> if (kind == "pdf") null else "only_pdf"
+        else -> null
+    }
+}
+
+/** The fields of an upload rule while they are typed. */
+data class PaperRuleDraft(
+    val accept: String = "any",
+    val width: String = "",
+    val height: String = "",
+    val imgKb: String = "",
+    val pdfKb: String = ""
+) {
+    /** pair, size or kb; null when it can be saved. What does not belong to [accept] is not looked at. */
+    fun problem(): String? {
+        val picture = accept != "pdf"
+        val sides = listOf(width, height)
+        return when {
+            picture && sides.count { it.isBlank() } == 1 -> "pair"
+            picture && sides.any { it.isNotBlank() && it.toIntOrNull() !in 16..2000 } -> "size"
+            picture && imgKb.isNotBlank() && imgKb.toIntOrNull() !in 10..10_000 -> "kb"
+            accept != "image" && pdfKb.isNotBlank() && pdfKb.toIntOrNull() !in 50..35_000 -> "kb"
+            else -> null
+        }
+    }
+
+    fun row(): Map<String, JsonPrimitive> {
+        fun n(v: String, on: Boolean) = JsonPrimitive(if (on) v.toIntOrNull() else null)
+        val picture = accept != "pdf"
+        return mapOf(
+            "upload_accept" to JsonPrimitive(accept),
+            "img_width" to n(width, picture),
+            "img_height" to n(height, picture),
+            "img_max_kb" to n(imgKb, picture),
+            "pdf_max_kb" to n(pdfKb, accept != "image")
+        )
+    }
+
+    companion object {
+        fun of(p: AdmissionPaper?) = if (p == null) {
+            PaperRuleDraft()
+        } else {
+            PaperRuleDraft(
+                p.uploadAccept,
+                p.imgWidth?.toString().orEmpty(),
+                p.imgHeight?.toString().orEmpty(),
+                p.imgMaxKb?.toString().orEmpty(),
+                p.pdfMaxKb?.toString().orEmpty()
+            )
+        }
+    }
+}
 
 /** `lead_files_list`; [on] is false when files are turned off or no Drive is connected. */
 @Serializable
@@ -117,6 +187,17 @@ object FilePlan {
         if (long <= MAX_SIDE) return width to height
         val f = MAX_SIDE.toDouble() / long
         return maxOf(1, (width * f).toInt()) to maxOf(1, (height * f).toInt())
+    }
+
+    /** JPEG qualities to try, best first, until the picture is under the paper's limit. */
+    val QUALITY_STEPS = listOf(90, 82, 74, 66, 58, 50, 42, 35)
+
+    /** Where the photo goes on a picture of an exact size: in the middle and whole, so with white edges. Left, top, width, height. */
+    fun place(width: Int, height: Int, on: Pair<Int, Int>): List<Int> {
+        val f = minOf(on.first.toDouble() / width, on.second.toDouble() / height)
+        val w = Math.round(width * f).toInt().coerceIn(1, on.first)
+        val h = Math.round(height * f).toInt().coerceIn(1, on.second)
+        return listOf((on.first - w) / 2, (on.second - h) / 2, w, h)
     }
 
     /** How much smaller the picture may be read already (a power of two), so that a big photo fits in memory. */

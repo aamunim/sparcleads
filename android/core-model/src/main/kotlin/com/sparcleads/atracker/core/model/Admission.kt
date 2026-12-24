@@ -279,7 +279,13 @@ data class AdmissionPaper(
     @SerialName("is_required") val isRequired: Boolean = true,
     @SerialName("course_ids") val courseIds: List<String> = emptyList(),
     @SerialName("sort_order") val sortOrder: Int = 0,
-    @SerialName("is_active") val isActive: Boolean = true
+    @SerialName("is_active") val isActive: Boolean = true,
+    /** The upload rule (D378): any, image or pdf; empty numbers are no limit of its own. */
+    @SerialName("upload_accept") val uploadAccept: String = "any",
+    @SerialName("img_width") val imgWidth: Int? = null,
+    @SerialName("img_height") val imgHeight: Int? = null,
+    @SerialName("img_max_kb") val imgMaxKb: Int? = null,
+    @SerialName("pdf_max_kb") val pdfMaxKb: Int? = null
 )
 
 /**

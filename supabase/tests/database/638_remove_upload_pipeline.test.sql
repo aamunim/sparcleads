@@ -1,12 +1,11 @@
--- D254: the upload pipeline (D251-D253) is gone. Since D372 lead_files is back in another shape: files in the institution's Drive.
+-- D254: the upload pipeline (D251-D253) is gone. Since D372 lead_files is back in another shape: files in the institution's Drive. Papers have upload rules again since D378.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(8);
 
 select hasnt_column('public', 'lead_files', 'original_bytes', 'the old lead_files is dropped');
 select hasnt_table('public', 'file_service_status', 'file_service_status is dropped');
 select hasnt_table('private', 'file_service_keys', 'file_service_keys is dropped');
-select hasnt_column('public', 'admission_papers', 'upload_accept', 'papers have no upload rule');
 select hasnt_column('public', 'admission_papers', 'passport', 'papers have no passport flag');
 select is((select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
            where n.nspname in ('public', 'private')

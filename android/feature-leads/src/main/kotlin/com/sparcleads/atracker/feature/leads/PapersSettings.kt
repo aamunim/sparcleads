@@ -7,11 +7,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -28,11 +30,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.AdmissionPaper
 import com.sparcleads.atracker.core.model.Lookups
+import com.sparcleads.atracker.core.model.PaperRuleDraft
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -180,10 +184,16 @@ private fun PaperEditSheet(
     var some by remember { mutableStateOf(paper?.courseIds?.isNotEmpty() == true) }
     var courses by remember { mutableStateOf(paper?.courseIds?.toSet() ?: emptySet()) }
     var active by remember { mutableStateOf(paper?.isActive ?: true) }
+    var upload by remember { mutableStateOf(PaperRuleDraft.of(paper)) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var confirmRemove by remember { mutableStateOf(false) }
     val errCourses = stringResource(S.string.rp_err_courses)
+    val errUpload = mapOf(
+        "pair" to stringResource(S.string.rp_err_pair),
+        "size" to stringResource(S.string.rp_err_size),
+        "kb" to stringResource(S.string.rp_err_kb)
+    )
     AtSheet(
         title = stringResource(if (paper == null) S.string.rp_add else S.string.rp_edit),
         onDismiss = onDismiss,
@@ -198,6 +208,10 @@ private fun PaperEditSheet(
                     error = errCourses
                     return@Button
                 }
+                upload.problem()?.let {
+                    error = errUpload[it]
+                    return@Button
+                }
                 busy = true
                 error = null
                 val row = buildJsonObject {
@@ -208,6 +222,7 @@ private fun PaperEditSheet(
                     put("some_courses", some)
                     put("course_ids", JsonArray(if (some) courses.map { JsonPrimitive(it) } else emptyList()))
                     put("is_active", active)
+                    upload.row().forEach { (k, v) -> put(k, v) }
                 }
                 scope.launch {
                     save(row).onSuccess { onDone() }.onFailure { error = it.message }
@@ -256,6 +271,7 @@ private fun PaperEditSheet(
                 }
             }
         }
+        PaperUploadFields(upload) { upload = it }
         ListLine(
             title = stringResource(S.string.rp_active),
             sub = if (active) null else stringResource(S.string.rp_active_off),
@@ -280,4 +296,44 @@ private fun PaperEditSheet(
             dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(stringResource(S.string.common_cancel)) } }
         )
     }
+}
+
+/** What may be sent for a paper, and how big (§2.48, D378). */
+@Composable
+internal fun PaperUploadFields(rule: PaperRuleDraft, onChange: (PaperRuleDraft) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        CapText(stringResource(S.string.rp_upload))
+        Segmented(
+            listOf(
+                "any" to stringResource(S.string.rp_accept_any),
+                "image" to stringResource(S.string.rp_accept_image),
+                "pdf" to stringResource(S.string.rp_accept_pdf)
+            ),
+            selected = rule.accept,
+            onSelect = { onChange(rule.copy(accept = it)) }
+        )
+        if (rule.accept != "pdf") {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                NumberBox(rule.width, S.string.rp_width, 4, Modifier.weight(1f)) { onChange(rule.copy(width = it)) }
+                NumberBox(rule.height, S.string.rp_height, 4, Modifier.weight(1f)) { onChange(rule.copy(height = it)) }
+            }
+            NumberBox(rule.imgKb, S.string.rp_img_kb, 5, Modifier.fillMaxWidth()) { onChange(rule.copy(imgKb = it)) }
+        }
+        if (rule.accept != "image") {
+            NumberBox(rule.pdfKb, S.string.rp_pdf_kb, 5, Modifier.fillMaxWidth()) { onChange(rule.copy(pdfKb = it)) }
+        }
+        Text(stringResource(S.string.rp_upload_hint), style = At.type.bodySmall, color = At.colors.textMuted)
+    }
+}
+
+@Composable
+private fun NumberBox(value: String, label: Int, digits: Int, modifier: Modifier, onChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = { t -> onChange(t.filter { it in '0'..'9' }.take(digits)) },
+        label = { Text(stringResource(label)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        modifier = modifier
+    )
 }
