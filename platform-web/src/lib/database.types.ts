@@ -6161,6 +6161,30 @@ isOneToOne: false
 "document_void":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"drive_claim":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"drive_connect_back":
+{ Args: { "p_google": Json,"p_state": string }; Returns: string
+                           },
+"drive_connect_code":
+{ Args: { "p_code": string }; Returns: boolean
+                           },
+"drive_connect_open":
+{ Args: { "p_state": string }; Returns: boolean
+                           },
+"drive_connect_start":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"drive_do":
+{ Args: { "p_do": string }; Returns: undefined
+                           },
+"drive_done":
+{ Args: { "p_do": string,"p_email"?: string,"p_error"?: string,"p_folder"?: string,"p_id": string,"p_problem"?: string }; Returns: undefined
+                           },
+"drive_get":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "due_follow_ups":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_scope"?: string }; Returns: Json
                            },

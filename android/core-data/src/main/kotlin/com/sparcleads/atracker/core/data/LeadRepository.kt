@@ -63,6 +63,7 @@ import com.sparcleads.atracker.core.model.DocTemplates
 import com.sparcleads.atracker.core.model.DrawCheck
 import com.sparcleads.atracker.core.model.DrawResult
 import com.sparcleads.atracker.core.model.Drill
+import com.sparcleads.atracker.core.model.DriveLink
 import com.sparcleads.atracker.core.model.DueCalls
 import com.sparcleads.atracker.core.model.DupGroups
 import com.sparcleads.atracker.core.model.DuplicateLead
@@ -1977,11 +1978,26 @@ class LeadRepository(private val api: SupabaseRpc) {
 
     /** The address to open in the browser; it works once, for 15 minutes. */
     suspend fun facebookConnectUrl(): Result<String> = api.rpc<String>("facebook_connect_start", buildJsonObject {})
-        .map {
-            "${api.supabase.supabaseUrl.trimEnd('/').let { u ->
-                if (u.startsWith("http")) u else "https://$u"
-            }}/functions/v1/facebook-leads/connect?state=$it"
-        }
+        .map { functionUrl("facebook-leads/connect?state=$it") }
+
+    /** Where a server function of this app's project lives. */
+    private fun functionUrl(path: String): String {
+        val base = api.supabase.supabaseUrl.trimEnd('/')
+        return (if (base.startsWith("http")) base else "https://$base") + "/functions/v1/" + path
+    }
+
+    // The institution's own Google Drive (D371)
+    suspend fun drive(): Result<DriveLink> = api.rpc("drive_get", buildJsonObject {})
+
+    /** The address to open in the browser; it works once, for 15 minutes. */
+    suspend fun driveConnectUrl(): Result<String> = api.rpc<String>("drive_connect_start", buildJsonObject {})
+        .map { functionUrl("drive/connect?state=$it") }
+
+    /** False when the code is wrong. */
+    suspend fun driveCode(code: String): Result<Boolean> = api.rpc("drive_connect_code", buildJsonObject { put("p_code", code) })
+
+    /** [what]: test or remove. */
+    suspend fun driveDo(what: String): Result<Unit> = api.rpcUnit("drive_do", buildJsonObject { put("p_do", what) })
 
     /** The Pages behind the code of the browser; null when the code is wrong. */
     suspend fun facebookCode(code: String): Result<List<FbPageChoice>?> = api.rpc(

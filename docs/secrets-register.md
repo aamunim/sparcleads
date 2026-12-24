@@ -116,8 +116,7 @@ Supabase Dashboard → Edge Functions → Secrets, or `supabase secrets set NAME
 | [ ] | [ ] | `PLATFORM_EMAIL_FROM` | From-address for platform emails (not secret) | S1 | | — |
 | [ ] | [ ] | `PLATFORM_SMS_*` (provider key, user, sender ID) | Platform SMS for staff OTP sign-in and phone invites (decision above) | S1 | | yearly |
 | [ ] | [ ] | `PLAY_INTEGRITY_SERVICE_ACCOUNT_JSON` | Service account allowed to decode Play Integrity verdicts (spec 1.26 additions) | S1 | | yearly |
-| [ ] | [ ] | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | Web OAuth client for Google Drive (lead files) and Google Calendar | Later: Stage 2 | | yearly |
-| [ ] | [ ] | `OAUTH_STATE_SECRET` | Random 32+ bytes for signing OAuth `state` | Later: Stage 2 | | yearly |
+| [ ] | [ ] | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | Web OAuth client for the institutions' Google Drive (D371): Drive API on, scope `drive.file`, consent screen published to production (in testing the permission ends after 7 days), redirect address `<Supabase address>/functions/v1/drive/callback` | drive | | yearly |
 | [ ] | [ ] | `CAPTCHA_SECRET` | Turnstile / hCaptcha secret for public forms | Later: Stage 6 | | yearly |
 | [ ] | [ ] | `WEBHOOK_SIGNING_SECRET_PEPPER` | Random 32+ bytes; pepper for outgoing-webhook HMAC signatures | Later: Stage 8 | | yearly |
 | [ ] | [ ] | `PLATFORM_BKASH_BASE_URL`, `PLATFORM_BKASH_APP_KEY`, `PLATFORM_BKASH_APP_SECRET`, `PLATFORM_BKASH_USERNAME`, `PLATFORM_BKASH_PASSWORD` | The platform's bKash tokenized-checkout merchant credentials for subscription billing (D221). Base URL: the sandbox `https://tokenized.sandbox.bka.sh/v1.2.0-beta` on staging, the live address bKash gives you on production. Until all five are set, the "Pay with bKash" button answers "not available yet". Also tick `bkash` under Console → Settings → Gateways | Later: Stage 8 | | per bKash rules (on staff change) |
