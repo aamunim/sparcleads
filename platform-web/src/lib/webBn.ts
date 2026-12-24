@@ -197,6 +197,8 @@ export const WEB_BN: Record<string, string> = {
   '{0} missing': '{0}টি বাকি',
   'Confirmed': 'নিশ্চিত',
   'Seats': 'আসন',
+  'Payment': 'টাকা জমা',
+  'Discount': 'ছাড়',
   'Voice notes ({0})': 'ভয়েস নোট ({0})',
   'Voice note': 'ভয়েস নোট',
   'This voice note cannot be played.': 'এই ভয়েস নোটটি বাজানো যাচ্ছে না।',

@@ -236,6 +236,7 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
     }
     if (admitOpen) {
         AdmitSheet(
+            leadId = lead.id,
             leadName = lead.name,
             zone = zone,
             busy = state.busy,
@@ -259,6 +260,7 @@ internal fun PipelineCard(vm: LeadPageViewModel, state: LeadPageState, lookups: 
     admitted?.let { AdmittedDialog(it) { admitted = null } }
     if (cancelOpen) {
         CancelAdmissionSheet(
+            leadId = lead.id,
             leadName = lead.name,
             place = p.admission?.place.orEmpty(),
             busy = state.busy,

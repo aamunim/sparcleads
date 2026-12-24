@@ -256,6 +256,8 @@ fun GiveToScreen(repo: LeadRepository, leadIds: List<String>, leadName: String, 
                     label = { Text(stringResource(S.string.ho_note)) },
                     modifier = Modifier.fillMaxWidth()
                 )
+                // a recording belongs to one lead, so not when many are given at once
+                if (leadIds.size == 1) VoiceNoteButton(leadIds.first(), "handover")
                 error?.let { Banner(it, At.colors.danger, icon = AtIcons.TriangleAlert) }
             }
             BottomActionBar {
@@ -279,6 +281,16 @@ private fun skipReason(reason: String) = when (reason) {
     "already_theirs" -> S.string.ho_skip_already
     "courses" -> S.string.ho_skip_courses
     else -> S.string.ho_skip_not_found
+}
+
+/** What the giver recorded for this lead when giving it. */
+@Composable
+private fun HandoverVoice(leadId: String, zone: ZoneId) {
+    val desk = LocalVoice.current ?: return
+    rememberVoiceRows(desk, leadId, null).filter { it.context == "handover" }.take(3).forEach {
+        VoiceEntry(desk, leadId, it, zone, title = false)
+    }
+    VoiceNotices(desk, leadId)
 }
 
 /** The big hand-over screen (§2.16.4). */
@@ -426,6 +438,7 @@ fun HandoverScreen(
                         }
                     }
                     d.note?.let { Text(it) }
+                    if (d.status != "cancelled") HandoverVoice(d.leadId, zone)
                     error?.let { Text(it, color = At.colors.danger.fg) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (d.leadPhone != null) Button(onClick = { onOpenLead(d.leadId, true) }) { Text(stringResource(S.string.ho_call)) }

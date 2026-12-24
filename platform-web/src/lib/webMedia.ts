@@ -27,5 +27,7 @@ export const sizeText = (bytes: number): string => (bytes >= 1048576 ? `${(bytes
 /** The line being said at this moment; -1 before the first. */
 export const lineAt = (lines: VoiceLine[], sec: number): number => lines.findLastIndex((x) => x.s <= sec);
 
-export const VOICE_FROM: Record<string, string> = { call: 'Call', whatsapp: 'WhatsApp', visit: 'Campus visit', stage: 'Stage change', lost: 'Not now', reopen: 'Reopened' };
+export const VOICE_FROM: Record<string, string> = { call: 'Call', whatsapp: 'WhatsApp', visit: 'Campus visit', stage: 'Stage change', lost: 'Not now', reopen: 'Reopened',
+  follow_up: 'Next call', fee: 'Fee', payment: 'Payment', discount: 'Discount', refund: 'Refund', admission: 'Admission', cancel: 'Admission cancelled', papers: 'Papers', handover: 'Hand over',
+};
 export const FILE_STATE: Record<string, string> = { waiting: 'On its way to Drive', failed: 'Could not reach Drive', elsewhere: 'In an earlier Google account' };

@@ -627,19 +627,36 @@ fun LeadsRoot(
                 top == "export" && canExport -> ExportScreen(repo, listState.lookups, zone, onBack = { pop() })
                 top == "visits" -> TodayVisitsScreen(repo, zone, onOpen = { push("lead/$it") }, onBack = { pop() })
                 top == "handovers" -> HandoversScreen(repo, zone, onOpen = { push("handover/$it") }, onBack = { pop() })
-                top.startsWith("handover/") -> HandoverScreen(
-                    repo = repo,
-                    id = top.removePrefix("handover/"),
-                    zone = zone,
-                    onOpenLead = { leadId, dial -> if (dial) callLead(leadId) else push("lead/$leadId") },
-                    onBack = { pop() }
-                )
+                top.startsWith("handover/") -> CompositionLocalProvider(LocalVoice provides voice) {
+                    HandoverScreen(
+                        repo = repo,
+                        id = top.removePrefix("handover/"),
+                        zone = zone,
+                        onOpenLead = { leadId, dial -> if (dial) callLead(leadId) else push("lead/$leadId") },
+                        onBack = { pop() }
+                    )
+                }
                 top == "givemany" -> if (giveIds.isEmpty()) {
                     LaunchedEffect(Unit) { pop() }
                 } else {
+                    CompositionLocalProvider(LocalVoice provides voice) {
+                        GiveToScreen(
+                            repo = repo,
+                            leadIds = giveIds,
+                            leadName = giveName,
+                            zone = zone,
+                            onDone = {
+                                list.refresh()
+                                pop()
+                            },
+                            onBack = { pop() }
+                        )
+                    }
+                }
+                top.startsWith("give/") -> CompositionLocalProvider(LocalVoice provides voice) {
                     GiveToScreen(
                         repo = repo,
-                        leadIds = giveIds,
+                        leadIds = listOf(top.removePrefix("give/")),
                         leadName = giveName,
                         zone = zone,
                         onDone = {
@@ -649,17 +666,6 @@ fun LeadsRoot(
                         onBack = { pop() }
                     )
                 }
-                top.startsWith("give/") -> GiveToScreen(
-                    repo = repo,
-                    leadIds = listOf(top.removePrefix("give/")),
-                    leadName = giveName,
-                    zone = zone,
-                    onDone = {
-                        list.refresh()
-                        pop()
-                    },
-                    onBack = { pop() }
-                )
                 top.startsWith("lead/") || top.startsWith("leaddial/") -> {
                     val id = top.substringAfter("/").substringBefore("?")
                     val starred = listState.rows.firstOrNull { it.id == id }?.starred ?: false

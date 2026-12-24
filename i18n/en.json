@@ -6528,5 +6528,14 @@
   "lfile_sending": "Sending…",
   "lfile_queue_wait": "Waits on this phone",
   "lfile_refused": "Not sent: %s",
-  "lfile_delete_waiting": "\"%s\" is only on this phone and cannot be brought back."
+  "lfile_delete_waiting": "\"%s\" is only on this phone and cannot be brought back.",
+  "voice_ctx_follow_up": "Next call",
+  "voice_ctx_fee": "Fee",
+  "voice_ctx_payment": "Payment",
+  "voice_ctx_discount": "Discount",
+  "voice_ctx_refund": "Refund",
+  "voice_ctx_admission": "Admission",
+  "voice_ctx_cancel": "Admission cancelled",
+  "voice_ctx_papers": "Papers",
+  "voice_ctx_handover": "Hand over"
 }
