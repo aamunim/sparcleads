@@ -4061,12 +4061,14 @@
     <string name="more_language_sub">শুধু আপনার জন্য</string>
     <string name="more_leads_tools">লিডের টুল</string>
     <string name="more_nn_sub">লিড কেন \"এখন না\" বলেছে</string>
+    <string name="more_nothing">মিলে এমন কিছু নেই।</string>
     <string name="more_on">চালু</string>
     <string name="more_plan_sub">আপনার প্ল্যান ও কতটা ব্যবহার হয়েছে</string>
     <string name="more_reports">রিপোর্ট</string>
     <string name="more_reports_sub">লিড, ভর্তি, উৎস, টিম ও কল</string>
     <string name="more_sa_sub">ডেভেলপারের সাপোর্ট টিমকে দেখার অনুমতি দিন</string>
     <string name="more_scorecard_sub">প্রত্যেকের সপ্তাহ, আগের সপ্তাহের পাশে</string>
+    <string name="more_search">আরো ও সেটিংসে খুঁজুন</string>
     <string name="more_settings">সেটিংস</string>
     <string name="more_settings_sub">কোর্স, তালিকা, সদস্য, নিয়ম</string>
     <string name="more_sign_out_sub">এই ফোন থেকে বেরিয়ে যান</string>
