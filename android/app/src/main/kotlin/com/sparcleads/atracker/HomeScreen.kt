@@ -681,22 +681,30 @@ fun HomeScreen(
         return
     }
 
-    if (hubOpen) {
-        SettingsHubScreen(status.bootstrap.permissions, status.bootstrap.institution.writable, onOpen = { key ->
-            when {
-                key == "members" -> membersOpen = true
-                key == "language" -> languageOpen = true
-                key == "callsync" -> callSyncOpen = true
-                key == "types" -> typesOpen = "list"
-                key.startsWith("list:") -> {
-                    listStart = key.removePrefix("list:")
-                    listsOpen = true
-                }
-                key == "notnow" -> leadStart = "notnowsettings"
-                key in INSTITUTION_TILES || key in FORMS_TILES -> instOpen = key
-                else -> leadStart = key
+    // a tile of Settings, from its own page or from the search in More
+    fun openSetting(key: String) {
+        when {
+            key == "members" -> membersOpen = true
+            key == "language" -> languageOpen = true
+            key == "callsync" -> callSyncOpen = true
+            key == "types" -> typesOpen = "list"
+            key.startsWith("list:") -> {
+                listStart = key.removePrefix("list:")
+                listsOpen = true
             }
-        }, onBack = { hubOpen = false })
+            key == "notnow" -> leadStart = "notnowsettings"
+            key in INSTITUTION_TILES || key in FORMS_TILES -> instOpen = key
+            else -> leadStart = key
+        }
+    }
+
+    if (hubOpen) {
+        SettingsHubScreen(
+            status.bootstrap.permissions,
+            status.bootstrap.institution.writable,
+            onOpen = { openSetting(it) },
+            onBack = { hubOpen = false }
+        )
         return
     }
 
@@ -860,10 +868,16 @@ fun HomeScreen(
                         canSeePushHealth = "*" in perms || "settings.manage" in perms || "users.manage" in perms,
                         listDesign = listDesign,
                         whatsNewUnseen = whatsNew != null,
-                        speedCheck = flags["speed_check"] == true
+                        speedCheck = flags["speed_check"] == true,
+                        permissions = perms,
+                        writable = institution.writable
                     ),
                     banners = banners,
                     onOpen = { key ->
+                        if (key.startsWith("set:")) {
+                            openSetting(key.removePrefix("set:"))
+                            return@MoreScreen
+                        }
                         when (key) {
                             "inbox" -> inboxOpen = true
                             "settings" -> hubOpen = true

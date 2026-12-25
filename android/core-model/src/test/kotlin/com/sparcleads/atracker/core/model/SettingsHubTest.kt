@@ -28,4 +28,10 @@ class SettingsHubTest {
         assertFalse(SettingsHub.matches("sms", "Working days & holidays", "Weekly off days"))
         assertTrue(SettingsHub.matches("  ", "Anything", ""))
     }
+
+    @Test
+    fun searchKnowsBothSpellingsOfBanglaLetters() {
+        assertTrue(SettingsHub.matches("\u099B\u09BE\u09DC", "\u099B\u09BE\u09A1\u09BC", ""))
+        assertTrue(SettingsHub.matches("\u09B8\u09AE\u09AF\u09BC", "\u09B8\u09AE\u09DF", ""))
+    }
 }

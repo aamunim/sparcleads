@@ -4061,12 +4061,14 @@
     <string name="more_language_sub">For you only</string>
     <string name="more_leads_tools">Leads tools</string>
     <string name="more_nn_sub">Why leads said \"not now\"</string>
+    <string name="more_nothing">Nothing matches.</string>
     <string name="more_on">ON</string>
     <string name="more_plan_sub">Your plan and how much is used</string>
     <string name="more_reports">Reports</string>
     <string name="more_reports_sub">Leads, admissions, sources, team and calls</string>
     <string name="more_sa_sub">Let the developer\'s support team look in</string>
     <string name="more_scorecard_sub">Each person\'s week next to the week before</string>
+    <string name="more_search">Search More and Settings</string>
     <string name="more_settings">Settings</string>
     <string name="more_settings_sub">Courses, lists, members, rules</string>
     <string name="more_sign_out_sub">Sign out of this phone</string>

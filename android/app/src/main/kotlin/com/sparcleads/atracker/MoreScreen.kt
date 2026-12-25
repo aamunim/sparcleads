@@ -1,5 +1,9 @@
 package com.sparcleads.atracker
 
+import android.content.res.Configuration
+import android.content.res.Resources
+import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,10 +25,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -34,19 +45,24 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.AccountRules
+import com.sparcleads.atracker.core.model.SettingsHub
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtCard
 import com.sparcleads.atracker.core.ui.AtIcons
+import com.sparcleads.atracker.core.ui.AtSearchField
 import com.sparcleads.atracker.core.ui.AtShape
 import com.sparcleads.atracker.core.ui.AtSpace
 import com.sparcleads.atracker.core.ui.AtTopBar
 import com.sparcleads.atracker.core.ui.ButtonKind
 import com.sparcleads.atracker.core.ui.CapText
+import com.sparcleads.atracker.core.ui.EmptyState
 import com.sparcleads.atracker.core.ui.NavRow
 import com.sparcleads.atracker.core.ui.Pill
 import com.sparcleads.atracker.core.ui.RowGroup
 import com.sparcleads.atracker.core.ui.Segmented
+import com.sparcleads.atracker.core.ui.Tone
+import java.util.Locale
 
 /** What the More tab may show; built from the user's permissions. */
 data class MoreData(
@@ -100,16 +116,331 @@ data class MoreData(
     /** A What's new entry I have not seen. */
     val whatsNewUnseen: Boolean = false,
     /** The platform turned on the Speed check for this institution. */
-    val speedCheck: Boolean = false
+    val speedCheck: Boolean = false,
+    /** For the search: which tiles of Settings this person may open. */
+    val permissions: Collection<String> = emptyList(),
+    val writable: Boolean = true
 )
 
-/** More (mockup #8): quick tiles, then tools, reports and account rows. Keys are opened by [onOpen]. */
+/** One row of More: its texts can be searched, [key] is what [MoreScreen]'s onOpen gets. */
+private class MoreRow(
+    val key: String,
+    val title: String,
+    val subtitle: String?,
+    val icon: ImageVector,
+    val tone: Tone,
+    val badge: String? = null,
+    val trailing: @Composable (() -> Unit)? = null,
+    /** The English texts too, so "report" finds a row of the Bangla app. */
+    val english: String = "",
+    /** Drawn in place of a plain row. */
+    val custom: @Composable (() -> Unit)? = null
+)
+
+/** The app's texts in English, whatever language is on. */
 @Composable
-fun MoreScreen(data: MoreData, onOpen: (String) -> Unit, modifier: Modifier = Modifier, banners: @Composable ColumnScope.() -> Unit = {}) {
+private fun englishTexts(): Resources {
+    val context = LocalContext.current
+    return remember(context) {
+        val config = Configuration(context.resources.configuration).apply { setLocale(Locale.ENGLISH) }
+        context.createConfigurationContext(config).resources
+    }
+}
+
+@Composable
+private fun row(
+    key: String,
+    @StringRes titleId: Int,
+    @StringRes subId: Int?,
+    icon: ImageVector,
+    tone: Tone,
+    title: String = stringResource(titleId),
+    badge: String? = null,
+    trailing: @Composable (() -> Unit)? = null,
+    custom: @Composable (() -> Unit)? = null
+): MoreRow {
+    val en = englishTexts()
+    val english = listOfNotNull(titleId, subId).joinToString(" ") { en.getString(it) }
+    return MoreRow(key, title, subId?.let { stringResource(it) }, icon, tone, badge, trailing, english, custom)
+}
+
+/** More (mockup #8): a search box, quick tiles, then tools, reports and account rows. Keys are opened by [onOpen]. */
+@Composable
+fun MoreScreen(
+    data: MoreData,
+    onOpen: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    startQuery: String = "",
+    banners: @Composable ColumnScope.() -> Unit = {}
+) {
     val c = At.colors
+    var query by rememberSaveable { mutableStateOf(startQuery) }
+    BackHandler(enabled = query.isNotEmpty()) { query = "" }
     Column(modifier.fillMaxSize().background(c.background)) {
         AtTopBar(stringResource(S.string.tab_more), statusBarPadding = true)
-        MoreBody(data, onOpen, banners)
+        AtSearchField(
+            query,
+            { query = it.take(40) },
+            stringResource(S.string.more_search),
+            Modifier.padding(start = AtSpace.screen, end = AtSpace.screen, top = 10.dp).border(1.dp, c.outline, AtShape.control)
+        )
+        if (query.isBlank()) MoreBody(data, onOpen, banners) else MoreResults(data, query, onOpen)
+    }
+}
+
+/** What the search box found, in More and in Settings; only what this person may open. */
+@Composable
+private fun MoreResults(data: MoreData, query: String, onOpen: (String) -> Unit) {
+    val leads = leadRows(data) + quickRows()
+    val reports = reportRows(data)
+    val account = profileRows(data) + accountRows(data, onOpen)
+    // a tile of Settings that opens the same page as a row above is not listed twice; "notnow" is a report here, a list there
+    val listed = (leads + reports + account).map { it.key }.toSet() - "notnow"
+    val en = englishTexts()
+    val settings = SettingsHub.visible(data.permissions, data.writable).filter { it.key !in listed }.map { t ->
+        val (title, desc) = tileText(t.key)
+        MoreRow(
+            "set:${t.key}",
+            stringResource(title),
+            stringResource(desc),
+            AtIcons.Settings,
+            At.colors.neutral,
+            english = "${en.getString(title)} ${en.getString(desc)}"
+        )
+    }
+    val groups = listOf(
+        S.string.more_leads_tools to leads,
+        S.string.more_reports to reports,
+        S.string.more_account to account,
+        S.string.more_settings to settings
+    ).map { (title, list) ->
+        title to list.filter { SettingsHub.matches(query, it.title, "${it.subtitle.orEmpty()} ${it.english}") }
+    }.filter { it.second.isNotEmpty() }
+    Column(
+        Modifier
+            .fillMaxSize()
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(PaddingValues(start = AtSpace.screen, end = AtSpace.screen, top = 12.dp, bottom = 24.dp)),
+        verticalArrangement = Arrangement.spacedBy(AtSpace.gap)
+    ) {
+        if (groups.isEmpty()) EmptyState(stringResource(S.string.more_nothing), icon = AtIcons.Search)
+        groups.forEach { (title, list) -> MoreGroup(title, list, onOpen) }
+    }
+}
+
+@Composable
+private fun MoreGroup(@StringRes title: Int, rows: List<MoreRow>, onOpen: (String) -> Unit) {
+    CapText(stringResource(title), Modifier.padding(start = 4.dp, top = 4.dp))
+    RowGroup(
+        rows = rows.map<MoreRow, @Composable () -> Unit> { r ->
+            r.custom ?: {
+                NavRow(
+                    r.title,
+                    subtitle = r.subtitle,
+                    badge = r.badge,
+                    icon = r.icon,
+                    tone = r.tone,
+                    trailing = r.trailing,
+                    onClick = { onOpen(r.key) }
+                )
+            }
+        }
+    )
+}
+
+/** The tiles and buttons above the lists, as rows for the search. */
+@Composable
+private fun quickRows(): List<MoreRow> = listOf(
+    row("inbox", S.string.more_alerts, null, AtIcons.Bell, At.colors.info),
+    row("templates", S.string.more_templates, S.string.hub_templates_d, AtIcons.MessageSquare, At.colors.info)
+)
+
+@Composable
+private fun profileRows(data: MoreData): List<MoreRow> {
+    val c = At.colors
+    return listOfNotNull(
+        row("profile", S.string.acc_profile_title, S.string.acc_profile_sub, AtIcons.User, c.info),
+        row("password", S.string.acc_password, null, AtIcons.KeyRound, c.info),
+        if (data.canSwitch) row("switch", S.string.acc_switch, S.string.more_switch_sub, AtIcons.Landmark, c.info) else null,
+        row("privacy", S.string.acc_privacy, null, AtIcons.FileText, c.neutral),
+        row("deleteaccount", S.string.acc_delete_link, null, AtIcons.Trash2, c.danger)
+    )
+}
+
+@Composable
+private fun leadRows(data: MoreData): List<MoreRow> {
+    val c = At.colors
+    val held = data.formHeld ?: 0
+    return listOfNotNull(
+        if (data.canSeeActivity) row("synchealth", S.string.sh_title, S.string.sh_more_sub, AtIcons.RefreshCw, c.teal) else null,
+        if (data.canSeeReferrals) row("referrers", S.string.ref_title, S.string.ref_more_sub, AtIcons.Handshake, c.ok) else null,
+        if (data.canSeeEvents) row("events", S.string.ev_more, null, AtIcons.CalendarDays, c.teal) else null,
+        if (data.canSendSms) row("sms", S.string.smsc_title, S.string.smsc_more_sub, AtIcons.MessageSquare, c.info) else null,
+        if (data.canEmailMany) row("emails", S.string.emc_title, S.string.emc_more_sub, AtIcons.Mail, c.teal) else null,
+        row("visits", S.string.visits_today, S.string.more_visits_sub, AtIcons.MapPin, c.teal),
+        row(
+            "approvals",
+            S.string.appr_title,
+            S.string.appr_more_sub,
+            AtIcons.ShieldCheck,
+            c.warn,
+            badge = data.approvals.takeIf { it > 0 }?.toString()
+        ),
+        data.discounts?.let { n ->
+            row(
+                "discounts",
+                S.string.dq_title,
+                S.string.more_discounts_sub,
+                AtIcons.Banknote,
+                c.warn,
+                badge = n.takeIf { it > 0 }?.toString()
+            )
+        },
+        row("handovers", S.string.more_handovers, S.string.more_handovers_sub, AtIcons.Handshake, c.info),
+        if (data.canBank) row("bank", S.string.bank_title_home, S.string.more_bank_sub, AtIcons.Landmark, c.warn) else null,
+        if (data.drafts > 0) {
+            row(
+                "drafts",
+                S.string.draft_chip,
+                S.string.more_drafts_sub,
+                AtIcons.FileText,
+                c.warn,
+                title = stringResource(S.string.draft_chip, data.drafts)
+            )
+        } else {
+            null
+        },
+        if (data.canRestore) row("deleted", S.string.trash_title, S.string.more_trash_sub, AtIcons.Trash2, c.neutral) else null,
+        if (data.formHeld != null) {
+            row(
+                "forminbox",
+                S.string.mt_form_title,
+                S.string.mt_form_more_sub,
+                AtIcons.Shield,
+                c.danger,
+                trailing = if (held > 0) {
+                    { Pill(stringResource(S.string.mt_form_waiting, held), c.danger) }
+                } else {
+                    null
+                }
+            )
+        } else {
+            null
+        },
+        if (data.canSeeOptOuts) row("optouts", S.string.mt_opt_title, S.string.mt_opt_more_sub, AtIcons.Ban, c.neutral) else null
+    )
+}
+
+@Composable
+private fun reportRows(data: MoreData): List<MoreRow> {
+    val c = At.colors
+    return listOfNotNull(
+        row("reports", S.string.rep_title, S.string.more_reports_sub, AtIcons.ChartColumn, c.info),
+        if (data.supervisorOn) row("supervisor", S.string.sup_title, S.string.more_supervisor_sub, AtIcons.ListChecks, c.ai) else null,
+        row("leaderboard", S.string.cr_board_title, S.string.more_board_sub, AtIcons.ChartColumn, c.ai),
+        row("scorecard", S.string.sc_title, S.string.more_scorecard_sub, AtIcons.ListChecks, c.ok),
+        if (data.canSeeContribution) row("contribution", S.string.con_title, S.string.more_contrib_sub, AtIcons.Users, c.warn) else null,
+        if (data.canSeeActivity) row("activity", S.string.act_title, S.string.hub_activity_d, AtIcons.Users, c.sky) else null,
+        row("notnow", S.string.nn_report_title, S.string.more_nn_sub, AtIcons.ChartColumn, c.ai),
+        row("whatsapp", S.string.wa_calls_title, S.string.more_wa_sub, AtIcons.MessageCircle, c.whatsapp),
+        if (data.canSeePlan) row("plan", S.string.plan_title, S.string.more_plan_sub, AtIcons.ChartColumn, c.info) else null,
+        if (data.isOwner) row("supportaccess", S.string.sa_title, S.string.more_sa_sub, AtIcons.ShieldCheck, c.warn) else null,
+        if (data.canSeeChanges) row("changes", S.string.chg_title, S.string.more_changes_sub, AtIcons.History, c.sky) else null
+    )
+}
+
+@Composable
+private fun accountRows(data: MoreData, onOpen: (String) -> Unit): List<MoreRow> {
+    val c = At.colors
+    return listOfNotNull(
+        row("settings", S.string.more_settings, S.string.more_settings_sub, AtIcons.Settings, c.neutral),
+        if (data.canSeePushHealth) row("pushhealth", S.string.mt_health_title, S.string.mt_health_more_sub, AtIcons.Bell, c.warn) else null,
+        row(
+            "security",
+            S.string.acc_security,
+            S.string.acc_security_more_sub,
+            AtIcons.ShieldCheck,
+            c.ok,
+            trailing = data.twoStepOn?.let { on ->
+                { Pill(stringResource(if (on) S.string.acc_2fa_pill_on else S.string.acc_2fa_pill_off), if (on) c.ok else c.warn) }
+            }
+        ),
+        row("applock", S.string.alock_settings_title, S.string.alock_settings_sub, AtIcons.Lock, c.ok),
+        row(
+            "callsync",
+            S.string.callsync_title,
+            S.string.more_callsync_sub,
+            AtIcons.Smartphone,
+            c.ok,
+            trailing = if (data.callSyncOn) {
+                { Pill(stringResource(S.string.more_on), c.ok) }
+            } else {
+                null
+            }
+        ),
+        row(
+            "language",
+            S.string.home_language,
+            S.string.more_language_sub,
+            AtIcons.Languages,
+            c.neutral,
+            title = stringResource(S.string.home_language) + " · ভাষা"
+        ),
+        row("appearance", S.string.theme_title, S.string.theme_more_sub, if (c.isDark) AtIcons.Moon else AtIcons.Sun, c.ai),
+        row("listdesign", S.string.mt_design_title, S.string.mt_design_sub, AtIcons.LayoutGrid, c.neutral, custom = {
+            ListDesignRow(data.listDesign) { onOpen("listdesign:$it") }
+        }),
+        row("help", S.string.help_title, S.string.help_more_sub, AtIcons.CircleHelp, c.info),
+        row(
+            "whatsnew",
+            S.string.mt_new_title,
+            S.string.mt_new_more_sub,
+            AtIcons.Sparkles,
+            c.ai,
+            trailing = if (data.whatsNewUnseen) {
+                { Pill(stringResource(S.string.mt_new_pill), c.info) }
+            } else {
+                null
+            }
+        ),
+        row(
+            "support",
+            S.string.support_title,
+            S.string.more_support_sub,
+            AtIcons.MessageCircle,
+            c.info,
+            trailing = if (data.supportUnread > 0) {
+                { Pill(if (data.supportUnread > 99) "99+" else "${data.supportUnread}", c.badge) }
+            } else {
+                null
+            }
+        ),
+        row("pushcheck", S.string.mt_check_title, S.string.mt_check_more_sub, AtIcons.Bell, c.ok),
+        row("quiet", S.string.mq_title, S.string.mq_more_sub, AtIcons.Moon, c.info),
+        if (data.speedCheck) row("speed", S.string.mt_speed_title, S.string.mt_speed_more_sub, AtIcons.Timer, c.warn) else null,
+        row("signout", S.string.auth_sign_out, S.string.more_sign_out_sub, AtIcons.LogOut, c.danger)
+    )
+}
+
+@Composable
+private fun ListDesignRow(design: String, onSelect: (String) -> Unit) {
+    val c = At.colors
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(S.string.mt_design_title), style = At.type.name, color = c.text)
+            Text(stringResource(S.string.mt_design_sub), style = At.type.caption, color = c.textMuted)
+        }
+        Segmented(
+            listOf("new" to stringResource(S.string.mt_design_new), "classic" to stringResource(S.string.mt_design_classic)),
+            design,
+            onSelect = onSelect,
+            modifier = Modifier.width(176.dp)
+        )
     }
 }
 
@@ -198,508 +529,9 @@ private fun MoreBody(data: MoreData, onOpen: (String) -> Unit, banners: @Composa
             QuickTile(AtIcons.MessageSquare, stringResource(S.string.more_templates), Modifier.weight(1f)) { onOpen("templates") }
         }
 
-        CapText(stringResource(S.string.more_leads_tools), Modifier.padding(start = 4.dp, top = 4.dp))
-        RowGroup(
-            rows = buildList {
-                if (data.canSeeActivity) {
-                    add {
-                        NavRow(
-                            stringResource(S.string.sh_title),
-                            subtitle = stringResource(S.string.sh_more_sub),
-                            icon = AtIcons.RefreshCw,
-                            tone = c.teal,
-                            onClick = { onOpen("synchealth") }
-                        )
-                    }
-                }
-                if (data.canSeeReferrals) {
-                    add {
-                        NavRow(
-                            stringResource(S.string.ref_title),
-                            subtitle = stringResource(S.string.ref_more_sub),
-                            icon = AtIcons.Handshake,
-                            tone = c.ok,
-                            onClick = { onOpen("referrers") }
-                        )
-                    }
-                }
-                if (data.canSeeEvents) {
-                    add {
-                        NavRow(
-                            stringResource(S.string.ev_more),
-                            icon = AtIcons.CalendarDays,
-                            tone = c.teal,
-                            onClick = { onOpen("events") }
-                        )
-                    }
-                }
-                if (data.canSendSms) {
-                    add {
-                        NavRow(
-                            stringResource(S.string.smsc_title),
-                            subtitle = stringResource(S.string.smsc_more_sub),
-                            icon = AtIcons.MessageSquare,
-                            tone = c.info,
-                            onClick = { onOpen("sms") }
-                        )
-                    }
-                }
-                if (data.canEmailMany) {
-                    add {
-                        NavRow(
-                            stringResource(S.string.emc_title),
-                            subtitle = stringResource(S.string.emc_more_sub),
-                            icon = AtIcons.Mail,
-                            tone = c.teal,
-                            onClick = { onOpen("emails") }
-                        )
-                    }
-                }
-                add {
-                    NavRow(
-                        stringResource(
-                            S.string.visits_today
-                        ),
-                        subtitle = stringResource(S.string.more_visits_sub),
-                        icon = AtIcons.MapPin,
-                        tone = c.teal,
-                        onClick = {
-                            onOpen("visits")
-                        }
-                    )
-                }
-                add {
-                    NavRow(
-                        stringResource(S.string.appr_title),
-                        subtitle = stringResource(S.string.appr_more_sub),
-                        badge = data.approvals.takeIf { it > 0 }?.toString(),
-                        icon = AtIcons.ShieldCheck,
-                        tone = c.warn,
-                        onClick = { onOpen("approvals") }
-                    )
-                }
-                data.discounts?.let { n ->
-                    add {
-                        NavRow(
-                            stringResource(S.string.dq_title),
-                            subtitle = stringResource(S.string.more_discounts_sub),
-                            badge = n.takeIf { it > 0 }?.toString(),
-                            icon = AtIcons.Banknote,
-                            tone = c.warn,
-                            onClick = { onOpen("discounts") }
-                        )
-                    }
-                }
-                add {
-                    NavRow(
-                        stringResource(
-                            S.string.more_handovers
-                        ),
-                        subtitle = stringResource(S.string.more_handovers_sub),
-                        icon = AtIcons.Handshake,
-                        tone = c.info,
-                        onClick = {
-                            onOpen("handovers")
-                        }
-                    )
-                }
-                if (data.canBank) {
-                    add {
-                        NavRow(
-                            stringResource(
-                                S.string.bank_title_home
-                            ),
-                            subtitle = stringResource(S.string.more_bank_sub),
-                            icon = AtIcons.Landmark,
-                            tone = c.warn,
-                            onClick = {
-                                onOpen("bank")
-                            }
-                        )
-                    }
-                }
-                if (data.drafts > 0) {
-                    add {
-                        NavRow(
-                            stringResource(S.string.draft_chip, data.drafts),
-                            subtitle = stringResource(S.string.more_drafts_sub),
-                            icon = AtIcons.FileText,
-                            tone = c.warn,
-                            onClick = { onOpen("drafts") }
-                        )
-                    }
-                }
-                if (data.canRestore) {
-                    add {
-                        NavRow(
-                            stringResource(
-                                S.string.trash_title
-                            ),
-                            subtitle = stringResource(S.string.more_trash_sub),
-                            icon = AtIcons.Trash2,
-                            tone = c.neutral,
-                            onClick = {
-                                onOpen("deleted")
-                            }
-                        )
-                    }
-                }
-                data.formHeld?.let { held ->
-                    add {
-                        NavRow(
-                            stringResource(S.string.mt_form_title),
-                            subtitle = stringResource(S.string.mt_form_more_sub),
-                            icon = AtIcons.Shield,
-                            tone = c.danger,
-                            trailing = if (held > 0) {
-                                { Pill(stringResource(S.string.mt_form_waiting, held), c.danger) }
-                            } else {
-                                null
-                            },
-                            onClick = { onOpen("forminbox") }
-                        )
-                    }
-                }
-                if (data.canSeeOptOuts) {
-                    add {
-                        NavRow(
-                            stringResource(S.string.mt_opt_title),
-                            subtitle = stringResource(S.string.mt_opt_more_sub),
-                            icon = AtIcons.Ban,
-                            tone = c.neutral,
-                            onClick = { onOpen("optouts") }
-                        )
-                    }
-                }
-            }
-        )
-
-        CapText(stringResource(S.string.more_reports), Modifier.padding(start = 4.dp, top = 4.dp))
-        RowGroup(
-            rows = buildList {
-                add {
-                    NavRow(
-                        stringResource(S.string.rep_title),
-                        subtitle = stringResource(S.string.more_reports_sub),
-                        icon = AtIcons.ChartColumn,
-                        tone = c.info,
-                        onClick = { onOpen("reports") }
-                    )
-                }
-                if (data.supervisorOn) {
-                    add {
-                        NavRow(
-                            stringResource(S.string.sup_title),
-                            subtitle = stringResource(S.string.more_supervisor_sub),
-                            icon = AtIcons.ListChecks,
-                            tone = c.ai,
-                            onClick = { onOpen("supervisor") }
-                        )
-                    }
-                }
-                add {
-                    NavRow(
-                        stringResource(S.string.cr_board_title),
-                        subtitle = stringResource(S.string.more_board_sub),
-                        icon = AtIcons.ChartColumn,
-                        tone = c.ai,
-                        onClick = { onOpen("leaderboard") }
-                    )
-                }
-                add {
-                    NavRow(
-                        stringResource(S.string.sc_title),
-                        subtitle = stringResource(S.string.more_scorecard_sub),
-                        icon = AtIcons.ListChecks,
-                        tone = c.ok,
-                        onClick = { onOpen("scorecard") }
-                    )
-                }
-                if (data.canSeeContribution) {
-                    add {
-                        NavRow(
-                            stringResource(S.string.con_title),
-                            subtitle = stringResource(S.string.more_contrib_sub),
-                            icon = AtIcons.Users,
-                            tone = c.warn,
-                            onClick = { onOpen("contribution") }
-                        )
-                    }
-                }
-                if (data.canSeeActivity) {
-                    add {
-                        NavRow(
-                            stringResource(S.string.act_title),
-                            subtitle = stringResource(S.string.hub_activity_d),
-                            icon = AtIcons.Users,
-                            tone = c.sky,
-                            onClick = { onOpen("activity") }
-                        )
-                    }
-                }
-                add {
-                    NavRow(
-                        stringResource(
-                            S.string.nn_report_title
-                        ),
-                        subtitle = stringResource(S.string.more_nn_sub),
-                        icon = AtIcons.ChartColumn,
-                        tone = c.ai,
-                        onClick = {
-                            onOpen("notnow")
-                        }
-                    )
-                }
-                add {
-                    NavRow(
-                        stringResource(
-                            S.string.wa_calls_title
-                        ),
-                        subtitle = stringResource(S.string.more_wa_sub),
-                        icon = AtIcons.MessageCircle,
-                        tone = c.whatsapp,
-                        onClick = {
-                            onOpen("whatsapp")
-                        }
-                    )
-                }
-                if (data.canSeePlan) {
-                    add {
-                        NavRow(
-                            stringResource(S.string.plan_title),
-                            subtitle = stringResource(S.string.more_plan_sub),
-                            icon = AtIcons.ChartColumn,
-                            tone = c.info,
-                            onClick = { onOpen("plan") }
-                        )
-                    }
-                }
-                if (data.isOwner) {
-                    add {
-                        NavRow(
-                            stringResource(S.string.sa_title),
-                            subtitle = stringResource(S.string.more_sa_sub),
-                            icon = AtIcons.ShieldCheck,
-                            tone = c.warn,
-                            onClick = { onOpen("supportaccess") }
-                        )
-                    }
-                }
-                if (data.canSeeChanges) {
-                    add {
-                        NavRow(
-                            stringResource(
-                                S.string.chg_title
-                            ),
-                            subtitle = stringResource(S.string.more_changes_sub),
-                            icon = AtIcons.History,
-                            tone = c.sky,
-                            onClick = {
-                                onOpen("changes")
-                            }
-                        )
-                    }
-                }
-            }
-        )
-
-        CapText(stringResource(S.string.more_account), Modifier.padding(start = 4.dp, top = 4.dp))
-        RowGroup(
-            rows = listOfNotNull<@Composable () -> Unit>(
-                {
-                    NavRow(
-                        stringResource(
-                            S.string.more_settings
-                        ),
-                        subtitle = stringResource(S.string.more_settings_sub),
-                        icon = AtIcons.Settings,
-                        tone = c.neutral,
-                        onClick = {
-                            onOpen("settings")
-                        }
-                    )
-                },
-                if (data.canSeePushHealth) {
-                    {
-                        NavRow(
-                            stringResource(S.string.mt_health_title),
-                            subtitle = stringResource(S.string.mt_health_more_sub),
-                            icon = AtIcons.Bell,
-                            tone = c.warn,
-                            onClick = { onOpen("pushhealth") }
-                        )
-                    }
-                } else {
-                    null
-                },
-                {
-                    NavRow(
-                        stringResource(S.string.acc_security),
-                        subtitle = stringResource(S.string.acc_security_more_sub),
-                        icon = AtIcons.ShieldCheck,
-                        tone = c.ok,
-                        trailing = data.twoStepOn?.let { on ->
-                            {
-                                Pill(
-                                    stringResource(if (on) S.string.acc_2fa_pill_on else S.string.acc_2fa_pill_off),
-                                    if (on) c.ok else c.warn
-                                )
-                            }
-                        },
-                        onClick = { onOpen("security") }
-                    )
-                },
-                {
-                    NavRow(
-                        stringResource(S.string.alock_settings_title),
-                        subtitle = stringResource(S.string.alock_settings_sub),
-                        icon = AtIcons.Lock,
-                        tone = c.ok,
-                        onClick = { onOpen("applock") }
-                    )
-                },
-                {
-                    NavRow(
-                        stringResource(S.string.callsync_title),
-                        subtitle = stringResource(S.string.more_callsync_sub),
-                        icon = AtIcons.Smartphone,
-                        tone = c.ok,
-                        trailing = if (data.callSyncOn) {
-                            { Pill(stringResource(S.string.more_on), c.ok) }
-                        } else {
-                            null
-                        },
-                        onClick = { onOpen("callsync") }
-                    )
-                },
-                {
-                    NavRow(
-                        stringResource(
-                            S.string.home_language
-                        ) + " · ভাষা",
-                        subtitle = stringResource(
-                            S.string.more_language_sub
-                        ),
-                        icon = AtIcons.Languages,
-                        tone = c.neutral,
-                        onClick = {
-                            onOpen("language")
-                        }
-                    )
-                },
-                {
-                    NavRow(
-                        stringResource(S.string.theme_title),
-                        subtitle = stringResource(S.string.theme_more_sub),
-                        icon = if (c.isDark) AtIcons.Moon else AtIcons.Sun,
-                        tone = c.ai,
-                        onClick = { onOpen("appearance") }
-                    )
-                },
-                {
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(S.string.mt_design_title), style = At.type.name, color = c.text)
-                            Text(stringResource(S.string.mt_design_sub), style = At.type.caption, color = c.textMuted)
-                        }
-                        Segmented(
-                            listOf(
-                                "new" to stringResource(S.string.mt_design_new),
-                                "classic" to stringResource(S.string.mt_design_classic)
-                            ),
-                            data.listDesign,
-                            onSelect = { onOpen("listdesign:$it") },
-                            modifier = Modifier.width(176.dp)
-                        )
-                    }
-                },
-                {
-                    NavRow(
-                        stringResource(S.string.help_title),
-                        subtitle = stringResource(S.string.help_more_sub),
-                        icon = AtIcons.CircleHelp,
-                        tone = c.info,
-                        onClick = { onOpen("help") }
-                    )
-                },
-                {
-                    NavRow(
-                        stringResource(S.string.mt_new_title),
-                        subtitle = stringResource(S.string.mt_new_more_sub),
-                        icon = AtIcons.Sparkles,
-                        tone = c.ai,
-                        trailing = if (data.whatsNewUnseen) {
-                            { Pill(stringResource(S.string.mt_new_pill), c.info) }
-                        } else {
-                            null
-                        },
-                        onClick = { onOpen("whatsnew") }
-                    )
-                },
-                {
-                    NavRow(
-                        stringResource(S.string.support_title),
-                        subtitle = stringResource(S.string.more_support_sub),
-                        icon = AtIcons.MessageCircle,
-                        tone = c.info,
-                        trailing = if (data.supportUnread > 0) {
-                            { Pill(if (data.supportUnread > 99) "99+" else "${data.supportUnread}", c.badge) }
-                        } else {
-                            null
-                        },
-                        onClick = { onOpen("support") }
-                    )
-                },
-                {
-                    NavRow(
-                        stringResource(S.string.mt_check_title),
-                        subtitle = stringResource(S.string.mt_check_more_sub),
-                        icon = AtIcons.Bell,
-                        tone = c.ok,
-                        onClick = { onOpen("pushcheck") }
-                    )
-                },
-                {
-                    NavRow(
-                        stringResource(S.string.mq_title),
-                        subtitle = stringResource(S.string.mq_more_sub),
-                        icon = AtIcons.Moon,
-                        tone = c.info,
-                        onClick = { onOpen("quiet") }
-                    )
-                },
-                if (data.speedCheck) {
-                    {
-                        NavRow(
-                            stringResource(S.string.mt_speed_title),
-                            subtitle = stringResource(S.string.mt_speed_more_sub),
-                            icon = AtIcons.Timer,
-                            tone = c.warn,
-                            onClick = { onOpen("speed") }
-                        )
-                    }
-                } else {
-                    null
-                },
-                {
-                    NavRow(
-                        stringResource(
-                            S.string.auth_sign_out
-                        ),
-                        subtitle = stringResource(S.string.more_sign_out_sub),
-                        icon = AtIcons.LogOut,
-                        tone = c.danger,
-                        onClick = {
-                            onOpen("signout")
-                        }
-                    )
-                }
-            )
-        )
+        MoreGroup(S.string.more_leads_tools, leadRows(data), onOpen)
+        MoreGroup(S.string.more_reports, reportRows(data), onOpen)
+        MoreGroup(S.string.more_account, accountRows(data, onOpen), onOpen)
         Row(
             Modifier.fillMaxWidth().padding(top = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally)

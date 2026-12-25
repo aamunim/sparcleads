@@ -1,5 +1,7 @@
 package com.sparcleads.atracker.core.model
 
+import java.text.Normalizer
+
 /** One tile of Settings (§2.28): where it opens, its section, and who sees it. */
 data class HubTile(
     val key: String,
@@ -96,7 +98,10 @@ object SettingsHub {
 
     /** The search box: every word must appear in the title or the description (any case). */
     fun matches(query: String, title: String, description: String): Boolean {
-        val text = "$title $description".lowercase()
-        return query.lowercase().split(' ').filter { it.isNotBlank() }.all { it in text }
+        val text = plain("$title $description")
+        return plain(query).split(' ').filter { it.isNotBlank() }.all { it in text }
     }
+
+    /** Lower case, and one spelling of য়, ড়, ঢ়, which keyboards write in two ways. */
+    private fun plain(s: String) = Normalizer.normalize(s, Normalizer.Form.NFC).lowercase()
 }

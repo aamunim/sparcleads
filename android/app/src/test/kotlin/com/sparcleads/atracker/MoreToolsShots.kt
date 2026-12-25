@@ -2,9 +2,21 @@ package com.sparcleads.atracker
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.sparcleads.atracker.core.model.FormEntry
 import com.sparcleads.atracker.core.model.MyPushStatus
@@ -17,6 +29,7 @@ import com.sparcleads.atracker.core.model.SpeedStep
 import com.sparcleads.atracker.core.model.WhatsNewEntry
 import com.sparcleads.atracker.core.ui.AppTheme
 import java.time.Instant
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -51,6 +64,40 @@ class MoreToolsShots {
             ),
             {}
         )
+    }
+
+    private val searchData = MoreData(
+        "গ্রিনফিল্ড কলেজ", "অ্যাডমিন", 3, 0,
+        canSwitch = true, callSyncOn = true, canBank = true, canSeeChanges = true, canRestore = true,
+        canSendSms = true, permissions = listOf("*")
+    )
+
+    @Test fun moreSearch() = shot("more-search") { MoreScreen(searchData, {}, startQuery = "sms") }
+
+    @Test fun moreSearchNothing() = shot("more-search-nothing") { MoreScreen(searchData, {}, startQuery = "কখগঘ") }
+
+    /** The search opens a tile of Settings, finds English words in the Bangla app, and shows only what the person may open. */
+    @Test
+    fun moreSearchOpens() {
+        val opened = mutableListOf<String>()
+        var data by mutableStateOf(searchData)
+        rule.setContent { AppTheme { MoreScreen(data, { opened += it }) } }
+        rule.onNode(hasSetTextAction()).performTextInput("holidays")
+        rule.onNode(hasClickAction() and hasText(text("hub_calendar_t"))).performScrollTo().performClick()
+        assertEquals(listOf("set:calendar"), opened)
+        // Templates is a tile of More and of Settings: one page, listed once
+        rule.onNode(hasSetTextAction()).performTextReplacement("templates")
+        rule.onNodeWithText(text("more_templates")).assertExists()
+        rule.onNodeWithText(text("hub_templates_t")).assertDoesNotExist()
+        rule.onNode(hasSetTextAction()).performTextReplacement("holidays")
+        data = searchData.copy(permissions = emptyList())
+        rule.onNodeWithText(text("hub_calendar_t")).assertDoesNotExist()
+        rule.onNodeWithText(text("more_nothing")).assertExists()
+    }
+
+    private fun text(name: String): String {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        return context.getString(com.sparcleads.atracker.core.i18n.R.string::class.java.getField(name).getInt(null))
     }
 
     @Test fun pushCheck() = shot("push-check") {
