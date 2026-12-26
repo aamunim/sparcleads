@@ -36,6 +36,7 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.CourseFee
 import com.sparcleads.atracker.core.model.DiscountRequest
 import com.sparcleads.atracker.core.model.Lookups
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtCard
@@ -174,7 +175,7 @@ fun FeeSettingsScreen(repo: LeadRepository, lookups: Lookups, onBack: () -> Unit
                                 OutlinedTextField(
                                     value = v.roundToLong().toString(),
                                     onValueChange = { t ->
-                                        val n = t.filter { it.isDigit() }.take(3).toIntOrNull()?.coerceIn(0, 100) ?: 0
+                                        val n = t.latinDigits().filter { it.isDigit() }.take(3).toIntOrNull()?.coerceIn(0, 100) ?: 0
                                         edit("limits", limits.with(key, JsonPrimitive(n)))
                                     },
                                     label = { Text(stringResource(label)) },
@@ -304,7 +305,7 @@ fun FeeSettingsScreen(repo: LeadRepository, lookups: Lookups, onBack: () -> Unit
                     OutlinedTextField(
                         value = pay.fd("min_to_admit", 0.0).roundToLong().toString(),
                         onValueChange = { t ->
-                            editPay("min_to_admit", JsonPrimitive(t.filter { it.isDigit() }.take(9).toLongOrNull() ?: 0L))
+                            editPay("min_to_admit", JsonPrimitive(t.latinDigits().filter { it.isDigit() }.take(9).toLongOrNull() ?: 0L))
                         },
                         label = { Text(stringResource(S.string.fs_min_to_admit)) },
                         singleLine = true,
@@ -477,7 +478,7 @@ private fun CourseFeeSheet(fee: CourseFee?, onSave: (String, Double, Boolean) ->
         )
         OutlinedTextField(
             value = amount,
-            onValueChange = { t -> amount = t.filter { it.isDigit() }.take(9) },
+            onValueChange = { t -> amount = t.latinDigits().filter { it.isDigit() }.take(9) },
             label = { Text(stringResource(S.string.fee_amount)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

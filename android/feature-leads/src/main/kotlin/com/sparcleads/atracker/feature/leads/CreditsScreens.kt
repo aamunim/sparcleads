@@ -46,6 +46,7 @@ import com.sparcleads.atracker.core.model.CreditBreakdown
 import com.sparcleads.atracker.core.model.CreditKinds
 import com.sparcleads.atracker.core.model.CreditLevel
 import com.sparcleads.atracker.core.model.Leaderboard
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtCard
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -335,7 +336,7 @@ private fun BreakdownDialog(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
                             points,
-                            { v -> points = v.filter { it.isDigit() || it == '-' }.take(6) },
+                            { v -> points = v.latinDigits().filter { it.isDigit() || it == '-' }.take(6) },
                             Modifier.width(96.dp),
                             placeholder = { Text("+20") },
                             singleLine = true,
@@ -494,7 +495,7 @@ private fun NumberBox(value: Int, onChange: (Int) -> Unit) {
     OutlinedTextField(
         text,
         { v ->
-            text = v.filter { it.isDigit() || it == '-' }.take(6)
+            text = v.latinDigits().filter { it.isDigit() || it == '-' }.take(6)
             text.toIntOrNull()?.let(onChange)
         },
         Modifier.width(76.dp),

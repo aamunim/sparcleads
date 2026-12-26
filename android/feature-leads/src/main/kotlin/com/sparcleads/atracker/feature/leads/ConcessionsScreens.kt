@@ -36,6 +36,7 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.ConcessionOption
 import com.sparcleads.atracker.core.model.ConcessionType
 import com.sparcleads.atracker.core.model.ConcessionTypes
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -237,7 +238,7 @@ private fun ConcessionTypeSheet(repo: LeadRepository, d: ConcessionTypes, r: Con
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = value,
-                onValueChange = { t -> value = t.filter { it.isDigit() || it == '.' }.take(10) },
+                onValueChange = { t -> value = t.latinDigits().filter { it.isDigit() || it == '.' }.take(10) },
                 label = { Text(stringResource(if (basis == "percent") S.string.fee_percent else S.string.fee_amount)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -246,7 +247,7 @@ private fun ConcessionTypeSheet(repo: LeadRepository, d: ConcessionTypes, r: Con
             if (basis == "percent") {
                 OutlinedTextField(
                     value = max,
-                    onValueChange = { t -> max = t.filter { it.isDigit() || it == '.' }.take(10) },
+                    onValueChange = { t -> max = t.latinDigits().filter { it.isDigit() || it == '.' }.take(10) },
                     label = { Text(stringResource(S.string.conc_max)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -291,7 +292,7 @@ private fun ConcessionTypeSheet(repo: LeadRepository, d: ConcessionTypes, r: Con
         if (stacking == "additive") {
             OutlinedTextField(
                 value = cap,
-                onValueChange = { t -> cap = t.filter { it.isDigit() || it == '.' }.take(6) },
+                onValueChange = { t -> cap = t.latinDigits().filter { it.isDigit() || it == '.' }.take(6) },
                 label = { Text(stringResource(S.string.conc_cap)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -301,7 +302,7 @@ private fun ConcessionTypeSheet(repo: LeadRepository, d: ConcessionTypes, r: Con
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = from,
-                onValueChange = { from = it.take(10) },
+                onValueChange = { from = it.latinDigits().take(10) },
                 label = { Text(stringResource(S.string.conc_from)) },
                 placeholder = { Text("2027-01-01") },
                 isError = from.isNotBlank() && !dateRe.matches(from),
@@ -310,7 +311,7 @@ private fun ConcessionTypeSheet(repo: LeadRepository, d: ConcessionTypes, r: Con
             )
             OutlinedTextField(
                 value = to,
-                onValueChange = { to = it.take(10) },
+                onValueChange = { to = it.latinDigits().take(10) },
                 label = { Text(stringResource(S.string.conc_to)) },
                 placeholder = { Text("2027-03-31") },
                 isError = to.isNotBlank() && !dateRe.matches(to),

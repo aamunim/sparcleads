@@ -54,6 +54,7 @@ import com.sparcleads.atracker.core.model.ScoreWeek
 import com.sparcleads.atracker.core.model.Scorecard
 import com.sparcleads.atracker.core.model.Share
 import com.sparcleads.atracker.core.model.ShareText
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtCard
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -435,7 +436,7 @@ private fun ShareDialog(d: ContribStudent, onDismiss: () -> Unit, onSave: (Map<S
                         Text(name, modifier = Modifier.weight(1f))
                         OutlinedTextField(
                             values[id].orEmpty(),
-                            { v -> values[id] = v.filter { it.isDigit() }.take(3) },
+                            { v -> values[id] = v.latinDigits().filter { it.isDigit() }.take(3) },
                             Modifier.padding(start = 8.dp).fillMaxWidth(0.4f),
                             suffix = { Text("%") },
                             singleLine = true,

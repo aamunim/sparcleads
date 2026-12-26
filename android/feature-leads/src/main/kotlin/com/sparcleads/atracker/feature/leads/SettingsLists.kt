@@ -50,6 +50,7 @@ import com.sparcleads.atracker.core.model.SettingsList
 import com.sparcleads.atracker.core.model.StageColors
 import com.sparcleads.atracker.core.model.StageLeads
 import com.sparcleads.atracker.core.model.StageRequirement
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -486,7 +487,7 @@ private fun ItemDialog(
             }
             OutlinedTextField(
                 value = cost,
-                onValueChange = { v -> cost = v.filter { it.isDigit() }.take(9) },
+                onValueChange = { v -> cost = v.latinDigits().filter { it.isDigit() }.take(9) },
                 label = { Text(stringResource(S.string.camp_cost)) },
                 singleLine = true,
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(

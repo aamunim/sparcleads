@@ -34,6 +34,7 @@ import com.sparcleads.atracker.core.model.CloseStage
 import com.sparcleads.atracker.core.model.NextYearPlan
 import com.sparcleads.atracker.core.model.WaitlistEntry
 import com.sparcleads.atracker.core.model.YearClosePreview
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtCard
@@ -241,14 +242,14 @@ internal fun NextYearSheet(repo: LeadRepository, from: AcademicYear, onDone: () 
         )
         OutlinedTextField(
             value = start,
-            onValueChange = { v -> start = v.filter { it.isDigit() || it == '-' }.take(10) },
+            onValueChange = { v -> start = v.latinDigits().filter { it.isDigit() || it == '-' }.take(10) },
             label = { Text(stringResource(S.string.years_start)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
         OutlinedTextField(
             value = end,
-            onValueChange = { v -> end = v.filter { it.isDigit() || it == '-' }.take(10) },
+            onValueChange = { v -> end = v.latinDigits().filter { it.isDigit() || it == '-' }.take(10) },
             label = { Text(stringResource(S.string.years_end)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()

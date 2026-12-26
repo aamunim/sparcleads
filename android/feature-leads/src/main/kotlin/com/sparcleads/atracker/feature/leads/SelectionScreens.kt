@@ -50,6 +50,7 @@ import com.sparcleads.atracker.core.model.MeritPreview
 import com.sparcleads.atracker.core.model.PortalImportResult
 import com.sparcleads.atracker.core.model.TestCandidate
 import com.sparcleads.atracker.core.model.TestsPage
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtCard
@@ -513,7 +514,7 @@ private fun LotteryEditSheet(
             )
             OutlinedTextField(
                 seats,
-                { v -> seats = v.filter { it.isDigit() }.take(5) },
+                { v -> seats = v.latinDigits().filter { it.isDigit() }.take(5) },
                 label = { Text(stringResource(S.string.sel_seats)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -530,7 +531,7 @@ private fun LotteryEditSheet(
         }
         OutlinedTextField(
             confirmBy,
-            { v -> confirmBy = v.filter { it.isDigit() || it == '-' }.take(10) },
+            { v -> confirmBy = v.latinDigits().filter { it.isDigit() || it == '-' }.take(10) },
             label = { Text(stringResource(S.string.sel_confirm_by)) },
             placeholder = { Text("2027-01-10") },
             singleLine = true,
@@ -538,7 +539,7 @@ private fun LotteryEditSheet(
         )
         OutlinedTextField(
             hours,
-            { v -> hours = v.filter { it.isDigit() }.take(3) },
+            { v -> hours = v.latinDigits().filter { it.isDigit() }.take(3) },
             label = { Text(stringResource(S.string.sel_confirm_hours)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -919,7 +920,7 @@ private fun TestEditSheet(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 day,
-                { v -> day = v.filter { it.isDigit() || it == '-' }.take(10) },
+                { v -> day = v.latinDigits().filter { it.isDigit() || it == '-' }.take(10) },
                 label = { Text(stringResource(S.string.sel_test_day)) },
                 placeholder = { Text("2027-01-15") },
                 singleLine = true,
@@ -927,7 +928,7 @@ private fun TestEditSheet(
             )
             OutlinedTextField(
                 hour,
-                { v -> hour = v.filter { it.isDigit() }.take(2) },
+                { v -> hour = v.latinDigits().filter { it.isDigit() }.take(2) },
                 label = { Text(stringResource(S.string.sel_test_hour)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -944,7 +945,7 @@ private fun TestEditSheet(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 total,
-                { v -> total = v.filter { it.isDigit() || it == '.' }.take(6) },
+                { v -> total = v.latinDigits().filter { it.isDigit() || it == '.' }.take(6) },
                 label = { Text(stringResource(S.string.sel_total_marks)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -1222,7 +1223,7 @@ private fun CandidateRow(
             OutlinedTextField(
                 value = shown,
                 onValueChange = { v ->
-                    val clean = v.uppercase().filter { it.isDigit() || it == '.' || it == 'A' }.take(6)
+                    val clean = v.latinDigits().uppercase().filter { it.isDigit() || it == '.' || it == 'A' }.take(6)
                     val was = if (m.absent) "A" else num(m.marks)
                     if (clean == was) typed.remove(m.leadId) else typed[m.leadId] = clean
                 },
@@ -1274,9 +1275,9 @@ private fun MeritSheet(repo: LeadRepository, t: AdmissionTest, onDone: () -> Uni
     }) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
-                Triple(cutOff, S.string.sel_cut_off) { v: String -> cutOff = v.filter { it.isDigit() || it == '.' }.take(6) },
-                Triple(seats, S.string.sel_seats) { v: String -> seats = v.filter { it.isDigit() }.take(5) },
-                Triple(wait, S.string.sel_waitlist_size) { v: String -> wait = v.filter { it.isDigit() }.take(5) }
+                Triple(cutOff, S.string.sel_cut_off) { v: String -> cutOff = v.latinDigits().filter { it.isDigit() || it == '.' }.take(6) },
+                Triple(seats, S.string.sel_seats) { v: String -> seats = v.latinDigits().filter { it.isDigit() }.take(5) },
+                Triple(wait, S.string.sel_waitlist_size) { v: String -> wait = v.latinDigits().filter { it.isDigit() }.take(5) }
             ).forEach { (value, label, set) ->
                 OutlinedTextField(
                     value,
@@ -1290,7 +1291,7 @@ private fun MeritSheet(repo: LeadRepository, t: AdmissionTest, onDone: () -> Uni
         }
         OutlinedTextField(
             days,
-            { v -> days = v.filter { it.isDigit() }.take(3) },
+            { v -> days = v.latinDigits().filter { it.isDigit() }.take(3) },
             label = { Text(stringResource(S.string.sel_offer_days)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -1576,7 +1577,7 @@ private fun ExternalAppSheet(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 applied,
-                { v -> applied = v.filter { it.isDigit() || it == '-' }.take(10) },
+                { v -> applied = v.latinDigits().filter { it.isDigit() || it == '-' }.take(10) },
                 label = { Text(stringResource(S.string.sel_applied_on)) },
                 placeholder = { Text("2026-12-01") },
                 singleLine = true,
@@ -1584,7 +1585,7 @@ private fun ExternalAppSheet(
             )
             OutlinedTextField(
                 deadline,
-                { v -> deadline = v.filter { it.isDigit() || it == '-' }.take(10) },
+                { v -> deadline = v.latinDigits().filter { it.isDigit() || it == '-' }.take(10) },
                 label = { Text(stringResource(S.string.sel_deadline)) },
                 placeholder = { Text("2027-01-05") },
                 singleLine = true,
@@ -1600,7 +1601,7 @@ private fun ExternalAppSheet(
         }
         OutlinedTextField(
             round,
-            { v -> round = v.filter { it.isDigit() }.take(2) },
+            { v -> round = v.latinDigits().filter { it.isDigit() }.take(2) },
             label = { Text(stringResource(S.string.sel_round)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

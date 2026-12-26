@@ -37,6 +37,7 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.AdmissionPaper
 import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.PaperRuleDraft
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -330,7 +331,7 @@ internal fun PaperUploadFields(rule: PaperRuleDraft, onChange: (PaperRuleDraft) 
 private fun NumberBox(value: String, label: Int, digits: Int, modifier: Modifier, onChange: (String) -> Unit) {
     OutlinedTextField(
         value = value,
-        onValueChange = { t -> onChange(t.filter { it in '0'..'9' }.take(digits)) },
+        onValueChange = { t -> onChange(t.latinDigits().filter { it in '0'..'9' }.take(digits)) },
         label = { Text(stringResource(label)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

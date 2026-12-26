@@ -66,6 +66,7 @@ import com.sparcleads.atracker.core.model.Lookups
 import com.sparcleads.atracker.core.model.PhoneHint
 import com.sparcleads.atracker.core.model.RecentCapture
 import com.sparcleads.atracker.core.model.WhatsAppLink
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtCard
 import com.sparcleads.atracker.core.ui.AtFab
@@ -354,7 +355,7 @@ fun EventEditScreen(repo: LeadRepository, id: String?, lookups: Lookups, zone: Z
             }
             OutlinedTextField(
                 d.cost,
-                { draft = d.copy(cost = it.filter { ch -> ch.isDigit() || ch == '.' }.take(12)) },
+                { draft = d.copy(cost = it.latinDigits().filter { ch -> ch.isDigit() || ch == '.' }.take(12)) },
                 Modifier.fillMaxWidth(),
                 label = { Text(stringResource(S.string.ev_f_cost)) },
                 singleLine = true,

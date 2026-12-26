@@ -29,6 +29,7 @@ import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.FormRules
 import com.sparcleads.atracker.core.model.Guardian
 import com.sparcleads.atracker.core.model.Sibling
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtCard
@@ -300,7 +301,7 @@ private fun GuardianSheet(
         if (!rules.hidden("nid")) {
             OutlinedTextField(
                 value = nid,
-                onValueChange = { v -> nid = v.filter { it.isDigit() }.take(17) },
+                onValueChange = { v -> nid = v.latinDigits().filter { it.isDigit() }.take(17) },
                 label = { Text(label("nid", S.string.gd_nid)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

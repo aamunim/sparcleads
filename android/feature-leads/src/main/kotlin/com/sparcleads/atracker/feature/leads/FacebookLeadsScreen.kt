@@ -35,6 +35,7 @@ import com.sparcleads.atracker.core.model.FbForm
 import com.sparcleads.atracker.core.model.FbOption
 import com.sparcleads.atracker.core.model.FbPage
 import com.sparcleads.atracker.core.model.FbPageChoice
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -118,7 +119,7 @@ fun FacebookLeadsScreen(repo: LeadRepository, zone: ZoneId, onBack: () -> Unit) 
                 Text(stringResource(S.string.fb_code_hint), style = At.type.bodySmall, color = At.colors.textMuted)
                 OutlinedTextField(
                     code,
-                    { v -> code = v.filter { it.isDigit() }.take(CODE) },
+                    { v -> code = v.latinDigits().filter { it.isDigit() }.take(CODE) },
                     label = { Text(stringResource(S.string.fb_code)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

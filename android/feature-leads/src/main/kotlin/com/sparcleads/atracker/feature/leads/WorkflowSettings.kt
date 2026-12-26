@@ -32,6 +32,7 @@ import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.CourseAdmissionFee
 import com.sparcleads.atracker.core.model.WfPreset
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -165,7 +166,7 @@ fun WorkflowSettingsScreen(repo: LeadRepository, onBack: () -> Unit) {
             OutlinedTextField(
                 value = defaultFee.roundToLong().toString(),
                 onValueChange = { t ->
-                    edit("default_admission_fee", JsonPrimitive(t.filter { it.isDigit() }.take(9).toLongOrNull() ?: 0L))
+                    edit("default_admission_fee", JsonPrimitive(t.latinDigits().filter { it.isDigit() }.take(9).toLongOrNull() ?: 0L))
                 },
                 label = { Text(stringResource(S.string.wfs_default_fee)) },
                 singleLine = true,
@@ -264,7 +265,7 @@ private fun CourseAdmissionFeeSheet(course: CourseAdmissionFee, busy: Boolean, o
     ) {
         OutlinedTextField(
             value = text,
-            onValueChange = { t -> text = t.filter { it.isDigit() }.take(9) },
+            onValueChange = { t -> text = t.latinDigits().filter { it.isDigit() }.take(9) },
             label = { Text(stringResource(S.string.wfs_course_fee)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
