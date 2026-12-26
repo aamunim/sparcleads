@@ -28,7 +28,7 @@ export default function CodeBox({ token, targets }: Props) {
   async function send() {
     setBusy(true);
     setError(null);
-    const r = await requestCode(token, target);
+    const r = await requestCode(token, target).catch(() => ({ ok: false, error: 'network', masked: undefined }));
     setBusy(false);
     if (r.ok) setSentTo(r.masked ?? '');
     else setError(codeError(r.error, lang));
@@ -38,7 +38,7 @@ export default function CodeBox({ token, targets }: Props) {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const r = await verifyCode(token, code);
+    const r = await verifyCode(token, code).catch(() => ({ ok: false, error: 'network' }));
     setBusy(false);
     if (r.ok) router.refresh();
     else setError(codeError(r.error, lang));

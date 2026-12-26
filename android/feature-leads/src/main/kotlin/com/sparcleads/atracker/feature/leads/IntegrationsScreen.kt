@@ -298,13 +298,16 @@ private fun DeliveriesDialog(repo: LeadRepository, hook: Webhook, time: (String?
     var rows by remember { mutableStateOf<List<WebhookDelivery>?>(null) }
     var tick by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(tick) { rows = repo.webhookDeliveries(hook.id).getOrNull() }
+    var error by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    LaunchedEffect(tick) { repo.webhookDeliveries(hook.id).onSuccess { rows = it }.onFailure { error = it.message } }
     val c = At.colors
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(S.string.int_log_title, hook.name)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
                 if (rows?.isEmpty() == true) Text(stringResource(S.string.int_log_empty), color = c.textMuted)
                 rows?.forEach { r ->
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -330,7 +333,14 @@ private fun DeliveriesDialog(repo: LeadRepository, hook: Webhook, time: (String?
                             r.status != "ok"
                         }?.let { Text(it.take(160), style = At.type.bodySmall, color = c.danger.fg) }
                         if (r.status == "dead" || r.status == "ok") {
-                            TextButton(onClick = { scope.launch { repo.webhookRedeliver(r.id).onSuccess { tick++ } } }) {
+                            TextButton(enabled = !busy, onClick = {
+                                busy = true
+                                error = null
+                                scope.launch {
+                                    repo.webhookRedeliver(r.id).onSuccess { tick++ }.onFailure { error = it.message }
+                                    busy = false
+                                }
+                            }) {
                                 Text(stringResource(S.string.int_redeliver))
                             }
                         }

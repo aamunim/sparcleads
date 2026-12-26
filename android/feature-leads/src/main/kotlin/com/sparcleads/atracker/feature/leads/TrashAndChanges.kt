@@ -158,7 +158,7 @@ fun DeletedLeadsScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> U
                                     repo.deletedLeads(q.ifBlank { null }, list.size).onSuccess {
                                         rows = list + it
                                         more = it.size == 30
-                                    }
+                                    }.onFailure { error = it.message }
                                 }
                             }
                         }
@@ -359,6 +359,7 @@ fun ChangeLogScreen(repo: LeadRepository, zone: ZoneId, onOpen: (String) -> Unit
                                             rows = list + it
                                             more = it.size == 50
                                         }
+                                        .onFailure { error = it.message }
                                 }
                             }
                         }

@@ -318,13 +318,16 @@ fun ImportScreen(repo: LeadRepository, lookups: Lookups, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             when {
-                showHistory -> ImportHistory(history, onUndo = { id ->
+                showHistory -> ImportHistory(history, readError, onUndo = { id ->
                     scope.launch {
-                        repo.undoImport(id)
+                        repo.undoImport(id).onSuccess { readError = null }.onFailure { readError = it.message }
                         history = null
                         repo.importHistory().onSuccess { history = it }
                     }
-                }, onClose = { showHistory = false })
+                }, onClose = {
+                    showHistory = false
+                    readError = null
+                })
                 r != null -> ImportResult(r, rows.size, onUndo = {
                     r.batchId?.let { id ->
                         scope.launch {
@@ -543,12 +546,13 @@ private fun ImportResult(r: ImportRun, total: Int, onUndo: () -> Unit, onAnother
 }
 
 @Composable
-private fun ImportHistory(rows: List<ImportBatch>?, onUndo: (String) -> Unit, onClose: () -> Unit) {
+private fun ImportHistory(rows: List<ImportBatch>?, error: String?, onUndo: (String) -> Unit, onClose: () -> Unit) {
     val c = At.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
         CapText(stringResource(S.string.imp_history), Modifier.weight(1f))
         LinkText(stringResource(S.string.imp_title), onClick = onClose, underline = false)
     }
+    error?.let { Banner(it, c.danger, icon = AtIcons.TriangleAlert) }
     when {
         rows == null -> LinearProgressIndicator(Modifier.fillMaxWidth(), color = c.primary, trackColor = c.surfaceMuted)
         rows.isEmpty() -> EmptyState(stringResource(S.string.imp_history_empty), icon = AtIcons.History)

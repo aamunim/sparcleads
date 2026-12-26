@@ -344,6 +344,7 @@ export const WEB_BN: Record<string, string> = {
   '{0} changed this lead just now. Open it again to see the change, then edit.': '{0} এইমাত্র এই লিড বদলেছেন। বদলটা দেখতে আবার খুলুন, তারপর বদলান।',
   'Somebody changed this lead just now. Open it again to see the change, then edit.': 'কেউ এইমাত্র এই লিড বদলেছেন। বদলটা দেখতে আবার খুলুন, তারপর বদলান।',
   'Your role cannot add leads.': 'আপনার ভূমিকায় লিড যোগ করা যায় না।',
+  'Your role can only look. Ask an admin (Settings → Roles).': 'আপনার ভূমিকায় শুধু দেখা যায়। অ্যাডমিনকে বলুন (সেটিংস → রোল)।',
   'Add a lead': 'লিড যোগ করুন',
   'Somebody already has this number. Look at them, or choose to save anyway.': 'এই নম্বর আগে থেকেই একজনের আছে। তাঁকে দেখুন, বা তবুও সেভ করুন বেছে নিন।',
   'Lead added.': 'লিড যোগ হয়েছে।',

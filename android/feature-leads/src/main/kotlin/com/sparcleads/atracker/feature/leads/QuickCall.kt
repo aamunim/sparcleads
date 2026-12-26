@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.sparcleads.atracker.core.data.ConnectionException
 import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.data.PendingCallStore
 import com.sparcleads.atracker.core.data.VoiceStore
@@ -32,10 +33,13 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.CallLock
 import com.sparcleads.atracker.core.model.Lead
 import com.sparcleads.atracker.core.model.Lookups
+import com.sparcleads.atracker.core.model.OnceKey
 import com.sparcleads.atracker.core.model.PendingCall
 import com.sparcleads.atracker.core.model.RecentContact
+import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.ZoneId
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -65,6 +69,11 @@ data class QuickCallState(
 )
 
 class QuickCallViewModel(private val repo: LeadRepository) : ViewModel() {
+    private val callKey = OnceKey()
+    private var asking: String? = null
+
+    /** How long the first return says the call was; a later try would count the time since then too. */
+    private var away: Pair<Long, Int?>? = null
     private val _state = MutableStateFlow(QuickCallState())
     val state: StateFlow<QuickCallState> = _state
 
@@ -116,12 +125,27 @@ class QuickCallViewModel(private val repo: LeadRepository) : ViewModel() {
         viewModelScope.launch { repo.endCallLock(leadId) }
     }
 
-    /** Back from a call placed from the list: load the lead and ask for the result. */
-    fun back(call: PendingCall, estimatedSec: Int?) {
+    /**
+     * Back from a call placed from the list: load the lead and ask for the result. With no internet it is tried a few
+     * times, and the call stays on the phone ([onKnown] forgets it), so the next return to the app asks again (D395).
+     */
+    fun back(call: PendingCall, estimatedSec: Int?, onKnown: () -> Unit) {
+        if (asking == call.leadId) return
+        asking = call.leadId
+        val seconds = (away?.takeIf { it.first == call.startedAt } ?: (call.startedAt to estimatedSec).also { away = it }).second
         viewModelScope.launch {
             repo.endCallLock(call.leadId)
-            val lead = repo.get(call.leadId).getOrNull()?.lead ?: return@launch
-            _state.value = _state.value.copy(sheet = QuickCallSheet(lead, estimatedSec), error = null)
+            var got = repo.get(call.leadId)
+            var tries = 1
+            while (got.exceptionOrNull() is ConnectionException && tries < 5) {
+                delay(3_000L * tries++)
+                got = repo.get(call.leadId)
+            }
+            asking = null
+            if (got.exceptionOrNull() is ConnectionException) return@launch
+            onKnown()
+            val lead = got.getOrNull()?.lead ?: return@launch
+            _state.value = _state.value.copy(sheet = QuickCallSheet(lead, seconds), error = null)
         }
     }
 
@@ -137,10 +161,12 @@ class QuickCallViewModel(private val repo: LeadRepository) : ViewModel() {
     /** The same writes as the lead page (LeadPageViewModel.saveCall). */
     fun save(call: CallDraft, onDone: () -> Unit) {
         val lead = _state.value.sheet?.lead ?: return
+        if (_state.value.busy) return
         val id = lead.id
         _state.value = _state.value.copy(busy = true, error = null)
         viewModelScope.launch {
-            repo.logCall(id, call.outcome, call.note.ifBlank { null }, call.durationSec, call.direction, call.channel, call.media)
+            val request = callKey.of(call.sameCall(id))
+            repo.logCall(id, call.outcome, call.note.ifBlank { null }, call.durationSec, call.direction, call.channel, call.media, request)
                 .mapCatching { callId ->
                     VoiceStore.existing()?.callSaved(repo, id, callId)
                     when {
@@ -153,6 +179,7 @@ class QuickCallViewModel(private val repo: LeadRepository) : ViewModel() {
                     }
                 }
                 .onSuccess {
+                    callKey.done()
                     val talked = call.outcome == "connected" || (call.channel == "whatsapp" && call.direction == "incoming")
                     _state.value = _state.value.copy(busy = false, sheet = null, reopen = if (talked && call.wasLost) lead else null)
                     onDone()
@@ -163,12 +190,20 @@ class QuickCallViewModel(private val repo: LeadRepository) : ViewModel() {
 
     fun reopen(onDone: () -> Unit) {
         val lead = _state.value.reopen ?: return
-        _state.value = _state.value.copy(reopen = null)
-        viewModelScope.launch { repo.reopen(lead.id, null, "Talked on a call").onSuccess { onDone() } }
+        if (_state.value.busy) return
+        _state.value = _state.value.copy(busy = true, error = null)
+        viewModelScope.launch {
+            repo.reopen(lead.id, null, "Talked on a call")
+                .onSuccess {
+                    _state.value = _state.value.copy(busy = false, reopen = null)
+                    onDone()
+                }
+                .onFailure { _state.value = _state.value.copy(busy = false, error = it.message) }
+        }
     }
 
     fun dismissReopen() {
-        _state.value = _state.value.copy(reopen = null)
+        _state.value = _state.value.copy(reopen = null, error = null)
     }
 
     companion object {
@@ -195,8 +230,9 @@ internal fun QuickCallHost(vm: QuickCallViewModel, lookups: Lookups, zone: ZoneI
                 val now = System.currentTimeMillis()
                 val p = PendingCallStore.get(context)
                 if (p != null && p.source == PendingCall.SOURCE_LIST && p.ready(now)) {
-                    PendingCallStore.clear(context)
-                    vm.back(p, p.secondsAway(now))
+                    vm.back(p, p.secondsAway(now)) {
+                        if (PendingCallStore.get(context)?.startedAt == p.startedAt) PendingCallStore.clear(context)
+                    }
                     // the phone's call log knows the real length when the app may read it
                     vm.viewModelScope.launch { PendingCallStore.loggedSeconds(context, p)?.let { vm.estimate(it) } }
                 }
@@ -305,7 +341,12 @@ internal fun QuickCallHost(vm: QuickCallViewModel, lookups: Lookups, zone: ZoneI
         AlertDialog(
             onDismissRequest = vm::dismissReopen,
             title = { Text(stringResource(S.string.call_reopen_title)) },
-            text = { Text(stringResource(S.string.call_reopen_body, lead.name)) },
+            text = {
+                Column {
+                    Text(stringResource(S.string.call_reopen_body, lead.name))
+                    state.error?.let { Text(it, color = At.colors.danger.fg) }
+                }
+            },
             confirmButton = { TextButton(onClick = { vm.reopen(onSaved) }) { Text(stringResource(S.string.pipe_reopen)) } },
             dismissButton = { TextButton(onClick = vm::dismissReopen) { Text(stringResource(S.string.lost_no)) } }
         )

@@ -33,7 +33,7 @@ export default function SelfFormView({ token, form }: { token: string; form: Sel
       if (!dirty.current || busy) return;
       dirty.current = false;
       const body = formPayload(latest.current.values, own, latest.current.raw, false);
-      const out = await saveForm(token, body ?? {}, false);
+      const out = await saveForm(token, body ?? {}, false).catch(() => ({ ok: false, error: 'network' }));
       if (out.ok) setNote(w('খসড়া রাখা হয়েছে', 'Draft saved'));
       else {
         dirty.current = out.error === 'network';
@@ -51,7 +51,7 @@ export default function SelfFormView({ token, form }: { token: string; form: Sel
     if (body === null) return setError(formError('number', lang));
     setBusy(true);
     setError(null);
-    const out = await saveForm(token, body, true);
+    const out = await saveForm(token, body, true).catch(() => ({ ok: false, error: 'network' }));
     setBusy(false);
     if (out.ok) {
       dirty.current = false;

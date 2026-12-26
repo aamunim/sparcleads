@@ -1121,7 +1121,8 @@ class LeadRepository(private val api: SupabaseRpc) {
         durationSec: Int?,
         direction: String = "outgoing",
         channel: String = "phone",
-        media: String? = null
+        media: String? = null,
+        request: String? = null
     ): Result<String> = api.rpc(
         "log_call",
         buildJsonObject {
@@ -1132,6 +1133,8 @@ class LeadRepository(private val api: SupabaseRpc) {
             put("p_direction", direction)
             put("p_channel", channel)
             put("p_media", media)
+            // the same save sent twice is one call (D395)
+            if (request != null) put("p_device_id", "req:$request")
         }
     )
 

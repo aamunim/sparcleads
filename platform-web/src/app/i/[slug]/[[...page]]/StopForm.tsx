@@ -25,7 +25,7 @@ export default function StopForm({ token, info }: { token: string; info: OptoutI
   async function stop(all: boolean) {
     setBusy(true);
     setError(null);
-    const out = await stopMessages(token, all);
+    const out = await stopMessages(token, all).catch(() => ({ ok: false, error: 'network' as const }));
     setBusy(false);
     if (!out.ok) return setError(STOP_ERRORS[out.error ?? 'network']);
     setCur({ ...cur, status: all ? 'opted_out_all' : 'opted_out' });

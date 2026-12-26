@@ -647,9 +647,19 @@ fun AtButton(
     kind: ButtonKind = ButtonKind.Primary,
     icon: ImageVector? = null,
     enabled: Boolean = true,
-    compact: Boolean = false
+    compact: Boolean = false,
+    /** A second tap right after the first is the same tap; false for a button pressed again and again (+ and −). */
+    once: Boolean = true
 ) {
     val c = At.colors
+    val last = remember { longArrayOf(Long.MIN_VALUE / 2) }
+    val click = {
+        val now = System.nanoTime() / 1_000_000
+        if (!once || now - last[0] > 400) {
+            last[0] = now
+            onClick()
+        }
+    }
     val (bg, fg, line) = when (kind) {
         ButtonKind.Primary -> Triple(c.primary, c.onPrimary, null)
         ButtonKind.Tonal -> Triple(c.info.bg, c.info.fg, null)
@@ -666,7 +676,7 @@ fun AtButton(
             .clip(shape)
             .background(if (enabled) bg else c.surfaceMuted, shape)
             .let { m -> if (line != null) m.border(BorderStroke(1.dp, line), shape) else m }
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, onClick = click)
             .padding(horizontal = if (compact) 14.dp else 18.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
