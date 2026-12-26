@@ -83,7 +83,7 @@ data class TaskToggle(val done: Int = 0, val total: Int = 0, val status: String 
 /** A task being written in the Give-to sheet. [dueAt] is ISO-8601 or null. */
 data class TaskDraft(val title: String, val dueAt: String? = null)
 
-/** Where a notice opens (§1.15): a hand over, the hand-over list, or a lead. */
+/** Where a notice opens (§1.15). Every kind the server sends has a place, except a test notice. */
 object NoticeRoute {
     fun destination(data: JsonObject): String? {
         fun str(key: String) = (data[key] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
@@ -109,10 +109,35 @@ object NoticeRoute {
         if (str("route") == "/drive") return "drive"
         if (str("route") == "/email") return "emailsettings"
         if (str("route") == "/supervisor") return "supervisor" + (str("tab")?.let { "?tab=$it" } ?: "")
+        when (str("route")) {
+            "/leads" -> return str("lead_id")?.let { "lead/$it" } ?: "list"
+            "/visits" -> return "visits"
+            "/call-sync" -> return CALL_SYNC
+            "/forms/held" -> return FORM_INBOX
+        }
         if (str("route") == "/builder") return str("report_id")?.let { "builder/$it" } ?: "builder"
         str("lead_id")?.let { return "lead/$it" }
-        return null
+        // several leads: the list; one: its page
+        (data["lead_ids"] as? JsonArray)?.takeIf { it.isNotEmpty() }?.let { ids ->
+            return (ids.singleOrNull() as? JsonPrimitive)?.contentOrNull?.let { "lead/$it" } ?: "list"
+        }
+        return when {
+            str("open") == "assignment" -> "assignment"
+            str("rule_id") != null -> "automation"
+            str("export_id") != null -> EXPORTS
+            // a sign-in on a new phone: my phones; somebody's "this was not me": the members
+            str("session_id") != null -> SECURITY
+            str("user_id") != null -> MEMBERS
+            else -> null
+        }
     }
+
+    // pages that Home opens itself, not the leads area
+    const val CALL_SYNC = "callsync"
+    const val FORM_INBOX = "forminbox"
+    const val EXPORTS = "dataclosing"
+    const val SECURITY = "security"
+    const val MEMBERS = "members"
 
     /** The `payload` string of a push message. */
     fun fromPayload(payload: String?): String? = payload?.let {

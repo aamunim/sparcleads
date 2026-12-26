@@ -40,6 +40,7 @@ import com.sparcleads.atracker.core.model.ApprovalRequest
 import com.sparcleads.atracker.core.model.ApprovalStep
 import com.sparcleads.atracker.core.model.ApprovalsPage
 import com.sparcleads.atracker.core.model.Approver
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtCard
@@ -421,7 +422,7 @@ private fun ApprovalFlowEditor(repo: LeadRepository, flow: ApprovalFlow, data: A
             if (condKey != null) {
                 OutlinedTextField(
                     value = cond,
-                    onValueChange = { t -> cond = t.filter { it.isDigit() }.take(if (condKey == "min_percent") 3 else 9) },
+                    onValueChange = { t -> cond = t.latinDigits().filter { it.isDigit() }.take(if (condKey == "min_percent") 3 else 9) },
                     label = {
                         Text(stringResource(if (condKey == "min_percent") S.string.appr_cond_percent else S.string.appr_cond_amount))
                     },

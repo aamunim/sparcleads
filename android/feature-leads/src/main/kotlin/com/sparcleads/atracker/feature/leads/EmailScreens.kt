@@ -57,6 +57,7 @@ import com.sparcleads.atracker.core.model.LeadEmails
 import com.sparcleads.atracker.core.model.MessageTemplate
 import com.sparcleads.atracker.core.model.TemplateContext
 import com.sparcleads.atracker.core.model.TemplateFill
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtCard
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -490,7 +491,7 @@ private fun EmailNumberRow(label: String, value: Int, range: IntRange, onChange:
         OutlinedTextField(
             text,
             { v ->
-                text = v.filter { it.isDigit() }.take(6)
+                text = v.latinDigits().filter { it.isDigit() }.take(6)
                 text.toIntOrNull()?.takeIf { it in range }?.let(onChange)
             },
             Modifier.width(110.dp),

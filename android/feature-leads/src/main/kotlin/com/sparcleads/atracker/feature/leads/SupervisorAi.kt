@@ -39,6 +39,7 @@ import com.sparcleads.atracker.core.model.SupRuleStat
 import com.sparcleads.atracker.core.model.SupTargets
 import com.sparcleads.atracker.core.model.SupText
 import com.sparcleads.atracker.core.model.SupTipState
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtCard
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -258,7 +259,7 @@ private fun TargetsEditor(repo: LeadRepository, month: String, onSaved: () -> Un
     x.courses.forEach { course ->
         OutlinedTextField(
             value = values[course.courseId] ?: "",
-            onValueChange = { v -> values[course.courseId] = v.filter { it.isDigit() }.take(6) },
+            onValueChange = { v -> values[course.courseId] = v.latinDigits().filter { it.isDigit() }.take(6) },
             label = { Text(course.name) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

@@ -29,6 +29,7 @@ import com.sparcleads.atracker.core.data.LeadRepository
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.OnlinePay
 import com.sparcleads.atracker.core.model.PayAttempt
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -186,7 +187,7 @@ private fun OnlinePayForm(d: OnlinePay, busy: Boolean, onSave: (JsonObject) -> U
     )
     OutlinedTextField(
         hours,
-        { v -> hours = v.filter { it.isDigit() }.take(3) },
+        { v -> hours = v.latinDigits().filter { it.isDigit() }.take(3) },
         label = { Text(stringResource(S.string.opay_hours)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

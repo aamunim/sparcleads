@@ -161,10 +161,40 @@ fun HomeScreen(
             }
         }
     }
+    var openTick by rememberSaveable { mutableIntStateOf(0) }
+
+    // where a notice leads ([NoticeRoute]), over whatever is open now
+    fun openPlace(place: String) {
+        languageOpen = false
+        appearanceOpen = false
+        accountOpen = null
+        toolOpen = null
+        inboxOpen = false
+        callSyncOpen = false
+        membersOpen = false
+        listsOpen = false
+        val own =
+            place in setOf(NoticeRoute.CALL_SYNC, NoticeRoute.FORM_INBOX, NoticeRoute.EXPORTS, NoticeRoute.SECURITY, NoticeRoute.MEMBERS)
+        if (own) {
+            leadStart = null
+            leadsOpen = false
+            callsOpen = false
+        }
+        when (place) {
+            NoticeRoute.CALL_SYNC -> callSyncOpen = true
+            NoticeRoute.FORM_INBOX -> toolOpen = place
+            NoticeRoute.SECURITY -> accountOpen = place
+            NoticeRoute.EXPORTS -> instOpen = place
+            NoticeRoute.MEMBERS -> membersOpen = true
+            else -> {
+                openTick++
+                leadStart = place
+            }
+        }
+    }
     LaunchedEffect(openLead) {
         if (openLead != null) {
-            // a destination from a notice: "lead/<id>", "handover/<id>" or "handovers"
-            leadStart = openLead
+            openPlace(openLead)
             onLeadOpened()
         }
     }
@@ -613,6 +643,7 @@ fun HomeScreen(
                     ("leads.edit_all" in permissions && "leads.merge" in permissions)
                 ),
             start = start,
+            openTick = openTick,
             bottomBar = bar,
             onExit = exit
         )
@@ -636,8 +667,7 @@ fun HomeScreen(
             onOpen = { n ->
                 NoticeRoute.destination(n.data)?.let { dest ->
                     unread = inbox.state.value.counts.current
-                    inboxOpen = false
-                    leadStart = dest
+                    openPlace(dest)
                 }
             },
             onBack = {
@@ -786,7 +816,7 @@ fun HomeScreen(
                         title = a.title(bangla),
                         action = a.buttonLabel?.takeIf { a.appRoute != null || a.webUrl != null },
                         onAction = {
-                            a.appRoute?.let { leadStart = it }
+                            a.appRoute?.let { openPlace(it) }
                                 ?: a.webUrl?.let { url -> context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
                         }
                     )

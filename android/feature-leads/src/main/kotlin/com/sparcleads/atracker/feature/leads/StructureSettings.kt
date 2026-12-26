@@ -43,6 +43,7 @@ import com.sparcleads.atracker.core.model.StructSection
 import com.sparcleads.atracker.core.model.Structure
 import com.sparcleads.atracker.core.model.StructurePresets
 import com.sparcleads.atracker.core.model.StructureSettings
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtCard
@@ -685,7 +686,7 @@ fun SectionSheet(
         SheetField(
             stringResource(S.string.st_section_seats),
             seats,
-            { v -> seats = v.filter { it.isDigit() }.take(5) },
+            { v -> seats = v.latinDigits().filter { it.isDigit() }.take(5) },
             stringResource(S.string.st_section_seats_hint),
             error = seatsBad,
             number = true

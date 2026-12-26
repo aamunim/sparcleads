@@ -51,6 +51,7 @@ import com.sparcleads.atracker.core.model.ReferrerImportResult
 import com.sparcleads.atracker.core.model.ReferrerPick
 import com.sparcleads.atracker.core.model.RewardTier
 import com.sparcleads.atracker.core.model.TopReferrer
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtCard
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -440,7 +441,7 @@ fun ReferralSettingsScreen(repo: LeadRepository, lookups: Lookups, onBack: () ->
             if (rewardsOn) {
                 OutlinedTextField(
                     amount,
-                    { amount = it.filter { ch -> ch.isDigit() }.take(7) },
+                    { amount = it.latinDigits().filter { ch -> ch.isDigit() }.take(7) },
                     label = { Text(stringResource(S.string.ref_amount)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -457,7 +458,7 @@ fun ReferralSettingsScreen(repo: LeadRepository, lookups: Lookups, onBack: () ->
                         )
                         OutlinedTextField(
                             byCourse[co.id] ?: "",
-                            { v -> byCourse[co.id] = v.filter { ch -> ch.isDigit() }.take(7) },
+                            { v -> byCourse[co.id] = v.latinDigits().filter { ch -> ch.isDigit() }.take(7) },
                             placeholder = { Text(amount.ifBlank { "0" }) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -470,7 +471,7 @@ fun ReferralSettingsScreen(repo: LeadRepository, lookups: Lookups, onBack: () ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
                             at,
-                            { v -> tiers[i] = v.filter { ch -> ch.isDigit() }.take(4) to amt },
+                            { v -> tiers[i] = v.latinDigits().filter { ch -> ch.isDigit() }.take(4) to amt },
                             label = { Text(stringResource(S.string.ref_tier_at)) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -478,7 +479,7 @@ fun ReferralSettingsScreen(repo: LeadRepository, lookups: Lookups, onBack: () ->
                         )
                         OutlinedTextField(
                             amt,
-                            { v -> tiers[i] = at to v.filter { ch -> ch.isDigit() }.take(7) },
+                            { v -> tiers[i] = at to v.latinDigits().filter { ch -> ch.isDigit() }.take(7) },
                             label = { Text(stringResource(S.string.ref_tier_amount)) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

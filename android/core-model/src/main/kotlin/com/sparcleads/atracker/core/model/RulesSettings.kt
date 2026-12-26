@@ -131,7 +131,8 @@ data class QuietHours(val start: Int = 22 * 60, val end: Int = 8 * 60) {
     companion object {
         const val STEP = 30
 
-        fun clock(minutes: Int): String = "%02d:%02d".format((minutes / 60) % 24, minutes % 60)
+        /** Goes to the server, so always 0–9, also on a phone in Bangla. */
+        fun clock(minutes: Int): String = "%02d:%02d".format(java.util.Locale.ROOT, (minutes / 60) % 24, minutes % 60)
 
         fun parse(s: String?): Int? {
             val m = Regex("^([01][0-9]|2[0-3]):([0-5][0-9])$").matchEntire(s ?: return null) ?: return null

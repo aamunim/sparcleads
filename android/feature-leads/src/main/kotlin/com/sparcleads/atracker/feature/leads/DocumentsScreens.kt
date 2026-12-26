@@ -42,6 +42,7 @@ import com.sparcleads.atracker.core.model.LeadDocuments
 import com.sparcleads.atracker.core.model.LeadSelection
 import com.sparcleads.atracker.core.model.NumberPattern
 import com.sparcleads.atracker.core.model.NumberPatterns
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtCard
@@ -236,7 +237,7 @@ private fun NumberPatternSheet(repo: LeadRepository, r: NumberPattern, onDone: (
         }
         OutlinedTextField(
             value = start,
-            onValueChange = { t -> start = t.filter { it.isDigit() }.take(8) },
+            onValueChange = { t -> start = t.latinDigits().filter { it.isDigit() }.take(8) },
             label = { Text(stringResource(S.string.num_start)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

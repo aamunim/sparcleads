@@ -47,6 +47,7 @@ import com.sparcleads.atracker.core.model.NegotiationEvent
 import com.sparcleads.atracker.core.model.OnlineBack
 import com.sparcleads.atracker.core.model.OnlineRefund
 import com.sparcleads.atracker.core.model.Receipt
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtCard
@@ -81,7 +82,7 @@ internal fun taka(v: Double): String {
     return "৳" + f.format(v)
 }
 
-private fun parseTaka(s: String): Double? = s.replace(",", "").replace("৳", "").trim().toDoubleOrNull()
+private fun parseTaka(s: String): Double? = s.latinDigits().replace(",", "").replace("৳", "").trim().toDoubleOrNull()
 
 /**
  * The "💰 Fee & discount" card (§3.9 7.3) with the payments of the form / admission fee below it
@@ -584,7 +585,7 @@ private fun SaidSheet(leadId: String, busy: Boolean, error: String?, onSave: (St
 private fun TakaField(value: String, onChange: (String) -> Unit, label: String) {
     OutlinedTextField(
         value = value,
-        onValueChange = { v -> onChange(v.filter { it.isDigit() || it == '.' }.take(10)) },
+        onValueChange = { v -> onChange(v.latinDigits().filter { it.isDigit() || it == '.' }.take(10)) },
         label = { Text(label) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),

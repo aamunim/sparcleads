@@ -49,6 +49,7 @@ import com.sparcleads.atracker.core.model.ReferrerList
 import com.sparcleads.atracker.core.model.ReferrerPage
 import com.sparcleads.atracker.core.model.ReferrerRow
 import com.sparcleads.atracker.core.model.RewardItem
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtCard
 import com.sparcleads.atracker.core.ui.AtFab
@@ -338,7 +339,7 @@ internal fun ReferrerEditDialog(
                 OutlinedTextField(session, { session = it }, label = { Text(stringResource(S.string.ref_f_session)) }, singleLine = true)
                 OutlinedTextField(
                     year,
-                    { year = it.filter { ch -> ch.isDigit() }.take(4) },
+                    { year = it.latinDigits().filter { ch -> ch.isDigit() }.take(4) },
                     label = { Text(stringResource(S.string.ref_f_year)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)

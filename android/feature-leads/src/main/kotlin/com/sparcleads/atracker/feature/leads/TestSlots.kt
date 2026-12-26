@@ -21,6 +21,7 @@ import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.AdmissionTest
 import com.sparcleads.atracker.core.model.LeadTest
 import com.sparcleads.atracker.core.model.TestSlot
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtCard
@@ -158,7 +159,7 @@ internal fun TestSlotsSheet(repo: LeadRepository, test: AdmissionTest, zone: Zon
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 day,
-                { v -> day = v.filter { it.isDigit() || it == '-' }.take(10) },
+                { v -> day = v.latinDigits().filter { it.isDigit() || it == '-' }.take(10) },
                 label = { Text(stringResource(S.string.sel_test_day)) },
                 placeholder = { Text("2027-01-15") },
                 singleLine = true,
@@ -166,14 +167,14 @@ internal fun TestSlotsSheet(repo: LeadRepository, test: AdmissionTest, zone: Zon
             )
             OutlinedTextField(
                 time,
-                { v -> time = v.filter { it.isDigit() || it == ':' }.take(5) },
+                { v -> time = v.latinDigits().filter { it.isDigit() || it == ':' }.take(5) },
                 label = { Text(stringResource(S.string.slot_time)) },
                 singleLine = true,
                 modifier = Modifier.weight(1f)
             )
             OutlinedTextField(
                 seats,
-                { v -> seats = v.filter { it.isDigit() }.take(4) },
+                { v -> seats = v.latinDigits().filter { it.isDigit() }.take(4) },
                 label = { Text(stringResource(S.string.sel_seats)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -192,7 +193,7 @@ internal fun TestSlotsSheet(repo: LeadRepository, test: AdmissionTest, zone: Zon
         }, kind = ButtonKind.Outline, icon = AtIcons.Plus, enabled = canAdd, compact = true)
         OutlinedTextField(
             hours,
-            { v -> hours = v.filter { it.isDigit() }.take(3) },
+            { v -> hours = v.latinDigits().filter { it.isDigit() }.take(3) },
             label = { Text(stringResource(S.string.slot_change_hours)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

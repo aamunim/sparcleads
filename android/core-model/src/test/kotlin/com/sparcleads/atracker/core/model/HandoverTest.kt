@@ -24,6 +24,23 @@ class HandoverTest {
         assertNull(NoticeRoute.fromPayload("not json"))
     }
 
+    /** Every shape of data the server puts in a notice (D394). */
+    @Test
+    fun everyNoticeHasAPlace() {
+        assertEquals("list", dest("""{"route": "/leads"}"""))
+        assertEquals("list", dest("""{"lead_ids": ["a", "b"]}"""))
+        assertEquals("lead/a", dest("""{"lead_ids": ["a"]}"""))
+        assertEquals("visits", dest("""{"route": "/visits"}"""))
+        assertEquals("plan", dest("""{"route": "/plan"}"""))
+        assertEquals("callsync", dest("""{"route": "/call-sync"}"""))
+        assertEquals("forminbox", dest("""{"route": "/forms/held"}"""))
+        assertEquals("assignment", dest("""{"open": "assignment"}"""))
+        assertEquals("automation", dest("""{"rule_id": "r"}"""))
+        assertEquals("dataclosing", dest("""{"export_id": "e"}"""))
+        assertEquals("security", dest("""{"session_id": "s"}"""))
+        assertEquals("members", dest("""{"user_id": "u"}"""))
+    }
+
     @Test
     fun tasksAreTidied() {
         val out = NoticeRoute.tidyTasks(listOf(TaskDraft("  Call today "), TaskDraft("   "), TaskDraft("x".repeat(250))))

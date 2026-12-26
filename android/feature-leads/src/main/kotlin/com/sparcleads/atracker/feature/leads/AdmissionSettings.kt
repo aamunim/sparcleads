@@ -38,6 +38,7 @@ import com.sparcleads.atracker.core.model.SectionRef
 import com.sparcleads.atracker.core.model.StudentIdRule
 import com.sparcleads.atracker.core.model.YearLevel
 import com.sparcleads.atracker.core.model.YearLevels
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtButton
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -514,7 +515,7 @@ private fun StudentIdRuleSheet(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = start,
-                        onValueChange = { v -> start = v.filter { it.isDigit() }.take(12) },
+                        onValueChange = { v -> start = v.latinDigits().filter { it.isDigit() }.take(12) },
                         label = { Text(stringResource(S.string.sid_first)) },
                         singleLine = true,
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
@@ -524,7 +525,7 @@ private fun StudentIdRuleSheet(
                     )
                     OutlinedTextField(
                         value = end,
-                        onValueChange = { v -> end = v.filter { it.isDigit() }.take(12) },
+                        onValueChange = { v -> end = v.latinDigits().filter { it.isDigit() }.take(12) },
                         label = { Text(stringResource(S.string.sid_last)) },
                         singleLine = true,
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
@@ -884,7 +885,7 @@ private fun YearSheet(
 private fun DateField(label: String, value: String, modifier: Modifier, onChange: (String) -> Unit) {
     OutlinedTextField(
         value = value,
-        onValueChange = { v -> onChange(v.filter { it.isDigit() || it == '-' }.take(10)) },
+        onValueChange = { v -> onChange(v.latinDigits().filter { it.isDigit() || it == '-' }.take(10)) },
         label = { Text(label) },
         placeholder = { Text("2027-01-01") },
         singleLine = true,

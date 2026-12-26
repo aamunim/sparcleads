@@ -168,7 +168,7 @@ object SupText {
         else -> "🎯"
     }
 
-    fun number(v: Double): String = if (v == Math.floor(v)) v.toLong().toString() else "%.1f".format(v)
+    fun number(v: Double): String = if (v == Math.floor(v)) v.toLong().toString() else "%.1f".format(java.util.Locale.ROOT, v)
 
     /** A number stepped by [step] and kept in its range. */
     fun step(key: String, now: Double, step: Int): Double {

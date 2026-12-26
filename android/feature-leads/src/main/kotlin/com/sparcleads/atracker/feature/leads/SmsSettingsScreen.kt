@@ -46,6 +46,7 @@ import com.sparcleads.atracker.core.model.SmsBalance
 import com.sparcleads.atracker.core.model.SmsLength
 import com.sparcleads.atracker.core.model.SmsProvider
 import com.sparcleads.atracker.core.model.SmsSender
+import com.sparcleads.atracker.core.model.latinDigits
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtCard
 import com.sparcleads.atracker.core.ui.AtIcons
@@ -374,7 +375,7 @@ private fun NumberRow(label: String, value: Int, range: IntRange, onChange: (Int
         OutlinedTextField(
             text,
             { v ->
-                text = v.filter { it.isDigit() }.take(7)
+                text = v.latinDigits().filter { it.isDigit() }.take(7)
                 text.toIntOrNull()?.takeIf { it in range }?.let(onChange)
             },
             Modifier.width(110.dp),
