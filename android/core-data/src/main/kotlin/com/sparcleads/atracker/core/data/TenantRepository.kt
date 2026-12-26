@@ -114,6 +114,9 @@ class TenantRepository(private val api: SupabaseRpc, private val devicePrefs: De
     suspend fun brand(institutionId: String): Result<Brand> =
         api.rpc("app_brand", buildJsonObject { put("p_institution_id", institutionId) })
 
+    /** The logo of the login brand, from the public `branding` bucket ([Brand.logoPath]). */
+    suspend fun brandLogo(path: String): Result<ByteArray> = api.guard { api.storage("object/public/$path", "GET") }
+
     /** Best effort: the choice already applies on this phone (§1.31). */
     suspend fun setMyLanguage(language: String?, digits: String?): Result<Unit> = api.rpcUnit(
         "set_my_language",

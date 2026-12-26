@@ -1,5 +1,8 @@
 package com.sparcleads.atracker.feature.auth
 
+import android.graphics.BitmapFactory
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -37,7 +40,9 @@ data class BootUiState(
     val pendingInviteToken: String? = null,
     val notConfigured: Boolean = !SupabaseConfig.isConfigured,
     /** The brand of the institution in use, or of the last one on this phone before sign-in (§1.19). */
-    val brand: Brand? = null
+    val brand: Brand? = null,
+    /** The brand's logo for the sign-in page (D393). */
+    val brandLogo: ImageBitmap? = null
 )
 
 /**
@@ -168,7 +173,8 @@ class BootViewModel(
             _state.value = BootUiState(
                 status = BootStatus.SignedOut,
                 pendingInviteToken = _state.value.pendingInviteToken,
-                brand = _state.value.brand
+                brand = _state.value.brand,
+                brandLogo = _state.value.brandLogo
             )
         }
     }
@@ -229,7 +235,17 @@ class BootViewModel(
     }
 
     private suspend fun loadBrand(institutionId: String) {
-        repo.brand(institutionId).onSuccess { b -> _state.value = _state.value.copy(brand = b) }
+        repo.brand(institutionId).onSuccess { b ->
+            val same = b.logoPath == _state.value.brand?.logoPath
+            _state.value = _state.value.copy(brand = b, brandLogo = _state.value.brandLogo.takeIf { same })
+            val path = b.logoPath
+            if (path != null && _state.value.brandLogo == null) {
+                repo.brandLogo(path).onSuccess { bytes ->
+                    val image = runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap() }.getOrNull()
+                    if (_state.value.brand?.logoPath == path) _state.value = _state.value.copy(brandLogo = image)
+                }
+            }
+        }
     }
 
     private fun enter(institutionId: String) {

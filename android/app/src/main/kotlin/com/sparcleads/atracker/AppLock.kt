@@ -1,6 +1,7 @@
 package com.sparcleads.atracker
 
 import android.content.Context
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -121,6 +123,11 @@ internal object AppLockStore {
     fun savePolicy(context: Context, policy: AppLockPolicy) =
         prefs(context).edit().putString("mode", policy.mode).putInt("max", policy.maxTimeoutMin).apply()
 
+    /** The institution's "no screenshots", as last seen, so it holds from the first page on (D393). */
+    fun noShots(context: Context) = prefs(context).getBoolean("no_shots", false)
+
+    fun saveNoShots(context: Context, on: Boolean) = prefs(context).edit().putBoolean("no_shots", on).apply()
+
     private fun hash(salt: String, pin: String): String =
         MessageDigest.getInstance("SHA-256").digest("$salt:$pin".toByteArray()).joinToString("") { "%02x".format(it) }
 }
@@ -135,10 +142,15 @@ fun AppLockGate(security: SecurityRepository, institutionId: String, onSignOut: 
     var locked by remember { mutableStateOf(hasPin && policy.allowed) }
     var leftAt by remember { mutableStateOf<Long?>(null) }
 
+    var noShots by remember { mutableStateOf(AppLockStore.noShots(context)) }
+    ScreenGuard(noShots)
+
     LaunchedEffect(institutionId) {
         security.status().onSuccess { s ->
             policy = s.appLock
             AppLockStore.savePolicy(context, s.appLock)
+            noShots = s.blockScreenshots
+            AppLockStore.saveNoShots(context, s.blockScreenshots)
         }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { leftAt = System.currentTimeMillis() }
@@ -180,6 +192,16 @@ fun AppLockGate(security: SecurityRepository, institutionId: String, onSignOut: 
                 )
             }
         }
+    }
+}
+
+/** No screenshots, screen recording or picture in the recent apps while [on] (§1.26, D393); dialogs and sheets follow the window. */
+@Composable
+private fun ScreenGuard(on: Boolean) {
+    val window = LocalContext.current.fragmentActivity()?.window ?: return
+    DisposableEffect(window, on) {
+        if (on) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        onDispose { if (on) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
     }
 }
 

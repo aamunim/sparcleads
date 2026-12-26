@@ -3356,11 +3356,8 @@
     <string name="is_sec_block_common">সহজ পাসওয়ার্ড আটকাবে</string>
     <string name="is_sec_days">%1$d দিন</string>
     <string name="is_sec_expiry">নতুন পাসওয়ার্ড প্রতি</string>
-    <string name="is_sec_failed">ভুল পাসওয়ার্ড</string>
     <string name="is_sec_grace">সেট করার সময়</string>
     <string name="is_sec_idle">কাজ না করলে সাইন আউট</string>
-    <string name="is_sec_lock_after">এতবার ভুল হলে আটকাবে</string>
-    <string name="is_sec_lock_for">কতক্ষণ আটকে থাকবে</string>
     <string name="is_sec_lock_max">লক হওয়ার আগে সবচেয়ে বেশি অপেক্ষা</string>
     <string name="is_sec_lock_off">বন্ধ</string>
     <string name="is_sec_lock_off_d">কেউ অ্যাপে পিন দিতে পারবেন না।</string>
@@ -3379,7 +3376,6 @@
     <string name="is_sec_mode_some">কিছু রোলে</string>
     <string name="is_sec_mode_some_d">নিচের রোলগুলোর জন্য লাগবেই।</string>
     <string name="is_sec_never">কখনো না</string>
-    <string name="is_sec_new_device">নতুন ফোনে আবার জিজ্ঞেস করবে</string>
     <string name="is_sec_now">এখনই</string>
     <string name="is_sec_password_note">নতুন পাসওয়ার্ড দেওয়ার সময় যাচাই হয়। একাধিক প্রতিষ্ঠানে থাকলে সবচেয়ে কড়া নিয়ম খাটে।</string>
     <string name="is_sec_passwords">পাসওয়ার্ড</string>
@@ -3388,8 +3384,8 @@
     <string name="is_sec_reuse_any">চলবে</string>
     <string name="is_sec_reuse_n">শেষ %1$dটা নয়</string>
     <string name="is_sec_screen">স্ক্রিন</string>
-    <string name="is_sec_screenshots">লিড আর ফি-র স্ক্রিনে স্ক্রিনশট বন্ধ</string>
-    <string name="is_sec_screenshots_sub">স্ক্রিনশট দিয়ে নম্বর নেওয়া আটকায়</string>
+    <string name="is_sec_screenshots">অ্যাপের স্ক্রিনশট বন্ধ</string>
+    <string name="is_sec_screenshots_sub">স্ক্রিন রেকর্ডিংও বন্ধ থাকে, প্রতিষ্ঠানের সবার জন্য। অ্যাপ আবার খুললে বদলটা কাজ করবে।</string>
     <string name="is_sec_sessions">সেশন</string>
     <string name="is_sec_sms_sign_in">SMS কোড দিয়ে সাইন ইন</string>
     <string name="is_sec_sms_sign_in_sub">সদস্যরা পাসওয়ার্ডের বদলে মোবাইলে আসা কোড দিয়ে ঢুকতে পারবেন। চালু SMS অ্যাকাউন্ট লাগবে, প্রতি কোডে একটি SMS খরচ হবে। সুপার অ্যাডমিন, দুই ধাপের সাইন-ইন থাকা ব্যক্তি বা একাধিক প্রতিষ্ঠানের সদস্যদের জন্য নয়।</string>

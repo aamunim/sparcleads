@@ -3546,14 +3546,14 @@ isOneToOne: false
                   ]
                 },"modules": {
                   Row: {
-                    "default_on": boolean,"depends_on": (string)[],"is_core": boolean,"key": string,"name_bn": string,"name_en": string,"sort": number
+                    "default_on": boolean,"depends_on": (string)[],"in_use": boolean,"is_core": boolean,"key": string,"name_bn": string,"name_en": string,"sort": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "default_on"?: boolean,"depends_on"?: (string)[],"is_core"?: boolean,"key": string,"name_bn": string,"name_en": string,"sort"?: number
+                    "default_on"?: boolean,"depends_on"?: (string)[],"in_use"?: boolean,"is_core"?: boolean,"key": string,"name_bn": string,"name_en": string,"sort"?: number
                   }
                   Update: {
-                    "default_on"?: boolean,"depends_on"?: (string)[],"is_core"?: boolean,"key"?: string,"name_bn"?: string,"name_en"?: string,"sort"?: number
+                    "default_on"?: boolean,"depends_on"?: (string)[],"in_use"?: boolean,"is_core"?: boolean,"key"?: string,"name_bn"?: string,"name_en"?: string,"sort"?: number
                   }
                   Relationships: [
                     
@@ -3618,14 +3618,14 @@ isOneToOne: false
                   ]
                 },"notification_kinds": {
                   Row: {
-                    "group_key": string,"key": string,"module_key": string | null,"sort": number,"switchable": boolean,"title_bn": string,"title_en": string
+                    "group_key": string,"in_use": boolean,"key": string,"module_key": string | null,"sort": number,"switchable": boolean,"title_bn": string,"title_en": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "group_key": string,"key": string,"module_key"?: string | null,"sort": number,"switchable"?: boolean,"title_bn": string,"title_en": string
+                    "group_key": string,"in_use"?: boolean,"key": string,"module_key"?: string | null,"sort": number,"switchable"?: boolean,"title_bn": string,"title_en": string
                   }
                   Update: {
-                    "group_key"?: string,"key"?: string,"module_key"?: string | null,"sort"?: number,"switchable"?: boolean,"title_bn"?: string,"title_en"?: string
+                    "group_key"?: string,"in_use"?: boolean,"key"?: string,"module_key"?: string | null,"sort"?: number,"switchable"?: boolean,"title_bn"?: string,"title_en"?: string
                   }
                   Relationships: [
                     {
@@ -3866,14 +3866,14 @@ isOneToOne: false
                   ]
                 },"permissions": {
                   Row: {
-                    "group_key": string,"key": string,"label_bn": string,"label_en": string,"owner_only": boolean,"platform_only": boolean
+                    "group_key": string,"in_use": boolean,"key": string,"label_bn": string,"label_en": string,"owner_only": boolean,"platform_only": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "group_key": string,"key": string,"label_bn": string,"label_en": string,"owner_only"?: boolean,"platform_only"?: boolean
+                    "group_key": string,"in_use"?: boolean,"key": string,"label_bn": string,"label_en": string,"owner_only"?: boolean,"platform_only"?: boolean
                   }
                   Update: {
-                    "group_key"?: string,"key"?: string,"label_bn"?: string,"label_en"?: string,"owner_only"?: boolean,"platform_only"?: boolean
+                    "group_key"?: string,"in_use"?: boolean,"key"?: string,"label_bn"?: string,"label_en"?: string,"owner_only"?: boolean,"platform_only"?: boolean
                   }
                   Relationships: [
                     

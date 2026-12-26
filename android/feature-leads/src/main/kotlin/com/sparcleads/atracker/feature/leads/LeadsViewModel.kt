@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sparcleads.atracker.core.data.LeadQuery
 import com.sparcleads.atracker.core.data.LeadRepository
+import com.sparcleads.atracker.core.model.BoardConfig
 import com.sparcleads.atracker.core.model.CardFacts
 import com.sparcleads.atracker.core.model.FieldDef
 import com.sparcleads.atracker.core.model.FilterField
@@ -38,6 +39,8 @@ data class LeadsState(
     val aiChance: Boolean = false,
     /** Settings → Lead cards (D235): days without contact before "⏳ No contact for N days"; 0 = off. */
     val staleDays: Int = 7,
+    /** Settings → Board: columns for Admitted and Not Now too (D393). */
+    val boardClosed: Boolean = true,
     /** Settings → Lead cards: where the 📄 papers badge starts (auto / all / stage id). */
     val papersFrom: String = LeadCardsConfig.AUTO,
     /** The filter sheet (D236): its order and on/off from Settings → Lead filters, its pick lists, saved filters. */
@@ -275,6 +278,7 @@ class LeadsViewModel(
                     val cards = LeadCardsConfig.from(v)
                     _state.value = _state.value.copy(staleDays = cards.staleDays, papersFrom = cards.papersFrom)
                 }
+                all["board"]?.let { (v, _) -> _state.value = _state.value.copy(boardClosed = BoardConfig.from(v).closedColumns) }
                 all["lead_filters"]?.let { (v, _) -> _state.value = _state.value.copy(filterOrder = LeadFiltersConfig.from(v).fields) }
                 all["lead_card_design"]?.let { (v, _) ->
                     val design = LeadCardDesign.from(v)
