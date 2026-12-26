@@ -71,7 +71,7 @@ select is((select count(*)::int from public.memberships), 2, 'only One''s member
 select is((public.set_setting('allow_join_requests', 'true', 0)) ->> 'version', '1', 'set_setting saves version 1');
 select is((public.get_settings() -> 'allow_join_requests' ->> 'value'), 'true', 'get_settings returns the saved value');
 select is((public.get_settings() -> 'default_language' ->> 'value'), 'bn', 'get_settings fills in defaults');
-select throws_ok($$select public.set_setting('allow_join_requests', 'false', 0)$$, '40001', null,
+select throws_ok($$select public.set_setting('allow_join_requests', 'false', 0)$$, 'PT409', null,
     'a stale version is refused (two admins)');
 select throws_ok($$select public.set_setting('invite_default_expiry_days', '5', 0)$$, '22023', null,
     'a value that fails the schema is refused');
