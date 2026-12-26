@@ -592,6 +592,7 @@ fun HomeScreen(
             canBank = status.bootstrap.institution.writable && ("*" in permissions || "bank.manage" in permissions),
             canConfigAssignment = status.bootstrap.institution.writable && ("*" in permissions || "config.assignment" in permissions),
             canConfigCalendar = status.bootstrap.institution.writable && ("*" in permissions || "settings.manage" in permissions),
+            canSeeConfig = "*" in permissions || "settings.manage" in permissions,
             canConfigRules = status.bootstrap.institution.writable &&
                 ("*" in permissions || "config.rules" in permissions || "settings.manage" in permissions),
             canConfigMessaging = status.bootstrap.institution.writable && ("*" in permissions || "config.messaging" in permissions),

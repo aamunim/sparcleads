@@ -74,7 +74,7 @@ select is(public.publish_form('add_lead', null,
     '{"sections": [{"title_en": "Basics", "fields": [{"key": "name"}, {"key": "phone"}, {"key": "ssc_gpa"}]}]}', 0), 1,
     'a form is published');
 select throws_ok($$select public.publish_form('add_lead', null, '{"sections": [{"fields": [{"key": "name"}, {"key": "phone"}]}]}', 0)$$,
-    '40001', null, 'a stale version is refused');
+    'PT409', null, 'a stale version is refused');
 select is((public.get_form('add_lead')) #>> '{layout,version}', '1', 'the app reads the published form');
 
 select * from finish();

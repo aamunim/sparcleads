@@ -58,7 +58,7 @@ select is((select v -> 'policy' -> 'keywords' -> 'stop' from r where name = 'sav
     'stop words are trimmed, lower-cased and kept once');
 select is((select (v ->> 'version')::int from r where name = 'saved'), 1, 'saving moves the version on');
 select throws_ok($$select public.messaging_rules_save((select v -> 'policy' from r where name = 'open'), 0)$$,
-    '40001', null, 'an old version cannot overwrite a newer save');
+    'PT409', null, 'an old version cannot overwrite a newer save');
 reset role;
 select set_config('request.jwt.claims', '', true);
 

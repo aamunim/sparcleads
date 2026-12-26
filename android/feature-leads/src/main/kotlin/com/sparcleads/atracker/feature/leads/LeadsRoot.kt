@@ -38,6 +38,8 @@ import com.sparcleads.atracker.core.model.DupLead
 import com.sparcleads.atracker.core.model.LeadDraft
 import com.sparcleads.atracker.core.model.ReferLink
 import com.sparcleads.atracker.core.model.SelfLink
+import com.sparcleads.atracker.core.ui.AtScreen
+import com.sparcleads.atracker.core.ui.EmptyState
 import com.sparcleads.atracker.core.ui.TextButton
 import java.time.ZoneId
 import kotlinx.coroutines.delay
@@ -68,6 +70,8 @@ fun LeadsRoot(
     canSeeChanges: Boolean = false,
     canUndoMerge: Boolean = false,
     canConfigCalendar: Boolean = false,
+    /** Settings may be looked at, also while the institution is read-only. */
+    canSeeConfig: Boolean = canConfigCalendar,
     canManageYears: Boolean = false,
     canCloseYears: Boolean = false,
     /** https://<web host>/i/<slug>/results/ — the public results page; null when not set up. */
@@ -406,8 +410,8 @@ fun LeadsRoot(
                     onBack = { pop() }
                 )
                 top == "supsettings" && canConfigCalendar -> SupervisorSettingsScreen(repo, onBack = { pop() })
-                top == "confighistory" && canConfigCalendar -> ConfigHistoryScreen(repo, zone, onBack = { pop() })
-                top == "integrations" && canConfigCalendar -> IntegrationsScreen(repo, zone, onBack = { pop() })
+                top == "confighistory" && canSeeConfig -> ConfigHistoryScreen(repo, zone, onBack = { pop() })
+                top == "integrations" && canSeeConfig -> IntegrationsScreen(repo, zone, onBack = { pop() })
                 top == "facebook" && canConfigCalendar -> FacebookLeadsScreen(repo, zone, onBack = { pop() })
                 top == "sheets" && canConfigCalendar -> SheetsScreen(repo, zone, onBack = { pop() })
                 top == "drive" && canConfigCalendar -> DriveScreen(repo, zone, onBack = { pop() })
@@ -803,6 +807,11 @@ fun LeadsRoot(
                             pop()
                         }
                     )
+                }
+
+                // a page this person may not open (any more), never an empty screen
+                else -> AtScreen(stringResource(S.string.page_closed_title), onBack = { pop() }) {
+                    EmptyState(stringResource(S.string.page_closed_title), body = stringResource(S.string.page_closed_body))
                 }
             }
             undoDraft?.let { d ->

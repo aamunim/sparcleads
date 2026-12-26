@@ -2087,7 +2087,9 @@
     <string name="emh_st_spam">স্প্যাম বলেছেন</string>
     <string name="emh_suppressed">এই ঠিকানায় ইমেইল পৌঁছায়নি। ঠিকানাটি দেখে লিডে ঠিক করে দিন।</string>
     <string name="emh_title">%1$s থেকে ডেলিভারি রিপোর্ট</string>
+    <string name="error_connection">ইন্টারনেট নেই, অথবা সার্ভার সাড়া দেয়নি। সংযোগ দেখে আবার চেষ্টা করুন।</string>
     <string name="error_offline">আপনি অফলাইনে আছেন। পরিবর্তনগুলো এই ফোনে সেভ আছে, অনলাইনে এলে পাঠানো হবে।</string>
+    <string name="error_unreadable">সার্ভারের উত্তর অ্যাপ বুঝতে পারেনি। আবার চেষ্টা করুন, না হলে অ্যাপ আপডেট করুন।</string>
     <string name="ev_admitted">ভর্তি</string>
     <string name="ev_assign_capturer">যিনি তথ্য নিয়েছেন</string>
     <string name="ev_assign_manager">ম্যানেজার পরে দেবেন</string>
@@ -4467,6 +4469,8 @@
     <string name="outcome_rejected">কেটে দিয়েছে</string>
     <string name="outcome_switched_off">ফোন বন্ধ</string>
     <string name="outcome_wrong_number">ভুল নম্বর</string>
+    <string name="page_closed_body">আপনার অনুমতি বদলেছে, অথবা প্রতিষ্ঠানটি এখন শুধু দেখা যায়। দরকার হলে অ্যাডমিনকে বলুন।</string>
+    <string name="page_closed_title">এই পাতা আপনার জন্য খোলা নেই</string>
     <string name="papers_all_in">সব কাগজ পাওয়া গেছে</string>
     <string name="papers_back_with_us">আবার আমাদের কাছে</string>
     <string name="papers_copy">মূল কপি না ফটোকপি</string>

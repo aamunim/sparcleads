@@ -2087,7 +2087,9 @@
     <string name="emh_st_spam">Marked as spam</string>
     <string name="emh_suppressed">Emails to this address did not arrive. Check the address and correct it on the lead.</string>
     <string name="emh_title">Delivery reports from %1$s</string>
+    <string name="error_connection">No internet, or the server did not answer. Please check your connection and try again.</string>
     <string name="error_offline">You\'re offline. Changes are saved on this phone and sent when you\'re back online.</string>
+    <string name="error_unreadable">The app could not read the server\'s answer. Please try again, or update the app.</string>
     <string name="ev_admitted">Admitted</string>
     <string name="ev_assign_capturer">The person who captured</string>
     <string name="ev_assign_manager">A manager assigns later</string>
@@ -4467,6 +4469,8 @@
     <string name="outcome_rejected">Rejected</string>
     <string name="outcome_switched_off">Switched off</string>
     <string name="outcome_wrong_number">Wrong number</string>
+    <string name="page_closed_body">Your access changed, or the institution can only be looked at right now. Ask an admin if you need it.</string>
+    <string name="page_closed_title">This page is not open to you</string>
     <string name="papers_all_in">All papers received</string>
     <string name="papers_back_with_us">It is with us again</string>
     <string name="papers_copy">Original or photocopy</string>
