@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.sparcleads.atracker.core.model.Brand
 import com.sparcleads.atracker.core.ui.AppTheme
 import com.sparcleads.atracker.core.ui.TextButton
 import org.junit.Rule
@@ -27,7 +28,7 @@ class AuthShots {
     }
 
     @Composable
-    private fun SignIn(error: String? = null) = SignInLayout(
+    private fun SignIn(error: String? = null, brand: Brand? = null) = SignInLayout(
         email = "rahim@greenfield.edu.bd",
         onEmail = {},
         password = "secret-pass",
@@ -36,8 +37,13 @@ class AuthShots {
         busy = false,
         onSubmit = {},
         onForgot = {},
-        onSignUp = {}
+        onSignUp = {},
+        brand = brand
     )
+
+    @Test fun signInBrand() = shot("sign-in-brand") {
+        SignIn(brand = Brand("1", "Greenfield College", loginTitle = "Greenfield admission office", loginNote = "Session 2027"))
+    }
 
     @Test fun signIn() = shot("sign-in") { SignIn() }
 

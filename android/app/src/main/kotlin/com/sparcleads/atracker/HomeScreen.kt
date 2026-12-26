@@ -50,6 +50,7 @@ import com.sparcleads.atracker.core.data.TenantRepository
 import com.sparcleads.atracker.core.data.ThemePrefs
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.BootStatus
+import com.sparcleads.atracker.core.model.BrandingForm
 import com.sparcleads.atracker.core.model.CreditStatus
 import com.sparcleads.atracker.core.model.DueCall
 import com.sparcleads.atracker.core.model.DueCalls
@@ -239,6 +240,7 @@ fun HomeScreen(
     var today by remember(institutionId) { mutableStateOf<HomeSummary?>(null) }
     var month by remember(institutionId) { mutableStateOf<ReportSummary?>(null) }
     var credits by remember(institutionId) { mutableStateOf<CreditStatus?>(null) }
+    var greet by remember(institutionId) { mutableStateOf(true) }
     var nudge by remember(institutionId) { mutableStateOf<OpenNudge?>(null) }
     // the Play-store update card (§9.3, D298): an app too old for notifications
     var versionPolicy by remember { mutableStateOf<com.sparcleads.atracker.core.model.VersionPolicy?>(null) }
@@ -281,6 +283,7 @@ fun HomeScreen(
         if (today == null) today = snap.today
         if (month == null) month = snap.month
         if (credits == null) credits = snap.credits
+        greet = snap.greeting
         if (!supervisorOn) supervisorOn = snap.supervisorOn
         if (unread == 0) unread = snap.unread
         fromCache = true
@@ -310,6 +313,7 @@ fun HomeScreen(
                     runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
                 ).getOrDefault(emptyList())
             }
+            launch { leads.settings().onSuccess { greet = BrandingForm.from(it["branding"]?.first).homeGreeting } }
             launch { leads.homeSummary().onSuccess { today = it } }
             launch { leads.creditStatus().onSuccess { credits = it.takeIf { c -> c.enabled } } }
             // the "This month" card (§4.2 5.3), when the person may see reports and it is switched on
@@ -342,7 +346,8 @@ fun HomeScreen(
                     month = month,
                     credits = credits,
                     supervisorOn = supervisorOn,
-                    unread = unread
+                    unread = unread,
+                    greeting = greet
                 )
             )
         }
@@ -908,7 +913,7 @@ fun HomeScreen(
                     HomeData(
                         institution = institution.name,
                         subtitle = role,
-                        greeting = greeting(zone),
+                        greeting = greeting(zone, greet),
                         unread = unread,
                         readOnly = !institution.writable,
                         setup = setup,
@@ -957,17 +962,18 @@ fun HomeScreen(
 }
 
 @Composable
-private fun greeting(zone: ZoneId): String {
+private fun greeting(zone: ZoneId, hello: Boolean): String {
     val now = ZonedDateTime.now(zone)
-    val hello = stringResource(
+    val day = now.format(DateTimeFormatter.ofPattern("EEE d MMM", LocalConfiguration.current.locales[0]))
+    if (!hello) return day
+    val words = stringResource(
         when (now.hour) {
             in 4..11 -> S.string.home_greet_morning
             in 12..16 -> S.string.home_greet_afternoon
             else -> S.string.home_greet_evening
         }
     )
-    val day = now.format(DateTimeFormatter.ofPattern("EEE d MMM", LocalConfiguration.current.locales[0]))
-    return "$hello · $day"
+    return "$words · $day"
 }
 
 @Composable

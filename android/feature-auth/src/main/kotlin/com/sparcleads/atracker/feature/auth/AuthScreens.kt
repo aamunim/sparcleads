@@ -49,6 +49,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sparcleads.atracker.core.i18n.R as S
 import com.sparcleads.atracker.core.model.InvitePreview
 import com.sparcleads.atracker.core.model.Membership
@@ -206,6 +207,7 @@ private fun SignInForm(vm: BootViewModel, onSignUp: () -> Unit, onForgot: () -> 
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val badEmail = stringResource(S.string.auth_error_email)
+    val boot by vm.state.collectAsStateWithLifecycle()
     SignInLayout(
         email = email,
         onEmail = { email = it },
@@ -227,7 +229,9 @@ private fun SignInForm(vm: BootViewModel, onSignUp: () -> Unit, onForgot: () -> 
         },
         onForgot = onForgot,
         onSignUp = onSignUp,
-        onSms = onSms.takeIf { smsReady }
+        onSms = onSms.takeIf { smsReady },
+        brand = boot.brand,
+        logo = boot.brandLogo
     )
 }
 

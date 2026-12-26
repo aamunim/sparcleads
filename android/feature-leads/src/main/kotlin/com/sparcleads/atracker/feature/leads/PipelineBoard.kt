@@ -117,23 +117,30 @@ const val STUCK_DAYS = 14
 internal fun daysInStage(stageSince: String?, now: Instant): Int? =
     LeadTime.parse(stageSince)?.let { Duration.between(it, now).toDays().coerceAtLeast(0).toInt() }
 
+/** The columns of the board: the open stages in their order, then Admitted and Not Now when [closed] is on (§2.7, D393). */
+internal fun boardStages(lookups: Lookups, courseId: String?, closed: Boolean): List<Stage> {
+    // one course: only the stages of its pipeline (D305)
+    val used = lookups.stages.filter { it.isActive && (courseId == null || it.usedBy(courseId)) }.sortedBy { it.sortOrder }
+    val ends = if (closed) used.filter { it.kind == "won" } + used.filter { it.kind == "lost" } else emptyList()
+    return used.filter { it.isOpen } + ends
+}
+
 /** One column per open stage, each read through `leads_list` with the list's search and chips (D71). */
 class BoardViewModel(private val repo: LeadRepository, private val me: String?) : ViewModel() {
     private val _columns = MutableStateFlow<List<BoardColumn>>(emptyList())
     val columns: StateFlow<List<BoardColumn>> = _columns.asStateFlow()
 
-    fun load(lookups: Lookups, query: LeadQuery) {
-        // one course: only the stages of its pipeline (D305)
-        val stages = query.pipelineCourse?.let { lookups.openStagesFor(it) }
-            ?: lookups.stages.filter { it.isOpen && it.isActive }.sortedBy { it.sortOrder }
+    fun load(lookups: Lookups, query: LeadQuery, closed: Boolean) {
+        val stages = boardStages(lookups, query.pipelineCourse, closed)
         _columns.value = stages.map { BoardColumn(it) }
         stages.forEach { stage ->
-            val q = query.copy(stageIds = listOf(stage.id), includeClosed = false, group = null)
+            val q = query.copy(stageIds = listOf(stage.id), includeClosed = !stage.isOpen, group = null)
             viewModelScope.launch {
                 repo.page(q, me, offset = 0)
                     .onSuccess { page -> update(stage.id) { it.copy(rows = page.rows, total = page.total) } }
                     .onFailure { update(stage.id) { it.copy(error = true) } }
             }
+            if (!stage.isOpen) return@forEach
             // the column's late and today counts (D284): the same query with the next-call chip, one row each
             viewModelScope.launch {
                 val n = repo.page(q.copy(filters = q.filters.copy(nextCall = "overdue")), me, offset = 0, limit = 1).getOrNull()?.total
@@ -170,7 +177,9 @@ fun BoardView(
     onCall: ((String) -> Unit)? = null,
     /** Drop a card on another stage's tab (D297). */
     onMove: ((LeadRow, Stage) -> Unit)? = null,
-    refreshKey: Int = 0
+    refreshKey: Int = 0,
+    /** Settings → Board: Admitted and Not Now get their own columns at the end. */
+    closedColumns: Boolean = true
 ) {
     val columns by vm.columns.collectAsStateWithLifecycle()
     // dragging a card (D297): where the finger is, in root coordinates, and each stage tab's place
@@ -209,7 +218,9 @@ fun BoardView(
     val courses = lookups.courses.filter { it.isActive }.sortedBy { it.sortOrder }
     var courseId by rememberSaveable { mutableStateOf<String?>(null) }
     val course = courseId?.takeIf { id -> courses.any { it.id == id } }
-    LaunchedEffect(lookups, query, refreshKey, course) { vm.load(lookups, query.copy(pipelineCourse = course)) }
+    LaunchedEffect(lookups, query, refreshKey, course, closedColumns) {
+        vm.load(lookups, query.copy(pipelineCourse = course), closedColumns)
+    }
     val lanes = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val current by remember { derivedStateOf { lanes.firstVisibleItemIndex } }
@@ -223,7 +234,8 @@ fun BoardView(
                 onPick = { i -> scope.launch { lanes.animateScrollToItem(i) } },
                 dropTarget = target,
                 dragging = drag != null,
-                onTabPlaced = { id, r -> tabs[id] = r }
+                // a lead is admitted or closed on its own page, not by dropping it
+                onTabPlaced = { id, r -> if (columns.any { it.stage.id == id && it.stage.isOpen }) tabs[id] = r else tabs.remove(id) }
             )
             LazyRow(
                 Modifier.weight(1f).fillMaxWidth(),
@@ -232,7 +244,18 @@ fun BoardView(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 itemsIndexed(columns, key = { _, col -> col.stage.id }) { _, col ->
-                    BoardLane(col, zone, now, onOpen, onLongPress, onCall, Modifier.width(276.dp).fillMaxHeight(), dragger)
+                    BoardLane(
+                        col,
+                        zone,
+                        now,
+                        onOpen,
+                        onLongPress,
+                        onCall,
+                        Modifier.width(276.dp).fillMaxHeight(),
+                        dragger.takeIf {
+                            col.stage.isOpen
+                        }
+                    )
                 }
             }
             if (onLongPress != null && columns.isNotEmpty()) {
@@ -304,15 +327,16 @@ internal fun BoardHeader(
     onTabPlaced: (String, Rect) -> Unit = { _, _ -> }
 ) {
     val c = At.colors
-    val total = columns.sumOf { it.total ?: 0 }
+    val open = columns.filter { it.stage.isOpen }
+    val total = open.sumOf { it.total ?: 0 }
     Column(
         Modifier.fillMaxWidth().padding(start = AtSpace.screen, end = AtSpace.screen, top = 10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text(stringResource(S.string.board_summary, total, columns.size), style = At.type.bodySmall, color = c.textMuted)
+        Text(stringResource(S.string.board_summary, total, open.size), style = At.type.bodySmall, color = c.textMuted)
         Row(Modifier.fillMaxWidth().height(8.dp).clip(AtShape.chip).background(c.surfaceMuted)) {
             if (total > 0) {
-                columns.forEach { col ->
+                open.forEach { col ->
                     val n = col.total ?: 0
                     if (n > 0) Box(Modifier.weight(n.toFloat()).fillMaxHeight().background(laneColor(col.stage)))
                 }
@@ -323,13 +347,14 @@ internal fun BoardHeader(
                 // while a card is dragged, the tab under it lights up as the place to drop (D297)
                 val on = if (dragging) col.stage.id == dropTarget else i == current
                 val color = laneColor(col.stage)
+                val drop = dragging && col.stage.isOpen
                 Row(
                     Modifier
                         .onGloballyPositioned { onTabPlaced(col.stage.id, it.boundsInRoot()) }
                         .heightIn(min = 40.dp)
                         .clip(AtShape.chip)
                         .background(if (on) color else c.surface)
-                        .let { if (on) it else it.border(if (dragging) 2.dp else 1.dp, if (dragging) color else c.outline, AtShape.chip) }
+                        .let { if (on) it else it.border(if (drop) 2.dp else 1.dp, if (drop) color else c.outline, AtShape.chip) }
                         .clickable(role = Role.Tab) { onPick(i) }
                         .semantics {
                             role = Role.Tab
@@ -408,7 +433,9 @@ internal fun BoardLane(
             col.total == null -> CircularProgressIndicator(Modifier.padding(8.dp).size(24.dp), strokeWidth = 2.dp)
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(col.rows, key = { it.id }) { row -> BoardCard(row, zone, now, onOpen, onLongPress, onCall, dragger, col.stage.staleDays) }
+            items(col.rows, key = { it.id }) { row ->
+                BoardCard(row, zone, now, onOpen, onLongPress, onCall, dragger, col.stage.staleDays, closed = !col.stage.isOpen)
+            }
             val more = (col.total ?: 0) - col.rows.size
             if (more > 0) {
                 item {
@@ -436,7 +463,8 @@ private fun BoardCard(
     onLongPress: ((LeadRow) -> Unit)?,
     onCall: ((String) -> Unit)?,
     dragger: BoardDragger? = null,
-    staleDays: Int? = null
+    staleDays: Int? = null,
+    closed: Boolean = false
 ) {
     val c = At.colors
     var place by remember { mutableStateOf(Offset.Zero) }
@@ -488,7 +516,9 @@ private fun BoardCard(
                 if (row.rating == "hot") Icon(AtIcons.Flame, null, Modifier.size(14.dp), tint = c.danger.fg)
             }
             val group = LeadTime.group(row.nextFollowUpAt, now, zone)
-            val due = if (group == NextCallGroup.NOT_SET) {
+            val due = if (closed) {
+                null
+            } else if (group == NextCallGroup.NOT_SET) {
                 stringResource(S.string.board_no_call) to c.danger
             } else {
                 dueChip(row, group, now, zone, closed = false)
@@ -506,7 +536,7 @@ private fun BoardCard(
                     Text(
                         "· " + stringResource(S.string.board_stage_days, days),
                         style = At.type.caption,
-                        color = if (days >= (staleDays ?: STUCK_DAYS)) c.warn.fg else c.textMuted,
+                        color = if (!closed && days >= (staleDays ?: STUCK_DAYS)) c.warn.fg else c.textMuted,
                         maxLines = 1
                     )
                 }

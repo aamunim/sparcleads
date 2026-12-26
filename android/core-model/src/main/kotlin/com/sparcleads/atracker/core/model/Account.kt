@@ -4,6 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 
@@ -32,6 +33,10 @@ data class SecurityStatus(
     val policy: JsonObject? = null
 ) {
     val appLock: AppLockPolicy get() = AppLockPolicy.from(policy)
+
+    /** "No screenshots" of the security policy (D393). */
+    val blockScreenshots: Boolean
+        get() = ((policy?.get("screen_protection") as? JsonObject)?.get("block_screenshots") as? JsonPrimitive)?.booleanOrNull == true
 }
 
 /** One row of `my_sessions()` (§1.26 §5). */

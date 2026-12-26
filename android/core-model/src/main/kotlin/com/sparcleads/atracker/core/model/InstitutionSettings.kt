@@ -158,7 +158,6 @@ data class SecurityForm(
     val mode: String = "optional",
     val roles: List<String> = listOf("owner", "admin"),
     val graceDays: Int = 7,
-    val askOnNewDevice: Boolean = true,
     val byAuthenticator: Boolean = true,
     val byEmail: Boolean = true,
     val bySms: Boolean = false,
@@ -172,8 +171,6 @@ data class SecurityForm(
     val blockCommon: Boolean = true,
     val noReuseLast: Int = 0,
     val expiryDays: Int = 0,
-    val lockAfter: Int = 5,
-    val lockMinutes: Int = 15,
     val blockScreenshots: Boolean = false
 ) {
     fun into(base: JsonObject): JsonObject {
@@ -185,7 +182,6 @@ data class SecurityForm(
                     "mode" to JsonPrimitive(mode),
                     "roles" to JsonArray(roles.distinct().map { JsonPrimitive(it) }),
                     "grace_days" to JsonPrimitive(graceDays),
-                    "ask_on_new_device" to JsonPrimitive(askOnNewDevice),
                     "methods" to JsonObject(
                         mapOf(
                             "authenticator" to JsonPrimitive(byAuthenticator),
@@ -202,11 +198,6 @@ data class SecurityForm(
                     "block_common" to JsonPrimitive(blockCommon),
                     "no_reuse_last" to JsonPrimitive(noReuseLast),
                     "expiry_days" to JsonPrimitive(expiryDays)
-                ),
-                "failed_sign_ins" to part(
-                    "failed_sign_ins",
-                    "lock_after" to JsonPrimitive(lockAfter),
-                    "lock_minutes" to JsonPrimitive(lockMinutes)
                 ),
                 "sms_sign_in" to JsonPrimitive(smsSignIn),
                 "screen_protection" to part("screen_protection", "block_screenshots" to JsonPrimitive(blockScreenshots))
@@ -236,7 +227,6 @@ data class SecurityForm(
                 mode = two.str("mode").ifBlank { d.mode },
                 roles = (two?.get("roles") as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull } ?: d.roles,
                 graceDays = two.int("grace_days") ?: d.graceDays,
-                askOnNewDevice = two?.get("ask_on_new_device")?.jsonPrimitive?.booleanOrNull ?: d.askOnNewDevice,
                 byAuthenticator = ways?.get("authenticator")?.jsonPrimitive?.booleanOrNull ?: d.byAuthenticator,
                 byEmail = ways?.get("email")?.jsonPrimitive?.booleanOrNull ?: d.byEmail,
                 bySms = ways?.get("sms")?.jsonPrimitive?.booleanOrNull ?: d.bySms,
@@ -249,8 +239,6 @@ data class SecurityForm(
                 blockCommon = pw?.get("block_common")?.jsonPrimitive?.booleanOrNull ?: d.blockCommon,
                 noReuseLast = pw.int("no_reuse_last") ?: d.noReuseLast,
                 expiryDays = pw.int("expiry_days") ?: d.expiryDays,
-                lockAfter = fail.int("lock_after") ?: d.lockAfter,
-                lockMinutes = fail.int("lock_minutes") ?: d.lockMinutes,
                 blockScreenshots = scr?.get("block_screenshots")?.jsonPrimitive?.booleanOrNull ?: d.blockScreenshots
             )
         }

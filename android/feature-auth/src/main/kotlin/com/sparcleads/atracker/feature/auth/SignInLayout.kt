@@ -1,5 +1,6 @@
 package com.sparcleads.atracker.feature.auth
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +39,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -52,6 +56,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sparcleads.atracker.core.i18n.R as S
+import com.sparcleads.atracker.core.model.Brand
 import com.sparcleads.atracker.core.ui.AppMark
 import com.sparcleads.atracker.core.ui.At
 import com.sparcleads.atracker.core.ui.AtCard
@@ -77,7 +82,10 @@ internal fun SignInLayout(
     onForgot: () -> Unit,
     onSignUp: () -> Unit,
     /** Sign in with an SMS code; null while no institution offers it. */
-    onSms: (() -> Unit)? = null
+    onSms: (() -> Unit)? = null,
+    /** The institution last used on this phone: its name, words and logo (Settings → Branding, D393). */
+    brand: Brand? = null,
+    logo: ImageBitmap? = null
 ) {
     val c = At.colors
     var showPassword by rememberSaveable { mutableStateOf(false) }
@@ -86,7 +94,7 @@ internal fun SignInLayout(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Hero()
+            Hero(brand, logo)
             AtCard(
                 Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(horizontal = 20.dp).offset(y = (-56).dp),
                 padding = PaddingValues(22.dp)
@@ -164,9 +172,10 @@ internal fun SignInLayout(
     }
 }
 
-/** The gradient top: the mark, the app's name and what it is for. Soft circles give it depth. */
+/** The gradient top: the mark, the app's name and what it is for, or the institution's own logo and words. Soft circles give it depth. */
 @Composable
-private fun Hero() {
+private fun Hero(brand: Brand?, logo: ImageBitmap?) {
+    val bangla = LocalConfiguration.current.locales[0].language == "bn"
     val fg = AtHero.content
     val glass = AtHero.glass
     Box(
@@ -198,16 +207,32 @@ private fun Hero() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            AppMark(68.dp, glass, fg)
+            if (brand != null && logo != null) {
+                Image(
+                    logo,
+                    brand.name,
+                    Modifier.size(68.dp).clip(RoundedCornerShape(19.dp)).background(Color.White).padding(6.dp),
+                    contentScale = ContentScale.Fit
+                )
+            } else {
+                AppMark(68.dp, glass, fg)
+            }
             Spacer(Modifier.height(4.dp))
             Text(
-                stringResource(S.string.app_name),
+                if (brand == null) {
+                    stringResource(S.string.app_name)
+                } else {
+                    brand.loginTitle ?: stringResource(
+                        S.string.is_brand_default_title,
+                        brand.nameBn?.takeIf { bangla && it.isNotBlank() } ?: brand.name
+                    )
+                },
                 style = At.type.title.copy(fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold),
                 color = fg,
                 textAlign = TextAlign.Center
             )
             Text(
-                stringResource(S.string.auth_tagline),
+                brand?.loginNote ?: stringResource(if (brand == null) S.string.auth_tagline else S.string.is_brand_default_note),
                 style = At.type.body,
                 color = AtHero.contentMuted,
                 textAlign = TextAlign.Center

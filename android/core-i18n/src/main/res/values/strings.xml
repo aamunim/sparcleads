@@ -3356,11 +3356,8 @@
     <string name="is_sec_block_common">Block easy passwords</string>
     <string name="is_sec_days">%1$d days</string>
     <string name="is_sec_expiry">New password every</string>
-    <string name="is_sec_failed">Wrong passwords</string>
     <string name="is_sec_grace">Time to set it up</string>
     <string name="is_sec_idle">Sign out after no use for</string>
-    <string name="is_sec_lock_after">Lock after this many tries</string>
-    <string name="is_sec_lock_for">Locked for</string>
     <string name="is_sec_lock_max">Longest wait before it locks</string>
     <string name="is_sec_lock_off">Off</string>
     <string name="is_sec_lock_off_d">Nobody can set a PIN for the app.</string>
@@ -3379,7 +3376,6 @@
     <string name="is_sec_mode_some">Some roles</string>
     <string name="is_sec_mode_some_d">Needed for the roles below.</string>
     <string name="is_sec_never">Never</string>
-    <string name="is_sec_new_device">Ask again on a new phone</string>
     <string name="is_sec_now">At once</string>
     <string name="is_sec_password_note">Checked when someone sets a new password. In several institutions, the strictest rule counts.</string>
     <string name="is_sec_passwords">Passwords</string>
@@ -3388,8 +3384,8 @@
     <string name="is_sec_reuse_any">Allowed</string>
     <string name="is_sec_reuse_n">Not last %1$d</string>
     <string name="is_sec_screen">Screen</string>
-    <string name="is_sec_screenshots">No screenshots on lead and fee screens</string>
-    <string name="is_sec_screenshots_sub">Stops copying lead numbers by screenshot</string>
+    <string name="is_sec_screenshots">No screenshots of the app</string>
+    <string name="is_sec_screenshots_sub">Also stops screen recording, for everybody in the institution. A person sees the change after opening the app again.</string>
     <string name="is_sec_sessions">Sessions</string>
     <string name="is_sec_sms_sign_in">Sign in with an SMS code</string>
     <string name="is_sec_sms_sign_in_sub">Members can use a code to their mobile instead of the password. It needs a working SMS account, and each code costs an SMS. Not for Super Admins, people with two-step sign-in, or people in more than one institution.</string>

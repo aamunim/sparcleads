@@ -253,7 +253,8 @@ fun LeadsRoot(
                                         }
                                     }
                                 },
-                                refreshKey = boardTick
+                                refreshKey = boardTick,
+                                closedColumns = listState.boardClosed
                             )
                         }
                     } else {

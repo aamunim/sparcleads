@@ -20,7 +20,9 @@ data class HomeSnapshot(
     val month: ReportSummary? = null,
     val credits: CreditStatus? = null,
     val supervisorOn: Boolean = false,
-    val unread: Int = 0
+    val unread: Int = 0,
+    /** Settings → Branding: "Show a greeting" (D393). */
+    val greeting: Boolean = true
 ) {
     companion object {
         /** An older snapshot is not shown: a day-old "calls due" would mislead. */

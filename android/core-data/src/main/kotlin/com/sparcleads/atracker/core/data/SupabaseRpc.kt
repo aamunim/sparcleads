@@ -83,14 +83,16 @@ class SupabaseRpc(val supabase: SupabaseClient) {
         contentType: String? = null,
         upsert: Boolean = false
     ): ByteArray = withContext(Dispatchers.IO) {
-        val token = supabase.auth.currentAccessTokenOrNull() ?: error("Sign in first.")
+        // a file of a public bucket (the logo on the sign-in page) needs no session
+        val token = supabase.auth.currentAccessTokenOrNull()
+        if (token == null && !rest.startsWith("object/public/")) error("Sign in first.")
         val base = supabase.supabaseUrl.let { if (it.startsWith("http")) it else "https://$it" }
         val conn = URL("$base/storage/v1/$rest").openConnection() as HttpURLConnection
         try {
             conn.requestMethod = method
             conn.connectTimeout = 20_000
             conn.readTimeout = 30_000
-            conn.setRequestProperty("Authorization", "Bearer $token")
+            if (token != null) conn.setRequestProperty("Authorization", "Bearer $token")
             conn.setRequestProperty("apikey", supabase.supabaseKey)
             if (upsert) conn.setRequestProperty("x-upsert", "true")
             if (body != null) {

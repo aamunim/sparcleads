@@ -1366,15 +1366,6 @@ internal fun SecurityPolicyBody(
                         Text(stringResource(S.string.is_sec_way_none), style = At.type.caption, color = c.danger.fg)
                     }
                 }
-                if (form.mode != "off") {
-                    RowGroup(
-                        rows = listOf {
-                            SetSwitchLine(stringResource(S.string.is_sec_new_device), null, form.askOnNewDevice) {
-                                onChange(form.copy(askOnNewDevice = it))
-                            }
-                        }
-                    )
-                }
                 RowGroup(
                     rows = listOf {
                         SetSwitchLine(
@@ -1461,22 +1452,6 @@ internal fun SecurityPolicyBody(
                         onChange(form.copy(expiryDays = it.toInt()))
                     })
                     Text(stringResource(S.string.is_sec_password_note), style = At.type.caption, color = c.textMuted)
-                }
-                CapText(stringResource(S.string.is_sec_failed), Modifier.padding(start = 4.dp, top = 4.dp))
-                AtCard {
-                    Stepper(stringResource(S.string.is_sec_lock_after), form.lockAfter, 3..10, inset = false) {
-                        onChange(form.copy(lockAfter = it))
-                    }
-                    Text(stringResource(S.string.is_sec_lock_for), style = At.type.label, color = c.text)
-                    Segmented(
-                        SecurityForm.lockMinuteChoices.map {
-                            "$it" to stringResource(S.string.is_sec_minutes, it)
-                        },
-                        "${form.lockMinutes}",
-                        {
-                            onChange(form.copy(lockMinutes = it.toInt()))
-                        }
-                    )
                 }
                 CapText(stringResource(S.string.is_sec_screen), Modifier.padding(start = 4.dp, top = 4.dp))
                 RowGroup(
