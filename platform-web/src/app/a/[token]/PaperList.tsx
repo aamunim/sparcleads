@@ -103,7 +103,7 @@ export default function PaperList({ token, papers }: { token: string; papers: Se
   async function takeBack(paper: string, file: string) {
     setBusy(paper);
     setError(null);
-    const out = await removeFile(token, file);
+    const out = await removeFile(token, file).catch(() => ({ ok: false, error: 'network' }));
     setBusy(null);
     if (!out.ok) setError({ key: paper, text: fileError(out.error, lang) });
     router.refresh();

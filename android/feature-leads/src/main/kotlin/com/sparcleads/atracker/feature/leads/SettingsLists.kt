@@ -103,6 +103,7 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
     var error by remember { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf<ListItem?>(null) }
     var adding by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
     // campaigns (D240): the sources to pick from and each campaign's leads
     var sources by remember { mutableStateOf<List<ListItem>>(emptyList()) }
     var stats by remember { mutableStateOf<Map<String, CampaignStat>>(emptyMap()) }
@@ -136,6 +137,8 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
     }
 
     fun save(id: String?, row: kotlinx.serialization.json.JsonObject, done: () -> Unit) {
+        if (saving) return
+        saving = true
         scope.launch {
             repo.saveItem(list, id, row)
                 .onSuccess {
@@ -144,6 +147,7 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
                     reload()
                 }
                 .onFailure { e -> error = e.message }
+            saving = false
         }
     }
 
@@ -172,7 +176,9 @@ private fun ListEditor(repo: LeadRepository, list: SettingsList, onBack: () -> U
         scope.launch {
             val a = if (item.sortOrder == other.sortOrder) other.sortOrder + (if (up) -1 else 1) else other.sortOrder
             repo.saveItem(list, item.id, buildJsonObject { put("sort_order", a) })
-            repo.saveItem(list, other.id, buildJsonObject { put("sort_order", item.sortOrder) })
+                .mapCatching { repo.saveItem(list, other.id, buildJsonObject { put("sort_order", item.sortOrder) }).getOrThrow() }
+                .onSuccess { error = null }
+                .onFailure { e -> error = e.message }
             reload()
         }
     }

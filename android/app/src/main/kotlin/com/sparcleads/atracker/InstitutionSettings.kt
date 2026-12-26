@@ -1477,7 +1477,7 @@ private fun Stepper(title: String, value: Int, range: IntRange, inset: Boolean =
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(title, style = At.type.name, color = At.colors.text, modifier = Modifier.weight(1f))
-        AtButton("−", { onChange(value - 1) }, kind = ButtonKind.Outline, enabled = value > range.first, compact = true)
+        AtButton("−", { onChange(value - 1) }, kind = ButtonKind.Outline, enabled = value > range.first, compact = true, once = false)
         Text(
             stringResource(S.string.is_num, value),
             style = At.type.title,
@@ -1485,6 +1485,6 @@ private fun Stepper(title: String, value: Int, range: IntRange, inset: Boolean =
             textAlign = TextAlign.Center,
             modifier = Modifier.size(width = 36.dp, height = 28.dp)
         )
-        AtButton("+", { onChange(value + 1) }, kind = ButtonKind.Outline, enabled = value < range.last, compact = true)
+        AtButton("+", { onChange(value + 1) }, kind = ButtonKind.Outline, enabled = value < range.last, compact = true, once = false)
     }
 }

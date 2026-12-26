@@ -87,7 +87,10 @@ data class CallDraft(
     val noMoreCalls: Boolean,
     val rating: String?,
     val wasLost: Boolean
-)
+) {
+    /** What makes it the same call when it is saved again; the next call and the rating may change in between. */
+    fun sameCall(leadId: String): List<Any?> = listOf(leadId, outcome, note, durationSec, direction, channel, media)
+}
 
 /**
  * The lead page's call area: 📞 Call (dial pad, then the result sheet when the person comes back,

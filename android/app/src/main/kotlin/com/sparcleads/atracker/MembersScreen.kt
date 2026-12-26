@@ -198,7 +198,11 @@ fun MembersScreen(
                                     ) {
                                         AtButton(
                                             stringResource(S.string.members_revoke),
-                                            { scope.launch { repo.revokeInvite(inv.id).onSuccess { reload() } } },
+                                            {
+                                                scope.launch {
+                                                    repo.revokeInvite(inv.id).onSuccess { reload() }.onFailure { error = it.message }
+                                                }
+                                            },
                                             kind = ButtonKind.Outline,
                                             compact = true
                                         )

@@ -56,6 +56,7 @@ import com.sparcleads.atracker.core.model.LeadDetail
 import com.sparcleads.atracker.core.model.LeadPipeline
 import com.sparcleads.atracker.core.model.LeadVisits
 import com.sparcleads.atracker.core.model.Lookups
+import com.sparcleads.atracker.core.model.OnceKey
 import com.sparcleads.atracker.core.model.RecentContact
 import com.sparcleads.atracker.core.model.SameNumberLead
 import com.sparcleads.atracker.core.model.Stage
@@ -84,6 +85,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 data class LeadPageState(
     val detail: LeadDetail? = null,
@@ -186,6 +189,9 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
     }
 
     /** Runs a pipeline or next-call action, then reloads the lead; errors show the server's words. */
+    private val callKey = OnceKey()
+    private val moneyKey = OnceKey()
+
     private fun act(toast: Pair<Int, String>?, onDone: () -> Unit = {}, block: suspend () -> Result<*>) {
         if (_state.value.busy) return
         _state.value = _state.value.copy(busy = true, error = null, toast = null)
@@ -360,11 +366,15 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
 
     fun applyCourseFeeList(onDone: () -> Unit) = act(S.string.fee_final_changed to "", onDone) { repo.applyCourseFeeList(id, null) }
 
+    /** The money is written once, also when the answer was lost and the person presses again (D395). */
+    private suspend fun <T> once(row: JsonObject, send: suspend (JsonObject) -> Result<T>): Result<T> =
+        send(JsonObject(row + ("request_id" to JsonPrimitive(moneyKey.of(row))))).onSuccess { moneyKey.done() }
+
     fun takePayment(row: kotlinx.serialization.json.JsonObject, onDone: (com.sparcleads.atracker.core.model.PaymentDone) -> Unit) =
-        actWith(null, onDone) { repo.recordPayment(id, row) }
+        actWith(null, onDone) { once(row) { repo.recordPayment(id, it) } }
 
     fun refund(row: kotlinx.serialization.json.JsonObject, onDone: (com.sparcleads.atracker.core.model.PaymentDone) -> Unit) =
-        actWith(null, onDone) { repo.recordRefund(id, row) }
+        actWith(null, onDone) { once(row) { repo.recordRefund(id, it) } }
 
     fun voidPayment(paymentId: String, reason: String, onDone: () -> Unit) =
         act(S.string.fee_voided to "", onDone) { repo.voidPayment(paymentId, reason) }
@@ -440,7 +450,8 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
         val d = _state.value.detail ?: return
         val lead = d.lead ?: return
         act(S.string.call_saved to "", onDone) {
-            repo.logCall(id, call.outcome, call.note.ifBlank { null }, call.durationSec, call.direction, call.channel, call.media)
+            val request = callKey.of(call.sameCall(id))
+            repo.logCall(id, call.outcome, call.note.ifBlank { null }, call.durationSec, call.direction, call.channel, call.media, request)
                 .mapCatching { callId ->
                     VoiceStore.existing()?.callSaved(repo, id, callId)
                     when {
@@ -453,6 +464,7 @@ class LeadPageViewModel(private val repo: LeadRepository, private var id: String
                     }
                     val talked = call.outcome == "connected" || (call.channel == "whatsapp" && call.direction == "incoming")
                     if (talked && call.wasLost) _state.value = _state.value.copy(reopenOffer = true)
+                    callKey.done()
                 }
         }
     }
