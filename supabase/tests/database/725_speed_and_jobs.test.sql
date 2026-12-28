@@ -14,7 +14,7 @@ insert into public.memberships (institution_id, user_id, role_key) values
 insert into public.session_context (session_id, user_id, institution_id)
 select ('5e550000-0000-4000-8000-00000000000' || left(user_id::text, 1))::uuid, user_id, institution_id from public.memberships;
 insert into public.app_settings (institution_id, key, value)
-select id, 'assignment', private.setting(id, 'assignment') || '{"enabled": true, "visibility": "own", "see_unassigned": false}' from public.institutions
+select id, 'assignment', private.setting(id, 'assignment') || '{"enabled": true, "visibility": "assigned", "see_unassigned": false}' from public.institutions
 on conflict (institution_id, key) do update set value = excluded.value;
 
 create function pg_temp.as_user(p text) returns void language sql as $$
