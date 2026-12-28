@@ -13,6 +13,7 @@ type Dash = {
   revenue: { mrr: number; paying: number };
   usage: { dau: number; wau: number; mau: number; leads: number; admissions: number; sms: number; ai_runs: number; ai_cost_usd: number };
   health: { cron_failures: { job: string; failures: number }[]; open_crashes: number; open_topics: number; dead_webhooks_24h: number; sms_failed: number;
+    tick_errors?: { job: string; id: string | null; name: string | null; n: number }[];
     dead_webhooks_of?: Whose[]; sms_failed_of?: Whose[]; credits_low?: { id: string; name: string; kind: string; left: number }[] };
   daily: { day: string; institutions: number; leads: number }[];
 };
@@ -64,6 +65,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     deletes,
     gatewayChecks,
     cronFailures: d.health.cron_failures,
+    tickErrors: d.health.tick_errors,
     deadWebhooks: d.health.dead_webhooks_24h,
     openCrashes: d.health.open_crashes,
     smsFailed: d.health.sms_failed,

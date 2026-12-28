@@ -48,8 +48,8 @@ export default function TestList({ token, tests }: { token: string; tests: TestV
     setBusy(false);
     if (r.ok) setMoving(null);
     else setError({ key, text: stepError(r.error, lang) });
-    // the seats left may have changed either way
-    router.refresh();
+    // the seats left may have changed either way; without internet a refresh would lose the page and the message
+    if (r.error !== 'network') router.refresh();
   }
 
   return (

@@ -18,12 +18,12 @@ describe("verify page helpers", () => {
     expect(issuedDate("2026-12-03T20:00:00Z")).toBe("4 Dec 2026");
   });
 
-  it("allows 30 lookups a minute per address", () => {
+  it("allows 150 lookups a minute per address", () => {
     const now = 1_000_000;
-    for (let i = 0; i < 30; i++)
+    for (let i = 0; i < 150; i++)
       expect(allowLookup("1.2.3.4", now + i)).toBe(true);
-    expect(allowLookup("1.2.3.4", now + 31)).toBe(false);
-    expect(allowLookup("5.6.7.8", now + 31)).toBe(true);
+    expect(allowLookup("1.2.3.4", now + 151)).toBe(false);
+    expect(allowLookup("5.6.7.8", now + 151)).toBe(true);
     expect(allowLookup("1.2.3.4", now + 61_000)).toBe(true);
   });
 });

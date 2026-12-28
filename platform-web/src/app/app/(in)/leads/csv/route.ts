@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { serverSupabase } from '@/lib/supabase/server';
 import { EXPORT_HEADER, EXPORT_MAX, EXPORT_PAGE, exportFilters, toCsv } from '@/lib/webExport';
 import { leadViews } from '@/lib/webLookups';
+import { todayIn } from '@/lib/webReports';
 import { getWebT, webState } from '@/lib/webSession';
 
 export const dynamic = 'force-dynamic';
@@ -33,7 +34,7 @@ export async function GET(req: NextRequest) {
   const header = [...EXPORT_HEADER, ...((own.data ?? []) as unknown as { header: string }[]).map((x) => x.header)];
   const log = await supabase.rpc('log_export', { p_row_count: rows.length, p_filters: filters, p_columns: header, p_device: 'Website' });
   if (log.error) return no(log.error.message); // no file without its line in the log
-  const stamp = new Date().toISOString().slice(0, 10);
+  const stamp = todayIn('Asia/Dhaka');
   // sent in parts: a file of thousands of leads is larger than one answer may be on the host
   const all = [header, ...rows];
   const text = new TextEncoder();

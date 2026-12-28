@@ -685,6 +685,7 @@ export const BN: Record<string, string> = {
   '{0} end in 7 days': '7 দিনে {0} শেষ',
   'A good time to call and help them pick a plan': 'কল করে প্ল্যান বাছতে সাহায্য করার ভালো সময়',
   '{0} failing': '{0} ব্যর্থ হচ্ছে',
+  '{0} skipped someone': '{0} কাউকে বাদ দিয়ে চলেছে',
   '{0} gave up in 24 h': '24 ঘণ্টায় {0} হাল ছেড়েছে',
   'An institution’s endpoint keeps failing': 'কোনো প্রতিষ্ঠানের ঠিকানা বারবার ব্যর্থ হচ্ছে',
   'Reported by the Android app': 'অ্যান্ড্রয়েড অ্যাপ জানিয়েছে',

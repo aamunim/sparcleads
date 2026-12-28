@@ -5741,7 +5741,7 @@ isOneToOne: false
 { Args: { "p_limit"?: number }; Returns: Json
                            },
 "ai_worker_usage":
-{ Args: { "p_cache_read"?: number,"p_cache_write"?: number,"p_feature": string,"p_in": number,"p_institution_id": string,"p_model": string,"p_out": number,"p_provider": string }; Returns: undefined
+{ Args: { "p_cache_read"?: number,"p_cache_write"?: number,"p_failed"?: boolean,"p_feature": string,"p_in": number,"p_institution_id": string,"p_model": string,"p_out": number,"p_provider": string }; Returns: undefined
                            },
 "announcement_dismiss":
 { Args: { "p_id": string }; Returns: undefined

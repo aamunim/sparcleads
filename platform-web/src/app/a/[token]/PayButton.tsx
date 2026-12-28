@@ -18,6 +18,8 @@ export default function PayButton({ token, amount }: { token: string; amount: st
     const r = await startPayment(token).catch(() => ({ ok: false, error: 'network', url: undefined }));
     if (r.ok && r.url) {
       window.location.assign(r.url);
+      // somebody who comes back with the Back button finds the button working
+      setTimeout(() => setBusy(false), 3000);
       return;
     }
     setBusy(false);
