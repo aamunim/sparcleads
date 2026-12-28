@@ -119,4 +119,11 @@ describe('attentionItems', () => {
     expect(items[2].title).toBe('1 unread support message');
     expect(items[4].detail).toBe('sms-tick × 2');
   });
+  it('names whom a background job skipped', () => {
+    const [x] = attentionItems({ tickErrors: [
+      { job: 'credit_tick', id: 'a', name: 'Asha School', n: 12 }, { job: 'credit_tick', id: null, name: null, n: 1 },
+    ] }, now);
+    expect(x).toMatchObject({ key: 'ticks', title: '1 scheduled job skipped someone', detail: 'credit_tick' });
+    expect(x.links).toEqual([{ label: 'Asha School · credit_tick (12)', href: '/console/institutions/a?tab=support' }]);
+  });
 });

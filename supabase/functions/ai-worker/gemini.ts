@@ -1,7 +1,7 @@
 // Gemini (Google, free tier) over its REST API. The test lists the Flash models the key may use,
 // best first (2.5 and later, not lite, not preview); retired 1.x models are never offered.
 
-import { AiError, type JsonAnswer, type JsonAsk, shortError } from './ai.ts';
+import { AiError, type JsonAnswer, type JsonAsk, roomFor, shortError } from './ai.ts';
 
 const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 
@@ -49,7 +49,10 @@ export function pickFlash(models: GeminiModel[]): string[] {
 export async function geminiTest(key: string, fetcher: typeof fetch): Promise<string[]> {
   let res: Response;
   try {
-    res = await fetcher(`${BASE}/models?pageSize=200`, { headers: { 'x-goog-api-key': key } });
+    res = await fetcher(`${BASE}/models?pageSize=200`, {
+      headers: { 'x-goog-api-key': key },
+      signal: AbortSignal.timeout(20_000),
+    });
   } catch (e) {
     throw new AiError('busy', shortError(e));
   }
@@ -71,6 +74,7 @@ export async function geminiJson(
   try {
     res = await fetcher(`${BASE}/models/${encodeURIComponent(ask.model)}:generateContent`, {
       method: 'POST',
+      signal: AbortSignal.timeout(75_000),
       headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: ask.system }] },
@@ -78,7 +82,7 @@ export async function geminiJson(
         generationConfig: {
           responseMimeType: 'application/json',
           responseJsonSchema: ask.schema,
-          maxOutputTokens: ask.maxTokens ?? 8000,
+          maxOutputTokens: roomFor(ask),
         },
       }),
     });
@@ -91,28 +95,28 @@ export async function geminiJson(
     usageMetadata?: {
       promptTokenCount?: number;
       candidatesTokenCount?: number;
+      thoughtsTokenCount?: number;
       cachedContentTokenCount?: number;
     };
     modelVersion?: string;
   };
+  const u = body.usageMetadata ?? {};
+  const usage = {
+    in: u.promptTokenCount ?? 0,
+    // thinking is paid for like the answer
+    out: (u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0),
+    cacheRead: u.cachedContentTokenCount ?? 0,
+    cacheWrite: 0,
+  };
+  const failed = (why: string) => new AiError('error', why, undefined, { model: ask.model, usage });
   const cand = body.candidates?.[0];
-  if (cand?.finishReason === 'MAX_TOKENS') throw new AiError('error', 'The answer was cut short.');
+  if (cand?.finishReason === 'MAX_TOKENS') throw failed('The answer was cut short.');
   const text = (cand?.content?.parts ?? []).map((p) => p.text ?? '').join('');
   let data: unknown;
   try {
     data = JSON.parse(text);
   } catch {
-    throw new AiError('error', 'The answer was not valid JSON.');
+    throw failed('The answer was not valid JSON.');
   }
-  const u = body.usageMetadata ?? {};
-  return {
-    data,
-    model: ask.model,
-    usage: {
-      in: u.promptTokenCount ?? 0,
-      out: u.candidatesTokenCount ?? 0,
-      cacheRead: u.cachedContentTokenCount ?? 0,
-      cacheWrite: 0,
-    },
-  };
+  return { data, model: ask.model, usage };
 }

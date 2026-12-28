@@ -201,6 +201,7 @@ export type AttentionInput = {
   deletes?: { institution: string | null; mine: boolean; expires_at: string }[];
   gatewayChecks?: number | null;
   cronFailures?: { job: string; failures: number }[];
+  tickErrors?: { job: string; id: string | null; name: string | null; n: number }[];
   deadWebhooks?: number | null;
   openCrashes?: number | null;
   smsFailed?: number | null;
@@ -281,6 +282,17 @@ export function attentionItems(a: AttentionInput, now: Date = new Date(), t: T =
     out.push({
       key: 'cron', tone: 'danger', icon: 'bolt', rank: 6, href: '/console/audit', action: t('Details'),
       title: t('{0} failing', s(cron.length, 'scheduled job')), detail: cron.map((c) => `${c.job} × ${c.failures}`).join(', '),
+    });
+  }
+  const skipped = a.tickErrors ?? [];
+  if (skipped.length) {
+    const jobs = [...new Set(skipped.map((x) => x.job))];
+    out.push({
+      key: 'ticks', tone: 'warn', icon: 'bolt', rank: 6.5, href: '/console', action: t('Find'),
+      title: t('{0} skipped someone', s(jobs.length, 'scheduled job')), detail: jobs.join(', '),
+      links: skipped.filter((x) => x.id).slice(0, 5).map((x) => ({
+        label: `${x.name ?? t('Unknown')} · ${x.job} (${x.n})`, href: `/console/institutions/${x.id}?tab=support`,
+      })),
     });
   }
   if (n(a.deadWebhooks)) {

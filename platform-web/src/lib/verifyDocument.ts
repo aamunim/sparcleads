@@ -39,9 +39,10 @@ export function issuedDate(iso: string): string {
   return Number.isNaN(d.getTime()) ? "" : DATE.format(d);
 }
 
-// Best effort per server instance: at most `limit` lookups per minute per address.
+// Best effort per server instance: at most `limit` lookups per minute per address. A whole campus, or a mobile
+// operator's customers, share one address, and the tokens are far too long to guess: 30 was too few (D396).
 const hits = new Map<string, number[]>();
-export function allowLookup(ip: string, now = Date.now(), limit = 30): boolean {
+export function allowLookup(ip: string, now = Date.now(), limit = 150): boolean {
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60_000);
   if (recent.length >= limit) {
     hits.set(ip, recent);

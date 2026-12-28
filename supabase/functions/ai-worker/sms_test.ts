@@ -65,6 +65,36 @@ Deno.test('drafts are saved, and the AI is told how long they may be', async () 
   assert(f.prompt().includes('max_letters\\":134'));
 });
 
+Deno.test('an answer cut short: its tokens are written down, and thinking has room of its own', async () => {
+  const used: Record<string, unknown>[] = [];
+  let sent: Record<string, unknown> = {};
+  const d: Deps = {
+    env: { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'svc' },
+    fetch: ((input: string | URL | Request, init?: RequestInit) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (url.includes('/rest/v1/rpc/')) {
+        if (url.endsWith('ai_worker_usage')) used.push(JSON.parse(String(init?.body)));
+        return Promise.resolve(new Response('', { status: 200 }));
+      }
+      sent = JSON.parse(String(init?.body));
+      return Promise.resolve(Response.json({
+        candidates: [{ content: { parts: [{ text: '{"dra' }] }, finishReason: 'MAX_TOKENS' }],
+        usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5, thoughtsTokenCount: 700 },
+      }));
+    }) as typeof fetch,
+    now: () => 0,
+    defer: () => {},
+  };
+  await runSms(d, {
+    ...job,
+    providers: ['gemini'],
+    keys: { gemini: 'k' },
+    gemini_model: 'gemini-2.5-flash',
+  });
+  assertEquals([used.length, used[0].p_failed, used[0].p_in, used[0].p_out], [1, true, 10, 705]);
+  assert((sent.generationConfig as { maxOutputTokens: number }).maxOutputTokens >= 5000);
+});
+
 Deno.test('a refused key ends in a failed ask', async () => {
   const f = deps(
     Response.json({ type: 'error', error: { type: 'authentication_error', message: 'no' } }, {

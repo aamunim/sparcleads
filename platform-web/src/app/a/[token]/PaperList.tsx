@@ -90,7 +90,8 @@ export default function PaperList({ token, papers }: { token: string; papers: Se
     }
     setBusy(null);
     if (problem) setError({ key: paper, text: fileError(problem, lang) });
-    router.refresh();
+    // without internet a refresh would lose the page and the message
+    if (problem !== 'network') router.refresh();
   }
 
   const addText = (rule?: PaperRule | null) =>
@@ -106,7 +107,7 @@ export default function PaperList({ token, papers }: { token: string; papers: Se
     const out = await removeFile(token, file).catch(() => ({ ok: false, error: 'network' }));
     setBusy(null);
     if (!out.ok) setError({ key: paper, text: fileError(out.error, lang) });
-    router.refresh();
+    if (out.error !== 'network') router.refresh();
   }
 
   return (

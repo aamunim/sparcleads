@@ -8,6 +8,8 @@ export class AiError extends Error {
     readonly problem: Problem,
     message: string,
     readonly pauseMinutes?: number,
+    /** Tokens that were used although there is no answer (cut short, refused). */
+    readonly spent?: { model: string; usage: Usage },
   ) {
     super(message);
     this.name = 'AiError';
@@ -25,10 +27,19 @@ export type JsonAsk = {
   user: string;
   /** JSON Schema of the answer. */
   schema: Record<string, unknown>;
+  /** Room for the answer itself; the room for thinking comes on top (roomFor). */
   maxTokens?: number;
 };
 
 export type JsonAnswer = { data: unknown; usage: Usage; model: string };
+
+// The models think before they answer, and the thinking counts in the same limit. Without its own room a
+// short answer was cut off before it began (D396). Unused room costs nothing.
+const THINKING = { low: 3000, medium: 6000, high: 12_000 };
+
+export function roomFor(ask: JsonAsk): number {
+  return (ask.maxTokens ?? 8000) + THINKING[ask.effort ?? 'medium'];
+}
 
 /** Short text for the screens and the database (never the key). */
 export function shortError(e: unknown): string {

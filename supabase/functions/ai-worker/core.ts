@@ -1,7 +1,7 @@
 // Shared by the jobs: the worker's dependencies, PostgREST calls with the service role, and one AI call
 // with its ledger entry or problem record.
 
-import { AiError, type JsonAnswer, type JsonAsk, shortError } from './ai.ts';
+import { AiError, type JsonAnswer, type JsonAsk, shortError, type Usage } from './ai.ts';
 import { claudeJson } from './claude.ts';
 import { geminiJson } from './gemini.ts';
 
@@ -51,6 +51,27 @@ function realKey(deps: Deps, provider: Provider, key: string): string {
   return own;
 }
 
+function used(
+  deps: Deps,
+  institutionId: string,
+  feature: string,
+  provider: Provider,
+  s: { model: string; usage: Usage },
+  failed = false,
+): Promise<unknown> {
+  return rpc(deps, 'ai_worker_usage', {
+    p_institution_id: institutionId,
+    p_feature: feature,
+    p_provider: provider,
+    p_model: s.model,
+    p_in: s.usage.in,
+    p_out: s.usage.out,
+    p_cache_read: s.usage.cacheRead,
+    p_cache_write: s.usage.cacheWrite,
+    ...(failed ? { p_failed: true } : {}),
+  });
+}
+
 /** One JSON answer from one provider; problems are recorded, usage goes to the ledger. */
 export async function ask(
   deps: Deps,
@@ -65,19 +86,12 @@ export async function ask(
     const a = provider === 'claude'
       ? await claudeJson(k, deps.fetch, q)
       : await geminiJson(k, deps.fetch, q);
-    await rpc(deps, 'ai_worker_usage', {
-      p_institution_id: institutionId,
-      p_feature: feature,
-      p_provider: provider,
-      p_model: a.model,
-      p_in: a.usage.in,
-      p_out: a.usage.out,
-      p_cache_read: a.usage.cacheRead,
-      p_cache_write: a.usage.cacheWrite,
-    });
+    await used(deps, institutionId, feature, provider, a);
     return a;
   } catch (e) {
     const err = e instanceof AiError ? e : new AiError('error', shortError(e));
+    // an answer cut short was still paid for: the monthly budget must see it (D396)
+    if (err.spent) await used(deps, institutionId, feature, provider, err.spent, true);
     if (err.problem !== 'error' || provider === 'claude') {
       // a refused platform key is not the institution's fault: rest for a while, never "your key is refused"
       const mine = key !== PLATFORM;
